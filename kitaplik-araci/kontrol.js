@@ -1,0 +1,13 @@
+const fs = require("fs");
+const yol = "C:/dev/www.serhatnehir.com.tr/index.html";
+const s = fs.readFileSync(yol, "utf8");
+console.log("CRLF:", s.includes("\r\n"));
+console.log("isotope-item:", (s.match(/isotope-item/g) || []).length);
+console.log("Kitabı Aç:", (s.match(/>Kitabı Aç</g) || []).length);
+console.log("Satın Al:", (s.match(/satin-al\.html\?kitap=/g) || []).length);
+console.log("marker:", (s.match(/KITAPLIK-BASLANGIC/g) || []).length);
+console.log("sayaçlar:", (s.match(/<span class="counter">(\d+)<\/span>/g) || []).join(" "));
+const grid = s.slice(s.indexOf("KITAPLIK-BASLANGIC"), s.indexOf("KITAPLIK-BITIS"));
+const sluglar = [...grid.matchAll(/kitaplik\/([a-z0-9_]+)\/index\.html/g)].map((m) => m[1]);
+console.log("ızgara kitap linki:", sluglar.length, "tekil:", new Set(sluglar).size);
+console.log("ilk 5:", sluglar.slice(0, 5).join(", "));

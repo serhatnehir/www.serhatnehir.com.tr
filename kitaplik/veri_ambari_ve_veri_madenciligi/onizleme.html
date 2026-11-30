@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Önizleme — Veri Ambarı ve Veri Madenciliği | Serhat Nehir</title>
+<meta name="description" content="Veri ambarı mimarisi, ETL, boyut modelleme ve madencilik yöntemleri.">
+<link rel="stylesheet" href="../ortak/style.css?v=20261130">
+<style>
+.onizleme-kapak{display:flex;gap:1.6rem;flex-wrap:wrap;align-items:flex-start;margin:0 0 2rem}
+.onizleme-kapak img{width:220px;max-width:100%;border-radius:12px;box-shadow:0 18px 40px rgba(15,23,42,.18)}
+.onizleme-kapak__bilgi{flex:1;min-width:260px}
+.onizleme-kapak__bilgi h1{margin:.15rem 0 .5rem}
+.onizleme-kapak__bilgi p{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-rozet{display:inline-block;background:var(--renk-vurgu-acik,#eef4ff);color:var(--renk-vurgu-koyu,#1d4ed8);border-radius:999px;padding:.28rem .7rem;font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.onizleme-bolum{border-top:1px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem;margin-top:2.2rem}
+.onizleme-bolum h2{margin-top:0}
+.onizleme-toc{margin-top:3rem;border-top:2px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem}
+.onizleme-toc .icindekiler-liste>li{display:flex;align-items:baseline;gap:.55rem;padding:.6rem .2rem;border-bottom:1px solid var(--renk-cizgi,#eef0f4)}
+.onizleme-toc .icindekiler-liste>li>a{flex:1}
+.onizleme-toc .icindekiler-liste>li.kilitli{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-no{font-family:var(--yazi-kod,monospace);font-size:.78rem;color:var(--renk-vurgu,#2f6fed);min-width:1.7rem}
+.onizleme-ad{flex:1}
+.onizleme-son{margin:2.4rem 0 1rem;padding:1.3rem 1.4rem;border:1px dashed color-mix(in srgb,var(--renk-vurgu,#2f6fed) 40%,transparent);border-radius:14px;background:color-mix(in srgb,var(--renk-vurgu-acik,#eef4ff) 70%,transparent)}
+.onizleme-son h2{margin:.1rem 0 .5rem;font-size:1.2rem}
+.onizleme-son p{margin:0 0 .9rem}
+.satin-yok{display:inline-block;font-size:.86rem;color:var(--renk-metin-soluk,#5b6472);background:var(--renk-yuzey-2,#f3f5f9);border:1px dashed var(--renk-cizgi,#dfe3ea);border-radius:8px;padding:.55rem .85rem}
+</style>
+<script src="dipnot-veri.js?v=20261130" defer></script>
+<script src="../ortak/tema.js?v=20261130" defer></script>
+</head>
+<body>
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../index.html"><img class="marka-logo" src="../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../index.html">Ana Kütüphane</a></li>
+<li><a href="index.html">Veri Ambarı ve Veri Madenciliği</a></li>
+<li aria-current="page">Önizleme</li>
+</ol>
+</nav>
+<div class="duzen" style="grid-template-columns:minmax(0,1fr)">
+<main class="icerik icerik--genis" id="icerik">
+<div class="onizleme-kapak">
+<img src="gorseller/kapak.jpg" alt="Veri Ambarı ve Veri Madenciliği kapak görseli" width="600" height="900">
+<div class="onizleme-kapak__bilgi">
+<p class="bolum-baslik__ust">Veri Bilimi ve Yapay Zeka</p>
+<h1>Veri Ambarı ve Veri Madenciliği</h1>
+<p>Ham Veriden Karara Giden Hat</p>
+<p><span class="onizleme-rozet">Ücretsiz önizleme · İlk %10</span></p>
+<p>Bu sayfada kitabın ilk <strong>2 bölümü</strong> açıktır. Kitabın geri kalan <strong>18 bölümü</strong> aşağıdaki içindekiler listesinde görünür; okumak için kitabı satın almanız gerekir.</p>
+<p><a class="buton buton--birincil" href="../satin-al.html?kitap=veri_ambari_ve_veri_madenciligi">Kitabı Satın Al</a>
+<a class="buton" href="index.html">Kitap Ana Sayfası</a>
+<a class="buton" href="icindekiler.html">İçindekiler</a></p>
+</div>
+</div>
+<section class="onizleme-bolum" id="onizleme-bolum-1">
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 1 / 20</p>
+<h1>Veri Ambarına Giriş</h1>
+<p class="bolum-baslik__ozet">İşlem sistemleriyle analiz sistemlerini ayırır, ambarın neden doğduğunu ve neyi çözmediğini gösterir.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>OLTP ve OLAP iş yüklerini ayırt etmek.</li>
+<li>Ambarın çözdüğü üç temel sorunu açıklamak.</li>
+<li>Ambar, göl ve göl evi arasındaki farkı değerlendirmek.</li>
+<li>Katmanlı mimarinin sorumluluklarını sıralamak.</li>
+<li>Ambarın çözmediği problemleri tanımak.</li>
+<li>Bir kurumda ilk adımı planlamak.</li>
+</ul>
+</div>
+
+<section id="b1-konu-1">
+<h2>1. Neden Ayrı Bir Sistem?</h2>
+
+<p>Bir kurumun sipariş sistemi, gün içinde binlerce küçük işlem yapar: stok düş, sipariş yaz, fatura
+kes. Aynı veritabanında “geçen yılın aynı ayına göre bölge bazında kâr marjı nedir?” sorusunu
+çalıştırmak, işlemleri yavaşlatır. Sorgu milyonlarca satırı tarar, kilitleri uzun süre tutar,
+kullanıcılar bekler.</p>
+<p>Bu yüzden analiz yükü ayrı bir sisteme taşınır. Amaç yalnızca hız değildir: analiz, veriyi farklı
+bir biçimde ister. İşlem sistemi <em>şu anki doğru durumu</em> korur; analiz sistemi
+<em>zaman içindeki eğilimi</em> sorar. <a href="../dipnotlar.html#dn-01" class="footnote-ref" id="ref-dn-01">[1]</a></p>
+<figure id="sekil-1-1">
+<img src="gorseller/sekil_1_1.svg" alt="OLTP ve OLAP." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.1.</strong> İşlem yükü ile analiz yükünün satır erişimi, şema ve kullanıcı sayısı açısından karşılaştırması.</figcaption>
+</figure>
+<p>Bu ayrım, ambarın tanımını verir: <strong>konuya göre düzenlenmiş, zaman damgalı, değişmez ve
+analiz için bütünleşmiş veri deposu</strong>. Dört sözcük, dört tasarım kararıdır. Konuya göre:
+müşteri, ürün, satış; uygulamaya göre değil. Zaman damgalı: her kayıt bir ana taşır. Değişmez:
+yüklenen veri güncellenmez, yeni sürüm eklenir. Bütünleşmiş: aynı müşteri, tüm kaynaklarda aynı
+anahtarla temsil edilir.</p>
+
+</section>
+<section id="b1-konu-2">
+<h2>2. Ambarın Çözdüğü Sorunlar</h2>
+
+<p>Ambar üç somut sorunu çözer. Birincisi <strong>tutarlılık</strong>: aynı “aktif müşteri” tanımı
+pazarlamada, finansta ve operasyonda farklı hesaplanıyorsa, toplantılar tanım tartışmasıyla geçer.
+Ambar tek tanımı dayatır.</p>
+<p>İkincisi <strong>tarihsel birikim</strong>: işlem sistemi eski kayıtları arşivler veya siler.
+Ambar, “üç yıl önce bu ürünü alan müşteriler şimdi ne alıyor?” sorusunu yanıtlayabilmek için geçmişi
+korur. Üçüncüsü <strong>performans ayrımı</strong>: analiz sorguları işlem sistemini yavaşlatmaz.</p>
+<figure id="sekil-1-3">
+<img src="gorseller/sekil_1_3.svg" alt="Gecikme dağılımı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.3.</strong> İşlem ve analiz sorgularının süre dağılımı; analizde uzun kuyruk.</figcaption>
+</figure>
+<p>Bu üçü sağlanmadığında ambar bir “kopya veritabanı” olmaktan öteye geçmez. Projenin başarısı,
+teknik altyapıdan çok tanım disiplinine bağlıdır. <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+<div class="kod-blok" id="tanim_farki">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tanim_farki.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="com">-- Aynı soru, iki farklı tanımla iki farklı sayı üretir</span>
+<span class="com">-- Tanım A: son 30 günde en az bir sipariş</span>
+<span class="kw">select</span> count(<span class="kw">distinct</span> musteri_no) <span class="kw">as</span> aktif_a
+<span class="kontrol">from</span>   siparis
+<span class="kw">where</span>  tarih &gt;= current_date - interval <span class="str">'30 day'</span>;
+
+<span class="com">-- Tanım B: son 30 günde iptal edilmemiş en az bir sipariş</span>
+<span class="kw">select</span> count(<span class="kw">distinct</span> musteri_no) <span class="kw">as</span> aktif_b
+<span class="kontrol">from</span>   siparis
+<span class="kw">where</span>  tarih &gt;= current_date - interval <span class="str">'30 day'</span>
+  <span class="kw">and</span>  durum &lt;&gt; <span class="str">'IPTAL'</span>;</code></pre>
+</div>
+</div>
+<p>İki sorgu da doğru; soru aynı değil. Ambar, bu tanımı tek yerde tutar: bir görünüm (view) veya
+bir ölçü tanımı. Raporlar bu tanımı kullanır, kendi tanımlarını değil.</p>
+
+</section>
+<section id="b1-konu-3">
+<h2>3. Katmanlı Mimari</h2>
+
+<p>Ambar tek bir tablo değil, katmanlardan oluşan bir hattır. <strong>Kaynak</strong> katmanı işlem
+sistemleri ve dosyalardır. <strong>Hazırlık</strong> (staging) katmanı, kaynaktan alınan ham kopyayı
+tutar; dönüşüm burada başlar ve hata ayıklama burada yapılır. <strong>Çekirdek</strong> katmanı
+bütünleşmiş, normalize veya boyut modeline göre düzenlenmiş veriyi taşır. <strong>Veri martı</strong>
+ise tek bir iş biriminin ihtiyacına göre daraltılmış görünümdür.</p>
+<figure id="sekil-1-2">
+<img src="gorseller/sekil_1_2.svg" alt="Katmanlı ambar mimarisi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.2.</strong> Kaynaktan hazırlığa, çekirdekten veri martına dört katman ve aralarındaki ETL hattı.</figcaption>
+</figure>
+<p>Katmanların faydası, hatanın yerini göstermesidir. Rapor yanlışsa üç soru sorulur: kaynak doğru
+mu, hazırlık doğru mu, dönüşüm doğru mu? Her katmanın kendi testi olduğunda bu üç soru dakikalar
+içinde yanıtlanır. <a href="../dipnotlar.html#dn-03" class="footnote-ref" id="ref-dn-03">[3]</a></p>
+<div class="kod-blok" id="katmanlar">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">katmanlar.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code><span class="com">-- Katman şemaları ayrı tutulur; yetkiler de ayrı verilir</span>
+<span class="kw">create</span> <span class="kw">schema</span> <span class="kontrol">if</span> <span class="kw">not</span> <span class="kw">exists</span> staging;
+<span class="kw">create</span> <span class="kw">schema</span> <span class="kontrol">if</span> <span class="kw">not</span> <span class="kw">exists</span> cekirdek;
+<span class="kw">create</span> <span class="kw">schema</span> <span class="kontrol">if</span> <span class="kw">not</span> <span class="kw">exists</span> mart;
+
+<span class="com">-- Hazırlık: ham kopya + yükleme izi</span>
+<span class="kw">create</span> <span class="kw">table</span> staging.siparis_ham (
+    kaynak_id      <span class="type">bigint</span>,
+    ham_veri       <span class="type">jsonb</span>        <span class="kw">not</span> null,
+    yukleme_zamani <span class="type">timestamptz</span>  <span class="kw">not</span> null <span class="kw">default</span> now(),
+    parti_no       <span class="type">integer</span>      <span class="kw">not</span> null
+);
+
+<span class="com">-- Çekirdek: iş anahtarı ve geçerlilik</span>
+<span class="kw">create</span> <span class="kw">table</span> cekirdek.musteri (
+    musteri_sk   <span class="type">bigserial</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    musteri_no   <span class="type">varchar</span>(<span class="num">20</span>) <span class="kw">not</span> null,
+    ad           <span class="type">varchar</span>(<span class="num">120</span>) <span class="kw">not</span> null,
+    gecerli_bas  <span class="type">date</span> <span class="kw">not</span> null,
+    gecerli_bit  <span class="type">date</span> <span class="kw">not</span> null <span class="kw">default</span> <span class="type">date</span> <span class="str">'9999-12-31'</span>,
+    guncel       <span class="type">boolean</span> <span class="kw">not</span> null <span class="kw">default</span> true
+);</code></pre>
+</div>
+</div>
+<p>Şema ayrımı yalnızca düzen değil, güvenlik kararıdır. Rapor kullanıcısı
+<code>mart</code> şemasını okur; <code>staging</code> şemasına erişemez. Böylece ham veriye
+yanlışlıkla dayanan rapor yazılamaz.</p>
+
+</section>
+<section id="b1-konu-4">
+<h2>4. Ambar Neyi Çözmez?</h2>
+
+<p>Ambar her derde deva değildir. Gerçek zamanlı operasyonel karar gerekiyorsa (saniyeler içinde
+stok yönlendirme), ambarın gece yüklenen yapısı yetersizdir; akış işleme gerekir. Veri kalitesi
+kaynakta bozuksa, ambar bunu düzeltemez; yalnızca görünür kılar.</p>
+<p>Ayrıca ambar, kurumsal bir anlaşma olmadan kurulamaz. “Aktif müşteri” tanımı üzerinde uzlaşma
+yoksa, teknik olarak kusursuz bir ambar bile tartışmayı bitirmez. En sık başarısızlık nedeni
+teknoloji değil, sahiplenme eksikliğidir. <a href="../dipnotlar.html#dn-04" class="footnote-ref" id="ref-dn-04">[4]</a></p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>Ambarı “tüm raporları tek yerde toplama” projesi olarak başlatmak. Bu hedef ölçülemez ve
+sınırsızdır. Bunun yerine üç somut soru seçin: “bölge bazında aylık kâr”, “müşteri kayıp oranı”,
+“stok devir hızı”. İlk teslim bu üç soruyu doğru yanıtlasın.</p>
+
+</div>
+
+</section>
+<section id="b1-konu-5">
+<h2>5. İlk Adım</h2>
+
+<p>Bir kurumda ambar çalışması üç adımla başlar. Birincisi <strong>soru envanteri</strong>: hangi
+kararlar hangi veriyle veriliyor? İkincisi <strong>tanım sözlüğü</strong>: ölçülerin ve boyutların
+tek cümlelik tanımları. Üçüncüsü <strong>kaynak haritası</strong>: her alan hangi sistemden, hangi
+kuralla geliyor?</p>
+<p>Bu üç belge, teknik kurulumdan önce gelir. Bir haftalık çalışma, altı aylık yeniden tasarımı
+önler. Teknoloji seçimi (bulut, açık kaynak, ticari) bu belgelerden sonra anlamlıdır.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Perakende zinciri</p>
+
+<p>Kırk şubeli bir perakende zinciri, her ay on beş ayrı Excel raporuyla yönetiliyor. Aynı “günlük
+ciro” üç farklı sayı olarak geliyor; toplantıların yarısı hangi sayının doğru olduğunu tartışmakla
+geçiyor.</p>
+<p>Ekip önce tanım sözlüğü yazar: ciro, iade, brüt kâr, sepet ortalaması. Sonra üç kaynağı
+(kasa, e-ticaret, muhasebe) tek boyut modeline bağlar. İlk teslim yalnızca iki raporu kapsar ama
+sayılar tutarlıdır. Tartışma biter; güven başlar.</p>
+
+</div>
+
+</section>
+<section id="b1-konu-6">
+<h2>6. Başarıyı Ölçmek</h2>
+
+<p>Bir ambar projesinin başarısı, kurulan tablo sayısıyla değil kullanımla ölçülür. Sağlıklı üç
+gösterge vardır: raporların kaçı ambardan üretiliyor, yeni soru yanıtlama süresi ne kadar kısaldı,
+ve sayı tutarsızlığı şikâyeti azaldı mı?</p>
+<p>İlk gösterge, gölge Excel raporlarının hâlâ dolaşımda olup olmadığını gösterir. İkincisi, modelin
+esnekliğini ölçer: yeni bir boyut eklemek haftalar mı alıyor, saatler mi? Üçüncüsü, güvenin
+göstergesidir. Üçü birlikte okunmalıdır; tek başına hiçbiri yeterli değildir.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>İlk altı ayda her rapor talebini kaydedin: kim, hangi soru, kaç dakikada yanıtlandı. Bu kayıt,
+projenin değerini somut biçimde gösterir ve sonraki yatırımın gerekçesini oluşturur.</p>
+
+</div>
+<p>Ambar, veriyi değil kararı merkeze alan bir sistemdir. Bu bakış açısı korunduğunda, teknik
+ayrıntılar doğru soruların peşinden gelir.</p>
+
+</section>
+
+<section id="b1-konu-7">
+<h2>7. Veriden Bilgeliğe: DIKW Zinciri</h2>
+
+<p>Bir veri ambarına yatırım yapılırken sorulan soru çoğu zaman yanlış kurulur: “Kaç terabayt
+saklayacağız?” Oysa ambarın çıktısı bayt değil, karar kalitesidir. Bu nedenle ambarı,
+veriden bilgeliğe uzanan zincirin altyapısı olarak okumak gerekir. Zincirin her halkası farklı
+bir soruyu yanıtlar ve her halka bir öncekinin doğruluğuna mahkûmdur.</p>
+
+<p><strong>Veri</strong>, anlam kazanmamış ham kayıttır: “2025-03-14 09:41, İzmir şubesi, 1.250 TL”.
+Tek başına bir işlem satırıdır; kimin, neden aldığını söylemez. <strong>Enformasyon</strong>,
+verinin bağlama oturtulmuş hâlidir: “Mart ayında İzmir şubesi cirosu 1,2 milyon TL”.
+Burada toplama, gruplama ve zaman ekseni devreye girmiştir; soru “ne, kim, ne zaman, nerede”
+sorusudur. <strong>Bilgi</strong>, enformasyonun nedenini ve nasılını kurar: “İzmir cirosu düştü
+çünkü iki büyük bayi mart başında stok politikasını değiştirdi”. Bu aşamada ambar tek başına
+yetmez; kaynak sistemler, saha bilgisi ve analist yorumu gerekir.</p>
+
+<p><strong>Anlayış</strong>, bilgiyi kurala dönüştürür: “Bayi stok politikası değiştiğinde
+ciro iki hafta içinde yüzde 12 geriliyor”. Artık bir nedensellik iddiası ve tekrarlanabilir
+bir gözlem vardır. <strong>Bilgelik</strong> ise kuralı yeni duruma taşır: “Yeni bayi
+sözleşmesinde asgari stok taahhüdü isteyelim; bu, marj kaybını önler”. Bilgelik, ambarın
+içinde üretilmez; ambarın sağladığı kanıtla insanın verdiği karardır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — DIKW zincirinin ambar karşılıkları</caption>
+<thead><tr><th>Düzey</th><th>Soru</th><th>Ambar nesnesi</th><th>Doğrulama</th></tr></thead>
+<tbody>
+<tr><td>Veri</td><td>Ne kaydedildi?</td><td>Ham tablo, işlem satırı</td><td>Satır sayısı ve anahtar tekilliği</td></tr>
+<tr><td>Enformasyon</td><td>Ne oldu?</td><td>Toplama tablosu, KPI görünümü</td><td>Kaynakla mutabakat</td></tr>
+<tr><td>Bilgi</td><td>Neden oldu?</td><td>Boyut kırılımı, karşılaştırma</td><td>Alternatif açıklamaların elenmesi</td></tr>
+<tr><td>Anlayış</td><td>Hangi kural geçerli?</td><td>Segment analizi, model</td><td>Out-of-time test</td></tr>
+<tr><td>Bilgelik</td><td>Ne yapmalı?</td><td>Karar kaydı, senaryo</td><td>Karar sonrası ölçüm</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Zincirin pratik sonucu şudur: ambar ekibi ilk üç düzeyi kurmakla yükümlüdür, son iki düzeyde
+iş birimleriyle ortak çalışır. Bu iş bölümü yazılmadığında iki uç hata doğar. Birincisi, ekip
+her şeyi kendisi yorumlamaya çalışır ve iş bağlamını bilmediği için yanlış nedensellik kurar.
+İkincisi, iş birimi ham tabloyu doğrudan okur ve kendi tanımını üretir; aynı KPI iki departmanda
+iki farklı sayı olur.</p>
+
+<div class="kod-blok" id="dikw_kpi_sorgusu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dikw_kpi_sorgusu.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code><span class="com">-- Enformasyon düzeyi: aylık ciro ve önceki aya göre değişim</span>
+<span class="kw">with</span> aylik <span class="kw">as</span> (
+  <span class="kw">select</span> tarih_yil,
+         tarih_ay,
+         <span class="fn">sum</span>(tutar) <span class="kw">as</span> ciro
+  <span class="kontrol">from</span>   ambar.f_satis
+  <span class="kw">group</span>  <span class="kw">by</span> tarih_yil, tarih_ay
+)
+<span class="kw">select</span> tarih_yil, tarih_ay, ciro,
+       <span class="fn">round</span>(<span class="num">100</span> * (ciro - <span class="fn">lag</span>(ciro) <span class="kw">over</span> (<span class="kw">order</span> <span class="kw">by</span> tarih_ay)) / <span class="fn">lag</span>(ciro) <span class="kw">over</span> (<span class="kw">order</span> <span class="kw">by</span> tarih_ay), <span class="num">1</span>) <span class="kw">as</span> degisim_yuzde
+<span class="kontrol">from</span>   aylik
+<span class="kw">order</span>  <span class="kw">by</span> tarih_ay;</code></pre>
+</div>
+</div>
+
+<p>Sorgunun çıktısı “Mart cirosu 1,2 milyon, Şubat'a göre yüzde 8 düşük” der. Bu bir
+enformasyondur, bilgi değildir. Bilgiye geçmek için aynı düşüşün kanal, ürün grubu ve bayi
+kırılımında nerede yoğunlaştığına bakılır. Eğer düşüş yalnızca iki bayide ve yalnızca bir ürün
+grubunda ise açıklama yerelleşir; tüm kanallarda benzer düşüş varsa makro bir neden aranır.
+Bu ayrımı yapmadan “ciro düştü, kampanya yapalım” demek, zincirin üçüncü halkasını atlamaktır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Ambarı “tüm veriyi saklayan yer” olarak tanımlamak, DIKW zincirinin ilk halkasında takılıp
+kalmaktır. Her yeni kaynağı modele ekleyip hiçbir KPI'ya bağlamayan ekipler, iki yıl sonra
+binlerce tablo ve tek bir güvenilir rapor üretemeyen bir yapıyla karşılaşır. Yeni tablo
+önerisi, “hangi kararı değiştirecek?” sorusuna yazılı cevap vermeden kabul edilmemelidir.</p>
+</div>
+
+<p>Ölçülebilir kural şudur: her mart tablosu en az bir onaylı KPI tanımına bağlanır ve bu bağ
+veri sözlüğünde yazılıdır. Çeyrek sonunda son 90 günde sorgulanmamış mart tablolarının oranı
+yüzde 15'i geçiyorsa model şişmiştir; tablolar arşive alınır veya birleştirilir. Bu tek ölçüt,
+ambarın veri deposuna dönüşmesini engelleyen en ucuz denetimdir.</p>
+
+<p>Son bir uyarı: zincir tek yönlü değildir. Bilgelik aşamasında verilen karar, yeni veri
+üretir; kampanya sonucu yeni bir işlem satırı olarak ambara döner. Bu geri besleme döngüsü
+kurulmazsa kurum aynı hatayı her çeyrek tekrar eder. Bu nedenle her önemli kararın ardından
+“beklenen etki neydi, gerçekleşen ne oldu” sorusu ambarda ölçülür ve karar kaydına işlenir.</p>
+
+</section>
+<section id="b1-konu-8">
+<h2>8. Büyük Verinin Bileşenleri ve Ambarın Sınırı</h2>
+
+<p>Büyük veri, tek bir teknoloji değil bir ölçek ve çeşitlilik sorunudur. Kaynaklarda sık
+anılan üç bileşen <strong>hacim</strong>, <strong>hız</strong> ve <strong>çeşitlilik</strong>tir;
+sonradan <strong>doğruluk</strong> ve <strong>değer</strong> eklenerek beşe çıkarılır. Bu
+bileşenler ambar tasarımını doğrudan etkiler, çünkü her biri farklı bir mimari kararı zorlar.</p>
+
+<p><strong>Hacim</strong>, tek makineye sığmayan veri demektir. Ambar tarafında bu, bölümleme,
+sütun bazlı saklama ve toplama tablolarıyla karşılanır. <strong>Hız</strong>, verinin üretildiği
+anda işlenmesi gereğidir; saniyede binlerce olay üreten bir lojistik sensörü, gece yüklenen
+bir dosyadan farklı bir hat gerektirir. <strong>Çeşitlilik</strong> ise yapısal tablo, yarı
+yapısal JSON ve yapısız metin ve görüntünün aynı kurumda birlikte bulunmasıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Büyük veri bileşenlerinin ambar karşılığı</caption>
+<thead><tr><th>Bileşen</th><th>Belirti</th><th>Ambar kararı</th><th>Yanlış karar</th></tr></thead>
+<tbody>
+<tr><td>Hacim</td><td>Tek tabloda milyarlarca satır</td><td>Bölümleme, sütun saklama, toplama</td><td>Tüm veriyi tek tabloda tutmak</td></tr>
+<tr><td>Hız</td><td>Saniyeler içinde karar gereği</td><td>Akış hattı, mikro-parti</td><td>Her şeyi gece yüklemek</td></tr>
+<tr><td>Çeşitlilik</td><td>JSON, log, metin, görüntü</td><td>Gölde ham, ambarda modellenmiş</td><td>Her formatı ilişkisel tabloya zorlamak</td></tr>
+<tr><td>Doğruluk</td><td>Eksik, çelişkili kayıt</td><td>Kural kataloğu, karantina</td><td>Hatayı sessizce düzeltmek</td></tr>
+<tr><td>Değer</td><td>Veri var, karar yok</td><td>KPI bağı, kullanım ölçümü</td><td>Biriktirmeyi başarı saymak</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Buradaki kritik ayrım şudur: büyük veri teknolojileri ham veriyi işlemek için, veri ambarı
+ise tanımlı soruları tutarlı yanıtlamak için tasarlanmıştır. Bir kurumun ikisine de ihtiyacı
+vardır, ama aynı katmanda değil. Ham olaylar gölde veya akış deposunda tutulur; temizlenmiş,
+anahtarlanmış ve tanımlanmış hâli ambara yazılır. Bu ayrım yapılmadığında ambar, yarı yapısal
+dosyaların sorgulandığı yavaş bir dosya sistemine dönüşür.</p>
+
+<p>Çeşitliliğin bir yanı da ilişkisel olmayan kaynaklardır. Belge veritabanı, anahtar-değer
+deposu ve geniş sütunlu tablolar, ambarın yerini almaz; ambarın besleyicisi olur. Bir sipariş
+sisteminin belge veritabanında tutulması mantıklıdır çünkü sipariş şeması müşteriye göre
+değişir. Aynı siparişlerin aylık ciro analizi için ambara taşınması da mantıklıdır çünkü
+analiz şeması sabittir. Karar ölçütü, erişim biçimidir: tek kaydı kimliğiyle okuyan sistem
+belge deposunda, milyonlarca kaydı gruplayan analiz ambarda çalışır.</p>
+
+<div class="kod-blok" id="veri_profili_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">veri_profili.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.read_csv(<span class="str">"siparisler.csv"</span>, parse_dates=[<span class="str">"tarih"</span>])
+
+profil = pd.DataFrame({
+    <span class="str">"tip"</span>: df.dtypes.astype(<span class="fn">str</span>),
+    <span class="str">"eksik_oran"</span>: df.isna().mean().<span class="fn">round</span>(<span class="num">3</span>),
+    <span class="str">"tekil"</span>: df.nunique(),
+    <span class="str">"satir"</span>: <span class="fn">len</span>(df),
+})
+profil[<span class="str">"tekil_oran"</span>] = (profil[<span class="str">"tekil"</span>] / profil[<span class="str">"satir"</span>]).<span class="fn">round</span>(<span class="num">3</span>)
+
+<span class="com"># Ambar anahtarı olabilecek sütunlar: tekil_oran = 1.0</span>
+adaylar = profil[profil[<span class="str">"tekil_oran"</span>] == <span class="num">1.0</span>].index.tolist()
+<span class="fn">print</span>(profil.sort_values(<span class="str">"eksik_oran"</span>, ascending=<span class="kw">False</span>))
+<span class="fn">print</span>(<span class="str">"Anahtar adayları:"</span>, adaylar)</code></pre>
+</div>
+</div>
+
+<p>Bu profil çıktısı, ham dosyanın ambara uygun olup olmadığını gösterir. Eksik oranı yüksek
+bir sütun boyut özniteliği olarak aday değildir; tekil oranı 1.0 olan sütun ise doğal anahtar
+adayıdır. Ancak tek başına tekil oran yetmez: anahtarın iş anlamı da doğrulanmalıdır. Bir
+tarih sütunu teknik olarak tekil olabilir, ama müşteri boyutunun anahtarı olamaz.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu</p>
+<p>Bir perakende zinciri, mağaza sensörlerinden gelen ziyaretçi sayısını ambara eklemek ister.
+Sensör verisi saniyede 400 olay üretir ve günlük 34 milyon satır tutar. Ekip, bu veriyi doğrudan
+f_satis tablosuna eklemeye çalışır; tablo üç ayda 900 milyon satıra çıkar ve raporlar 40 saniyeden
+6 dakikaya uzar. Çözüm, ham olayları gölde tutup saatlik toplamlara indirmek ve ambara yalnızca
+mağaza-gün düzeyinde 12 bin satır yazmaktır. Rapor süresi 3 saniyeye iner, saklama maliyeti
+yüzde 70 azalır.</p>
+</div>
+
+<p>Ölçülebilir kural: ambara giren her yeni kaynak için “en düşük kullanışlı tahıl” yazılır.
+Sensör örneğinde bu tahıl mağaza-gün'dür, olay değildir. Ham olay gerekirse gölden okunur.
+Bu kural yazılmadığında ambar, gölün yavaş bir kopyasına dönüşür ve büyük verinin hız avantajı
+kaybolur.</p>
+
+</section>
+<section id="b1-konu-9">
+<h2>9. Ambarın Ekonomisi: Maliyet ve Fayda</h2>
+
+<p>Ambar projeleri teknik olarak başarılı, ekonomik olarak başarısız olabilir. Bunun nedeni
+çoğu zaman maliyetin görünür, faydanın görünmez olmasıdır. Depolama faturası aylık gelir,
+ama “raporlama süresi 3 günden 2 saate indi” bilgisi kimsenin ekranında durmaz. Bu asimetriyi
+gidermek için ambarı bir yatırım gibi, getirisi ölçülen bir varlık gibi yönetmek gerekir.</p>
+
+<p>Maliyet tarafı dört kalemden oluşur. <strong>Altyapı</strong>, depolama ve hesaplama
+birimleridir; bulut ambarında sorgu başına ödenen tutar buraya girer. <strong>İnsan</strong>,
+veri mühendisi, analist ve veri sahibi zamanıdır; çoğu projede altyapıdan büyüktür.
+<strong>Değişim</strong>, kaynak sistemlerdeki her şema değişikliğinin hatta yaptığı bakım
+işidir. <strong>Fırsat maliyeti</strong> ise yanlış veya geç veriyle alınan kararların
+kaybettirdiği gelirdir; en zor ölçülen ama en büyük kalemdir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Ambar maliyet kalemleri ve ölçüm yöntemi</caption>
+<thead><tr><th>Kalem</th><th>Örnek birim</th><th>Ölçüm</th><th>Azaltma yolu</th></tr></thead>
+<tbody>
+<tr><td>Depolama</td><td>TB/ay</td><td>Katalog raporu</td><td>Bölüm arşivi, sıkıştırma</td></tr>
+<tr><td>Hesaplama</td><td>Sorgu saati</td><td>İş yükü deposu</td><td>Toplama tablosu, budama</td></tr>
+<tr><td>İnsan</td><td>Adam-gün</td><td>İş kaydı</td><td>Otomasyon, şablon</td></tr>
+<tr><td>Değişim</td><td>Olay başına saat</td><td>Değişiklik kaydı</td><td>Sözleşme, şema testi</td></tr>
+<tr><td>Fırsat</td><td>Kayıp gelir</td><td>Karar günlüğü</td><td>Veri SLA'sı, tazelik</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Fayda tarafında üç ölçü kullanılabilir. Birincisi <strong>zaman kazancı</strong>: analistin
+raporu hazırlama süresi ile ambar sonrası süre arasındaki fark, kişi-saat olarak ölçülür.
+İkincisi <strong>karar hızı</strong>: bir sorunun sorulmasından yanıtlanmasına kadar geçen
+süre. Üçüncüsü <strong>karar isabeti</strong>: ambar verisiyle alınan kararların, önceden
+tanımlanmış başarı ölçütüne göre ne kadarının hedefi tuttuğu. Üçüncüsü en değerlisi, ama
+en geç ölçülenidir; bu yüzden projeye başlarken ölçüm yöntemi de yazılmalıdır.</p>
+
+<div class="kod-blok" id="kullanim_maliyet_sorgusu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kullanim_maliyet.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="com">-- Son 30 günde tablo bazlı sorgu sayısı ve taranan veri</span>
+<span class="kw">select</span> tablo_adi,
+       <span class="fn">count</span>(*) <span class="kw">as</span> sorgu_sayisi,
+       <span class="fn">sum</span>(taranan_bayt) / <span class="num">1024</span> / <span class="num">1024</span> / <span class="num">1024</span> <span class="kw">as</span> taranan_gb,
+       <span class="fn">max</span>(calisma_zamani_ms) <span class="kw">as</span> en_uzun_ms
+<span class="kontrol">from</span>   yonetim.sorgu_gunlugu
+<span class="kw">where</span>  calisma_zamani &gt;= <span class="fn">current_date</span> - <span class="kw">interval</span> <span class="str">'30'</span> <span class="kw">day</span>
+<span class="kw">group</span>  <span class="kw">by</span> tablo_adi
+<span class="kw">order</span>  <span class="kw">by</span> taranan_gb <span class="kw">desc</span>;
+
+<span class="com">-- Hiç sorgulanmayan tablolar: arşiv adayı</span>
+<span class="kw">select</span> t.tablo_adi
+<span class="kontrol">from</span>   katalog.tablolar t
+<span class="kw">left</span> <span class="kw">join</span> yonetim.sorgu_gunlugu g <span class="kw">on</span> g.tablo_adi = t.tablo_adi
+<span class="kw">where</span>  g.tablo_adi <span class="kw">is null</span>;</code></pre>
+</div>
+</div>
+
+<p>Bu iki sorgu, maliyet tartışmasını duygudan çıkarıp sayıya oturtur. Taranan gigabaytı yüksek
+ve sorgu sayısı düşük tablolar genellikle yanlış tasarlanmış demektir: ya gereğinden geniş
+tutulmuş ya da toplama tablosu eksiktir. Hiç sorgulanmayan tablolar ise ya unutulmuştur ya da
+kimse varlığını bilmiyordur; iki durumda da maliyeti vardır.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi kontrol listesi</p>
+<ul>
+<li>Her mart tablosunun bir KPI sahibi ve bir tazelik hedefi yazılı mı?</li>
+<li>Son 90 günde sorgulanmayan tablo oranı yüzde 15'in altında mı?</li>
+<li>En pahalı 10 sorgunun toplam maliyeti bütçenin yüzde 30'unu aşıyor mu?</li>
+<li>Her rapor için “hangi kararı değiştirir” sorusunun cevabı kayıtlı mı?</li>
+<li>Fayda ölçümü için başlangıç değerleri proje başında alınmış mı?</li>
+</ul>
+</div>
+
+<p>Son olarak, ekonomik denetim yılda bir yapılan bir tören değil sürekli bir alışkanlık
+olmalıdır. Aylık on dakikalık bir gözden geçirme, üç tabloyu arşive alır ve bir toplama
+tablosunu günceller. Yıllık büyük temizlik ise genellikle çok geç kalır, çünkü o noktada
+kimse hangi tablonun neden var olduğunu hatırlamaz. Küçük ve sık denetim, ambarın ekonomik
+ömrünü uzatan tek yöntemdir.</p>
+
+</section>
+<section id="b1-konu-10">
+<h2>10. Tek Doğruluk Kaynağı ve KPI Sözleşmesi</h2>
+
+<p>“Tek doğruluk kaynağı” ifadesi çoğu sunumda yanlış anlaşılır. Kastedilen, kurumda tek bir
+tablo olması değil, aynı sorunun tek bir tanımla yanıtlanmasıdır. Ciro, aktif müşteri, iade
+oranı gibi kavramların her birinin tek bir sahibi, tek bir formülü ve tek bir para birimi
+kuralı olmalıdır. Aksi hâlde iki departman aynı toplantıya iki farklı ciro rakamıyla gelir ve
+tartışma verinin doğruluğuna kayar; asıl karar ertelenir.</p>
+
+<p>KPI sözleşmesi, bu tekilliği yazıya geçiren belgedir. İçinde beş alan bulunur: tanım,
+formül, kaynak tablolar, sahiplik ve tazelik hedefi. Tanım iş dilinde yazılır: “Ciro, KDV hariç,
+iade düşülmüş, aynı gün içinde iptal edilen siparişler hariç satış tutarıdır.” Formül teknik
+olarak yazılır ve hangi satırların dışlandığını açıkça belirtir. Kaynak alanı, hangi gerçek
+tablo ve hangi tarih boyutunun kullanıldığını söyler. Sahiplik, sayının doğruluğundan kimin
+sorumlu olduğunu; tazelik ise sayının en geç ne zaman güncellenmiş olması gerektiğini belirtir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Örnek KPI sözleşmesi alanları</caption>
+<thead><tr><th>Alan</th><th>Örnek değer</th><th>Boş bırakılırsa doğan sorun</th></tr></thead>
+<tbody>
+<tr><td>Tanım</td><td>KDV hariç, iade düşülmüş net satış</td><td>Brüt ve net ciro karışır</td></tr>
+<tr><td>Formül</td><td>sum(tutar) - sum(iade_tutar)</td><td>Analist kendi formülünü yazar</td></tr>
+<tr><td>Kaynak</td><td>f_satis, d_tarih, d_kanal</td><td>Farklı tablo sürümleri kullanılır</td></tr>
+<tr><td>Sahiplik</td><td>Finans Kontrol Müdürü</td><td>Kimse düzeltme yetkisi almaz</td></tr>
+<tr><td>Tazelik</td><td>Her gün 07:00'ye kadar</td><td>Saat 10'da hâlâ dünün verisi görünür</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Sözleşmenin en çok atlanan alanı istisnalardır. İade, iptal, hediye çeki, kur farkı ve
+yeniden düzenlenen faturalar ciro tanımını değiştirir. Bu istisnalar yazılmazsa aynı ay için
+iki farklı sonuç çıkar ve fark, genellikle ay kapanışında ortaya çıkar. İyi bir sözleşmede
+“hariç tutulanlar” listesi, “dahil edilenler” kadar uzundur.</p>
+
+<div class="kod-blok" id="kpi_sozlesmesi_kontrol">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kpi_sozlesmesi_kontrol.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="com">-- KPI sözleşmesindeki istisnaların gerçekten uygulandığını denetler</span>
+<span class="kw">select</span> <span class="fn">count</span>(*) <span class="kw">as</span> ihlal_sayisi
+<span class="kontrol">from</span>   ambar.f_satis f
+<span class="kw">join</span>   ambar.d_durum d <span class="kw">on</span> d.durum_sk = f.durum_sk
+<span class="kw">where</span>  <span class="num">20250101</span> &lt;= f.tarih_sk <span class="kw">and</span> <span class="num">20251231</span> &gt;= f.tarih_sk
+  <span class="kw">and</span>  (
+        (d.durum_adi = <span class="str">'IPTAL'</span> <span class="kw">and</span> f.net_tutar &lt;&gt; <span class="num">0</span>)
+     <span class="kw">or</span> (d.durum_adi = <span class="str">'IADE'</span> <span class="kw">and</span> f.net_tutar &gt; <span class="num">0</span>)
+     <span class="kw">or</span> (f.kdv_dahil_mi <span class="kw">and</span> f.net_tutar = f.brut_tutar)
+  );
+
+<span class="com">-- Beklenen sonuç: 0. Sıfırdan farklı her satır sözleşme ihlalidir.</span>
+<span class="com">-- Denetim, her gece yüklemeden sonra test paketinde çalışır.</span></code></pre>
+</div>
+</div>
+
+<p>Bu denetim, sözleşmenin kâğıtta kalmadığını kanıtlar. İhlal sayısı sıfır değilse iki olasılık
+vardır: ya dönüşüm kuralı yanlış uygulanıyordur ya da sözleşme gerçek iş akışını kapsamıyordur.
+İkinci durum daha sık görülür; sözleşme sahibiyle konuşup istisna listesi güncellenir. Böylece
+belge ile kod aynı yönde evrilir.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+<p>KPI sözleşmesi bir kez yazılıp arşivlenen bir belge değildir. Her çeyrek gözden geçirilir;
+iş kuralı değiştiğinde sürüm numarası artırılır ve eski sürüm saklanır. Böylece “geçen yılın
+cirosu neden farklı” sorusu, veri hatası değil tanım değişikliği olarak yanıtlanabilir.</p>
+</div>
+
+<p>Ölçülebilir kural: onaylı her KPI için sözleşme alanlarının doluluk oranı yüzde 100 olmalı;
+tanımsız KPI panelde yayınlanamaz. Yeni bir panel talebi geldiğinde ilk soru “bu ölçünün
+sözleşmesi var mı” olur. Yoksa önce sözleşme yazılır, sonra sorgu. Bu sıra tersine dönerse
+panel, tanımsız sayıların sergilendiği bir vitrine dönüşür.</p>
+
+</section>
+<section id="b1-konu-11">
+<h2>11. Ambar Projesinde İlk 90 Gün</h2>
+
+<p>Ambar projelerinin çoğu ilk altı ayda heyecanla başlar, ikinci yılda bakım borcuyla boğuşur.
+Bu eğriyi kırmak için ilk 90 günü üç aşamaya bölmek ve her aşamanın çıktısını yazılı hâle
+getirmek gerekir. İlk 30 gün keşif, ikinci 30 gün pilot, son 30 gün üretim ve devir aşamasıdır.</p>
+
+<p><strong>Keşif aşamasında</strong> amaç teknoloji seçmek değil, soruyu netleştirmektir. Üç
+görüşme yapılır: kararı veren yönetici, raporu hazırlayan analist ve veriyi üreten kaynak
+sistem sahibi. Yöneticiye “hangi kararı hangi sıklıkla veriyorsunuz” sorusu sorulur; analiste
+“bu sayıyı bugün nasıl hesaplıyorsunuz” sorusu; kaynak sahibine “veri hangi alanlarda ve hangi
+kuralla tutuluyor” sorusu. Üç cevap birbiriyle çelişiyorsa asıl proje, çelişkiyi çözmektir.</p>
+
+<p>Keşif çıktısı dört maddeden oluşur: bir sayfalık kapsam, ölçülecek üç KPI, veri kaynakları
+listesi ve kabul ölçütleri. Kapsam “ne yapılmayacak” bölümünü de içerir; bu bölüm olmadan
+proje her hafta yeni bir taleple genişler. Kabul ölçütleri sayısal olur: “günlük yükleme
+07:00'den önce biter”, “kaynakla satır farkı binde birden azdır”, “panel 5 saniyede açılır”.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — İlk 90 günün aşamaları ve çıktıları</caption>
+<thead><tr><th>Aşama</th><th>Süre</th><th>Ana iş</th><th>Yazılı çıktı</th></tr></thead>
+<tbody>
+<tr><td>Keşif</td><td>1-30 gün</td><td>Paydaş görüşmesi, kaynak envanteri</td><td>Kapsam ve kabul ölçütleri</td></tr>
+<tr><td>Pilot</td><td>31-60 gün</td><td>Tek konu alanı, uçtan uca hat</td><td>Çalışan hat ve test paketi</td></tr>
+<tr><td>Üretim</td><td>61-90 gün</td><td>Zamanlama, alarm, devir</td><td>İşletim el kitabı ve sahiplik</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>Pilot aşamasında</strong> tüm kurumu kapsamak yerine tek bir konu alanı seçilir:
+satış, stok veya finans. Seçim ölçütü, verinin olgunluğu ve karar sahibinin erişilebilirliğidir.
+Pilotun amacı teknolojiyi kanıtlamak değil, ekip ritmini kurmaktır: haftalık gösterim, günlük
+hat çalıştırma, test başarısızlığında kimin ne yapacağının belli olması. Pilot bittiğinde
+tek bir rapor değil, tekrarlanabilir bir hat ve onun testleri teslim edilir.</p>
+
+<div class="kod-blok" id="kabul_olcutu_kontrol">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kabul_olcutu_kontrol.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="com">-- Kabul ölçütü 1: kaynak ve ambar satır sayısı farkı</span>
+<span class="kw">with</span> kaynak <span class="kw">as</span> (
+  <span class="kw">select</span> <span class="fn">count</span>(*) <span class="kw">as</span> adet <span class="kontrol">from</span> ham.siparis
+  <span class="kw">where</span>  tarih &gt;= <span class="fn">current_date</span> - <span class="kw">interval</span> <span class="str">'1'</span> <span class="kw">day</span>
+), ambar <span class="kw">as</span> (
+  <span class="kw">select</span> <span class="fn">count</span>(*) <span class="kw">as</span> adet <span class="kontrol">from</span> ambar.f_satis
+  <span class="kw">where</span>  tarih_sk = <span class="fn">to_char</span>(<span class="fn">current_date</span> - <span class="num">1</span>, <span class="str">'YYYYMMDD'</span>)::<span class="type">int</span>
+)
+<span class="kw">select</span> k.adet <span class="kw">as</span> kaynak_adet,
+       a.adet <span class="kw">as</span> ambar_adet,
+       <span class="fn">abs</span>(k.adet - a.adet)::<span class="type">numeric</span> / <span class="fn">nullif</span>(k.adet, <span class="num">0</span>) <span class="kw">as</span> fark_orani
+<span class="kontrol">from</span>   kaynak k <span class="kw">cross</span> <span class="kw">join</span> ambar a;
+
+<span class="com">-- Kabul: fark_orani &lt; 0.001 (binde bir)</span></code></pre>
+</div>
+</div>
+
+<p><strong>Üretim aşamasında</strong> üç şey yapılır: hattı zamanlayıcıya bağlamak, hata
+durumunda alarm kuracak ve işletim el kitabını yazmak. El kitabı, “hat kırıldığında ne
+yapılır” sorusunun cevabıdır; kim çalıştırır, hangi loglara bakar, hangi durumda yeniden
+denetir, hangi durumda kaynak ekibini arar. Bu belge olmadan proje, kuran ekibin telefonuna
+bağımlı kalır ve sürdürülebilir olmaz.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu</p>
+<p>Bir kamu kurumu, 14 ayrı birimden gelen bütçe verisini tek ambarda toplamak ister. İlk
+90 günde tüm birimleri kapsamaya çalışan ekip, 11 farklı tarih formatı ve 4 farklı kurum kodu
+şemasıyla boğuşur; ilk teslim 9 ay gecikir. İkinci denemede yalnızca iki birim pilot olarak
+seçilir, ortak tarih ve kurum kodu standardı yazılır, diğer birimler bu standarda taşınır.
+Pilot 7 haftada üretime geçer, kalan birimler 5 ayda eklenir.</p>
+</div>
+
+<p>Ölçülebilir kural: 90. günün sonunda üç nesne yoksa proje durdurulup kapsam yeniden
+tanımlanır. Bunlar çalışan bir hat, yazılı kabul testi ve isimlendirilmiş bir işletim
+sahibidir. Üçü de varsa proje, ekip değişse bile yaşamaya devam eder; biri eksikse kurum,
+danışmanın gitmesiyle birlikte ambarı da kaybeder.</p>
+
+<p>Son not: ilk 90 günde mükemmellik hedeflenmez. Hedef, doğru soruyu doğru tanımla yanıtlayan
+küçük ve güvenilir bir çekirdektir. Bu çekirdek kurulduktan sonra yeni konu alanları aynı
+kalıba eklenir; her ekleme, önceki testlerden geçtiği sürece risk düşüktür. Ambarın değeri
+kapsamının genişliğinde değil, tekrarlanabilirliğindedir.</p>
+
+</section>
+<section id="b1-konu-12">
+<h2>12. Ambar, İş Zekâsı ve Analitik Arasındaki Fark</h2>
+
+<p>Bu üç kavram günlük dilde birbirinin yerine kullanılır, oysa farklı sorumlulukları vardır.
+<strong>Veri ambarı</strong> veriyi toplar, temizler, modeller ve saklar; sorumluluğu verinin
+doğru, tutarlı ve erişilebilir olmasıdır. <strong>İş zekâsı</strong> bu veriyi rapor, panel ve
+göstergeye dönüştürür; sorumluluğu soruyu anlaşılır biçimde yanıtlamaktır. <strong>Analitik</strong>
+ise veriden model, segment ve tahmin üretir; sorumluluğu belirsizliği azaltmaktır.</p>
+
+<p>Bu ayrım bütçe ve ekip planlamasında işe yarar. Ambar katmanı bozulduğunda tüm raporlar
+yanlış olur; iş zekâsı katmanı bozulduğunda raporlar doğru ama anlaşılmaz olur; analitik
+katmanı bozulduğunda ise kararlar yanlış yöne gider. Bu nedenle üç katmanın testleri farklıdır:
+ambar satır ve anahtar testleriyle, iş zekâsı tanım ve görsel tutarlılık testleriyle, analitik
+ise zamana yayılmış doğrulama testleriyle denetlenir.</p>
+
+<p>Pratikte bu ayrımın en görünür faydası, sorunun kime ait olduğunun bilinmesidir. Panelde
+“ciro 0 görünüyor” şikâyeti geldiğinde ilk soru, kaynakta mı yoksa gösterimde mi sorun var
+sorusudur. Ambar tablosunda satır varsa sorun iş zekâsı filtresindedir; tablo boşsa sorun
+hattadır. Bu ayrım yapılmadığında ekip aynı anda üç katmana bakar ve hiçbirini düzeltemez.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Katman sorumlulukları</p>
+<ul>
+<li>Ambar: tanım, anahtar, geçerlilik, tazelik.</li>
+<li>İş zekâsı: filtre, toplam, etiket, görselleştirme.</li>
+<li>Analitik: örneklem, model, eşik, iş değeri.</li>
+<li>Veri sahibi: tanımın iş anlamı ve erişim onayı.</li>
+</ul>
+</div>
+
+<p>Sonuç olarak ambar, kurumun veri tedarik zincirinin fabrikasıdır; rapor ve model ise bu
+fabrikanın ürünleridir. Fabrika çıktısı standart değilse hiçbir ambalaj ürünü kurtaramaz.
+Bu yüzden olgun kurumlar önce ambar sözleşmelerine, sonra panel estetiğine yatırım yapar.</p>
+
+</section>
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. OLTP ile OLAP arasındaki temel fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> OLTP kısa işlemlerle güncel durumu korur; az satıra dokunur, normalize şema kullanır. OLAP milyonlarca satırı tarayarak eğilim arar; boyut modeli kullanır, güncelleme yapmaz.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Ambar tanımındaki dört özellik hangileridir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Konuya göre düzenlenmiş, zaman damgalı, değişmez ve bütünleşmiş. Her biri bir tasarım kararına karşılık gelir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Hazırlık katmanı neden ayrı tutulur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Ham kopyayı korur, dönüşüm hatasını ayıklamayı kolaylaştırır ve tekrar yüklemeye izin verir. Ayrıca rapor kullanıcısı bu katmana erişmez.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Ambar hangi sorunu çözmez?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Gerçek zamanlı operasyonel kararı (akış işleme gerekir) ve kaynakta bozuk olan veri kalitesini. Tanım uzlaşması yoksa teknik çözüm de yetersizdir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. İlk teslim neden dar kapsamlı olmalıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Ölçülebilir ve doğrulanabilir olması için. Üç somut soruya doğru yanıt, kırk raporu taşımaktan daha çok güven üretir.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Şema ayrımı neden güvenlik kararıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Rapor kullanıcısı yalnızca mart şemasını okur; ham veriye dayanan yanlış rapor yazamaz. Yetki, katman sınırıyla birlikte verilir.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Neden Ayrı Bir Sistem? nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bir kurumun sipariş sistemi, gün içinde binlerce küçük işlem yapar: stok düş, sipariş yaz, fatura kes.</p>
+</details></div></div>
+<div class="soru"><p>8. Ambarın Çözdüğü Sorunlar neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Ambar üç somut sorunu çözer. Birincisi tutarlılık :</p>
+</details></div></div>
+<div class="soru"><p>9. Katmanlı Mimari hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Ambar tek bir tablo değil, katmanlardan oluşan bir hattır.</p>
+</details></div></div>
+<div class="soru"><p>10. Ambar Neyi Çözmez? konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Ambar her derde deva değildir. Gerçek zamanlı operasyonel karar gerekiyorsa (saniyeler içinde stok yönlendirme), ambarın gece yüklenen yapısı yetersizdir; akış işleme gerekir. Veri kalitesi kaynakta.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="../icindekiler.html"><span>← Geri</span><strong>İçindekiler</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolumler/bolum_02.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 2</strong></a>
+</nav>
+</section>
+<section class="onizleme-bolum" id="onizleme-bolum-2">
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Ambar Mimarisi ve Yaklaşımlar</h1>
+<p class="bolum-baslik__ozet">Inmon ve Kimball yaklaşımlarını, katman sözleşmelerini ve göl evi modelini karşılaştırır.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Inmon'un kurumsal çekirdek yaklaşımını açıklamak.</li>
+<li>Kimball'ın boyut modeli yaklaşımını açıklamak.</li>
+<li>İki yaklaşımı teslim hızı ve bakım maliyeti açısından karşılaştırmak.</li>
+<li>Katman sözleşmelerini yazmak.</li>
+<li>Veri gölü, ambar ve göl evi arasında seçim yapmak.</li>
+<li>Mimariyi bir karar kaydıyla belgelemek.</li>
+</ul>
+</div>
+
+<section id="b2-konu-1">
+<h2>1. İki Okul</h2>
+
+<p>Ambar mimarisinde iki tarihsel yaklaşım vardır. <strong>Inmon</strong> yaklaşımı önce kurumsal,
+normalize bir çekirdek kurar; veri martları bu çekirdekten türetilir. Amaç tek doğruluk kaynağıdır.
+Kurulum uzun sürer, değişim yavaştır, bakım disiplin ister.</p>
+<p><strong>Kimball</strong> yaklaşımı iş birimiyle başlar: önce bir yıldız şema kurulur, sonra
+boyutlar ortaklaştırılır. Değer hızlı üretilir; kurumsal tutarlılık, ortak boyut disipliniyle
+sağlanır. İki yaklaşım rakip değil, farklı başlangıç noktalarıdır. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img src="gorseller/sekil_2_1.svg" alt="İki ambar yaklaşımı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Kurumsal çekirdek ile iş birimi odaklı martların kurulum sırası ve teslim hızı.</figcaption>
+</figure>
+<p>Pratikte çoğu kurum melez bir yol izler: kritik boyutlar (müşteri, ürün, tarih) merkezî tutulur,
+martlar bu boyutları paylaşır. Böylece hem hız hem tutarlılık elde edilir. Seçim, kurumun
+olgunluğuna ve ilk teslimin aciliyetine bağlıdır.</p>
+
+</section>
+<section id="b2-konu-2">
+<h2>2. Katman Sözleşmeleri</h2>
+
+<p>Mimari, katmanların adıyla değil sözleşmeleriyle ayakta kalır. Her katmanın üç sorusu vardır:
+ne taşır, hangi kurala uyar, kim sahibidir? Bu üçü yazılmadığında katmanlar birbirine karışır ve
+“her şey her yerden okunur” durumu doğar.</p>
+<figure id="sekil-2-2">
+<img src="gorseller/sekil_2_2.svg" alt="Katman sözleşmeleri." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Katman, taşıdığı veri ve uyduğu kural: dört katmanın sözleşmesi.</figcaption>
+</figure>
+<p>Örnek bir sözleşme: çekirdek katman iş anahtarını tekil tutar; aynı müşteri numarası için güncel
+tek satır bulunur. Mart katmanı bu kuralı yeniden uygulamaz, çekirdeğe güvenir. Kural ihlali
+testle yakalanır, toplantıyla değil. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<div class="kod-blok" id="sozlesme_testi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sozlesme_testi.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="com">-- Katman sözleşmesini test eden sorgu: güncel satır tekilliği</span>
+<span class="kw">select</span> musteri_no,
+       <span class="fn">count</span>(*) <span class="kw">filter</span> (<span class="kw">where</span> guncel) <span class="kw">as</span> guncel_satir
+<span class="kontrol">from</span>   cekirdek.musteri
+<span class="kw">group</span>  <span class="kw">by</span> musteri_no
+<span class="kw">having</span> count(*) <span class="kw">filter</span> (<span class="kw">where</span> guncel) &lt;&gt; <span class="num">1</span>;
+
+<span class="com">-- Sonuç boş dönmelidir. Dönerse çekirdek sözleşmesi bozulmuştur.</span></code></pre>
+</div>
+</div>
+<p>Bu sorgu bir test paketine girer ve her yüklemeden sonra çalışır. Sözleşme, belgede değil
+çalışan bir denetimde yaşar.</p>
+
+</section>
+<section id="b2-konu-3">
+<h2>3. Göl, Ambar ve Göl Evi</h2>
+
+<p><strong>Veri gölü</strong> ham dosyayı ucuza saklar; şema okuma anında uygulanır. Esnektir ama
+tutarlılık garantisi yoktur. <strong>Veri ambarı</strong> veriyi modeller; şema yazma anında
+uygulanır, sorgular hızlı ve tutarlıdır. <strong>Göl evi</strong> ikisini birleştirir: gölde dosya
+saklar, üzerine tablo ve işlem katmanı ekler.</p>
+<figure id="sekil-2-3">
+<img src="gorseller/sekil_2_3.svg" alt="Göl, ambar ve göl evi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Göl, ambar ve göl evinin şema zamanlaması ve garanti düzeyleri.</figcaption>
+</figure>
+<p>Seçim, verinin olgunluğuna bağlıdır. Keşif aşamasındaki ham veri gölde durur; olgunlaşan,
+tanımı netleşen veri ambara taşınır. Göl evi, ikisini aynı platformda tutmak isteyen kurumlar için
+ara yol sunar. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<div class="kod-blok" id="gol_evi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">gol_evi.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="com">-- Göl evinde tablo katmanı: dosya + şema + işlem</span>
+<span class="kw">create</span> <span class="kw">table</span> mart.satis
+<span class="kw">using</span> delta
+partitioned <span class="kw">by</span> (yil, ay)
+<span class="kw">as</span>
+<span class="kw">select</span> s.siparis_no,
+       s.tarih,
+       d.musteri_sk,
+       u.urun_sk,
+       s.adet,
+       s.birim_fiyat,
+       s.adet * s.birim_fiyat <span class="kw">as</span> brut_tutar,
+       <span class="fn">year</span>(s.tarih) <span class="kw">as</span> yil,
+       <span class="fn">month</span>(s.tarih) <span class="kw">as</span> ay
+<span class="kontrol">from</span>   staging.siparis s
+<span class="kw">join</span>   cekirdek.musteri d <span class="kw">on</span> d.musteri_no = s.musteri_no <span class="kw">and</span> d.guncel
+<span class="kw">join</span>   cekirdek.urun    u <span class="kw">on</span> u.urun_no    = s.urun_no    <span class="kw">and</span> u.guncel;</code></pre>
+</div>
+</div>
+
+</section>
+<section id="b2-konu-4">
+<h2>4. Mimariyi Belgelemek</h2>
+
+<p>Mimari kararları yazılı olmalıdır: neden bu yaklaşım, hangi kısıt altında, neyi feda ederek.
+Altı ay sonra “neden iki ayrı mart var?” sorusunun yanıtı belgede bulunmalıdır. Aksi hâlde aynı
+tartışma her yeni ekipte tekrarlanır.</p>
+<p>Karar kaydı kısa olmalıdır: bağlam, karar, sonuç, gözden geçirme tarihi. Bir sayfa yeterlidir.
+Uzun belgeler okunmaz; kısa kayıtlar yaşar.</p>
+<div class="kod-blok" id="adr-001_md">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">adr-001.md</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code># Karar Kaydı <span class="num">001</span> — Ambar yaklaşımı
+
+Tarih: <span class="num">2026</span>-<span class="num">11</span>-<span class="num">20</span>
+Durum: Kabul edildi
+
+## Bağlam
+İlk teslim <span class="num">8</span> hafta içinde iki raporu doğru üretmeli.
+Kurumsal veri sözlüğü henüz yok.
+
+## Karar
+Kimball yaklaşımı: önce satış yıldızı, ortak boyutlar
+(musteri, urun, tarih) merkezî tutulacak.
+
+## Sonuç
+Hızlı değer üretilir. Bedel: boyut disiplini zorunlu;
+ortak boyut değişikliği tüm martları etkiler.
+
+Gözden geçirme: <span class="num">2027</span>-<span class="num">05</span></code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Ortak boyutları ilk günden merkezî tutun, martları serbest bırakın. Boyut kaosu, ambar
+projelerinin en pahalı hatasıdır; sonradan birleştirmek aylar alır.</p>
+
+</div>
+
+</section>
+<section id="b2-konu-5">
+<h2>5. Melez Yol</h2>
+<p>Gerçek dünyada saf yaklaşım nadirdir. Yaygın melez desen şudur: kaynak sistemlerden gelen ham veri
+gölde saklanır; çekirdek boyutlar ve gerçekler ambarda modellenir; iş birimi raporları martlarda
+toplanır; keşif çalışmaları göl üzerinde yapılır.</p>
+<p>Bu desende kritik soru, verinin hangi kopyasının “doğru” olduğudur. Yanıt yazılı olmalıdır:
+rapor için ambar, keşif için göl. İki kaynak çeliştiğinde hangisinin kazandığı bilinmelidir.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>İki katmanı aynı tablo adlarıyla kurmak. Göl ve ambar aynı adı taşırsa, sorgu yazan kişi
+farkında olmadan yanlış katmana bağlanır. Şema adları katmanı açıkça söylemelidir:
+<code>gol.</code>, <code>cek.</code>, <code>mart.</code></p>
+
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Sigorta şirketi</p>
+
+<p>Bir sigorta şirketi, poliçe ve hasar verisini ambarda, çağrı kayıtlarını gölde tutuyor. İlk
+dönemde iki kaynak farklı “müşteri sayısı” üretiyor; toplantılar tartışmayla geçiyor.</p>
+<p>Ekip, müşteri boyutunu merkezîleştirir ve göl tarafındaki sorguları da bu boyuta bağlar.
+Tanım tek yerde kalır; iki taraf aynı sayıyı üretir. Teknik değişiklik küçük, etkisi büyüktür.
+<a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+
+</div>
+<p>Mimari, bir kez verilen ve unutulan karar değildir. Her yeni kaynak, her yeni rapor, sözleşmeyi
+sınar. Sözleşme yazılı olduğunda sınav kolaylaşır.</p>
+
+</section>
+<section id="b2-konu-6">
+<h2>6. Ekip ve Sahiplik</h2>
+
+<p>Mimari, ekiplerin sınırlarını da çizer. Kaynak sistem ekibi, kendi verisinin doğruluğundan
+sorumludur; ambar ekibi dönüşümden; iş birimi tanımdan. Bu üç sorumluluk yazılı olmadığında,
+hata çıktığında herkes birbirini işaret eder.</p>
+<p>Sağlıklı düzen şudur: her katmanın bir sahibi, her ölçünün bir tanım sahibi, her kaynağın bir
+teknik sorumlusu vardır. İsimler değişse de roller kalır. Rol tanımı, ekip değişiminde sürekliliği
+sağlar.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Her katmanın bir sahibi, her ölçünün bir tanım sahibi, her kaynağın bir teknik sorumlusu olsun.
+Bu üçü yazılı olduğunda hata çıktığında muhatap bellidir; tartışma kısalır. Kişiye bağımlılık,
+iki çeyrekte kurumsal hafızaya dönüşür.</p>
+
+</div>
+
+</section>
+
+<section id="b2-konu-7">
+<h2>7. NoSQL ve Çoklu Yapı Mimarisi</h2>
+
+<p>Modern kurumlarda tek bir veritabanı türü tüm ihtiyaçları karşılamaz. Sipariş kayıtları
+belge veritabanında, oturum bilgileri anahtar-değer deposunda, olay akışı geniş sütunlu bir
+tabloda, ilişki ağları graf veritabanında tutulabilir. Bu tercihe <strong>çoklu yapı
+mimarisi</strong> denir: her iş yükü, kendi erişim kalıbına uygun motorla çalışır. Ambar bu
+tablonun dışında değildir; tam tersine, tüm bu kaynakların ortak analitik dili hâline gelir.</p>
+
+<p>İlişkisel veritabanı, güçlü şema ve işlem garantisiyle muhasebe ve stok gibi tutarlılık
+gerektiren alanlarda yerini korur. Belge veritabanı, iç içe ve değişken yapıdaki kayıtları
+tek nesnede tuttuğu için ürün kataloglarında ve içerik yönetiminde öne çıkar. Anahtar-değer
+deposu, milisaniye düzeyinde oturum okuması gerektiren durumlarda kullanılır. Geniş sütunlu
+depolar, çok sayıda sütun ve seyrek veriyle çalışan olay kayıtlarında verimlidir. Graf
+veritabanı ise “kim kimi tanıyor, hangi ürün hangi ürüne bağlı” türü çok adımlı ilişkilerde
+ilişkisel birleştirmelerden hızlıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — NoSQL aileleri ve ambar besleme biçimi</caption>
+<thead><tr><th>Aile</th><th>Tipik kullanım</th><th>Ambar besleme</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>Belge</td><td>Ürün, sipariş, içerik</td><td>JSON alanlarını açma</td><td>Şema kayması</td></tr>
+<tr><td>Anahtar-değer</td><td>Oturum, sepet, önbellek</td><td>Günlük anlık görüntü</td><td>Geçmiş kaydı yok</td></tr>
+<tr><td>Geniş sütun</td><td>Olay, log, sensör</td><td>Parti veya akış</td><td>Yinelenen olay</td></tr>
+<tr><td>Graf</td><td>İlişki, dolandırıcılık ağı</td><td>Düğüm ve kenar tabloları</td><td>Zaman boyutu eksik</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Bu çeşitliliğin ambar açısından en önemli sonucu, şema uygulama zamanının değişmesidir.
+İlişkisel kaynakta şema yazma anında uygulanır; belge deposunda ise okuma anında yorumlanır.
+Ambar, okuma anında yorumlanan bu yapıyı sabitlemek zorundadır; aksi hâlde her rapor, JSON
+alanlarının o günkü hâline göre farklı sonuç üretir. Bu sabitleme işine <strong>şema
+kaydı</strong> denir: hangi alanın hangi tipte olduğu, hangi sürümde eklendiği ve ne zaman
+kullanımdan kalktığı yazılır.</p>
+
+<p>Ambarın buradaki rolü “her şeyi kopyalamak” değil, analitik olarak gerekli alanları
+sözleşmeye bağlamaktır. Bir sipariş belgesinde müşteri, tarih, kanal ve satırlar analitik
+olarak gereklidir; kargo etiketi yazdırma durumu, dahili notlar ve oturum kimliği genellikle
+gerekli değildir. Gereksiz alanları ambara taşımak, hem maliyeti artırır hem de kişisel veri
+yükümlülüğünü genişletir.</p>
+
+<div class="kod-blok" id="json_siparis_acma">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">json_siparis_acma.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="com">-- Belge deposundaki iç içe sipariş satırlarını ilişkisel biçime açma</span>
+<span class="kw">select</span> s.siparis_id,
+       s.musteri_id,
+       s.olusturma_tarihi,
+       j.urun_kodu,
+       j.adet,
+       j.birim_fiyat
+<span class="kontrol">from</span>   ham.siparis_json s
+<span class="kw">cross</span>  <span class="kw">join</span> <span class="fn">lateral</span> <span class="fn">jsonb_to_recordset</span>(s.satirlar)
+       <span class="kw">as</span> j(urun_kodu <span class="type">text</span>, adet <span class="type">int</span>, birim_fiyat <span class="type">numeric</span>)
+<span class="kw">where</span>  s.olusturma_tarihi &gt;= <span class="fn">current_date</span> - <span class="kw">interval</span> <span class="str">'7'</span> <span class="kw">day</span>;</code></pre>
+</div>
+</div>
+
+<p>Bu açma işlemi, belge modelindeki esnekliği analitik modelin kararlılığına çevirir. Ancak
+dikkat edilmesi gereken nokta, satır patlamasıdır: tek bir sipariş belgesi otuz satıra
+açılabilir ve milyonlarca belge milyarlarca satır üretir. Bu nedenle açma işlemi ham katmanda
+yapılır, ambara yalnızca gerekli tahıl yazılır. Ayrıca her açma işleminde satır sayısı
+denetlenir; belge başına ortalama satır sayısı ani değişirse ya yeni bir ürün tipi gelmiştir
+ya da veri hatası vardır.</p>
+
+<p>Çoklu yapı mimarisinin en sık görülen hatası, ambarı tüm motorların birleşim noktası
+sanmaktır. Oysa ambar bir birleşim noktası değil, ortak ölçü birimidir. Aynı müşteri belge
+deposunda “cari_no”, ilişkisel sistemde “musteri_id”, anahtar-değer deposunda “uid” olarak
+geçiyorsa, ambarın ilk işi bu üç kimliği tek bir anahtara bağlamaktır. Bu bağ kurulmadan
+yapılan her analiz, aynı müşteriyi üç ayrı kişi sayar.</p>
+
+<p>Ölçülebilir kural: her yeni NoSQL kaynağı için “kimlik eşleme tablosu” ve “alan sözlüğü”
+teslim edilir. Kimlik eşleme tablosunda kaynak sistem, kaynak kimlik ve ambar anahtarı
+birlikte tutulur; eşleşmeyen kayıt oranı yüzde 1'i geçerse hat uyarı verir. Alan sözlüğünde
+ise her alanın tipi, örneği ve kişisel veri sınıfı yazılır. Bu iki belge olmadan çoklu yapı
+mimarisi, birbirine bağlanmayan adalar toplamına dönüşür.</p>
+
+<p>Son olarak, motor seçimi bir moda meselesi değil ölçüm meselesidir. Bir ekibin “belge
+veritabanı daha modern” gerekçesiyle ilişkisel tabloyu bırakması, aylık raporlama maliyetini
+artırabilir. Karar, erişim kalıbı, tutarlılık gereksinimi ve ekip yetkinliği birlikte
+değerlendirilerek verilir. Ambar tarafında ise ölçüt nettir: kaynak hangi motor olursa olsun,
+analitik çıktı aynı tanıma ve aynı anahtara bağlanmalıdır.</p>
+
+</section>
+<section id="b2-konu-8">
+<h2>8. Semantik Katman, Ontoloji ve Veri Kataloğu</h2>
+
+<p>Semantik, verinin biçiminden çok anlamıyla ilgilenir. Bir tabloda “tutar” adlı sütun
+olabilir; bu sütunun KDV dahil mi, hangi para biriminde, iade düşülmüş mü olduğu yazılı
+değilse analist her sorguda farklı varsayım yapar. Semantik katman, bu varsayımları tek bir
+tanımda toplar ve sorguların üzerine yerleştirir. Teknik karşılığı çoğu zaman bir ölçü
+katmanı, bir iş sözlüğü ve bir katalogdur.</p>
+
+<p>Semantik web geleneği bu fikri daha ileri taşır. Kaynak tanımlama çerçevesinde bilgi,
+özne-yüklem-nesne üçlüleri hâlinde yazılır: “Sipariş 4471, müşteri 9021'e aittir”, “müşteri
+9021, İzmir bölgesindedir”. Bu üçlüler bir ontolojiyle, yani kavramlar ve aralarındaki
+ilişkilerin tanımıyla desteklenir. Ontoloji sayesinde “bölge” kavramının hangi alt kavramları
+kapsadığı makine tarafından bilinir; sorgu, veri modelindeki sütun adlarına değil kavramlara
+yazılır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Semantik katmanın üç bileşeni</caption>
+<thead><tr><th>Bileşen</th><th>Ne yapar</th><th>Örnek</th><th>Bakım sorumlusu</th></tr></thead>
+<tbody>
+<tr><td>İş sözlüğü</td><td>Terimi tanımlar</td><td>Aktif müşteri: son 90 günde işlem yapan</td><td>Veri sahibi</td></tr>
+<tr><td>Ölçü katmanı</td><td>Formülü kodlar</td><td>net_ciro = brut - iade</td><td>Analitik mühendisi</td></tr>
+<tr><td>Ontoloji</td><td>İlişkileri tanımlar</td><td>Bölge &gt; il &gt; mağaza</td><td>Veri mimarı</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Web'in evrimi bu yaklaşımın arka planını açıklar. Web 1.0, insanların yalnızca okuduğu
+statik sayfalardı. Web 2.0, kullanıcı üretimini ve etkileşimi getirdi; veri hacmi arttı ama
+makine için anlam hâlâ sınırlıydı. Web 3.0 tartışmasında öne çıkan katkı, verinin makinenin
+de yorumlayabileceği biçimde etiketlenmesidir. Kurumsal ambar açısından bunun pratik karşılığı,
+rapor ve panellerin sütun adı yerine iş kavramıyla tanımlanmasıdır.</p>
+
+<p>Semantik katmanın en somut faydası, aynı ölçünün farklı araçlarda aynı sonucu vermesidir.
+Panel aracı “aktif müşteri”yi kendi filtresiyle, SQL kullanıcısı kendi sorgusuyla hesaplıyorsa
+iki sayı kaçınılmaz olarak ayrışır. Ölçü katmanı devreye girdiğinde her iki araç da aynı
+tanımı çağırır. Bu, teknik bir zarafet değil, toplantılarda saat kaybını önleyen bir
+operasyonel zorunluluktur.</p>
+
+<p>Ontoloji kurmak, her kavram için sınıf ve ilişki tanımlamak demektir. Bir perakende
+modelinde “ürün”, “kategori”, “marka” ve “tedarikçi” sınıfları; “ürün bir kategoriye aittir”,
+“kategori bir üst kategoriye bağlıdır” ilişkileri tanımlanır. Bu tanımlar yazıldığında
+“elektronik kategorisinin tüm alt kategorilerindeki satış” sorgusu, sabit kodlanmış bir
+kategori listesine bağlı kalmaz. Yeni alt kategori eklendiğinde rapor kendiliğinden güncellenir.</p>
+
+<p>Ancak ontoloji çalışmaları sıklıkla fazla mühendislik tuzağına düşer. Yüzlerce sınıf ve
+ilişki tanımlayan, hiçbir raporun kullanmadığı bir model üretilir. Doğru yaklaşım, ihtiyaç
+duyulan sorulardan geriye doğru gitmektir: önce on rapor sorusu yazılır, sonra bu soruları
+yanıtlayacak en küçük kavram kümesi tanımlanır. Model, sorularla büyür; spekülatif kavramlarla
+değil.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>İş sözlüğünü yalnızca teknik ekibin doldurması, semantik katmanı kâğıt üzerinde bırakır.
+“Aktif müşteri” tanımını finans, pazarlama ve müşteri hizmetleri farklı yorumluyorsa, doğru
+tanımı teknik ekip seçemez. Sözlük maddesi, ilgili iş biriminin onayıyla yayımlanır; onaysız
+madde “taslak” olarak işaretlenir ve panelde kullanılamaz.</p>
+</div>
+
+<p>Veri kataloğu, semantik katmanın görünen yüzüdür. İçinde tablolar, sütunlar, sahipler,
+tazelik bilgisi, veri kalitesi puanı ve örnek değerler bulunur. Katalog aranabilir olmalıdır:
+analist “iade” yazdığında hem iade tablosunu hem iade oranı ölçüsünü hem de bu ölçünün
+sahibini görmelidir. Katalog yalnızca listeleme yapıyorsa, kullanıcılar yeniden eski
+yöntemle tablo adı tahmin etmeye döner.</p>
+
+<p>Ölçülebilir kural: panelde yayınlanan her ölçünün katalogda bir kimliği, bir tanımı, bir
+sahibi ve bir testi olur. Bu dördünden biri eksikse ölçü “yayınlanamaz” durumundadır.
+Çeyrek denetiminde, kullanılan ölçülerin yüzde 95'inin bu dört alanı doldurmuş olması hedeflenir.
+Bu oran, semantik katmanın süs değil altyapı olduğunun en net göstergesidir.</p>
+
+<p>Sonuç olarak semantik katman, ambarın üzerine oturan bir sözleşme katmanıdır. Veriyi
+değiştirmez, anlamını sabitler. Bu sabitleme yapılmadığında en iyi modellenmiş ambar bile
+farklı sayılar üretir; yapıldığında ise görece sade bir model, kurumun ortak dilini taşır.</p>
+
+</section>
+<section id="b2-konu-9">
+<h2>9. Bulut Ambarı: Depolama ve Hesaplamanın Ayrılması</h2>
+
+<p>Geleneksel ambar mimarisinde depolama ve hesaplama aynı sunucudadır. Veri büyüdükçe
+sunucu büyütülür, yani dikey ölçeklenir; bu hem pahalı hem de kesintili bir işlemdir. Bulut
+ambarında bu iki kaynak ayrılır: veri nesne deposunda durur, hesaplama ayrı bir kümede
+çalışır. Sorgu geldiğinde küme açılır, iş bitince kapanır. Bu ayrım, maliyet ve esneklik
+dengesini kökten değiştirir.</p>
+
+<p>Ayrımın ilk sonucu, eşzamanlı iş yüklerinin birbirini kilitlememesidir. Gece yükleyen
+parti, sabah panelleri ve veri bilimcinin ağır modelleme sorgusu farklı kümelerde çalışır.
+Geleneksel mimaride bu üçü aynı kaynağı paylaşır ve biri diğerini bekletir. Bulutta iş yükü
+izolasyonu, kaynak etiketleriyle ve ayrı hesaplama havuzlarıyla sağlanır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Geleneksel ve bulut ambar karşılaştırması</caption>
+<thead><tr><th>Boyut</th><th>Geleneksel</th><th>Bulut</th></tr></thead>
+<tbody>
+<tr><td>Ölçekleme</td><td>Dikey, kesintili</td><td>Yatay, saniyeler içinde</td></tr>
+<tr><td>Maliyet modeli</td><td>Lisans ve donanım</td><td>Kullanım başına</td></tr>
+<tr><td>Boşta maliyet</td><td>Sunucu açıkken ödenir</td><td>Depolama dışında düşük</td></tr>
+<tr><td>İzolasyon</td><td>Sınırlı</td><td>Küme ve havuz bazında</td></tr>
+<tr><td>Veri paylaşımı</td><td>Kopyalama ile</td><td>Doğrudan paylaşım</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Maliyet modeli değişince yönetim alışkanlığı da değişmelidir. Kullanım başına ödemede en
+büyük risk, kontrolsüz sorgudur: bir analistin `select *` ile tüm tabloyu taraması, aylık
+faturayı tek başına ikiye katlayabilir. Bu nedenle bulut ambarında sorgu maliyeti görünür
+olmalı, bütçe uyarıları kurulmalı ve pahalı sorgular için inceleme akışı tanımlanmalıdır.</p>
+
+<p>Depolama ve hesaplamanın ayrılması, veri paylaşımını da kolaylaştırır. Bir kurum, kendi
+ambarını kopyalamadan başka bir kurumla salt okunur veri paylaşabilir. Bu, tedarikçi ve
+bayi analitiğinde büyük avantaj sağlar; ancak erişim ve kişisel veri denetimi daha da kritik
+hâle gelir. Paylaşılan görünümde satır düzeyi filtre ve maskeleme kuralları yazılı olmalıdır.</p>
+
+<p>Bulutun en çok konuşulan riski tedarikçiye bağımlılıktır. Veri nesne deposunda standart
+biçimde tutulursa taşınabilir; ancak hesaplama katmanına özgü fonksiyonlar, saklı yordamlar
+ve kuyruk mekanizmaları taşımayı zorlaştırır. Denge, kritik dönüşümleri standart SQL ile
+yazmak ve motora özgü özellikleri ince bir katmanda toplamaktır. Böylece taşınma gerekirse
+yalnızca bu katman yeniden yazılır.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu</p>
+<p>Bir e-ticaret şirketi, kampanya dönemlerinde hesaplama kümesini 4 katına çıkarıp normal
+dönemde küçültüyordu. Fatura yılın ilk çeyreğinde yüzde 60 arttı. İnceleme, artışın büyük
+kısmının her gece çalışan ve tüm yıllık tabloyu tarayan 14 rapor olduğunu gösterdi. Bu
+raporlar toplama tablolarına yönlendirildi ve bölüm budaması eklendi; aynı dönemde maliyet
+yüzde 38 düştü, rapor süreleri 6 dakikadan 20 saniyeye indi.</p>
+</div>
+
+<p>Ölçülebilir kural: bulut ambarında her iş yükü bir etiketle sınıflandırılır — yükleme,
+panel, keşif, modelleme. Aylık maliyetin yüzde 80'i bu dört etiketten hangisine gidiyorsa
+iyileştirme oradan başlar. Etiketsiz sorgu oranı yüzde 5'i geçiyorsa maliyet denetimi
+yapılamıyor demektir; önce etiketleme zorunlu hâle getirilir.</p>
+
+<p>Sonuç olarak bulut ambarı, teknik bir ürün değil bir işletme modelidir. Esneklik, disiplinle
+birleştiğinde maliyet avantajı; disiplinsizlikle birleştiğinde kontrolsüz harcama üretir.
+Bu nedenle mimari kararı verilirken “hangi özellikler var” değil, “hangi disiplinleri
+kurabiliriz” sorusu sorulmalıdır.</p>
+
+</section>
+<section id="b2-konu-10">
+<h2>10. Veri Martı ve Konu Alanı Sınırı</h2>
+
+<p>Veri martı, belirli bir iş biriminin sorularını yanıtlayan küçük ve odaklı bir yapıdır.
+Satış martı, finans martı, tedarik zinciri martı ayrı ayrı kurulabilir. Ancak martların
+birbirinden bağımsız kurulması, kısa vadede hız kazandırırken uzun vadede tanım çatışması
+üretir. Aynı müşteri satış martında “alıcı”, finans martında “cari hesap” olarak modellenirse
+kurumsal raporlama imkânsızlaşır.</p>
+
+<p>Bu nedenle mart sınırı iki ilkeyle çizilir. Birincisi <strong>ortak boyut</strong> ilkesidir:
+müşteri, ürün, tarih ve organizasyon boyutları tüm martlarda aynı anahtar ve aynı özniteliklerle
+kullanılır. İkincisi <strong>tek gerçeklik</strong> ilkesidir: bir ölçü yalnızca bir martta
+üretilir, diğer martlar bu ölçüyü kopyalamaz, referans verir. Ciro satış martında üretiliyorsa
+finans martı kendi cirosunu hesaplamaz.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Mart sınırı karar ölçütleri</caption>
+<thead><tr><th>Soru</th><th>Evet ise</th><th>Hayır ise</th></tr></thead>
+<tbody>
+<tr><td>Aynı boyutlar mı kullanılıyor?</td><td>Tek mart yeterli</td><td>Ayrı mart düşünülür</td></tr>
+<tr><td>Ölçü tanımı ortak mı?</td><td>Tek üretim noktası</td><td>Tanım önce birleştirilir</td></tr>
+<tr><td>Tazelik gereksinimi aynı mı?</td><td>Ortak hat</td><td>Ayrı hat</td></tr>
+<tr><td>Erişim kitlesi aynı mı?</td><td>Ortak görünüm</td><td>Satır düzeyi güvenlik</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Konu alanı sınırı, mart sayısından daha önemlidir. Bir konu alanı, aynı iş sürecinin
+ölçülerini ve bu süreci tanımlayan boyutları içerir. Sipariş süreci; sipariş, sipariş satırı,
+sevkiyat ve iade olaylarını kapsar. Bu olayların her biri ayrı gerçek tablo olabilir, ama
+hepsi aynı boyutlarla ilişkilidir. Sınırı yanlış çizmek, ya her şeyi tek dev tabloda toplamaya
+ya da aynı süreci yedi küçük tabloya bölmeye yol açar.</p>
+
+<p>Pratikte sınır çizmek için “iş sorusu listesi” kullanılır. Her mart için en az on soru
+yazılır; bu soruların yüzde 80'i aynı boyutları kullanıyorsa mart sınırı doğrudur. Sorular
+farklı boyut kümelerine dağılıyorsa ya mart çok geniştir ya da iki ayrı mart gerekiyordur.
+Bu liste aynı zamanda kabul testlerinin temelini oluşturur; her soru, sorgu olarak yazılır ve
+her sürümde çalıştırılır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Her departmana ayrı mart vermek, kısa vadede memnuniyet üretir; uzun vadede aynı ölçünün
+beş sürümünü doğurur. “Bizim martımızda ciro böyle hesaplanıyor” cümlesi, kurumsal raporlamanın
+çöktüğünün işaretidir. Yeni mart talebi, ortak boyut sözleşmesine uyum taahhüdüyle kabul edilir.</p>
+</div>
+
+<p>Martlar arası tutarlılığı korumanın en etkili aracı, boyut veri tabanıdır. Ortak boyutlar
+tek bir yerde, tek bir anahtarla tutulur; martlar bu boyutlara yabancı anahtarla bağlanır.
+Böylece müşteri adı değiştiğinde tüm martlar aynı anda doğru adı gösterir. Boyut veri tabanı
+olmadan her mart kendi müşteri listesini taşır ve güncelleme kaçınılmaz olarak kaçar.</p>
+
+<p>Ölçülebilir kural: martlar arasında aynı adı taşıyan her ölçünün tek bir üretim tablosu
+olur; kopya üretim oranı sıfır olmalıdır. Çeyrek denetiminde “aynı adlı farklı formüllü ölçü”
+sayısı raporlanır. Bu sayı birden büyükse ya tanım birleştirilir ya da ölçülerden biri
+yeniden adlandırılır. Adlandırma çakışması, teknik bir estetik sorunu değil, yanlış karar
+riskidir.</p>
+
+<p>Son olarak, mart sayısını azaltmak tek başına hedef değildir. Amaç, her martın tek bir iş
+sürecini uçtan uca kapsaması ve ortak boyutlarla bağlanmasıdır. Az sayıda ama tutarlı mart,
+çok sayıda ama kopuk marttan her zaman daha değerlidir.</p>
+
+</section>
+<section id="b2-konu-11">
+<h2>11. Mimari Karar Kaydı ve Teknoloji Seçimi</h2>
+
+<p>Mimari kararlar çoğu zaman toplantı tutanağında kaybolur. Altı ay sonra “bu neden böyle
+yapılmış” sorusuna kimse cevap veremez ve aynı tartışma sıfırdan başlar. Bu döngüyü kırmak
+için <strong>mimari karar kaydı</strong> kullanılır: bağlam, seçenekler, karar ve sonuçlar
+tek sayfada yazılır. Kayıt, kararı verenin değil kararın belgesidir; ekip değişse de okunur.</p>
+
+<p>İyi bir kayıt dört bölümden oluşur. Bağlam, hangi sorunun çözüldüğünü ve kısıtları anlatır.
+Seçenekler, en az iki alternatifi artı ve eksileriyle listeler. Karar, seçilen seçeneği ve
+gerekçesini tek paragrafta verir. Sonuçlar, bu kararın doğurduğu yeni kısıtları ve geri
+dönüş maliyetini yazar. Son bölüm en çok atlanan ama en değerli olanıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Örnek mimari karar kaydı özeti</caption>
+<thead><tr><th>Alan</th><th>İçerik</th></tr></thead>
+<tbody>
+<tr><td>Bağlam</td><td>Günlük 40 milyon olay, 15 dakika tazelik gereksinimi</td></tr>
+<tr><td>Seçenek A</td><td>Gece parti yükleme: basit, ucuz, tazelik yetersiz</td></tr>
+<tr><td>Seçenek B</td><td>Mikro-parti: 10 dakikada bir, orta maliyet</td></tr>
+<tr><td>Karar</td><td>Seçenek B; tazelik hedefi karşılanıyor, ekip yetkin</td></tr>
+<tr><td>Sonuç</td><td>Küçük dosya sorunu; saatlik sıkıştırma zorunlu</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Teknoloji seçiminde en yaygın hata, özellik listesi karşılaştırması yapmaktır. Oysa iki ürün
+de “destekliyor” yazdığında fark, işletme maliyetinde ve ekip becerisinde ortaya çıkar. Bu
+nedenle değerlendirme ölçütleri ağırlıklandırılır: işlevsel uyum yüzde 30, işletme kolaylığı
+yüzde 25, maliyet yüzde 20, ekip yetkinliği yüzde 15, tedarikçi riski yüzde 10 gibi. Ağırlıklar
+projeye göre değişir, ama yazılı olması tartışmayı sayısallaştırır.</p>
+
+<p>Kanıt istenmesi de kritik bir adımdır. “Bu ürün 10 milyar satırı sorgular” iddiası, kendi
+verinizle yapılmış bir denemeyle doğrulanmalıdır. Bu denemeye <strong>kavram kanıtı</strong>
+denir ve en az üç gerçek sorguyu, gerçek veri hacmiyle ve gerçek eşzamanlılıkla çalıştırır.
+Kavram kanıtı, satıcı sunumunun yerini almaz; onu sınar.</p>
+
+<p>Geri dönüş maliyeti, kararın gizli faturasıdır. Bir bulut ambarında motora özgü 200 saklı
+yordam yazıldıysa, başka platforma geçiş altı ay sürebilir. Bu maliyet karar anında yazılmazsa,
+yönetim “neden bu kadar bağlıyız” sorusunu iki yıl sonra sorar. Kayıt, bağımlılığı ve kaçış
+planını açıkça belirtmelidir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Mimari karar kontrolü</p>
+<ul>
+<li>Kararı tetikleyen ölçülebilir sorun yazıldı mı?</li>
+<li>En az iki alternatif ve elenme gerekçesi var mı?</li>
+<li>Geri dönüş maliyeti tahmin edildi mi?</li>
+<li>Kararın sorumlusu ve gözden geçirme tarihi belli mi?</li>
+<li>Karar, test veya kabul ölçütüne bağlandı mı?</li>
+</ul>
+</div>
+
+<p>Ölçülebilir kural: yılda en az dört mimari karar kaydı üretilir ve bunların her biri bir
+kabul testine bağlanır. Kayıt sayısı azsa ya ekip kararları gizli veriyordur ya da mimari
+tartışılmıyordur. Her iki durum da risklidir; çünkü yazılmamış karar, yeni ekipte yeniden
+tartışılır ve çoğu zaman tersine döner.</p>
+
+<p>Sonuç olarak mimari, bir kez verilen kararların toplamı değil, kararların nasıl alındığının
+kurumsallaşmış hâlidir. Kayıt tutan ekip, teknoloji değişse bile aynı yöntemle doğru kararı
+yeniden üretebilir. Kayıt tutmayan ekip ise her yeni teknolojide aynı hataları tekrarlar.</p>
+
+</section>
+<section id="b2-konu-12">
+<h2>12. Katman Sayısını Dengelemek</h2>
+
+<p>Her mimari sunumu katman sayısıyla övünür: ham, temiz, çekirdek, mart, semantik, servis.
+Oysa katman sayısı bir amaç değildir; her katman bir sözleşme, bir depolama maliyeti ve bir
+gecikme ekler. Gereğinden fazla katman, veriyi yavaşlatır ve hata ayıklamayı zorlaştırır.
+Gereğinden az katman ise ham veriyi doğrudan rapora bağlar ve kaliteyi şansa bırakır.</p>
+
+<p>Katman sayısını belirleyen üç ölçüt vardır. Birincisi <strong>sorumluluk ayrımı</strong>:
+her katmanın tek bir işi olmalıdır. İkincisi <strong>kullanım</strong>: katmanın çıktısını
+en az iki tüketici okumalıdır. Üçüncüsü <strong>maliyet</strong>: katmanın eklediği depolama
+ve gecikme, sağladığı faydayla orantılı olmalıdır. Bu üçünü karşılamayan katman birleştirilir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Katman ekleme kararı</caption>
+<thead><tr><th>Soru</th><th>Evet</th><th>Hayır</th></tr></thead>
+<tbody>
+<tr><td>Tek sorumluluğu var mı?</td><td>Katman kalabilir</td><td>Birleştir</td></tr>
+<tr><td>İki tüketici okuyor mu?</td><td>Katman kalabilir</td><td>Görünüm yeterli</td></tr>
+<tr><td>Kaliteyi ölçülebilir artırıyor mu?</td><td>Katman kalabilir</td><td>Kaldır</td></tr>
+<tr><td>Gecikme bütçesine sığıyor mu?</td><td>Katman kalabilir</td><td>Sadeleştir</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Pratikte çoğu kurum için dört katman yeterlidir: ham, temizlenmiş, çekirdek ve sunum. Ham
+katman kaynağın değişmez kopyasını tutar; yeniden işleme için gereklidir. Temizlenmiş katman
+tip ve format düzeltmelerini yapar. Çekirdek katman boyut ve gerçek tabloları tutarlı biçimde
+saklar. Sunum katmanı ise martları ve toplama tablolarını içerir. Semantik katman bunların
+üzerine ölçü tanımları ekler, ayrı bir fiziksel kopya değildir.</p>
+
+<p>Katman eklemenin en yaygın gerekçesi “veri bilimciler ham veriye erişsin” olur. Bu ihtiyaç
+gerçektir, ama yeni katman yerine ham katmana kontrollü okuma izni verilebilir. Yeni katman
+açmak, aynı veriyi üçüncü kez kopyalamak ve üçüncü kez yavaşlatmak anlamına gelebilir.
+Karar, erişim ihtiyacının kalıcı olup olmadığına bakılarak verilir.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+<p>Katman sayısı arttıkça veri tazeliği düşer. Her katman kendi yükleme penceresini ekler;
+dört katmanlı bir hat, en üstte beş saatlik bir gecikme üretebilir. Tazelik hedefi belirlenirken
+katman gecikmeleri toplanır ve bütçeye yazılır.</p>
+</div>
+
+<p>Ölçülebilir kural: her katman için “hangi sorunu çözer, hangi iki tüketici okur, kaç dakika
+gecikme ekler” yazılır. Bu üç alandan biri boşsa katman gözden geçirilir. Yıllık mimari
+denetiminde, hiç okunmayan katman varsa kaldırılır; birleştirilebilecek iki katman varsa
+birleştirilir.</p>
+
+<p>Sonuç olarak mimarinin olgunluğu katman sayısıyla değil, her katmanın açıklanabilirliğiyle
+ölçülür. Az ama gerekçeli katman, çok ama belirsiz katmandan daha dayanıklıdır.</p>
+
+</section>
+<section id="b2-konu-13">
+<h2>13. Veri Mesh ve Merkezî Ambar</h2>
+
+<p>Veri mesh, merkezî bir ekibin tüm veriyi sahiplendiği modelin tersini önerir: veriyi üreten ekip, onu ürün olarak sunar. Her alan kendi veri ürününü tanımlar, kalitesinden sorumlu olur ve standartlara uygun biçimde yayınlar. Merkezî ambar ekibi ise platformu, standartları ve ortak boyutları sağlar.</p>
+
+<p>Bu modelin avantajı, ölçeklenebilirliktir. Merkezî ekip her kaynağı tek tek modelleyemediği için darboğaz oluşur. Alan ekipleri kendi bağlamını daha iyi bildiği için tanım kalitesi artar. Dezavantajı, tutarlılık riskidir: her alan kendi tanımını üretirse, aynı KPI farklı anlamlara gelebilir.</p>
+
+<p>Denge, ortak sözleşmelerle kurulur. Ortak boyutlar (müşteri, ürün, tarih), ölçü tanımları ve kalite eşikleri merkezî olarak belirlenir. Alan ekipleri bu sözleşmelere uyarak kendi veri ürünlerini yayınlar. Merkezî ekip, uyumu denetler ve platformu işletir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Merkezî ambar ve veri mesh</caption>
+<thead><tr><th>Boyut</th><th>Merkezî ambar</th><th>Veri mesh</th></tr></thead>
+<tbody>
+<tr><td>Sahiplik</td><td>Merkezî ekip</td><td>Alan ekipleri</td></tr>
+<tr><td>Tutarlılık</td><td>Yüksek</td><td>Sözleşmeyle</td></tr>
+<tr><td>Ölçek</td><td>Sınırlı</td><td>Yüksek</td></tr>
+<tr><td>Hız</td><td>Kuyruk</td><td>Alan hızı</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Pratikte çoğu kurum melez çalışır: ortak boyutlar ve KPI'lar merkezî, alan verileri dağıtık. Bu, hem tutarlılığı hem hızı korur. Seçim, kurumun olgunluğuna ve ekip sayısına bağlıdır. Küçük kurumda merkezî model daha verimlidir.</p>
+
+<p>Ölçülebilir kural: her alan veri ürünü için sahip, sözleşme ve kalite testi bulunur. Ortak KPI tanımından sapan ürün sayısı sıfır olmalıdır. Merkezî ekip, platform ve standart dışındaki işleri alan ekiplerine bırakır.</p>
+
+</section>
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Inmon yaklaşımının temel özelliği nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Önce kurumsal, normalize bir çekirdek kurar; veri martları bundan türetilir. Tek doğruluk kaynağı sağlar, kurulum uzun sürer.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Kimball yaklaşımı neden hızlı değer üretir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İş birimiyle başlar: bir yıldız şema kurulur, boyutlar sonradan ortaklaştırılır. İlk teslim kısa sürede çıkar.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Katman sözleşmesinin üç sorusu nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Ne taşır, hangi kurala uyar, kim sahibidir. Bu üçü yazılmadığında katmanlar birbirine karışır.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Göl ile ambar arasındaki temel fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Gölde şema okuma anında uygulanır ve ham dosya saklanır; ambarda şema yazma anında uygulanır ve veri modellenir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Göl evi hangi sorunu çözer?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Gölde dosya saklama esnekliği ile ambarın şema ve işlem garantisini aynı platformda birleştirir.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Mimari karar neden yazılmalıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Gerekçe kaybolursa aynı tartışma her yeni ekipte tekrarlanır. Kısa karar kaydı bağlam, karar, sonuç ve gözden geçirme tarihini taşır.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. İki Okul nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Ambar mimarisinde iki tarihsel yaklaşım vardır.</p>
+</details></div></div>
+<div class="soru"><p>8. Katman Sözleşmeleri neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Mimari, katmanların adıyla değil sözleşmeleriyle ayakta kalır.</p>
+</details></div></div>
+<div class="soru"><p>9. Göl, Ambar ve Göl Evi hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Veri gölü ham dosyayı ucuza saklar; şema okuma anında uygulanır.</p>
+</details></div></div>
+<div class="soru"><p>10. Mimariyi Belgelemek konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Mimari kararları yazılı olmalıdır: neden bu yaklaşım, hangi kısıt altında, neyi feda ederek.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolumler/bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolumler/bolum_03.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</section>
+<section class="onizleme-toc">
+<h2>Kitabın Tam İçindekileri</h2>
+<p>İlk 2 bölüm ücretsiz önizleme kapsamındadır. Kilitli bölümler satın alma sonrasında açılır.</p>
+<ol class="icindekiler-liste">
+<li><a href="bolumler/bolum_01.html">Veri Ambarına Giriş</a></li>
+<li><a href="bolumler/bolum_02.html">Ambar Mimarisi ve Yaklaşımlar</a></li>
+<li class="kilitli"><span class="onizleme-no">03</span><span class="onizleme-ad">Boyut Modelleme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">04</span><span class="onizleme-ad">Boyutlar ve Anahtarlar</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">05</span><span class="onizleme-ad">Yavaş Değişen Boyutlar</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">06</span><span class="onizleme-ad">Veri Çıkarma</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">07</span><span class="onizleme-ad">Dönüştürme ve Yükleme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">08</span><span class="onizleme-ad">ETL/ELT Hatları</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">09</span><span class="onizleme-ad">Veri Kalitesi</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">10</span><span class="onizleme-ad">Başarım ve Sorgu Eniyileme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">11</span><span class="onizleme-ad">OLAP ve Küp Mantığı</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">12</span><span class="onizleme-ad">İleri SQL ve Analitik Sorgular</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">13</span><span class="onizleme-ad">Veri Madenciliğine Giriş</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">14</span><span class="onizleme-ad">Birliktelik Kuralları ve Kümeleme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">15</span><span class="onizleme-ad">Sınıflandırma ve Regresyon</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">16</span><span class="onizleme-ad">Değerlendirme ve Yorumlama</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">17</span><span class="onizleme-ad">Proje: Ambar Kurulumu</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">18</span><span class="onizleme-ad">Gerçek Zamanlı ve Akış</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">19</span><span class="onizleme-ad">Yönetişim ve Veri Sözlüğü</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">20</span><span class="onizleme-ad">Sürdürülebilir Ambar</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+</ol>
+</section>
+<div class="onizleme-son">
+<h2>Devamını okumak ister misiniz?</h2>
+<p>“Veri Ambarı ve Veri Madenciliği” kitabının tamamına sahip olmak için aşağıdaki düğmeyi kullanın.</p>
+<a class="buton buton--birincil" href="../satin-al.html?kitap=veri_ambari_ve_veri_madenciligi">Kitabı Satın Al</a>
+</div>
+</main>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Veri Ambarı ve Veri Madenciliği</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../index.html">Ana Kütüphane</a>
+<a href="index.html">Kitap Ana Sayfası</a>
+<a href="icindekiler.html">İçindekiler</a>
+<a href="../satin-al.html?kitap=veri_ambari_ve_veri_madenciligi">Satın Al</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

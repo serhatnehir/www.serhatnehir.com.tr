@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 2 — Dil Modelleri Nasıl Çalışır? | Yapay Zekâda Kolaylaştırıcı Araçlar</title>
+<meta name="description" content="Modelin metni nasıl işlediğini ve bu bilginin günlük kullanıma nasıl yansıdığını kurar."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/yapay_zekada_kolaylastirici_araclar.epub" data-pdf="../indir/yapay_zekada_kolaylastirici_araclar.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><span class="rozet">SN</span> Serhat Nehir Kitapları</a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Yapay Zekâda Kolaylaştırıcı Araçlar</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Dil Modelleri Nasıl Çalışır?</h1>
+<p class="bolum-baslik__ozet">Modelin metni nasıl işlediğini ve bu bilginin günlük kullanıma nasıl yansıdığını kurar.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Belirteç kavramını açıklamak.</li>
+<li>Bağlam penceresini tanımak.</li>
+<li>Sıcaklık ayarını anlamak.</li>
+<li>Halüsinasyonun kaynağını görmek.</li>
+<li>Maliyeti kestirmek.</li>
+<li>Model seçimini gerekçelendirmek.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Belirteç ve Vektör</h2>
+
+<p>Model metni kelime olarak değil, belirteç adı verilen küçük parçalar hâlinde işler. Bir belirteç bir
+kelime, bir hece veya birkaç harf olabilir.</p>
+<p>Her belirteç bir sayı dizisine, yani vektöre çevrilir. Bu vektörler, kelimelerin anlam yakınlığını
+geometriye taşır.</p>
+<p>Belirteç sayısı hem maliyeti hem hızı belirler. Uzun metin daha çok belirteç demektir; uzun
+bağlam, daha yavaş ve daha pahalı yanıt. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img src="../gorseller/sekil_2_1.svg" alt="Model boru hattı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Beş katmanlı model boru hattı.</figcaption>
+</figure>
+<div class="kod-blok" id="belirtec_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">belirtec.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code>Kaba belirteç tahmini
+
+Türkçe metin: yaklaşık <span class="num">2</span> karakter = <span class="num">1</span> belirteç
+İngilizce  : yaklaşık <span class="num">4</span> karakter = <span class="num">1</span> belirteç
+
+<span class="num">1.000</span> kelimelik bir yazı ≈ <span class="num">1.500</span>–<span class="num">2.000</span> belirteç</code></pre>
+</div>
+</div>
+<p>Bu tahmin maliyet hesabı için yeterlidir. Kesin sayı, kullanılan modelin belirteçleyicisine
+bağlıdır.</p>
+
+</section>
+<section id="konu-2">
+<h2>2. Bağlam Penceresi</h2>
+
+<p>Model, aynı anda yalnızca sınırlı miktarda metni görebilir. Bu sınıra bağlam penceresi denir;
+modelin kısa süreli hafızasıdır.</p>
+<p>Pencere dolduğunda en eski mesajlar düşer. Bu yüzden uzun sohbetlerde model, baştaki kuralı
+unutmaya başlar.</p>
+<p>Çözüm, önemli bilgiyi özetleyip yeniden vermektir. Uzun işlerde konu başlıkları ve sabit kurallar
+her mesajın başında tekrarlanır. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+
+</section>
+<section id="konu-3">
+<h2>3. Dikkat Mekanizması</h2>
+
+<p>Model, bir kelimeyi üretirken metnin hangi bölümlerine bakacağını ağırlıklarla belirler. Bu
+mekanizmaya dikkat denir.</p>
+<p>Dikkat sayesinde uzaktaki bir bilgi, şu anki cümleyi etkileyebilir. “O” zamirinin hangi isme
+gönderme yaptığını bu ağırlıklar çözer.</p>
+<p>Ağırlıklar eğitimle öğrenilir; elle yazılmaz. Bu yüzden modelin neden belirli bir cevabı verdiğini
+tam olarak açıklamak zordur.</p>
+
+</section>
+<section id="konu-4">
+<h2>4. Sıcaklık ve Rastgelelik</h2>
+
+<p>Model her adımda olasılık dağılımı üretir; sıradaki belirteç bu dağılımdan seçilir. Sıcaklık,
+seçimin ne kadar rastgele olacağını belirler.</p>
+<p>Düşük sıcaklıkta model en olası devamı seçer; yanıt tutarlı ve tekdüze olur. Yüksek sıcaklıkta
+daha çeşitli, daha yaratıcı ve daha hatalı yanıtlar çıkar.</p>
+<p>Kod ve teknik açıklama için düşük, fikir üretimi için orta, yaratıcı yazı için yüksek değer
+uygundur.</p>
+<figure id="sekil-2-2">
+<img src="../gorseller/sekil_2_2.svg" alt="Temel kavramlar." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Beş temel kavram ve etkisi.</figcaption>
+</figure>
+<div class="kod-blok" id="sicaklik_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sicaklik.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>Sıcaklık seçimi
+
+<span class="num">0.0</span> – <span class="num">0.3</span>   kod, veri çıkarma, çeviri
+<span class="num">0.4</span> – <span class="num">0.7</span>   açıklama, özet, e-posta
+<span class="num">0.8</span> – <span class="num">1.0</span>   fikir listesi, slogan, hikâye</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-5">
+<h2>5. Halüsinasyon</h2>
+
+<p>Model, bilmediği bir konuda boşluk bırakmaz; en olası görünen cevabı üretir. Bu cevap dilbilgisel
+olarak kusursuz, içerik olarak yanlış olabilir.</p>
+<p>Uydurma kaynak, var olmayan kütüphane ve yanlış alıntı en sık görülen biçimlerdir. Model bunları
+emin bir tonla sunar.</p>
+<p>Önlem basittir: her somut iddia doğrulanır. Kaynak bağlantısı açılır, kod çalıştırılır, sayı
+yeniden hesaplanır. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-3">
+<img src="../gorseller/sekil_2_3.svg" alt="Tahmin döngüsü." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Belirteçten tahmine dört adım.</figcaption>
+</figure>
+
+</section>
+<section id="konu-6">
+<h2>6. Maliyet ve Model Seçimi</h2>
+
+<p>Modeller boyut ve fiyat bakımından ayrılır. Büyük model daha yetenekli, daha yavaş ve daha
+pahalıdır; küçük model hızlı ve ucuzdur.</p>
+<p>Basit işler küçük modelle yapılır: sınıflandırma, kısa özet, biçim dönüştürme. Karmaşık akıl
+yürütme gerektiren işler büyük modeli hak eder.</p>
+<p>Doğru yaklaşım, işi ikiye bölmektir: ucuz model taslak üretir, güçlü model denetler. Bu, maliyeti
+düşürürken kaliteyi korur. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>Uzun bir belgeyi her mesajda yeniden göndermek. Belirteç maliyeti katlanır; belgeyi bir kez yükleyip
+ona atıf yapmak gerekir.</p>
+
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Aynı soruyu iki farklı sıcaklıkta deneyin. Farkı görmek, ayarın ne yaptığını en hızlı öğretir.</p>
+
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Uydurulan kütüphane</p>
+
+<p>Bir geliştirici, kod üretirken var olmayan bir paketi içe aktarıyor. Paket adı gerçekçi görünüyor,
+belgeleri de uydurulmuş.</p>
+<p>Kural değişiyor: yeni her paket kurulmadan önce resmî kayıt defterinde aranıyor. Aynı hata bir
+daha çıkmıyor.</p>
+
+</div>
+<p>Modelin nasıl çalıştığını bilmek, ondan ne bekleyeceğinizi belirler. Belirteç, bağlam ve sıcaklık
+üçlüsü, günlük kullanımın ayar düğmeleridir.</p>
+
+</section>
+<section id="konu-7">
+<h2>7. Belirteçleştirme ve Maliyet</h2>
+
+<p>Model metni harf harf değil, belirteç adı verilen parçalar hâlinde görür. Türkçe için bu parçalar
+İngilizceden daha küçüktür; aynı cümle daha çok belirteç harcar. Bu yüzden Türkçe bir metnin maliyeti,
+aynı uzunluktaki İngilizce metinden yüksek olabilir.</p>
+<p>Belirteç sayısını bilmek iki işe yarar: bütçe planlaması ve pencere yönetimi. Uzun bir belgeyi
+bağlama eklemeden önce kaba bir hesap yapılır. Kaba kural olarak Türkçe metinde bir belirteç yaklaşık
+iki buçuk karaktere karşılık gelir.</p>
+<p>Aşağıdaki hesap, 20 sayfalık bir raporun bağlama sığdırılıp sığmayacağını önceden söyler.</p>
+<div class="kod-blok" id="belirtec_txt-2">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">belirtec.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code>Belirteç bütçesi
+
+Belge           : <span class="num">20</span> sayfa × <span class="num">1.800</span> karakter = <span class="num">36.000</span> karakter
+Türkçe katsayı  : ~<span class="num">2</span>,<span class="num">5</span> karakter / belirteç
+Tahmini belirteç: <span class="num">36.000</span> / <span class="num">2</span>,<span class="num">5</span> = <span class="num">14.400</span>
+
+Pencere         : <span class="num">32.000</span> belirteç
+Komut + çıktı   : <span class="num">2.000</span> belirteç
+Kalan           : <span class="num">32.000</span> - <span class="num">16.400</span> = <span class="num">15.600</span> belirteç  ✓ sığar
+
+Belge iki katı olsaydı: <span class="num">28.800</span> + <span class="num">2.000</span> = <span class="num">30.800</span>
+Kalan: <span class="num">1.200</span> belirteç  ✗ özet çıkarmak gerekir</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-8">
+<h2>8. Sıcaklık ve Örnekleme</h2>
+
+<p>Sıcaklık, modelin sıradaki sözcüğü seçerken ne kadar cesur davranacağını belirler. Düşük değerde
+model en olası devamı seçer; yanıt tekrarlanabilir olur. Yüksek değerde daha az olası seçenekler de
+devreye girer; yanıt çeşitlenir ama tutarlılık düşer.</p>
+<p>Hangi işte hangi değer kullanılır? Kod üretimi, veri çıkarma, sınıflandırma ve özet gibi doğru
+cevabı olan işlerde düşük sıcaklık gerekir. Slogan, başlık, hikâye başlangıcı gibi yaratıcılık
+istenen işlerde yüksek değer işe yarar.</p>
+<p>Üst p ayarı ikinci denetimdir. Model, olasılıkları toplamı belirli bir eşiğe ulaşan sözcükler
+arasından seçim yapar. Üst p düşükse seçenek daralır; sıcaklıkla birlikte ayarlanması gerekir.</p>
+<div class="kod-blok" id="sicaklik_txt-2">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sicaklik.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>İş türüne göre ayar
+
+Kod üretimi        sıcaklık <span class="num">0.0</span> – <span class="num">0.2</span>   üst p <span class="num">0.9</span>
+Veri çıkarma       sıcaklık <span class="num">0.0</span>         üst p <span class="num">1.0</span>
+Özet               sıcaklık <span class="num">0.3</span>         üst p <span class="num">0.9</span>
+Slogan             sıcaklık <span class="num">0.9</span> – <span class="num">1.1</span>   üst p <span class="num">0.95</span>
+Hikâye             sıcaklık <span class="num">1.0</span> – <span class="num">1.2</span>   üst p <span class="num">0.98</span>
+
+Aynı istemi iki kez çalıştırıp farkı görün:
+düşük sıcaklıkta iki yanıt neredeyse aynıdır.</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. Bağlam Penceresini Okumak</h2>
+
+<p>Pencere dolduğunda ne olur? Çoğu araçta en eski mesajlar düşer. Bu, sessiz bir hatadır: model
+konuşmanın başındaki kuralı unutur ama bunu söylemez. Uzun oturumlarda yanıtların bozulmasının en
+yaygın nedeni budur.</p>
+<p>Belirtileri tanınabilir. Model, başta verilen adlandırma kuralını bozar. Daha önce düzelttiğiniz bir
+hatayı yeniden yapar. Konuyu değiştirir. Bu üç belirtiden biri görüldüğünde oturum kapatılır ve yeni
+bir oturum, özetlenmiş bir bağlamla açılır.</p>
+<p>Doğru alışkanlık, işi oturumlara bölmektir. Her oturum tek bir hedefe odaklanır; sonunda çıktı
+kaydedilir ve bir sonraki oturuma yalnızca sonuç taşınır.</p>
+<div class="kod-blok" id="oturum_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">oturum.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>Oturum bölme kuralı
+
+Oturum <span class="num">1</span>: Kullanıcı modelini tasarla        → çıktı: alan listesi
+Oturum <span class="num">2</span>: Doğrulama kurallarını yaz         → çıktı: kural listesi
+Oturum <span class="num">3</span>: <span class="num">API</span> uçlarını üret                 → çıktı: uç listesi
+Oturum <span class="num">4</span>: Testleri yaz                      → çıktı: test dosyası
+
+Her oturum başında taşınan bilgi: önceki oturumun çıktısı (özet hâlinde)
+Taşınmayan: sohbetin tamamı</code></pre>
+</div>
+</div>
+</section>
+
+<section id="konu-10">
+<h2>10. Belirteç Bütçesi ve Maliyet Hesabı</h2>
+
+<p>Model faturası, “kaç soru sordum” ile değil “kaç belirteç işledim” ile hesaplanır. Bu ayrım, bütçe
+planlamasının temelidir. Kısa bir soru, ona eklenen uzun belgeyle birlikte on binlerce belirtece dönüşebilir;
+uzun bir yanıt ise girdiden birkaç kat pahalıdır. Maliyeti kontrol etmek isteyen ekip, önce bu iki sayıyı
+ayırmayı öğrenir.</p>
+<p>Hesabın üç kalemi vardır: girdi belirteci, çıktı belirteci ve tekrar. Girdi, sistem istemi, belge ve
+kullanıcı sorusunun toplamıdır. Çıktı, modelin ürettiği metindir ve birim fiyatı genellikle girdiden
+yüksektir; çünkü üretim adım adım yapılır. Tekrar ise sessiz maliyet kalemidir: her yeniden deneme, tüm
+girdiyi baştan işler.</p>
+<p>Önbellek, en etkili tasarruf aracıdır. Aynı sistem istemi her istekte baştan gönderiliyorsa, sağlayıcı
+bu tekrar eden öneki önbelleğe alabilir ve indirimli fiyat uygular. Bunun için sistem isteminin sabit,
+değişken kısmın sonda olması gerekir. İstem her seferinde tarih veya kullanıcı adıyla başlıyorsa önbellek
+tutar; bu yüzden değişken alanlar sona taşınır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Aylık belirteç bütçesi kalemleri</caption>
+<thead><tr><th>Kalem</th><th>Nasıl sayılır</th><th>Tipik pay</th><th>Tasarruf yolu</th></tr></thead>
+<tbody>
+<tr><td>Sistem istemi</td><td>Sabit metin, her istekte</td><td>%10–15</td><td>Önbellek, kısaltma</td></tr>
+<tr><td>Belge bağlamı</td><td>Gönderilen dosya boyutu</td><td>%50–65</td><td>Parçalama, ön filtre</td></tr>
+<tr><td>Çıktı</td><td>Üretilen metin</td><td>%20–30</td><td>Uzunluk sınırı, biçim</td></tr>
+<tr><td>Yeniden deneme</td><td>Başarısız istekler</td><td>%5–10</td><td>Girdi doğrulama, şema</td></tr>
+<tr><td>Toplu iş</td><td>Gecikmesiz kuyruk</td><td>Değişken</td><td>Gecikmeye duyarsız işleri taşı</td></tr>
+</tbody>
+</table>
+</div>
+<p>Bir örnek, kalemlerin ağırlığını gösterir. Günde 240 istek, istek başına 3.200 girdi ve 700 çıktı
+belirteci kullanan bir destek ekibi düşünün. Ayda 22 iş günü, yani 5.280 istek vardır. Girdi toplamı
+16,9 milyon, çıktı toplamı 3,7 milyon belirteçtir. Girdi birim fiyatı milyon başına 0,30 TL, çıktı 1,20 TL
+alınırsa aylık tutar 5,07 TL + 4,44 TL = 9,51 TL olur. Bu ölçekte maliyet küçüktür; aynı hesap günde
+24.000 istek için yapıldığında rakam bin TL'ye yaklaşır ve bütçe konuşması başlar.</p>
+<div class="kod-blok" id="belirtec-butcesi-istemi_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">belirtec-butcesi-istemi.txt</span>
+<span class="ide-dil">İstem</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code>Rol: Maliyet analistisin.
+Görev: Aşağıdaki kullanım için aylık belirteç maliyetini hesapla.
+Girdiler:
+  Günlük istek sayısı: 240
+  İstek başına girdi: 3.200 belirteç
+  İstek başına çıktı: 700 belirteç
+  Girdi birim fiyatı: 0,30 TL / 1M belirteç
+  Çıktı birim fiyatı: 1,20 TL / 1M belirteç
+  Önbellek isabet oranı: %60
+Kurallar:
+  1. Aylık iş günü sayısını 22 al.
+  2. Önbelleğe giren girdiyi %25 indirimli hesapla.
+  3. Yeniden deneme oranını %8 kabul et, ayrı satırda göster.
+  4. Sonucu toplam TL ve istek başına ortalama olarak ver.
+Biçim: 5 satırlık hesap tablosu + tek cümle özet.</code></pre>
+</div>
+</div>
+<p>İstem, varsayımları açıkça yazdırır: iş günü sayısı, indirim oranı, yeniden deneme payı. Bu sayılar
+tartışmalı olabilir; önemli olan, tartışmanın tahmin üzerinden değil yazılı varsayım üzerinden yapılmasıdır.
+Aynı istem her ay tekrarlandığında, değişen tek şey gerçek kullanım olur ve fark hemen görünür.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Önce/sonra: bütçe farkındalığı</caption>
+<thead><tr><th>Konu</th><th>Önce</th><th>Sonra</th></tr></thead>
+<tbody>
+<tr><td>Belge gönderimi</td><td>Her istekte 40 sayfa</td><td>Yalnız ilgili 6 sayfa</td></tr>
+<tr><td>Sistem istemi</td><td>Her istekte yeniden</td><td>Sabit önek, önbellekli</td></tr>
+<tr><td>Çıktı</td><td>“Uzun ve detaylı anlat”</td><td>“En çok 400 sözcük”</td></tr>
+<tr><td>Hata</td><td>Boş yanıtta tekrar dene</td><td>Girdi doğrula, sonra dene</td></tr>
+<tr><td>Görünürlük</td><td>Ay sonu fatura sürprizi</td><td>Haftalık bütçe tablosu</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Yalnız girdi maliyetine bakmak</p>
+<p>Çıktı, birim fiyatı yüksek olduğu için toplamda girdiyi geçebilir. “Kısa soru sordum, ucuz olmalı”
+varsayımı, modelin iki bin belirteçlik yanıtıyla çöker. Bütçe tablosunda çıktı ayrı satırdır ve uzunluk
+sınırı istemin içinde yazılıdır.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Bütçe kontrol listesi</p>
+<ul>
+<li>Girdi ve çıktı belirteci ayrı ölçülüyor.</li>
+<li>Sistem istemi sabit ve önbelleğe uygun sırada.</li>
+<li>Belge, gönderilmeden önce ilgili bölüme indirgeniyor.</li>
+<li>Çıktı uzunluğu sayıyla sınırlı.</li>
+<li>Yeniden deneme oranı haftalık izleniyor.</li>
+</ul>
+</div>
+<p><strong>Belirteç sayısını nasıl öğrenirim?</strong> Sağlayıcının sayım aracı veya kütüphanesiyle, göndermeden
+önce ölçülür; karakter sayısını dörde bölmek kaba bir tahmindir ve Türkçede yanıltır. <strong>Önbellek her
+zaman çalışır mı?</strong> Hayır; sağlayıcı, model ve istem sırasına bağlıdır. <strong>Toplu iş ne zaman
+kullanılır?</strong> Sonucu saatler sonra istediğiniz raporlarda; anlık sohbetlerde gecikme kabul edilemez.</p>
+</section>
+
+<section id="konu-11">
+<h2>11. Görev–Model Eşlemesi</h2>
+
+<p>Aynı sağlayıcının birden çok modeli vardır ve her biri farklı bir dengeyi temsil eder. Küçük model hızlı
+ve ucuzdur, uzun mantık zincirlerinde tökezler. Büyük model daha isabetlidir, ama her istekte daha çok
+gecikme ve maliyet üretir. Doğru kullanım, tek model seçmek değil, işi sınıflara ayırıp her sınıfı uygun
+modelle eşlemektir.</p>
+<p>Eşlemenin ilk adımı, işin bilişsel yükünü tanımlamaktır. Biçim düzeltme, sınıflandırma ve kısa özet gibi
+işler desen tanımadır; küçük model yeter. Taslak yazma, çeviri ve kod tamamlama orta sınıftır. Çok adımlı
+hesap, hukuki yorum ve karmaşık hata ayıklama, akıl yürütme modeli ister. Yüz bin belirteci aşan belge
+işleri ise ayrı bir sınıftır: uzun bağlam.</p>
+<p>Bu sınıflar sabit değildir; her yeni model sürümü sınırları kaydırır. Bu yüzden eşleme, model adıyla
+değil yetenek düzeyiyle yazılır. “Küçük model” bir sürüm numarası değil, bir iş tanımıdır. Sürüm değiştiğinde
+test tekrarlanır, eşleme güncellenir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Görev sınıfına göre model seçimi</caption>
+<thead><tr><th>Görev</th><th>Sınıf</th><th>Gerekçe</th><th>Yanlış seçim belirtisi</th></tr></thead>
+<tbody>
+<tr><td>E-postayı kategoriye ayırma</td><td>Hızlı</td><td>Desen tanıma, kısa çıktı</td><td>Gereksiz gecikme, yüksek fatura</td></tr>
+<tr><td>400 sözcük duyuru metni</td><td>Dengeli</td><td>Akıcılık ve ton gerekir</td><td>Tekdüze, kalıp cümleler</td></tr>
+<tr><td>Bütçe tablosu çelişki analizi</td><td>Akıl</td><td>Çok adımlı karşılaştırma</td><td>Satır atlama, yanlış toplam</td></tr>
+<tr><td>180 sayfa sözleşme taraması</td><td>Uzun bağlam</td><td>Belge tek parça okunmalı</td><td>Orta bölümlerde kopukluk</td></tr>
+<tr><td>JSON alan çıkarımı</td><td>Hızlı + şema</td><td>Biçim zorlanabilir</td><td>Alan adı uydurma</td></tr>
+<tr><td>Mimari karar taslağı</td><td>Akıl</td><td>Ödünleşim tartışması</td><td>Yüzeysel, seçenek sıralama</td></tr>
+</tbody>
+</table>
+</div>
+<p>Eşlemeyi otomatikleştirmenin yolu, isteği önce sınıflandırmaktır. Bir yönlendirici istem, gelen işi dört
+sınıftan birine atar ve gerekçesini yazar. Bu adım tek başına maliyetin önemli bölümünü düşürür; çünkü
+işlerin çoğu küçük modelin rahatça çözdüğü türdendir. Yönlendirici yanlış sınıflarsa iş büyük modele gider;
+bu, kalite açısından güvenli, maliyet açısından kabul edilebilir bir hatadır.</p>
+<div class="kod-blok" id="model-yonlendirici-istemi_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">model-yonlendirici-istemi.txt</span>
+<span class="ide-dil">İstem</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code>Rol: İstek yönlendiricisisin.
+Görev: Gelen işi sınıflandır ve uygun model sınıfını seç.
+Sınıflar:
+  hizli    : kısa özet, sınıflandırma, biçim düzeltme
+  dengeli  : taslak yazma, çeviri, kod tamamlama
+  akil     : çok adımlı hesap, hukuki veya teknik analiz
+  uzun     : 100.000 belirteci aşan belge işleri
+Kurallar:
+  - Girdi 100.000 belirteci aşarsa "uzun" seç.
+  - Sayısal hesap veya çok adımlı mantık varsa "akil" seç.
+  - Emin değilsen "dengeli" seç ve gerekçe yaz.
+Biçim: yalnız JSON: {"sinif": "...", "gerekce": "...", "guven": 0.0}
+İş: ...</code></pre>
+</div>
+</div>
+<p>Çıktının JSON olması, yönlendirmenin kodla bağlanmasını sağlar. Serbest metin yanıt, her seferinde ayrıştırma
+kodu yazmayı gerektirir; şema ise tek satırlık bir okuma yeter. “Emin değilsen dengeli” kuralı da önemlidir:
+belirsizlikte pahalı modele değil, orta modele düşmek, kaliteyi korurken maliyeti sınırlar.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Tek model ile görev eşlemesi</caption>
+<thead><tr><th>Ölçüt</th><th>Önce: her işe en büyük model</th><th>Sonra: sınıfa göre model</th></tr></thead>
+<tbody>
+<tr><td>Ortalama gecikme</td><td>6–9 saniye</td><td>1–3 saniye</td></tr>
+<tr><td>Aylık maliyet</td><td>Yüksek, kullanım arttıkça doğrusal</td><td>%40–60 daha düşük</td></tr>
+<tr><td>Kalite</td><td>Yüksek ama gereksiz</td><td>Göreve göre yeterli</td></tr>
+<tr><td>Hata ayıklama</td><td>Tek nokta, kolay</td><td>Sınıf başına test gerekir</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Küçük modeli her işte denemek</p>
+<p>Maliyet düşürme hevesiyle tüm işleri küçük modele vermek, sessiz kalite kaybı üretir. Yanlış çıkarılan
+bir sayı, tasarrufun katbekat üstünde düzeltme maliyeti doğurur. Küçük modele geçiş, görev bazında ve
+ölçümle yapılır; tek seferde tüm hat değiştirilmez.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Eşleme kontrol listesi</p>
+<ul>
+<li>Her görev sınıfı tek cümleyle tanımlı.</li>
+<li>Her sınıf için bir doğruluk testi ve bir örnek seti var.</li>
+<li>Sınıf değişikliği, test sonucuyla belgeleniyor.</li>
+<li>Yönlendirici yanlış sınıflarsa maliyet değil kalite öncelikli.</li>
+<li>Model sürümü değişince eşleme yeniden test ediliyor.</li>
+</ul>
+</div>
+<p><strong>Her iş için yönlendirici gerekir mi?</strong> Hayır; tek tip iş yapan bir otomasyonda sınıf sabittir.
+<strong>İki model aynı anda kullanılır mı?</strong> Evet; taslak küçük modelle, denetim büyük modelle
+yapılabilir. <strong>Kalite nasıl ölçülür?</strong> Sınıf başına 20–30 gerçek örnek, insan değerlendirmesiyle
+puanlanır; puan düşerse eşleme geri alınır.</p>
+</section>
+
+<section id="konu-12">
+<h2>12. Yerel mi, Bulut mu?</h2>
+
+<p>Model her zaman uzak bir sunucuda çalışmaz. Dizüstü bilgisayarda veya şirket içi sunucuda çalışan açık
+ağırlıklı modeller, veriyi dışarı çıkarmadan çalışmanın yolunu açar. Karar, “hangisi daha iyi” sorusuyla
+değil, dört ölçütle verilir: veri hassasiyeti, donanım, kalite ve bakım yükü.</p>
+<p>Donanım hesabı sanıldığından basittir. Model ağırlıkları, parametre sayısı ile parametre başına bayt
+çarpımıdır. 8 milyar parametreli bir model, 16 bit hassasiyette yaklaşık 16 GB, 8 bitte 8 GB, 4 bit
+sıkıştırmada 4–5 GB yer kaplar. Buna bağlam için ayrılan bellek eklenir; uzun bağlamda bu pay, model
+ağırlığı kadar büyüyebilir. 8 GB ekran kartı, 4 bit 8B modeli rahat çalıştırır; 70B model için 40 GB
+sınıfı donanım gerekir.</p>
+<p>Kalite farkı, göreve bağlıdır. Kısa sınıflandırma ve özet işlerinde küçük yerel model, bulut modeline
+yakın sonuç verir. Çok adımlı akıl yürütme, uzun belge sentezi ve hassas kod üretiminde fark belirginleşir.
+Bu yüzden yerel model, “her şeyin yerine geçen” değil, “belirli işlerde yeterli” bir araç olarak konumlanır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Yerel ve bulut model karşılaştırması</caption>
+<thead><tr><th>Ölçüt</th><th>Yerel model</th><th>Bulut model</th></tr></thead>
+<tbody>
+<tr><td>Veri çıkışı</td><td>Yok, cihazda kalır</td><td>Sözleşmeye bağlı</td></tr>
+<tr><td>İlk kurulum</td><td>Donanım + çalışma ortamı</td><td>Hesap açmak</td></tr>
+<tr><td>Kalite tavanı</td><td>Donanımla sınırlı</td><td>En güncel modeller</td></tr>
+<tr><td>Gecikme</td><td>Ağ yok, donanıma bağlı</td><td>Ağ ve kuyruk etkisi</td></tr>
+<tr><td>Maliyet yapısı</td><td>Sabit yatırım, değişken elektrik</td><td>Kullanım başına</td></tr>
+<tr><td>Güncelleme</td><td>Elle, test edilerek</td><td>Sağlayıcı yönetir</td></tr>
+<tr><td>Bakım</td><td>Sürüm, sürücü, izleme size ait</td><td>Sağlayıcıda</td></tr>
+</tbody>
+</table>
+</div>
+<p>Pratik bir kural: kişisel veri içeren ve dışarı çıkmaması gereken işler yerelde; kalite gerektiren ve
+veri sınıfı uygun işler bulutta. İki dünyayı birleştirmek de mümkündür: belge yerelde maskelenir, maskeli
+metin buluta gönderilir, sonuç yerelde geri yerleştirilir. Bu düzen, hem gizliliği hem kaliteyi korur.</p>
+<div class="kod-blok" id="yerel-model-kurulumu_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yerel-model-kurulumu.sh</span>
+<span class="ide-dil">Kabuk</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="com"># 1. Modeli indir (4 bit, yaklaşık 4,7 GB)</span>
+ollama pull qwen2.5:7b
+
+<span class="com"># 2. Sunucuyu arka planda başlat</span>
+ollama serve
+
+<span class="com"># 3. Tek seferlik sorgu</span>
+ollama run qwen2.5:7b <span class="str">"Bu cümleyi resmî tona çevir: Yarın toplantı var mı?"</span>
+
+<span class="com"># 4. Belirteç hızını ölç</span>
+ollama run qwen2.5:7b --verbose <span class="str">"Merhaba"</span></code></pre>
+</div>
+</div>
+<p>Kurulumdan sonra ilk yapılacak iş, hızı ve belleği ölçmektir. Saniyede üretilen belirteç sayısı 10'un
+altındaysa sohbet akıcılığı bozulur; 20'nin üstü rahat çalışma demektir. Bu iki sayı, donanımın o modele
+yeterli olup olmadığını tahminden çıkarır. Ölçüm yapılmadan “yerel model yavaş” veya “yeterli” demek,
+boş bir tartışmadır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Önce/sonra: yerel model kararı</caption>
+<thead><tr><th>Adım</th><th>Önce</th><th>Sonra</th></tr></thead>
+<tbody>
+<tr><td>Gerekçe</td><td>“Bulut pahalı”</td><td>“Sözleşme metni dışarı çıkmayacak”</td></tr>
+<tr><td>Donanım</td><td>Var olan dizüstü</td><td>8 GB VRAM, 4 bit 8B model</td></tr>
+<tr><td>Kalite testi</td><td>Yapılmadı</td><td>30 örnekte %86 uyum</td></tr>
+<tr><td>Kapsam</td><td>Tüm işler</td><td>Yalnız sözleşme özeti ve sınıflandırma</td></tr>
+<tr><td>Yedek plan</td><td>Yok</td><td>Maskelenmiş bulut yolu hazır</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> “Yerel model ücretsizdir” yanılgısı</p>
+<p>Yazılım lisansı ücretsiz olsa da donanım, elektrik, kurulum ve bakım ücretsiz değildir. Ayrıca model
+güncellemesi, güvenlik yaması ve izleme sorumluluğu size geçer. Aylık toplam sahip olma maliyeti
+hesaplanmadan verilen karar, altı ay içinde “neden bunu kurduk” sorusuna dönüşür.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Yerel kurulum kontrol listesi</p>
+<ul>
+<li>Model lisansı ticari kullanıma uygun.</li>
+<li>VRAM hesabı bağlam payıyla birlikte yapıldı.</li>
+<li>Saniyede belirteç hızı ölçüldü ve kaydedildi.</li>
+<li>Kalite, aynı 30 örnekle bulut modeliyle karşılaştırıldı.</li>
+<li>Güncelleme ve yedekleme sorumlusu belirli.</li>
+</ul>
+</div>
+<p><strong>Hangi modeli seçmeliyim?</strong> Donanıma sığan en büyük model değil, testte yeterli skoru alan
+en küçük model. <strong>Mobil cihazda çalışır mı?</strong> Küçük modeller çalışır; nitelikli uzun metin için
+yetersiz kalır. <strong>İki model aynı anda?</strong> Bellek yetiyorsa evet; aksi hâlde istekleri sıraya almak
+gerekir.</p>
+</section>
+
+<section id="konu-13">
+<h2>13. Örnekleme Ayarlarını Göreve Göre Kurmak</h2>
+
+<p>Sıcaklık, modelin bir sonraki belirteci seçerken ne kadar cesur davranacağını belirler. Düşük değer,
+en olası devamı seçer; yüksek değer, daha az olası seçeneklere şans verir. Bu tek parametre, aynı istemin
+iki farklı işte bambaşka sonuç vermesine yol açar. Ayarları göreve göre kurmak, istem yazmak kadar
+belirleyicidir.</p>
+<p>İkinci parametre <em>top_p</em>, olasılık kütlesinin hangi bölümünün dikkate alınacağını sınırlar. 0,9
+değeri, toplam olasılığı %90 olan belirteç kümesinden seçim yapılması demektir. Sıcaklıkla birlikte
+kullanıldığında etkileri iç içe geçer; bu yüzden pratikte biri değiştirilir, diğeri sabit tutulur. İkisini
+aynı anda kurcalamak, sonucun neden değiştiğini anlaşılmaz kılar.</p>
+<p>Sıfır sıcaklık “her zaman aynı yanıt” demek değildir. Kayan nokta aritmetiğindeki küçük farklar, sunucu
+tarafındaki toplu işleme ve bazı modellerdeki yönlendirme mekanizmaları nedeniyle aynı istem iki kez
+farklı çıkabilir. Bu yüzden birebir tekrarlanabilirlik gereken işlerde sıcaklık sıfırlanır, tohum değeri
+verilir ve yine de çıktı şema ile doğrulanır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Göreve göre örnekleme ayarları</caption>
+<thead><tr><th>Görev</th><th>Sıcaklık</th><th>Top_p</th><th>Gerekçe</th></tr></thead>
+<tbody>
+<tr><td>Alan çıkarımı, JSON</td><td>0–0,1</td><td>1,0</td><td>Birebir bağlılık</td></tr>
+<tr><td>Kod düzeltme</td><td>0,1–0,3</td><td>1,0</td><td>Az sapma, tek doğru</td></tr>
+<tr><td>Özet</td><td>0,2–0,4</td><td>1,0</td><td>Sadakat, hafif akıcılık</td></tr>
+<tr><td>Taslak metin</td><td>0,6–0,8</td><td>0,95</td><td>Çeşitlilik faydalı</td></tr>
+<tr><td>Fikir üretme</td><td>0,9–1,1</td><td>0,95</td><td>Kalıp dışı seçenekler</td></tr>
+<tr><td>Sınıflandırma</td><td>0</td><td>1,0</td><td>Kararlı etiket</td></tr>
+</tbody>
+</table>
+</div>
+<p>Ayarların işe yaradığını görmek için tek değişkenli deney yapılır. Aynı istem, aynı girdi, yalnız sıcaklık
+değişir; on çıktı alınır ve farklar not edilir. Bu küçük deney, “sıcaklığı artırınca daha yaratıcı oluyor”
+genellemesinin hangi işte geçerli olduğunu gösterir. Çoğu kurumsal işte yaratıcılık değil tutarlılık
+aranır; bu yüzden varsayılan düşük olmalıdır.</p>
+<div class="kod-blok" id="ornekleme-ayari-istemi_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ornekleme-ayari-istemi.txt</span>
+<span class="ide-dil">İstem</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>Rol: Model yapılandırma uzmanısın.
+Görev: Aşağıdaki iş için örnekleme ayarlarını öner.
+İş tanımı: [İŞ]
+Kurallar:
+  1. Çıktı birebir alıntı veya sayı çıkarımıysa sıcaklığı 0 öner.
+  2. Yaratıcı üretimde 0,7-1,0 aralığı öner ve gerekçesini yaz.
+  3. top_p ile sıcaklığı aynı anda düşürme; birini sabit tut.
+  4. Tekrarlanabilirlik gerekiyorsa tohum değeri öner.
+  5. Ayarların yanılma payını tek cümleyle yaz.
+Biçim: tablo (ayar, değer, gerekçe) + 1 risk cümlesi.</code></pre>
+</div>
+</div>
+<p>Bu şablon, ayarı kişisel tercih olmaktan çıkarır. Gerekçe sütunu doldurulduğunda, “neden 0,7” sorusunun
+cevabı dosyada durur. Ekip değiştiğinde ayar tartışması yeniden başlamaz; yalnız iş tanımı değiştiyse
+gözden geçirilir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Önce/sonra: ayar disiplini</caption>
+<thead><tr><th>Durum</th><th>Önce</th><th>Sonra</th></tr></thead>
+<tbody>
+<tr><td>Ayar seçimi</td><td>Varsayılan ne ise o</td><td>Görev sınıfına göre yazılı</td></tr>
+<tr><td>Aynı istem, iki gün</td><td>Farklı uzunluk ve ton</td><td>Benzer yapı, doğrulanabilir fark</td></tr>
+<tr><td>Hata ayıklama</td><td>“Model saçmaladı”</td><td>“Sıcaklık 0,9'du, 0,1'e indirdik”</td></tr>
+<tr><td>Denetim</td><td>Ayar bilinmiyor</td><td>Kayıtta sıcaklık ve tohum yazılı</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Yaratıcılık için sıcaklığı yükseltip sayı üretmek</p>
+<p>Yüksek sıcaklık, sayı ve tarih içeren çıktılarda uydurmayı artırır. Finansal tablo, sözleşme tarihi veya
+teknik ölçü üretilecekse sıcaklık düşük tutulur ve her sayı ayrıca doğrulanır. Yaratıcılık gerekiyorsa
+ayrı bir istem ve ayrı bir oturum kullanılır.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Ayar kontrol listesi</p>
+<ul>
+<li>Her istem şablonunda sıcaklık ve top_p yazılı.</li>
+<li>Aynı anda yalnız bir parametre değiştiriliyor.</li>
+<li>Tekrarlanabilirlik gereken işlerde tohum sabit.</li>
+<li>Sayı içeren çıktılar düşük sıcaklıkta üretiliyor.</li>
+<li>On çıktılık deney sonucu kayıtlı.</li>
+</ul>
+</div>
+<p><strong>Sıcaklık 0 yeterli mi?</strong> Çoğu çıkarım işi için evet; yine de şema doğrulaması gerekir.
+<strong>Yüksek sıcaklık zararlı mı?</strong> Hayır; fikir üretmede faydalıdır, yalnız doğrulama gerektirir.
+<strong>Hangi ayar önce denenir?</strong> Sıcaklık; top_p çoğu işte 1,0 kalabilir.</p>
+</section>
+
+<section id="konu-14">
+<h2>14. Bilgi Kesme Tarihi ve Güncellik</h2>
+
+<p>Bir dil modelinin bilgisi, eğitim verisinin toplandığı tarihte durur. Bu tarihe bilgi kesme tarihi
+denir. Model, o tarihten sonra olan biteni bilmez; yeni çıkan bir sürümü, değişen bir fiyatı veya
+kaldırılan bir özelliği duymamıştır. Sorun, modelin bunu bilmemesini bilmemesidir: eksik bilgiyi
+boşluk olarak değil, kesinlik olarak sunar.</p>
+
+<p>Kesme tarihi bir "son kullanma tarihi" değildir; modelin o tarihe kadarki bilgisi de eksik ve
+yanlış olabilir. Ancak tarih, hangi soruların riskli olduğunu gösteren bir işarettir. Sürüm numarası,
+fiyat, mevzuat, kadro ve ürün özellikleri gibi hızlı değişen konularda modelin yanıtı bir başlangıç
+noktasıdır, kaynak değil.</p>
+
+<h3>Güncelliğin üç belirtisi</h3>
+
+<p>Birinci belirti, aşırı kesin dildir: "En son sürüm 4.2'dir" gibi bir cümle, doğrulama olmadan
+söylenmişse büyük olasılıkla eski bilgidir. İkinci belirti, tarih tutarsızlığıdır: metnin bir yerinde
+2024, başka yerinde 2026 geçer. Üçüncü belirti, kaldırılmış özelliklerdir: artık var olmayan bir
+parametre veya komut, eski belgelerden öğrenilmiş olabilir.</p>
+
+<p>Bu üç belirti, yanıtı okurken aranır. Üçünden biri varsa, ilgili bilgi doğrulanmadan kullanılmaz.
+Doğrulama, resmî belge, sürüm notu veya canlı sistem üzerinden yapılır. Modelin kendi yanıtı,
+doğrulama kaynağı değildir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Konu türüne göre güncellik riski</caption>
+<thead><tr><th>Konu</th><th>Risk</th><th>Doğrulama</th></tr></thead>
+<tbody>
+<tr><td>Tarih, genel kültür</td><td>Düşük</td><td>Gerekmez</td></tr>
+<tr><td>Yazılım sürümü, API</td><td>Yüksek</td><td>Resmî sürüm notu</td></tr>
+<tr><td>Fiyat, tarife</td><td>Yüksek</td><td>Sağlayıcı sayfası</td></tr>
+<tr><td>Mevzuat, vergi</td><td>Çok yüksek</td><td>Resmî gazete, uzman</td></tr>
+<tr><td>Ürün özellikleri</td><td>Orta</td><td>Ürün dokümanı</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Tablodaki "mevzuat" satırı, en yüksek riskli gruptur. Mevzuat hem sık değişir hem de yanlış
+uygulandığında sonuçları ağırdır. Model, mevzuat sorusuna akıcı ve kendinden emin bir yanıt verebilir;
+bu yanıt, üç yıl önceki bir düzenlemeye dayanıyor olabilir. Bu tür sorularda model yalnızca taslak
+üretir, karar hiçbir zaman modele bırakılmaz.</p>
+
+<h3>Güncelliği isteme yazmak</h3>
+
+<p>İstemde modelin bilgi sınırını hatırlatan bir satır bulunması, uydurma kesinliği azaltır. Aşağıdaki
+şablon, modelden bilgi tarihini ve güven düzeyini açıkça belirtmesini ister; böylece hangi cümlenin
+doğrulanması gerektiği görünür olur.</p>
+
+<div class="kod-blok" id="guncellik_beyani_istemi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">guncellik-beyani-v1.md</span>
+<span class="ide-dil">İstem</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code>Kural
+Bilginin kesme tarihi vardır; sonrasında olanları bilmezsin.
+Bilmediğin şeyi tahmin ederek kesin dille yazma.
+
+Görev
+{{soru}} sorusunu yanıtla.
+
+Her yanıt için zorunlu alanlar
+1. yanit        : en fazla 6 cümle.
+2. bilgi_tarihi : bu bilgi hangi döneme ait (yil veya aralık).
+3. guven        : yuksek | orta | dusuk — gerekçesi bir cümle.
+4. dogrulanmali : doğrulanması gereken maddeler listesi.
+5. kaynak_turu  : resmi_belge | genel_bilgi | tahmin
+
+Kurallar
+- Sürüm numarası, fiyat, tarih ve oran verirken "guven" alanını dusuk
+  yaz ve "dogrulanmali" listesine ekle.
+- Bilmiyorsan "bilmiyorum" yaz; yakın bir tahmin uydurma.
+- "En son", "güncel" gibi ifadeleri yalnızca doğrulanmışsa kullan.</code></pre>
+</div>
+</div>
+
+<p>Şablonun "bilgi_tarihi" alanı, kullanıcıyı da eğitir: yanıtın hangi döneme ait olduğunu görmek,
+doğrulama ihtiyacını kendiliğinden doğurur. "guven: dusuk" etiketi ise bir uyarı işlevi görür;
+kullanıcı, bu satırı görünce ilgili bilgiyi kontrol eder.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Modele "en son sürüm hangisi" diye sormak ve yanıtı doğru kabul etmek. Model, eğitim verisindeki
+en son sürümü söyler; o sürüm bugün eski olabilir. Doğru soru, "hangi sürümü kullanıyorum ve bu sürüm
+hangi özellikleri destekliyor"dur; yanıt da çalıştırılan sistemden okunur.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Güncellik kontrol listesi</p>
+<ul>
+<li>Yanıtta sürüm, fiyat, tarih veya oran var mı?</li>
+<li>Bu bilgi hangi döneme ait, yazılı mı?</li>
+<li>Resmî kaynaktan doğrulandı mı?</li>
+<li>Model "güncel" veya "en son" ifadesini doğrulamadan kullandı mı?</li>
+<li>Yanıt, bilinmeyeni tahminle doldurdu mu?</li>
+<li>Doğrulanmamış bilgi çıktıdan çıkarıldı mı?</li>
+</ul>
+</div>
+
+<h3>Arama ile gerçeği sabitlemek</h3>
+
+<p>Arama yeteneği olan araçlarda model, güncel bilgiyi kaynaktan okuyabilir. Ancak arama da tek
+başına yeterli değildir: model yanlış kaynağı seçebilir, eski bir sayfayı okuyabilir veya kaynaktaki
+bilgiyi yanlış aktarabilir. Arama, doğrulamayı kolaylaştırır; doğrulamanın yerini almaz.</p>
+
+<p>Aramalı yanıtlarda kaynak bağlantısı ve yayın tarihi istenir. Tarihi olmayan bir sayfa, güncellik
+açısından belirsizdir. Birden çok kaynak aynı bilgiyi veriyorsa güven artar; tek kaynak varsa
+doğrulama sürer. Bu basit kural, aramalı yanıtların güvenilirliğini belirgin biçimde yükseltir.</p>
+
+<h3>Sık sorulanlar</h3>
+
+<p><strong>Kesme tarihini nasıl öğrenirim?</strong> Sağlayıcının model kartında yazar; yazmıyorsa
+"bilinmiyor" kabul edilir ve hızlı değişen konularda doğrulama zorunlu sayılır. <strong>Eski bilgi
+her zaman yanlış mı?</strong> Hayır; tanım, kavram ve yöntem bilgisi genellikle geçerlidir. Risk,
+hızlı değişen olgulardadır. <strong>Her yanıtı doğrulamak gerekir mi?</strong> Hayır; yalnızca
+doğrulanabilir ve sonuç doğuracak bilgiler doğrulanır.</p>
+
+</section>
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Belirteç nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Metnin model tarafından işlenen küçük parçası; kelime, hece veya harf olabilir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Bağlam penceresi ne işe yarar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Modelin aynı anda görebildiği metin miktarını sınırlar.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Pencere dolunca ne olur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> En eski mesajlar düşer; model baştaki kuralı unutabilir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Sıcaklık neyi değiştirir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Yanıtın rastgeleliğini; düşük tutarlı, yüksek yaratıcı ve hatalı.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Halüsinasyon nasıl önlenir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her somut iddia doğrulanır: kaynak açılır, kod çalıştırılır, sayı hesaplanır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Hangi iş için hangi model?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Basit işler küçük, karmaşık akıl yürütme büyük modelle yapılır.</p>
+</details></div></div>
+
+<div class="soru"><p>7. “Belirteç ve Vektör” konusunun bölümdeki işlevi nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Model metni kelime olarak değil, belirteç adı verilen küçük parçalar hâlinde işler.</p>
+</details></div></div>
+
+<div class="soru"><p>8. “Bağlam Penceresi” konusunda vurgulanan temel kural nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Model, aynı anda yalnızca sınırlı miktarda metni görebilir.</p>
+</details></div></div>
+
+<div class="soru"><p>9. “Dikkat Mekanizması” konusu hangi sorunu çözer?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Model, bir kelimeyi üretirken metnin hangi bölümlerine bakacağını ağırlıklarla belirler.</p>
+</details></div></div>
+
+<div class="soru"><p>10. “Sıcaklık ve Rastgelelik” konusunda dikkat edilmesi gereken nokta nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Model her adımda olasılık dağılımı üretir; sıradaki belirteç bu dağılımdan seçilir.</p>
+</details></div></div>
+
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Yapay Zekâ Araçlarına Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Hangi Araç, Hangi İş?</a></li><li><a href="bolum_01.html#konu-2">2. Üretici Model Nedir?</a></li><li><a href="bolum_01.html#konu-3">3. İnsan Denetimi</a></li><li><a href="bolum_01.html#konu-4">4. İş Akışına Eklemek</a></li><li><a href="bolum_01.html#konu-5">5. Gerçekçi Beklenti</a></li><li><a href="bolum_01.html#konu-6">6. İlk Kurulum</a></li><li><a href="bolum_01.html#konu-7">7. Araç Seçim Tablosu</a></li><li><a href="bolum_01.html#konu-8">8. Maliyet ve Hız Dengesi</a></li><li><a href="bolum_01.html#konu-9">9. Araç Sınırlarını Tanımak</a></li><li><a href="bolum_01.html#konu-10">10. Araç Seçim Matrisi: Dört Eksen</a></li><li><a href="bolum_01.html#konu-11">11. Hesap, Erişim ve Veri Sınırları</a></li><li><a href="bolum_01.html#konu-12">12. Pilot Ölçümü ve Araç Değişimi</a></li><li><a href="bolum_01.html#konu-13">13. Başlangıç İstem Kütüphanesi</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Dil Modelleri Nasıl Çalışır?</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Belirteç ve Vektör</a></li><li><a href="bolum_02.html#konu-2">2. Bağlam Penceresi</a></li><li><a href="bolum_02.html#konu-3">3. Dikkat Mekanizması</a></li><li><a href="bolum_02.html#konu-4">4. Sıcaklık ve Rastgelelik</a></li><li><a href="bolum_02.html#konu-5">5. Halüsinasyon</a></li><li><a href="bolum_02.html#konu-6">6. Maliyet ve Model Seçimi</a></li><li><a href="bolum_02.html#konu-7">7. Belirteçleştirme ve Maliyet</a></li><li><a href="bolum_02.html#konu-8">8. Sıcaklık ve Örnekleme</a></li><li><a href="bolum_02.html#konu-9">9. Bağlam Penceresini Okumak</a></li><li><a href="bolum_02.html#konu-10">10. Belirteç Bütçesi ve Maliyet Hesabı</a></li><li><a href="bolum_02.html#konu-11">11. Görev–Model Eşlemesi</a></li><li><a href="bolum_02.html#konu-12">12. Yerel mi, Bulut mu?</a></li><li><a href="bolum_02.html#konu-13">13. Örnekleme Ayarlarını Göreve Göre Kurmak</a></li><li><a href="bolum_02.html#konu-14">14. Bilgi Kesme Tarihi ve Güncellik</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İyi Komut Yazmak</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Beş Parça</a></li><li><a href="#" data-kilit="1">2. Belirsizliği Kaldırmak</a></li><li><a href="#" data-kilit="1">3. Örnekle Öğretmek</a></li><li><a href="#" data-kilit="1">4. Adım Adım Düşünme</a></li><li><a href="#" data-kilit="1">5. Şablon Kurmak</a></li><li><a href="#" data-kilit="1">6. Kötü Komutu Düzeltmek</a></li><li><a href="#" data-kilit="1">7. Komut İsimlendirme ve Sürümleme</a></li><li><a href="#" data-kilit="1">8. Zincirleme ve Adım Adım İsteme</a></li><li><a href="#" data-kilit="1">9. Komut Hatalarını Ayıklamak</a></li><li><a href="#" data-kilit="1">10. Altı Parçalı İstem Yapısı</a></li><li><a href="#" data-kilit="1">11. Çıktı Biçimini Zorlamak: JSON Şeması</a></li><li><a href="#" data-kilit="1">12. Az Örnekli Öğrenmede Örnek Seçimi</a></li><li><a href="#" data-kilit="1">13. Düşünce Zinciri Ne Zaman Zararlı?</a></li><li><a href="#" data-kilit="1">14. Değişkenli Şablon ve Sürümleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bağlam ve Bellek Yönetimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Bağlam Türleri</a></li><li><a href="#" data-kilit="1">2. Pencere Taşması</a></li><li><a href="#" data-kilit="1">3. Kalıcı Bellek</a></li><li><a href="#" data-kilit="1">4. Gürültü Temizliği</a></li><li><a href="#" data-kilit="1">5. Çelişkiyi Gidermek</a></li><li><a href="#" data-kilit="1">6. Özetleme</a></li><li><a href="#" data-kilit="1">7. Bağlam Katmanları</a></li><li><a href="#" data-kilit="1">8. Özetleme Stratejileri</a></li><li><a href="#" data-kilit="1">9. Uzun Belgeyle Çalışmak</a></li><li><a href="#" data-kilit="1">10. Parçalama ve Örtüşme</a></li><li><a href="#" data-kilit="1">11. Kurumsal Bilgi Tabanına Bağlama ve Kaynak Gösterme</a></li><li><a href="#" data-kilit="1">12. Bağlamda Öncelik Sırası</a></li><li><a href="#" data-kilit="1">13. Çok Turlu Oturum Hijyeni</a></li><li><a href="#" data-kilit="1">14. Sıkıştırma: Özet mi, Çıkarım mı?</a></li><li><a href="#" data-kilit="1">15. Bağlam Bütçesini İzlemek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kod Yazma: ChatGPT</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ne İsteyeceğini Bilmek</a></li><li><a href="#" data-kilit="1">2. Kodu Açıklatmak</a></li><li><a href="#" data-kilit="1">3. Yeniden Yazdırmak</a></li><li><a href="#" data-kilit="1">4. Test Üretmek</a></li><li><a href="#" data-kilit="1">5. Çıktıyı Denetlemek</a></li><li><a href="#" data-kilit="1">6. Kütüphane Sürümü</a></li><li><a href="#" data-kilit="1">7. İstemden Koda: Uçtan Uca Örnek</a></li><li><a href="#" data-kilit="1">8. Modelin Yazdığı Kodu Denetlemek</a></li><li><a href="#" data-kilit="1">9. Yeniden Yazma ve Sadeleştirme</a></li><li><a href="#" data-kilit="1">10. Güvenli Refaktör: Davranışı Koruyarak Değiştirmek</a></li><li><a href="#" data-kilit="1">11. Test Üretimi ve Doğrulama Döngüsü</a></li><li><a href="#" data-kilit="1">12. Bağımlılık ve Sürüm Denetimi</a></li><li><a href="#" data-kilit="1">13. Hata Ayıklama Protokolü</a></li><li><a href="#" data-kilit="1">14. YZ Çıktısını Kod İncelemesinde Denetlemek</a></li><li><a href="#" data-kilit="1">15. Sözleşme Önce API Tasarımı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Claude Code ile Ajan Çalışma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ajan Nedir?</a></li><li><a href="#" data-kilit="1">2. Projeyi Tanıtmak</a></li><li><a href="#" data-kilit="1">3. Küçük Diff Kuralı</a></li><li><a href="#" data-kilit="1">4. İzin Yönetimi</a></li><li><a href="#" data-kilit="1">5. Test Koşturmak</a></li><li><a href="#" data-kilit="1">6. Değişikliği Denetlemek</a></li><li><a href="#" data-kilit="1">7. Ajanın Çalışma Döngüsü</a></li><li><a href="#" data-kilit="1">8. Küçük Değişiklik Kuralı</a></li><li><a href="#" data-kilit="1">9. Ajanı Yönlendirmek</a></li><li><a href="#" data-kilit="1">10. Depo Keşfi: Ajanın İlk On Dakikası</a></li><li><a href="#" data-kilit="1">11. Araç İzinlerini Katmanlamak</a></li><li><a href="#" data-kilit="1">12. Döngü Koruması: Bütçe, Tekrar ve Durdurma</a></li><li><a href="#" data-kilit="1">13. Plan Modu ve Değişiklik Planı</a></li><li><a href="#" data-kilit="1">14. Ajan Oturumu ve Maliyet Yönetimi</a></li><li><a href="#" data-kilit="1">15. Ajanla Göç ve Toplu Değişiklik</a></li><li><a href="#" data-kilit="1">16. Paralel Ajanlar ve Dal İzolasyonu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Gemini ile Çok Kipli Çalışma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Çok Kipli Girdi</a></li><li><a href="#" data-kilit="1">2. Belgeyi Sormak</a></li><li><a href="#" data-kilit="1">3. Görseli Okutmak</a></li><li><a href="#" data-kilit="1">4. Toplantı ve Ses</a></li><li><a href="#" data-kilit="1">5. Aramayla Doğrulamak</a></li><li><a href="#" data-kilit="1">6. Sınırları Bilmek</a></li><li><a href="#" data-kilit="1">7. Çok Kipli Girdi Karşılaştırması</a></li><li><a href="#" data-kilit="1">8. Belgeden Sayı Çıkarmak</a></li><li><a href="#" data-kilit="1">9. Arama ile Gerçeği Sabitlemek</a></li><li><a href="#" data-kilit="1">10. Uzun Belge ve Video Girdisini Yönetmek</a></li><li><a href="#" data-kilit="1">11. Tablo ve Grafik Okuma Doğruluğu</a></li><li><a href="#" data-kilit="1">12. Ekran Görüntüsüyle Hata Ayıklama</a></li><li><a href="#" data-kilit="1">13. Çok Kipli İstem Kalıpları</a></li><li><a href="#" data-kilit="1">14. Arama Tabanlı Doğrulama Protokolü</a></li><li><a href="#" data-kilit="1">15. Çok Kipli Çıktı ve Teslim</a></li><li><a href="#" data-kilit="1">16. Görsel ve Ses Girdisinde Gizlilik</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kod İncelemesi ve Hata Ayıklama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İnceleme İsteği</a></li><li><a href="#" data-kilit="1">2. Öncelik Etiketi</a></li><li><a href="#" data-kilit="1">3. Hata Bağlamı</a></li><li><a href="#" data-kilit="1">4. Hipotez Kurmak</a></li><li><a href="#" data-kilit="1">5. Düzeltmeyi Sınamak</a></li><li><a href="#" data-kilit="1">6. Yanlış Pozitifi Ayırmak</a></li><li><a href="#" data-kilit="1">7. İnceleme İsteminin Yapısı</a></li><li><a href="#" data-kilit="1">8. Hata Ayıklamada Hipotez Kurma</a></li><li><a href="#" data-kilit="1">9. Testin Yakalamadığı Hata</a></li><li><a href="#" data-kilit="1">10. İnceleme Çıktısını Denetleme Kontrol Listesi</a></li><li><a href="#" data-kilit="1">11. Uydurma API ve Sürüm Halüsinasyonu</a></li><li><a href="#" data-kilit="1">12. İnceleme Boru Hattı ve Şablon Sürümleme</a></li><li><a href="#" data-kilit="1">13. YZ İncelemesi ile İnsan İncelemesini Birleştirmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Dokümantasyon Üretimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test İsteği</a></li><li><a href="#" data-kilit="1">2. Kenar Durumları</a></li><li><a href="#" data-kilit="1">3. Belge Üretmek</a></li><li><a href="#" data-kilit="1">4. Commit Metni</a></li><li><a href="#" data-kilit="1">5. Üretileni Denetlemek</a></li><li><a href="#" data-kilit="1">6. Yanlış Doküman</a></li><li><a href="#" data-kilit="1">7. Test Piramidini Kurmak</a></li><li><a href="#" data-kilit="1">8. Dokümantasyonu Koddan Üretmek</a></li><li><a href="#" data-kilit="1">9. Commit ve Sürüm Notu Yazmak</a></li><li><a href="#" data-kilit="1">10. Kapsam, Mutasyon ve Kırılgan Test</a></li><li><a href="#" data-kilit="1">11. Doküman Kalitesi: Ölçüt, Denetim ve Sürümleme</a></li><li><a href="#" data-kilit="1">12. Değişiklik Kaydı Otomasyonu: Commit&#x27;ten Sürüm Notuna</a></li><li><a href="#" data-kilit="1">13. Test Fikstürü ve Örnek Veri Üretimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Görsel Oluşturma: Temeller</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Görsel Komutu</a></li><li><a href="#" data-kilit="1">2. Araç Karşılaştırması</a></li><li><a href="#" data-kilit="1">3. Stil ve Işık</a></li><li><a href="#" data-kilit="1">4. Oran Seçimi</a></li><li><a href="#" data-kilit="1">5. Varyasyon</a></li><li><a href="#" data-kilit="1">6. Sonucu Değerlendirmek</a></li><li><a href="#" data-kilit="1">7. Görsel Komutunun Beş Parçası</a></li><li><a href="#" data-kilit="1">8. Stil Referansı ve Tutarlılık</a></li><li><a href="#" data-kilit="1">9. Metin ve Tipografi Sorunu</a></li><li><a href="#" data-kilit="1">10. Kompozisyon Sözlüğü: Ölçek, Açı ve Boşluk</a></li><li><a href="#" data-kilit="1">11. Işık ve Palet: Ölçülebilir Tarif</a></li><li><a href="#" data-kilit="1">12. Negatif İstem: Sınır Çizmek mi, Bozmak mı?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Görsel Oluşturma: İleri Teknikler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Referans Görsel</a></li><li><a href="#" data-kilit="1">2. Bölgesel Düzenleme</a></li><li><a href="#" data-kilit="1">3. Çözünürlük Büyütme</a></li><li><a href="#" data-kilit="1">4. Tutarlılık</a></li><li><a href="#" data-kilit="1">5. Metni Sonradan Eklemek</a></li><li><a href="#" data-kilit="1">6. Seri İş</a></li><li><a href="#" data-kilit="1">7. Tohum ve Tekrarlanabilirlik</a></li><li><a href="#" data-kilit="1">8. Maske ile Yerel Düzenleme</a></li><li><a href="#" data-kilit="1">9. Seri Üretimde Tutarlılık</a></li><li><a href="#" data-kilit="1">10. Karakter Tasarım Sayfası ve Referans Seti</a></li><li><a href="#" data-kilit="1">11. Deney Defteri: Parametre, Tohum ve Karşılaştırma</a></li><li><a href="#" data-kilit="1">12. Görsel Kalite Kontrolü ve Teslim Paketi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Video Oluşturma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Video Komutu</a></li><li><a href="#" data-kilit="1">2. Kamera Hareketi</a></li><li><a href="#" data-kilit="1">3. İlk Kare</a></li><li><a href="#" data-kilit="1">4. Süre ve Kırpma</a></li><li><a href="#" data-kilit="1">5. Kurgu</a></li><li><a href="#" data-kilit="1">6. Erişilebilirlik</a></li><li><a href="#" data-kilit="1">7. Sahne ve Çekim Dili</a></li><li><a href="#" data-kilit="1">8. İlk Kare ve Süreklilik</a></li><li><a href="#" data-kilit="1">9. Ses ve Altyazı Ekleme</a></li><li><a href="#" data-kilit="1">10. Sahne Sürekliliği: Kostüm, Işık ve Yön</a></li><li><a href="#" data-kilit="1">11. Hareket Bütçesi: Saniye Başına Ne Değişir?</a></li><li><a href="#" data-kilit="1">12. Üretim Günlüğü ve Tekrarlanabilir Çekim</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ses, Müzik ve Konuşma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Seslendirme</a></li><li><a href="#" data-kilit="1">2. Deşifre</a></li><li><a href="#" data-kilit="1">3. Ses Kalitesi</a></li><li><a href="#" data-kilit="1">4. Müzik Üretimi</a></li><li><a href="#" data-kilit="1">5. Dublaj</a></li><li><a href="#" data-kilit="1">6. Ses Dosyasını Teslim Etmek</a></li><li><a href="#" data-kilit="1">7. Seslendirme Metni Hazırlamak</a></li><li><a href="#" data-kilit="1">8. Deşifre Doğruluğu</a></li><li><a href="#" data-kilit="1">9. Ses Düzeyi ve Teslim</a></li><li><a href="#" data-kilit="1">10. Seslendirmede Duraklama, Vurgu ve Telaffuz</a></li><li><a href="#" data-kilit="1">11. Çok Dilli Dublaj ve Ağız Uyumu</a></li><li><a href="#" data-kilit="1">12. Ses Teslimi: Yükseklik, Format ve Arşiv</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sunum, Belge ve Rapor</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sunum İskeleti</a></li><li><a href="#" data-kilit="1">2. Rapor Yapısı</a></li><li><a href="#" data-kilit="1">3. Ton Ayarlamak</a></li><li><a href="#" data-kilit="1">4. Uzunluk</a></li><li><a href="#" data-kilit="1">5. Veri Yerleştirme</a></li><li><a href="#" data-kilit="1">6. Belgeyi Denetlemek</a></li><li><a href="#" data-kilit="1">7. Slayt İskeletini Kurmak</a></li><li><a href="#" data-kilit="1">8. Ton ve Kitleye Göre Yazmak</a></li><li><a href="#" data-kilit="1">9. Uzun Belgeyi Bölerek Üretmek</a></li><li><a href="#" data-kilit="1">10. Belge Mimarisi: Özet, Kanıt, Karar</a></li><li><a href="#" data-kilit="1">11. Slayt Anlatımı: Tek Fikir, Tek Görsel</a></li><li><a href="#" data-kilit="1">12. Belge Doğrulaması: Sayı, Atıf ve Tutarlılık</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Analizi ve Raporlama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Veriyi Hazırlamak</a></li><li><a href="#" data-kilit="1">2. Hedefli Soru</a></li><li><a href="#" data-kilit="1">3. Kod Ürettirmek</a></li><li><a href="#" data-kilit="1">4. Grafik Yorumu</a></li><li><a href="#" data-kilit="1">5. Sayıları Doğrulamak</a></li><li><a href="#" data-kilit="1">6. Gizlilik</a></li><li><a href="#" data-kilit="1">7. Analiz Sorusunu Kurmak</a></li><li><a href="#" data-kilit="1">8. Üretilen Kodu Doğrulamak</a></li><li><a href="#" data-kilit="1">9. Grafik Seçimi ve Yorum</a></li><li><a href="#" data-kilit="1">10. Ölçü Tanımı ve Varsayım Kaydı</a></li><li><a href="#" data-kilit="1">11. Temizlik Kodunu Adım Adım Doğrulamak</a></li><li><a href="#" data-kilit="1">12. Grafikten Karara: Anlatı ve Belirsizlik</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ajanlar ve Otomasyon</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ajan Nedir?</a></li><li><a href="#" data-kilit="1">2. Araç Verme</a></li><li><a href="#" data-kilit="1">3. Döngü</a></li><li><a href="#" data-kilit="1">4. İnsan Onayı</a></li><li><a href="#" data-kilit="1">5. Otomasyon Seçimi</a></li><li><a href="#" data-kilit="1">6. Hata Yönetimi</a></li><li><a href="#" data-kilit="1">7. Araç İzinlerini Sınırlamak</a></li><li><a href="#" data-kilit="1">8. Döngü Sınırları ve Durdurma</a></li><li><a href="#" data-kilit="1">9. Otomasyonu Kurmak</a></li><li><a href="#" data-kilit="1">10. Araç Seçimi: Hangi İşi Ajana Vermeli?</a></li><li><a href="#" data-kilit="1">11. İnsan Onayı Kapıları ve Risk Sınıfları</a></li><li><a href="#" data-kilit="1">12. Gözlemlenebilirlik: Günlük, İz ve Maliyet</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kendi İş Akışını Kurmak</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Aşamaları Ayırmak</a></li><li><a href="#" data-kilit="1">2. Araçları Eşlemek</a></li><li><a href="#" data-kilit="1">3. Stil Dosyası</a></li><li><a href="#" data-kilit="1">4. Sürüm ve Yedek</a></li><li><a href="#" data-kilit="1">5. Ölçüm</a></li><li><a href="#" data-kilit="1">6. Sadeleştirmek</a></li><li><a href="#" data-kilit="1">7. İş Akışını Belgelemek</a></li><li><a href="#" data-kilit="1">8. Şablon ve Sürüm Yönetimi</a></li><li><a href="#" data-kilit="1">9. Ölçüm ve Geri Bildirim</a></li><li><a href="#" data-kilit="1">10. İstem Zinciri ve Aşama Sözleşmeleri</a></li><li><a href="#" data-kilit="1">11. Ekip İstem Kütüphanesi ve Yönetişimi</a></li><li><a href="#" data-kilit="1">12. Token Bütçesi ve Akış Maliyeti</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Doğrulama, Halüsinasyon ve Güvenlik</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Halüsinasyonu Tanımak</a></li><li><a href="#" data-kilit="1">2. Kaynağı Doğrulamak</a></li><li><a href="#" data-kilit="1">3. Kodu Çalıştırmak</a></li><li><a href="#" data-kilit="1">4. Sayıyı Yeniden Hesaplamak</a></li><li><a href="#" data-kilit="1">5. Gizli Veriyi Korumak</a></li><li><a href="#" data-kilit="1">6. Güvenlik Açığını Görmek</a></li><li><a href="#" data-kilit="1">7. Kaynak Doğrulama Protokolü</a></li><li><a href="#" data-kilit="1">8. Kod ve Sayı Denetimi</a></li><li><a href="#" data-kilit="1">9. Güvenli Kullanım Kuralları</a></li><li><a href="#" data-kilit="1">10. Atıf Doğrulama: Kaynak Gerçekten Var mı?</a></li><li><a href="#" data-kilit="1">11. Kırmızı Takım: Kendi Çıktınızı Sınamak</a></li><li><a href="#" data-kilit="1">12. Olay Müdahalesi: Yanlış Çıktı Yayımlandığında</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Etik, Telif ve Kurumsal Kullanım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Telif ve Kullanım</a></li><li><a href="#" data-kilit="1">2. Şeffaflık</a></li><li><a href="#" data-kilit="1">3. Yanlılık</a></li><li><a href="#" data-kilit="1">4. Kurumsal Politika</a></li><li><a href="#" data-kilit="1">5. Sorumluluk</a></li><li><a href="#" data-kilit="1">6. Kayıt Tutmak</a></li><li><a href="#" data-kilit="1">7. Lisans Türlerini Ayırmak</a></li><li><a href="#" data-kilit="1">8. Yanlılık ve Temsil</a></li><li><a href="#" data-kilit="1">9. Kurumsal Kullanım Politikası</a></li><li><a href="#" data-kilit="1">10. Kişisel Veriyi Maskeleme ve Saklama</a></li><li><a href="#" data-kilit="1">11. Telif, Özgünlük ve Kaynak Kaydı</a></li><li><a href="#" data-kilit="1">12. Onay Akışı, Şeffaflık Beyanı ve Denetim İzi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Uçtan Uca Yapay Zekâ İş Akışı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam</a></li><li><a href="#" data-kilit="1">2. Araç Eşlemesi</a></li><li><a href="#" data-kilit="1">3. Üretim</a></li><li><a href="#" data-kilit="1">4. Denetim</a></li><li><a href="#" data-kilit="1">5. Teslim Paketi</a></li><li><a href="#" data-kilit="1">6. Değerlendirme</a></li><li><a href="#" data-kilit="1">7. Proje Kapsamını Yazmak</a></li><li><a href="#" data-kilit="1">8. Aşamaları Planlamak</a></li><li><a href="#" data-kilit="1">9. Teslim ve Denetim</a></li><li><a href="#" data-kilit="1">10. Risk Kaydı ve Karar Günlüğü</a></li><li><a href="#" data-kilit="1">11. Bütçe, Takvim ve Kaynak Planı</a></li><li><a href="#" data-kilit="1">12. Teslim Sonrası: Bakım, Devir ve Ders Çıkarımı</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Yapay Zekâda Kolaylaştırıcı Araçlar</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

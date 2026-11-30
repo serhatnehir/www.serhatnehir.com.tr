@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 2 — Sayı Sistemleri, Veri Temsili ve Bellek | Algoritmalar ve Programlama</title>
+<meta name="description" content="Bilgisayarın veriyi ikilik düzende nasıl sakladığını, sayı tabanları arasındaki dönüşümleri ve bellek hiyerarşisinin başarım üzerindeki etkisini inceliyoruz."/>
+<meta name="author" content="Algoritmalar ve Programlama"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/algoritmalar_ve_programlama.epub" data-pdf="../indir/algoritmalar_ve_programlama.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Algoritmalar ve Programlama</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 17</p>
+<h1>Sayı Sistemleri, Veri Temsili ve Bellek</h1>
+<p class="bolum-baslik__ozet">Bilgisayarın veriyi ikilik düzende nasıl sakladığını, sayı tabanları arasındaki dönüşümleri ve bellek hiyerarşisinin başarım üzerindeki etkisini inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Sayı tabanları arasında elle ve kodla dönüşüm yapabilecek,</li>
+<li>İkiye tümleyen yöntemiyle negatif sayıları temsil edebilecek,</li>
+<li>Tam sayı taşmasını ve kayan nokta yuvarlama hatalarını tanıyabilecek,</li>
+<li>ASCII, Unicode ve UTF-8 arasındaki ilişkiyi açıklayabilecek,</li>
+<li>Görüntü, ses ve video temsilinin temel birimlerini ayırt edebilecek,</li>
+<li>Bellek hiyerarşisini ve yerellik ilkesini kod örneğiyle ilişkilendirebilecek.</li>
+</ul>
+</div>
+
+
+<section id="konu-1">
+<h2>1. Konumsal Sayı Sistemleri</h2>
+<p>Bir sayıyı yazarken kullandığınız her basamak, bulunduğu yere göre farklı bir değer taşır.
+<code>347</code> yazdığınızda 3 yüzler, 4 onlar, 7 birler basamağındadır. Bu düzen <strong>konumsal
+gösterim</strong> olarak adlandırılır ve matematiksel olarak şöyle ifade edilir: <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<p style="text-align:center"><code>347 = 3×10² + 4×10¹ + 7×10⁰</code></p>
+<p>Buradaki <code>10</code> sayısına <strong>taban (radix)</strong> denir. Taban, kaç farklı rakam
+kullanılacağını ve her basamağın ağırlığını belirler. Onluk sistemde rakamlar 0'dan 9'a kadardır; onuncu
+değere gelindiğinde bir üst basamağa elde bir eklenir. Aynı kural her tabanda geçerlidir.</p>
+<h3>İkilik, sekizlik ve onaltılık sistemler</h3>
+<p><strong>İkilik (binary) sistemde</strong> taban 2'dir ve yalnızca 0 ile 1 kullanılır. Her basamak
+2'nin kuvvetlerini temsil eder. <strong>Sekizlik (octal) sistemde</strong> taban 8'dir; rakamlar
+0–7 arasındadır. <strong>Onaltılık (hexadecimal) sistemde</strong> taban 16'dır ve 0–9 rakamlarına ek
+olarak A, B, C, D, E, F harfleri kullanılır; bunlar sırasıyla 10, 11, 12, 13, 14 ve 15 değerlerini
+temsil eder</p>.__FOOTNOTE_05__
+<p>Bilgisayarların ikilik sistemi kullanmasının nedeni donanımsaldır: bir elektrik devresinin iki
+kararlı durumu vardır, açık veya kapalı. Bu iki durumu 0 ve 1 ile eşlemek, on farklı gerilim seviyesini
+güvenilir biçimde ayırt etmeye çalışmaktan çok daha hatasız ve ucuzdur. Bu yüzden bellekteki her hücre,
+aslında yalnızca “var/yok” durumlarının dizisidir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.1 — Aynı sayının farklı tabanlarda gösterimi</caption>
+<thead><tr><th>Onluk</th><th>İkilik</th><th>Sekizlik</th><th>Onaltılık</th><th>Bit sayısı</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>101</td><td>5</td><td>5</td><td>3</td></tr>
+<tr><td>10</td><td>1010</td><td>12</td><td>A</td><td>4</td></tr>
+<tr><td>45</td><td>101101</td><td>55</td><td>2D</td><td>6</td></tr>
+<tr><td>255</td><td>11111111</td><td>377</td><td>FF</td><td>8</td></tr>
+<tr><td>1024</td><td>10000000000</td><td>2000</td><td>400</td><td>11</td></tr>
+</tbody>
+</table>
+</div>
+<p>Onaltılık sistem, insan ile makine arasında pratik bir köprü kurar. Uzun ikilik diziler yerine daha
+kısa ve okunaklı gösterimler sunar. Bellek adresleri, renk kodları (<code>#1F5F8B</code>), ağ donanım
+adresleri ve bayt değerleri neredeyse her zaman onaltılık yazılır. Bir bayt (8 bit) tam olarak iki
+onaltılık basamağa karşılık gelir; bu eşleşme, hata ayıklarken ham veriyi okumayı büyük ölçüde
+kolaylaştırır.</p>
+</section>
+
+<section id="konu-2">
+<h2>2. Taban Dönüşümleri</h2>
+<p>Taban dönüşümleri korkutucu görünür ama tek bir mantığa dayanır: hedef tabanın ağırlıklarına göre
+sayıyı parçalamak. Onluk sistemden başka bir tabana geçerken bölme-kalan yöntemi, tersi yönde ise
+ağırlıklı toplama yöntemi kullanılır. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<figure id="sekil-2-1">
+<img src="../gorseller/sekil_2_1.svg" alt="Sayı tabanları arasında dönüşümü, basamak ağırlıkları tablosu ve bölme-kalan yöntemiyle gösteren şema." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> 45 sayısının onluk, ikilik ve onaltılık gösterimi ile dönüşüm yöntemleri. Sağdaki tablo, ikilik sayının basamak ağırlıklarını gösterir.</figcaption>
+</figure>
+<h3>Onluk sistemden ikilik sisteme</h3>
+<p>Sayıyı sürekli 2'ye böler, her adımda kalanı not edersiniz. Bölme işlemi 0 olana kadar devam eder;
+ardından kalanlar <em>aşağıdan yukarıya</em> okunur. 45 örneğinde kalanlar sırasıyla 1, 0, 1, 1, 0, 1
+çıkar; ters çevrildiğinde <code>101101</code> elde edilir. Bu yöntemin çalışma nedeni şudur: her bölme,
+sayının en küçük ikilik basamağını ayırır ve kalan kısmı bir üst basamağa taşır.</p>
+<h3>İkilik sistemden onluk sisteme</h3>
+<p>Her bitin ağırlığını (2'nin kuvvetini) yazıp 1 olanları toplarsınız. <code>101101</code> için
+<code>32 + 8 + 4 + 1 = 45</code>. Bu yöntem hızlıdır ve elle yapılan kontrollerde az hata üretir.</p>
+<h3>İkilik ile onaltılık arasında köprü</h3>
+<p>İkilik sayıyı sağdan başlayarak dörderli gruplara ayırın; her grubu tek bir onaltılık basamağa
+çevirin. <code>0010 1101</code> → <code>2D</code>. Ters yönde her onaltılık basamağı dört bite açın.
+Sekizlik sistemde gruplar üçerli olur. Bu gruplama yöntemi, dönüşümü hesap makinesi olmadan yapmanızı
+sağlar ve ham bellek verisini okurken hayat kurtarır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">taban_donusumu.cpp</span>
+<span class="ide-dil">C++</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</div>
+<pre><code>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;<span class="type">string</span>&gt;
+#<span class="kw">include</span> &lt;cmath&gt;
+
+<span class="kw">std</span>::<span class="type">string</span> <span class="fn">onluktanIkilige</span>(<span class="type">int</span> sayi) {
+    <span class="kontrol">if</span> (sayi == <span class="num">0</span>) <span class="kontrol">return</span> <span class="str">"0"</span>;
+    <span class="type">bool</span> negatif = sayi &lt; <span class="num">0</span>;
+    <span class="type">long</span> <span class="type">long</span> deger = negatif ? -<span class="kw">static_cast</span>&lt;<span class="type">long</span> <span class="type">long</span>&gt;(sayi) : sayi;
+    <span class="kw">std</span>::<span class="type">string</span> sonuc = <span class="str">""</span>;
+    <span class="kontrol">while</span> (deger &gt; <span class="num">0</span>) {
+        sonuc = (deger % <span class="num">2</span> == <span class="num">0</span> ? <span class="str">"0"</span> : <span class="str">"1"</span>) + sonuc;
+        deger /= <span class="num">2</span>;
+    }
+    <span class="kontrol">return</span> negatif ? <span class="str">"-"</span> + sonuc : sonuc;
+}
+
+<span class="type">int</span> <span class="fn">ikiliktenOnluga</span>(<span class="kw">const</span> <span class="kw">std</span>::<span class="type">string</span>&amp; ikilik) {
+    <span class="type">int</span> sonuc = <span class="num">0</span>;
+    <span class="type">int</span> us = <span class="num">0</span>;
+    <span class="kontrol">for</span> (<span class="type">int</span> i = <span class="kw">static_cast</span>&lt;<span class="type">int</span>&gt;(ikilik.<span class="fn">size</span>()) - <span class="num">1</span>; i &gt;= <span class="num">0</span>; --i) {
+        <span class="kontrol">if</span> (ikilik[i] == <span class="str">'1'</span>) {
+            sonuc += <span class="kw">static_cast</span>&lt;<span class="type">int</span>&gt;(<span class="kw">std</span>::<span class="fn">pow</span>(<span class="num">2</span>, us));
+        }
+        ++us;
+    }
+    <span class="kontrol">return</span> sonuc;
+}
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> sayi = <span class="num">45</span>;
+    <span class="kw">std</span>::<span class="type">string</span> ikilik = <span class="fn">onluktanIkilige</span>(sayi);
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; sayi &lt;&lt; <span class="str">" sayisinin ikilik gosterimi: "</span> &lt;&lt; ikilik &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Geri donusum: "</span> &lt;&lt; <span class="fn">ikiliktenOnluga</span>(ikilik) &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>Programın çıktısı <code>45 sayisinin ikilik gosterimi: 101101</code> ve <code>Geri donusum: 45</code>
+olur. Negatif sayı desteği eklenmiştir; ancak dikkat edin, burada işaret ayrı tutuluyor. Bilgisayarın
+kendi içinde negatif sayıları nasıl sakladığı bir sonraki başlığın konusudur.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Dönüşüm yaptığınızda sonucu her zaman geri dönüştürerek doğrulayın. İki yönlü kontrol, tek yönlü
+kontrolün kaçırdığı basamak hatalarını yakalar. Bu alışkanlık, ileride karmaşık algoritmaları test
+ederken de işinize yarayacak.</p>
+</div>
+</section>
+
+<section id="konu-3">
+<h2>3. İkilik Aritmetik ve Negatif Sayılar</h2>
+<p>İkilik toplama, onluk toplamanın aynısıdır; yalnızca elde taşıma eşiği 10 yerine 2'dir.
+<code>0+0=0</code>, <code>0+1=1</code>, <code>1+1=10</code> (elde 1), <code>1+1+1=11</code> (elde 1,
+sonuç 1). Çıkarma işlemi ise borç alarak yapılabilir; ancak donanımda ayrı bir çıkarma devresi kurmak
+maliyetlidir. Bu yüzden bilgisayarlar çıkarmayı <em>toplama</em> ile gerçekleştirir. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<h3>İkiye tümleyen yöntemi</h3>
+<p>Bir pozitif sayının negatifini elde etmek için tüm bitleri ters çevirip sonuca 1 eklersiniz.
+8 bitte 19 = <code>0001 0011</code>. Ters çevrilmiş hâli <code>1110 1100</code>, 1 eklendiğinde
+<code>1110 1101</code> elde edilir ve bu değer −19'u temsil eder. Bu gösterimin iki büyük avantajı
+vardır: sıfırın tek bir gösterimi vardır ve toplama/çıkarma aynı devreyle yapılabilir.</p>
+<figure id="sekil-2-2">
+<img src="../gorseller/sekil_2_2.svg" alt="İkiye tümleyen yönteminde bit ağırlıkları, 19 sayısının ters çevrilip bir eklenmesi ve −19 değerinin elde edilmesi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> 8 bitlik alanda −19 sayısının ikiye tümleyen gösterimi. En soldaki bit işaret bitidir ve negatif sayılarda 1'dir.</figcaption>
+</figure>
+<p>Buradaki ince nokta, en soldaki bitin artık <code>−128</code> ağırlığı taşımasıdır. 8 bitlik işaretli
+bir alanda temsil edilebilen aralık <code>−128</code> ile <code>+127</code> arasındadır. Bu asimetri
+tesadüf değildir: sıfırın tek gösterimi olduğu için negatif tarafta bir değer fazladan kullanılabilir.
+Aralık dışına çıkan işlemler <strong>taşma (overflow)</strong> olarak adlandırılır ve sessizce yanlış
+sonuç üretir.__FOOTNOTE_06__</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tasma_kontrolu.cpp</span>
+<span class="ide-dil">C++</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;climits&gt;
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> enBuyuk = INT_MAX;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"int en buyuk deger: "</span> &lt;&lt; enBuyuk &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="type">int</span> tasan = enBuyuk + <span class="num">1</span>;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Bir fazlasi: "</span> &lt;&lt; tasan &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Tasma oldu mu? "</span> &lt;&lt; (tasan &lt; enBuyuk ? <span class="str">"evet"</span> : <span class="str">"hayir"</span>) &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+
+    <span class="type">unsigned</span> <span class="type">char</span> bayt = <span class="num">250</span>;
+    bayt = <span class="kw">static_cast</span>&lt;<span class="type">unsigned</span> <span class="type">char</span>&gt;(bayt + <span class="num">10</span>);
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"250 + 10 (8 bit): "</span> &lt;&lt; <span class="kw">static_cast</span>&lt;<span class="type">int</span>&gt;(bayt) &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>Tipik bir çıktıda <code>int en buyuk deger: 2147483647</code>, ardından <code>Bir fazlasi:
+-2147483648</code> görürsünüz. Sayı negatife döner çünkü işaret biti taşmıştır. 8 bitlik örnekte ise
+260 değeri 256'ya bölünüp kalan alınır ve 4 elde edilir. Bu davranış, bir sayaç 255'ten sonra sıfıra
+döndüğünde ortaya çıkan hataların kaynağıdır.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Finansal hesaplarda <code>float</code> kullanmak ciddi yuvarlama hatalarına yol açar. 0,1 değeri
+ikilik sistemde tam olarak temsil edilemediği için toplamlar kuruş düzeyinde kayar. Para hesapları için
+tam sayı (kuruş cinsinden) veya ondalık sabit duyarlıklı türler tercih edilmelidir.</p>
+</div>
+</section>
+
+<section id="konu-4">
+<h2>4. Tam Sayı ve Gerçek Sayı Temsili</h2>
+<p>Bilgisayarda sayılar yalnızca bit dizileridir; hangi bitin ne anlama geldiğini <strong>veri türü</strong>
+belirler. Aynı 32 bitlik dizi, işaretsiz tam sayı olarak 3 milyar küsur, işaretli tam sayı olarak negatif
+bir değer, gerçek sayı olarak ise tamamen farklı bir ondalık değer üretebilir. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<h3>Sabit noktalı gösterim</h3>
+<p>Ondalık ayırıcının yeri sabittir; örneğin 16 bitin 8'i tam kısım, 8'i kesir kısmı için ayrılır.
+Basit ve hızlıdır, gömülü sistemlerde ve ses işlemede yaygındır. Ancak temsil edilebilen aralık ile
+duyarlık birbirine bağlıdır: birini artırmak diğerini azaltır.</p>
+<h3>Kayan noktalı gösterim: IEEE 754</h3>
+<p>Bilimsel gösterimin ikilik karşılığıdır. Bir sayı, işaret biti, üs (exponent) ve anlamlı kısım
+(mantissa) olarak saklanır. Tek duyarlıklı <code>float</code> 32 bit, çift duyarlıklı <code>double</code>
+64 bittir. Bu düzen çok geniş bir aralığı temsil edebilir; buna karşılık her ondalık sayıyı tam olarak
+saklayamaz. 0,1 + 0,2 işleminin 0,3 yerine 0,30000000000000004 üretmesi bu yüzdendir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kayan_nokta.cpp</span>
+<span class="ide-dil">C++</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;iomanip&gt;
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">double</span> a = <span class="num">0.1</span>;
+    <span class="type">double</span> b = <span class="num">0.2</span>;
+    <span class="type">double</span> toplam = a + b;
+
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="kw">std</span>::<span class="fn">setprecision</span>(<span class="num">17</span>);
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"0.1 + 0.2 = "</span> &lt;&lt; toplam &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+
+    <span class="kw">const</span> <span class="type">double</span> epsilon = <span class="num">1e</span>-<span class="num">9</span>;
+    <span class="kontrol">if</span> (<span class="kw">std</span>::<span class="fn">abs</span>(toplam - <span class="num">0.3</span>) &lt; epsilon) {
+        <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Sonuc 0.3 kabul edilir."</span> &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    } <span class="kontrol">else</span> {
+        <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Sonuc 0.3 degil."</span> &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    }
+
+    <span class="type">double</span> kalan = <span class="num">10.0</span> / <span class="num">3.0</span>;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"10 / 3 = "</span> &lt;&lt; kalan &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>Bu örnekte doğrudan <code>toplam == 0.3</code> karşılaştırması yapmak yanlış sonuç verir. Doğru
+yaklaşım, farkın küçük bir eşikten (epsilon) küçük olup olmadığını denetlemektir. Aynı kural, para
+hesaplarında da geçerlidir: yuvarlama kuralı açıkça tanımlanmalı ve tutarlı biçimde uygulanmalıdır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.2 — Yaygın veri türlerinin tipik boyutları (C++ ve C#)</caption>
+<thead><tr><th>Tür</th><th>Boyut</th><th>Aralık / duyarlık</th><th>Tipik kullanım</th></tr></thead>
+<tbody>
+<tr><td><code>bool</code></td><td>1 bayt</td><td>0 veya 1</td><td>Durum bayrakları</td></tr>
+<tr><td><code>char</code></td><td>1 bayt</td><td>−128 … 127</td><td>Tek karakter</td></tr>
+<tr><td><code>short</code></td><td>2 bayt</td><td>−32.768 … 32.767</td><td>Küçük aralıklı ölçümler</td></tr>
+<tr><td><code>int</code></td><td>4 bayt</td><td>±2,1 milyar</td><td>Genel tam sayı</td></tr>
+<tr><td><code>long long</code></td><td>8 bayt</td><td>±9,2 kentilyon</td><td>Büyük sayaçlar</td></tr>
+<tr><td><code>float</code></td><td>4 bayt</td><td>~7 anlamlı basamak</td><td>Grafik, gömülü</td></tr>
+<tr><td><code>double</code></td><td>8 bayt</td><td>~15 anlamlı basamak</td><td>Bilimsel hesap</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="konu-5">
+<h2>5. Karakter Kodlaması</h2>
+<p>Bilgisayar harf bilmez; her karakter bir sayıyla temsil edilir. Bu eşlemeye <strong>karakter
+kodlaması</strong> denir. Tarihsel olarak en yaygın sistem <strong>ASCII</strong>'dir ve 7 bitlik
+alanında 128 karakter tanımlar: İngiliz alfabesi, rakamlar, noktalama ve kontrol karakterleri.
+Türkçe karakterler bu kümede yer almaz.</p>
+<p><strong>Genişletilmiş ASCII</strong>, 8 bite çıkarak 256 karaktere ulaşır; ancak farklı ülkeler
+farklı eşlemeler kullandığı için aynı bayt farklı sistemlerde farklı harfler üretir. Bu uyumsuzluk,
+metin dosyalarının bir makinede doğru, diğerinde bozuk görünmesinin klasik nedenidir.</p>
+<h3>Unicode ve UTF-8</h3>
+<p><strong>Unicode</strong>, dünyadaki tüm yazı sistemlerini tek bir evrensel kümede toplar. Her
+karaktere bir <strong>kod noktası</strong> atar: örneğin “Ş” karakteri U+015E'dir. Kod noktası soyut
+bir numaradır; bellekte nasıl saklanacağını <strong>kodlama biçimi</strong> belirler. <strong>UTF-8</strong>
+en yaygın biçimdir: ASCII aralığındaki karakterleri tek bayt, diğerlerini iki ila dört baytla saklar.
+Bu geriye uyumluluk sayesinde eski ASCII dosyaları UTF-8 olarak da doğru okunur.</p>
+<figure id="sekil-2-4">
+<img src="../gorseller/sekil_2_4.svg" alt="Ş karakterinin U+015E kod noktasından ikilik gösterime ve C5 9E UTF-8 baytlarına dönüşümü." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.4.</strong> “Ş” karakterinin Unicode kod noktasından UTF-8 baytlarına dönüşümü. Kod noktası 11 bit olduğu için iki baytlık şablon kullanılır.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kodlama.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="com"># -*- coding: utf-8 -*-</span>
+metin = <span class="str">"Şanlıurfa'da yağmur yağdı."</span>
+
+<span class="kw">print</span>(<span class="str">"Metin:"</span>, metin)
+<span class="kw">print</span>(<span class="str">"Karakter sayisi:"</span>, <span class="kw">len</span>(metin))
+<span class="kw">print</span>(<span class="str">"UTF-8 bayt sayisi:"</span>, <span class="kw">len</span>(metin.<span class="fn">encode</span>(<span class="str">"utf-8"</span>)))
+
+<span class="kontrol">for</span> karakter <span class="kw">in</span> metin[:<span class="num">6</span>]:
+    <span class="kw">print</span>(karakter, <span class="str">"-&gt;"</span>, f<span class="str">"U+{ord(karakter):04X}"</span>,
+          <span class="str">"| UTF-8:"</span>, karakter.<span class="fn">encode</span>(<span class="str">"utf-8"</span>).<span class="fn">hex</span>(<span class="str">" "</span>).<span class="fn">upper</span>())
+
+kirilan = metin.<span class="fn">encode</span>(<span class="str">"latin-1"</span>, errors=<span class="str">"replace"</span>)
+<span class="kw">print</span>(<span class="str">"latin-1 denemesi:"</span>, kirilan.<span class="fn">decode</span>(<span class="str">"latin-1"</span>))</code></pre>
+</div>
+</div>
+<p>Bu program, aynı metnin karakter sayısı ile bayt sayısının neden farklı olduğunu somut olarak gösterir.
+Türkçe karakterler UTF-8'de iki bayt yer kaplar. <code>latin-1</code> gibi dar bir kodlamayla yazmaya
+çalıştığınızda karakterler soru işaretine dönüşür; bu, veri kaybının geri döndürülemez örneğidir.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Bir metin dosyasını okurken kodlamayı her zaman açıkça belirtin. <code>encoding="utf-8"</code>
+yazmayı alışkanlık hâline getirin. Varsayılan kodlamaya güvenmek, uygulamanızın farklı işletim
+sistemlerinde farklı davranmasına yol açar.</p>
+</div>
+</section>
+
+<section id="konu-6">
+<h2>6. Görüntü, Ses ve Video Temsili</h2>
+<p>Sayılar ve metinler dışında kalan her şey de bit dizileriyle temsil edilir. Fark, hangi örnekleme
+yönteminin kullanıldığındadır.</p>
+<h3>Görüntü</h3>
+<p>Bir dijital görüntü, piksellerden oluşan bir ızgaradır. Her pikselin rengi genellikle kırmızı, yeşil
+ve mavi (RGB) bileşenleriyle saklanır; her bileşen 8 bit ise piksel başına 24 bit, yani yaklaşık 16,7
+milyon renk elde edilir. 1920×1080 çözünürlüklü sıkıştırılmamış bir kare yaklaşık 6 MB yer kaplar.
+Sıkıştırma algoritmaları, insan gözünün ayırt edemediği ayrıntıları atarak bu boyutu dramatik biçimde
+düşürür.</p>
+<h3>Ses</h3>
+<p>Ses dalgası süreklidir; dijitalleştirmek için belirli aralıklarla örneklenir. <strong>Örnekleme
+hızı</strong> saniyedeki ölçüm sayısıdır (CD kalitesinde 44.100). <strong>Bit derinliği</strong> her
+ölçümün kaç bitte saklandığını belirler (16 bit yaygındır). Bu iki değer, sesin kalitesini ve dosya
+boyutunu doğrudan etkiler.</p>
+<h3>Video</h3>
+<p>Video, art arda gösterilen kareler dizisidir. Saniyede 24–60 kare tipiktir. Sıkıştırma için ardışık
+kareler arasındaki benzerliklerden yararlanılır: tam kare yerine yalnızca değişen bölgeler kodlanır.
+Bu yüzden bir sahne geçişi, aynı süredeki sakin bir sahneden daha fazla veri üretir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.3 — Ortam türlerine göre temel temsil birimleri</caption>
+<thead><tr><th>Ortam</th><th>Temel birim</th><th>Kaliteyi belirleyen</th><th>Boyutu belirleyen</th></tr></thead>
+<tbody>
+<tr><td>Görüntü</td><td>Piksel</td><td>Çözünürlük, bit derinliği</td><td>Piksel sayısı × kanal</td></tr>
+<tr><td>Ses</td><td>Örnek</td><td>Örnekleme hızı, bit derinliği</td><td>Süre × hız × derinlik</td></tr>
+<tr><td>Video</td><td>Kare</td><td>Çözünürlük, kare hızı</td><td>Kare sayısı × sıkıştırma</td></tr>
+<tr><td>Metin</td><td>Karakter</td><td>Kodlama biçimi</td><td>Karakter sayısı × bayt</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="konu-7">
+<h2>7. Bellek Hiyerarşisi ve Yerellik İlkesi</h2>
+<p>Hızlı bellek pahalıdır, büyük bellek yavaştır. Bu kaçınılmaz denge, bilgisayar mimarisinin en temel
+tasarım kısıtıdır. Çözüm, katmanlı bir yapı kurmaktır: küçük ve çok hızlı bir üst katman, büyük ve
+yavaş bir alt katmanı önbelleğe alır.</p>
+<figure id="sekil-2-3">
+<img src="../gorseller/sekil_2_3.svg" alt="Yazmaçlar, ön bellek, RAM, SSD ve sabit diskin hız-kapasite dengesini gösteren piramit." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Bellek hiyerarşisi piramidi. Yukarı doğru hız ve maliyet artar, aşağı doğru kapasite artar.</figcaption>
+</figure>
+<h3>Katmanlar</h3>
+<p><strong>Yazmaçlar</strong> işlemcinin içindedir ve bir çevrimde erişilir. <strong>L1 ön bellek</strong>
+birkaç on kilobayttır, birkaç çevrimde yanıt verir. <strong>L2 ve L3</strong> daha büyük ama daha
+yavaştır. <strong>RAM</strong> yüz çevrim mertebesinde gecikmeye sahiptir. <strong>SSD</strong> için
+gecikme mikro saniyelerle, <strong>sabit disk</strong> için milisaniyelerle ifade edilir. Bu farklar,
+aynı algoritmanın farklı veri yerleşimlerinde neden çok farklı hızlarda çalıştığını açıklar.</p>
+<h3>Yerellik ilkesi</h3>
+<p>Programlar belleğe rastgele değil, eğilimli biçimde erişir. <strong>Zamansal yerellik</strong>, yakın
+zamanda erişilen veriye tekrar erişilmesidir; bir döngü değişkeni buna örnektir. <strong>Uzamsal
+yerellik</strong> ise bir adrese erişildiğinde komşu adreslere de erişilmesidir; dizilerin art arda
+taranması buna örnektir. Ön bellekler bu iki ilkeye güvenerek çalışır.</p>
+<p>Pratik sonucu şudur: aynı işi yapan iki kod parçasından veriyi art arda okuyan sürüm, bellekte
+sıçrayan sürümden belirgin biçimde hızlıdır. Bu yüzden çok boyutlu dizilerde döngü sırasını, verinin
+saklanma sırasına uygun kurmak önemlidir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yerellik.cpp</span>
+<span class="ide-dil">C++</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;<span class="type">vector</span>&gt;
+#<span class="kw">include</span> &lt;chrono&gt;
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="kw">const</span> <span class="type">int</span> boyut = <span class="num">2000</span>;
+    <span class="kw">std</span>::<span class="type">vector</span>&lt;<span class="kw">std</span>::<span class="type">vector</span>&lt;<span class="type">int</span>&gt;&gt; <span class="fn">matris</span>(boyut, <span class="kw">std</span>::<span class="type">vector</span>&lt;<span class="type">int</span>&gt;(boyut, <span class="num">1</span>));
+    <span class="type">long</span> <span class="type">long</span> toplam = <span class="num">0</span>;
+
+    <span class="type">auto</span> basla = <span class="kw">std</span>::chrono::high_resolution_clock::<span class="fn">now</span>();
+    <span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; boyut; ++i) {
+        <span class="kontrol">for</span> (<span class="type">int</span> j = <span class="num">0</span>; j &lt; boyut; ++j) {
+            toplam += matris[i][j];
+        }
+    }
+    <span class="type">auto</span> bitir = <span class="kw">std</span>::chrono::high_resolution_clock::<span class="fn">now</span>();
+    <span class="type">auto</span> sure = <span class="kw">std</span>::chrono::duration_cast&lt;<span class="kw">std</span>::chrono::milliseconds&gt;(bitir - basla);
+
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Satir oncelikli toplam: "</span> &lt;&lt; toplam &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Gecen sure: "</span> &lt;&lt; sure.<span class="fn">count</span>() &lt;&lt; <span class="str">" ms"</span> &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>Döngü sırasını <code>j</code> dışarıda, <code>i</code> içeride olacak şekilde değiştirdiğinizde aynı
+sonucu elde edersiniz; ancak süre genellikle birkaç kat artar. Çünkü <code>matris[i][j]</code> satır
+öncelikli yerleşimde art arda gelirken, sütun öncelikli erişim her adımda farklı satıra sıçrar.
+Bu, Bölüm 9'da dizileri incelerken yeniden karşınıza çıkacak.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Su sayaçları</p>
+<p>Bir belediyenin altyapı biriminde çalışan <strong>Kerem Yılmaz</strong>, akıllı su sayaçlarından gelen
+tüketim verilerini işliyor. Sayaçlar ölçümü litre cinsinden tam sayı olarak gönderiyor; ancak eski
+sistem bu değerleri 16 bitlik alanda saklıyordu. 65.535 litreyi aşan aylık tüketimlerde sayaç sıfıra
+dönüyor ve faturalar yanlış hesaplanıyordu.</p>
+<p>Kerem önce sorunun kaynağını doğruluyor: 16 bitlik işaretsiz alan en fazla 65.535 değerini tutar.
+Aylık 80.000 litre tüketen bir işletmede değer 14.465 olarak okunuyor. Ardından alanı 32 bite çıkarıyor
+ve geçmiş verileri yeniden hesaplıyor. Son olarak, taşma riskini erken yakalamak için bir doğrulama
+kuralı ekliyor: okunan değer bir önceki aydan belirgin biçimde küçükse kayıt işaretleniyor.</p>
+<p><strong>Sonuç:</strong> Faturalama hatası ortadan kalkıyor; ayrıca aynı mantıkla çalışan iki farklı
+sayaç modeli için ortak bir doğrulama katmanı oluşturuluyor. Kerem'in çözümü, veri türü seçiminin
+yalnızca teknik değil, doğrudan mali sonuçları olan bir karar olduğunu gösteriyor.</p>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hatalar</p>
+<ul>
+<li><strong>Kodlamayı belirtmemek:</strong> Türkçe karakterlerin bozulmasının en yaygın nedeni budur.</li>
+<li><strong>Gerçek sayıları eşitlikle karşılaştırmak:</strong> <code>0.1 + 0.2 == 0.3</code> çoğu zaman
+yanlıştır; epsilon kullanın.</li>
+<li><strong>Taşmayı yok saymak:</strong> Sayaç ve toplam değişkenlerinde üst sınırı hesaplayın.</li>
+<li><strong>Bayt ile karakteri karıştırmak:</strong> UTF-8'de bir karakter birden fazla bayt olabilir.</li>
+</ul>
+</div>
+</section>
+
+<section id="konu-8">
+<h2>8. Bit Düzeyi İşlemler ve Maskeleme</h2>
+<p>Sayıları yalnızca toplama ve çarpma için kullanmıyoruz; çoğu zaman tek tek bitleriyle ilgileniyoruz.
+Bir kullanıcının okuma, yazma ve silme yetkisi olup olmadığı, bir sensörün hangi arıza bayraklarını
+kaldırdığı, bir ağ paketinin hangi protokolü taşıdığı hep bit düzeyinde saklanır. <strong>Bit düzeyi
+işlem</strong>, sayının onluk değeriyle değil, ikilik gösterimindeki basamaklarla çalışır. Bu işlemler
+tek çevrimde yapıldığı için hem hızlıdır hem de az yer kaplar.</p>
+<p>Dört temel işlem vardır. <strong>VE (&amp;)</strong>, iki bitin de 1 olduğu yerde 1 üretir; bir
+biti <em>maskelemek</em> için kullanılır. <strong>VEYA (|)</strong>, bitlerden biri 1 ise 1 üretir;
+yeni bir bayrak açmak için kullanılır. <strong>ÖZEL VEYA (^)</strong>, bitler farklıysa 1 üretir;
+bayrak açıp kapatmanın simetrik yoludur. <strong>DEĞİL (~)</strong> tüm bitleri ters çevirir.
+<strong>Sola kaydırma</strong> sayıyı 2 ile çarpar, <strong>sağa kaydırma</strong> 2'ye böler; kaydırma
+miktarı bitin hangi basamağa taşındığını belirler.</p>
+<h3>Maske, bayrak ve bit alanı</h3>
+<p>Bir sayının belirli bitlerini seçmek için kullanılan ikilik desene <strong>maske</strong> denir.
+<code>0b1100</code> maskesiyle <code>&amp;</code> işlemi yaptığınızda yalnızca üçüncü ve dördüncü
+bitler korunur, diğerleri sıfırlanır. Bir bitin açık olup olmadığını anlamak için o bitin maskesiyle
+<code>&amp;</code> yapıp sonucun sıfırdan farklı olmasına bakarsınız. Bayrak kümelerinde her yetki
+tek bir bite karşılık gelir; böylece sekiz yetki tek bir baytta saklanabilir.</p>
+<p>Bu yaklaşımın gerekçesi ekonomiktir. Sekiz ayrı <code>bool</code> alanı çoğu dilde en az sekiz
+bayt yer kaplar; tek bir bayrak alanı ise bir bayttır. Dahası yetki kontrolü tek bir <code>&amp;</code>
+işlemine indirgenir. Veritabanlarında, işletim sistemi izinlerinde (Unix'te okuma 4, yazma 2, çalıştırma
+1) ve ağ protokollerinde bu desen yaygındır. Bedeli okunabilirliktir: çıplak sayılar yerine anlamlı
+sabit adları kullanmak zorunludur.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.4 — Bit düzeyi işlemler ve tipik kullanımları</caption>
+<thead><tr><th>İşlem</th><th>Örnek</th><th>Sonuç</th><th>Tipik kullanım</th></tr></thead>
+<tbody>
+<tr><td><code>a &amp; b</code></td><td><code>0b1100 &amp; 0b1010</code></td><td><code>0b1000</code></td><td>Bit maskeleme, yetki kontrolü</td></tr>
+<tr><td><code>a | b</code></td><td><code>0b1100 | 0b0011</code></td><td><code>0b1111</code></td><td>Bayrak açma, seçenek birleştirme</td></tr>
+<tr><td><code>a ^ b</code></td><td><code>0b1100 ^ 0b1010</code></td><td><code>0b0110</code></td><td>Bayrak değiştirme, basit şifreleme</td></tr>
+<tr><td><code>a &lt;&lt; k</code></td><td><code>0b0001 &lt;&lt; 3</code></td><td><code>0b1000</code></td><td>2'nin kuvvetiyle çarpma</td></tr>
+<tr><td><code>a &gt;&gt; k</code></td><td><code>0b1000 &gt;&gt; 2</code></td><td><code>0b0010</code></td><td>2'ye bölme, bit ayıklama</td></tr>
+</tbody>
+</table>
+</div>
+<p>Aşağıdaki program, bir kütüphane yönetim sisteminde kullanıcı yetkilerini tek bir tamsayıda
+tutar. Her yetki farklı bir bite karşılık gelir; ekleme, kaldırma ve sorgulama işlemleri yalnızca
+bit düzeyi işlemlerle yapılır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yetki_bayraklari.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47</div>
+<pre><code>OKUMA = <span class="num">0b0001</span>
+YAZMA = <span class="num">0b0010</span>
+SILME = <span class="num">0b0100</span>
+YONETIM = <span class="num">0b1000</span>
+
+ADLAR = {
+    OKUMA: <span class="str">"okuma"</span>,
+    YAZMA: <span class="str">"yazma"</span>,
+    SILME: <span class="str">"silme"</span>,
+    YONETIM: <span class="str">"yonetim"</span>,
+}
+
+
+<span class="kw">def</span> <span class="fn">izin_ver</span>(mevcut, izin):
+    <span class="kontrol">return</span> mevcut | izin
+
+
+<span class="kw">def</span> <span class="fn">izin_kaldir</span>(mevcut, izin):
+    <span class="kontrol">return</span> mevcut &amp; ~izin
+
+
+<span class="kw">def</span> <span class="fn">yetki_var</span>(mevcut, izin):
+    <span class="kontrol">return</span> (mevcut &amp; izin) == izin
+
+
+<span class="kw">def</span> <span class="fn">izinleri_yaz</span>(ad, izin):
+    aktif = [etiket <span class="kontrol">for</span> bit, etiket <span class="kw">in</span> ADLAR.<span class="fn">items</span>() <span class="kontrol">if</span> izin &amp; bit]
+    metin = <span class="str">", "</span>.<span class="fn">join</span>(aktif) <span class="kontrol">if</span> aktif <span class="kontrol">else</span> <span class="str">"-"</span>
+    <span class="kw">print</span>(f<span class="str">"{ad:14} {izin:04b}  {metin}"</span>)
+
+
+kullanicilar = {
+    <span class="str">"elif.kaya"</span>: OKUMA,
+    <span class="str">"burak.demir"</span>: OKUMA | YAZMA,
+    <span class="str">"selin.arslan"</span>: OKUMA | YAZMA | SILME,
+    <span class="str">"murat.cetin"</span>: OKUMA | YAZMA | SILME | YONETIM,
+}
+
+<span class="kontrol">for</span> ad, izin <span class="kw">in</span> kullanicilar.<span class="fn">items</span>():
+    <span class="fn">izinleri_yaz</span>(ad, izin)
+
+<span class="kw">print</span>()
+kullanicilar[<span class="str">"elif.kaya"</span>] = <span class="fn">izin_ver</span>(kullanicilar[<span class="str">"elif.kaya"</span>], YAZMA)
+<span class="kw">print</span>(<span class="str">"elif.kaya yazma aldi:"</span>, <span class="fn">yetki_var</span>(kullanicilar[<span class="str">"elif.kaya"</span>], YAZMA))
+kullanicilar[<span class="str">"selin.arslan"</span>] = <span class="fn">izin_kaldir</span>(kullanicilar[<span class="str">"selin.arslan"</span>], SILME)
+<span class="kw">print</span>(<span class="str">"selin.arslan silme:"</span>, <span class="fn">yetki_var</span>(kullanicilar[<span class="str">"selin.arslan"</span>], SILME))
+<span class="kw">print</span>(<span class="str">"murat.cetin yonetim:"</span>, <span class="fn">yetki_var</span>(kullanicilar[<span class="str">"murat.cetin"</span>], YONETIM))</code></pre>
+</div>
+</div>
+<p>Çıktıda her kullanıcı dört bitlik bir desenle görünür: <code>elif.kaya</code> <code>0001</code>,
+<code>burak.demir</code> <code>0011</code>, <code>selin.arslan</code> <code>0111</code>,
+<code>murat.cetin</code> <code>1111</code>. Yetki verildiğinde ilgili bit 1 olur, kaldırıldığında
+<code>~izin</code> ile elde edilen maskeyle sıfırlanır. <code>yetki_var</code> fonksiyonundaki
+<code>(mevcut &amp; izin) == izin</code> karşılaştırması önemlidir: yalnızca <code>mevcut &amp; izin</code>
+yazsaydınız sonuç sıfırdan farklı bir sayı olurdu ve bu sayı doğrudan doğru/yanlış değerine
+dönüşmezdi.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Python'da <code>&amp;</code> ile <code>and</code> karıştırıldığında hata sessizdir: <code>and</code>
+mantıksal doğruluk üzerinde çalışır ve sayıyı olduğu gibi döndürür. C++ ve C# tarafında ise
+<code>1 &lt;&lt; 31</code> gibi ifadeler işaretli tamsayıda taşmaya yol açabilir; bayrak sabitlerini
+işaretsiz türlerde tanımlamak güvenlidir. Ayrıca <code>~izin</code> tüm üst bitleri de 1 yapar;
+maskelemeden önce alanın genişliğini bildiğinizden emin olun.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Her bayrağın tek bir bite karşılık geldiği ve çakışmadığı doğrulandı mı?</li>
+<li>Bayrak sabitleri anlamlı adlarla mı tanımlandı?</li>
+<li>Yetki kontrolünde sonuç sıfırla mı karşılaştırılıyor, yoksa doğrudan mantıksal değere mi çevriliyor?</li>
+<li>Alan genişliği ve taşma sınırı belgelendi mi?</li>
+<li>Bayrak deseni veritabanında veya ağda saklanacaksa bit sırası tanımlandı mı?</li>
+</ul>
+</div>
+</section>
+
+<section id="konu-9">
+<h2>9. Bayt Sırası ve Bellekte Veri Yerleşimi</h2>
+<p>Birden fazla bayttan oluşan bir değerin belleğe hangi sırayla yazılacağı keyfî değildir.
+<code>0x12345678</code> gibi 32 bitlik bir sayıyı dört bayta ayırdığınızda iki makul düzen vardır:
+en anlamlı baytı önce yazmak (<strong>big-endian</strong>) veya en anlamsız baytı önce yazmak
+(<strong>little-endian</strong>). x86 ve ARM işlemcileri genellikle little-endian çalışır; ağ
+protokolleri ve birçok dosya biçimi ise big-endian tanımlanmıştır. Bu fark, aynı bayt dizisinin iki
+farklı sistemde iki farklı sayı olarak okunmasına yol açar.</p>
+<p>Bayt sırası yalnızca teorik bir ayrıntı değildir. Bir dosyaya ikili kayıt yazıp başka bir
+platformda okuduğunuzda, ağdan gelen paketi çözümlediğinizde ya da bir donanım sensörünün ham verisini
+yorumladığınızda bu düzen doğrudan sonucu belirler. Yanlış varsayım çoğu zaman çökme değil, sessizce
+yanlış sayı üretir: sıcaklık 38 yerine 9733 görünür ve hata, veriyi kullanan raporun içinde saklanır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.5 — 0x12345678 değerinin bayt yerleşimi</caption>
+<thead><tr><th>Adres</th><th>Big-endian</th><th>Little-endian</th></tr></thead>
+<tbody>
+<tr><td>+0</td><td>12</td><td>78</td></tr>
+<tr><td>+1</td><td>34</td><td>56</td></tr>
+<tr><td>+2</td><td>56</td><td>34</td></tr>
+<tr><td>+3</td><td>78</td><td>12</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Hizalama ve dolgu</h3>
+<p>Bellekte bir yapının alanları art arda gelmek zorunda değildir. İşlemciler, dört baytlık bir
+tamsayıyı dört baytın katı olan adreste okumayı yeğler. Bu yüzden derleyici, alanlar arasına
+<strong>dolgu (padding)</strong> baytları ekler. <code>char</code>, <code>int</code>, <code>char</code>
+alanlarından oluşan bir yapı, beklediğiniz altı bayt yerine on iki bayt yer kaplayabilir. Alanların
+sırasını büyükten küçüğe değiştirmek dolguyu azaltır; ama kayıt biçimi dış dünyayla paylaşılıyorsa
+sıra keyfî değiştirilemez.</p>
+<p>Python'da <code>struct</code> modülü, C benzeri bir bayt düzeni tanımlar. Biçim dizesinin başındaki
+<code>&gt;</code> big-endian, <code>&lt;</code> little-endian anlamına gelir; işaretsiz tamsayı
+<code>I</code>, işaretli kısa tamsayı <code>h</code>, tek bayt <code>B</code> ile gösterilir. Aşağıdaki
+örnek, bir soğuk hava deposundan gelen 7 baytlık kaydı hem doğru hem yanlış bayt sırasıyla okur.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bayt_sirasi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</div>
+<pre><code><span class="kw">import</span> struct
+<span class="kw">import</span> sys
+
+<span class="kw">print</span>(<span class="str">"Bu makinenin bayt sirasi:"</span>, sys.byteorder)
+
+deger = <span class="num">0x12345678</span>
+buyuk = deger.<span class="fn">to_bytes</span>(<span class="num">4</span>, byteorder=<span class="str">"big"</span>)
+kucuk = deger.<span class="fn">to_bytes</span>(<span class="num">4</span>, byteorder=<span class="str">"little"</span>)
+<span class="kw">print</span>(f<span class="str">"Deger       : 0x{deger:08X}"</span>)
+<span class="kw">print</span>(<span class="str">"Buyuk endian:"</span>, buyuk.<span class="fn">hex</span>(<span class="str">" "</span>).<span class="fn">upper</span>())
+<span class="kw">print</span>(<span class="str">"Kucuk endian:"</span>, kucuk.<span class="fn">hex</span>(<span class="str">" "</span>).<span class="fn">upper</span>())
+
+kayit_bicimi = <span class="str">"&gt;IhB"</span>
+<span class="kw">print</span>(<span class="str">"Kayit boyu  :"</span>, struct.<span class="fn">calcsize</span>(kayit_bicimi), <span class="str">"bayt"</span>)
+
+ham = struct.<span class="fn">pack</span>(kayit_bicimi, <span class="num">20261129</span>, <span class="num">38</span>, <span class="num">7</span>)
+<span class="kw">print</span>(<span class="str">"Paketlenmis :"</span>, ham.<span class="fn">hex</span>(<span class="str">" "</span>).<span class="fn">upper</span>())
+
+sicaklik, nem = struct.<span class="fn">unpack</span>(<span class="str">"&gt;hB"</span>, ham[<span class="num">4</span>:])
+<span class="kw">print</span>(<span class="str">"Sicaklik    :"</span>, sicaklik, <span class="str">"C"</span>)
+<span class="kw">print</span>(<span class="str">"Nem         :"</span>, nem, <span class="str">"%"</span>)
+
+yanlis = struct.<span class="fn">unpack</span>(<span class="str">"&lt;IhB"</span>, ham)
+<span class="kw">print</span>(<span class="str">"Yanlis okuma:"</span>, yanlis)</code></pre>
+</div>
+</div>
+<p>Doğru okumada tarih kodunun ardından <code>38 C</code> ve <code>%7</code> nem görünür. Yanlış
+bayt sırasıyla okunduğunda ilk alan <code>153.695.489</code> gibi anlamsız bir sayıya, sıcaklık ise
+<code>9728</code> gibi imkânsız bir değere dönüşür. Dikkat edilirse program çökmez; yalnızca yanlış
+sonuç üretir. Bu yüzden ikili veri okunurken bayt sırası, alan genişliği ve işaretlilik açıkça
+belirtilmelidir.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Bellekteki baytları doğrudan bir yapıya kopyalayarak okumak (type punning), derleyicinin dolgu
+kuralları ve hizalama varsayımları yüzünden taşınabilir değildir. Ağdan gelen veride
+<code>ntohl</code> ve <code>htons</code> dönüşümlerini atlamak, 16 bitlik port numarasını 65.535
+yerine 255 gibi gösterebilir. Metin dosyalarında ise UTF-16'nın başındaki BOM baytları, dosyanın
+bayt sırasını belirler; BOM'u veri sanmak ilk karakteri bozar.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Dış dünyayla paylaşılan ikili biçimin bayt sırası belgede yazılı mı?</li>
+<li>Her alanın genişliği ve işaretliliği tanımlı mı?</li>
+<li>Dolgu baytları hesaba katıldı mı, kayıt boyu doğru hesaplandı mı?</li>
+<li>Ağdan gelen sayılar için dönüşüm fonksiyonları kullanıldı mı?</li>
+<li>Farklı platformda üretilmiş bir örnek dosyayla okuma testi yapıldı mı?</li>
+</ul>
+</div>
+</section>
+
+<section id="konu-10">
+<h2>10. Sağlama Toplamı ve Veri Bütünlüğü</h2>
+<p>Bir dosya kopyalanırken, bir paket ağdan geçerken ya da bir disk sektörü okunurken baytların
+bir kısmı bozulabilir. Bozulma her zaman görünür bir hata üretmez; bazen tek bir bit değişir ve
+program bunu geçerli veri sanır. <strong>Sağlama toplamı</strong>, verinin kendisinden türetilen ve
+veriyle birlikte saklanan küçük bir değerdir. Alıcı aynı hesabı yeniden yapar; sonuç tutmuyorsa veri
+yolda değişmiştir.</p>
+<p>En basit yöntem <strong>eşlik bitidir</strong>: bir bayttaki 1'lerin sayısını çift veya tek
+yapmak için tek bir bit eklenir. Tek bitlik hataları yakalar, iki bitlik hatayı kaçırır.
+<strong>Toplam sağlaması</strong> baytları toplayıp belirli bir genişlikte tutar; taşan bitler
+atılır. <strong>XOR sağlaması</strong> baytları özel veya işleminden geçirir; hızlıdır ama baytların
+yer değiştirmesini fark etmez. <strong>CRC32</strong>, veriyi bir polinomla böler ve kalanı saklar;
+patlama hatalarına karşı çok daha güçlüdür ve Ethernet, ZIP ve PNG biçimlerinde kullanılır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.6 — Bütünlük yöntemlerinin karşılaştırması</caption>
+<thead><tr><th>Yöntem</th><th>Yakaladığı</th><th>Kaçırdığı</th><th>Maliyet</th><th>Tipik kullanım</th></tr></thead>
+<tbody>
+<tr><td>Eşlik biti</td><td>Tek bit hatası</td><td>Çift sayıda bit hatası</td><td>1 bit / bayt</td><td>Bellek, eski modemler</td></tr>
+<tr><td>Toplam</td><td>Değer değişimi</td><td>Yer değiştirme, taşma telafisi</td><td>Çok düşük</td><td>Basit dosya kontrolü</td></tr>
+<tr><td>XOR</td><td>Tek bayt hatası</td><td>Bayt sırası değişimi</td><td>Çok düşük</td><td>Hızlı ön kontrol</td></tr>
+<tr><td>CRC32</td><td>Patlama, çoklu bit hatası</td><td>Kasıtlı değişiklik</td><td>Düşük</td><td>ZIP, PNG, Ethernet</td></tr>
+<tr><td>SHA-256</td><td>Herhangi bir değişiklik</td><td>Yok (pratikte)</td><td>Orta</td><td>İndirme doğrulama, imza</td></tr>
+</tbody>
+</table>
+</div>
+<p>Aşağıdaki program, bir market rafındaki ürün kaydını üç yöntemle imzalar ve kaydı bozarak
+hangisinin değişikliği yakaladığını gösterir. Kayıt metni UTF-8'e çevrilerek bayt düzeyinde işlenir;
+çünkü sağlama toplamı karakterler üzerinde değil, gerçek baytlar üzerinde hesaplanmalıdır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">saglama_toplami.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31</div>
+<pre><code><span class="kw">import</span> hashlib
+<span class="kw">import</span> zlib
+
+kayit = <span class="str">"2026-11-29|34|Kadikoy|Sut|2.5|L|48.75"</span>
+
+
+<span class="kw">def</span> <span class="fn">xor_saglamasi</span>(veri):
+    sonuc = <span class="num">0</span>
+    <span class="kontrol">for</span> bayt <span class="kw">in</span> veri:
+        sonuc ^= bayt
+    <span class="kontrol">return</span> sonuc
+
+
+<span class="kw">def</span> <span class="fn">toplam_saglamasi</span>(veri):
+    <span class="kontrol">return</span> <span class="fn">sum</span>(veri) % <span class="num">65536</span>
+
+
+veri = kayit.<span class="fn">encode</span>(<span class="str">"utf-8"</span>)
+<span class="kw">print</span>(<span class="str">"Kayit      :"</span>, kayit)
+<span class="kw">print</span>(<span class="str">"Bayt sayisi:"</span>, <span class="fn">len</span>(veri))
+<span class="kw">print</span>(f<span class="str">"XOR        : 0x{xor_saglamasi(veri):02X}"</span>)
+<span class="kw">print</span>(f<span class="str">"Toplam     : 0x{toplam_saglamasi(veri):04X}"</span>)
+<span class="kw">print</span>(f<span class="str">"CRC32      : 0x{zlib.crc32(veri):08X}"</span>)
+<span class="kw">print</span>(<span class="str">"SHA-256    :"</span>, hashlib.<span class="fn">sha256</span>(veri).<span class="fn">hexdigest</span>()[:<span class="num">32</span>], <span class="str">"..."</span>)
+
+bozuk = kayit.<span class="fn">replace</span>(<span class="str">"Sut"</span>, <span class="str">"Sut "</span>)
+bozuk_veri = bozuk.<span class="fn">encode</span>(<span class="str">"utf-8"</span>)
+<span class="kw">print</span>()
+<span class="kw">print</span>(<span class="str">"Bozuk kayit:"</span>, bozuk)
+<span class="kw">print</span>(f<span class="str">"CRC32      : 0x{zlib.crc32(bozuk_veri):08X}"</span>)
+<span class="kw">print</span>(<span class="str">"Ayni mi?   :"</span>, zlib.<span class="fn">crc32</span>(veri) == zlib.<span class="fn">crc32</span>(bozuk_veri))</code></pre>
+</div>
+</div>
+<p>CRC değeri tek bir boşluk eklendiğinde bile değişir; son satır <code>False</code> döndürür.
+XOR ve toplam sağlamaları da bu örnekte değişimi yakalar, ancak iki baytın yer değiştirdiği bir
+bozulmayı kaçırır: <code>"AB"</code> ve <code>"BA"</code> dizilerinin XOR değeri de toplamı da
+aynıdır. Bu yüzden yalnızca hata <em>yakalamak</em> isteniyorsa CRC yeterli, değişikliğin kaynağını
+ve içeriğini <em>kanıtlamak</em> isteniyorsa kriptografik hash gerekir.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Sağlama toplamını güvenlik mekanizması sanmak tehlikeli bir karışıklıktır. CRC ve toplam
+sağlamaları kasıtlı değişikliği engellemez; saldırgan veriyi değiştirip sağlamayı da yeniden
+hesaplayabilir. Güvenlik gerekiyorsa HMAC veya dijital imza kullanılmalıdır. İkinci yaygın hata,
+sağlamayı metnin karakterleri üzerinde hesaplayıp dosyayı farklı bir kodlamayla yazmaktır; baytlar
+değiştiği için doğrulama başarısız olur.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Sağlama toplamı ham baytlar üzerinde mi hesaplanıyor?</li>
+<li>Kayıt uzunluğu da hesaba katıldı mı?</li>
+<li>Hangi hata türlerine karşı koruma gerekiyor: rastgele bozulma mı, kasıtlı değişiklik mi?</li>
+<li>Doğrulama başarısız olduğunda veri reddediliyor mu, yoksa uyarıyla kullanılıyor mu?</li>
+<li>Aynı biçim için üretim ve tüketim tarafı aynı algoritmayı mı kullanıyor?</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. 156 sayısını ikilik ve onaltılık tabanda yazıp dönüşüm adımlarını gösteriniz.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> 156'yı sürekli 2'ye bölelim: 156→78 (kalan 0), 78→39 (0), 39→19 (1),
+19→9 (1), 9→4 (1), 4→2 (0), 2→1 (0), 1→0 (1). Kalanlar aşağıdan yukarıya okunur:
+<code>10011100</code>. Dörderli gruplama: <code>1001 1100</code> → <code>9C</code>. Kontrol:
+128 + 16 + 8 + 4 = 156.</p>
+</details></div></div>
+
+<div class="soru"><p>2. 8 bitlik alanda −37 sayısının ikiye tümleyen gösterimini hesaplayınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> 37 = <code>0010 0101</code>. Bitleri ters çevir: <code>1101 1010</code>.
+1 ekle: <code>1101 1011</code>. Doğrulama: −128 + 64 + 16 + 8 + 2 + 1 = −37. En soldaki bit 1
+olduğu için sayı negatiftir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Neden 0,1 + 0,2 işlemi bazı dillerde tam olarak 0,3 vermez?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> 0,1 ve 0,2 onluk sistemde sonlu yazılırken ikilik sistemde sonsuz tekrarlı
+kesirlerdir. IEEE 754 gösterimi bu kesirleri sınırlı sayıda bitte yuvarlar. Toplama sonucu da bu
+yuvarlama hatasını taşır ve 0,30000000000000004 gibi bir değer üretir. Çözüm, mutlak veya göreli bir
+epsilon ile karşılaştırma yapmak ya da para için tam sayı kullanmaktır.</p>
+</details></div></div>
+
+<div class="soru"><p>4. UTF-8'in ASCII ile geriye uyumlu olması ne anlama gelir, neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> ASCII aralığındaki (0–127) her karakter UTF-8'de tek bayt olarak ve aynı
+değerle saklanır. Bu sayede eski ASCII dosyaları UTF-8 olarak okunduğunda bozulmaz; ASCII bekleyen
+eski programlar da İngilizce metinlerle çalışmaya devam eder. Geçiş maliyetini düşüren bu özellik,
+UTF-8'in baskın kodlama hâline gelmesinin başlıca nedenidir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Zamansal ve uzamsal yerellik ilkelerini birer örnekle açıklayınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Zamansal yerellik: bir döngüde aynı sayaç değişkenine her turda tekrar
+erişilir; değer ön bellekte kalır. Uzamsal yerellik: bir diziyi baştan sona tararken <code>dizi[i]</code>
+okunduğunda <code>dizi[i+1]</code> de ön belleğe alınır, çünkü bellekte bitişiktir. Her iki ilke,
+ön belleklerin neden işe yaradığını açıklar.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Bir metin dosyasının boyutu 2.400 bayt ve içinde 1.000 karakter varsa, bu metin hangi kodlamayla yazılmış olabilir? Gerekçelendiriniz.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Ortalama karakter başına 2,4 bayt düşüyor. Saf ASCII olsaydı 1.000 bayt
+olurdu. UTF-8'de Türkçe karakterler 2 bayt, bazı özel karakterler 3–4 bayt tutar. 2.400 bayt, karakterlerin
+yaklaşık %40'ının çok baytlı olduğu bir UTF-8 metne işaret eder. UTF-16 da 2 bayt/karakter tabanıyla
+benzer büyüklük üretebilir; kesin ayrım için bayt içeriğine bakmak gerekir.</p>
+</details></div></div>
+
+<div class="soru"><p>7. Konumsal Sayı Sistemleri nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bir sayıyı yazarken kullandığınız her basamak, bulunduğu yere göre farklı bir değer taşır.</p>
+</details></div></div>
+<div class="soru"><p>8. Taban Dönüşümleri neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Taban dönüşümleri korkutucu görünür ama tek bir mantığa dayanır: hedef tabanın ağırlıklarına göre sayıyı parçalamak.</p>
+</details></div></div>
+<div class="soru"><p>9. İkilik Aritmetik ve Negatif Sayılar hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İkilik toplama, onluk toplamanın aynısıdır; yalnızca elde taşıma eşiği 10 yerine 2'dir.</p>
+</details></div></div>
+<div class="soru"><p>10. Tam Sayı ve Gerçek Sayı Temsili konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bilgisayarda sayılar yalnızca bit dizileridir; hangi bitin ne anlama geldiğini veri türü belirler.</p>
+</details></div></div>
+</section>
+
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Bilgisayar Bilimi ve Programlamaya Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Bilgi İşlem Makinesi Olarak Bilgisayar</a></li><li><a href="bolum_01.html#konu-2">2. Donanım Bileşenleri ve Görevleri</a></li><li><a href="bolum_01.html#konu-3">3. Von Neumann Mimarisi ve Getir-Çöz-Yürüt Döngüsü</a></li><li><a href="bolum_01.html#konu-4">4. Yazılım Katmanları</a></li><li><a href="bolum_01.html#konu-5">5. Programlama Dillerinin Evrimi</a></li><li><a href="bolum_01.html#konu-6">6. Kaynak Kodun Yolculuğu</a></li><li><a href="bolum_01.html#konu-7">7. Neden Algoritma Öğrenmeliyiz?</a></li><li><a href="bolum_01.html#konu-8">8. Derleyici, Yorumlayıcı ve Tam Zamanında Derleme</a></li><li><a href="bolum_01.html#konu-9">9. Buyruk Düzeyinde Paralellik ve Saat Çevrimi Ölçümü</a></li><li><a href="bolum_01.html#konu-10">10. Gecikme Bütçesi: Programın Nerede Beklediğini Hesaplamak</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Sayı Sistemleri, Veri Temsili ve Bellek</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Konumsal Sayı Sistemleri</a></li><li><a href="bolum_02.html#konu-2">2. Taban Dönüşümleri</a></li><li><a href="bolum_02.html#konu-3">3. İkilik Aritmetik ve Negatif Sayılar</a></li><li><a href="bolum_02.html#konu-4">4. Tam Sayı ve Gerçek Sayı Temsili</a></li><li><a href="bolum_02.html#konu-5">5. Karakter Kodlaması</a></li><li><a href="bolum_02.html#konu-6">6. Görüntü, Ses ve Video Temsili</a></li><li><a href="bolum_02.html#konu-7">7. Bellek Hiyerarşisi ve Yerellik İlkesi</a></li><li><a href="bolum_02.html#konu-8">8. Bit Düzeyi İşlemler ve Maskeleme</a></li><li><a href="bolum_02.html#konu-9">9. Bayt Sırası ve Bellekte Veri Yerleşimi</a></li><li><a href="bolum_02.html#konu-10">10. Sağlama Toplamı ve Veri Bütünlüğü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Algoritma Kavramı ve Problem Çözme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Algoritma Nedir, Ne Değildir?</a></li><li><a href="#" data-kilit="1">2. Algoritmanın Beş Temel Özelliği</a></li><li><a href="#" data-kilit="1">3. Problem Çözme Süreci</a></li><li><a href="#" data-kilit="1">4. Problem Ayrıştırma ve Soyutlama</a></li><li><a href="#" data-kilit="1">5. Algoritma Tasarım Stratejilerine Bakış</a></li><li><a href="#" data-kilit="1">6. Doğruluk ve Sınama</a></li><li><a href="#" data-kilit="1">7. Algoritma ve Sürdürülebilirlik</a></li><li><a href="#" data-kilit="1">8. Adım Sayımı: Bir Algoritmanın Maliyetini Elle Ölçmek</a></li><li><a href="#" data-kilit="1">9. Döngü Değişmezi ile Doğruluk Kanıtı</a></li><li><a href="#" data-kilit="1">10. İzleme Tablosu ve Elle Yürütme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Algoritma Gösterimi ve Akış Şemaları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Doğal Dil ile Gösterim</a></li><li><a href="#" data-kilit="1">2. Sözde Kod Standartları</a></li><li><a href="#" data-kilit="1">3. Akış Şeması Sembolleri</a></li><li><a href="#" data-kilit="1">4. Sıralı, Koşullu ve Döngülü Akış</a></li><li><a href="#" data-kilit="1">5. Akış Şemasından Koda Geçiş</a></li><li><a href="#" data-kilit="1">6. Hatalı Şema Okuma ve Yaygın Kusurlar</a></li><li><a href="#" data-kilit="1">7. Görsel Düşünme ve Ekip İletişimi</a></li><li><a href="#" data-kilit="1">8. Karar Tablosu ve Karar Ağacıyla Kural Çözümleme</a></li><li><a href="#" data-kilit="1">9. Yapısal Şemalar ve Yapısal Programlama</a></li><li><a href="#" data-kilit="1">10. Durum Diyagramları: Olay Güdümlü Süreçlerin Gösterimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Değişkenler, Veri Türleri, Sabitler ve Operatörler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Değişken Kavramı ve Bellek Modeli</a></li><li><a href="#" data-kilit="1">2. Temel Veri Türleri</a></li><li><a href="#" data-kilit="1">3. Sabitler ve Değişmezlik</a></li><li><a href="#" data-kilit="1">4. Aritmetik Operatörler</a></li><li><a href="#" data-kilit="1">5. Karşılaştırma ve Mantıksal Operatörler</a></li><li><a href="#" data-kilit="1">6. Atama ve Birleşik Atama</a></li><li><a href="#" data-kilit="1">7. Tür Dönüşümleri</a></li><li><a href="#" data-kilit="1">8. İfade Değerlendirme ve Hata Ayıklama</a></li><li><a href="#" data-kilit="1">9. Kısa Devre Değerlendirme ve Yan Etki Tuzağı</a></li><li><a href="#" data-kilit="1">10. Sayısal Taşma, Doygunluk ve Güvenli Aralık Denetimi</a></li><li><a href="#" data-kilit="1">11. Numaralandırma, Bit Bayrakları ve Anlamlı Sabitler</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Karar Yapıları ve Mantıksal Akıl Yürütme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Koşul Nedir, Neden Gerekir?</a></li><li><a href="#" data-kilit="1">2. if, else if ve else</a></li><li><a href="#" data-kilit="1">3. İç İçe Kararlar ve Askıda else</a></li><li><a href="#" data-kilit="1">4. switch ve case Yapısı</a></li><li><a href="#" data-kilit="1">5. Mantıksal İfadeler ve Doğruluk Tabloları</a></li><li><a href="#" data-kilit="1">6. Koşul Tasarımında Sınır Durumları</a></li><li><a href="#" data-kilit="1">7. Savunmacı Programlama</a></li><li><a href="#" data-kilit="1">8. Karar Tablosu ile Kural Çözümleme</a></li><li><a href="#" data-kilit="1">9. Üçlü Operatör ve Koşul İfadesi Tasarımı</a></li><li><a href="#" data-kilit="1">10. Durum Makinesi Olarak Karar Yapıları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Döngüler ve Tekrarlı İşlemler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tekrar Neden Gerekir?</a></li><li><a href="#" data-kilit="1">2. for Döngüsü</a></li><li><a href="#" data-kilit="1">3. while Döngüsü</a></li><li><a href="#" data-kilit="1">4. do-while Döngüsü</a></li><li><a href="#" data-kilit="1">5. İç İçe Döngüler</a></li><li><a href="#" data-kilit="1">6. break ve continue</a></li><li><a href="#" data-kilit="1">7. Döngü Kalıpları</a></li><li><a href="#" data-kilit="1">8. Sonsuz Döngü ve Döngü Değişmezi</a></li><li><a href="#" data-kilit="1">9. Etiketli Çıkış ve Çok Katmanlı Döngüler</a></li><li><a href="#" data-kilit="1">10. Erken Çıkış, Arama Sırası ve Yarım Kalan Tarama</a></li><li><a href="#" data-kilit="1">11. Döngü Maliyetini Ölçmek: İç İçe Döngü ve Süre Deneyi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Fonksiyonlar, Parametreler ve Modüler Programlama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Fonksiyon Neden Gerekir?</a></li><li><a href="#" data-kilit="1">2. Fonksiyon Tanımı ve Çağrısı</a></li><li><a href="#" data-kilit="1">3. Parametre ve Argüman</a></li><li><a href="#" data-kilit="1">4. Dönüş Değeri ve Erken Dönüş</a></li><li><a href="#" data-kilit="1">5. Kapsam ve Yaşam Süresi</a></li><li><a href="#" data-kilit="1">6. Aşırı Yükleme ve Varsayılan Parametreler</a></li><li><a href="#" data-kilit="1">7. Modüler Tasarım</a></li><li><a href="#" data-kilit="1">8. Test Edilebilir Fonksiyon Tasarımı</a></li><li><a href="#" data-kilit="1">9. Fonksiyon Sözleşmesi: Önkoşul, Sonkoşul ve Assert</a></li><li><a href="#" data-kilit="1">10. Özyineleme, Yığın Derinliği ve Çağrı Sayısı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Diziler, Matrisler ve Koleksiyon Mantığı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dizi Kavramı ve Bellek Yerleşimi</a></li><li><a href="#" data-kilit="1">2. Dizi Tanımlama ve Başlatma</a></li><li><a href="#" data-kilit="1">3. Dizi Gezinme ve Sınır Denetimi</a></li><li><a href="#" data-kilit="1">4. Dizilerde Temel Algoritmalar</a></li><li><a href="#" data-kilit="1">5. İki Boyutlu Diziler</a></li><li><a href="#" data-kilit="1">6. Matris İşlemleri</a></li><li><a href="#" data-kilit="1">7. Dinamik Koleksiyonlar</a></li><li><a href="#" data-kilit="1">8. Performans ve Bellek Maliyeti</a></li><li><a href="#" data-kilit="1">9. İkili Arama ve Sınır Hataları</a></li><li><a href="#" data-kilit="1">10. Kabarcık, Seçmeli ve Eklemeli Sıralama</a></li><li><a href="#" data-kilit="1">11. Böl ve Yönet: Birleştirmeli ve Hızlı Sıralama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Metin İşleme ve Dosya Yönetimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Karakter Dizisi Kavramı</a></li><li><a href="#" data-kilit="1">2. Metin İşlemleri</a></li><li><a href="#" data-kilit="1">3. Palindrom ve Anogram Kontrolü</a></li><li><a href="#" data-kilit="1">4. Dosya Kavramı ve Akışlar</a></li><li><a href="#" data-kilit="1">5. Dosya Okuma ve Yazma</a></li><li><a href="#" data-kilit="1">6. CSV ve Yapılandırılmış Veri</a></li><li><a href="#" data-kilit="1">7. Hata ve Kaynak Yönetimi</a></li><li><a href="#" data-kilit="1">8. Günlük (Log) Dosyası Uygulaması</a></li><li><a href="#" data-kilit="1">9. Karakter Kodlaması ve Türkçe Harf Dönüşümü</a></li><li><a href="#" data-kilit="1">10. JSON ile Yapılandırılmış Veri Alışverişi</a></li><li><a href="#" data-kilit="1">11. Büyük Dosyaları Satır Satır İşleme ve Atomik Yazma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Nesne Yönelimli Programlamaya Giriş</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Nesne Yönelimli Programlama?</a></li><li><a href="#" data-kilit="1">2. Sınıf ve Nesne</a></li><li><a href="#" data-kilit="1">3. Kapsülleme</a></li><li><a href="#" data-kilit="1">4. Kalıtım</a></li><li><a href="#" data-kilit="1">5. Çok Biçimlilik</a></li><li><a href="#" data-kilit="1">6. Bileşim ve İlişkiler</a></li><li><a href="#" data-kilit="1">7. Sınıf Tasarım İlkeleri</a></li><li><a href="#" data-kilit="1">8. Gerçek Modelleme Atölyesi</a></li><li><a href="#" data-kilit="1">9. Kopyalama, Taşıma ve Kaynak Sahipliği</a></li><li><a href="#" data-kilit="1">10. Operatör Aşırı Yükleme ve const Doğruluğu</a></li><li><a href="#" data-kilit="1">11. Statik Üyeler ve Sınıf Düzeyi Durum</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Ayıklama, Test ve Kod Kalitesi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hata Türleri</a></li><li><a href="#" data-kilit="1">2. Hata Mesajı Okuma</a></li><li><a href="#" data-kilit="1">3. Adım Adım İzleme</a></li><li><a href="#" data-kilit="1">4. Savunmacı Programlama</a></li><li><a href="#" data-kilit="1">5. Birim Testi</a></li><li><a href="#" data-kilit="1">6. Hata Ayıklama Stratejileri</a></li><li><a href="#" data-kilit="1">7. Kod Kalitesi</a></li><li><a href="#" data-kilit="1">8. Sürüm Kontrolü ve Kod İncelemesi</a></li><li><a href="#" data-kilit="1">9. Test Çiftleri ve Test Edilebilir Tasarım</a></li><li><a href="#" data-kilit="1">10. Kapsam Ölçümü, Regresyon ve Test Piramidi</a></li><li><a href="#" data-kilit="1">11. Hata Günlüğü, Hata Raporu ve Kök Neden Analizi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Algoritma Analizi ve Asimptotik Karmaşıklık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Analiz Yaparız?</a></li><li><a href="#" data-kilit="1">2. Büyüme Mertebesi</a></li><li><a href="#" data-kilit="1">3. Asimptotik Gösterimler</a></li><li><a href="#" data-kilit="1">4. En İyi, En Kötü ve Ortalama Durum</a></li><li><a href="#" data-kilit="1">5. Döngü ve İç İçe Döngü Analizi</a></li><li><a href="#" data-kilit="1">6. Özyinelemeli Analiz</a></li><li><a href="#" data-kilit="1">7. Uzay Karmaşıklığı</a></li><li><a href="#" data-kilit="1">8. Profil Oluşturma</a></li><li><a href="#" data-kilit="1">9. Amortize Edilmiş Analiz ve Dinamik Dizi Maliyeti</a></li><li><a href="#" data-kilit="1">10. Karmaşıklık Sınıfları ve Problem Zorluğu</a></li><li><a href="#" data-kilit="1">11. Performans Bütçesi ve Karmaşıklık Regresyonu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Arama ve Sıralama Algoritmaları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Arama Probleminin Tanımı</a></li><li><a href="#" data-kilit="1">2. Doğrusal Arama</a></li><li><a href="#" data-kilit="1">3. İkili Arama</a></li><li><a href="#" data-kilit="1">4. Baloncuk Sıralaması</a></li><li><a href="#" data-kilit="1">5. Seçmeli ve Araya Sokma Sıralaması</a></li><li><a href="#" data-kilit="1">6. Hızlı Sıralama</a></li><li><a href="#" data-kilit="1">7. Birleştirmeli Sıralama ve Yığın Sıralaması</a></li><li><a href="#" data-kilit="1">8. Karşılaştırmalı Değerlendirme ve Doğrulama</a></li><li><a href="#" data-kilit="1">9. Seçim Problemi ve En Büyük k Öğe</a></li><li><a href="#" data-kilit="1">10. Kabuk Sıralaması ve Melez Sıralama Stratejileri</a></li><li><a href="#" data-kilit="1">11. Dış Sıralama: Belleğe Sığmayan Veri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Özyineleme ve İleri Algoritma Tasarımı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Özyineleme Mantığı</a></li><li><a href="#" data-kilit="1">2. Özyineleme Örnekleri</a></li><li><a href="#" data-kilit="1">3. Özyineleme mi Döngü mü?</a></li><li><a href="#" data-kilit="1">4. Böl ve Yönet</a></li><li><a href="#" data-kilit="1">5. Açgözlü Algoritmalar</a></li><li><a href="#" data-kilit="1">6. Dinamik Programlama</a></li><li><a href="#" data-kilit="1">7. Geri İzleme</a></li><li><a href="#" data-kilit="1">8. Strateji Seçim Rehberi</a></li><li><a href="#" data-kilit="1">9. Küçült ve Fethet Stratejisi</a></li><li><a href="#" data-kilit="1">10. Özyinelemeyi Açık Yığına Çevirme</a></li><li><a href="#" data-kilit="1">11. Sezgisel Yöntemler ve Zaman Bütçeli Arama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Yapıları ve Çizge Algoritmaları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Veri Yapısı Seçimi</a></li><li><a href="#" data-kilit="1">2. Bağlı Listeler</a></li><li><a href="#" data-kilit="1">3. Yığın (Stack)</a></li><li><a href="#" data-kilit="1">4. Kuyruk (Queue)</a></li><li><a href="#" data-kilit="1">5. Ağaçlar ve İkili Arama Ağacı</a></li><li><a href="#" data-kilit="1">6. Yığın Ağacı (Heap)</a></li><li><a href="#" data-kilit="1">7. Hash Tabloları</a></li><li><a href="#" data-kilit="1">8. Çizgeler ve Çizge Algoritmaları</a></li><li><a href="#" data-kilit="1">9. Karmaşıklık Analizi: O Gösterimi ve Büyüme Tablosu</a></li><li><a href="#" data-kilit="1">10. Bellek Karmaşıklığı ve Zaman–Alan Ödünleşimi</a></li><li><a href="#" data-kilit="1">11. Ölçüm Yöntemi ve Küçük n Davranışı</a></li><li><a href="#" data-kilit="1">12. Algoritma Seçim Karar Ağacı ve Gerçek Veriyle Karşılaştırma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kapanış Projesi: Akıllı Lojistik Planlayıcı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Tanımı ve Gereksinimler</a></li><li><a href="#" data-kilit="1">2. Veri Modeli Tasarımı</a></li><li><a href="#" data-kilit="1">3. Modül Mimarisi</a></li><li><a href="#" data-kilit="1">4. Algoritma Seçimi</a></li><li><a href="#" data-kilit="1">5. Uygulama: Veri Yükleme</a></li><li><a href="#" data-kilit="1">6. Uygulama: Rota Optimizasyonu</a></li><li><a href="#" data-kilit="1">7. Uygulama: Raporlama</a></li><li><a href="#" data-kilit="1">8. Test ve Teslim</a></li><li><a href="#" data-kilit="1">9. Proje Yönetimi: Gereksinim, Kabul Ölçütü ve İş Kırılım Yapısı</a></li><li><a href="#" data-kilit="1">10. Sürüm Kontrolü ve Geliştirme Ortamının Kurulumu</a></li><li><a href="#" data-kilit="1">11. Hata Ayıklama Oturumu: Belirtiden Kök Nedene</a></li><li><a href="#" data-kilit="1">12. Kod İnceleme, Demo ve Teslim Paketi</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Algoritmalar ve Programlama</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

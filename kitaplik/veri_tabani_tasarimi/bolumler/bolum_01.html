@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 1 — Veri Tabanına Giriş | Veri Tabanı Tasarımı</title>
+<meta name="description" content="Veri tabanı ile dosya sistemini ayırır, VTYS'nin dört güvencesini ve üç şema düzeyini kurar."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/veri_tabani_tasarimi.epub" data-pdf="../indir/veri_tabani_tasarimi.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Veri Tabanı Tasarımı</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 1</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 1 / 20</p>
+<h1>Veri Tabanına Giriş</h1>
+<p class="bolum-baslik__ozet">Veri tabanı ile dosya sistemini ayırır, VTYS'nin dört güvencesini ve üç şema düzeyini kurar.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Dosya sistemi ile VTYS arasındaki farkı açıklamak.</li>
+<li>VTYS'nin dört temel güvencesini sıralamak.</li>
+<li>Üç şema düzeyini ve fiziksel bağımsızlığı tanımlamak.</li>
+<li>Veri modeli ailelerini karşılaştırmak.</li>
+<li>İlişkisel modelin neden varsayılan olduğunu açıklamak.</li>
+<li>İlk veritabanını kurup sorgulamak.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Dosya Sistemi Neden Yetmez?</h2>
+
+<p>Veriyi bir metin dosyasında tutmak ilk başta basit görünür. Her uygulama dosyayı açar, satırları
+okur, değiştirir ve geri yazar. Ancak kullanıcı sayısı arttığında dört sorun aynı anda ortaya çıkar:
+aynı anda iki yazma birbirini ezer, elektrik kesintisinde dosya yarım kalır, iki program aynı veriyi
+farklı biçimde yorumlar ve yetki denetimi uygulamanın insafına kalır.</p>
+<p>Veri tabanı yönetim sistemi (VTYS) bu dört sorunu <em>veriye yakın</em> çözer. Uygulama artık
+dosya konumu, kilit, günlük ve yetki ayrıntısıyla uğraşmaz; sorgu yazar. <a href="../dipnotlar.html#dn-01" class="footnote-ref" id="ref-dn-01">[1]</a></p>
+<figure id="sekil-1-1">
+<img src="../gorseller/sekil_1_1.svg" alt="Katmanlar." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.1.</strong> Uygulama, VTYS ve kalıcı veri arasındaki üç katman ve VTYS'nin üstlendiği işler.</figcaption>
+</figure>
+<p>Bu ayrımın pratik sonucu şudur: uygulama kodu, verinin nasıl saklandığını bilmez. Yarın indeks
+eklendiğinde, tablo bölümlendiğinde veya disk değiştiğinde sorgu aynı kalır. VTYS, soyutlamanın
+somut karşılığıdır.</p>
+
+</section>
+<section id="konu-2">
+<h2>2. Dört Güvence</h2>
+
+<p>VTYS'nin değeri dört güvencede toplanır. <strong>Eşzamanlılık</strong>: yüz kullanıcı aynı anda
+çalışırken her işlem tutarlı görünür. <strong>Kurtarma</strong>: çökme sonrası veritabanı son tutarlı
+duruma döner. <strong>Bütünlük</strong>: tanımlı kurallar (anahtar, referans, aralık) her zaman
+geçerlidir. <strong>Güvenlik</strong>: kim hangi tabloyu okuyabilir, kim yazabilir.</p>
+<p>Bu dörtlü, tek tek uygulama kodunda yazıldığında kaçınılmaz olarak eksik kalır. VTYS'de tek
+yerde, test edilmiş hâlde bulunur. Ambar ve analitik sistemler bu güvencelerin bir kısmından feragat
+eder; işlem sistemleri feragat edemez. <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+<div class="kod-blok" id="islem">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">islem.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="com">-- Dört güvence, tek bir işlemde görünür</span>
+begin;
+
+<span class="com">-- 1. Bütünlük: bakiye negatife düşmesin</span>
+<span class="kw">update</span> hesap
+<span class="kw">set</span>    bakiye = bakiye - <span class="num">500</span>
+<span class="kw">where</span>  hesap_no = <span class="str">'A-100'</span>
+  <span class="kw">and</span>  bakiye &gt;= <span class="num">500</span>;              <span class="com">-- CHECK benzeri koşul</span>
+
+<span class="com">-- Etkilenen satır 0 ise işlem geri alınır</span>
+<span class="com">-- 2. Eşzamanlılık: satır kilidi diğer yazmayı bekletir</span>
+<span class="com">-- 3. Kurtarma: commit öncesi çökme -&gt; değişiklik yok</span>
+<span class="com">-- 4. Güvenlik: bu işlem yalnızca yetkili rolde çalışır</span>
+
+commit;</code></pre>
+</div>
+</div>
+<p>Dört güvence birbirini tamamlar. Kilit olmadan bütünlük, günlük olmadan kurtarma, yetki olmadan
+gizlilik garanti edilemez. Tek bir güvenceye güvenmek, diğer üçünü uygulama koduna bırakmak demektir.</p>
+
+</section>
+<section id="konu-3">
+<h2>3. Üç Şema Düzeyi</h2>
+
+<p>Veritabanı üç soyutlama düzeyinde tanımlanır. <strong>Dış şema</strong>: bir kullanıcının veya
+uygulamanın gördüğü görünüm (view). <strong>Kavramsal şema</strong>: tüm varlıklar, ilişkiler ve
+kısıtlar. <strong>İç şema</strong>: tabloların dosya, sayfa ve indeks düzeyindeki düzeni.</p>
+<figure id="sekil-1-3">
+<img src="../gorseller/sekil_1_3.svg" alt="Üç şema düzeyi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.3.</strong> Dış, kavramsal ve iç şemanın soyutlama sırası ve bağımsızlık yönü.</figcaption>
+</figure>
+<p>Bu ayrımın faydası <strong>veri bağımsızlığı</strong>dır. İç şemada indeks eklendiğinde kavramsal
+şema değişmez; kavramsal şemaya sütun eklendiğinde mevcut dış görünümler çalışmaya devam eder.
+Uygulamalar, altyapı değişikliğinden etkilenmez. <a href="../dipnotlar.html#dn-03" class="footnote-ref" id="ref-dn-03">[3]</a></p>
+<div class="kod-blok" id="dis_sema">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dis_sema.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="com">-- Dış şema: yalnızca gerekli sütunları gösteren görünüm</span>
+<span class="kw">create</span> <span class="kw">view</span> rapor.musteri_ozet <span class="kw">as</span>
+<span class="kw">select</span> musteri_no,
+       ad,
+       sehir
+<span class="kontrol">from</span>   cekirdek.musteri
+<span class="kw">where</span>  aktif;
+
+<span class="com">-- Uygulama bu görünümü kullanır; tablo değişse bile sözleşme sabit kalır</span>
+<span class="kw">select</span> * <span class="kontrol">from</span> rapor.musteri_ozet <span class="kw">where</span> sehir = <span class="str">'Ankara'</span>;</code></pre>
+</div>
+</div>
+<p>Görünüm, güvenlik aracıdır da: kullanıcı temel tabloya değil, yalnızca görmesi gereken sütunlara
+erişir. Böylece hassas alan (TC kimlik, maaş) görünümde yer almaz.</p>
+
+</section>
+<section id="konu-4">
+<h2>4. Veri Modeli Aileleri</h2>
+
+<p>İlişkisel model tek seçenek değildir. Belge modeli JSON saklar; anahtar–değer modeli sözlük gibi
+çalışır; sütun modeli analitik tarama için optimize edilir; grafik modeli ilişkileri birinci sınıf
+tutar. Her biri farklı bir erişim desenine göre tasarlanmıştır.</p>
+<figure id="sekil-1-2">
+<img src="../gorseller/sekil_1_2.svg" alt="Veri modeli aileleri." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.2.</strong> Beş veri modeli ailesi ve tipik kullanım alanları.</figcaption>
+</figure>
+<p>İlişkisel model, güçlü tutarlılık ve esnek sorgu bir arada gerektiğinde varsayılandır. Belge
+modeli, şeması sık değişen içerikte; anahtar–değer modeli, basit ve çok hızlı erişimde; sütun modeli,
+milyonlarca satırı tarayan analitikte; grafik modeli, çok adımlı ilişki sorgusunda öne çıkar.
+<a href="../dipnotlar.html#dn-04" class="footnote-ref" id="ref-dn-04">[4]</a></p>
+<div class="kod-blok" id="modeller">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">modeller.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="com">-- İlişkisel: normalleştirilmiş tablolar ve birleştirme</span>
+<span class="kw">select</span> m.ad, s.siparis_no, s.tutar
+<span class="kontrol">from</span>   musteri m
+<span class="kw">join</span>   siparis s <span class="kw">on</span> s.musteri_no = m.musteri_no
+<span class="kw">where</span>  m.sehir = <span class="str">'Ankara'</span>;
+
+<span class="com">-- Belge: tek belgede iç içe yapı (kavramsal karşılaştırma)</span>
+<span class="com">-- { "musteri_no": "M-1", "ad": "Ayşe",</span>
+<span class="com">--   "siparisler": [ { "no": "S-1", "tutar": 250 } ] }</span></code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-5">
+<h2>5. Nereden Başlamalı?</h2>
+
+<p>Yeni bir projede varsayılan seçim ilişkisel veritabanıdır. Gerekçe üç tanedir: güçlü tutarlılık,
+olgun araç ekosistemi ve esnek sorgu dili. Ancak bu varsayılan, ölçüm yapılmadan korunmamalıdır:
+gerçekten saniyede yüz binlerce basit okuma gerekiyorsa anahtar–değer modeli daha uygun olabilir.</p>
+<p>Karar için üç soru sorulur: erişim deseni nedir (anahtar mı, aralık mı, ilişki mi), tutarlılık
+ne kadar kritik, ve şema ne sıklıkla değişiyor? Yanıtlar modeli belirler. Teknoloji modası değil.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>İlk tabloyu kurmadan önce üç soruyu yazın: hangi veriyi saklıyorum, kim okuyacak, hangi kural
+her zaman geçerli olmalı? Üç yanıt, tablo ve kısıt tasarımını neredeyse kendiliğinden verir.</p>
+
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>“Ölçeklenmek için NoSQL” diye başlamak. Çoğu uygulama, ilişkisel veritabanının sınırlarına
+on yıl içinde ulaşmaz; buna karşılık birleştirme ve işlem eksikliği ilk ayda sorun olur. Önce
+gereksinimi ölçün.</p>
+
+</div>
+
+</section>
+<section id="konu-6">
+<h2>6. İlk Veritabanı</h2>
+
+<p>Kuramsal bilgi, ilk tabloyu kurmadan kalıcı olmaz. Üç adım yeterlidir: şema oluştur, tablo kur,
+kısıt ekle. Ardından birkaç satır ekleyip sorgula. Bu küçük alıştırma, sonraki bölümlerin zeminini
+kurar.</p>
+<p>Şema adı kullanmak (örneğin <code>uygulama</code>) tabloları gruplar ve yetkilendirmeyi
+kolaylaştırır. Tek şema ile başlamak sorun değildir; ancak adlandırma alışkanlığı sonradan
+değiştirmesi zor bir karardır.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Küçük bir kafe</p>
+
+<p>Bir kafe, siparişleri önce Excel’de tutuyor. İki garson aynı dosyayı açtığında biri diğerinin
+kaydını eziyor; ay sonunda toplamlar tutmuyor.</p>
+<p>Ekip üç tabloyla işe başlar: <code>urun</code>, <code>siparis</code>, <code>siparis_satir</code>.
+İlk hafta yalnızca sipariş almayı ve günlük toplamı görürler. Kayıp biter; sonraki adım raporlama
+olur.</p>
+
+</div>
+<p>Veri tabanı, veriyi saklamakla kalmaz; kuralları da saklar. Bu bakış açısı korunduğunda, tasarım
+kararları teknik ayrıntı olmaktan çıkar.</p>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Gereksinimden Varlık–İlişki Modeline</h2>
+
+<p>Varlık–ilişki çizimini öğrenmek, modeli üretmek demek değildir. Çizim kuralları üç sayfada
+öğrenilir; doğru varlıkları bulmak ise görüşme, not alma ve ayıklama işidir. Bu bölümde bir
+hırdavat toptancısının sözlü anlatımını, kâğıt üzerinde savunulabilir bir modele çeviriyoruz.</p>
+
+<h3>Görüşmeden Not Çıkarmak</h3>
+<p>Gereksinim görüşmesinde sorular açık uçlu sorulur, ama kayıt sırasında cümleler olduğu gibi
+yazılır. “Müşteriye özel fiyat listesi oluyor” cümlesi, modelci için üç ayrı karar barındırır:
+müşteri bir varlıktır, fiyat listesi bir varlıktır ve ikisi arasında zaman içinde değişen bir
+ilişki vardır. Cümleyi kendi kelimelerinizle yeniden yazarsanız bu ayrıntılar kaybolur.</p>
+<p>Beş soru tipi, eksik kalan boyutları ortaya çıkarır. <strong>Varlık</strong>: “Hangi şeylerin
+listesini tutuyorsunuz?” <strong>Yaşam döngüsü</strong>: “Bir sipariş ilk anda nasıl doğuyor, ne
+zaman kapanıyor?” <strong>Kural</strong>: “Hangi durum kesinlikle olmamalı?”
+<strong>Hacim</strong>: “Günde kaç kayıt, kaç kullanıcı?” <strong>İstisna</strong>: “Bu kuralın
+hiç delindiği oluyor mu?” Son soru en değerlisidir; çünkü modelin katı varsayımlarını kırar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Görüşme cümlesinden model öğesine geçiş</caption>
+<thead><tr><th>Söylenen cümle</th><th>Model öğesi</th><th>Gerekçe</th></tr></thead>
+<tbody>
+<tr><td>“Her ürünün bir stok kodu var.”</td><td>Varlık: urun, aday anahtar: stok_kodu</td><td>Kod tekil ve iş tarafından biliniyor.</td></tr>
+<tr><td>“Aynı ürünü iki tedarikçiden alabiliyoruz.”</td><td>Çoktan çoğa ilişki: urun–tedarikci</td><td>İlişki kendi başına satır gerektiriyor.</td></tr>
+<tr><td>“Tedarikçiye göre alış fiyatı değişiyor.”</td><td>İlişki niteliği: alis_fiyati</td><td>Fiyat ürüne de tedarikçiye de değil, ikisine birlikte bağlı.</td></tr>
+<tr><td>“Fiyat geçmişi lazım oluyor.”</td><td>Varlık: fiyat_gecmisi</td><td>Zaman boyutu eklenince nitelik, varlığa dönüşür.</td></tr>
+<tr><td>“Bazı müşterilerin şubesi yok.”</td><td>Opsiyonel ilişki: musteri–sube</td><td>Zorunlu yabancı anahtar veriyi bloke ederdi.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Addan Varlığa, Sıfattan Niteliğe</h3>
+<p>Bir adayın varlık olup olmadığını üç soruyla sınarsınız: kendi kimliği var mı, yaşam döngüsü
+var mı, başka bir şeyle ilişkiye girebiliyor mu? “Renk” çoğu üründe niteliktir. Ama boya
+perakendecisinde her rengin kendi stok kodu, karışım formülü ve raf konumu varsa renk artık
+varlıktır. Aynı kelime, farklı iş bağlamında farklı rol oynar; model iş bağlamına göre kurulur.</p>
+<p>Ters hata da pahalıdır: her varlığı tabloya çevirmek. “Adres” tek bir metin alanı olarak
+tutulabilecekken ayrı tabloya taşınırsa, her müşteri kaydında gereksiz birleştirme doğar. Ölçüt
+şudur: adresin parçalarıyla tek başına sorgulanacak mı, kendi başına mı yönetilecek, aynı adres
+birden çok kişiye mi bağlanacak? Üç yanıt “hayır” ise adres niteliktir.</p>
+
+<h3>İş Kuralı Envanteri</h3>
+<p>Kurallar numaralanır ve tek tek sınanabilir yazılır. “Stok eksiye düşmesin” iyi bir kural
+değildir; “Bir depodaki <code>stok.adet</code> değeri hiçbir zaman negatif olamaz” sınanabilir
+bir kuraldır. Numaralı envanter, ileride kısıt, tetikleyici ve test arasında izlenebilirlik
+kurar. Kural tipleri dörttür: kardinalite (“bir sipariş en az bir satır içerir”), opsiyonellik
+(“müşteri telefonu zorunlu değil”), türetim (“sipariş toplamı satırların toplamıdır”) ve durum
+geçişi (“iptal edilen sipariş yeniden açılamaz”).</p>
+<p>Türetim kuralı modelde en çok tartışılan maddedir. Toplamı her sorguda satırlardan hesaplamak
+tutarlılığı garanti eder, ama raporlama maliyeti getirir. Toplamı sütunda saklamak hızlıdır, ama
+her satır değişiminde güncellenmesi gerekir. Karar ölçütü ölçümdür: sipariş başına ortalama satır
+sayısı ve raporlama sıklığı. Yirmi satırlık siparişte toplamı saklamak gereksizdir.</p>
+
+<h3>Gereksinim İzlenebilirlik Matrisi</h3>
+<p>Her gereksinim, modelde bir öğeye ve bir doğrulama adımına bağlanır. Matris, “bu tablo neden
+var?” sorusunun cevabını saklar; kapsam değiştiğinde hangi öğenin etkileneceğini gösterir.
+Aşağıdaki matris bir sayfalık bir projede bile modelin savunmasını kolaylaştırır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Gereksinim izlenebilirlik matrisi (ilk dört satır)</caption>
+<thead><tr><th>No</th><th>Gereksinim</th><th>Model öğesi</th><th>Doğrulama</th></tr></thead>
+<tbody>
+<tr><td>G-01</td><td>Ürün stok koduyla tekil tanınır.</td><td>urun.stok_kodu UNIQUE</td><td>Tekrarlı ekleme reddedilir.</td></tr>
+<tr><td>G-02</td><td>Sipariş yalnızca kayıtlı müşteriye açılır.</td><td>siparis.musteri_id NOT NULL, FK</td><td>Olmayan müşteriyle ekleme başarısız.</td></tr>
+<tr><td>G-03</td><td>Bir siparişte aynı ürün tek satırda toplanır.</td><td>UNIQUE (siparis_id, urun_id)</td><td>İkinci ekleme kısıt hatası verir.</td></tr>
+<tr><td>G-04</td><td>İptal edilen sipariş değiştirilemez.</td><td>Durum geçişi + tetikleyici</td><td>Güncelleme denemesi hata döner.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Sekiz Adımlık Yol</h3>
+<p>Model üretimi tek seferde bitmez; aşağıdaki sıra, eksikleri erken yakalar. Adımların çıktısı
+yazılı olmalıdır, çünkü sözlü mutabakat üç hafta sonra kaybolur.</p>
+<ol>
+<li>Paydaşları ve karar vericiyi belirleyin; kimin “hayır” deme yetkisi olduğunu yazın.</li>
+<li>Sözlü anlatımı cümle cümle kaydedin, her cümleye numara verin.</li>
+<li>Adları ve fiilleri işaretleyin; adayları varlık, nitelik, ilişki olarak üç kutuya ayırın.</li>
+<li>Her adayın kimliğini ve yaşam döngüsünü sorgulayın.</li>
+<li>Kardinalite ve opsiyonelliği iş kuralı olarak yazın.</li>
+<li>Kuralları numaralayın ve her birine bir doğrulama yöntemi atayın.</li>
+<li>Modeli karşı örneklerle sınayın: kuralı delmek isteyen bir senaryo kurun.</li>
+<li>Matrisi paydaşa imzalatın; değişiklikleri sürüm numarasıyla izleyin.</li>
+</ol>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: çözümü gereksinim sanmak</p>
+<p>Kullanıcı “Excel’de renkli hücreyle işaretliyoruz” dediğinde gereksinim renk değildir; “bu
+kayıtlar öncelikli görünsün” dür. Rengi modele sütun olarak taşımak, aynı bilgiyi iki yerde
+tutmak demektir. Önce amacı sorun, sonra amacın veri karşılığını arayın.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Anadolu Hırdavat</p>
+<p>Yirmi iki şubeli bir toptancıda sipariş defteri kâğıt ve Excel karışımıydı. Üç haftalık görüşme
+sonunda 14 varlık, 41 numaralı iş kuralı ve 9 ilişki çıkarıldı. En pahalı bulgu, “şube stoğu”
+diye anlatılan şeyin aslında üç ayrı kavram olmasıydı: depo, raf ve hareket. Model ayrıştırılınca
+sayım farkı ilk ayda yüzde 6’dan yüzde 1’in altına indi; yıllık sayım düzeltmesi 180 bin TL’den
+22 bin TL’ye düştü.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi kontrol listesi</p>
+<ul>
+<li>Her varlığın tek cümlelik tanımı ve sahibi var mı?</li>
+<li>Her ilişkinin iki ucundaki kardinalite yazılı mı?</li>
+<li>Her kural numaralı ve sınanabilir mi?</li>
+<li>Her gereksinim bir modele ve bir teste bağlı mı?</li>
+<li>Karşı örnekle sınanmamış varsayım kaldı mı?</li>
+</ul>
+</div>
+
+</section>
+<section id="konu-8">
+<h2>8. PostgreSQL 16 Kurulumu ve psql ile Çalışma</h2>
+
+<p>Bu kitaptaki örnekler PostgreSQL 16 üzerinde çalışır. 16 sürümü 2023’te yayımlandı ve
+destek süresi 2028’e kadar uzanır; dolayısıyla öğrenme ve üretim için dengeli bir tabandır.
+Kurulum üç yoldan yapılır: resmî Windows paketi, Linux dağıtımının PostgreSQL deposu veya
+konteyner. Üçünde de sunucu aynı süreçleri başlatır.</p>
+
+<h3>Kurulum ve İlk Başlatma</h3>
+<p>Konteyner yolu, sürümü sabitlemek ve denemeyi izole etmek için en hızlısıdır. Aşağıdaki komut
+veriyi adlandırılmış bir birimde tutar; konteyner silinse bile veri kalır. <code>POSTGRES_PASSWORD</code>
+yalnızca yerel deneme içindir, üretimde sır yönetimine taşınır.</p>
+
+<div class="kod-blok" id="b01_kurulum">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>docker volume create pg16veri
+
+docker run -d --name pg16 \
+  -e POSTGRES_PASSWORD=yerelparola \
+  -e POSTGRES_INITDB_ARGS="--encoding=UTF8 --data-checksums" \
+  -p 5432:5432 \
+  -v pg16veri:/var/lib/postgresql/data \
+  postgres:16
+
+docker exec -it pg16 psql -U postgres -c "select version();"</code></pre>
+</div>
+</div>
+
+<p><code>--data-checksums</code> seçeneği her sayfaya sağlama toplamı ekler. Disk veya bellek
+kaynaklı sessiz bozulmayı erken yakalar; maliyeti sayfa başına birkaç bayt ve yazma sırasında
+küçük bir işlemdir. Sonradan açmak için <code>pg_checksums</code> ile çevrimdışı işlem gerekir,
+bu yüzden kurulum anında karar vermek gerekir.</p>
+
+<h3>psql: Günlük Çalışma Aracı</h3>
+<p><code>psql</code>, sunucuya bağlanan resmî istemcidir. SQL yanında ters bölü ile başlayan
+meta-komutlar sunar; bunlar sunucuya gitmez, istemcide yorumlanır. Bir tabloyu görmek için
+<code>\d</code>, boyutunu görmek için <code>\d+</code> kullanılır. Çıktı genişse <code>\x</code>
+dikey biçime geçer; bu, otuz sütunlu bir satırı okunur kılar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Günlük işte en çok kullanılan psql komutları</caption>
+<thead><tr><th>Komut</th><th>İşlev</th><th>Ne zaman</th></tr></thead>
+<tbody>
+<tr><td><code>\l</code></td><td>Veritabanlarını listeler</td><td>Bağlantı ve sahiplik denetimi</td></tr>
+<tr><td><code>\c kitap</code></td><td>Veritabanı değiştirir</td><td>Çok veritabanlı çalışma</td></tr>
+<tr><td><code>\dt+</code></td><td>Tabloları boyutla listeler</td><td>Şişme ve disk denetimi</td></tr>
+<tr><td><code>\df</code></td><td>Fonksiyonları listeler</td><td>Eklenti kurulumu sonrası</td></tr>
+<tr><td><code>\timing</code></td><td>Süre ölçümünü açar</td><td>Sorgu denemesi</td></tr>
+<tr><td><code>\i dosya.sql</code></td><td>Dosyayı çalıştırır</td><td>Betik ve göç uygulama</td></tr>
+<tr><td><code>\copy ... from</code></td><td>İstemci tarafı toplu yükleme</td><td>CSV aktarımı</td></tr>
+<tr><td><code>\watch 2</code></td><td>Sorguyu 2 saniyede yineler</td><td>Canlı izleme</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Kalıcı tercihler <code>~/.psqlrc</code> dosyasına yazılır. Aşağıdaki ayarlar, uyarıları görünür
+kılar ve her sorgunun süresini ölçer. <code>NULL</code> değerlerin boş görünmesi, “veri yok” ile
+“veri boş dize” ayrımını gizlediği için <code>\pset null</code> önemlidir.</p>
+
+<div class="kod-blok" id="b01_psqlrc">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">.psqlrc</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>\set QUIET 1
+\pset null '(null)'
+\pset pager off
+\timing on
+\set HISTSIZE 5000
+\set ON_ERROR_STOP on
+\set QUIET 0</code></pre>
+</div>
+</div>
+
+<h3>İlk Şema, İlk Sorgu, İlk Plan</h3>
+<p>PostgreSQL 15’ten beri <code>public</code> şemasında herkese açık <code>CREATE</code> yetkisi
+yoktur. Bu, şema ele geçirme saldırılarını engelleyen bilinçli bir değişikliktir; uygulama rolüne
+açıkça yetki vermek gerekir. Aşağıdaki betik rol, şema, tablo ve indeksi sırayla kurar.</p>
+
+<div class="kod-blok" id="b01_ilk_sema">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ilk_sema.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">create</span> <span class="kw">role</span> uygulama <span class="kw">login</span> <span class="kw">password</span> <span class="str">'degistir-beni'</span>;
+<span class="kw">create</span> <span class="kw">schema</span> satis <span class="kw">authorization</span> uygulama;
+<span class="kw">grant</span> <span class="kw">usage</span> <span class="kw">on</span> <span class="kw">schema</span> satis <span class="kw">to</span> uygulama;
+
+<span class="kw">create</span> <span class="kw">table</span> satis.musteri (
+  musteri_id  <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+  ad          <span class="type">text</span> <span class="kw">not null</span>,
+  sehir       <span class="type">text</span> <span class="kw">not null</span>,
+  eposta      <span class="type">text</span> <span class="kw">unique</span>,
+  kayit_ts    <span class="type">timestamptz</span> <span class="kw">not null</span> <span class="kw">default</span> now()
+);
+
+<span class="kw">insert</span> <span class="kw">into</span> satis.musteri (ad, sehir, eposta)
+<span class="kw">values</span> (<span class="str">'Ayşe Yılmaz'</span>, <span class="str">'Ankara'</span>, <span class="str">'ayse@ornek.test'</span>),
+       (<span class="str">'Mehmet Kaya'</span>, <span class="str">'İzmir'</span>,  <span class="str">'mehmet@ornek.test'</span>),
+       (<span class="str">'Zeynep Ak'</span>,  <span class="str">'Ankara'</span>, <span class="kw">null</span>);
+
+<span class="kw">analyze</span> satis.musteri;
+<span class="kw">explain</span> (<span class="kw">analyze</span>, buffers)
+<span class="kw">select</span> musteri_id, ad <span class="kontrol">from</span> satis.musteri <span class="kw">where</span> sehir = <span class="str">'Ankara'</span>;</code></pre>
+</div>
+</div>
+
+<p>Plan çıktısı üç satırda okunur: <code>Seq Scan on musteri</code> tablonun baştan sona
+okunduğunu, <code>cost=0.00..1.09</code> tahmini maliyeti, <code>rows=2</code> ise tahmini satır
+sayısını gösterir. <code>Buffers: shared hit=1</code> sayfanın önbellekte bulunduğunu söyler;
+<code>read</code> değeri diskten okuma anlamına gelir. Üç satırlık tabloda indeks kullanılmaması
+doğrudur: iki sayfayı sırayla okumak, indekse gidip sonra tabloya dönmekten ucuzdur.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Neden indeks kullanılmadı?</p>
+<p>PostgreSQL maliyet tabanlıdır. Küçük tabloda sıralı okuma tek sayfa okur; indeks yolu en az
+iki sayfa okur. <code>enable_seqscan = off</code> ile indeksi zorlamak planı değiştirir ama daha
+yavaş çalışır. Zorlama, ölçüm aracıdır; çözüm değildir.</p>
+</div>
+
+</section>
+<section id="konu-9">
+<h2>9. VTYS İç Mimarisi: Süreç, Bellek ve Dosya</h2>
+
+<p>Bir sorgunun neden yavaşladığını anlamak için sunucunun ne yaptığını bilmek gerekir.
+PostgreSQL, işlem başına süreç modeli kullanır: dinleyici süreç (<em>postmaster</em>) her
+bağlantı için ayrı bir arka uç süreci başlatır. Bu süreçler ortak belleği paylaşır, ama kendi
+çalışma alanları ayrıdır. Modelin sonucu nettir: bağlantı açmak ucuz değildir, bu yüzden
+bağlantı havuzu şarttır.</p>
+
+<h3>Süreçler ve Görevleri</h3>
+<p>Sunucuda dört süreç ailesi çalışır. <strong>Arka uç süreçleri</strong> istemci sorgusunu
+yürütür. <strong>Yazıcı süreçler</strong> (checkpointer, background writer, walwriter) kirli
+sayfaları ve WAL’i diske taşır. <strong>Autovacuum</strong> ölü satırları temizler ve istatistik
+toplar. <strong>Çoğaltma süreçleri</strong> WAL’i gönderir veya alır. Her birinin gecikmesi,
+farklı bir belirti üretir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Süreçler ve gecikme belirtileri</caption>
+<thead><tr><th>Süreç</th><th>Görev</th><th>Gecikince görülen</th></tr></thead>
+<tbody>
+<tr><td>checkpointer</td><td>Kontrol noktasında kirli sayfaları yazar</td><td>Yazma tepkisinde ani sıçrama</td></tr>
+<tr><td>background writer</td><td>Kirli sayfaları önceden boşaltır</td><td>Okuma sırasında beklenmedik disk gecikmesi</td></tr>
+<tr><td>walwriter</td><td>WAL tamponunu diske indirir</td><td><code>COMMIT</code> süresinin uzaması</td></tr>
+<tr><td>autovacuum</td><td>Ölü satır temizliği, istatistik</td><td>Tablo şişmesi, kötü plan</td></tr>
+<tr><td>walsender</td><td>WAL’i yedeğe gönderir</td><td>Çoğaltma gecikmesi</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Bellek: Üç Ayrı Havuz</h3>
+<p><code>shared_buffers</code> sunucunun sayfa önbelleğidir; tüm arka uçlar paylaşır. Tipik
+başlangıç değeri toplam belleğin yüzde 25’idir; 8 GB’lık bir sunucuda 2 GB makuldür. Çok büyük
+değer, işletim sisteminin dosya önbelleğini aç bırakır ve çift önbellekleme yaratır.
+<code>work_mem</code> ise her sıralama veya karma birleştirme düğümü için ayrı ayrı kullanılır;
+tek bir sorguda beş düğüm varsa beş kez tüketilebilir. Bu yüzden global olarak büyütmek tehlikelidir.</p>
+<p><code>maintenance_work_mem</code>, <code>VACUUM</code>, <code>CREATE INDEX</code> ve
+<code>ALTER TABLE</code> gibi bakım işlerine ayrılır. Varsayılan 64 MB, milyonluk tabloda indeks
+oluşturmayı yavaşlatır; 512 MB–1 GB aralığı normaldir. Üç havuzun toplamı, işletim sistemi ve
+bağlantı başına süreç belleğiyle birlikte fiziksel belleğe sığmalıdır.</p>
+
+<h3>Diskte Bir Tablo Nasıl Durur?</h3>
+<p>Her tablo, 8 KB’lık sayfalardan oluşan bir dosyadır. Sayfa içinde satır işaretçileri ve
+sürüm bilgisi (<code>xmin</code>, <code>xmax</code>) bulunur. Bir satır güncellendiğinde yerinde
+değiştirilmez; yeni sürüm yazılır, eskisi ölü işaretlenir. Bu MVCC tasarımı okumaları kilitsiz
+kılar, karşılığında temizlik gerektirir. 2 KB’ı aşan büyük alanlar TOAST adlı yardımcı tabloya
+taşınır ve satırda yalnızca işaretçi kalır.</p>
+<p>Boyut sorguları, hangi nesnenin disk yediğini gösterir. Aşağıdaki sorgu, şemadaki tabloları
+veri, indeks ve TOAST toplamıyla listeler; <code>pg_total_relation_size</code> üçünü birden
+sayar.</p>
+
+<div class="kod-blok" id="b01_boyut">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">boyut.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kw">select</span> c.relname <span class="kw">as</span> tablo,
+       pg_size_pretty(pg_table_size(c.oid))  <span class="kw">as</span> veri,
+       pg_size_pretty(pg_indexes_size(c.oid)) <span class="kw">as</span> indeks,
+       pg_size_pretty(pg_total_relation_size(c.oid)) <span class="kw">as</span> toplam,
+       c.reltuples::<span class="type">bigint</span> <span class="kw">as</span> tahmini_satir
+<span class="kontrol">from</span>   pg_class c
+<span class="kw">join</span>   pg_namespace n <span class="kw">on</span> n.oid = c.relnamespace
+<span class="kw">where</span>  n.nspname = <span class="str">'satis'</span>
+  <span class="kw">and</span>  c.relkind = <span class="str">'r'</span>
+<span class="kw">order</span> <span class="kw">by</span> pg_total_relation_size(c.oid) <span class="kw">desc</span>;
+
+<span class="kw">select</span> current_setting(<span class="str">'block_size'</span>) <span class="kw">as</span> sayfa_bayt,
+       current_setting(<span class="str">'shared_buffers'</span>) <span class="kw">as</span> onbellek,
+       current_setting(<span class="str">'work_mem'</span>) <span class="kw">as</span> is_bellek;</code></pre>
+</div>
+</div>
+
+<h3>Önbellek İsabetini Plan Üzerinden Okumak</h3>
+<p><code>EXPLAIN (ANALYZE, BUFFERS)</code>, her düğümün kaç sayfa okuduğunu gösterir.
+<code>shared hit</code> önbellekten gelen, <code>shared read</code> diskten gelen sayfadır.
+Oran, önbellek isabetidir. Küçük bir tabloda <code>hit=1 read=0</code> beklenir; milyonluk
+tabloda <code>read</code> baskınsa ya önbellek yetersizdir ya da sorgu çok fazla sayfa tarıyor.
+<code>temp read</code> ve <code>temp written</code> değerleri ise sıralamanın diske taştığını,
+yani <code>work_mem</code> sınırının aşıldığını söyler.</p>
+
+<div class="kod-blok" id="b01_buffers">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">buffers.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="kw">explain</span> (<span class="kw">analyze</span>, buffers, costs off, timing off)
+<span class="kw">select</span> sehir, count(*)
+<span class="kontrol">from</span>   satis.musteri
+<span class="kw">group</span> <span class="kw">by</span> sehir
+<span class="kw">order</span> <span class="kw">by</span> count(*) <span class="kw">desc</span>;
+
+<span class="com">-- Örnek çıktı (3 satırlık tablo):</span>
+<span class="com">--  HashAggregate</span>
+<span class="com">--    Buffers: shared hit=1</span>
+<span class="com">--    -&gt;  Seq Scan on musteri</span>
+<span class="com">--          Buffers: shared hit=1</span>
+<span class="com">--  Planning Time: 0.180 ms</span>
+<span class="com">--  Execution Time: 0.045 ms</span></code></pre>
+</div>
+</div>
+
+<p>Bu çıktıda <code>HashAggregate</code> düğümü gruplamayı bellekte yapar; tablo tek sayfa
+olduğu için <code>hit=1</code> yeterlidir. <code>costs off</code> ve <code>timing off</code>
+kullanmak, gürültüyü azaltır ve ölçümün kendisinin yarattığı yükü düşürür. Zamanlama her
+düğümde ayrı ayrı toplandığı için, çok düğümlü planlarda <code>timing off</code> toplam süreyi
+daha doğru verir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: bağlantı başına süreç maliyetini yok saymak</p>
+<p>Her bağlantı 5–10 MB bellek ve bir işletim sistemi süreci tüketir. Uygulama her istekte yeni
+bağlantı açarsa, 500 eşzamanlı istek sunucuyu bellek sıkışmasına sokar. PgBouncer gibi bir havuz,
+binlerce istemciyi onlarca sunucu bağlantısına indirir. Bu konu 15. bölümde ayrıntılanır.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Sağlıklı bir kurulumun beş işareti</p>
+<ul>
+<li><code>shared_buffers</code> toplam belleğin yüzde 20–30’u aralığında.</li>
+<li><code>work_mem</code> küçük tutulmuş, büyük sorgular oturum bazında ayarlanıyor.</li>
+<li><code>pg_stat_io</code> içinde checkpoint yazıları tek başına baskın değil.</li>
+<li>Autovacuum gecikmiyor; <code>pg_stat_user_tables</code> içinde eski <code>last_autovacuum</code> yok.</li>
+<li>Önbellek isabeti okuma ağırlıklı iş yükünde yüzde 99’un üzerinde.</li>
+</ul>
+</div>
+
+</section>
+<section id="konu-10">
+<h2>10. Sorgunun Yolculuğu: Ayrıştırma, Yeniden Yazma, Planlama, Yürütme</h2>
+
+<p>Bir <code>SELECT</code> yazıp Enter’a bastığınızda sunucuda dört ayrı aşama çalışır.
+Aşamaları bilmek, hata mesajlarını ve plan çıktısını doğru yorumlamayı sağlar. Örneğin bir
+sözdizimi hatası planlama aşamasına hiç gelmez; bir yetki hatası ise planlama sırasında,
+tablo çözümlenirken doğar. İki hata mesajı farklı aşamalardan geldiği için farklı düzeltme
+gerektirir.</p>
+
+<h3>Birinci Aşama: Ayrıştırma</h3>
+<p>İstemciden gelen metin önce sözcüksel analizden geçer: anahtar sözcükler, tanımlayıcılar,
+sabitler ve işleçler ayrılır. Ardından sözdizimi ağacı kurulur. Bu aşamada tablo adları
+çözümlenmez; <code>select * from olmayan_tablo</code> sözdizimi olarak geçerlidir. Ayrıştırıcı
+yalnızca cümlenin dilbilgisine bakar, anlamına değil.</p>
+<p>Türkçe karakter içeren tanımlayıcılar çift tırnak gerektirir: <code>"sipariş"</code>.
+Tırnaksız yazılan adlar küçük harfe çevrilir ve <code>sipariş</code> ile <code>SİPARİŞ</code>
+aynı nesne sayılmaz. Bu ayrım, taşınabilir şemalarda baş ağrısı yaratmaması için adların
+ASCII harflerle ve küçük harfle yazılması önerilir.</p>
+
+<h3>İkinci Aşama: Yeniden Yazma</h3>
+<p>Ayrıştırma ağacı, sistem kataloğuna bakılarak anlamlı bir sorgu ağacına dönüştürülür.
+Görünümler burada açılır: bir görünüm üzerinden sorgu yazdığınızda, görünümün tanımı ana
+sorguya yerleştirilir. <code>CHECK</code> kısıtları ve varsayılanlar da bu aşamada bağlanır.
+Kural sistemine (<code>CREATE RULE</code>) tanımlı dönüşümler yine burada uygulanır.</p>
+<p>Bu aşamanın pratik sonucu şudur: görünüm, sorgu sırasında çalışan bir kısayol değil,
+yazılan metnin içine genişletilen bir tanımdır. Üç katmanlı görünüm zinciri, sonunda tek ve
+büyük bir sorguya dönüşür. Bu yüzden görünümler okunabilirliği artırır, ama her zaman
+performans kazandırmaz; bazen tam tersine, gereksiz birleştirmeleri sorguya taşır.</p>
+
+<h3>Üçüncü Aşama: Planlama</h3>
+<p>Planlayıcı, aynı sonucu üreten farklı yollar arasından maliyeti en düşük olanı seçer.
+Önce tablo ve indeks istatistiklerine bakar: kaç satır var, bir sütunda kaç farklı değer
+bulunuyor, değerler nasıl dağılmış? Sonra her erişim yolunun sayfa okuma tahminini hesaplar.
+Sıralı okuma, indeks taraması, bit eşlem taraması ve birleştirme yöntemleri bu hesaba girer.</p>
+<p>Tahminler <code>pg_statistic</code> içindeki örneklem verisine dayanır. Tablo yeni
+doldurulduysa ve <code>ANALYZE</code> çalışmadıysa, planlayıcı satır sayısını bilmez; varsayılan
+değerlerle karar verir. Bu durumda iyi bir indeks bile kullanılmayabilir. Ölçüm için
+<code>EXPLAIN</code> çıktısındaki <code>rows</code> tahmini ile <code>actual rows</code>
+karşılaştırılır; on katı aşan sapma, istatistik sorununa işaret eder.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Dört aşama ve tipik hata kaynakları</caption>
+<thead><tr><th>Aşama</th><th>Ne yapılır</th><th>Tipik hata</th></tr></thead>
+<tbody>
+<tr><td>Ayrıştırma</td><td>Sözdizimi ağacı kurulur</td><td><code>syntax error at or near</code></td></tr>
+<tr><td>Yeniden yazma</td><td>Görünüm ve kurallar açılır</td><td>Görünümde belirsiz sütun</td></tr>
+<tr><td>Planlama</td><td>Erişim yolu ve maliyet seçilir</td><td>Yanlış satır tahmini</td></tr>
+<tr><td>Yürütme</td><td>Düğümler satır üretir</td><td>Bellek taşması, kilit beklemesi</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Dördüncü Aşama: Yürütme</h3>
+<p>Yürütücü, planı bir düğüm ağacı olarak çalıştırır. Her düğüm <code>next()</code> çağrısıyla
+bir sonraki satırı üretir; üst düğüm alt düğümden satır ister. Bu <em>çekme</em> modeli sayesinde
+<code>LIMIT 10</code> yazıldığında alttaki düğümler yalnızca on satır üretir, tüm tabloyu
+taraması gerekmez. Sıralama gerektiren bir plan varsa bu avantaj kaybolur, çünkü sıralama
+tüm girdiyi görmeden ilk satırı veremez.</p>
+<p>Yürütme sırasında bellek gereksinimi <code>work_mem</code> ile sınırlıdır. Sıralama bu
+sınırı aşarsa veriyi geçici dosyalara böler; plan çıktısında <code>Sort Method: external merge
+Disk: 18432kB</code> satırı görünür. Bu satır, sorgunun yavaşlığının kaynağını doğrudan söyler.
+Çözüm, <code>work_mem</code>’i oturum bazında yükseltmek veya sıralanacak veriyi azaltmaktır.</p>
+
+<div class="kod-blok" id="b01_asamalar">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">asamalar.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="com">-- Yürütme aşamasını görünür kılan plan</span>
+<span class="kw">explain</span> (<span class="kw">analyze</span>, buffers, verbose)
+<span class="kw">select</span> m.sehir, count(*) <span class="kw">as</span> musteri_sayisi
+<span class="kontrol">from</span>   satis.musteri m
+<span class="kw">where</span>  m.kayit_ts &gt;= <span class="str">'2026-01-01'</span>
+<span class="kw">group</span> <span class="kw">by</span> m.sehir
+<span class="kw">order</span> <span class="kw">by</span> musteri_sayisi <span class="kw">desc</span>
+<span class="kw">limit</span>  <span class="num">5</span>;
+
+<span class="com">-- Planlayıcının gördüğü istatistik</span>
+<span class="kw">select</span> attname, n_distinct, correlation
+<span class="kontrol">from</span>   pg_stats
+<span class="kw">where</span>  schemaname = <span class="str">'satis'</span>
+  <span class="kw">and</span>  tablename  = <span class="str">'musteri'</span>;</code></pre>
+</div>
+</div>
+
+<p><code>verbose</code> seçeneği, plana çıktı sütun listesini ve kullanılan şema niteliklerini
+ekler. <code>correlation</code> değeri 1’e yakınsa, fiziksel satır sırası ile sütun sırası
+uyumludur; indeks taraması bu durumda çok verimlidir. 0’a yakınsa, aynı aralıktaki satırlar
+sayfalara dağınık yazılmıştır ve indeks taraması her satır için ayrı sayfa okuyabilir. Bu tek
+sayı, “indeks var ama kullanılmıyor” şikâyetinin arkasındaki nedeni açıklar.</p>
+
+<h3>Hazırlıklı Sorgular ve Plan Önbelleği</h3>
+<p>Uygulamalar genellikle parametreli sorgu kullanır: <code>where musteri_id = $1</code>.
+Sunucu ilk beş çalıştırmada parametre değerlerini bilerek özel plan üretir; sonrasında genel
+planı önbelleğe alabilir. Genel plan, farklı parametreler için aynı erişim yolunu kullanır ve
+dağılımı çarpık sütunlarda kötü seçim yapabilir. <code>EXPLAIN (GENERIC_PLAN)</code> ile bu
+planı görmek mümkündür.</p>
+<p>Çarpık dağılımın tipik örneği durum sütunudur: siparişlerin yüzde 95’i “teslim edildi”,
+yüzde 1’i “iptal”. Genel plan indeksi kullanmayı seçerse teslim edilen siparişlerde milyonlarca
+satıra indeks üzerinden gitmek felaket olur. PostgreSQL bu durumda özel planı tercih eder.
+Karar, <code>plan_cache_mode</code> ayarıyla da yönetilebilir; ancak önce ölçmek gerekir.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> MySQL ve Oracle’da karşılığı</p>
+<p>MySQL’de ayrıştırma ve planlama benzer sırayla çalışır; hazırlıklı sorgu planı
+<code>PREPARE</code> ile açıkça kurulur. Oracle’da paylaşılan havuz (<em>shared pool</em>) ve
+imleç önbelleği devreye girer; bağlayıcı değişken kullanılmazsa her sorgu metni ayrı planlanır.
+Üç sistemde de ortak kural aynıdır: parametreli sorgu yazın, istatistikleri güncel tutun ve
+planı ölçün.</p>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: planı bir kez okuyup karar vermek</p>
+<p>Plan, veri dağılımına bağlıdır; veri değişince plan da değişir. Yüz bin satırlık test
+verisinde indeks kullanan sorgu, on milyon satırlık üretimde sıralı taramaya dönebilir. Her
+karar, üretim hacmine yakın veriyle ve <code>EXPLAIN (ANALYZE, BUFFERS)</code> ile doğrulanır.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Plan okuma sırası</p>
+<ol>
+<li>En içteki düğümden başlayın; veri ilk oradan gelir.</li>
+<li><code>rows</code> ile <code>actual rows</code> farkına bakın.</li>
+<li><code>Buffers</code> satırında <code>read</code> ve <code>temp</code> değerlerini arayın.</li>
+<li>Birleştirme yöntemini ve döngü sayısını kontrol edin.</li>
+<li>Sonuçları <code>EXPLAIN (ANALYZE, BUFFERS)</code> ile yeniden ölçün.</li>
+</ol>
+</div>
+
+</section>
+<section id="konu-11">
+<h2>11. SQL Lehçeleri: Aynı İşin Üç Yazımı</h2>
+
+<p>SQL, ISO/IEC 9075 numaralı standartla tanımlanır; PostgreSQL 16 büyük ölçüde SQL:2023
+çekirdeğini uygular. Buna karşılık MySQL 8.0 ve Oracle 19c, standardın üzerine kendi
+sözdizimlerini ve davranışlarını ekler. Aynı işi üç üründe yazmak, hangi farkın yüzeysel
+(hâlâ yazım), hangisinin anlamsal (örneğin boş dizenin NULL sayılması) olduğunu ayırmayı
+gerektirir. Bu ayrım yapılmadığında göç sırasında veri sessizce değişir.</p>
+
+<p>Farkların çoğu tarihsel nedenlerden doğar. PostgreSQL, POSTGRES projesinin kurallı
+tip sistemini miras aldı; MySQL hız odaklı bir başlangıçtan sonra 8.0 sürümünde pencere
+fonksiyonları, CTE ve CHECK kısıtlarını tamamladı; Oracle ise PL/SQL ekosistemiyle
+uyumluluğu korumak için standart dışı birçok kısayolu yaşatmaya devam ediyor. Bir
+özelliğin "SQL'de olmadığını" söylemek yerine "hangi sürümde, hangi üründe" olduğunu
+söylemek gerekir.</p>
+
+<h3>Kimlik Sütunu: Üç Ayrı Mekanizma</h3>
+<p>Otomatik artan bir birincil anahtar, üç üründe üç farklı nesneyle üretilir. PostgreSQL'de
+<code>GENERATED ALWAYS AS IDENTITY</code> arka planda bir dizi (sequence) kullanır ve
+<code>OVERRIDING SYSTEM VALUE</code> olmadan değer atanmasına izin vermez. MySQL'de
+<code>AUTO_INCREMENT</code> tablo tanımının parçasıdır, ayrı bir nesne değildir; değer
+<code>LAST_INSERT_ID()</code> ile okunur. Oracle 12c öncesinde dizi ve tetikleyici elle
+kurulurdu; 12c'den sonra <code>GENERATED AS IDENTITY</code> desteklenir, ancak eski
+kod tabanlarında hâlâ <code>seq.NEXTVAL</code> görülür.</p>
+
+<div class="kod-blok" id="b01_kimlik_uc_lehce">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kimlik_uc_lehce.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="com">-- PostgreSQL 16: kimlik sütunu ve varsayılan değerler</span>
+<span class="kw">create</span> <span class="kw">table</span> musteri (
+    musteri_id <span class="kw">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    ad         <span class="kw">text</span>   <span class="kw">not</span> <span class="kw">null</span>,
+    eposta     <span class="kw">text</span>   <span class="kw">not</span> <span class="kw">null</span> <span class="kw">unique</span>,
+    aktif      <span class="kw">boolean</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> true,
+    kayit_ts   <span class="type">timestamptz</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> now()
+);
+
+<span class="com">-- MySQL 8.0: aynı tablonun karşılığı</span>
+<span class="kw">create</span> <span class="kw">table</span> musteri (
+    musteri_id <span class="kw">bigint</span> auto_increment <span class="kw">primary</span> <span class="kw">key</span>,
+    ad         <span class="type">varchar</span>(<span class="num">200</span>) <span class="kw">not</span> <span class="kw">null</span>,
+    eposta     <span class="type">varchar</span>(<span class="num">320</span>) <span class="kw">not</span> <span class="kw">null</span> <span class="kw">unique</span>,
+    aktif      tinyint(<span class="num">1</span>) <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> <span class="num">1</span>,
+    kayit_ts   <span class="kw">timestamp</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> current_timestamp
+) engine=InnoDB <span class="kw">default</span> charset=utf8mb4;
+
+<span class="com">-- Oracle 19c: dizi ayrı nesnedir</span>
+<span class="kw">create</span> sequence musteri_seq start <span class="kw">with</span> <span class="num">1</span> increment <span class="kw">by</span> <span class="num">1</span> nocache;
+<span class="kw">create</span> <span class="kw">table</span> musteri (
+    musteri_id number(<span class="num">19</span>) <span class="kw">default</span> musteri_seq.nextval <span class="kw">primary</span> <span class="kw">key</span>,
+    ad         varchar2(<span class="num">200</span> <span class="type">char</span>) <span class="kw">not</span> <span class="kw">null</span>,
+    eposta     varchar2(<span class="num">320</span> <span class="type">char</span>) <span class="kw">not</span> <span class="kw">null</span>,
+    aktif      number(<span class="num">1</span>) <span class="kw">default</span> <span class="num">1</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">check</span> (aktif <span class="kw">in</span> (<span class="num">0</span>, <span class="num">1</span>)),
+    kayit_ts   <span class="kw">timestamp</span> <span class="kw">with</span> <span class="type">time</span> zone <span class="kw">default</span> systimestamp <span class="kw">not</span> <span class="kw">null</span>,
+    <span class="kw">constraint</span> musteri_eposta_uk <span class="kw">unique</span> (eposta)
+);</code></pre>
+</div>
+</div>
+
+<p>Bu üç tanım aynı işi yapar ama aynı garantiyi vermez. PostgreSQL'de
+<code>GENERATED ALWAYS</code>, uygulamanın kimliğe elle değer yazmasını <em>hata</em>
+sayar; MySQL'de <code>AUTO_INCREMENT</code> sütununa açık değer yazılabilir ve dizi
+sayaç bu değerin üstüne çıkarılır. Oracle'da varsayılan ifade kullanıldığında, açık değer
+gönderilirse dizi bunu görmez ve ileride çakışma doğabilir. Kimlik üretimini uygulamaya
+bırakmadan önce bu davranış farkını yazılı olarak bilmek gerekir.</p>
+
+<h3>Aynı Rapor, Üç Sözdizimi</h3>
+<p>Aşağıdaki sorgu, 2026 yılının ilk yarısında en çok ciro yapan on müşteriyi listeler.
+Standart yazım <code>FETCH FIRST 10 ROWS ONLY</code> olsa da MySQL 8.0 bu cümleyi kabul
+etmez; <code>LIMIT 10</code> ister. Oracle 12c ve sonrası her iki biçimi de anlar, ancak
+eski kodlarda <code>ROWNUM</code> sarmalayıcısı yaygındır.</p>
+
+<div class="kod-blok" id="b01_ayni_rapor">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ayni_rapor_uc_lehce.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32</div>
+<pre><code><span class="com">-- PostgreSQL 16 (standart biçim)</span>
+<span class="kw">select</span> m.ad, <span class="kw">sum</span>(s.tutar) <span class="kw">as</span> ciro
+<span class="kw">from</span>   satis.musteri m
+<span class="kw">join</span>   satis.siparis s <span class="kw">on</span> s.musteri_id = m.musteri_id
+<span class="kw">where</span>  s.tarih &gt;= <span class="kw">date</span> <span class="str">'2026-01-01'</span>
+  <span class="kw">and</span>  s.tarih &lt;  <span class="kw">date</span> <span class="str">'2026-07-01'</span>
+<span class="kw">group</span>  <span class="kw">by</span> m.ad
+<span class="kw">order</span>  <span class="kw">by</span> ciro desc
+<span class="kw">fetch</span> <span class="kw">first</span> <span class="num">10</span> <span class="kw">rows</span> <span class="kw">only</span>;
+
+<span class="com">-- MySQL 8.0</span>
+<span class="kw">select</span> m.ad, <span class="kw">sum</span>(s.tutar) <span class="kw">as</span> ciro
+<span class="kw">from</span>   satis.musteri m
+<span class="kw">join</span>   satis.siparis s <span class="kw">on</span> s.musteri_id = m.musteri_id
+<span class="kw">where</span>  s.tarih &gt;= <span class="kw">date</span> <span class="str">'2026-01-01'</span>
+  <span class="kw">and</span>  s.tarih &lt;  <span class="kw">date</span> <span class="str">'2026-07-01'</span>
+<span class="kw">group</span>  <span class="kw">by</span> m.ad
+<span class="kw">order</span>  <span class="kw">by</span> ciro desc
+<span class="kw">limit</span>  <span class="num">10</span>;
+
+<span class="com">-- Oracle 19c (12c öncesi kodlarda rownum sarmalayıcısı kullanılır)</span>
+<span class="kw">select</span> ad, ciro
+<span class="kw">from</span> (
+    <span class="kw">select</span> m.ad, <span class="kw">sum</span>(s.tutar) <span class="kw">as</span> ciro
+    <span class="kw">from</span>   satis.musteri m
+    <span class="kw">join</span>   satis.siparis s <span class="kw">on</span> s.musteri_id = m.musteri_id
+    <span class="kw">where</span>  s.tarih &gt;= <span class="kw">date</span> <span class="str">'2026-01-01'</span>
+      <span class="kw">and</span>  s.tarih &lt;  <span class="kw">date</span> <span class="str">'2026-07-01'</span>
+    <span class="kw">group</span>  <span class="kw">by</span> m.ad
+    <span class="kw">order</span>  <span class="kw">by</span> <span class="kw">sum</span>(s.tutar) desc
+)
+<span class="kw">where</span> <span class="kw">rownum</span> &lt;= <span class="num">10</span>;</code></pre>
+</div>
+</div>
+
+<p>Sorgunun PostgreSQL planı, sıralamanın tüm sonuç kümesi üzerinde değil, yalnızca ilk on
+satır için yapıldığını gösterir. <code>Limit</code> düğümü <code>Sort</code> düğümünün
+üstündedir ve sıralama yöntemi <code>top-N heapsort</code> olarak seçilmiştir; yani
+planlayıcı yüz binlerce satırı tam sıralamak yerine on elemanlık bir yığın tutar. Bu,
+<code>LIMIT</code> ile <code>FETCH FIRST</code> arasında başarım farkı olmadığını,
+farkın yalnızca yazımda olduğunu doğrular.</p>
+
+<div class="kod-blok" id="b01_rapor_plani">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">rapor_plani.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">explain</span> (<span class="kw">analyze</span>, <span class="kw">buffers</span>, <span class="kw">costs</span> <span class="kw">off</span>)
+<span class="kw">select</span> m.ad, <span class="kw">sum</span>(s.tutar) <span class="kw">as</span> ciro
+<span class="kw">from</span>   satis.musteri m
+<span class="kw">join</span>   satis.siparis s <span class="kw">on</span> s.musteri_id = m.musteri_id
+<span class="kw">where</span>  s.tarih &gt;= <span class="kw">date</span> <span class="str">'2026-01-01'</span>
+  <span class="kw">and</span>  s.tarih &lt;  <span class="kw">date</span> <span class="str">'2026-07-01'</span>
+<span class="kw">group</span>  <span class="kw">by</span> m.ad
+<span class="kw">order</span>  <span class="kw">by</span> ciro desc
+<span class="kw">fetch</span> <span class="kw">first</span> <span class="num">10</span> <span class="kw">rows</span> <span class="kw">only</span>;</code></pre>
+</div>
+</div>
+
+<p>Planın son iki satırı, yürütmenin 18 milisaniyede bittiğini ve planlamanın 0,32
+milisaniye aldığını söyler. <code>Buffers: shared hit=412</code> değeri, tüm sayfaların
+paylaşımlı bellekte bulunduğunu, yani diske gidilmediğini gösterir. Aynı sorgu soğuk
+önbellekte çalıştırıldığında bu sayı <code>read</code> olarak görünür ve süre disk
+gecikmesi kadar artar; iki ölçümü karıştırmamak için her zaman <code>BUFFERS</code>
+eklenmelidir.</p>
+
+<h3>Anlamsal Farklar Yazımdan Daha Tehlikelidir</h3>
+<p>Bazı farklar sözdiziminde kalmaz, sonucu değiştirir. Oracle'da boş dize
+<code>''</code> NULL ile aynıdır; PostgreSQL ve MySQL'de boş dize geçerli bir değerdir.
+Oracle'dan PostgreSQL'e taşınan bir <code>not null</code> sütunda, eski sistemde
+"boş" görünen kayıtlar yeni sistemde boş dize olarak belirir ve iki sistem farklı sayım
+üretir. Benzer biçimde MySQL'in varsayılan <code>ONLY_FULL_GROUP_BY</code> ayarı
+kapatıldığında, gruplanmayan sütunlar keyfî bir satırdan gelir; PostgreSQL böyle bir
+sorguyu derlemez.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Üç üründe sık karşılaşılan davranış farkları</caption>
+<thead><tr><th>Konu</th><th>PostgreSQL 16</th><th>MySQL 8.0</th><th>Oracle 19c</th></tr></thead>
+<tbody>
+<tr><td>Mantıksal tip</td><td><code>boolean</code></td><td><code>tinyint(1)</code></td><td><code>number(1)</code> + CHECK</td></tr>
+<tr><td>Boş dize</td><td>Değerdir</td><td>Değerdir</td><td>NULL sayılır</td></tr>
+<tr><td>Üst üste ekleme</td><td><code>ON CONFLICT</code></td><td><code>ON DUPLICATE KEY</code></td><td><code>MERGE</code></td></tr>
+<tr><td>Satır döndürme</td><td><code>RETURNING</code></td><td>Yok (8.0'da)</td><td><code>RETURNING INTO</code></td></tr>
+<tr><td>Tanımlayıcı tırnağı</td><td><code>"ad"</code></td><td><code>`ad`</code></td><td><code>"AD"</code></td></tr>
+<tr><td>Büyük/küçük harf</td><td>Küçültür</td><td>Platforma bağlı</td><td>Büyütür</td></tr>
+<tr><td>Tam dış birleşim</td><td>Var</td><td>Yok</td><td>Var</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Tablodaki satır döndürme farkı, uygulama kodunu doğrudan etkiler. PostgreSQL'de tek
+cümleyle eklenen satırın kimliği alınırken, MySQL'de ayrı bir <code>select
+last_insert_id()</code> çağrısı gerekir ve bu çağrı bağlantıya özeldir; bağlantı havuzu
+kullanılıyorsa aynı bağlantıda çalıştığından emin olunmalıdır. Oracle'da ise
+<code>returning ... into</code> yalnızca PL/SQL blokları içinde kullanılır; saf SQL
+istemcisinde ayrı bir sorgu gerekir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: taşınabilirliği sorgu metninde aramak</p>
+<p>Uygulama katmanında "üç veritabanında da çalışan SQL" yazmaya çalışmak, çoğu zaman en
+yavaş ortak paydaya razı olmak demektir. Daha güvenli yol, lehçeye özgü özellikleri tek
+bir veri erişim katmanında toplamak ve farkı orada belgelemektir. Aksi hâlde
+<code>coalesce</code> yerine üç ayrı NULL fonksiyonu, <code>ON CONFLICT</code> yerine
+"önce select sonra insert" yarışına düşülür.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Sipariş aktarımı</p>
+<p>Ankara'da bir e-ticaret ekibi, MySQL 5.7 üzerindeki sipariş tablosunu PostgreSQL 16'ya
+taşıdı. Aktarım betiği <code>aktif</code> sütununu olduğu gibi kopyaladı; MySQL'de
+<code>tinyint(1)</code> olan sütun yeni şemada <code>boolean</code> olduğu için
+<code>2</code> değeri taşınamadı ve 1.284 satır reddedildi. Ekip, aktarım öncesi değer
+dağılımını <code>group by aktif</code> ile çıkarsaydı sorunu göç penceresinden önce
+görecekti. Ders: tip eşlemesi, sütun adı eşlemesinden önce doğrulanır.</p>
+</div>
+
+<p>Lehçe farklarını yönetmenin ölçülebilir yolu, her göçte üç kontrol çalıştırmaktır:
+değer dağılımı karşılaştırması, NULL sayımı ve sıralama kolasyonu testi. Bu üç test,
+sözdizimi düzeltmelerinin yakalayamadığı anlamsal kaymaları ortaya çıkarır. Göçün
+kabul ölçütü "betik hatasız bitti" değil, "iki sistem aynı sorulara aynı cevabı verdi"
+olmalıdır.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Lehçe uyum kontrolü</p>
+<ul>
+<li>Kimlik sütunu hangi mekanizmayla üretiliyor, açık değer yazılabiliyor mu?</li>
+<li>Mantıksal sütunlar gerçek boolean mı, sayı mı?</li>
+<li>Boş dize ile NULL ayrımı göç betiğinde korunuyor mu?</li>
+<li>Sıralama ve büyük/küçük harf duyarsızlığı aynı sonucu veriyor mu?</li>
+<li>Satır döndüren cümleler bağlantı havuzuyla uyumlu mu?</li>
+</ul>
+</div>
+</section>
+<section id="konu-12">
+<h2>12. Şema, search_path ve Adlandırma Disiplini</h2>
+
+<p>PostgreSQL'de hiyerarşi üç katmanlıdır: sunucu, veritabanı, şema. Bir sunucuda birden
+çok veritabanı, bir veritabanında birden çok şema, bir şemada tablo ve diğer nesneler
+bulunur. MySQL'de "şema" ile "veritabanı" aynı şeydir; Oracle'da şema, kullanıcı hesabıyla
+birebir eşleşir. Bu fark, aynı sözcüğün üç üründe farklı bir sınırı anlatması demektir;
+göç dokümanında "şema" yazıyorsa hangi anlamda yazıldığı belirtilmelidir.</p>
+
+<p>PostgreSQL'de her veritabanı <code>template1</code> şablonundan kopyalanarak doğar.
+<code>CREATE DATABASE</code> sırasında <code>TEMPLATE</code> belirtilmezse bu şablon
+kullanılır; şablona eklenen bir uzantı, sonradan açılan her veritabanında hazır gelir.
+Bu özellik kurumsal kurulumlarda ortak uzantıları (örneğin <code>pgcrypto</code>)
+dağıtmanın pratik yoludur, ancak şablonu kirletmek geri alınması zor bir alışkanlıktır.</p>
+
+<h3>Arama Yolu Bir Sıralamadır, Bir Ayar Değil</h3>
+<p><code>search_path</code>, niteliksiz bir adın hangi şemada aranacağını belirleyen sıralı
+listedir. Varsayılan değer <code>"$user", public</code> biçimindedir: önce oturum
+kullanıcısıyla aynı adlı şema, sonra <code>public</code>. Aynı adlı iki tablo farklı
+şemalarda bulunabilir ve sorgu, yolun sırasına göre birini seçer. Bu davranış, yanlışlıkla
+test tablosuna yazan bir üretim betiğinin en sık nedenidir.</p>
+
+<div class="kod-blok" id="b01_arama_yolu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">arama_yolu.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">create</span> <span class="kw">schema</span> satis;
+<span class="kw">create</span> <span class="kw">schema</span> arsiv;
+
+<span class="kw">create</span> <span class="kw">table</span> satis.siparis (
+    siparis_id <span class="kw">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    tutar      <span class="kw">numeric</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">not</span> <span class="kw">null</span>
+);
+<span class="kw">create</span> <span class="kw">table</span> arsiv.siparis (
+    siparis_id <span class="kw">bigint</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    tutar      <span class="kw">numeric</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">not</span> <span class="kw">null</span>,
+    arsiv_ts   <span class="type">timestamptz</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> now()
+);
+
+<span class="com">-- Hangi şema görünür?</span>
+<span class="kw">set</span> search_path = satis, <span class="kw">public</span>;
+<span class="kw">select</span> current_schema(), to_regclass(<span class="num">0</span>) <span class="kw">as</span> cozulen_tablo;
+
+<span class="com">-- Aynı ad, farklı şema: plan hangi tabloyu okuduğunu yazar</span>
+<span class="kw">explain</span> (<span class="kw">analyze</span>, costs off)
+<span class="kw">select</span> count(*) <span class="kw">from</span> siparis;</code></pre>
+</div>
+</div>
+
+<p><code>to_regclass('siparis')</code> çağrısı <code>satis.siparis</code> döner; yani ad
+çözümlenmiştir. <code>EXPLAIN</code> çıktısında <code>Seq Scan on satis.siparis</code>
+yazması, planlayıcının hangi fiziksel nesneyi okuduğunu belirsizlik bırakmadan gösterir.
+Üretimde bir sorgunun hangi şemaya dokunduğunu anlamanın en hızlı yolu budur: plan
+metnindeki tam nitelikli adı okuyun.</p>
+
+<p>Arama yolunun bir güvenlik boyutu da vardır. <code>SECURITY DEFINER</code> ile
+tanımlanmış bir fonksiyon, çağıranın değil tanımlayanın yetkileriyle çalışır. Fonksiyon
+gövdesinde nesne adları niteliksizse ve <code>search_path</code> çağrı sırasında
+değiştirilebiliyorsa, saldırgan kendi şemasında aynı adlı bir tablo veya operatör
+tanımlayarak fonksiyonun yetkili işlem yapmasını sağlayabilir. PostgreSQL belgeleri bu
+nedenle <code>SECURITY DEFINER</code> fonksiyonlarında <code>SET search_path</code>
+ile sabit bir yol tanımlamayı önerir.</p>
+
+<div class="kod-blok" id="b01_guvenli_fonksiyon">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">guvenli_fonksiyon.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kw">create</span> <span class="kw">or</span> <span class="kw">replace</span> <span class="kw">function</span> satis.siparis_toplami(p_id <span class="kw">bigint</span>)
+<span class="kw">returns</span> <span class="kw">numeric</span>
+<span class="kw">language</span> sql
+<span class="kw">security</span> definer
+<span class="kw">set</span> search_path = satis, pg_temp
+<span class="kw">as</span> $$
+    <span class="kw">select</span> <span class="kw">coalesce</span>(sum(tutar), <span class="num">0</span>)
+    <span class="kw">from</span> satis.siparis
+    <span class="kw">where</span> siparis_id = p_id;
+$$;
+
+<span class="com">-- Yetkiyi yalnızca gereken role ver</span>
+<span class="kw">revoke</span> <span class="kw">all</span> <span class="kw">on</span> <span class="kw">function</span> satis.siparis_toplami(<span class="kw">bigint</span>) <span class="kw">from</span> <span class="kw">public</span>;
+<span class="kw">grant</span> <span class="kw">execute</span> <span class="kw">on</span> <span class="kw">function</span> satis.siparis_toplami(<span class="kw">bigint</span>) <span class="kw">to</span> raporlama;</code></pre>
+</div>
+</div>
+
+<h3>Adlandırma: Küçük Harf, Alt Çizgi, Sınırlı Uzunluk</h3>
+<p>PostgreSQL, tırnak içine alınmamış tanımlayıcıları küçük harfe çevirir. <code>CREATE
+TABLE Musteri</code> yazıldığında nesnenin gerçek adı <code>musteri</code> olur; aynı
+nesneye <code>"Musteri"</code> diye erişmeye çalışmak "relation does not exist" hatası
+verir. Çift tırnak kullanmak bu çeviriyi durdurur ama her sorguda tırnak yazma zorunluluğu
+doğurur. Takım içinde tek kural seçilmelidir: küçük harf ve alt çizgi.</p>
+
+<p>Tanımlayıcı uzunluğu PostgreSQL'de 63 bayttır (<code>NAMEDATALEN</code> 64, son bayt
+sonlandırıcı). Daha uzun bir ad sessizce kesilir; iki farklı uzun ad aynı 63 bayta
+düşerse çakışma doğar. MySQL'de sınır 64 karakter, Oracle 12.2 ve sonrasında 128 bayttır.
+Otomatik üretilen indeks adları (<code>tablo_sutun_idx</code>) uzun tablo adlarıyla
+birleştiğinde bu sınıra yaklaşır; ad üretimini kısaltmak, sonradan oluşan sürpriz
+çakışmaları önler.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Adlandırma kuralı seçenekleri ve sonuçları</caption>
+<thead><tr><th>Kural</th><th>Örnek</th><th>Sonuç</th></tr></thead>
+<tbody>
+<tr><td>küçük harf + alt çizgi</td><td><code>siparis_satiri</code></td><td>Tırnaksız, taşınabilir</td></tr>
+<tr><td>CamelCase</td><td><code>SiparisSatiri</code></td><td>Her sorguda tırnak gerekir</td></tr>
+<tr><td>Türkçe karakter</td><td><code>sipariş</code></td><td>UTF-8'de çalışır, araçlarda sorun çıkarır</td></tr>
+<tr><td>Ayrılmış sözcük</td><td><code>"order"</code></td><td>Sürekli tırnak ve okunabilirlik kaybı</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Kodlama ve Kolasyon Veritabanı Doğarken Belirlenir</h3>
+<p>Bir veritabanının kodlaması ve kolasyonu oluşturulurken sabitlenir; sonradan
+değiştirmek yeniden oluşturma gerektirir. Türkçe metinlerde sıralama ve büyük/küçük harf
+dönüşümü, kolasyona bağlıdır: <code>C</code> kolasyonu bayt sırasına göre karşılaştırır
+ve hızlıdır, ama "i" ile "İ" ilişkisini bilmez. <code>tr-TR</code> kolasyonu dil
+kurallarını uygular; sıralama ve <code>upper</code>/<code>lower</code> sonuçları beklenen
+biçimde olur. PostgreSQL 16, ICU sağlayıcısıyla dil duyarlı kolasyonları daha esnek
+tanımlar.</p>
+
+<div class="kod-blok" id="b01_veritabani_kontrol">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">veritabani_kontrol.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</div>
+<pre><code><span class="com">-- Veritabanı kodlaması ve kolasyon sağlayıcısı</span>
+<span class="kw">select</span> datname,
+       pg_encoding_to_char(encoding) <span class="kw">as</span> kodlama,
+       datcollate,
+       datlocprovider,
+       datallowconn
+<span class="kw">from</span>   pg_database
+<span class="kw">where</span>  datname = current_database();
+
+<span class="com">-- Şemalar ve sahipleri</span>
+<span class="kw">select</span> n.nspname <span class="kw">as</span> sema,
+       pg_get_userbyid(n.nspowner) <span class="kw">as</span> sahip,
+       n.nspacl <span class="kw">is</span> <span class="kw">null</span> <span class="kw">as</span> varsayilan_yetki
+<span class="kw">from</span>   pg_namespace n
+<span class="kw">where</span>  n.nspname <span class="kw">not</span> <span class="kw">like</span> <span class="num">0</span>
+  <span class="kw">and</span>  n.nspname &lt;&gt; <span class="num">0</span>
+<span class="kw">order</span>  <span class="kw">by</span> n.nspname;
+
+<span class="com">-- Görünür nesneler: arama yolundaki şemalarda mı?</span>
+<span class="kw">select</span> schemaname, tablename
+<span class="kw">from</span>   pg_tables
+<span class="kw">where</span>  schemaname = any (current_schemas(false))
+<span class="kw">order</span>  <span class="kw">by</span> schemaname, tablename;</code></pre>
+</div>
+</div>
+
+<p><code>current_schemas(false)</code> çağrısı, arama yolunda gerçekten var olan şemaları
+döndürür; <code>true</code> verilseydi örtük <code>pg_catalog</code> de listeye girerdi.
+Bu ayrım, "hangi şemalar görünür" sorusuna verilecek cevabın uygulama davranışıyla
+birebir örtüşmesini sağlar. Şema listesini elle yazmak yerine bu fonksiyonu kullanmak,
+ayar değiştiğinde raporun da doğru kalmasını sağlar.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: public şemayı herkese açık bırakmak</p>
+<p>PostgreSQL 15 öncesinde <code>public</code> şeması yeni kullanıcılara <code>CREATE</code>
+yetkisi verirdi. 15 ile bu davranış değişti, ancak eski kurulumlardan yükseltilen
+sistemlerde eski yetki devam eder. Herkesin yazabildiği bir şemada, uygulama rolünün
+adıyla aynı ada sahip bir tablo oluşturup arama yolu üzerinden veri sızdırmak mümkündür.
+<code>revoke create on schema public from public</code> cümlesi bu açığı kapatır.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Yedeğin yanlış şemaya yazması</p>
+<p>İzmir'de bir lojistik firmasında gece çalışan arşiv betiği, <code>search_path</code>
+ayarını <code>arsiv, satis</code> olarak değiştiriyordu. Betiğin sonunda ayar geri
+alınmadığı için aynı oturumda çalışan rapor, <code>arsiv.siparis</code> tablosunu okudu ve
+günlük ciro sıfır göründü. Olay, panodaki sıfır değeriyle fark edildi. Düzeltme iki
+satırdı: her betik <code>set local search_path</code> kullanacak ve işlem bitince ayar
+kendiliğinden geri dönecekti. <code>SET LOCAL</code>, değişikliği işlem sınırına
+hapsettiği için oturum kirlenmesini engeller.</p>
+</div>
+
+<p>Şema ve adlandırma kararları, kitabın ilerleyen bölümlerindeki göç, yedek ve yetki
+konularının tamamına zemin hazırlar. Bir tablonun adı değiştiğinde indeks adları,
+kısıt adları, uygulama sorguları ve panolar aynı anda etkilenir. Bu nedenle adlandırma
+kuralı yazılı olmalı ve şema sözlüğünde (19. bölüm) yaşatılmalıdır.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Şema teslim kontrolü</p>
+<ul>
+<li>Veritabanı kodlaması UTF-8, kolasyon bilinçli seçildi mi?</li>
+<li><code>public</code> şemasında <code>CREATE</code> yetkisi kaldırıldı mı?</li>
+<li>Tüm uygulama nesneleri <code>public</code> dışında bir şemada mı?</li>
+<li><code>SECURITY DEFINER</code> fonksiyonlarında sabit <code>search_path</code> var mı?</li>
+<li>Tanımlayıcılar 63 baytın altında ve küçük harfli mi?</li>
+<li>Yedek ve arşiv betikleri <code>SET LOCAL</code> kullanıyor mu?</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Dosya sistemi hangi dört sorunu çözmez?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Eşzamanlı yazma çakışması, çökme sonrası tutarlılık, çoklu uygulama arasında ortak yorum ve yetki denetimi. VTYS bu dördünü veriye yakın çözer.</p>
+</details></div></div>
+
+<div class="soru"><p>2. VTYS'nin dört güvencesi nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Eşzamanlılık, kurtarma, bütünlük ve güvenlik. Tek tek uygulama kodunda yazıldığında eksik kalır; VTYS'de tek yerde bulunur.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Üç şema düzeyi hangileridir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Dış şema (kullanıcı görünümü), kavramsal şema (varlık ve ilişkiler), iç şema (dosya, sayfa, indeks).</p>
+</details></div></div>
+
+<div class="soru"><p>4. Fiziksel bağımsızlık ne demektir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İç şemada yapılan değişiklik (indeks, bölümleme) kavramsal şemayı ve sorguları etkilemez.</p>
+</details></div></div>
+
+<div class="soru"><p>5. İlişkisel model neden varsayılan seçimdir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Güçlü tutarlılık, olgun araç ekosistemi ve esnek sorgu dili bir arada. Çoğu uygulama bu sınırlara ulaşmaz.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Veri modeli seçiminde hangi üç soru sorulur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Erişim deseni (anahtar, aralık, ilişki), tutarlılık kritikliği ve şema değişim sıklığı.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Dosya Sistemi Neden Yetmez? nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Veriyi bir metin dosyasında tutmak ilk başta basit görünür.</p>
+</details></div></div>
+<div class="soru"><p>8. Dört Güvence neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> VTYS'nin değeri dört güvencede toplanır. Eşzamanlılık :</p>
+</details></div></div>
+<div class="soru"><p>9. Üç Şema Düzeyi hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Veritabanı üç soyutlama düzeyinde tanımlanır. Dış şema :</p>
+</details></div></div>
+<div class="soru"><p>10. Veri Modeli Aileleri konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İlişkisel model tek seçenek değildir. Belge modeli JSON saklar; anahtar–değer modeli sözlük gibi çalışır; sütun modeli analitik tarama için optimize edilir; grafik modeli ilişkileri birinci sınıf.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="../icindekiler.html"><span>← Geri</span><strong>İçindekiler</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 2</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Veri Tabanına Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Dosya Sistemi Neden Yetmez?</a></li><li><a href="bolum_01.html#konu-2">2. Dört Güvence</a></li><li><a href="bolum_01.html#konu-3">3. Üç Şema Düzeyi</a></li><li><a href="bolum_01.html#konu-4">4. Veri Modeli Aileleri</a></li><li><a href="bolum_01.html#konu-5">5. Nereden Başlamalı?</a></li><li><a href="bolum_01.html#konu-6">6. İlk Veritabanı</a></li><li><a href="bolum_01.html#konu-7">7. Gereksinimden Varlık–İlişki Modeline</a></li><li><a href="bolum_01.html#konu-8">8. PostgreSQL 16 Kurulumu ve psql ile Çalışma</a></li><li><a href="bolum_01.html#konu-9">9. VTYS İç Mimarisi: Süreç, Bellek ve Dosya</a></li><li><a href="bolum_01.html#konu-10">10. Sorgunun Yolculuğu: Ayrıştırma, Yeniden Yazma, Planlama, Yürütme</a></li><li><a href="bolum_01.html#konu-11">11. SQL Lehçeleri: Aynı İşin Üç Yazımı</a></li><li><a href="bolum_01.html#konu-12">12. Şema, search_path ve Adlandırma Disiplini</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Varlık–İlişki Modelleme</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Üç Kavram</a></li><li><a href="bolum_02.html#konu-2">2. Kardinalite</a></li><li><a href="bolum_02.html#konu-3">3. Zayıf Varlık</a></li><li><a href="bolum_02.html#konu-4">4. ER&#x27;den Tabloya</a></li><li><a href="bolum_02.html#konu-5">5. İş Kurallarıyla Sınamak</a></li><li><a href="bolum_02.html#konu-6">6. Modeli Belgemek</a></li><li><a href="bolum_02.html#konu-7">7. Zayıf Varlık, Köprü Tablo ve İlişki Nitelikleri</a></li><li><a href="bolum_02.html#konu-8">8. ER Modelinden Şemaya: Adım Adım Tam Dönüşüm</a></li><li><a href="bolum_02.html#konu-9">9. Kardinalite Tuzakları: Fan Trap, Chasm Trap ve Model Kokuları</a></li><li><a href="bolum_02.html#konu-10">10. Çok Değerli Öznitelik: Ayrı Tablo, Dizi mi, JSONB mi?</a></li><li><a href="bolum_02.html#konu-11">11. Kalıtım ve Alt Türler: Süper Tip/Alt Tip Modelini Şemaya Çevirmek</a></li><li><a href="bolum_02.html#konu-12">12. Modelleme Atölyesi: Randevu Sistemi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Anahtarlar ve Kısıtlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Anahtar Adayları</a></li><li><a href="#" data-kilit="1">2. Yabancı Anahtar</a></li><li><a href="#" data-kilit="1">3. Kısıt Ailesi</a></li><li><a href="#" data-kilit="1">4. Silme ve Güncelleme</a></li><li><a href="#" data-kilit="1">5. Kısıtları Test Etmek</a></li><li><a href="#" data-kilit="1">6. Anahtar Tasarımı</a></li><li><a href="#" data-kilit="1">7. Doğal Anahtar mı, Vekil Anahtar mı?</a></li><li><a href="#" data-kilit="1">8. CHECK, UNIQUE, EXCLUDE ve Ertelenebilir Kısıtlar</a></li><li><a href="#" data-kilit="1">9. Kısıtların Plan ve Başarım Üzerindeki Etkisi</a></li><li><a href="#" data-kilit="1">10. Kısıt İhlallerini Teşhis Etmek</a></li><li><a href="#" data-kilit="1">11. UUID, ULID ve bigint: Anahtar Tipinin Gerçek Maliyeti</a></li><li><a href="#" data-kilit="1">12. Sequence, IDENTITY ve Boşlukların Anlamı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Normalleştirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Fonksiyonel Bağımlılık</a></li><li><a href="#" data-kilit="1">2. Birinci Normal Form</a></li><li><a href="#" data-kilit="1">3. İkinci ve Üçüncü Normal Form</a></li><li><a href="#" data-kilit="1">4. BCNF</a></li><li><a href="#" data-kilit="1">5. Denormalizasyon</a></li><li><a href="#" data-kilit="1">6. Normalizasyonu Test Etmek</a></li><li><a href="#" data-kilit="1">7. Ne Kadar Normalize?</a></li><li><a href="#" data-kilit="1">8. Adım Adım Ayrıştırma: 1NF’ten BCNF’ye Tek Örnek</a></li><li><a href="#" data-kilit="1">9. Bağımlılık Kapanışı, Aday Anahtar ve Kayıpsız Ayrıştırma</a></li><li><a href="#" data-kilit="1">10. Türetilmiş Veri ve Bilinçli Denormalizasyon</a></li><li><a href="#" data-kilit="1">11. 4NF ve 5NF: Çok Değerli ve Birleşim Bağımlılıkları</a></li><li><a href="#" data-kilit="1">12. Normalizasyonun Faturası: JOIN Sayısı ve Ölçülebilir Denormalizasyon</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İşlemler ve ACID</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. ACID</a></li><li><a href="#" data-kilit="1">2. İşlem Akışı</a></li><li><a href="#" data-kilit="1">3. Yalıtım Düzeyleri</a></li><li><a href="#" data-kilit="1">4. Kilitleme ve Sürümleme</a></li><li><a href="#" data-kilit="1">5. Kilitlenme</a></li><li><a href="#" data-kilit="1">6. Uzun İşlemler</a></li><li><a href="#" data-kilit="1">7. İşlem Davranışını Test Etmek</a></li><li><a href="#" data-kilit="1">8. İzolasyon Düzeyleri ve Anomali Tablosu</a></li><li><a href="#" data-kilit="1">9. SAVEPOINT, Alt İşlemler ve Hata Yönetimi</a></li><li><a href="#" data-kilit="1">10. MVCC, Vacuum ve Tablo Şişmesi</a></li><li><a href="#" data-kilit="1">11. Commit’in Maliyeti ve synchronous_commit</a></li><li><a href="#" data-kilit="1">12. İşlemleri Gözlemlemek: pg_stat_activity ve pg_locks</a></li><li><a href="#" data-kilit="1">13. Kilit Uyumluluk Matrisi ve Satır Kilitleri</a></li><li><a href="#" data-kilit="1">14. Serileştirme Hatası ve Yeniden Deneme Deseni</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İndeksleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İndeks Nedir?</a></li><li><a href="#" data-kilit="1">2. B-ağacı ve Karma</a></li><li><a href="#" data-kilit="1">3. Bileşik İndeks</a></li><li><a href="#" data-kilit="1">4. Kapsayan İndeks</a></li><li><a href="#" data-kilit="1">5. Kısmi İndeks</a></li><li><a href="#" data-kilit="1">6. İndeks Seçimi</a></li><li><a href="#" data-kilit="1">7. İndeksi Test Etmek</a></li><li><a href="#" data-kilit="1">8. GIN, GiST ve BRIN: B-ağacının Yapamadıkları</a></li><li><a href="#" data-kilit="1">9. Sargable Sorgu ve İfade İndeksleri</a></li><li><a href="#" data-kilit="1">10. Çok Sütunlu İndeksin Sırası</a></li><li><a href="#" data-kilit="1">11. İndeks Bakımı: Kullanılmayanlar, Şişme ve Yeniden Kurma</a></li><li><a href="#" data-kilit="1">12. pg_trgm ile Bulanık Metin Arama</a></li><li><a href="#" data-kilit="1">13. Hash İndeksi: Yalnızca Eşitlik İçin Küçük Bir Araç</a></li><li><a href="#" data-kilit="1">14. Index Scan, Bitmap Scan ve Index Only Scan: Plan Düğümlerini Ayırt Etmek</a></li><li><a href="#" data-kilit="1">15. İndeksin Yazma Maliyeti: HOT, WAL ve Şişme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sorgu Eniyileme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Plan Okumak</a></li><li><a href="#" data-kilit="1">2. Tahmin ve Gerçek</a></li><li><a href="#" data-kilit="1">3. Yaygın Plan Sorunları</a></li><li><a href="#" data-kilit="1">4. Adım Adım Eniyileme</a></li><li><a href="#" data-kilit="1">5. Birleştirme Yöntemleri</a></li><li><a href="#" data-kilit="1">6. Sorguyu Sadeleştirmek</a></li><li><a href="#" data-kilit="1">7. Birleştirme Yöntemleri: Nested Loop, Hash Join, Merge Join</a></li><li><a href="#" data-kilit="1">8. İstatistikler: Planlayıcının Gözü</a></li><li><a href="#" data-kilit="1">9. Vaka Analizi: 4,2 Saniyelik Raporu 90 Milisaniyeye İndirmek</a></li><li><a href="#" data-kilit="1">10. Alt Sorgu, EXISTS ve Yarı Birleştirme</a></li><li><a href="#" data-kilit="1">11. Paralel Sorgu ve JIT</a></li><li><a href="#" data-kilit="1">12. Sayfalama ve Gereksiz İş: OFFSET’in Gizli Maliyeti</a></li><li><a href="#" data-kilit="1">13. Plan Kararlılığı ve Zorlama Seçenekleri</a></li><li><a href="#" data-kilit="1">14. Genişletilmiş İstatistikler: Çok Sütunlu Korelasyon</a></li><li><a href="#" data-kilit="1">15. Plan Atölyesi: Üç Sorgu, Üç Yanlış Tahmin</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Görünüm, Bölümleme ve Kümeleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İki Görünüm Türü</a></li><li><a href="#" data-kilit="1">2. Tazelik Yönetimi</a></li><li><a href="#" data-kilit="1">3. Bölümleme</a></li><li><a href="#" data-kilit="1">4. Kümeleme</a></li><li><a href="#" data-kilit="1">5. Fiziksel Düzeni Ölçmek</a></li><li><a href="#" data-kilit="1">6. Ne Zaman Hangisi?</a></li><li><a href="#" data-kilit="1">7. Pencere Fonksiyonları: Satırları Gruplamadan Hesaplamak</a></li><li><a href="#" data-kilit="1">8. CTE, Özyinelemeli CTE ve LATERAL</a></li><li><a href="#" data-kilit="1">9. Bölümleme: Range, List ve Hash</a></li><li><a href="#" data-kilit="1">10. Bölüm Bakımı: Ekleme, Arşiv ve Varsayılan Bölüm</a></li><li><a href="#" data-kilit="1">11. Toplama Kümeleri: GROUPING SETS, ROLLUP ve CUBE</a></li><li><a href="#" data-kilit="1">12. Zaman Serisi Raporu: Eksik Günleri Sıfırla Doldurmak</a></li><li><a href="#" data-kilit="1">13. JSONB ile Yarı Yapılı Raporlama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kurtarma ve Yedekleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hareketli Kurtarma (WAL)</a></li><li><a href="#" data-kilit="1">2. Yedek Türleri</a></li><li><a href="#" data-kilit="1">3. RPO ve RTO</a></li><li><a href="#" data-kilit="1">4. Zaman Noktalı Kurtarma</a></li><li><a href="#" data-kilit="1">5. Kurtarma Senaryoları</a></li><li><a href="#" data-kilit="1">6. Tatbikat</a></li><li><a href="#" data-kilit="1">7. Fiziksel Yedeği Doğrulamak</a></li><li><a href="#" data-kilit="1">8. Saklama, Şifreleme ve Değiştirilemez Yedek</a></li><li><a href="#" data-kilit="1">9. Mantıksal Yedek ve Seçmeli Kurtarma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Güvenlik ve Yetkilendirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Savunma Derinliği</a></li><li><a href="#" data-kilit="1">2. Rol Tabanlı Yetki</a></li><li><a href="#" data-kilit="1">3. Satır Düzeyi Güvenlik</a></li><li><a href="#" data-kilit="1">4. Maskeleme</a></li><li><a href="#" data-kilit="1">5. Bağlantı Güvenliği</a></li><li><a href="#" data-kilit="1">6. Yetki Denetimi</a></li><li><a href="#" data-kilit="1">7. GRANT, Varsayılan Yetkiler ve Rol Hiyerarşisi</a></li><li><a href="#" data-kilit="1">8. Denetim Günlüğü ve Erişim İzleri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Eşzamanlılık ve Kilitler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kilit Türleri</a></li><li><a href="#" data-kilit="1">2. İşlem Sınırı</a></li><li><a href="#" data-kilit="1">3. Kilitlenme</a></li><li><a href="#" data-kilit="1">4. Bekleme İzleme</a></li><li><a href="#" data-kilit="1">5. İyimser Sürümleme</a></li><li><a href="#" data-kilit="1">6. Eşzamanlılığı Test Etmek</a></li><li><a href="#" data-kilit="1">7. Advisory Kilitler ve SKIP LOCKED Kuyruğu</a></li><li><a href="#" data-kilit="1">8. DDL Kilitleri, lock_timeout ve Kilit Olayı İncelemesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dağıtık Veritabanları ve Çoğaltma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Çoğaltma Türleri</a></li><li><a href="#" data-kilit="1">2. Eşzamanlı ve Asenkron</a></li><li><a href="#" data-kilit="1">3. CAP Ödünleşimi</a></li><li><a href="#" data-kilit="1">4. Okuma–Yazma Ayrımı</a></li><li><a href="#" data-kilit="1">5. Parçalama</a></li><li><a href="#" data-kilit="1">6. Dağıtık İşlem</a></li><li><a href="#" data-kilit="1">7. Fiziksel Çoğaltmayı Kurmak ve Gecikmeyi İzlemek</a></li><li><a href="#" data-kilit="1">8. Yük Devretme, pg_rewind ve Mantıksal Çoğaltma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Şema Göçü ve Sürümleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Göç Nedir?</a></li><li><a href="#" data-kilit="1">2. Sürümlü Göç Dosyaları</a></li><li><a href="#" data-kilit="1">3. Güvenli Göç Kuralları</a></li><li><a href="#" data-kilit="1">4. Veri Dönüşümü</a></li><li><a href="#" data-kilit="1">5. Göçü Test Etmek</a></li><li><a href="#" data-kilit="1">6. Başarısız Göç</a></li><li><a href="#" data-kilit="1">7. Expand-Contract: Kesintisiz Sütun Değişimi</a></li><li><a href="#" data-kilit="1">8. Göç Araçları ve Sürüm Takibi</a></li><li><a href="#" data-kilit="1">9. Geri Alma Stratejisi ve Veri Kaybı Olmadan Dönüş</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">NoSQL ve Model Seçimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dört Aile</a></li><li><a href="#" data-kilit="1">2. Belge Modeli</a></li><li><a href="#" data-kilit="1">3. Yatay Ölçek ve Tutarlılık</a></li><li><a href="#" data-kilit="1">4. Ne Zaman Ayrılmalı?</a></li><li><a href="#" data-kilit="1">5. Poli-glot Kalıcılık</a></li><li><a href="#" data-kilit="1">6. Hibrit Tasarım</a></li><li><a href="#" data-kilit="1">7. Erişim Deseni Odaklı Tasarım ve Gömme-Referans Kararı</a></li><li><a href="#" data-kilit="1">8. Tutarlılık Modelleri ve Okuma Endişesi</a></li><li><a href="#" data-kilit="1">9. JSONB ile Hibrit Modelin Sınırları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Başarım ve İzleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İzlenecek Göstergeler</a></li><li><a href="#" data-kilit="1">2. Yavaş Sorgu Günlüğü</a></li><li><a href="#" data-kilit="1">3. Bağlantı Havuzu</a></li><li><a href="#" data-kilit="1">4. Kapasite Planı</a></li><li><a href="#" data-kilit="1">5. Önbellek İsabeti</a></li><li><a href="#" data-kilit="1">6. Üretim İzlemesi</a></li><li><a href="#" data-kilit="1">7. pg_stat_statements ile En Pahalı Sorguyu Bulmak</a></li><li><a href="#" data-kilit="1">8. PgBouncer ve Bağlantı Havuzu Yapılandırması</a></li><li><a href="#" data-kilit="1">9. EXPLAIN (ANALYZE, BUFFERS) ile Gerçek Maliyeti Okumak</a></li><li><a href="#" data-kilit="1">10. Uyarı Eşikleri ve İzleme Panosu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Kalite</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Piramidi</a></li><li><a href="#" data-kilit="1">2. Değişmez Testleri</a></li><li><a href="#" data-kilit="1">3. Kısıt Testleri</a></li><li><a href="#" data-kilit="1">4. Göç Testi</a></li><li><a href="#" data-kilit="1">5. Test Verisi</a></li><li><a href="#" data-kilit="1">6. Eşzamanlılık Testi</a></li><li><a href="#" data-kilit="1">7. pgTAP ile Şema ve Kısıt Testleri</a></li><li><a href="#" data-kilit="1">8. Test İzolasyonu: Şablon Veritabanı ve İşlem Geri Alma</a></li><li><a href="#" data-kilit="1">9. Performans Regresyon Testi ve CI</a></li><li><a href="#" data-kilit="1">10. Üretim Benzeri Test Verisi Üretmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Kütüphane Veritabanı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam</a></li><li><a href="#" data-kilit="1">2. ER Modeli</a></li><li><a href="#" data-kilit="1">3. İndeksler</a></li><li><a href="#" data-kilit="1">4. Göç Sırası</a></li><li><a href="#" data-kilit="1">5. Test Paketi</a></li><li><a href="#" data-kilit="1">6. Teslim</a></li><li><a href="#" data-kilit="1">7. Ödünç Verme İşlemi: Tek İşlemde Stok ve Kayıt</a></li><li><a href="#" data-kilit="1">8. İade ve Ceza Hesabı</a></li><li><a href="#" data-kilit="1">9. Raporlama Sorguları ve Pencere Fonksiyonları</a></li><li><a href="#" data-kilit="1">10. Teslim ve Devir</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Analitik ve Yeni Yaklaşımlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İki İş Yükü</a></li><li><a href="#" data-kilit="1">2. Sütun Depolama</a></li><li><a href="#" data-kilit="1">3. Vektör Arama</a></li><li><a href="#" data-kilit="1">4. Veritabanı İçi Analitik</a></li><li><a href="#" data-kilit="1">5. Sorgu Desenini Ölçmek</a></li><li><a href="#" data-kilit="1">6. Hangi İş, Hangi Depo?</a></li><li><a href="#" data-kilit="1">7. Pencere Fonksiyonlarıyla Kohort ve Tutundurma Analizi</a></li><li><a href="#" data-kilit="1">8. Maddileştirilmiş Görünümle Özet Katman</a></li><li><a href="#" data-kilit="1">9. pgvector ile Benzerlik Arama</a></li><li><a href="#" data-kilit="1">10. CDC ve Mantıksal Kod Çözme ile Veri Akışı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürdürülebilirlik ve Dokümantasyon</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Göstergeler</a></li><li><a href="#" data-kilit="1">2. Şema Sözlüğü</a></li><li><a href="#" data-kilit="1">3. Göç Geçmişi</a></li><li><a href="#" data-kilit="1">4. Kurtarma Runbook&#x27;u</a></li><li><a href="#" data-kilit="1">5. Bilgi Paylaşımı</a></li><li><a href="#" data-kilit="1">6. Bakım Rutini</a></li><li><a href="#" data-kilit="1">7. Üretim Olay İncelemesi: Postmortem</a></li><li><a href="#" data-kilit="1">8. Runbook Yazımı ve Tatbikat Disiplini</a></li><li><a href="#" data-kilit="1">9. Şema Sözlüğünü Otomatik Üretmek</a></li><li><a href="#" data-kilit="1">10. Bakım Takvimi ve Teknik Borç Envanteri</a></li><li><a href="#" data-kilit="1">11. Devir Teslim ve Bilgi Tek Noktası Riski</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veritabanı Seçimi ve Kapanış</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Seçim Ölçütleri</a></li><li><a href="#" data-kilit="1">2. Toplam Sahip Olma Maliyeti</a></li><li><a href="#" data-kilit="1">3. Pilot Proje</a></li><li><a href="#" data-kilit="1">4. Geçiş Riski</a></li><li><a href="#" data-kilit="1">5. Bakım ve Öğrenme</a></li><li><a href="#" data-kilit="1">6. Kapanış</a></li><li><a href="#" data-kilit="1">7. Benchmark&#x27;ı Doğru Kurmak</a></li><li><a href="#" data-kilit="1">8. Tedarikçi Bağımlılığı ve Çıkış Planı</a></li><li><a href="#" data-kilit="1">9. Karar Kaydı ve 90 Günlük Uygulama Planı</a></li><li><a href="#" data-kilit="1">10. Bulut Maliyeti ve Kaynak Boyutlandırma</a></li><li><a href="#" data-kilit="1">11. Kapasite Planı: Büyüme Eğrisi ve Eşikler</a></li><li><a href="#" data-kilit="1">12. Sahiplik, Nöbet ve İnceleme Kapıları</a></li><li><a href="#" data-kilit="1">13. Karar Simülasyonu: Üç Senaryo</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Veri Tabanı Tasarımı</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

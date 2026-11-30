@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 2 — Değişkenler ve Veri Türleri | PHP &amp; MySQL ile Web Geliştirme</title>
+<meta name="description" content="Değerleri saklamayı, türleri tanımayı ve tür dönüşümünü güvenli yapmayı kurar."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/php_ve_mysql_ile_web_gelistirme.epub" data-pdf="../indir/php_ve_mysql_ile_web_gelistirme.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><span class="rozet">SN</span> Serhat Nehir Kitapları</a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">PHP &amp; MySQL ile Web Geliştirme</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Değişkenler ve Veri Türleri</h1>
+<p class="bolum-baslik__ozet">Değerleri saklamayı, türleri tanımayı ve tür dönüşümünü güvenli yapmayı kurar.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Değişken tanımlamak ve adlandırmak.</li>
+<li>Sekiz temel türü ayırmak.</li>
+<li>Tür dönüşümünü uygulamak.</li>
+<li>Karşılaştırma operatörlerini seçmek.</li>
+<li>Sabitleri kullanmak.</li>
+<li>Kapsam kurallarını uygulamak.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Değişkenler</h2>
+
+<p>PHP'de değişken tanımlamak için anahtar kelime gerekmez. Bir değer atandığı anda değişken doğar,
+türü değerden gelir. Bu esneklik hızlı yazmayı sağlar ama dikkat ister.</p>
+<p>Adlandırma harf veya alt çizgiyle başlar, rakamla başlayamaz. Anlamlı adlar kullanılır:
+<code>$kullaniciAdi</code>, <code>$toplamTutar</code>. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img src="../gorseller/sekil_2_1.svg" alt="PHP veri türleri." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Beş temel veri türü ve örnekleri.</figcaption>
+</figure>
+<div class="kod-blok" id="degisken_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">degisken.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>&lt;?php
+$ad = <span class="str">"Ayşe"</span>;
+$yas = <span class="num">34</span>;
+$boy = <span class="num">1.68</span>;
+$ogrenci = <span class="kw">false</span>;
+$ilgi = [<span class="str">"müzik"</span>, <span class="str">"satranç"</span>];
+
+<span class="fn">var_dump</span>($ad, $yas, $boy, $ogrenci);</code></pre>
+</div>
+</div>
+<p><code>var_dump</code> hem değeri hem türü gösterir; geliştirme sırasında en yararlı tanı aracıdır.</p>
+
+</section>
+<section id="konu-2">
+<h2>2. Türler</h2>
+
+<p>Sekiz tür vardır: int, float, string, bool, array, object, null ve resource. Günlük işte ilk altısı
+kullanılır; resource açık dosya veya bağlantı tutamağıdır.</p>
+<p>Tür, değerle birlikte taşınır. <code>"42"</code> string, <code>42</code> int'tir. Aynı görünen iki
+değer farklı davranabilir. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+
+</section>
+<section id="konu-3">
+<h2>3. Tür Dönüşümü</h2>
+
+<p>PHP gerekli yerde türü kendiliğinden çevirir; buna gevşek türleme denir. Ancak kendiliğinden dönüşüm
+sürpriz üretir: <code>"12 elma" + 3</code> sonucu 15'tir.</p>
+<p>Açık dönüşüm daha güvenlidir: <code>(int)</code>, <code>(float)</code>, <code>(string)</code>,
+<code>(bool)</code>. Girdi her zaman açıkça çevrilir.</p>
+<div class="kod-blok" id="donusum_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">donusum.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code>&lt;?php
+$girdi = <span class="str">"42"</span>;
+$sayi = (<span class="kw">int</span>) $girdi;
+
+<span class="kw">if</span> ($sayi &gt; <span class="num">40</span>) {
+    <span class="kw">echo</span> <span class="str">"Kırk ikiden büyük"</span>;
+}
+
+$oran = (<span class="kw">float</span>) <span class="str">"3.75"</span>;
+$yuzde = (<span class="kw">int</span>) <span class="fn">round</span>($oran * <span class="num">100</span>);
+<span class="kw">echo</span> $yuzde . <span class="str">"%"</span>;</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-4">
+<h2>4. Karşılaştırma</h2>
+
+<p><code>==</code> değerleri karşılaştırırken türü çevirir; <code>===</code> hem değeri hem türü
+karşılaştırır. <code>"1" == 1</code> doğru, <code>"1" === 1</code> yanlıştır.</p>
+<p>Kural basittir: her zaman <code>===</code> ve <code>!==</code> kullanın. Gevşek karşılaştırma, tuhaf
+eşleşmeler üretir. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-2">
+<img src="../gorseller/sekil_2_2.svg" alt="Karşılaştırma ve birleştirme." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Beş operatör ve örnek kullanımı.</figcaption>
+</figure>
+
+</section>
+<section id="konu-5">
+<h2>5. Sabitler</h2>
+
+<p>Değişmeyecek değerler sabit olarak tanımlanır: <code>define("KDV", 0.20)</code> veya
+<code>const KDV = 0.20;</code>. Sabitler <code>$</code> işareti almaz ve yeniden atanamaz.</p>
+<p>Veritabanı adı, sürüm numarası, sınır değerler sabit olmaya uygundur. Yanlışlıkla değiştirilmeleri
+böylece imkânsız olur.</p>
+
+</section>
+<section id="konu-6">
+<h2>6. Kapsam</h2>
+
+<p>Fonksiyon içinde tanımlanan değişken yereldir; dışarıdan görünmez. Dışarıdaki değişkene erişmek için
+<code>global</code> gerekir ama bu yol önerilmez.</p>
+<p>Daha iyi yol, değeri parametre olarak geçirmektir. Böylece fonksiyonun neye bağlı olduğu imzasından
+okunur. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<figure id="sekil-2-3">
+<img src="../gorseller/sekil_2_3.svg" alt="Değişken kapsamı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Beş kapsam türü ve görünürlüğü.</figcaption>
+</figure>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p><code>==</code> ile parola veya anahtar karşılaştırmak. Tür çevrimi beklenmedik eşleşme üretir;
+<code>hash_equals</code> veya <code>===</code> kullanılır.</p>
+
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Değişkene tür ipucu vermek için PHP 7.4'ten beri tür belirtebilirsiniz. Sıkı türleme açıkken hatalı
+atama anında yakalanır.</p>
+
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Sıfırla karışan boş</p>
+
+<p>Bir formda yaş alanı boş bırakıldığında “0” kaydediliyor. Kod <code>if (!$yas)</code> ile kontrol
+ediyor; 0 ve boş aynı sonucu veriyor.</p>
+<p>Kontrol <code>isset()</code> ve <code>=== ""</code> ile yeniden yazılıyor. Boş ile sıfır artık
+ayrılıyor.</p>
+
+</div>
+<p>Türler, programın sözlüğüdür. Doğru tür seçimi, hataların yarısını kaynağında önler.</p>
+
+</section>
+<section id="konu-7">
+<h2>7. Tür Bildirimi</h2>
+
+<p>PHP dinamik türlüdür ama tür bildirimi yazılabilir. Fonksiyon parametrelerine ve dönüş değerine
+tür eklemek, hatayı erken yakalatır.</p>
+<p><code>declare(strict_types=1)</code> ile sıkı mod açılır; yanlış tür hata verir. Kapalıyken sessizce
+çevrilir.</p>
+<p>Sıkı mod, yeni dosyalarda ilk satır olarak yazılır. Eski kodla karışık kullanımda kademeli geçiş
+yapılır.</p>
+<p>Tür bildirimi, belge görevi de görür: fonksiyonun ne beklediği imzadan okunur.</p>
+
+</section>
+<section id="konu-8">
+<h2>8. Dizi Fonksiyonları</h2>
+
+<p>PHP'de dizi hem liste hem sözlüktür. İki kullanımı karıştırmamak, kodu okunur kılar.</p>
+<p>Liste için <code>array_values</code>, sözlük için <code>array_keys</code> kullanılır. Sıralı
+beklenen yerde sözlük dönerse, JSON çıktısı bozulur.</p>
+<div class="kod-blok" id="dizi_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dizi.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code>$fiyatlar = [<span class="str">'kalem'</span> =&gt; <span class="num">12.5</span>, <span class="str">'defter'</span> =&gt; <span class="num">45.0</span>];
+
+$adlar = <span class="fn">array_keys</span>($fiyatlar);
+$toplam = <span class="fn">array_sum</span>($fiyatlar);
+
+$kaca = <span class="fn">array_map</span>(<span class="kw">fn</span>($f) =&gt; $f * <span class="num">1.2</span>, $fiyatlar);</code></pre>
+</div>
+</div>
+<p><code>array_map</code> anahtarları korur; <code>array_values</code> ile yeniden indekslenir.</p>
+
+</section>
+<section id="konu-9">
+<h2>9. Null ve Boş</h2>
+
+<p><code>null</code>, <code>""</code>, <code>0</code> ve <code>false</code> farklı değerlerdir. Gevşek
+karşılaştırma bunları karıştırır.</p>
+<p><code>isset()</code> null için false döner; <code>array_key_exists()</code> anahtarın varlığını
+söyler.</p>
+<p>Form alanlarında “gönderilmedi” ile “boş gönderildi” ayrılır. İkisi farklı hata mesajı
+gerektirir.</p>
+<p><code>??</code> operatörü yalnızca null durumunda varsayılan verir; boş dizgeyi değiştirmez.</p>
+
+</section>
+
+<section id="konu-10">
+<h2>10. Enum'lar: Anlam Taşıyan Sabit Kümeleri</h2>
+
+<p>Bir siparişin durumu yeni, hazırlanıyor, kargoda, teslim edildi veya iptal olabilir. Bu beş değeri
+eskiden sınıf sabitleriyle yazardık: <code>const YENI = 1;</code>, <code>const KARGODA = 3;</code>.
+Sabitlerin türü yoktu, birbirine karışabilir ve veritabanına yanlış sayı yazılabilirdi. PHP 8.1 ile
+gelen enum, bu kümenin kapalı ve tür güvenli olmasını sağlar.</p>
+<p>Enum, birbirinden farklı ama aynı aileden gelen değerleri tek bir tipte toplar. Tanımlı olmayan bir
+durum üretilemez; <code>SiparisDurumu::KAYIP</code> yazarsanız kod çalışmaz. Bu kapalılık, iş
+kurallarının kodda görünür olmasını sağlar: hangi durumların var olduğu tek dosyada okunur.</p>
+
+<h3>Saf enum ve değer taşıyan enum</h3>
+<p>İki tür enum vardır. Saf enum yalnızca durum adını taşır; veritabanına yazılacak bir değer
+gerektirmez. Değer taşıyan (backed) enum ise her duruma bir <code>string</code> veya <code>int</code>
+değer bağlar. Veritabanı sütununa yazarken bu değer kullanılır.</p>
+<p>Değer taşıyan enumda değerler benzersiz olmalıdır. Aynı değeri iki duruma vermek yükleme anında
+hata verir. Bu kural, <code>from()</code> ile yapılan çevirinin tek anlamlı olmasını garanti eder.
+Değerler değişmez; çalışma anında enum durumu oluşturulamaz.</p>
+<p>Veritabanı sütunu için <code>VARCHAR(20)</code> kullanmak, <code>ENUM</code> sütun tipi kullanmaktan
+daha esnektir. Yeni bir durum eklendiğinde <code>ALTER TABLE</code> gerekmez; yalnızca PHP enum'una bir
+satır eklenir. Buna karşılık veritabanı, geçersiz değeri kendi engellemez; doğrulama uygulama
+katmanında kalır.</p>
+
+<div class="kod-blok" id="b02_enum_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">siparis_durumu.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">enum</span> <span class="type">SiparisDurumu</span>: <span class="kw">string</span>
+{
+    <span class="kontrol">case</span> Yeni = <span class="str">'yeni'</span>;
+    <span class="kontrol">case</span> Hazirlaniyor = <span class="str">'hazirlaniyor'</span>;
+    <span class="kontrol">case</span> Kargoda = <span class="str">'kargoda'</span>;
+    <span class="kontrol">case</span> TeslimEdildi = <span class="str">'teslim_edildi'</span>;
+    <span class="kontrol">case</span> Iptal = <span class="str">'iptal'</span>;
+
+    <span class="kw">public function</span> <span class="fn">etiket</span>(): <span class="kw">string</span>
+    {
+        <span class="kontrol">return</span> <span class="kw">match</span> ($this) {
+            <span class="kw">self</span>::Yeni =&gt; <span class="str">'Yeni sipariş'</span>,
+            <span class="kw">self</span>::Hazirlaniyor =&gt; <span class="str">'Hazırlanıyor'</span>,
+            <span class="kw">self</span>::Kargoda =&gt; <span class="str">'Kargoda'</span>,
+            <span class="kw">self</span>::TeslimEdildi =&gt; <span class="str">'Teslim edildi'</span>,
+            <span class="kw">self</span>::Iptal =&gt; <span class="str">'İptal edildi'</span>,
+        };
+    }
+
+    <span class="kw">public function</span> <span class="fn">ileriyeGecisYapabilir</span>(): <span class="kw">bool</span>
+    {
+        <span class="kontrol">return</span> <span class="fn">in_array</span>($this, [<span class="kw">self</span>::Yeni, <span class="kw">self</span>::Hazirlaniyor], <span class="kw">true</span>);
+    }
+}
+
+$durum = <span class="type">SiparisDurumu</span>::<span class="fn">from</span>(<span class="str">'kargoda'</span>);
+<span class="kw">echo</span> $durum-&gt;<span class="fn">etiket</span>(), PHP_EOL;
+
+$bilinmeyen = <span class="type">SiparisDurumu</span>::<span class="fn">tryFrom</span>(<span class="str">'kayip'</span>);
+<span class="fn">var_dump</span>($bilinmeyen);
+
+<span class="kw">echo</span> <span class="type">SiparisDurumu</span>::Kargoda-&gt;<span class="fn">ileriyeGecisYapabilir</span>() ? <span class="str">'evet'</span> : <span class="str">'hayır'</span>, PHP_EOL;</code></pre>
+</div>
+</div>
+<p>Çıktı üç satırdır: <code>Kargoda</code>, <code>NULL</code> ve <code>hayır</code>. <code>from()</code>
+tanımsız değerde <code>ValueError</code> fırlatır; <code>tryFrom()</code> ise <code>null</code> döner.
+Dış kaynaktan gelen bir değeri çevirirken hangisini seçeceğiniz, hatayı nasıl ele almak istediğinize
+bağlıdır.</p>
+<p><code>match</code> ifadesi enum ile birlikte güçlüdür: tüm durumlar yazılmadığında yorumlayıcı
+<code>UnhandledMatchError</code> fırlatır. Böylece yeni bir durum eklendiğinde, onu işlemeyen kod
+sessizce çalışmaya devam etmez. Bu, enum'un sağladığı en somut kazançlardan biridir.</p>
+
+<h3>Veritabanına yazmak ve okumak</h3>
+<p>Enum nesnesini doğrudan PDO parametresine bağlamak çoğu sürücüde hataya yol açar. Bağlamadan önce
+<code>-&gt;value</code> ile ham değeri alın. Okurken de ters yönde <code>from()</code> veya
+<code>tryFrom()</code> kullanın. Bu iki dönüşümü repository sınıfında toplamak, iş mantığının ham
+metinle uğraşmasını engeller.</p>
+<p>Okunan değer tanımsızsa bu bir veri bütünlüğü sorunudur. Sessizce varsayılan duruma düşmek, hatayı
+gizler. <code>tryFrom()</code> sonucu <code>null</code> ise günlüğe kayıt yazıp kullanıcıya anlaşılır
+bir hata göstermek daha doğrudur. Hangi davranışı seçerseniz seçin, kararı açıkça kodlayın.</p>
+
+<div class="kod-blok" id="b02_enum_sql">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">siparis_tablosu.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">CREATE TABLE</span> siparisler (
+    id <span class="type">BIGINT UNSIGNED</span> <span class="kw">NOT NULL AUTO_INCREMENT</span>,
+    musteri_id <span class="type">BIGINT UNSIGNED</span> <span class="kw">NOT NULL</span>,
+    durum <span class="type">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL DEFAULT</span> <span class="str">'yeni'</span>,
+    tutar_kurus <span class="type">INT UNSIGNED</span> <span class="kw">NOT NULL</span>,
+    olusturma <span class="type">DATETIME</span> <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP,
+    <span class="kw">PRIMARY KEY</span> (id),
+    <span class="kw">KEY</span> idx_durum (durum)
+) <span class="kw">ENGINE</span>=InnoDB <span class="kw">DEFAULT CHARSET</span>=utf8mb4;</code></pre>
+</div>
+</div>
+<p>Sütun <code>VARCHAR(20)</code>; indeks durum üzerinde. Sorgularda
+<code>WHERE durum = 'kargoda'</code> yazılır. Durum dağılımını saymak için
+<code>GROUP BY durum</code> yeterlidir. Enum adlarını veritabanına gömmemek, şema değişikliğini
+uygulama dağıtımından bağımsız kılar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Durum saklamanın üç yolu</caption>
+<thead><tr><th>Yaklaşım</th><th>Tip güvenliği</th><th>Yeni durum ekleme</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>Sınıf sabitleri (int)</td><td>Yok</td><td>Kolay</td><td>Yanlış sayı yazılabilir</td></tr>
+<tr><td>Serbest metin</td><td>Yok</td><td>Kolay</td><td>Yazım hataları veriye karışır</td></tr>
+<tr><td>Backed enum</td><td>Derleme ve çalışma anında</td><td>Bir satır</td><td>Eski kod match hatası verir</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Enum'a davranış eklemek</h3>
+<p>Enum yalnızca etiket taşımaz; metot da içerebilir. Yukarıdaki <code>ileriyeGecisYapabilir()</code>
+metodu, hangi durumlardan ileri geçiş yapılabileceğini tek yerde tanımlar. Bu kural, denetleyicilere
+dağılmış <code>if</code> bloklarının yerini alır. Yeni bir kural eklendiğinde tek dosya değişir.</p>
+<p>Enum'lar arayüz uygulayabilir. Örneğin <code>Etiketlenebilir</code> arayüzü tanımlayıp her enum'a
+<code>etiket()</code> metodu yazdırabilirsiniz. Ortak arayüz sayesinde farklı enum türlerini aynı
+şablon fonksiyonunda işlemek mümkün olur. Enum'lar kalıtım alamaz; bu sınır, durum kümelerinin
+birbirine karışmasını önler.</p>
+<p>Sabit listesiyle enum arasındaki seçim, kümenin kapalı olup olmadığına bağlıdır. Ülke kodları
+gibi dış kaynakla büyüyen listeler veritabanında tutulur; sipariş durumu gibi iş kurallarıyla sabitlenen
+kümeler enum olur. Yanlış yerde enum kullanmak, her yeni değerde kod dağıtımı gerektirir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Enum nesnesini string sanıp <code>$durum === 'kargoda'</code> ile karşılaştırmak. Bu karşılaştırma
+her zaman yanlıştır; enum nesnesi metin değildir. Doğrusu <code>$durum === SiparisDurumu::Kargoda</code>
+veya <code>$durum-&gt;value === 'kargoda'</code> yazmaktır. İkincisi yalnızca sınırda, veritabanı
+eşlemesinde kullanılır.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Kargo durumunun tek kaynağı</p>
+<p>Bursa'da bir mobilya mağazasının panelinde durum bilgisi dört ayrı tabloda farklı metinlerle
+tutuluyordu: "yolda", "kargoda", "sevkiyatta". Aynı sipariş iki ekranda farklı görünüyor, müşteri
+temsilcisi hangi metnin doğru olduğunu bilemiyordu.</p>
+<p>Ekip beş durumluk bir enum tanımlıyor, veritabanındaki metinleri bu değerlere taşıyor ve tüm
+ekranları enum üzerinden besliyor. Eşleşmeyen eski değerler göç betiğinde raporlanıyor. Sonuç: durum
+metinleri tek kaynaktan geliyor, yeni durum eklendiğinde <code>match</code> hatası eksik ekranı hemen
+gösteriyor. Ders: kapalı küme, dağınık metinlerin yerini almalı.</p>
+</div>
+
+<h3>Enum'ları JSON ve oturumda taşımak</h3>
+<p>Enum nesnesi doğrudan <code>json_encode()</code> fonksiyonuna verildiğinde, değer taşıyan enum
+otomatik olarak <code>-&gt;value</code> çıktısını üretir. Saf enum ise serileştirilemez ve hata verir;
+çünkü hangi metnin yazılacağı tanımlı değildir. API yanıtlarında durum alanının her zaman aynı biçimde
+görünmesi için backed enum kullanın.</p>
+<p>JSON'dan geri okurken <code>json_decode()</code> size enum değil metin verir. Bu metni
+<code>from()</code> ile enum'a çevirmek, doğrulamayı da beraberinde getirir. Çeviriyi unutup metinle
+devam etmek, ileride <code>match</code> kullanan kodda tip uyuşmazlığına yol açar.</p>
+<p>Oturumda enum nesnesi saklamak teknik olarak mümkündür; PHP nesneyi serileştirir. Ancak oturum
+verisi sürüm yükseltmelerinde eski enum tanımıyla açılabilir ve "undefined constant" hatası verir.
+Oturumda ham değeri saklayıp her istekte yeniden enum'a çevirmek daha dayanıklıdır.</p>
+<p>Veritabanı ile JSON arasındaki dönüşümü tek bir yardımcı sınıfa koymak, bu iki sınırın karışmasını
+önler. Denetleyici yalnızca enum ile konuşur; metin ve sayı ayrıntısı saklama katmanında kalır.</p>
+
+<h3>Enum'lar ve şema göçü</h3>
+<p>Mevcut bir metin sütununu enum'a geçirmek, veriyi önce temizlemeyi gerektirir. Önce
+<code>SELECT durum, COUNT(*) FROM siparisler GROUP BY durum</code> çalıştırıp gerçek değerleri görün.
+Beklenmeyen yazımlar varsa bunlar göç betiğinde eşlenir; eşlenemeyenler için karar verilir.</p>
+<p>Göç sırasında uygulamanın eski ve yeni sürümü aynı anda çalışabilir. Bu yüzden sütunu hemen
+daraltmayın; önce yeni değerleri yazmaya başlayın, eski değerleri okuyan kod kalmadığında kısıtı
+sıkılaştırın. Bu iki aşamalı yaklaşım, dağıtım sırasında veri kaybını önler.</p>
+<p>Göç betiğini her çalıştırmada aynı sonucu verecek biçimde yazın. Aynı satırı iki kez işlemek
+zararsız olmalı; çünkü kesinti sonrası betik yeniden başlatılabilir.
+<code>UPDATE siparisler SET durum = 'hazirlaniyor' WHERE durum = 'hazirlanıyor'</code> gibi koşullu
+güncellemeler bu dayanıklılığı sağlar.</p>
+<p>Göç sonrası sayımı tekrar çalıştırın ve beklenen dağılımı doğrulayın. Toplam satır sayısı
+değişmemeli, yalnızca durum değerleri dönüşmelidir. Bu kontrol, sessizce silinen satırları yakalar.</p>
+
+<h3>Sık sorulan sorular</h3>
+<p><strong>Saf enum'u JSON'a nasıl yazarım?</strong> Enum'a <code>JsonSerializable</code> arayüzü
+uygulayıp <code>jsonSerialize()</code> metodunda istediğiniz metni döndürün.</p>
+<p><strong>Enum'ları dizi anahtarı olarak kullanabilir miyim?</strong> Enum nesneleri dizi anahtarı
+olamaz; anahtar tam sayı veya metin olmalıdır. <code>-&gt;name</code> veya <code>-&gt;value</code>
+değerini anahtar yapın.</p>
+<p><strong>Enum'a yeni durum eklemek veritabanını bozar mı?</strong> Sütun <code>VARCHAR</code> ise
+bozmaz. Mevcut satırlar eski değerlerini korur; yeni değer yalnızca yeni kayıtlarda görünür.</p>
+<p><strong>Saf enum ne zaman seçilir?</strong> Veritabanına yazılmayan, yalnızca kod içinde anlam
+taşıyan kümelerde. Örneğin para birimi hesaplama modu veya e-posta biçimi. Bu seçim projeye göre
+değişir.</p>
+
+</section>
+<section id="konu-11">
+<h2>11. readonly Özellikler ve Değişmez Değer Nesneleri</h2>
+
+<p>Bir tutarı üç ayrı değişkende taşımak (<code>$tutar</code>, <code>$birim</code>,
+<code>$kurus</code>) zamanla tutarsızlık üretir. Değer nesnesi, ilgili alanları tek bir değişmez
+pakette toplar. PHP 8.1'in <code>readonly</code> özellikleri ve 8.2'nin readonly sınıfları bu deseni
+dilin içine taşır.</p>
+<p>readonly özellik, yalnızca tanımlandığı sınıfın kapsamında bir kez yazılabilir. İkinci atama
+<code>Error</code> fırlatır. Bu kural, nesnenin oluşturulduktan sonra değişmediğini garanti eder;
+paylaşılan bir nesnenin başka bir kod tarafından sessizce bozulması imkânsız hâle gelir.</p>
+
+<h3>Başlatma kuralları</h3>
+<p>readonly özellik, bildirildiği sınıfın içinde başlatılmalıdır. Yapıcıda atama en yaygın yoldur.
+Atama yapılmazsa özellik "başlatılmamış" durumda kalır ve okunmaya çalışıldığında <code>Error</code>
+verir. Bu davranış, <code>null</code> ile "hiç atanmadı" arasındaki farkı korur.</p>
+<p>readonly özelliğe varsayılan değer verilemez; çünkü varsayılan, nesne oluşturulmadan önce yazılmış
+olurdu. Yapıcı parametresine varsayılan vermek başka şeydir: parametre değeri yapıcı içinde özelliğe
+atanır. <code>public function __construct(public readonly string $birim = 'TRY')</code> bu yüzden
+geçerlidir.</p>
+<p>readonly bir özelliğe dizi atandığında dizi değiştirilemez, ancak içindeki nesneler değiştirilebilir.
+readonly yalnızca yüzeysel bir kilit kurar; derin değişmezlik istiyorsanız içindeki nesneleri de
+readonly yapmalısınız. Bu ayrımı bilmemek, "readonly koydum ama veri değişti" şaşkınlığını üretir.</p>
+
+<h3>Kopyalayarak değiştirme</h3>
+<p>Değişmez nesnede bir alanı güncellemek için nesne kopyalanır ve yeni değerle yeniden oluşturulur.
+Buna "kopyala ve değiştir" denir. PHP'de <code>clone</code> sığ kopya üretir; readonly özellikler
+8.3'ten itibaren <code>__clone</code> içinde yeniden atanabilir. Daha okunur yol, anlamlı bir
+<code>with...()</code> metodu yazmaktır.</p>
+<p>Bu desen, denetim kaydı ve eşzamanlılık açısından değerlidir. Elinizdeki nesne değişmediği için
+başka bir hesaplama onu bozamaz. Değişiklik gerektiğinde yeni bir nesne doğar; eski nesne geçmişi
+temsil eder.</p>
+
+<div class="kod-blok" id="b02_readonly_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">para.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">final class</span> <span class="type">Para</span>
+{
+    <span class="kw">public function</span> <span class="fn">__construct</span>(
+        <span class="kw">public readonly</span> <span class="kw">int</span> $kurus,
+        <span class="kw">public readonly</span> <span class="kw">string</span> $birim = <span class="str">'TRY'</span>
+    ) {
+        <span class="kontrol">if</span> ($kurus &lt; <span class="num">0</span>) {
+            <span class="kontrol">throw new</span> <span class="type">InvalidArgumentException</span>(<span class="str">'Tutar negatif olamaz'</span>);
+        }
+    }
+
+    <span class="kw">public static function</span> <span class="fn">liradan</span>(<span class="kw">float</span> $tutar, <span class="kw">string</span> $birim = <span class="str">'TRY'</span>): <span class="kw">self</span>
+    {
+        <span class="kontrol">return new</span> <span class="kw">self</span>((<span class="kw">int</span>) <span class="fn">round</span>($tutar * <span class="num">100</span>), $birim);
+    }
+
+    <span class="kw">public function</span> <span class="fn">toplam</span>(<span class="type">Para</span> $diger): <span class="kw">self</span>
+    {
+        <span class="kontrol">if</span> ($diger-&gt;birim !== $this-&gt;birim) {
+            <span class="kontrol">throw new</span> <span class="type">DomainException</span>(<span class="str">'Para birimleri farklı'</span>);
+        }
+
+        <span class="kontrol">return new</span> <span class="kw">self</span>($this-&gt;kurus + $diger-&gt;kurus, $this-&gt;birim);
+    }
+
+    <span class="kw">public function</span> <span class="fn">bicim</span>(): <span class="kw">string</span>
+    {
+        <span class="kontrol">return</span> <span class="fn">sprintf</span>(<span class="str">'%s %.2f'</span>, $this-&gt;birim, $this-&gt;kurus / <span class="num">100</span>);
+    }
+}
+
+$fatura = <span class="type">Para</span>::<span class="fn">liradan</span>(<span class="num">1250.50</span>);
+$kdv = <span class="type">Para</span>::<span class="fn">liradan</span>(<span class="num">250.10</span>);
+<span class="kw">echo</span> $fatura-&gt;<span class="fn">toplam</span>($kdv)-&gt;<span class="fn">bicim</span>(), PHP_EOL;</code></pre>
+</div>
+</div>
+<p>Çıktı <code>TRY 1500.60</code>. Tutar kuruş cinsinden tam sayı olarak saklanır; ondalık sayıyla
+para hesaplamak yuvarlama hatası üretir. <code>liradan()</code> fabrikası, lira değerini kuruşa
+çevirirken yuvarlamayı tek yerde yapar. <code>toplam()</code> ise para birimi uyuşmazlığını daha
+hesap yapılmadan yakalar.</p>
+<p><code>$fatura-&gt;kurus = 1;</code> denemesi <code>Error: Cannot modify readonly property</code>
+verir. Aynı şekilde <code>unset($fatura-&gt;kurus)</code> da çalışmaz. Değişmezlik, sözleşme olarak
+çalışma zamanında uygulanır.</p>
+
+<h3>readonly sınıf ve sınırları</h3>
+<p>PHP 8.2 ile bir sınıfın tamamı <code>readonly class</code> olarak işaretlenebilir. Bu durumda tüm
+özellikler otomatik readonly olur; her birine ayrı ayrı yazmak gerekmez. Sınıf içinde statik özellik
+bulunamaz, çünkü statik özellikler sınıf düzeyinde değişebilir.</p>
+<p>readonly sınıflar kalıtım alabilir, ancak alt sınıf da readonly olmalıdır. Bu kural, değişmezliğin
+kalıtımla delinmesini önler. Arayüz uygulamak serbesttir; arayüz yalnızca metot imzalarını tanımlar.</p>
+<p>Değişmezlik her yerde doğru cevap değildir. Sık güncellenen sayaçlar, önbellek kayıtları ve büyük
+listeler yerinde değiştirilmek ister. Değer nesneleri ise tutar, tarih aralığı, koordinat, e-posta
+adresi gibi anlamlı ve küçük kümelerde parlar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Dizi, düz sınıf ve readonly değer nesnesi</caption>
+<thead><tr><th>Ölçüt</th><th>Dizi</th><th>Düz sınıf</th><th>readonly nesne</th></tr></thead>
+<tbody>
+<tr><td>Alan adı denetimi</td><td>Yok</td><td>Var</td><td>Var</td></tr>
+<tr><td>Değişmezlik</td><td>Yok</td><td>Elle</td><td>Dil düzeyinde</td></tr>
+<tr><td>Davranış ekleme</td><td>Zor</td><td>Var</td><td>Var</td></tr>
+<tr><td>Bellek maliyeti</td><td>Düşük</td><td>Orta</td><td>Orta</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>readonly özelliği yapıcı dışında, örneğin bir <code>setTutar()</code> metodunda atamaya çalışmak.
+Bu tasarım gereği imkânsızdır; hata ancak çalışma anında görülür. Değişiklik gerekiyorsa yeni nesne
+döndüren bir metot yazın: <code>public function tutarDegistir(int $kurus): self</code>.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Kuruş kaybolması</p>
+<p>Eskişehir'de bir eğitim kurumunun taksit hesabında tutarlar <code>float</code> olarak tutuluyordu.
+Üç taksitin toplamı ile peşin tutar arasında 0,01 TL fark çıkıyor, muhasebe her ay elle düzeltme
+yapıyordu.</p>
+<p>Ekip <code>Para</code> değer nesnesine geçiyor: tutarlar kuruş cinsinden <code>int</code>, para
+birimi readonly alan, toplama ve çarpma metotları tek yerde. Fark kapanıyor; düzeltme kaydı ortadan
+kalkıyor. Ders: para, ondalık sayı değil, ölçeklenmiş tam sayıdır.</p>
+</div>
+
+<h3>Değer nesnesinde doğrulama ve hata türü</h3>
+<p>Doğrulamanın yapıcıda yapılması, geçersiz nesnenin var olmasını engeller. Tutar negatifse nesne
+oluşmaz; <code>InvalidArgumentException</code> fırlatılır. Böylece sisteme giren her <code>Para</code>
+nesnesinin geçerli olduğu garanti edilir; kullanan kod tekrar kontrol yazmaz.</p>
+<p>Hangi istisnanın fırlatıldığı da bir tasarım kararıdır. Girdi biçimi hatalıysa
+<code>InvalidArgumentException</code>, iş kuralı ihlaliyse <code>DomainException</code> uygun düşer.
+Çağıran taraf bu ayrımı yakalayarak kullanıcıya farklı mesaj gösterebilir.</p>
+<p>Doğrulamayı yapıcıya koymak, bazen veritabanından gelen eski kayıtların yüklenmesini zorlaştırır.
+Negatif tutarlı tarihsel bir kayıt varsa nesne oluşturulamaz. Bu durumda ya göç ile veri düzeltilir ya
+da kural, iş gereksinimine göre gevşetilir. Kararı vermeden önce verinin gerçekten kurala uyduğunu
+doğrulayın.</p>
+<p>Doğrulama mesajları kullanıcıya değil, geliştiriciye yöneliktir. Kullanıcıya gösterilecek metin
+ayrı bir katmanda, alan adıyla birlikte üretilir. Böylece teknik ayrıntı sızmadan anlaşılır bir mesaj
+verilir.</p>
+
+<h3>Bellek ve kopyalama maliyeti</h3>
+<p>Değer nesnesi kullanmak, dizi kullanmaya göre daha fazla nesne oluşturur. Her <code>new</code>
+çağrısı bir başlık ve özellik tablosu ayırır. Buna karşılık dizi de kendi karma tablosunu taşır;
+fark çoğu uygulamada ölçülemeyecek kadar küçüktür. Bu fark, tipik bir istekte profil çıktısında
+görünmez; yalnızca sıcak döngülerde ve milyonlarca nesnede dikkate alınır.</p>
+<p>PHP dizileri kopyalarken tembel davranır: atama anında veri kopyalanmaz, yazma olduğunda kopyalanır.
+Bu davranış "copy on write" olarak bilinir. Değer nesneleri ise referansla taşınır; aynı nesneyi iki
+değişkene atadığınızda tek nesne vardır.</p>
+<p>readonly özellik, çalışma zamanında ek bir kilit nesnesi oluşturmaz. Denetim, yorumlayıcının
+özellik tablosundaki bir bayrakla yapılır. Bu yüzden okuma maliyeti normal özellik okumasıyla aynıdır.</p>
+<p>Performans sorunu yaşıyorsanız önce ölçün. Yüz binlerce küçük nesne oluşturan bir döngüde fark
+görünebilir; tipik bir istekte birkaç düzine nesne için fark yoktur. Erken optimizasyon, kodu
+karmaşıklaştırıp kazancı sıfırlayabilir. Ölçüm yapmadan karar vermeyin; sezgi bu ölçekte yanıltıcıdır.</p>
+<p>Daha önemli maliyet, yanlış modellemenin ürettiği hatalardır. Tutarın iki yerde farklı
+hesaplanması, bir kuruşluk sapmanın aylarca fark edilmemesi ve düzeltme kayıtlarının birikmesi bunların
+başında gelir. Bu hataların maliyeti, nesne başına birkaç baytla kıyaslanamaz.</p>
+<p>Bu nedenle karar ölçütü bellek değil, kuralın kaç yerde tekrarlandığıdır. Aynı doğrulama üç ayrı
+denetleyicide yazılıyorsa değer nesnesi kazandırır. Tek bir yerde kullanılan ve hiç değişmeyen bir
+alan için sınıf açmak gereksiz karmaşıklık üretir.</p>
+
+<h3>Sık sorulan sorular</h3>
+<p><strong>readonly özelliği sonradan doldurabilir miyim?</strong> Yalnızca sınıf kapsamındaki bir
+metottan ve yalnızca bir kez. Yapıcı dışında atama yapılacaksa özellik başlatılmamış olmalıdır.</p>
+<p><strong>readonly ile sabit arasındaki fark nedir?</strong> Sabit sınıf düzeyindedir ve tüm nesneler
+aynı değeri paylaşır. readonly özellik nesneye aittir; her nesne farklı değer taşıyabilir.</p>
+<p><strong>readonly dizinin içi neden değişebiliyor?</strong> Kilit yalnızca özelliğin kendisine
+atanan referansı korur. Derin değişmezlik için dizi yerine readonly nesnelerden oluşan bir koleksiyon
+kullanın.</p>
+<p><strong>readonly nesneler serileştirilebilir mi?</strong> Evet, <code>serialize()</code> ve
+<code>json_encode()</code> çalışır. Ancak geri yükleme sırasında yapıcı çalışmadığı için doğrulama
+atlanır; güvenilmeyen veriyi doğrudan çözmeyin.</p>
+
+</section>
+<section id="konu-12">
+<h2>12. Nullsafe Operatör ve null Yönetimi</h2>
+
+<p><code>null</code>, "değer yok" demektir. Ama yokluğun üç ayrı hâli vardır: alan hiç gönderilmemiş,
+alan gönderilmiş ama boş ve alan <code>null</code> olarak işaretlenmiş. Bu üçünü ayırmadan yazılan
+kod, kullanıcıya yanlış hata mesajı gösterir.</p>
+<p>PHP 8.0'ın nullsafe operatörü <code>?-&gt;</code>, zincirleme erişimde null kontrolünü kısaltır.
+<code>$musteri-&gt;adres-&gt;sehir</code> yazmak, adres null ise hata verir.
+<code>$musteri-&gt;adres?-&gt;sehir</code> ise adres null olduğunda tüm ifadeyi <code>null</code> yapar.</p>
+
+<h3>Kısa devre davranışı</h3>
+<p>Zincirde bir halka null olduğunda ifadenin geri kalanı hiç değerlendirilmez. Buna kısa devre denir.
+<code>$a?-&gt;b()-&gt;c()</code> ifadesinde <code>$a</code> null ise <code>b()</code> çağrılmaz ve
+<code>c()</code> aranmaz. Bu davranış, yan etkili metotlarda önemlidir: null durumunda metot
+çalışmadığı için beklenmedik kayıt oluşmaz.</p>
+<p>Nullsafe yalnızca <code>null</code> değerini atlar. Tanımsız değişkende veya tanımsız özellikte
+hata yine oluşur. Ayrıca yazma işleminde kullanılamaz; <code>$a?-&gt;b = 1;</code> geçersizdir. Operatör
+okuma zincirleri için tasarlanmıştır.</p>
+<p>Zincirin sonucu <code>null</code> olabileceği için, sonucu kullanan taraf yine kontrol etmelidir.
+<code>??</code> operatörü burada devreye girer: null ise varsayılan değer verir. Nullsafe ile
+<code>??</code> birlikte kullanıldığında okunur ve güvenli bir ifade ortaya çıkar.</p>
+
+<div class="kod-blok" id="b02_nullsafe_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">adres.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">final class</span> <span class="type">Adres</span>
+{
+    <span class="kw">public function</span> <span class="fn">__construct</span>(
+        <span class="kw">public readonly</span> <span class="kw">string</span> $sehir,
+        <span class="kw">public readonly</span> ?<span class="kw">string</span> $ilce = <span class="kw">null</span>
+    ) {
+    }
+}
+
+<span class="kw">final class</span> <span class="type">Musteri</span>
+{
+    <span class="kw">public function</span> <span class="fn">__construct</span>(
+        <span class="kw">public readonly</span> <span class="kw">string</span> $ad,
+        <span class="kw">public readonly</span> ?<span class="type">Adres</span> $adres = <span class="kw">null</span>
+    ) {
+    }
+}
+
+$musteri = <span class="kw">new</span> <span class="type">Musteri</span>(<span class="str">'Zeynep Kaya'</span>, <span class="kw">new</span> <span class="type">Adres</span>(<span class="str">'Bursa'</span>, <span class="str">'Nilüfer'</span>));
+
+<span class="kw">echo</span> $musteri-&gt;adres?-&gt;sehir ?? <span class="str">'Adres yok'</span>, PHP_EOL;
+<span class="kw">echo</span> $musteri-&gt;adres?-&gt;ilce ?? <span class="str">'İlçe yok'</span>, PHP_EOL;
+
+$bos = <span class="kw">new</span> <span class="type">Musteri</span>(<span class="str">'Ali Demir'</span>);
+<span class="kw">echo</span> $bos-&gt;adres?-&gt;sehir ?? <span class="str">'Adres yok'</span>, PHP_EOL;
+
+$ayar = [];
+$ayar[<span class="str">'tema'</span>] ??= <span class="str">'acik'</span>;
+<span class="kw">echo</span> $ayar[<span class="str">'tema'</span>], PHP_EOL;</code></pre>
+</div>
+</div>
+<p>Çıktı dört satırdır: <code>Bursa</code>, <code>Nilüfer</code>, <code>Adres yok</code>,
+<code>acik</code>. Son iki satır <code>??=</code> operatörünü gösterir: anahtar yoksa veya değeri
+null ise atama yapılır, varsa dokunulmaz. Yapılandırma varsayılanlarında bu operatör kısa ve
+yan etkisizdir.</p>
+<p><code>$bos-&gt;adres?-&gt;sehir</code> ifadesinde <code>adres</code> null olduğu için
+<code>sehir</code> özelliğine hiç erişilmez. <code>??</code> devreye girip varsayılan metni döndürür.
+Aynı ifadeyi nullsafe olmadan yazmak, "Attempt to read property on null" uyarısı üretir.</p>
+
+<h3>??, ?: ve isset arasındaki fark</h3>
+<p><code>??</code> yalnızca sol taraf null veya tanımsız olduğunda sağ tarafı döndürür.
+<code>?:</code> ise sol taraf "yanlış" sayılan her değerde (<code>0</code>, <code>""</code>,
+<code>false</code>, <code>[]</code>) sağ tarafa geçer. Form alanında <code>0</code> geçerli bir değer
+ise <code>?:</code> onu kaybeder.</p>
+<p><code>isset()</code> null için <code>false</code> döner; <code>array_key_exists()</code> ise
+anahtarın varlığını, değeri null olsa bile doğrular. "Gönderilmedi" ile "null gönderildi" ayrımı
+gerekiyorsa <code>array_key_exists()</code> kullanılır.</p>
+<p>Boş metin ile null ayrı şeylerdir. Veritabanında <code>NOT NULL DEFAULT ''</code> kullanılan bir
+sütunda null hiç görünmez; "boş" bilgisi boş metinle taşınır. Hangi durumun null, hangisinin boş metin
+olduğuna şema tasarımında karar verin ve bunu kodda tutarlı uygulayın.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — null kontrolünde üç operatör</caption>
+<thead><tr><th>İfade</th><th>Ne zaman sağa geçer</th><th>Tipik kullanım</th></tr></thead>
+<tbody>
+<tr><td>$a ?? $b</td><td>Yalnızca null veya tanımsız</td><td>Varsayılan değer</td></tr>
+<tr><td>$a ?: $b</td><td>Yanlış sayılan her değer</td><td>Boş metin yedeği</td></tr>
+<tr><td>$a ??= $b</td><td>Sol taraf null veya tanımsız</td><td>Yapılandırma doldurma</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Başlatılmamış tipli özellik</h3>
+<p>Tipli bir özellik değer atanmadan okunursa <code>Error</code> fırlatılır; <code>null</code>
+dönmez. Bu davranış bilinçlidir: "değer atanmadı" ile "değer null" farklı durumlardır. Nesnenin
+eksik kurulduğunu erken görmek, ileride null kontrolü yığını yazmaktan iyidir.</p>
+<p>Bu yüzden yapıcıda tüm zorunlu alanları atamak, isteğe bağlı alanları ise <code>?</code> ile
+nullable yapmak gerekir. Nullable alanın varsayılanı <code>null</code> olabilir; zorunlu alanın
+varsayılanı olmamalıdır.</p>
+<p>Nullsafe operatörünü her yere serpmek de bir koku işaretidir. Bir nesnenin birden çok alanı sürekli
+null kontrolünden geçiyorsa, model eksik demektir. Null yerine "boş nesne" (null object) deseni,
+davranışı tek yerde toplar ve çağıran kodu sadeleştirir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Nullsafe zincirinin sonucunu kontrol etmeden kullanmak:
+<code>strlen($musteri-&gt;adres?-&gt;sehir)</code>. Şehir null ise <code>strlen(null)</code> çağrısı
+8.1'den itibaren kullanımdan kaldırma uyarısı üretir. Önce <code>?? ''</code> ile varsayılan verin
+veya açıkça null kontrolü yapın.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi kontrol listesi</p>
+<ul>
+<li>Her nullable alan imzada <code>?</code> ile gösterilmiş mi?</li>
+<li>Zorunlu alanlar yapıcıda atanıyor mu?</li>
+<li><code>?:</code> yerine <code>??</code> kullanılması gereken yerler ayrılmış mı?</li>
+<li>Formda "gönderilmedi" ve "boş" durumları ayrı ele alınıyor mu?</li>
+<li>Nullsafe zincirinin sonucu kullanılmadan önce güvenceye alınmış mı?</li>
+</ul>
+</div>
+
+<h3>İç içe dizilerde güvenli okuma</h3>
+<p>JSON'dan çözülen veri çoğu zaman iç içe dizidir. <code>$veri['adres']['sehir']</code> yazmak,
+anahtarlardan biri yoksa uyarı üretir. <code>$veri['adres']['sehir'] ?? null</code> ise zincir
+boyunca eksik anahtarı sessizce null kabul eder. Çünkü <code>??</code> operatörü, sağ tarafı
+değerlendirmeden önce sol tarafın varlığını isset semantiğiyle denetler.</p>
+<p>Bu kısalık kullanışlıdır ama kör nokta yaratır: eksik alan ile null alan aynı sonucu verir. Alanın
+gerçekten gönderilmesi gerekiyorsa <code>array_key_exists()</code> ile ayrı kontrol yapın. Özellikle
+"alanı boş bıraktı" ile "alanı hiç göndermedi" arasındaki fark, form doğrulamasında farklı mesaj
+gerektirir.</p>
+<p>Daha büyük yapılarda diziyi doğrudan dolaşmak yerine, gelen veriyi bir DTO nesnesine dönüştüren
+tek bir eşleyici yazın. Eşleyici, zorunlu alanları kontrol eder ve tipleri dönüştürür. İş mantığı
+artık <code>??</code> zincirleriyle değil, tipli nesneyle çalışır.</p>
+<p>API yanıtı üretirken de aynı disiplin geçerlidir. İç modelde null olan alanı yanıta koymamak,
+istemcide "alan yok" hatasına yol açar. Sözleşmede alanın her zaman bulunacağını belirtiyorsanız,
+null değeri açıkça gönderin veya varsayılanla doldurun.</p>
+<p>Yanıt şemasını test etmek, bu tür sessiz kırılmaları yakalar. Bir test, beklenen anahtarların
+tümünün yanıtta bulunduğunu doğrular; başka bir test null değerin korunduğunu kontrol eder. Böylece
+alanı yanlışlıkla gizleyen bir değişiklik, dağıtımdan önce görünür olur.</p>
+<p>Günlükleme tarafında da null değerleri ayırt edin. Boş metin ile null aynı satırda aynı görünürse,
+üretimdeki bir sorunun kaynağını bulmak zorlaşır. Günlük biçiminde <code>null</code> değerini özel bir
+işaretle yazmak, sonradan yapılan aramalarda zaman kazandırır.</p>
+
+<h3>Sık sorulan sorular</h3>
+<p><strong>Nullsafe operatörü metot çağrısında da çalışır mı?</strong> Evet.
+<code>$nesne?-&gt;metot()</code> nesne null ise metodu çağırmaz ve null döner.</p>
+<p><strong>Nullsafe yazma için neden kullanılamıyor?</strong> Çünkü yazma hedefi belirsiz kalır: null
+bir zincire değer atamak, sessizce hiçbir şey yapmak anlamına gelirdi. Dil bu belirsizliği kabul
+etmez.</p>
+<p><strong>Veritabanında null mu, boş metin mi?</strong> "Bilinmiyor" anlamı taşıyan alanlar null,
+"değer yok ama biliniyor" anlamı taşıyan alanlar boş metin olabilir. Kararı şemada verin ve
+sorgularda <code>IS NULL</code> ile <code>= ''</code> ayrımını koruyun.</p>
+<p><strong>Nullsafe operatörü dizilerde çalışır mı?</strong> Hayır, yalnızca nesne özellikleri ve
+metot çağrıları içindir. Dizilerde <code>??</code> kullanın; <code>$dizi['alan'] ?? null</code>
+eksik anahtarda uyarı üretmez.</p>
+
+</section>
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. PHP'de değişken nasıl tanımlanır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Anahtar kelime gerekmez; $ad = değer; yeterlidir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Sekiz tür hangileridir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> int, float, string, bool, array, object, null, resource.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Neden açık tür dönüşümü yeğlenir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kendiliğinden dönüşüm sürpriz sonuç üretir; (int) gibi açık çevrim okunur.</p>
+</details></div></div>
+
+<div class="soru"><p>4. == ile === arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> == türü çevirir, === hem değeri hem türü karşılaştırır.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Sabit nasıl tanımlanır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> define("KDV", 0.20) veya const KDV = 0.20; ile; $ işareti almaz.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Fonksiyon içindeki değişken dışarıdan görünür mü?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Görünmez; değer parametre olarak geçirilir.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Değişkenler nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> PHP'de değişken tanımlamak için anahtar kelime gerekmez.</p>
+</details></div></div>
+<div class="soru"><p>8. Türler neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sekiz tür vardır: int, float, string, bool, array, object, null ve resource.</p>
+</details></div></div>
+<div class="soru"><p>9. Tür Dönüşümü hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> PHP gerekli yerde türü kendiliğinden çevirir; buna gevşek türleme denir.</p>
+</details></div></div>
+<div class="soru"><p>10. Karşılaştırma konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> == değerleri karşılaştırırken türü çevirir; === hem değeri hem türü karşılaştırır.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">PHP&#x27;ye Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. PHP Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Sunucu ve Yorumlayıcı</a></li><li><a href="bolum_01.html#konu-3">3. Kurulum ve İlk Betik</a></li><li><a href="bolum_01.html#konu-4">4. Sözdizimi Kuralları</a></li><li><a href="bolum_01.html#konu-5">5. Hataları Görmek</a></li><li><a href="bolum_01.html#konu-6">6. Sağlam Başlangıç</a></li><li><a href="bolum_01.html#konu-7">7. PHP&#x27;nin Çalışma Modeli</a></li><li><a href="bolum_01.html#konu-8">8. Dosya ve Dizin Yapısı</a></li><li><a href="bolum_01.html#konu-9">9. Geliştirme Ayarları</a></li><li><a href="bolum_01.html#konu-10">10. PHP 8.3&#x27;ün Getirdikleri ve Sürüm Yönetimi</a></li><li><a href="bolum_01.html#konu-11">11. Katı Tür Denetimi: declare(strict_types=1)</a></li><li><a href="bolum_01.html#konu-12">12. Composer, PSR-4 ve Otomatik Yükleme</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Değişkenler ve Veri Türleri</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Değişkenler</a></li><li><a href="bolum_02.html#konu-2">2. Türler</a></li><li><a href="bolum_02.html#konu-3">3. Tür Dönüşümü</a></li><li><a href="bolum_02.html#konu-4">4. Karşılaştırma</a></li><li><a href="bolum_02.html#konu-5">5. Sabitler</a></li><li><a href="bolum_02.html#konu-6">6. Kapsam</a></li><li><a href="bolum_02.html#konu-7">7. Tür Bildirimi</a></li><li><a href="bolum_02.html#konu-8">8. Dizi Fonksiyonları</a></li><li><a href="bolum_02.html#konu-9">9. Null ve Boş</a></li><li><a href="bolum_02.html#konu-10">10. Enum&#x27;lar: Anlam Taşıyan Sabit Kümeleri</a></li><li><a href="bolum_02.html#konu-11">11. readonly Özellikler ve Değişmez Değer Nesneleri</a></li><li><a href="bolum_02.html#konu-12">12. Nullsafe Operatör ve null Yönetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Karar ve Döngüler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Koşullar</a></li><li><a href="#" data-kilit="1">2. switch ve match</a></li><li><a href="#" data-kilit="1">3. Döngüler</a></li><li><a href="#" data-kilit="1">4. foreach</a></li><li><a href="#" data-kilit="1">5. Döngüyü Azaltmak</a></li><li><a href="#" data-kilit="1">6. Sonsuz Döngü</a></li><li><a href="#" data-kilit="1">7. Döngüde Erken Çıkış</a></li><li><a href="#" data-kilit="1">8. Match ile Eşleme</a></li><li><a href="#" data-kilit="1">9. Sayfalama Mantığı</a></li><li><a href="#" data-kilit="1">10. Üreteçler ve Bellek Dostu Yineleme</a></li><li><a href="#" data-kilit="1">11. İç İçe Döngüler ve Kartezyen Çarpım Tuzakları</a></li><li><a href="#" data-kilit="1">12. Durum Makinesi: Döngü Yerine Geçiş Tablosu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Fonksiyonlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tanım ve Çağrı</a></li><li><a href="#" data-kilit="1">2. Parametreler</a></li><li><a href="#" data-kilit="1">3. Ok Fonksiyonları</a></li><li><a href="#" data-kilit="1">4. Yan Etki</a></li><li><a href="#" data-kilit="1">5. Belgeleme</a></li><li><a href="#" data-kilit="1">6. Test Edilebilirlik</a></li><li><a href="#" data-kilit="1">7. Saf Fonksiyon</a></li><li><a href="#" data-kilit="1">8. Değer ve Referans</a></li><li><a href="#" data-kilit="1">9. Adlandırılmış Argüman</a></li><li><a href="#" data-kilit="1">10. Birinci Sınıf Çağrılabilirler ve Closure Bağlama</a></li><li><a href="#" data-kilit="1">11. Dönüş Tipi Sözleşmeleri: void, never ve static</a></li><li><a href="#" data-kilit="1">12. Fonksiyon Kompozisyonu ve Boru Hattı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Metin ve Dizi İşlevleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Metin İşlevleri</a></li><li><a href="#" data-kilit="1">2. Çok Baytlı Metin</a></li><li><a href="#" data-kilit="1">3. Dizi İşlevleri</a></li><li><a href="#" data-kilit="1">4. Çok Boyutlu Diziler</a></li><li><a href="#" data-kilit="1">5. Biçimlendirme</a></li><li><a href="#" data-kilit="1">6. Çıktıyı Kaçırmak</a></li><li><a href="#" data-kilit="1">7. Türkçe Metin İşlemleri</a></li><li><a href="#" data-kilit="1">8. Metin Temizleme</a></li><li><a href="#" data-kilit="1">9. Dizi Sıralama</a></li><li><a href="#" data-kilit="1">10. Düzenli İfadelerle Doğrulama ve Metin Ayrıştırma</a></li><li><a href="#" data-kilit="1">11. JSON ile Veri Alışverişi</a></li><li><a href="#" data-kilit="1">12. Türkçe Metin Normalizasyonu ve Arama Anahtarı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Form Verisi ve Süper Küreseller</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. GET ve POST</a></li><li><a href="#" data-kilit="1">2. Süper Küreseller</a></li><li><a href="#" data-kilit="1">3. Girdiyi Okumak</a></li><li><a href="#" data-kilit="1">4. Doğrulama</a></li><li><a href="#" data-kilit="1">5. Kaçış</a></li><li><a href="#" data-kilit="1">6. Form Riskleri</a></li><li><a href="#" data-kilit="1">7. Süper Küresel Doğrulama</a></li><li><a href="#" data-kilit="1">8. Çoklu Seçim</a></li><li><a href="#" data-kilit="1">9. Dosya Yükleme Alanı</a></li><li><a href="#" data-kilit="1">10. E-posta ve URL Doğrulaması</a></li><li><a href="#" data-kilit="1">11. CSRF Belirteci: Formu Sahibinden Ayırmak</a></li><li><a href="#" data-kilit="1">12. Çok Adımlı Form ve Oturumda Taslak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Oturum ve Çerezler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Durum Nedir?</a></li><li><a href="#" data-kilit="1">2. Çerezler</a></li><li><a href="#" data-kilit="1">3. Oturum</a></li><li><a href="#" data-kilit="1">4. Oturum Güvenliği</a></li><li><a href="#" data-kilit="1">5. Çerez Ayarları</a></li><li><a href="#" data-kilit="1">6. Flash Mesaj</a></li><li><a href="#" data-kilit="1">7. Oturum Başlatma</a></li><li><a href="#" data-kilit="1">8. Flash Mesaj Deseni</a></li><li><a href="#" data-kilit="1">9. Çerez Ayarları</a></li><li><a href="#" data-kilit="1">10. Oturum Sabitleme ve Kimlik Yenileme</a></li><li><a href="#" data-kilit="1">11. Çerez Ayarları: HttpOnly, Secure ve SameSite</a></li><li><a href="#" data-kilit="1">12. Oturum Verisini Veritabanında Saklamak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dosya İşlemleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dosya Okuma</a></li><li><a href="#" data-kilit="1">2. Dosya Yazma</a></li><li><a href="#" data-kilit="1">3. Dosya Yükleme</a></li><li><a href="#" data-kilit="1">4. Yükleme Güvenliği</a></li><li><a href="#" data-kilit="1">5. İzinler</a></li><li><a href="#" data-kilit="1">6. Günlük Dosyası</a></li><li><a href="#" data-kilit="1">7. Dosya Yolu Güvenliği</a></li><li><a href="#" data-kilit="1">8. Kilitli Yazma</a></li><li><a href="#" data-kilit="1">9. Yükleme Klasörü</a></li><li><a href="#" data-kilit="1">10. MIME Doğrulaması ve Güvenli Dosya Yükleme</a></li><li><a href="#" data-kilit="1">11. CSV Okuma ve Yazma</a></li><li><a href="#" data-kilit="1">12. SplFileObject ve Büyük Dosyalar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">MySQL&#x27;e Giriş</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Temel Kavramlar</a></li><li><a href="#" data-kilit="1">2. Bağlantı</a></li><li><a href="#" data-kilit="1">3. Veritabanı ve Tablo</a></li><li><a href="#" data-kilit="1">4. Sütun Türleri</a></li><li><a href="#" data-kilit="1">5. Anahtar ve İlişki</a></li><li><a href="#" data-kilit="1">6. Normalizasyon</a></li><li><a href="#" data-kilit="1">7. Şema Tasarımı</a></li><li><a href="#" data-kilit="1">8. İndeks Seçimi</a></li><li><a href="#" data-kilit="1">9. Karakter Kümesi</a></li><li><a href="#" data-kilit="1">10. Depolama Motorları: InnoDB ve MyISAM</a></li><li><a href="#" data-kilit="1">11. Yabancı Anahtar ve ON DELETE Davranışları</a></li><li><a href="#" data-kilit="1">12. Kullanıcı Yetkileri: En Az Yetki İlkesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">SQL Sorguları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. SELECT</a></li><li><a href="#" data-kilit="1">2. WHERE</a></li><li><a href="#" data-kilit="1">3. Sıralama ve Sayfalama</a></li><li><a href="#" data-kilit="1">4. Toplama ve Gruplama</a></li><li><a href="#" data-kilit="1">5. JOIN</a></li><li><a href="#" data-kilit="1">6. Sorguyu Açıklamak</a></li><li><a href="#" data-kilit="1">7. Sorgu Planı Okumak</a></li><li><a href="#" data-kilit="1">8. Toplu İşlem</a></li><li><a href="#" data-kilit="1">9. Güvenli Sorgu Kalıbı</a></li><li><a href="#" data-kilit="1">10. N+1 Sorgu Sorunu ve JOIN Çözümü</a></li><li><a href="#" data-kilit="1">11. Tam Metin Arama: FULLTEXT</a></li><li><a href="#" data-kilit="1">12. Pencere Fonksiyonları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">PDO ile Veritabanı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden PDO?</a></li><li><a href="#" data-kilit="1">2. Bağlantı</a></li><li><a href="#" data-kilit="1">3. Sorgu Çalıştırma</a></li><li><a href="#" data-kilit="1">4. Parametre Bağlama</a></li><li><a href="#" data-kilit="1">5. Sonuç Okuma</a></li><li><a href="#" data-kilit="1">6. İşlem</a></li><li><a href="#" data-kilit="1">7. Bağlantı Yönetimi</a></li><li><a href="#" data-kilit="1">8. İşlem Yönetimi</a></li><li><a href="#" data-kilit="1">9. Toplu Sorgu</a></li><li><a href="#" data-kilit="1">10. Savepoint&#x27;ler ve İç İçe İşlemler</a></li><li><a href="#" data-kilit="1">11. PDO Hata Yönetimi: ERRMODE ve SQLSTATE</a></li><li><a href="#" data-kilit="1">12. Hazır Sorgu Motoru ve Emulate Prepares</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">CRUD Uygulaması</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. CRUD Akışı</a></li><li><a href="#" data-kilit="1">2. Listeleme</a></li><li><a href="#" data-kilit="1">3. Ekleme</a></li><li><a href="#" data-kilit="1">4. Güncelleme</a></li><li><a href="#" data-kilit="1">5. Silme</a></li><li><a href="#" data-kilit="1">6. Dosya Düzeni</a></li><li><a href="#" data-kilit="1">7. Liste Sayfası</a></li><li><a href="#" data-kilit="1">8. Form ve İşleme Ayrımı</a></li><li><a href="#" data-kilit="1">9. Güvenli Silme</a></li><li><a href="#" data-kilit="1">10. Depo Sınıfıyla CRUD Katmanı</a></li><li><a href="#" data-kilit="1">11. İşlemlerle Çok Tablolu Kayıt</a></li><li><a href="#" data-kilit="1">12. Uçtan Uca CRUD Kontrolü</a></li><li><a href="#" data-kilit="1">13. Sayfalama, Arama ve Kararlı Sıralama</a></li><li><a href="#" data-kilit="1">14. CSV Dışa Aktarma ve Bellek Sınırı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">SQL Enjeksiyonu ve Güvenli Sorgu</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Enjeksiyon</a></li><li><a href="#" data-kilit="1">2. Hazır Sorgu</a></li><li><a href="#" data-kilit="1">3. Ad Güvenliği</a></li><li><a href="#" data-kilit="1">4. En Az Yetki</a></li><li><a href="#" data-kilit="1">5. Hata Mesajı</a></li><li><a href="#" data-kilit="1">6. Katmanlı Savunma</a></li><li><a href="#" data-kilit="1">7. Enjeksiyonun Anatomisi</a></li><li><a href="#" data-kilit="1">8. Beyaz Liste</a></li><li><a href="#" data-kilit="1">9. Hata Mesajı Sızıntısı</a></li><li><a href="#" data-kilit="1">10. PDO Bağlantısı, DSN ve Hata Modu</a></li><li><a href="#" data-kilit="1">11. Dinamik IN Listesi ve Toplu Parametreler</a></li><li><a href="#" data-kilit="1">12. Enjeksiyon Denetimi ve Savunma Testi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kimlik Doğrulama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Giriş Akışı</a></li><li><a href="#" data-kilit="1">2. Parola Saklama</a></li><li><a href="#" data-kilit="1">3. Doğrulama</a></li><li><a href="#" data-kilit="1">4. Oturum Yenileme</a></li><li><a href="#" data-kilit="1">5. Deneme Sınırı</a></li><li><a href="#" data-kilit="1">6. Çıkış</a></li><li><a href="#" data-kilit="1">7. Parola Saklama</a></li><li><a href="#" data-kilit="1">8. Giriş Akışı</a></li><li><a href="#" data-kilit="1">9. Yetki Kontrolü</a></li><li><a href="#" data-kilit="1">10. Kayıt Akışı ve E-posta Doğrulama Belirteci</a></li><li><a href="#" data-kilit="1">11. Beni Hatırla Çerezi ve Belirteç Döndürme</a></li><li><a href="#" data-kilit="1">12. CSRF Belirteci ve Form Bütünlüğü</a></li><li><a href="#" data-kilit="1">13. Giriş Denemelerini Sınırlamak</a></li><li><a href="#" data-kilit="1">14. Parola Sıfırlama Akışı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yetkilendirme ve Roller</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Rol ve İzin</a></li><li><a href="#" data-kilit="1">2. Rol Matrisi</a></li><li><a href="#" data-kilit="1">3. Sunucu Kontrolü</a></li><li><a href="#" data-kilit="1">4. Sahiplik</a></li><li><a href="#" data-kilit="1">5. Arayüz</a></li><li><a href="#" data-kilit="1">6. Denetim Günlüğü</a></li><li><a href="#" data-kilit="1">7. Rol Matrisi</a></li><li><a href="#" data-kilit="1">8. Sahiplik Kontrolü</a></li><li><a href="#" data-kilit="1">9. Denetim Günlüğü</a></li><li><a href="#" data-kilit="1">10. Enum ile Roller ve İzin Modeli</a></li><li><a href="#" data-kilit="1">11. Politika Sınıfı ve Merkezî Yetki Kontrolü</a></li><li><a href="#" data-kilit="1">12. Sahiplik Kontrolü ve Kayıt Düzeyi Yetki</a></li><li><a href="#" data-kilit="1">13. Yetki Matrisini Test Etmek</a></li><li><a href="#" data-kilit="1">14. Denetim Günlüğü ve Yetki Değişiklikleri</a></li><li><a href="#" data-kilit="1">15. Çoklu Kiracı İzolasyonu</a></li><li><a href="#" data-kilit="1">16. Yetkilendirme Teslim Kontrolü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Şablonlama ve Yapı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Şablon Nedir?</a></li><li><a href="#" data-kilit="1">2. include ve require</a></li><li><a href="#" data-kilit="1">3. Layout</a></li><li><a href="#" data-kilit="1">4. Şablonda Kaçış</a></li><li><a href="#" data-kilit="1">5. Bileşen Parçası</a></li><li><a href="#" data-kilit="1">6. Klasör Yapısı</a></li><li><a href="#" data-kilit="1">7. Layout ve Parça</a></li><li><a href="#" data-kilit="1">8. Şablonda Kaçırma</a></li><li><a href="#" data-kilit="1">9. Alternatif Sözdizimi</a></li><li><a href="#" data-kilit="1">10. İsim Alanları ve PSR-4 Autoload</a></li><li><a href="#" data-kilit="1">11. Composer ve Kilit Dosyası</a></li><li><a href="#" data-kilit="1">12. Basit Yönlendirici ve Ön Denetleyici</a></li><li><a href="#" data-kilit="1">13. MVC Klasör Düzeni ve Önyükleme</a></li><li><a href="#" data-kilit="1">14. Şablon Katmanı ve Layout</a></li><li><a href="#" data-kilit="1">15. Hata Sayfaları ve Tutarlı Durum Kodları</a></li><li><a href="#" data-kilit="1">16. Statik Varlıkları Sürümlemek</a></li><li><a href="#" data-kilit="1">17. Parçalarla Tekrarlanan Arayüzü Toplamak</a></li><li><a href="#" data-kilit="1">18. Varlık ve Şablon Kontrol Listesi</a></li><li><a href="#" data-kilit="1">19. Yapı ve Şablon Teslim Kontrolü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Günlük</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hata Düzeyleri</a></li><li><a href="#" data-kilit="1">2. Gösterim ve Günlük</a></li><li><a href="#" data-kilit="1">3. İstisna Yakalama</a></li><li><a href="#" data-kilit="1">4. Özel İşleyici</a></li><li><a href="#" data-kilit="1">5. Günlük Satırı</a></li><li><a href="#" data-kilit="1">6. Kullanıcı Mesajı</a></li><li><a href="#" data-kilit="1">7. Hata Düzeyleri</a></li><li><a href="#" data-kilit="1">8. İstisna Yakalama</a></li><li><a href="#" data-kilit="1">9. Günlük Satırı</a></li><li><a href="#" data-kilit="1">10. .env Dosyası ve Ortam Ayrımı</a></li><li><a href="#" data-kilit="1">11. Yapılandırma Sınıfı ve Doğrulama</a></li><li><a href="#" data-kilit="1">12. Yapılandırılmış Günlük ve Korelasyon Kimliği</a></li><li><a href="#" data-kilit="1">13. Günlük Döndürme ve Saklama</a></li><li><a href="#" data-kilit="1">14. Ölümcül Hatalar ve 500 Sayfası</a></li><li><a href="#" data-kilit="1">15. İzleme, Sağlık Ucu ve Uyarı Eşikleri</a></li><li><a href="#" data-kilit="1">16. Hata Yönetimi Kontrol Listesi</a></li><li><a href="#" data-kilit="1">17. Üretim Hata Ayıklama Provası</a></li><li><a href="#" data-kilit="1">18. Yapılandırma ve Günlük Denetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Kalite</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Türleri</a></li><li><a href="#" data-kilit="1">2. PHPUnit Kurulumu</a></li><li><a href="#" data-kilit="1">3. Birim Testi</a></li><li><a href="#" data-kilit="1">4. Entegrasyon Testi</a></li><li><a href="#" data-kilit="1">5. Statik Analiz</a></li><li><a href="#" data-kilit="1">6. Sürekli Tümleştirme</a></li><li><a href="#" data-kilit="1">7. Birim Testi</a></li><li><a href="#" data-kilit="1">8. Entegrasyon Testi</a></li><li><a href="#" data-kilit="1">9. Statik Analiz</a></li><li><a href="#" data-kilit="1">10. Test Veritabanı ve İşlem Geri Alma</a></li><li><a href="#" data-kilit="1">11. Veri Sağlayıcı ve Sınır Durumları</a></li><li><a href="#" data-kilit="1">12. Kapsam Ölçümü ve Anlamlı Eşik</a></li><li><a href="#" data-kilit="1">13. Sürekli Tümleştirme Kapısı</a></li><li><a href="#" data-kilit="1">14. Statik Analiz ve Kod Standardı</a></li><li><a href="#" data-kilit="1">15. Test Verisi ve Gizlilik</a></li><li><a href="#" data-kilit="1">16. Kırılgan Testler ve Karantina</a></li><li><a href="#" data-kilit="1">17. Test ve Kalite Kontrol Listesi</a></li><li><a href="#" data-kilit="1">18. Test Ortamını Korumak</a></li><li><a href="#" data-kilit="1">19. Kalite Raporu ve Eğilim</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yayınlama ve Bakım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yayın Öncesi</a></li><li><a href="#" data-kilit="1">2. Ayar Dosyası</a></li><li><a href="#" data-kilit="1">3. Dosya İzinleri</a></li><li><a href="#" data-kilit="1">4. Yedekleme</a></li><li><a href="#" data-kilit="1">5. İzleme</a></li><li><a href="#" data-kilit="1">6. Bakım Takvimi</a></li><li><a href="#" data-kilit="1">7. Yayın Kontrolü</a></li><li><a href="#" data-kilit="1">8. Dosya İzinleri</a></li><li><a href="#" data-kilit="1">9. Yedek ve Geri Yükleme</a></li><li><a href="#" data-kilit="1">10. mysqldump ile Mantıksal Yedek</a></li><li><a href="#" data-kilit="1">11. Geri Yükleme Provası ve Kurtarma Süresi</a></li><li><a href="#" data-kilit="1">12. Sıfır Kesintili Dağıtım</a></li><li><a href="#" data-kilit="1">13. Şema Geçişlerini Sürümlemek</a></li><li><a href="#" data-kilit="1">14. Yavaş Sorgu Günlüğü ve Sorgu Analizi</a></li><li><a href="#" data-kilit="1">15. İndeks Bakımı ve Şişkinlik</a></li><li><a href="#" data-kilit="1">16. Yedeklerin Uzak Kopyası ve Saklama</a></li><li><a href="#" data-kilit="1">17. Olay Müdahalesi ve Yayın Kontrol Listesi</a></li><li><a href="#" data-kilit="1">18. Kapasite Planlaması</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Blog Uygulaması</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam</a></li><li><a href="#" data-kilit="1">2. Şema</a></li><li><a href="#" data-kilit="1">3. Çekirdek CRUD</a></li><li><a href="#" data-kilit="1">4. Kimlik ve Yetki</a></li><li><a href="#" data-kilit="1">5. Teslim</a></li><li><a href="#" data-kilit="1">6. Değerlendirme</a></li><li><a href="#" data-kilit="1">7. Proje Şeması</a></li><li><a href="#" data-kilit="1">8. Yazar Paneli</a></li><li><a href="#" data-kilit="1">9. Teslim Kontrolü</a></li><li><a href="#" data-kilit="1">10. Tam Metin Arama</a></li><li><a href="#" data-kilit="1">11. N+1 Sorgu Sorunu ve JOIN Çözümü</a></li><li><a href="#" data-kilit="1">12. EXPLAIN ile Sorgu Planını Okumak</a></li><li><a href="#" data-kilit="1">13. HTTP Önbellek Başlıkları</a></li><li><a href="#" data-kilit="1">14. Arama Sayfası ve Sonuç Sıralaması</a></li><li><a href="#" data-kilit="1">15. Yayın Öncesi Güvenlik Son Kontrolü</a></li><li><a href="#" data-kilit="1">16. Devir Teslim Notu</a></li><li><a href="#" data-kilit="1">17. Kapanış: Ölçülebilir Bir Sonraki Adım</a></li><li><a href="#" data-kilit="1">18. Uçtan Uca Yayın Provası</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>PHP &amp; MySQL ile Web Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

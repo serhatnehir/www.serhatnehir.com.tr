@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 2 — Arama Algoritmaları | Yapay Zeka</title>
+<meta name="description" content="Durum uzayı modellemesini, BFS ve DFS'i, maliyetli aramayı ve arama karmaşıklığını inceliyoruz."/>
+<meta name="author" content="Yapay Zeka"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/yapay_zeka.epub" data-pdf="../indir/yapay_zeka.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Yapay Zeka</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Arama Algoritmaları</h1>
+<p class="bolum-baslik__ozet">Durum uzayı modellemesini, BFS ve DFS'i, maliyetli aramayı ve arama karmaşıklığını inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Bir problemi durum, başlangıç, hedef ve maliyetle modelleyebilecek,</li>
+<li>BFS ile DFS arasındaki bellek ve garanti farkını açıklayabilecek,</li>
+<li>Kenar maliyeti olduğunda UCS kullanabilecek,</li>
+<li>Ağaç arama ile grafik arama arasındaki farkı bilecek,</li>
+<li>Arama karmaşıklığını b<sup>d</sup> ile hesaplayabilecek,</li>
+<li>Büyük uzayda sezgisel aramanın neden zorunlu olduğunu açıklayabilecek.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Arama Problemi</h2>
+
+<p>Arama, bir başlangıç durumundan hedef duruma giden eylem dizisini bulmaktır. Problem dört
+parçayla tanımlanır: durumlar, başlangıç, hedef testi ve eylem maliyeti. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img src="../gorseller/sekil_2_1.svg" alt="Durum uzayında düğümler ve geçişler." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Sekiz düğümlü, ağırlıklı kenarlı örnek durum uzayı.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">problem.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kontrol">class</span> Problem:
+    <span class="kontrol">def</span> __init__(self, baslangic, hedef, komsular, maliyet):
+        self.baslangic = baslangic
+        self.hedef = hedef
+        self.komsular = komsular      <span class="com"># durum -&gt; [(durum, eylem)]</span>
+        self.maliyet = maliyet        <span class="com"># (durum, eylem) -&gt; sayı</span>
+
+    <span class="kontrol">def</span> hedef_mi(self, durum):
+        <span class="kontrol">return</span> durum == self.hedef</code></pre>
+</div>
+</div>
+<h3>Modelleme kararı</h3>
+<p>Aynı iş problemi farklı durum uzaylarıyla modellenebilir. Durumu neyin temsil ettiği, aramanın
+büyüklüğünü ve çözümün anlamını belirler. Bu bir mühendislik kararıdır, formül değildir.</p>
+
+</section>
+
+<section id="konu-2">
+<h2>2. Kör Arama: BFS ve DFS</h2>
+
+<p>Kör arama, hedefe dair tahmin kullanmaz. Yalnızca grafik yapısını izler. İki temel strateji,
+hangi düğümün önce açılacağını belirleyen veri yapısıyla ayrılır. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<figure id="sekil-2-2">
+<img src="../gorseller/sekil_2_2.svg" alt="BFS ve DFS karşılaştırması." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Kuyruk ve yığın veri yapılarının arama sırasına etkisi.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bfs.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kontrol">from</span> collections <span class="kontrol">import</span> deque
+
+<span class="kontrol">def</span> bfs(problem):
+    kuyruk = <span class="fn">deque</span>([(problem.baslangic, [])])
+    gorulen = {problem.baslangic}
+    <span class="kontrol">while</span> kuyruk:
+        durum, yol = kuyruk.<span class="fn">popleft</span>()
+        <span class="kontrol">if</span> problem.<span class="fn">hedef_mi</span>(durum):
+            <span class="kontrol">return</span> yol
+        <span class="kontrol">for</span> komsu, eylem <span class="kw">in</span> problem.<span class="fn">komsular</span>(durum):
+            <span class="kontrol">if</span> komsu <span class="kw">not</span> <span class="kw">in</span> gorulen:
+                gorulen.<span class="fn">add</span>(komsu)
+                kuyruk.<span class="fn">append</span>((komsu, yol + [eylem]))
+    <span class="kontrol">return</span> <span class="kw">None</span></code></pre>
+</div>
+</div>
+<h3>Hangi durumda hangisi?</h3>
+<p>BFS en az adımlı çözümü garanti eder ama belleği dallanma sayısıyla üstel büyür. DFS bellekte
+tutumludur ama döngüye girebilir ve en kısa yolu garanti etmez.</p>
+
+</section>
+
+<section id="konu-3">
+<h2>3. Maliyetli Arama: UCS</h2>
+
+<p>Kenarlar farklı maliyet taşıyorsa “en az adım” yanlış ölçüttür. Tekdüze maliyetli arama, açık
+kümeyi toplam maliyete göre sıralar.</p>
+<figure id="sekil-2-3">
+<img src="../gorseller/sekil_2_3.svg" alt="UCS adım adım tablo." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Açık kümenin maliyete göre sıralanması ve hedefe varış.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ucs.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kontrol">import</span> heapq
+
+<span class="kontrol">def</span> ucs(problem):
+    yigin = [(<span class="num">0</span>, problem.baslangic, [])]
+    en_iyi = {problem.baslangic: <span class="num">0</span>}
+    <span class="kontrol">while</span> yigin:
+        maliyet, durum, yol = heapq.<span class="fn">heappop</span>(yigin)
+        <span class="kontrol">if</span> problem.<span class="fn">hedef_mi</span>(durum):
+            <span class="kontrol">return</span> maliyet, yol
+        <span class="kontrol">for</span> komsu, eylem <span class="kw">in</span> problem.<span class="fn">komsular</span>(durum):
+            yeni = maliyet + problem.<span class="fn">maliyet</span>(durum, eylem)
+            <span class="kontrol">if</span> yeni &lt; en_iyi.<span class="fn">get</span>(komsu, <span class="type">float</span>(<span class="str">"inf"</span>)):
+                en_iyi[komsu] = yeni
+                heapq.<span class="fn">heappush</span>(yigin, (yeni, komsu, yol + [eylem]))</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>UCS'de bir düğüm ilk kez açıldığında maliyeti kesindir; sonraki açılışlar daha pahalıdır. Bu
+yüzden hedef ilk açıldığında arama durdurulabilir. Bu özellik, sezgisel aramaya geçişin de
+temelidir.</p>
+</div>
+
+</section>
+
+<section id="konu-4">
+<h2>4. Arama Ağacı ve Grafik</h2>
+
+<p>Arama ağacı, aynı durumu farklı yollarla tekrar tekrar üretir. Grafik arama, görülen durumları
+hatırlayarak bu tekrarı keser. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">agac_grafik.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>Ağaç arama:
+  A → B → D
+  A → C → B → D      (aynı D, ikinci kez)
+
+Grafik arama:
+  D ilk kez görüldüğünde işaretlenir
+  sonraki yollar budanır
+
+Bedel: durum başına bir kayıt (bellek)
+Kazanç: üstel tekrarın önlenmesi</code></pre>
+</div>
+</div>
+<h3>Durum tanımı tekrarı belirler</h3>
+<p>Durum, çözüm için gerekli tüm bilgiyi taşımalıdır. Eksik tanımlanmış bir durum, farklı gerçek
+durumları aynı sayar ve çözümü geçersiz kılar.</p>
+
+</section>
+
+<section id="konu-5">
+<h2>5. Arama Ne Zaman Yetersiz?</h2>
+
+<p>Durum uzayı büyüdükçe kör arama çöker. Satrançta ortalama dallanma 35, derinlik 10 ise
+35<sup>10</sup> düğüm eder; bu sayı evrenin atom sayısıyla yarışır. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">buyume.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>Dallanma b, derinlik d:
+  düğüm sayısı ≈ b^d
+
+Satranç : b≈<span class="num">35</span>, d=<span class="num">10</span> → <span class="num">2</span>,<span class="num">7</span> × <span class="num">10</span>^<span class="num">15</span>
+Go      : b≈<span class="num">250</span>, d=<span class="num">150</span> → astronomik
+
+Çözüm:
+  <span class="num">1.</span> sezgisel ile yönlendir (A*)
+  <span class="num">2.</span> değerlendirme fonksiyonuyla kes (minimax)
+  <span class="num">3.</span> öğrenilmiş politika kullan (pekiştirmeli)</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Küçük bir örnekte çalışan arama, gerçek boyutta çöker. Karmaşıklığı örnekte değil, formülde
+hesaplayın: b<sup>d</sup> değerini kâğıda yazmadan üretime almayın.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Depo rota planlama</p>
+<p>Bir lojistik firmasında depo içi toplama rotaları elle planlanıyordu. 340 raf, 60 sipariş
+satırı vardı. Analist <strong>Burak Yıldırım</strong> önce durum uzayını modelledi: durum, toplanmış
+sipariş satırları kümesi ve mevcut konumdu.</p>
+<p>BFS denendi: 2<sup>60</sup> düğüm, imkânsız. UCS maliyetliydi ama hâlâ büyüktü. En yakın
+komşu sezgiseliyle A* kuruldu; rota süresi %23 kısaldı.</p>
+<p><strong>Sonuç:</strong> Sezgisel, çözümü bozmadan arama uzayını budadı. Burak'ın notu:
+“Doğru durum tanımı, algoritmanın yarısıdır.”</p>
+</div>
+
+</section>
+
+<section id="konu-6">
+<h2>6. Arama Problemini Kurmak</h2>
+
+<p>Aynı iş problemi farklı durum uzaylarıyla modellenebilir. Model seçimi, aramanın büyüklüğünü ve
+çözümün anlamını belirler; bu yüzden ilk saatler en çok buraya ayrılmalıdır.</p>
+<p>Durum tanımı iki testten geçmelidir: <em>tamlık</em> (çözüm için gereken tüm bilgi durumda mı?)
+ve <em>soyutlama</em> (gereksiz ayrıntı dışarıda mı?). Fazla ayrıntı uzayı patlatır; eksik ayrıntı
+çözümü geçersiz kılar.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Duruma “şu ana kadar izlenen yolu” eklemek, aynı durumun on binlerce kopyasını üretir. Yol
+bilgisi arama sırasında taşınır, durumun parçası yapılmaz. Yalnızca geri dönüşü olmayan seçimler
+(ziyaret edilen şehir kümesi gibi) duruma eklenir.</p>
+</div>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Derinlik Sınırlı ve Yinelemeli Derinleşen Arama</h2>
+
+<p>BFS en az adımlı çözümü bulur ama açık kümede her seviyeyi birlikte tuttuğu için bellek ister.
+DFS bellekte tutumludur ama sonsuz bir dala girerse hiç geri dönmez. İki uç arasındaki pratik
+uzlaşma, DFS'e bir derinlik tavanı koymaktır: <em>derinlik sınırlı arama</em> (depth-limited
+search, DLS). Sınır <span style="font-style:normal">ℓ</span> ise algoritma ℓ seviyesinden daha
+derine inmez ve o seviyedeki düğümleri “kesildi” olarak işaretler.</p>
+
+<p>Kesilme bilgisi kritiktir. Sınır içinde çözüm bulunamadıysa iki farklı durum vardır: ya uzayda
+çözüm yoktur ya da çözüm sınırın ötesindedir. İkincisi, sınırı büyütüp yeniden denemeyi gerektirir.
+Bu ayrımı yapmayan bir uygulama, çözümü olan bir problemi “çözümsüz” diye raporlar; bu hata üretimde
+sessiz ve pahalıdır.</p>
+
+<h3>Adım adım işleyiş</h3>
+<p>DLS, özyinelemeli olarak yazılır ve her çağrıda kalan derinliği bir azaltır. Özyineleme
+kullanmak, yolu taşımak için ayrı bir liste kopyalamayı gereksiz kılar; sınır kadar küçük bir
+yığın yeterlidir. Aşağıdaki tablo, sekiz düğümlü örnek bir ağaçta sınır 2 iken açılma sırasını
+gösterir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.1 — Sınır 2 ile DLS açılma sırası ve kesilme kararları</caption>
+<thead><tr><th>Sıra</th><th>Açılan düğüm</th><th>Kalan derinlik</th><th>Karar</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>A (kök)</td><td>2</td><td>Genişlet</td></tr>
+<tr><td>2</td><td>B</td><td>1</td><td>Genişlet</td></tr>
+<tr><td>3</td><td>D</td><td>0</td><td>Sınır: genişletme, kes</td></tr>
+<tr><td>4</td><td>E</td><td>0</td><td>Sınır: genişletme, kes</td></tr>
+<tr><td>5</td><td>C</td><td>1</td><td>Genişlet</td></tr>
+<tr><td>6</td><td>F (hedef)</td><td>0</td><td>Hedef testi geçti, dön</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Tablo iki şeyi görünür kılar. Birincisi, hedef testi genişletmeden önce yapılır; aksi hâlde
+hedefe ulaşan dal gereksiz yere bir seviye daha açılır. İkincisi, sınır tam olarak “kaç kenar
+daha geçebilirim?” sorusunun cevabıdır ve kökte ℓ, her adımda bir azalır. Sıfır kalan derinlikte
+düğüm hâlâ hedef testinden geçirilir; geçmezse genişletilmez.</p>
+
+<div class="kod-blok" id="dls_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dls.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</div>
+<pre><code>KESIK = <span class="str">"kesik"</span>
+BULUNDU = <span class="str">"bulundu"</span>
+YOK = <span class="str">"yok"</span>
+
+<span class="kontrol">def</span> <span class="fn">dls</span>(komsular, durum, hedef, sinir, yol=()):
+    <span class="kontrol">if</span> durum == hedef:
+        <span class="kontrol">return</span> BULUNDU, <span class="fn">list</span>(yol)
+    <span class="kontrol">if</span> sinir == <span class="num">0</span>:
+        <span class="kontrol">return</span> KESIK, <span class="kw">None</span>
+    kesildi = <span class="kw">False</span>
+    <span class="kontrol">for</span> komsu <span class="kw">in</span> komsular.<span class="fn">get</span>(durum, []):
+        <span class="kontrol">if</span> komsu <span class="kw">in</span> yol:
+            <span class="kontrol">continue</span>  <span class="com"># döngüyü kes</span>
+        sonuc, bulunan = <span class="fn">dls</span>(komsular, komsu, hedef, sinir - <span class="num">1</span>, yol + (durum,))
+        <span class="kontrol">if</span> sonuc == BULUNDU:
+            <span class="kontrol">return</span> BULUNDU, bulunan
+        <span class="kontrol">if</span> sonuc == KESIK:
+            kesildi = <span class="kw">True</span>
+    <span class="kontrol">return</span> (KESIK <span class="kontrol">if</span> kesildi <span class="kontrol">else</span> YOK), <span class="kw">None</span>
+
+agac = {<span class="str">"A"</span>: [<span class="str">"B"</span>, <span class="str">"C"</span>], <span class="str">"B"</span>: [<span class="str">"D"</span>, <span class="str">"E"</span>], <span class="str">"C"</span>: [<span class="str">"F"</span>], <span class="str">"D"</span>: [], <span class="str">"E"</span>: [], <span class="str">"F"</span>: []}
+<span class="kontrol">for</span> sinir <span class="kw">in</span> (<span class="num">0</span>, <span class="num">1</span>, <span class="num">2</span>):
+    <span class="fn">print</span>(sinir, <span class="fn">dls</span>(agac, <span class="str">"A"</span>, <span class="str">"F"</span>, sinir))
+<span class="fn">print</span>(<span class="fn">dls</span>(agac, <span class="str">"A"</span>, <span class="str">"Z"</span>, <span class="num">5</span>))</code></pre>
+</div>
+</div>
+
+<p>Çıktı, üç durumun ayrımını netleştirir: sınır 0 ve 1 için “kesik”, sınır 2 için “bulundu” ve
+yol <code>['A', 'C']</code>. Son satır ise hiçbir dal kesilmediği için “yok” döner; yani ağaç
+tamamen tarandı ve hedef gerçekten yok. Bu üç değerli dönüş, iki değerli doğru/yanlış dönüşün
+gizlediği bilgiyi açığa çıkarır.</p>
+
+<h3>Yinelemeli derinleşme: sınırı büyütmek</h3>
+<p>Sınırı bilmiyorsak ne yapmalı? En basit cevap, sıfırdan başlayıp her turda bir artırmaktır:
+<em>yinelemeli derinleşen DFS</em> (iterative deepening DFS, IDDFS). İlk bakışta aynı düğümleri
+tekrar tekrar açmak israf gibi görünür. Ama ağacın üst katmanları küçük, alt katmanları büyüktür;
+tekrar maliyeti toplamın içinde kaybolur.</p>
+
+<p>Ölçelim: dallanma b, hedef derinliği d olsun. IDDFS'te derinlik 1 için 1, derinlik 2 için
+1 + b, derinlik 3 için 1 + b + b² düğüm açılır. Toplam, son terimin geometrik seri toplamıyla
+yaklaşık b^d · b/(b−1) olur. b = 10 için çarpan yalnızca 1,11'dir; yani BFS'e göre sadece %11
+fazla düğüm açarak BFS'in bellek avantajını elde ederiz.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.2 — Dört kör arama stratejisinin karşılaştırması</caption>
+<thead><tr><th>Strateji</th><th>Tam mı?</th><th>En iyi mi?</th><th>Zaman</th><th>Bellek</th></tr></thead>
+<tbody>
+<tr><td>BFS</td><td>Evet (sonlu b)</td><td>Adım sayısında evet</td><td>b<sup>d</sup></td><td>b<sup>d</sup></td></tr>
+<tr><td>DFS</td><td>Hayır (döngü)</td><td>Hayır</td><td>b<sup>m</sup></td><td>b·m</td></tr>
+<tr><td>DLS</td><td>Hayır (sınır)</td><td>Hayır</td><td>b<sup>ℓ</sup></td><td>b·ℓ</td></tr>
+<tr><td>IDDFS</td><td>Evet</td><td>Adım sayısında evet</td><td>b<sup>d</sup></td><td>b·d</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Tablodaki m, uzayın en büyük derinliğidir. IDDFS'in belleği b·d ile sınırlıdır: 10 dallanma ve
+12 derinlik için 120 düğüm. Aynı problemde BFS 10¹² düğüm tutmak zorundadır. Bu fark, tek makinede
+çözülebilen problem sınıfını belirler; bellek yetmediğinde hızın hiçbir anlamı yoktur.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata — döngü kontrolünü yanlış yere koymak</p>
+<p>DLS'te döngü kontrolü yol üzerinde yapılmalıdır, global bir “görülenler” kümesinde değil. Global
+küme kullanırsanız ilk (muhtemelen kötü) yoldan ulaşılan düğüm işaretlenir ve daha kısa bir yolla
+ulaşılması engellenir. Derinlik sınırlı aramada yol tabanlı kontrol doğru, maliyetli aramada ise
+maliyet karşılaştırmalı kontrol doğrudur.</p>
+</div>
+
+<p>IDDFS'in bir zayıflığı vardır: her turda kökten baştan başlar, dolayısıyla yan etkisi olan
+(örneğin bir robotu gerçekten hareket ettiren) bir ortamda doğrudan kullanılamaz. Arama planlama
+aşamasında, yani dünyayı değiştirmeden yapılıyorsa sorun yoktur. Ayrıca hedef testi pahalıysa her
+turda tekrar ödenir; bu durumda test sonucu önbelleğe alınmalıdır.</p>
+
+<p>Pratik bir iyileştirme, sınırı ikiye katlayarak büyütmektir. Turların yarısı elenir, tekrar
+maliyeti sabit bir çarpanla artar. Sıralı artış, çözümün derinliği hakkında hiçbir bilgi yokken
+daha güvenlidir; ikiye katlama ise çözümün derin olduğu bilindiğinde daha hızlıdır.</p>
+
+<p>Somut bir karşılaştırma yapalım. Sıralı artışla çözüm derinliği 14 ise 15 tur çalışır; her turda
+kökten başlanır. İkiye katlamayla 1, 2, 4, 8, 16 sınırları denenir, yani 5 tur. Son tur zaten
+16 derinliğe kadar indiği için çözüm bulunur. Toplam açılan düğüm sayısı ikiye katlamada yaklaşık
+üçte bire iner, buna karşılık sınır çözüm derinliğinin çok ötesine taşabilir ve gereksiz dallar
+açılır. Hangi yöntemin kazandığı, ağacın son seviyelerde ne kadar genişlediğine bağlıdır.</p>
+
+</section>
+
+<section id="konu-8">
+<h2>8. Çift Yönlü Arama ve Yön Değiştirme</h2>
+
+<p>Bir hedefe iki uçtan yürümek, tek uçtan yürümekten çok daha ucuz olabilir. Başlangıçtan ileri
+ve hedeften geri aynı anda arama yapıp ortada buluşmak, <em>çift yönlü arama</em> (bidirectional
+search) olarak adlandırılır. Kazanç, üstel büyümenin yarıya inmesinden gelir: derinliği d olan
+bir problemde tek yön b^d düğüm açarken, iki yön b^(d/2) + b^(d/2) açar.</p>
+
+<p>Sayıyla görmek gerekirse, b = 10 ve d = 8 için tek yön 100.000.000 düğüm, çift yön
+10.000 + 10.000 = 20.000 düğüm eder. Bu, aynı donanımda saniyeler ile saatler arasındaki farktır.
+Kazanç büyüklüğü dallanma sayısıyla artar; b = 2 gibi dar ağaçlarda etki küçülür, çünkü karekök
+alma zaten küçük sayılar üzerinde çalışır.</p>
+
+<h3>Geri yönlü aramanın bedeli</h3>
+<p>Çift yönlü arama bedava değildir; iki ek koşul ister. Birincisi, ters geçişler tanımlı olmalıdır:
+ileri gidiş “A'dan B'ye 3 km” ise geri gidiş de aynı kenarı ters yönde kullanabilmelidir. Yönlü
+yollar, tek yönlü kurallar veya geri alınamayan eylemler bu koşulu bozar. İkincisi, hedeflerin
+sayısı birden fazlaysa geri arama çoklu kaynaklı olur ve her hedefi kuyruğa eklemek gerekir.</p>
+
+<p>En az adım sayan çözüm için iki yönün de BFS olması yeterlidir. Maliyetli kenarlarda ise iki
+yönlü UCS kullanılır; ancak durdurma koşulu incelik gerektirir. İleri yönde açılan en düşük maliyetli
+düğüm ile geri yönde açılan en düşük maliyetli düğümün toplamı, o ana kadar bulunan en iyi
+buluşma maliyetinden büyükse arama güvenle durdurulabilir. Bu koşulu atlayan uygulamalar, optimal
+olmayan bir buluşmayı optimal sanır.</p>
+
+<div class="kod-blok" id="cift_yonlu_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cift_yonlu.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42</div>
+<pre><code><span class="kontrol">from</span> collections <span class="kontrol">import</span> deque
+
+<span class="kontrol">def</span> <span class="fn">ters_cevir</span>(komsular):
+    ters = {d: [] <span class="kontrol">for</span> d <span class="kw">in</span> komsular}
+    <span class="kontrol">for</span> d, liste <span class="kw">in</span> komsular.<span class="fn">items</span>():
+        <span class="kontrol">for</span> k <span class="kw">in</span> liste:
+            ters.<span class="fn">setdefault</span>(k, []).<span class="fn">append</span>(d)
+    <span class="kontrol">return</span> ters
+
+<span class="kontrol">def</span> <span class="fn">cift_yonlu</span>(komsular, baslangic, hedef):
+    ileri = {baslangic: <span class="kw">None</span>}
+    geri = {hedef: <span class="kw">None</span>}
+    qi, qg = <span class="fn">deque</span>([baslangic]), <span class="fn">deque</span>([hedef])
+    ters = <span class="fn">ters_cevir</span>(komsular)
+    <span class="kontrol">while</span> qi <span class="kw">and</span> qg:
+        <span class="kontrol">for</span> kuyruk, ziyaret, kenar <span class="kw">in</span> ((qi, ileri, komsular), (qg, geri, ters)):
+            d = kuyruk.<span class="fn">popleft</span>()
+            <span class="kontrol">for</span> k <span class="kw">in</span> kenar.<span class="fn">get</span>(d, []):
+                <span class="kontrol">if</span> k <span class="kw">in</span> ziyaret:
+                    <span class="kontrol">continue</span>
+                ziyaret[k] = d
+                <span class="kontrol">if</span> k <span class="kw">in</span> (geri <span class="kontrol">if</span> ziyaret <span class="kw">is</span> ileri <span class="kontrol">else</span> ileri):
+                    <span class="kontrol">return</span> <span class="fn">birlestir</span>(ileri, geri, k)
+                kuyruk.<span class="fn">append</span>(k)
+    <span class="kontrol">return</span> <span class="kw">None</span>
+
+<span class="kontrol">def</span> <span class="fn">birlestir</span>(ileri, geri, ortak):
+    yol = []
+    d = ortak
+    <span class="kontrol">while</span> d <span class="kw">is not None</span>:
+        yol.<span class="fn">append</span>(d)
+        d = ileri[d]
+    yol.<span class="fn">reverse</span>()
+    d = geri[ortak]
+    <span class="kontrol">while</span> d <span class="kw">is not None</span>:
+        yol.<span class="fn">append</span>(d)
+        d = geri[d]
+    <span class="kontrol">return</span> yol
+
+<span class="kontrol">if</span> __name__ == <span class="str">"__main__"</span>:
+    yol = {<span class="str">"A"</span>: [<span class="str">"B"</span>, <span class="str">"C"</span>], <span class="str">"B"</span>: [<span class="str">"D"</span>], <span class="str">"C"</span>: [<span class="str">"E"</span>], <span class="str">"D"</span>: [<span class="str">"F"</span>], <span class="str">"E"</span>: [<span class="str">"F"</span>], <span class="str">"F"</span>: []}
+    <span class="fn">print</span>(<span class="fn">cift_yonlu</span>(yol, <span class="str">"A"</span>, <span class="str">"F"</span>))</code></pre>
+</div>
+</div>
+
+<p>Kod, iki aramayı sırayla birer adım ilerletir ve her yeni düğümde karşı tarafın ziyaret
+kümesine bakarak buluşmayı yakalar. Çıktı <code>['A', 'B', 'D', 'F']</code> olur; eşit uzunlukta
+iki yol varsa hangisinin bulunacağı genişletme sırasına bağlıdır. Bu belirlenimsizlik bir hata
+değildir, ama test yazarken yolun kendisini değil uzunluğunu doğrulamak gerekir.</p>
+
+<h3>Hangi durumda çift yönlü arama?</h3>
+<p>Karar ölçütü üç soruyla verilir. Ters geçişler tanımlı mı? Hedef sayısı az ve net mi? Bellek
+tek yönlü BFS'i kaldıramıyor mu? Üçüne de evet deniyorsa çift yönlü arama en güçlü kör yöntemdir.
+Ters geçiş tanımlı değilse bu teknik doğrudan kullanılamaz; ancak problemi geri yönlü olarak yeniden
+modellemek bazen mümkündür. Örneğin “verilen heceden kelime türet” problemi ileri yönde dallanır,
+geri yönde ise heceden kelime aramak için sözlük indeksi gerekir.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Kargo aktarma ağı</p>
+<p><strong>Ege Lojistik</strong>, 412 aktarma merkezinden oluşan bir ağda paket için en az aktarmalı
+rota hesaplıyordu. Tek yönlü BFS, uzak iki merkez arasında ortalama 2,1 milyon düğüm açıyor,
+gecikme 4,7 saniyeye çıkıyordu.</p>
+<p>Yazılımcı <strong>Mert Kaya</strong> aramayı iki uçtan başlattı: kalkış ve varış merkezinden
+dönüşümlü genişletme, ortak merkez görüldüğünde durma. Ters kenarlar zaten mevcuttu, çünkü ağ
+simetrikti. Açılan düğüm sayısı 38 bine, gecikme 210 milisaniyeye indi.</p>
+<p><strong>Sonuç:</strong> Aynı sunucu, 22 kat daha fazla sorgu karşıladı. Mert'in notu: “En iyi
+iyileştirme, daha hızlı kod değil, aramayı ikiye bölmekti.”</p>
+</div>
+
+<p>Son olarak, çift yönlü aramanın bir varyantı olan “ortadan buluşma” (meet in the middle), yalnızca
+arama için değil, kombinasyon saymak için de kullanılır. 40 elemanlı bir kümenin alt kümelerini
+saymak 2⁴⁰ işlem gerektirir; kümeyi ikiye bölüp her yarı için 2²⁰ alt küme üretip sonuçları
+eşleştirmek, iki milyon işlemle aynı cevabı verir. Aynı karekök hilesi, farklı bir problem sınıfında
+karşımıza çıkar.</p>
+
+</section>
+
+<section id="konu-9">
+<h2>9. Arama Maliyetini Ölçmek: Dallanma, Derinlik ve Bellek</h2>
+
+<p>Bir arama algoritmasının uygunluğu, kodun güzelliğiyle değil üç sayıyla belirlenir: açılan düğüm
+sayısı, tepe bellek kullanımı ve toplam süre. Bu üçü birbirinden bağımsız değildir; ikisi
+hesaplanabilir, üçüncüsü ölçülür. Üretime almadan önce ilk ikisini kâğıtta çıkarmak, “neden
+çalışmıyor?” sorusunu bir hafta önceden cevaplar.</p>
+
+<h3>Etkin dallanma faktörü</h3>
+<p>Gerçek problemlerde her düğümün komşu sayısı eşit değildir; bazı düğümler 2, bazıları 40 komşu
+üretir. Bu durumda tek bir b değeri yanıltıcıdır. Bunun yerine <em>etkin dallanma faktörü</em>
+b* kullanılır: aynı sayıda düğümü üretecek eşdeğer sabit dallanma. N düğüm, d derinlik için b*,
+N = (b*^(d+1) − 1)/(b* − 1) denklemini sağlar. Bu denklem kapalı biçimde çözülmez; ikili arama
+ile sayısal olarak bulunur.</p>
+
+<p>b* ölçmek iki işe yarar. Birincisi, sezgisel bir fonksiyonun kalitesini sayısallaştırır: aynı
+problemi A* ile çözdüğünüzde b* 1,5 ise sezgisel çok iyi, 4,8 ise zayıftır. İkincisi, farklı
+problem örneklerini karşılaştırmayı sağlar; farklı dallanma yapılarındaki iki problemi aynı ölçekte
+konuşmanın tek yolu budur.</p>
+
+<div class="kod-blok" id="dallanma_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dallanma.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code><span class="kontrol">def</span> <span class="fn">dugum_sayisi</span>(b, d):
+    <span class="kontrol">if</span> b == <span class="num">1</span>:
+        <span class="kontrol">return</span> d + <span class="num">1</span>
+    <span class="kontrol">return</span> <span class="fn">int</span>((b ** (d + <span class="num">1</span>) - <span class="num">1</span>) / (b - <span class="num">1</span>))
+
+<span class="kontrol">def</span> <span class="fn">etkin_dallanma</span>(N, d):
+    alt, ust = <span class="num">1.0</span>, <span class="num">64.0</span>
+    <span class="kontrol">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="num">60</span>):
+        orta = (alt + ust) / <span class="num">2</span>
+        <span class="kontrol">if</span> <span class="fn">dugum_sayisi</span>(orta, d) &lt; N:
+            alt = orta
+        <span class="kontrol">else</span>:
+            ust = orta
+    <span class="kontrol">return</span> <span class="fn">round</span>((alt + ust) / <span class="num">2</span>, <span class="num">3</span>)
+
+<span class="kontrol">for</span> b <span class="kw">in</span> (<span class="num">2</span>, <span class="num">10</span>, <span class="num">35</span>):
+    <span class="kontrol">for</span> d <span class="kw">in</span> (<span class="num">6</span>, <span class="num">12</span>):
+        <span class="fn">print</span>(<span class="str">f"b={b:2d} d={d:2d} -&gt; {dugum_sayisi(b, d):,} dugum"</span>)
+
+<span class="fn">print</span>(<span class="str">"b* (250.000 dugum, d=8):"</span>, <span class="fn">etkin_dallanma</span>(<span class="num">250_000</span>, <span class="num">8</span>))
+<span class="fn">print</span>(<span class="str">"b* (250.000 dugum, d=4):"</span>, <span class="fn">etkin_dallanma</span>(<span class="num">250_000</span>, <span class="num">4</span>))</code></pre>
+</div>
+</div>
+
+<p>Çıktının ilk satırları büyümenin ne kadar sert olduğunu gösterir: b = 2, d = 12 için 8.191 düğüm,
+b = 35, d = 12 için 1,5 × 10¹⁸ düğüm. İkinci bölümde aynı düğüm sayısı iki farklı derinlikte
+farklı b* verir: d = 8 için yaklaşık 3,9, d = 4 için yaklaşık 12,5. Bu, b* değerinin yalnızca
+derinlikle birlikte anlamlı olduğunu gösterir; tek başına “b* = 4” cümlesi eksik bir iddiadır.</p>
+
+<h3>Bellek: sessiz katil</h3>
+<p>Zaman aşımı bir uyarı verir; bellek tükenmesi ise süreci öldürür. Bir arama düğümü en az dört
+alan taşır: durum, ebeveyn bağlantısı, maliyet ve üretim zamanı. Python'da bir sözlük kaydı bu
+bilgilerle birlikte kabaca 300–500 bayt yer kaplar. On milyon düğüm, 3–5 GB demektir; yani
+“10 milyon düğüm açabiliriz” demek, makinede yeterli bellek olduğunu varsaymakla başlar.</p>
+
+<p>Bellek hesabı yaparken iki katman ayrılmalıdır. Açık küme (henüz açılmamış düğümler) ve kapalı
+küme (açılmış düğümler) farklı büyür. BFS'te açık küme genişliğe, kapalı küme toplam düğüm sayısına
+göre büyür. IDDFS'te ise kapalı küme yoktur; yalnızca yol yığını vardır ve bu, bellek avantajının
+kaynağıdır. Aynı problemi çözen iki algoritmanın bellek profili bu yüzden taban tabana zıttır.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Arama bütçesi kontrol listesi</p>
+<ul>
+<li>Dallanma b ve derinlik d ölçüldü mü, b<sup>d</sup> kâğıda yazıldı mı?</li>
+<li>Düğüm başına bellek ölçüldü mü (gerçek bir profil çıkarıldı mı)?</li>
+<li>Zaman sınırı ve bellek sınırı ayrı ayrı tanımlandı mı?</li>
+<li>Çözüm yoksa algoritma bunu ne kadar sürede söylüyor?</li>
+<li>Aynı problemi çözen daha küçük bir durum tanımı denendi mi?</li>
+<li>Sonuç, en kötü örnekte değil ortalama örnekte mi raporlandı?</li>
+</ul>
+</div>
+
+<p>Son bir ölçüm uyarısı: arama süresi, düğüm açma hızıyla değil <em>düğüm üretme</em> maliyetiyle
+belirlenir. Bir düğümün komşularını üretmek için veritabanı sorgusu yapılıyorsa, saniyede 5.000
+düğüm açan algoritma 50 düğüme düşer. Bu durumda algoritma seçimi değil, komşu üretimini
+önbelleğe alma kararı belirleyicidir. Ölçüm yapmadan optimizasyon yapmak, bu yüzden neredeyse her
+zaman yanlış yerde hız kazandırır.</p>
+
+</section>
+
+<section id="konu-10">
+<h2>10. Arama Uzayını Yeniden Yazmak: Simetri, Soyutlama ve Makro Eylemler</h2>
+
+<p>Daha iyi bir algoritma yazmak, arama problemini çözmenin tek yolu değildir. Çoğu zaman asıl kazanç,
+problemin kendisini daha küçük bir uzaya indirmekten gelir. Bu bölümdeki üç teknik — simetri kırma,
+soyutlama ve makro eylemler — algoritmayı değiştirmeden açılan düğüm sayısını büyük ölçüde düşürür.
+Üçü de aynı ilkeye dayanır: aynı sonucu veren farklı yolları tek bir temsilciyle değiştirmek.</p>
+
+<h3>Simetri: aynı durumun farklı yüzleri</h3>
+<p>Sekiz taşlı bulmacada (8-puzzle) tahtayı aynaladığınızda veya 90 derece döndürdüğünüzde çözüm
+zorluğu değişmez. Bu dört döndürme ve dört yansımayla birlikte her durumun en fazla sekiz eşi vardır.
+Arama bu eşleri ayrı düğümler olarak açarsa, aynı işi sekiz kez yapar. Kanonik temsil denilen
+yöntem, her durumun sekiz eşini üretip sözlük sırasına göre en küçüğünü saklar; açılan düğüm sayısı
+neredeyse sekizde bire iner.</p>
+
+<p>Aynı fikir çizelgeleme ve kaynak atamada daha da güçlüdür. Üç özdeş makineye iş atayan bir
+problemde makinelerin etiketleri önemsizdir; “1. makineye A, 2. makineye B” ile “1. makineye B,
+2. makineye A” aynı üretim planıdır. Simetriyi kırmak için basit bir kural yeterlidir: işleri
+makine indeksine göre artan sırada ata. Bu tek satır, çözüm uzayını 3! = 6 kat küçültür; 10 özdeş
+makinede kazanç 3,6 milyon katına çıkar.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata — yanlış simetri varsayımı</p>
+<p>İki makine “özdeş” sayıldığında ama birinin bakım penceresi farklıysa, simetri kırma kuralı
+geçerli çözümleri eler. Simetri, yalnızca problem tanımındaki tüm kısıtlar altında korunuyorsa
+kullanılabilir. Kuralı yazmadan önce “bu iki şey gerçekten değiştirilebilir mi?” sorusu sorulur;
+cevap “neredeyse” ise simetri yoktur.</p>
+</div>
+
+<h3>Soyutlama: ayrıntıyı geçici olarak silmek</h3>
+<p>Soyutlama, problemin bir kısmını yok sayarak küçük bir model üretir ve bu modelde çözüm arar.
+Elde edilen çözüm gerçek problemde doğrudan kullanılamaz, ama iki işe yarar: üst düzey plan verir
+ve sezgisel fonksiyon üretir. Örneğin 15 taşlı bulmacada yalnızca üç taşı dikkate alan bir soyut
+model, bu üç taşı yerine koymak için gereken en az hamle sayısını verir. Bu sayı gerçek problemin
+gerçek maliyetinden büyük olamaz; dolayısıyla kabul edilebilir bir sezgiseldir.</p>
+
+<p>Bu yaklaşımın adı <em>desen veritabanı</em> (pattern database). Farklı taş alt kümeleri için
+ayrı tablolar hazırlanır, her tablo genişlik öncelikli aramayla bir kez doldurulur, sonra arama
+sırasında bu tablolar sezgisel olarak sorgulanır. Maliyet, tablo boyutudur: yedi taşlı bir desen
+16!/9! ≈ 57 milyon durum üretir ve her durum bir baytlık kayıtla 57 MB eder. Bu bellek bir kez
+ödenir, binlerce aramada kullanılır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.3 — Arama uzayını küçültme tekniklerinin etkisi</caption>
+<thead><tr><th>Teknik</th><th>Ne yapar?</th><th>Tipik kazanç</th><th>Bedeli</th></tr></thead>
+<tbody>
+<tr><td>Simetri kırma</td><td>Eş durumları tekilleştirir</td><td>2×–100×</td><td>Kanonik anahtar hesabı</td></tr>
+<tr><td>Desen veritabanı</td><td>Soyut modelden sezgisel üretir</td><td>10×–1.000×</td><td>Onlarca MB bellek, hazırlık süresi</td></tr>
+<tr><td>Makro eylem</td><td>Birden çok adımı tek adım sayar</td><td>5×–50×</td><td>Makro seçimi elle tasarlanır</td></tr>
+<tr><td>Baskınlık budama</td><td>Daha pahalı ve daha az yetenekli durumu atar</td><td>Değişken</td><td>Baskınlık kanıtı gerekir</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Makro eylemler: adımları birleştirmek</h3>
+<p>Makro eylem, alt düzeydeki birkaç eylemi tek bir eylem gibi sunar. Satrançta açılış kitabı,
+robotikte “kapıya git” gibi soyut komutlar, web otomasyonunda “giriş yap” adımı makro eylemdir.
+Derinliği d olan bir aramada her makro eylem iki adımı birleştirirse, etkin derinlik yarıya iner;
+10 dallanma ve 20 derinlikte kazanç 10¹⁰ katına ulaşır. Bedeli, makro eylemlerin elle veya veriyle
+tanımlanması ve bazı çözümlerin makro sınırları yüzünden erişilemez hâle gelmesidir.</p>
+
+<p>Makro eylemleri tanımlarken iki kural işe yarar. Birincisi, makro yalnızca sık tekrarlanan ve
+neredeyse her zaman faydalı olan dizilerden oluşmalıdır; nadir durumlarda makro, aramayı gereksiz
+yere daraltır. İkincisi, makronun maliyeti alt adımların toplamına eşit olmalıdır; aksi hâlde
+maliyetli arama yanlış sonuç verir. Bu iki kural, makro eylemi kestirme yoldan bir hile olmaktan
+çıkarıp tutarlı bir modelleme aracına dönüştürür.</p>
+
+<p>Üç teknik birlikte kullanıldığında etkileri çarpılır, çünkü her biri farklı bir tekrar türünü
+keser. Simetri eş durumları, desen veritabanı aynı yöndeki gereksiz derinliği, makro eylem ise
+adım kalabalığını azaltır. Ölçüm yaparken her tekniği tek tek açıp kapatmak gerekir; aksi hâlde
+hangi kazancın nereden geldiği bilinmez ve bakım sırasında korunması gereken şey de bilinmez.</p>
+
+<h3>Baskınlık budama</h3>
+<p>Bazen bir durum, başka bir durumdan her bakımdan daha kötüdür: daha pahalıya ulaşılmıştır ve
+elinde daha az imkân vardır. Böyle bir durumu açmak hiçbir zaman optimal çözüme götürmez, çünkü
+onu geçen durum aynı işi daha ucuza yapar. Bu ilişkiye <em>baskınlık</em> (dominance) denir ve
+baskın durumun budanması, aramayı hiç bozmadan uzayı küçültür.</p>
+
+<p>Somut bir örnek: bir depoda iki farklı toplama turu düşünün. Birinci tur 40 saniyede 5 raf
+toplamış ve 3 raf daha toplayabilir. İkinci tur 35 saniyede aynı 5 rafı toplamış ve 4 raf daha
+toplayabilir. İkinci tur birinciyi baskınlar: hem daha ucuz hem daha yetenekli. Birinci durumu
+açmaya devam etmek, çözüm uzayında yalnızca boşa yer kaplar. Gerçek problemlerde baskınlık ilişkisi
+her zaman bu kadar açık değildir; kısmi sıralama tanımlamak ve her yeni durumu bu sıralamaya göre
+karşılaştırmak gerekir.</p>
+
+<p>Baskınlığın maliyeti, karşılaştırma işlemidir. Her yeni durum, saklanan durumlarla
+karşılaştırıldığında O(k) iş yapılır; k büyürse budama kazancı karşılaştırma maliyetini aşabilir.
+Bu nedenle uygulamada karşılaştırma bir özet anahtarıyla yapılır: durumun “ne kadar iş kaldı”
+vektörü sözlükte aranır. Anahtar iyi seçilirse karşılaştırma sabit zamana iner ve budama neredeyse
+bedava olur.</p>
+
+</section>
+
+<section id="konu-11">
+<h2>11. Durum Uzayının Gösterimi: Açık ve Örtük Grafik</h2>
+
+<p>Arama algoritması hiçbir zaman “tüm durumları” görmez; ona verilen gösterimi görür. İki temel
+gösterim vardır. Açık grafikte düğümler ve kenarlar önceden bellekte durur, algoritma yalnızca
+bakar. Örtük grafikte yalnızca başlangıç durumu ve bir komşu üretme fonksiyonu vardır; düğümler
+gerektiğinde, tıpkı bir tariften yemek çıkarır gibi üretilir.</p>
+
+<p>Ayrımın nedeni sayılardadır. 8-puzzle'da erişilebilir durum sayısı 9!/2 = 181.440'tır; bu sayı
+rahatça belleğe sığar. 15-puzzle'da aynı hesap 16!/2 ≈ 1,05×10^13 verir. Durum başına yalnızca 16
+bayt ayırsanız bile bu, 167 terabayt demektir. Yani 15-puzzle için açık grafik kurmak fiziksel
+olarak imkânsızdır; algoritma örtük gösterimle çalışmak zorundadır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Açık ve örtük grafik gösterimlerinin maliyeti</caption>
+<thead><tr><th>Gösterim</th><th>8-puzzle</th><th>15-puzzle</th><th>Ne zaman seçilir?</th></tr></thead>
+<tbody>
+<tr><td>Açık grafik (tüm düğümler)</td><td>181.440 × 16 B ≈ 2,9 MB</td><td>≈ 167 TB</td><td>Küçük uzay, çok tekrar ziyaret</td></tr>
+<tr><td>Örtük grafik (üreteç)</td><td>Yalnızca sınır kümesi</td><td>Yalnızca sınır kümesi</td><td>Büyük veya sonsuz uzay</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Aşağıdaki kod örtük gösterimin çekirdeğini kurar: durum bir demet, komşular bir üreteç, erişilen
+küme ise yalnızca gerçekten görülen durumları tutar. Derinlik arttıkça belleğin nasıl büyüdüğüne
+dikkat edin; 4. derinlikte bile yalnızca 37 durum vardır.</p>
+
+<div class="kod-blok" id="b11_durum_uzayi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">durum_uzayi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34</div>
+<pre><code><span class="kontrol">from</span> collections <span class="kontrol">import</span> deque
+
+BASLANGIC = (<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">0</span>, <span class="num">5</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">8</span>)
+
+
+<span class="kontrol">def</span> <span class="fn">komsular</span>(durum):
+    i = durum.<span class="fn">index</span>(<span class="num">0</span>)
+    satir, sutun = <span class="fn">divmod</span>(i, <span class="num">3</span>)
+    <span class="kontrol">for</span> dr, ds <span class="kw">in</span> ((-<span class="num">1</span>, <span class="num">0</span>), (<span class="num">1</span>, <span class="num">0</span>), (<span class="num">0</span>, -<span class="num">1</span>), (<span class="num">0</span>, <span class="num">1</span>)):
+        r, c = satir + dr, sutun + ds
+        <span class="kontrol">if</span> <span class="num">0</span> &lt;= r &lt; <span class="num">3</span> <span class="kw">and</span> <span class="num">0</span> &lt;= c &lt; <span class="num">3</span>:
+            j = r * <span class="num">3</span> + c
+            yeni = <span class="fn">list</span>(durum)
+            yeni[i], yeni[j] = yeni[j], yeni[i]
+            <span class="kontrol">yield</span> <span class="fn">tuple</span>(yeni)
+
+
+<span class="kontrol">def</span> <span class="fn">erisilen</span>(baslangic, derinlik):
+    gorulen = {baslangic}
+    sinir = deque([(baslangic, <span class="num">0</span>)])
+    <span class="kontrol">while</span> sinir:
+        durum, d = sinir.<span class="fn">popleft</span>()
+        <span class="kontrol">if</span> d == derinlik:
+            <span class="kontrol">continue</span>
+        <span class="kontrol">for</span> k <span class="kw">in</span> <span class="fn">komsular</span>(durum):
+            <span class="kontrol">if</span> k <span class="kw">not in</span> gorulen:
+                gorulen.<span class="fn">add</span>(k)
+                sinir.<span class="fn">append</span>((k, d + <span class="num">1</span>))
+    <span class="kontrol">return</span> gorulen
+
+
+<span class="kontrol">for</span> d <span class="kw">in</span> (<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>):
+    kume = <span class="fn">erisilen</span>(BASLANGIC, d)
+    <span class="fn">print</span>(<span class="str">f"derinlik&lt;=</span>{d}<span class="str">: </span>{<span class="fn">len</span>(kume)}<span class="str"> durum, 16 B/durum -&gt; </span>{<span class="fn">len</span>(kume) * <span class="num">16</span> / <span class="num">1024</span>:<span class="num">.1f</span>}<span class="str"> KB"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktı: 5, 13, 21 ve 37 durum. Sayılar doğrusal değil, dalga dalga büyür; çünkü her derinlikte aynı
+duruma birden çok yoldan gelinebilir ve erişilen küme bunları tekilleştirir. Tekilleştirme olmasaydı
+4. derinlikte 4^4 = 256 düğüm üretilirdi. Bu fark, kapalı kümenin neden isteğe bağlı bir süs değil,
+algoritmanın çalışabilirlik koşulu olduğunu gösterir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Örtük grafikte “komşuları bir kez üretip listeye alayım” demek. Üreteç, çağrıldığı anda üretir;
+sonucu saklamak açık grafiğe sessizce geçmek demektir ve 15-puzzle'da bellek dolar. Aynı hata, her
+düğümün tam yol listesini (yol + [eylem]) taşımakla da yapılır: yol listesi düğüm başına O(d) bellek
+harcar, oysa her düğümde yalnızca ebeveyn işaretçisi tutmak yeterlidir.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Gösterim kontrol listesi</p>
+<ul>
+<li>Durum sayısı hesaplandı mı; 16 bayt/durum varsayımıyla bellek sınırıyla karşılaştırıldı mı?</li>
+<li>Komşu üretimi saf fonksiyon mu; aynı durum her çağrıda aynı komşuları veriyor mu?</li>
+<li>Durumlar hashlenebilir ve karşılaştırılabilir mi (demet, dize, paketlenmiş tamsayı)?</li>
+<li>Yol, düğümde liste olarak değil ebeveyn işaretçisiyle mi tutuluyor?</li>
+<li>Tekilleştirme anahtarı durumun tamamını mı kapsıyor, eksik alan yüzünden yanlış birleşme olur mu?</li>
+</ul>
+</div>
+
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Bir arama problemi hangi dört parçayla tanımlanır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Durumlar, başlangıç durumu, hedef testi ve eylem maliyeti. Ek olarak komşuluk fonksiyonu, hangi eylemlerin hangi duruma götürdüğünü tanımlar.</p>
+</details></div></div>
+
+<div class="soru"><p>2. BFS ile DFS arasındaki temel fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> BFS kuyruk kullanır, katman katman ilerler ve en az adımlı çözümü garanti eder ama belleği üstel büyür. DFS yığın kullanır, derine iner, bellekte tutumludur ama en kısa yolu garanti etmez ve döngüye girebilir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Kenar maliyetleri farklıysa hangi algoritma kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Tekdüze maliyetli arama (UCS). Açık kümeyi toplam maliyete göre sıralar; hedef ilk açıldığında maliyeti kesindir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Ağaç arama ile grafik arama arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Ağaç arama aynı durumu farklı yollarla tekrar üretebilir. Grafik arama görülen durumları işaretleyerek tekrarı keser; bellek bedeli karşılığında üstel tekrarı önler.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Durum tanımı neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Durum, çözüm için gereken tüm bilgiyi taşımalıdır. Eksik tanım farklı gerçek durumları aynı sayar ve çözümü geçersiz kılar; fazla ayrıntı ise arama uzayını gereksiz büyütür.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Arama karmaşıklığı neden b<sup>d</sup> ile ifade edilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Ortalama dallanma sayısı b, çözüm derinliği d ise ağaçta yaklaşık b<sup>d</sup> düğüm bulunur. Bu sayı üstel büyüdüğü için büyük problemlerde kör arama çöker.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Arama Problemi nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Arama, bir başlangıç durumundan hedef duruma giden eylem dizisini bulmaktır.</p>
+</details></div></div>
+<div class="soru"><p>8. Kör Arama: BFS ve DFS neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kör arama, hedefe dair tahmin kullanmaz. Yalnızca grafik yapısını izler. İki temel strateji, hangi düğümün önce açılacağını belirleyen veri yapısıyla ayrılır. [6] Şekil 2.2. Kuyruk ve yığın veri.</p>
+</details></div></div>
+<div class="soru"><p>9. Maliyetli Arama: UCS hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kenarlar farklı maliyet taşıyorsa “en az adım” yanlış ölçüttür.</p>
+</details></div></div>
+<div class="soru"><p>10. Arama Ağacı ve Grafik konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Arama ağacı, aynı durumu farklı yollarla tekrar tekrar üretir.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Yapay Zekaya Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Yapay Zeka Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Tarihsel Gelişim</a></li><li><a href="bolum_01.html#konu-3">3. Dört Temel Yetenek</a></li><li><a href="bolum_01.html#konu-4">4. Nerede İşe Yarar?</a></li><li><a href="bolum_01.html#konu-5">5. Alanın Haritası</a></li><li><a href="bolum_01.html#konu-6">6. Kavramları Ayırt Etmek</a></li><li><a href="bolum_01.html#konu-7">7. Bir Yapay Zeka Sisteminin Anatomisi</a></li><li><a href="bolum_01.html#konu-8">8. Ölçüt, Temel Çizgi ve Deney Disiplini</a></li><li><a href="bolum_01.html#konu-9">9. Yapay Zekanın Matematiksel Ön Koşulları</a></li><li><a href="bolum_01.html#konu-10">10. Hesap Altyapısı ve Maliyet Muhasebesi</a></li><li><a href="bolum_01.html#konu-11">11. Robotik ve Fiziksel Yapay Zeka</a></li><li><a href="bolum_01.html#konu-12">12. Otomasyon Düzeyleri: İnsan Nerede Devrede?</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Arama Algoritmaları</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Arama Problemi</a></li><li><a href="bolum_02.html#konu-2">2. Kör Arama: BFS ve DFS</a></li><li><a href="bolum_02.html#konu-3">3. Maliyetli Arama: UCS</a></li><li><a href="bolum_02.html#konu-4">4. Arama Ağacı ve Grafik</a></li><li><a href="bolum_02.html#konu-5">5. Arama Ne Zaman Yetersiz?</a></li><li><a href="bolum_02.html#konu-6">6. Arama Problemini Kurmak</a></li><li><a href="bolum_02.html#konu-7">7. Derinlik Sınırlı ve Yinelemeli Derinleşen Arama</a></li><li><a href="bolum_02.html#konu-8">8. Çift Yönlü Arama ve Yön Değiştirme</a></li><li><a href="bolum_02.html#konu-9">9. Arama Maliyetini Ölçmek: Dallanma, Derinlik ve Bellek</a></li><li><a href="bolum_02.html#konu-10">10. Arama Uzayını Yeniden Yazmak: Simetri, Soyutlama ve Makro Eylemler</a></li><li><a href="bolum_02.html#konu-11">11. Durum Uzayının Gösterimi: Açık ve Örtük Grafik</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sezgisel Arama ve A*</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sezgisel Fonksiyon</a></li><li><a href="#" data-kilit="1">2. A* Algoritması</a></li><li><a href="#" data-kilit="1">3. Kabul Edilebilirlik ve Tutarlılık</a></li><li><a href="#" data-kilit="1">4. Sezgisel Tasarımı</a></li><li><a href="#" data-kilit="1">5. A*&#x27;ın Sınırları</a></li><li><a href="#" data-kilit="1">6. Sezgisel Kalibrasyonu</a></li><li><a href="#" data-kilit="1">7. IDA*: Bellek Sınırlı Sezgisel Arama</a></li><li><a href="#" data-kilit="1">8. Ağırlıklı A* ve Her Zamanlı Arama</a></li><li><a href="#" data-kilit="1">9. Izgara Dünyasında Sezgisel Fonksiyonlar</a></li><li><a href="#" data-kilit="1">10. Eşit f Değerlerinde Kırılma: Bağ Çözme Stratejileri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Oyun Oynama ve Minimax</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Oyun Ağacı</a></li><li><a href="#" data-kilit="1">2. Minimax</a></li><li><a href="#" data-kilit="1">3. Alfa–Beta Budaması</a></li><li><a href="#" data-kilit="1">4. Değerlendirme Fonksiyonu</a></li><li><a href="#" data-kilit="1">5. Pratik Motor</a></li><li><a href="#" data-kilit="1">6. Oyun Ağacını Budamak</a></li><li><a href="#" data-kilit="1">7. Şans Faktörü: Beklenti Minimax</a></li><li><a href="#" data-kilit="1">8. Monte Carlo Ağaç Araması</a></li><li><a href="#" data-kilit="1">9. Oyun Kuramı: Baskın Strateji ve Nash Dengesi</a></li><li><a href="#" data-kilit="1">10. Transpozisyon Tablosu ve Zobrist Anahtarlama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kısıt Sağlama Problemleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kısıt Sağlama Problemi</a></li><li><a href="#" data-kilit="1">2. Geri İzleme</a></li><li><a href="#" data-kilit="1">3. Yay Tutarlılığı</a></li><li><a href="#" data-kilit="1">4. İleriye Bakış</a></li><li><a href="#" data-kilit="1">5. Gerçek Uygulama: Çizelgeleme</a></li><li><a href="#" data-kilit="1">6. Çizelgeleme Kontrol Listesi</a></li><li><a href="#" data-kilit="1">7. AC-3 ve Kısıt Yayılımı</a></li><li><a href="#" data-kilit="1">8. Değişken ve Değer Sıralaması</a></li><li><a href="#" data-kilit="1">9. Yerel Arama ile Kısıt Çözme</a></li><li><a href="#" data-kilit="1">10. Kısıtlarla Optimizasyon: Dal-Sınır ve Amaç Fonksiyonu</a></li><li><a href="#" data-kilit="1">11. Kısıt Grafiğini Ayrıştırmak: Bağlı Bileşenler</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Mantık ve Bilgi Gösterimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Mantık?</a></li><li><a href="#" data-kilit="1">2. Çıkarım Kuralları</a></li><li><a href="#" data-kilit="1">3. Birinci Derece Mantık</a></li><li><a href="#" data-kilit="1">4. Bilgi Gösterimi Seçimi</a></li><li><a href="#" data-kilit="1">5. Mantık ve Öğrenme</a></li><li><a href="#" data-kilit="1">6. Mantıkta Yaygın Tuzaklar</a></li><li><a href="#" data-kilit="1">7. Çözülme Yöntemi ve Normal Biçim</a></li><li><a href="#" data-kilit="1">8. Birleştirme: Birinci Dereceden Mantığın Motoru</a></li><li><a href="#" data-kilit="1">9. DPLL, SAT ve Endüstriyel Kullanım</a></li><li><a href="#" data-kilit="1">10. Bilgi Grafiği ve Ontoloji: Mantıktan Veriye</a></li><li><a href="#" data-kilit="1">11. Varsayımlarla Akıl Yürütme: Varsayılan Mantık</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kural Tabanlı Uzman Sistemler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Uzman Sistem Mimarisi</a></li><li><a href="#" data-kilit="1">2. İleri ve Geri Zincirleme</a></li><li><a href="#" data-kilit="1">3. Kural Çakışması</a></li><li><a href="#" data-kilit="1">4. Belirsizlik ve Güven</a></li><li><a href="#" data-kilit="1">5. Bakım ve Sınırlar</a></li><li><a href="#" data-kilit="1">6. Uzman Sistem Teslimi</a></li><li><a href="#" data-kilit="1">7. Bilgi Mühendisliği ve Kural Çıkarımı</a></li><li><a href="#" data-kilit="1">8. Çalışan Bir Kural Motoru</a></li><li><a href="#" data-kilit="1">9. Tarihteki Uzman Sistemler ve Bugünkü Yeri</a></li><li><a href="#" data-kilit="1">10. Kural Tabanını Doğrulamak</a></li><li><a href="#" data-kilit="1">11. Açıklama Alt Sistemi: Neden ve Nasıl Soruları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Olasılık ve Bayes Ağları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Belirsizlik ve Olasılık</a></li><li><a href="#" data-kilit="1">2. Bayes Kuralı</a></li><li><a href="#" data-kilit="1">3. Bayes Ağları</a></li><li><a href="#" data-kilit="1">4. Ağdan Çıkarım</a></li><li><a href="#" data-kilit="1">5. Gerçek Uygulama: Teşhis</a></li><li><a href="#" data-kilit="1">6. Bayes Modelinde Duyarlılık</a></li><li><a href="#" data-kilit="1">7. Naive Bayes Sınıflandırıcı</a></li><li><a href="#" data-kilit="1">8. Gizli Markov Modeli ve Viterbi</a></li><li><a href="#" data-kilit="1">9. Olasılıksal Çıkarımda Örnekleme</a></li><li><a href="#" data-kilit="1">10. Bayes Ağı Yapısını Öğrenmek ve Nedensellik</a></li><li><a href="#" data-kilit="1">11. d-Ayrışma: Hangi Değişken Gözlenmeli?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bulanık Mantık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Keskin Sınırın Sorunu</a></li><li><a href="#" data-kilit="1">2. Bulanık Çıkarım Hattı</a></li><li><a href="#" data-kilit="1">3. Durulaştırma</a></li><li><a href="#" data-kilit="1">4. Bulanık Kontrol</a></li><li><a href="#" data-kilit="1">5. Bulanık Mantığın Sınırları</a></li><li><a href="#" data-kilit="1">6. Bulanık Sistem Ayarı</a></li><li><a href="#" data-kilit="1">7. Üyelik Fonksiyonları ve Bulanıklaştırma</a></li><li><a href="#" data-kilit="1">8. Bulanık Çıkarım: Mamdani ve Sugeno</a></li><li><a href="#" data-kilit="1">9. Sinirsel Bulanık Mantık: ANFIS ve NEFCLASS</a></li><li><a href="#" data-kilit="1">10. Bulanık Mantık, Olasılık ve Tip-2 Kümeler</a></li><li><a href="#" data-kilit="1">11. Bulanık Kümeleme: c-Ortalamalar ve Üyelik Dereceleri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Doğal Dil İşleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dil Neden Zor?</a></li><li><a href="#" data-kilit="1">2. Gövdeleme ve Kök Bulma</a></li><li><a href="#" data-kilit="1">3. Belirsizlik Düzeyleri</a></li><li><a href="#" data-kilit="1">4. Metin Temsili</a></li><li><a href="#" data-kilit="1">5. Uygulama ve Ölçüt</a></li><li><a href="#" data-kilit="1">6. Dil Projesinde Veri Hazırlığı</a></li><li><a href="#" data-kilit="1">7. Türkçe için Belirteçleme ve Normalizasyon</a></li><li><a href="#" data-kilit="1">8. Metin Madenciliği ve Duygu Analizi</a></li><li><a href="#" data-kilit="1">9. Konu Modelleme: LSA ve LDA</a></li><li><a href="#" data-kilit="1">10. Varlık Tanıma ve Bağımlılık Ayrıştırma</a></li><li><a href="#" data-kilit="1">11. Sözdizimsel Ayrıştırma: CYK Algoritması</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kelime Temsilleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kelime Çantası ve TF-IDF</a></li><li><a href="#" data-kilit="1">2. Gömme Vektörleri</a></li><li><a href="#" data-kilit="1">3. Kosinüs Benzerliği</a></li><li><a href="#" data-kilit="1">4. Vektör Veritabanı</a></li><li><a href="#" data-kilit="1">5. Temsil Karşılaştırması</a></li><li><a href="#" data-kilit="1">6. Arama Kalitesini Ölçmek</a></li><li><a href="#" data-kilit="1">7. Word2Vec&#x27;in İç İşleyişi</a></li><li><a href="#" data-kilit="1">8. Bağlamsal Gömmeler</a></li><li><a href="#" data-kilit="1">9. Belirteçleme: BPE, WordPiece ve SentencePiece</a></li><li><a href="#" data-kilit="1">10. Metin Benzerlik Algoritmaları</a></li><li><a href="#" data-kilit="1">11. Gömme Değerlendirme ve Yanlılık</a></li><li><a href="#" data-kilit="1">12. fastText ve Alt Kelime Gömmeleri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Derin Öğrenme ve Dönüştürücüler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dönüştürücü Mimarisi</a></li><li><a href="#" data-kilit="1">2. Öz-Dikkat</a></li><li><a href="#" data-kilit="1">3. Dil Modeli ve Belirteç</a></li><li><a href="#" data-kilit="1">4. Eğitim ve İnce Ayar</a></li><li><a href="#" data-kilit="1">5. Hesap Maliyeti</a></li><li><a href="#" data-kilit="1">6. Model Seçimi</a></li><li><a href="#" data-kilit="1">7. Yapay Sinir Ağı Temelleri: Nöron, Ağırlık, Sapma ve Aktivasyon</a></li><li><a href="#" data-kilit="1">8. İleri Yayılım, Maliyet ve Eğimli İniş</a></li><li><a href="#" data-kilit="1">9. Geri Yayılım ve Gradyan Akışı</a></li><li><a href="#" data-kilit="1">10. Aşırı Öğrenme ve Düzenlileştirme</a></li><li><a href="#" data-kilit="1">11. Derin Öğrenme Çatıları ve Donanım</a></li><li><a href="#" data-kilit="1">12. Karışım Uzmanları ve Seyrek Etkinleştirme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Üretken Yapay Zeka</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Üretken Model Aileleri</a></li><li><a href="#" data-kilit="1">2. İstem Mühendisliği</a></li><li><a href="#" data-kilit="1">3. Belgeye Dayalı Üretim</a></li><li><a href="#" data-kilit="1">4. Halüsinasyon ve Denetim</a></li><li><a href="#" data-kilit="1">5. Değerlendirme</a></li><li><a href="#" data-kilit="1">6. Üretken Sistemde Kontrol</a></li><li><a href="#" data-kilit="1">7. Üretici Rakip Ağlar</a></li><li><a href="#" data-kilit="1">8. VAE ve Difüzyon Modelleri</a></li><li><a href="#" data-kilit="1">9. Belgeye Dayalı Üretim: RAG Mimarisi</a></li><li><a href="#" data-kilit="1">10. İnce Ayar ve Parametre Verimli Yöntemler</a></li><li><a href="#" data-kilit="1">11. Görsel Üretimde Koşullama ve ControlNet</a></li><li><a href="#" data-kilit="1">12. Difüzyonda Gürültü Programı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bilgisayarlı Görü</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Görüntü Nedir?</a></li><li><a href="#" data-kilit="1">2. Üç Temel Görev</a></li><li><a href="#" data-kilit="1">3. Klasik ve Derin Öznitelik</a></li><li><a href="#" data-kilit="1">4. Veri Çoğaltma</a></li><li><a href="#" data-kilit="1">5. Değerlendirme Ölçütleri</a></li><li><a href="#" data-kilit="1">6. Görü Projesinde Veri</a></li><li><a href="#" data-kilit="1">7. Görüntü İşleme Temelleri</a></li><li><a href="#" data-kilit="1">8. Nesne Tanıma: R-CNN&#x27;den YOLO&#x27;ya</a></li><li><a href="#" data-kilit="1">9. OpenCV ile Görüntü ve Video Hattı</a></li><li><a href="#" data-kilit="1">10. Görüntü Segmentasyonu</a></li><li><a href="#" data-kilit="1">11. Ölçek Uzayı ve Görüntü Piramidi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Evrişimli Sinir Ağları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Evrişim İşlemi</a></li><li><a href="#" data-kilit="1">2. Katman Yığını</a></li><li><a href="#" data-kilit="1">3. Aşırı Öğrenme ve Çoğaltma</a></li><li><a href="#" data-kilit="1">4. Transfer Öğrenme</a></li><li><a href="#" data-kilit="1">5. Üretimde Görü Modeli</a></li><li><a href="#" data-kilit="1">6. Ağ Tasarımı Kararları</a></li><li><a href="#" data-kilit="1">7. Evrişim Katmanı Hesabı</a></li><li><a href="#" data-kilit="1">8. Dolgu, Adım, Havuzlama ve Ayrılabilir Evrişim</a></li><li><a href="#" data-kilit="1">9. CNN Mimarilerinin Evrimi</a></li><li><a href="#" data-kilit="1">10. Derin Oto-Kodlayıcılar, RBM ve Derin İnanç Ağları</a></li><li><a href="#" data-kilit="1">11. Genişletilmiş Evrişim: Boşluklu Çekirdek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ses İşleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sesin Temsili</a></li><li><a href="#" data-kilit="1">2. Konuşma Tanıma</a></li><li><a href="#" data-kilit="1">3. Metinden Sese</a></li><li><a href="#" data-kilit="1">4. Ses Verisinde Zorluklar</a></li><li><a href="#" data-kilit="1">5. Gerçek Uygulama</a></li><li><a href="#" data-kilit="1">6. Ses Projesinde Ölçüm</a></li><li><a href="#" data-kilit="1">7. MFCC ve Ses Öznitelikleri</a></li><li><a href="#" data-kilit="1">8. Yinelemeli Ağlar, LSTM ve CTC</a></li><li><a href="#" data-kilit="1">9. Konuşma Tanıma Değerlendirmesi</a></li><li><a href="#" data-kilit="1">10. Konuşmacı Tanıma ve Konuşmacı Ayrıştırma</a></li><li><a href="#" data-kilit="1">11. Işın Arama ve Dil Modeli Füzyonu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Öneri Sistemleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İki Yaklaşım</a></li><li><a href="#" data-kilit="1">2. Etkileşim Matrisi</a></li><li><a href="#" data-kilit="1">3. Matris Ayrıştırma</a></li><li><a href="#" data-kilit="1">4. Sıralama ve Çeşitlilik</a></li><li><a href="#" data-kilit="1">5. Üretimde Öneri</a></li><li><a href="#" data-kilit="1">6. İş Değeri</a></li><li><a href="#" data-kilit="1">7. İçerik Tabanlı Öneri</a></li><li><a href="#" data-kilit="1">8. Soğuk Başlangıç ve Keşif</a></li><li><a href="#" data-kilit="1">9. Sıralama Ölçütleri: Precision@k, MAP ve NDCG</a></li><li><a href="#" data-kilit="1">10. Birliktelik Kuralları ve Sepet Analizi</a></li><li><a href="#" data-kilit="1">11. Popülerlik Yanlılığı ve Ters Eğilim Puanlaması</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Pekiştirmeli Öğrenme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ajan–Ortam Döngüsü</a></li><li><a href="#" data-kilit="1">2. Keşif ve Sömürü</a></li><li><a href="#" data-kilit="1">3. Ödül Tasarımı</a></li><li><a href="#" data-kilit="1">4. Değer Fonksiyonu</a></li><li><a href="#" data-kilit="1">5. Derin Pekiştirmeli Öğrenme</a></li><li><a href="#" data-kilit="1">6. Gerçek Uygulama ve Riskler</a></li><li><a href="#" data-kilit="1">7. Q-Öğrenme ve Bellman Denklemi</a></li><li><a href="#" data-kilit="1">8. Politika Gradyanı ve Actor-Critic</a></li><li><a href="#" data-kilit="1">9. Genetik Algoritmalar ve Evrimsel Arama</a></li><li><a href="#" data-kilit="1">10. Çok Ajanlı Pekiştirmeli Öğrenme</a></li><li><a href="#" data-kilit="1">11. Belirsizlikle Keşif: UCB1 ve Thompson Örneklemesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yapay Zeka Ajanları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ajan Nedir?</a></li><li><a href="#" data-kilit="1">2. Araç Çağrısı</a></li><li><a href="#" data-kilit="1">3. Güvenlik Katmanları</a></li><li><a href="#" data-kilit="1">4. Planlama Stratejileri</a></li><li><a href="#" data-kilit="1">5. Değerlendirme</a></li><li><a href="#" data-kilit="1">6. Ajan Testi</a></li><li><a href="#" data-kilit="1">7. ReAct Döngüsü ve Araç Çağrısı</a></li><li><a href="#" data-kilit="1">8. Çoklu Ajan Mimarileri ve Model Bağlam Protokolü</a></li><li><a href="#" data-kilit="1">9. Ajan Gözlemlenebilirliği ve Maliyet Denetimi</a></li><li><a href="#" data-kilit="1">10. Ajan Belleği ve Bağlam Yönetimi</a></li><li><a href="#" data-kilit="1">11. İnsan-Döngüde Ajan: Onay Kapıları ve Yetki Devri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Etik, Güvenlik ve Üretim</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yanlılık Nereden Gelir?</a></li><li><a href="#" data-kilit="1">2. Gizlilik ve Veri</a></li><li><a href="#" data-kilit="1">3. Risk Değerlendirmesi</a></li><li><a href="#" data-kilit="1">4. Açıklanabilirlik</a></li><li><a href="#" data-kilit="1">5. Yayına Alma</a></li><li><a href="#" data-kilit="1">6. Üretim Sonrası İzleme</a></li><li><a href="#" data-kilit="1">7. KVKK ve AB Yapay Zeka Yasası Uyumu</a></li><li><a href="#" data-kilit="1">8. Model Kartı, Veri Sayfası ve Belgelendirme</a></li><li><a href="#" data-kilit="1">9. Kırmızı Takım ve Olay Müdahalesi</a></li><li><a href="#" data-kilit="1">10. Üretken Yapay Zekanın Akademik Kullanımı</a></li><li><a href="#" data-kilit="1">11. Önyargı Ölçümü: Parite, Eşitlenmiş Fırsat ve %80 Kuralı</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Yapay Zeka</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

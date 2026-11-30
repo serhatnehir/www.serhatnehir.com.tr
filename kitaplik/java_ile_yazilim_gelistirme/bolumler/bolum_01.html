@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 1 — Java'ya Giriş | Java ile Yazılım Geliştirme</title>
+<meta name="description" content="Java'nın çalışma modelini, JDK–JRE–JVM katmanlarını ve ilk programın yaşam döngüsünü kurar."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/java_ile_yazilim_gelistirme.epub" data-pdf="../indir/java_ile_yazilim_gelistirme.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Java ile Yazılım Geliştirme</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 1</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 1 / 20</p>
+<h1>Java'ya Giriş</h1>
+<p class="bolum-baslik__ozet">Java'nın çalışma modelini, JDK–JRE–JVM katmanlarını ve ilk programın yaşam döngüsünü kurar.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Java'nın hangi problemi çözmek için doğduğunu ve bugün nerede kullanıldığını açıklamak.</li>
+<li>Kaynak koddan bayt koduna, oradan makine koduna giden yolu izlemek.</li>
+<li>JDK, JRE ve JVM katmanlarını birbirinden ayırt etmek.</li>
+<li>İlk Java programını derlemek ve çalıştırmak.</li>
+<li>Geliştirme ortamını doğrulayan kısa bir kontrol listesi uygulamak.</li>
+<li>Derleme hatalarını okuma alışkanlığı kazanmak.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Java Nedir, Nerede Durur?</h2>
+
+<p>Java, 1995'te yayımlandığında iki vaadi bir arada taşıyordu: nesne yönelimli bir dil ve
+platformdan bağımsız çalışan bir yürütme ortamı. Bu ikinci vaat, dilin adını duyuran cümledir:
+<em>bir kez yaz, her yerde çalıştır</em>. Cümle bir pazarlama sloganı değil, mimari bir karardır;
+derleyicinin ürettiği ara temsil, yani bayt kodu, donanıma değil sanal bir makineye hitap eder.</p>
+<p>Bugün Java; kurumsal sunucu uygulamalarında, Android ekosisteminde, büyük veri araçlarında ve
+finans sistemlerinde karşımıza çıkar. Bunun nedeni yalnızca dilin sözdizimi değil, otuz yılda olgunlaşan
+kütüphane, sanal makine ve gözlemlenebilirlik araçlarıdır. Bir bankanın gün sonu işlerini yürüten
+sistem ile bir e-ticaret sitesinin sepet servisi aynı dilin farklı yüzlerini kullanır. <a href="../dipnotlar.html#dn-01" class="footnote-ref" id="ref-dn-01">[1]</a></p>
+<p>Java öğrenirken iki katmanı ayrı tutmak gerekir: <strong>dil</strong> (sözdizimi, tipler, nesne
+modeli) ve <strong>platform</strong> (sanal makine, kütüphaneler, derleme araçları). Çoğu kafa
+karışıklığı bu iki katmanın birbirine karıştırılmasından doğar. Bu bölüm önce dilin ne olduğunu,
+sonra platformun onu nasıl çalıştırdığını anlatır.</p>
+<figure id="sekil-1-1">
+<img src="../gorseller/sekil_1_1.svg" alt="Java derleme ve yürütme hattı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.1.</strong> Kaynak koddan bayt koduna, oradan JVM üzerinde yürütmeye giden hat.</figcaption>
+</figure>
+
+</section>
+<section id="konu-2">
+<h2>2. Derleme ve Çalışma Modeli</h2>
+
+<p>Java'da derleme iki aşamalıdır. Birinci aşamada <code>javac</code>, <code>.java</code> uzantılı
+kaynak dosyayı okur, tip denetimini yapar ve <code>.class</code> uzantılı bayt kodu üretir. İkinci
+aşamada JVM, bayt kodunu yükler; yorumlayıcı ile başlar, sıcak noktaları zamanla makine koduna
+çevirir. Bu iki aşamalı yapı, hataların büyük bölümünün çalışmadan önce yakalanmasını sağlar.</p>
+<p>Bayt kodu, Java'nın taşınabilirliğinin taşıyıcısıdır. Aynı <code>.class</code> dosyası Windows,
+Linux ve macOS üzerinde çalışabilir; farkı kapatan şey JVM uygulamasıdır. Ancak taşınabilirlik
+sınırsız değildir: dosya yolları, satır sonları, yerel kod çağrıları ve varsayılan karakter kümesi
+platforma göre değişebilir. Taşınabilirlik bir garanti değil, dikkat edilmesi gereken bir sözleşmedir.</p>
+<div class="kod-blok" id="merhaba_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Merhaba.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Merhaba {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        System.out.<span class="fn">println</span>(<span class="str">"Merhaba, dünya!"</span>);
+    }
+}</code></pre>
+</div>
+</div>
+<p>Yukarıdaki dosya derlendiğinde sınıf adıyla aynı isimde bir <code>Merhaba.class</code> dosyası
+oluşur. Dosya adı ile genel sınıf adı aynı olmak zorundadır; bu kural, derleyicinin sınıfı dosya
+sisteminde bulabilmesi içindir.</p>
+<div class="kod-blok" id="derle_ve_calistir_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">derle_ve_calistir.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2</div>
+<pre><code><span class="kw">javac</span> Merhaba.<span class="kw">java</span>
+<span class="kw">java</span> Merhaba</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-3">
+<h2>3. JDK, JRE ve JVM</h2>
+
+<p>Üç kısaltma sık karıştırılır. <strong>JVM</strong>, bayt kodunu yürüten sanal makinedir; bellek
+yönetimi, sınıf yükleme ve güvenlik denetimi onun sorumluluğundadır. <strong>JRE</strong>, JVM ile
+birlikte çalışma zamanı kütüphanelerini içerir; uygulamayı çalıştırmak için yeterlidir ama kod
+derlemek için yetmez. <strong>JDK</strong> ise JRE'yi kapsar ve üzerine <code>javac</code>,
+<code>jshell</code>, <code>javadoc</code>, <code>jcmd</code>, <code>jfr</code> gibi araçları ekler.</p>
+<figure id="sekil-1-2">
+<img src="../gorseller/sekil_1_2.svg" alt="JDK, JRE ve JVM ilişkisi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.2.</strong> JDK, JRE ve JVM'in iç içe kapsamı; geliştirici ile çalıştıran makine arasındaki fark.</figcaption>
+</figure>
+<p>Geliştirici makinesinde JDK bulunur. Üretim sunucusunda çoğu zaman yalnızca JRE yeterlidir; ancak
+günümüzde konteyner imajları genellikle tam JDK yerine küçültülmüş bir çalışma zamanı taşır. Hangi
+sürümün kurulu olduğunu bilmek, ilk hatayı önler: <code>java -version</code> ve
+<code>javac -version</code> çıktıları aynı olmalıdır.</p>
+<div class="kod-blok" id="surum_kontrol_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">surum_kontrol.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>$ java -version
+openjdk version <span class="str">"21.0.2"</span> <span class="num">2024</span>-<span class="num">01</span>-<span class="num">16</span>
+OpenJDK Runtime Environment (build <span class="num">21.0.2</span>+<span class="num">13</span>-<span class="num">58</span>)
+OpenJDK <span class="num">64</span>-Bit Server <span class="num">VM</span> (build <span class="num">21.0.2</span>+<span class="num">13</span>-<span class="num">58</span>, mixed mode, sharing)
+
+$ javac -version
+javac <span class="num">21.0.2</span></code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-4">
+<h2>4. İlk Program</h2>
+
+<p>İlk programı yalnızca çalıştırmak yetmez; her parçasının ne yaptığını bilmek gerekir.
+<code>public</code> erişim belirleyicisi sınıfın her yerden görülebildiğini, <code>class</code>
+anahtar sözcüğü bir tip tanımı yapıldığını söyler. <code>main</code> metodu JVM'in aradığı giriş
+noktasıdır; imzası değişirse program çalışmaz.</p>
+<p><code>static</code>, metodun bir nesneye değil sınıfa ait olduğunu belirtir. JVM programı
+başlatırken henüz hiçbir nesne oluşturmadığı için giriş noktası statik olmak zorundadır.
+<code>void</code> dönüş tipi, metodu çağıran tarafa değer döndürülmediğini söyler.
+<code>String[] args</code> ise komut satırından gelen argümanları taşır.</p>
+<figure id="sekil-1-3">
+<img src="../gorseller/sekil_1_3.svg" alt="İlk Java programı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.3.</strong> Kaynak dosya, derleyici, bayt kodu ve çalışma zamanı arasındaki dört adım.</figcaption>
+</figure>
+<div class="kod-blok" id="selam_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Selam.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Selam {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> ad = args.length &gt; <span class="num">0</span> ? args[<span class="num">0</span>] : <span class="str">"misafir"</span>;
+        <span class="kw">int</span> yil = <span class="num">2026</span>;
+        System.out.<span class="fn">printf</span>(<span class="str">"Merhaba %s, %d yılındayız.%n"</span>, ad, yil);
+    }
+}</code></pre>
+</div>
+</div>
+<p>Programı argümanla çalıştırdığınızda <code>args</code> dizisinin ilk elemanı <code>ad</code>
+değişkenine gider. Argüman verilmezse varsayılan değer kullanılır. Bu küçük örnek, iki temel
+alışkanlığı gösterir: dış girdiyi doğrulamak ve varsayılan davranışı açıkça tanımlamak.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>Dosya adını <code>selam.java</code> yazıp içinde <code>public class Selam</code> tanımlamak
+derleme hatasına yol açar. Java büyük-küçük harfe duyarlıdır; dosya adı ile genel sınıf adı birebir
+aynı olmalıdır. Bu hata yeni başlayanların ilk yarım saatini yiyen hatadır.</p>
+
+</div>
+
+</section>
+<section id="konu-5">
+<h2>5. Geliştirme Ortamı ve Araçlar</h2>
+
+<p>Java ile üretim yapacaksanız üç şeyi ayarlamalısınız: bir JDK, bir derleme aracı ve bir düzenleyici.
+JDK olarak uzun destekli bir sürüm (LTS) seçmek, kütüphane uyumluluğu açısından en güvenli yoldur.
+Maven veya Gradle, bağımlılıkları ve derleme adımlarını yönetir; elle <code>javac</code> çağırmak
+öğrenme aşamasında öğreticidir, üretimde sürdürülemez.</p>
+<p>Düzenleyici tarafında IntelliJ IDEA, Eclipse veya VS Code kullanılabilir. Hangisi seçilirse
+seçilsin, üç kısayol öğrenmeye değer: tanıma git, yeniden adlandır, hata ayıklayıcıda kesme noktası
+koy. Bu üçü, günlük işin büyük bölümünü oluşturur. <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+<div class="kod-blok" id="ortam_kontrol_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ortam_kontrol.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code><span class="kw">java</span> -version
+<span class="kw">javac</span> -version
+<span class="kw">mvn</span> -version
+<span class="kw">gradle</span> -version</code></pre>
+</div>
+</div>
+<p>Çıktıların tamamı hata vermeden dönüyorsa ortam hazırdır. Sürümlerden biri farklıysa, derleme
+sırasında kullanılan JDK ile çalışma zamanı JDK'si ayrışabilir; bu durum özellikle
+<code>UnsupportedClassVersionError</code> hatasında kendini gösterir.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>İlk günden itibaren <code>JAVA_HOME</code> değişkenini açıkça tanımlayın ve derleme aracının
+hangi JDK'yı gördüğünü <code>mvn -version</code> çıktısından doğrulayın. Makinede birden fazla JDK
+varsa, hangi sürümün kullanıldığını tahmin etmek yerine ölçmek gerekir.</p>
+
+</div>
+
+</section>
+<section id="konu-6">
+<h2>6. İlk Günün Kontrol Listesi</h2>
+
+<p>Bir dilin ilk günü, heyecanla değil sırayla ilerlemelidir. Aşağıdaki altı adım, Java ile
+çalışmaya başlamak için yeterli ve gereklidir. Her adımı tamamladığınızda bir sonrakine geçin;
+atlarsanız sorunun kaynağını bulmak zorlaşır.</p>
+<ol>
+<li>JDK'yı kurun ve <code>java -version</code> ile doğrulayın.</li>
+<li><code>Merhaba.java</code> dosyasını yazıp <code>javac</code> ile derleyin.</li>
+<li><code>java</code> ile çalıştırın ve çıktıyı görün.</li>
+<li>Dosya adını bilerek yanlış yazın, hata mesajını okuyun.</li>
+<li>Programa komut satırı argümanı ekleyin.</li>
+<li>Bir derleme aracıyla (Maven veya Gradle) aynı programı paketleyin.</li>
+</ol>
+<p>Bu altı adım, dilin iki katmanını da kapsar: kaynak kod ve platform. Java'nın geri kalanı bu
+temelin üzerine kurulur.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Kütüphane otomasyonu</p>
+
+<p>Bir belediye kütüphanesi, otuz yıllık bir masaüstü uygulamasını sunucu tabanlı bir sisteme
+taşımak istiyor. Ekip önce yalnızca <em>ödünç verme</em> modülünü Java ile yeniden yazar. İlk gün
+yapılan iş, JDK sürümünü sabitlemek ve <code>Merhaba</code> düzeyinde bir sağlık kontrolü
+çalıştırmaktır. Amaç gösterişli bir mimari değil, derleme ve çalıştırma hattının uçtan uca
+çalıştığını kanıtlamaktır. <a href="../dipnotlar.html#dn-03" class="footnote-ref" id="ref-dn-03">[3]</a></p>
+<p>Ekip aynı gün ikinci bir karar alır: tüm modüller aynı JDK sürümünü ve aynı derleme aracını
+kullanacaktır. Bu karar, altı ay sonra ortaya çıkacak sürüm çatışmalarının çoğunu baştan önler.</p>
+
+</div>
+<p>Java öğrenmenin ilk eşiği sözdizimi değil, çalışma modelidir. Kaynak kodun nasıl derlendiğini,
+bayt kodunun nerede yürüdüğünü ve hangi aracın hangi katmana ait olduğunu bildiğinizde, sonraki
+bölümlerdeki hataların çoğu bir bilmece olmaktan çıkar. <a href="../dipnotlar.html#dn-04" class="footnote-ref" id="ref-dn-04">[4]</a></p>
+
+</section>
+
+<section id="konu-7">
+<h2>7. JVM Bellek Modeline Giriş</h2>
+
+<p>Java'da bellek yönetiminin otomatik olduğu söylenir; bu cümle doğrudur ama eksiktir. Otomatik
+olan şey nesnelerin ne zaman serbest bırakılacağına karar vermektir. Hangi verinin nerede durduğunu,
+hangi alanın ne zaman dolduğunu ve bir hatanın hangi bölgeden geldiğini bilmek geliştiricinin işidir.
+Bir <code>OutOfMemoryError</code> gördüğünüzde ilk soru şudur: yığın mı doldu, metaspace mi, yoksa
+iş parçacığı yığını mı taştı? Bu sorunun cevabı, izlenecek yolu tamamen değiştirir.</p>
+
+<p>JVM, çalışma zamanı verisini beş bölgeye ayırır. <strong>Heap</strong> (yığın) tüm iş
+parçacıklarının paylaştığı, nesnelerin ve dizilerin yaşadığı alandır. <strong>JVM stack</strong> her
+iş parçacığına özeldir ve metod çağrılarını temsil eden çerçeveleri taşır. <strong>Metaspace</strong>
+sınıfların yapısal bilgisini, metot bayt kodlarını ve sabit havuzlarını tutar; Java 8'den bu yana
+yerel bellekte büyür. <strong>PC register</strong> her iş parçacığının yürüttüğü bayt kodu komutunun
+adresini saklar. <strong>Native metot yığını</strong> ise JNI ile çağrılan yerel kodu besler.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.1 — JVM çalışma zamanı bellek bölgeleri</caption>
+<thead><tr><th>Bölge</th><th>Paylaşım</th><th>Ne tutar</th><th>Tipik hata</th></tr></thead>
+<tbody>
+<tr><td>Heap</td><td>Tüm iş parçacıkları</td><td>Nesneler, diziler, kutulanmış değerler</td><td><code>OutOfMemoryError: Java heap space</code></td></tr>
+<tr><td>JVM stack</td><td>İş parçacığı başına</td><td>Yerel değişkenler, operand yığını, dönüş adresi</td><td><code>StackOverflowError</code></td></tr>
+<tr><td>Metaspace</td><td>Tüm iş parçacıkları</td><td>Sınıf meta verisi, metot kodları, sabitler</td><td><code>OutOfMemoryError: Metaspace</code></td></tr>
+<tr><td>PC register</td><td>İş parçacığı başına</td><td>Yürütülen komutun adresi</td><td>Doğrudan hata üretmez</td></tr>
+<tr><td>Native stack</td><td>İş parçacığı başına</td><td>JNI çağrı çerçeveleri</td><td>Yerel kod çökmesi</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Bir metot çağrıldığında JVM, o iş parçacığının yığınına bir çerçeve iter. Çerçevenin içinde yerel
+değişken tablosu, operand yığını ve çalışma zamanı sabit havuzuna referans bulunur. Metot dönünce
+çerçeve çıkarılır; dolayısıyla bir metodun yerel değişkenleri, metot bitince erişilemez olur. Bu
+yüzden bir nesneye yalnızca yerel değişkenden erişiliyorsa ve metot döndüyse, nesne çöp toplayıcı
+için aday hâline gelir. Yığın boyutu <code>-Xss</code> ile belirlenir; varsayılan değer platforma
+göre değişir ve çoğu zaman 512 KB ile 1 MB arasındadır.</p>
+
+<p>Derin özyineleme bu sınırı hızla tüketir. Aşağıdaki sınıf bilerek sonlandırıcı koşul içermiyor;
+amaç hatayı üretmek ve mesajını tanımak.</p>
+
+<div class="kod-blok" id="b01_yigin_tasmasi_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">YiginTasmasi.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> YiginTasmasi {
+    <span class="kontrol">static</span> <span class="kw">int</span> <span class="fn">derinlik</span>(<span class="kw">int</span> n) {
+        <span class="kontrol">return</span> <span class="fn">derinlik</span>(n + <span class="num">1</span>) + <span class="num">1</span>;
+    }
+
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"baslangic"</span>);
+        <span class="fn">derinlik</span>(<span class="num">0</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"bu satir yazilmaz"</span>);
+    }
+}</code></pre>
+</div>
+</div>
+
+<p>Çıktı, ilk satırdan sonra uzun bir yığın izi ve <code>java.lang.StackOverflowError</code> satırıdır.
+Son <code>println</code> hiç çalışmaz, çünkü hata bir <code>Error</code> alt tipidir ve varsayılan
+olarak yakalanmaz. Bu hatayı <code>catch</code> ile yutmak cazip görünse de yanlıştır: yığın zaten
+dolu olduğu için hata işleme kodu da güvenilir çalışmayabilir. Doğru çözüm, özyinelemeyi kuyruk
+çağrısına çevirmek veya açık bir yığın (stack) veri yapısı kullanmaktır.</p>
+
+<p>Heap tarafında ise tablo farklıdır. Yeni nesneler önce genç bölgede doğar; kısa ömürlü çöp burada
+toplanır. Uzun yaşayan nesneler yaşlı bölgeye taşınır. G1 toplayıcısında bu bölgeler fiziksel olarak
+bitişik değil, eşit boyutlu bölgelerden (region) oluşur. <code>-Xms</code> başlangıç, <code>-Xmx</code>
+azami yığın boyutudur; ikisini eşitlemek üretimde yeniden boyutlandırma duraklamalarını azaltır.
+Aşağıdaki program çalışma zamanı penceresini ölçer.</p>
+
+<div class="kod-blok" id="b01_bellek_raporu_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">BellekRaporu.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> BellekRaporu {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Runtime</span> rt = <span class="type">Runtime</span>.<span class="fn">getRuntime</span>();
+        <span class="kw">long</span> mb = <span class="num">1024</span> * <span class="num">1024</span>;
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"azami: %d MB%n"</span>, rt.<span class="fn">maxMemory</span>() / mb);
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"ayrilan: %d MB%n"</span>, rt.<span class="fn">totalMemory</span>() / mb);
+
+        <span class="kw">int</span>[] dizi = <span class="kontrol">new</span> <span class="kw">int</span>[<span class="num">1_000_000</span>];
+        <span class="kontrol">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; dizi.length; i++) {
+            dizi[i] = i;
+        }
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"dizi sonrasi ayrilan: %d MB%n"</span>, rt.<span class="fn">totalMemory</span>() / mb);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"son eleman: "</span> + dizi[dizi.length - <span class="num">1</span>]);
+    }
+}</code></pre>
+</div>
+</div>
+
+<p><code>-Xmx256m</code> ile çalıştırıldığında ilk satır <code>azami: 256 MB</code> olur. İkinci satır
+başlangıçta ayrılmış alanı, üçüncü satır ise dizi ve döngü sonrası büyümeyi gösterir. Dört milyon
+baytlık dizi tek başına yığını doldurmaz; ancak ayrılan alanın hemen artmadığını da görürsünüz, çünkü
+JVM tembel davranır ve ancak gerektiğinde işletim sisteminden bellek ister. Bu ölçüm, "nesne
+oluşturmak her zaman pahalıdır" varsayımını da sınar: kısa ömürlü küçük nesneler TLAB denilen
+iş parçacığına özel tamponlarda neredeyse işaretçi kaydırma maliyetiyle doğar.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>Bellek hatasını görünce <code>-Xmx</code> değerini büyütmek ilk refleks olur. Sızıntı varsa bu
+yalnızca çökme süresini uzatır; ayrıca konteynerde bellek sınırı aşılırsa JVM farkına varmadan
+işletim sistemi tarafından öldürülür. Önce heap dökümü alıp hangi nesnelerin biriktiğine bakmak,
+sonra boyutlandırmak gerekir.</p>
+
+</div>
+
+<p>Metaspace, sınıf sayısıyla büyüyen ayrı bir alandır. Uygulama çalışırken sınıf üreten kod
+(örneğin bayt kodu kütüphaneleri veya her istekte yeni sınıf tanımlayan eski çerçeveler) burayı
+doldurur. <code>-XX:MaxMetaspaceSize</code> ile sınır konur; sınırsız bırakıldığında süreç, makinenin
+tüm belleğini tüketene kadar büyüyebilir. <code>jcmd &lt;pid&gt; VM.metaspace</code> komutu bu alanın
+sınıf yükleyici bazında dağılımını verir. Bir sınıf yükleyiciye ait tüm sınıflar boşaltılmadan
+metaspace geri kazanılmaz; bu yüzden kapanmayan yükleyiciler sızıntının asıl kaynağıdır.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li><code>-Xms</code> ve <code>-Xmx</code> eşit mi, konteyner sınırıyla uyumlu mu?</li>
+<li><code>-XX:MaxMetaspaceSize</code> tanımlı mı, sınıf üreten kütüphane var mı?</li>
+<li>Hata mesajındaki bölge adı okundu mu: heap, metaspace, GC overhead, direct buffer?</li>
+<li>Ölçüm için <code>jcmd</code>, <code>jmap</code> veya JFR kullanıldı mı?</li>
+</ul>
+</div>
+
+</section>
+<section id="konu-8">
+<h2>8. Sınıf Yükleme ve ClassLoader</h2>
+
+<p>Bir Java sınıfı, kaynak dosyada yazıldığı hâliyle çalışmaz. Önce bayt kodu hâline gelir, sonra
+JVM onu bir <strong>sınıf yükleyici</strong> aracılığıyla belleğe alır. Bu süreç üç aşamalıdır:
+<em>yükleme</em>, <em>bağlama</em> ve <em>başlatma</em>. Yükleme aşamasında bayt kodu okunur ve
+<code>java.lang.Class</code> nesnesi oluşturulur. Bağlama üç alt adımdan oluşur: doğrulama bayt
+kodunun güvenli ve tutarlı olduğunu denetler, hazırlık statik alanlara varsayılan değerleri atar,
+çözümleme sembolik referansları gerçek adreslere bağlar. Başlatma ise statik blokları ve statik alan
+atamalarını yürütür.</p>
+
+<p>Bu sıralama, dilde gözle görülür sonuçlar doğurur. Statik bir alan, tanımlandığı satırdan önce
+varsayılan değerini taşır; <code>static int sayi = 5;</code> yazıldığında hazırlık aşamasında değer
+<code>0</code>, başlatma aşamasında <code>5</code> olur. Aynı sınıfın statik blokları yukarıdan
+aşağıya çalışır. Bu yüzden bir statik blokta, kendisinden sonra tanımlanan bir alanı okumak
+şaşırtıcı bir sonuç doğurur: alan henüz atanmamıştır.</p>
+
+<div class="kod-blok" id="b01_yukleme_sirasi_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">YuklemeSirasi.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> YuklemeSirasi {
+    <span class="kontrol">static</span> {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"1. statik blok"</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"   deger = "</span> + deger);
+    }
+
+    <span class="kontrol">static</span> <span class="kw">int</span> deger = <span class="fn">hesapla</span>();
+
+    <span class="kontrol">static</span> <span class="kw">int</span> <span class="fn">hesapla</span>() {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"2. alan baslatma"</span>);
+        <span class="kontrol">return</span> <span class="num">42</span>;
+    }
+
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"3. main"</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"   son deger = "</span> + deger);
+    }
+}</code></pre>
+</div>
+</div>
+
+<p>Çıktı sırası şöyledir: <code>1. statik blok</code>, ardından <code>deger = 0</code>,
+sonra <code>2. alan baslatma</code>, <code>3. main</code> ve <code>son deger = 42</code>. İlk blokta
+<code>42</code> değil <code>0</code> görülmesi, hazırlık ile başlatmanın ayrı adımlar olduğunun kanıtıdır.
+Aynı tuzağın daha sinsi biçimi, statik bir blokta istisna fırlatmaktır: JVM sınıfı
+<code>ExceptionInInitializerError</code> ile başarısız sayar ve sonraki erişimlerde
+<code>NoClassDefFoundError</code> verir. Bu iki mesaj aynı kök nedeni işaret eder.</p>
+
+<p>Sınıf yükleyiciler hiyerarşiktir. <strong>Bootstrap</strong> yükleyici <code>java.base</code>
+modülünün sınıflarını yükler ve Java'da nesne olarak görünmez; <code>String.class.getClassLoader()</code>
+çağrısı <code>null</code> döner. <strong>Platform</strong> yükleyici JDK'nın diğer modüllerini,
+<strong>uygulama</strong> yükleyici ise sınıf yolundaki veya modül yolundaki uygulama sınıflarını
+yükler. Varsayılan davranış <em>üst öncelik</em> (parent delegation) kuralıdır: bir sınıf isteği önce
+üst yükleyiciye iletilir, üst bulamazsa alt yükleyici kendi kaynaklarına bakar.</p>
+
+<div class="kod-blok" id="b01_sinif_yukleyici_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">SinifYukleyici.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> SinifYukleyici {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">ClassLoader</span> uygulama = SinifYukleyici.class.<span class="fn">getClassLoader</span>();
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"uygulama: "</span> + uygulama);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"ust: "</span> + uygulama.<span class="fn">getParent</span>());
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"ustun ustu: "</span> + uygulama.<span class="fn">getParent</span>().<span class="fn">getParent</span>());
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"String: "</span> + <span class="type">String</span>.class.<span class="fn">getClassLoader</span>());
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"modul: "</span> + <span class="type">String</span>.class.<span class="fn">getModule</span>().<span class="fn">getName</span>());
+    }
+}</code></pre>
+</div>
+</div>
+
+<p>JDK 21'de çıktı, uygulama yükleyicisi için <code>jdk.internal.loader.ClassLoaders$AppClassLoader</code>
+nesnesi, üstü için <code>jdk.internal.loader.ClassLoaders$PlatformClassLoader</code>, onun üstü için
+<code>null</code> verir. <code>String</code> sınıfının yükleyicisi de <code>null</code>'dır, çünkü
+bootstrap yükleyiciye aittir. Son satır <code>java.base</code> yazar. Bu çıktı, "sınıf yolu" ile
+"modül yolu" kavramlarının neden ayrı olduğunu da gösterir: Java 9 sonrası platform sınıfları
+modüllerle tanımlanır.</p>
+
+<p><code>Class.forName</code> ile <code>ClassLoader.loadClass</code> arasındaki fark sık sorulur.
+Birincisi varsayılan olarak sınıfı başlatır, yani statik blokları çalıştırır; ikincisi yalnızca yükler.
+JDBC sürücülerinin eski kodda <code>Class.forName("org.postgresql.Driver")</code> ile kaydedilmesi bu
+yüzdendir: sürücünün statik bloğu kendini <code>DriverManager</code>'a tanıtır. Java 9'dan beri
+<code>ServiceLoader</code> mekanizması bu işi modül tanımındaki <code>provides</code> bildirimiyle
+otomatik yapar; yine de eski kod tabanlarında bu satıra rastlarsınız.</p>
+
+<p>Uygulama sunucuları, OSGi kapları ve eklenti sistemleri kendi yükleyicilerini yazar. Amaç genellikle
+aynı sınıfın farklı sürümlerini yalıtmaktır. Burada kritik kural şudur: aynı sınıf adı, iki farklı
+yükleyici tarafından yüklenirse JVM bunları iki ayrı tip olarak görür. Bir <code>cast</code>
+işlemi <code>ClassCastException</code> ile patlar; mesajda iki tarafın yükleyicisi de yazar. Bu tür
+hatalar "sınıfı bulamıyor" mesajından daha kafa karıştırıcıdır, çünkü sınıf aslında vardır.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+
+<p>İş parçacığı bağlam yükleyicisi (<code>Thread.currentThread().getContextClassLoader()</code>),
+kütüphanelerin çağıran uygulamanın kaynaklarına erişmesi için kullanılan bir köprüdür. Çerçeveler
+yapılandırma dosyalarını bu yükleyiciyle arar; bu yüzden iş parçacığı havuzlarında bağlam
+yükleyicisini açıkça ayarlamak gerekebilir.</p>
+
+</div>
+
+<p>Yükleme sırasında oluşan hatalar üç başlıkta toplanır: sınıf bulunamazsa
+<code>ClassNotFoundException</code>, bağımlı bir sınıf eksikse <code>NoClassDefFoundError</code>,
+statik başlatma patlarsa <code>ExceptionInInitializerError</code>. İlk ikisi genellikle paketleme
+veya sınıf yolu sorunudur; üçüncüsü kod hatasıdır. Bu ayrımı bilmek, dağıtım sonrası ilk dakikada
+doğru dosyaya bakmanızı sağlar.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Eklenti yükleme</p>
+
+<p>Bir muhasebe programında her müşteri için ayrı bir rapor eklentisi çalıştırılıyor. Eklentiler aynı
+arayüzü uyguluyor ama farklı sürümlerdeki ortak kütüphaneleri kullanıyor. Ekip, her eklenti için ayrı
+bir <code>URLClassLoader</code> oluşturup üst yükleyiciyi platform yükleyicisine ayarlıyor. Böylece
+eklentiler birbirinin sınıflarını görmez; ortak arayüz ise uygulama yükleyicisinde tek kopya kalır.
+Sonuç: bir eklentinin kütüphane güncellemesi diğerlerini bozmuyor.</p>
+
+</div>
+
+</section>
+<section id="konu-9">
+<h2>9. Bayt Kodunu Okumak: javap</h2>
+
+<p>Java geliştiricisinin çoğu zaman bayt kodu okuması gerekmez; ama performans, <code>final</code>
+davranışı, lambda çevirisi veya beklenmedik bir <code>NullPointerException</code> söz konusu olduğunda
+okumak paha biçilmezdir. <code>javap</code>, JDK ile gelen ve sınıf dosyasının yapısını çözen araçtır.
+Varsayılan çağrı yalnızca imzaları gösterir; <code>-c</code> bayt kodu komutlarını, <code>-p</code>
+özel üyeleri, <code>-v</code> ise sabit havuz ve sürüm bilgisi dâhil her ayrıntıyı yazar.</p>
+
+<p>JVM bir yığın makinesidir: komutlar değerleri operand yığınına iter, oradan çeker. Bu yüzden
+<code>a + b</code> işlemi üç komuta ayrılır: iki yükleme ve bir toplama. Aşağıdaki küçük sınıfı
+derleyip inceleyelim.</p>
+
+<div class="kod-blok" id="b01_topla_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Topla.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Topla {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kw">int</span> <span class="fn">topla</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+        <span class="kontrol">return</span> a + b;
+    }
+}</code></pre>
+</div>
+</div>
+
+<p><code>javac Topla.java</code> sonrası <code>javap -c Topla</code> çıktısı iki blok içerir. İlk blok,
+derleyicinin otomatik eklediği varsayılan yapıcıdır: <code>aload_0</code> ile <code>this</code>
+yüklenir, <code>invokespecial</code> ile <code>Object.&lt;init&gt;</code> çağrılır. İkinci blok asıl
+metottur.</p>
+
+<div class="kod-blok" id="b01_javap_cikti_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">javap_cikti.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code>public class Topla {
+  public Topla();
+    Code:
+       0: aload_0
+       1: invokespecial #1   // Method java/lang/Object."&lt;init&gt;":()V
+       4: return
+
+  public static int topla(int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iadd
+       3: ireturn
+}</code></pre>
+</div>
+</div>
+
+<p>Satır başındaki sayılar bayt kodu ofsetleridir; her komut bir veya daha fazla bayt yer kaplar.
+<code>iload_0</code> birinci <code>int</code> parametresini, <code>iload_1</code> ikinciyi yığına
+iter. <code>iadd</code> iki değeri toplar ve sonucu geri iter. <code>ireturn</code> sonucu çağırana
+döndürür. Metot imzasında parametre adlarının görünmemesi dikkat çekicidir: bayt kodunda adlar
+yalnızca hata ayıklama bilgisi olarak, <code>-g</code> ile derlendiğinde bulunur.</p>
+
+<p>Nesne üzerinde metot çağrısı <code>invokevirtual</code>, statik metot çağrısı
+<code>invokestatic</code>, arayüz metodu <code>invokeinterface</code>, özel metot ve yapıcı
+<code>invokespecial</code> ile yapılır. Java 7'den beri dinamik dil desteği için
+<code>invokedynamic</code> de vardır; lambda ifadeleri ve metot referansları bu komuta çevrilir.
+Bir lambda'nın her çağrıda yeni sınıf üretmediğini, <code>invokedynamic</code> ve
+<code>LambdaMetafactory</code> üzerinden tek seferlik bağlantı kurduğunu burada görürsünüz.</p>
+
+<p><code>javap -v</code> çıktısının başında sürüm bilgisi bulunur. Java 21 ile derlenen bir sınıf
+<code>major version: 65</code> taşır; Java 17 için 61, Java 11 için 55. Bir kütüphaneyi daha eski bir
+JVM'de çalıştırmaya kalktığınızda gördüğünüz <code>UnsupportedClassVersionError</code> mesajı tam
+olarak bu sayıyı ve JVM'in desteklediği aralığı söyler. Sayıyı okumak, "hangi JDK ile derlendi"
+tahminini ortadan kaldırır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p><code>javap</code> komutunu sınıf adı yerine dosya adıyla çağırmak yaygın hatadır.
+<code>javap Topla.class</code> değil, <code>javap Topla</code> yazılır; sınıf paket içindeyse
+<code>com.ornek.Topla</code> tam adı kullanılır ve sınıf yolunun doğru olması gerekir. Aksi hâlde
+araç <code>class not found</code> der ve dosyanın varlığı sizi yanıltır.</p>
+
+</div>
+
+<p>Sabit havuz (<em>constant pool</em>), sınıf dosyasının en ilginç bölümlerinden biridir. Metot adları,
+tip tanımlayıcıları, dize sabitleri ve sayılar burada tekilleştirilmiş olarak durur; bayt kodu
+bunlara indeksle başvurur. <code>javap -v</code> çıktısında <code>#1 = Methodref</code>,
+<code>#7 = String</code> gibi satırlar bu havuzun girişleridir. Aynı dizeyi yüz kez yazsanız bile
+dosyada bir kez saklanır; bu, sınıf dosyası boyutunu küçültür.</p>
+
+<p>Bir metodu <code>static</code> yapmanın bayt kodu düzeyindeki etkisi de görülebilir: statik metotta
+<code>aload_0</code> ile <code>this</code> yüklenmez, dolayısıyla bir nesne referansı taşınmaz.
+<code>final</code> bir alan ise derleme zamanı sabiti ise doğrudan <code>ldc</code> ile yüklenir ve
+sınıf dosyasına gömülür. Bu yüzden bir sabiti değiştirip yalnızca kütüphaneyi yeniden derlerseniz,
+eski <code>.class</code> dosyasını kullanan uygulama eski değeri görmeye devam eder. Sabitlerin
+derleme zamanında gömülmesi, sürüm uyumsuzluğunun sessiz kaynağıdır.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Ne zaman javap?</p>
+<ul>
+<li>Bir metot gerçekten <code>static</code> mi, hangi sınıfa ait, emin değilseniz.</li>
+<li>Lambda veya metot referansının nasıl bağlandığını merak ediyorsanız.</li>
+<li><code>UnsupportedClassVersionError</code> mesajındaki sürümü doğrulamak için.</li>
+<li>Bir kütüphanenin hangi JDK API'sini çağırdığını, kaynağı olmadan görmek için.</li>
+</ul>
+</div>
+
+</section>
+
+<section id="konu-10">
+<h2>10. JDK 21 Kurulumu, PATH ve Araç Zinciri</h2>
+
+<p>Java ile geliştirme yapmak için JRE yeterli değildir; derleyici (<code>javac</code>), paketleyici
+(<code>jar</code>), belge üretici (<code>javadoc</code>) ve tanılama araçlarını içeren JDK gerekir.
+Bu kitap Java 21 LTS'yi esas alır. Kurulumda üç yol vardır: dağıtımcının (Temurin, Oracle,
+Microsoft, Amazon Corretto) kurulum paketi, arşiv dosyasının elle açılması ve sürüm yöneticisi
+(<code>sdkman</code>, <code>asdf</code>, <code>jenv</code>). Ekip çalışmasında sürüm yöneticisi
+tercih edilir; aynı makinede birden çok JDK'yı yan yana tutmak ve projeye göre seçmek kolaylaşır.</p>
+
+<p>Windows'ta kurulum sonrası <code>JAVA_HOME</code> değişkeni JDK dizinini göstermelidir:
+<code>C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot</code> gibi. <code>PATH</code>
+değişkenine <code>%JAVA_HOME%\bin</code> eklenir. Linux ve macOS'ta <code>JAVA_HOME</code>
+genellikle <code>/usr/lib/jvm/temurin-21-jdk-amd64</code> olur; kabuk profilinde
+<code>export JAVA_HOME=...</code> ve <code>export PATH="$JAVA_HOME/bin:$PATH"</code> satırları
+bulunur. <code>JAVA_HOME</code>'u yanlış ayarlamak, Maven ve Gradle'ın farklı JDK bulmasına,
+IDE'nin ise başka sürümle derlemesine yol açar.</p>
+
+<div class="kod-blok" id="jdk_kurulum_kontrolu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum kontrolü</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>java -version
+javac -version
+echo %JAVA_HOME%
+where javac
+
+<span class="com"># Linux / macOS</span>
+java -version
+javac -version
+echo $JAVA_HOME
+which javac</code></pre>
+</div>
+</div>
+
+<p>Beklenen çıktı <code>openjdk version "21.0.5" 2024-10-15 LTS</code> benzeri bir satırdır;
+<code>javac</code> sürümü de aynı olmalıdır. İki komut farklı sürüm gösteriyorsa <code>PATH</code>
+sırası karışmıştır. <code>where javac</code> (Windows) ya da <code>which javac</code> hangi
+dosyanın çalıştığını gösterir. Kurulumdan sonra terminali yeniden açmak gerekir; açık kabuk
+eski <code>PATH</code> değerini tutmaya devam eder.</p>
+
+<p>İlk derleme ve çalıştırma iki komuttan oluşur: <code>javac Merhaba.java</code> kaynak dosyayı
+bayt koduna çevirir, <code>java Merhaba</code> sınıfı çalıştırır. <code>java Merhaba.java</code>
+yazımı Java 11'den beri tek adımda derleyip çalıştırır; küçük denemelerde pratiktir. Sınıf
+dosyası, kaynak dosyayla aynı dizinde oluşur; paket kullanılıyorsa dizin yapısı paket adıyla
+eşleşmelidir. <code>javac -d hedef</code> ile sınıf çıktısı ayrı bir dizine yönlendirilir;
+derleme çıktısını kaynakla karıştırmamak, sürüm kontrolünde gürültüyü önler.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Temel JDK araçları</caption>
+<thead><tr><th>Araç</th><th>İşlev</th><th>Örnek</th></tr></thead>
+<tbody>
+<tr><td><code>javac</code></td><td>Kaynak derleme</td><td><code>javac -d out src/*.java</code></td></tr>
+<tr><td><code>java</code></td><td>Sınıf çalıştırma</td><td><code>java -cp out tr.com.ornek.Main</code></td></tr>
+<tr><td><code>jar</code></td><td>Arşivleme</td><td><code>jar --create --file app.jar -C out .</code></td></tr>
+<tr><td><code>javadoc</code></td><td>Belge üretme</td><td><code>javadoc -d docs src/*.java</code></td></tr>
+<tr><td><code>jshell</code></td><td>Etkileşimli deneme</td><td><code>jshell</code></td></tr>
+<tr><td><code>jcmd</code></td><td>Canlı JVM tanılama</td><td><code>jcmd &lt;pid&gt; VM.version</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Editör seçimi kişisel olmakla birlikte, Java için IntelliJ IDEA ve Eclipse en yaygın
+ortamlardır; VS Code, eklentiyle hafif bir alternatif sunar. IDE'nin proje SDK'sı ile
+<code>JAVA_HOME</code> aynı olmalıdır; aksi hâlde IDE'de çalışan kod, terminalde derlenmez.
+Maven projelerinde <code>mvn -v</code> çıktısındaki "Java version" satırı, derlemede kullanılan
+JDK'yı doğrular. Gradle için <code>gradle -v</code> benzer bilgiyi verir. Build aracının
+kullandığı sürüm, <code>maven.compiler.release</code> ya da <code>java.toolchain</code> ile
+sabitlenmelidir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>PATH</code> içinde eski bir JDK'nın <code>bin</code> dizinini üstte bırakmak, <code>javac</code>
+ile <code>java</code> sürümlerinin ayrışmasına yol açar; derlenen sınıf çalışma zamanında
+<code>UnsupportedClassVersionError</code> verir. İkinci hata, <code>JAVA_HOME</code> yerine
+yalnızca <code>PATH</code> ayarlamaktır; Maven ve Gradle <code>JAVA_HOME</code> arar. Üçüncü
+hata, JDK'yı Program Files altına kurup yolunda boşluk olduğunu unutmaktır; komutlarda tırnak
+gerekir. Dördüncü hata, kurulumdan sonra terminali yeniden açmamaktır.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Karar kontrol listesi</p>
+<ul>
+<li><code>java -version</code> ve <code>javac -version</code> aynı sürümü mü gösteriyor?</li>
+<li><code>JAVA_HOME</code> doğru dizini mi işaret ediyor?</li>
+<li>IDE, terminal ve build aracı aynı JDK'yı mı kullanıyor?</li>
+<li>Derleme hedefi <code>--release 21</code> ile mi sabitlendi?</li>
+<li>Kurulum adımları ekip için yazılı hâle getirildi mi?</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Java'nın taşınabilirlik vaadi tam olarak neyi garanti eder?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Aynı bayt kodunun farklı işletim sistemlerinde çalışabilmesini garanti eder; çünkü bayt kodu donanıma değil JVM'e hitap eder. Dosya yolları, yerel kütüphaneler ve karakter kodlamaları gibi platforma bağlı ayrıntılar için ayrıca dikkat gerekir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. javac ile java komutunun görevleri nasıl ayrılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> javac kaynak dosyayı okur, tip denetimi yapar ve .class uzantılı bayt kodu üretir. java komutu bu bayt kodunu JVM üzerinde yükler ve yürütür. Derleme ile çalıştırma iki ayrı aşamadır.</p>
+</details></div></div>
+
+<div class="soru"><p>3. JDK, JRE ve JVM arasındaki kapsam ilişkisi nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> JDK, JRE'yi kapsar; JRE de JVM'i kapsar. JVM bayt kodunu yürütür, JRE çalışma zamanı kütüphanelerini ekler, JDK ise derleyici ve geliştirme araçlarını da içerir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. main metodunun neden static olması gerekir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> JVM programı başlatırken henüz bir nesne oluşturmamıştır. static, metodun sınıfa ait olduğunu belirtir; böylece nesne üretmeden çağrılabilir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Dosya adı ile sınıf adının aynı olmaması hangi hatayı doğurur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Derleyici genel sınıfı dosya adıyla eşleştirdiği için derleme hatası verir. Özellikle public sınıflarda dosya adı sınıf adıyla birebir aynı olmalıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. İlk gün için neden derleme aracı kurmak önerilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bağımlılıkları, derleme adımlarını ve paketlemeyi tek bir tanımdan yönetmek için. Elle javac çağırmak öğreticidir ama proje büyüdükçe sürdürülemez hâle gelir.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Java Nedir, Nerede Durur? nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Java, 1995'te yayımlandığında iki vaadi bir arada taşıyordu: nesne yönelimli bir dil ve platformdan bağımsız çalışan bir yürütme ortamı.</p>
+</details></div></div>
+<div class="soru"><p>8. Derleme ve Çalışma Modeli neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Java'da derleme iki aşamalıdır. Birinci aşamada javac , .java uzantılı kaynak dosyayı okur, tip denetimini yapar ve .class uzantılı bayt kodu üretir. İkinci aşamada JVM, bayt kodunu yükler.</p>
+</details></div></div>
+<div class="soru"><p>9. JDK, JRE ve JVM hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Üç kısaltma sık karıştırılır. JVM , bayt kodunu yürüten sanal makinedir; bellek yönetimi, sınıf yükleme ve güvenlik denetimi onun sorumluluğundadır. JRE , JVM ile birlikte çalışma zamanı.</p>
+</details></div></div>
+<div class="soru"><p>10. İlk Program konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İlk programı yalnızca çalıştırmak yetmez; her parçasının ne yaptığını bilmek gerekir.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="../icindekiler.html"><span>← Geri</span><strong>İçindekiler</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 2</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Java&#x27;ya Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Java Nedir, Nerede Durur?</a></li><li><a href="bolum_01.html#konu-2">2. Derleme ve Çalışma Modeli</a></li><li><a href="bolum_01.html#konu-3">3. JDK, JRE ve JVM</a></li><li><a href="bolum_01.html#konu-4">4. İlk Program</a></li><li><a href="bolum_01.html#konu-5">5. Geliştirme Ortamı ve Araçlar</a></li><li><a href="bolum_01.html#konu-6">6. İlk Günün Kontrol Listesi</a></li><li><a href="bolum_01.html#konu-7">7. JVM Bellek Modeline Giriş</a></li><li><a href="bolum_01.html#konu-8">8. Sınıf Yükleme ve ClassLoader</a></li><li><a href="bolum_01.html#konu-9">9. Bayt Kodunu Okumak: javap</a></li><li><a href="bolum_01.html#konu-10">10. JDK 21 Kurulumu, PATH ve Araç Zinciri</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Dil Temelleri</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Değişkenler ve İlkel Tipler</a></li><li><a href="bolum_02.html#konu-2">2. String ve Metin</a></li><li><a href="bolum_02.html#konu-3">3. Operatörler ve Öncelik</a></li><li><a href="bolum_02.html#konu-4">4. Koşullar</a></li><li><a href="bolum_02.html#konu-5">5. Döngüler</a></li><li><a href="bolum_02.html#konu-6">6. Kapsam ve Tip Dönüşümü</a></li><li><a href="bolum_02.html#konu-7">7. var ve Tip Çıkarımı</a></li><li><a href="bolum_02.html#konu-8">8. İlkel Tipler, Sarmalayıcılar ve Kutulama</a></li><li><a href="bolum_02.html#konu-9">9. Metin Birleştirme, Blok Metinler ve Biçimlendirme</a></li><li><a href="bolum_02.html#konu-10">10. Diziler: Tanımlama, Kopyalama ve Arama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sınıflar ve Nesneler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sınıf Nedir, Nesne Nedir?</a></li><li><a href="#" data-kilit="1">2. Nesne Yaşam Döngüsü</a></li><li><a href="#" data-kilit="1">3. Kapsülleme</a></li><li><a href="#" data-kilit="1">4. Erişim Belirleyicileri</a></li><li><a href="#" data-kilit="1">5. Kalıtım</a></li><li><a href="#" data-kilit="1">6. Kompozisyon mu, Kalıtım mı?</a></li><li><a href="#" data-kilit="1">7. Küçük Bir Tasarım: Ödünç Kaydı</a></li><li><a href="#" data-kilit="1">8. equals ve hashCode Sözleşmesi</a></li><li><a href="#" data-kilit="1">9. Object Sınıfının Sözleşmesi: toString, clone ve getClass</a></li><li><a href="#" data-kilit="1">10. Statik Üyeler, Başlatma Sırası ve Değişmezlik</a></li><li><a href="#" data-kilit="1">11. Yapılandırıcılar, this ve Aşırı Yükleme</a></li><li><a href="#" data-kilit="1">12. İç Sınıflar, final ve Polimorfizmin Mekaniği</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Arayüzler ve Koleksiyonlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Soyutlama ve Sözleşme</a></li><li><a href="#" data-kilit="1">2. Arayüzler</a></li><li><a href="#" data-kilit="1">3. Soyut Sınıflar</a></li><li><a href="#" data-kilit="1">4. Koleksiyon Çerçevesi</a></li><li><a href="#" data-kilit="1">5. HashMap&#x27;in İç Yapısı</a></li><li><a href="#" data-kilit="1">6. Doğru Koleksiyonu Seçmek</a></li><li><a href="#" data-kilit="1">7. Küçük Bir Katalog</a></li><li><a href="#" data-kilit="1">8. Koleksiyon Karmaşıklıkları ve Seçim Ölçütleri</a></li><li><a href="#" data-kilit="1">9. Comparable ve Comparator ile Sıralama</a></li><li><a href="#" data-kilit="1">10. ConcurrentHashMap ve Eşzamanlı Koleksiyonlar</a></li><li><a href="#" data-kilit="1">11. Arayüzlerin Evrimi: default, static ve private Metotlar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İstisna Yönetimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hata Türleri</a></li><li><a href="#" data-kilit="1">2. try-catch-finally</a></li><li><a href="#" data-kilit="1">3. Kaynak Yönetimi</a></li><li><a href="#" data-kilit="1">4. Özel İstisna Sınıfları</a></li><li><a href="#" data-kilit="1">5. Yayma ve Sarmalama</a></li><li><a href="#" data-kilit="1">6. Üretimde Hata Sözleşmesi</a></li><li><a href="#" data-kilit="1">7. try-with-resources ve Bastırılmış İstisnalar</a></li><li><a href="#" data-kilit="1">8. İstisna Hiyerarşisi ve checked–unchecked Kararı</a></li><li><a href="#" data-kilit="1">9. Özel İstisna Tasarımı ve Hata Kataloğu</a></li><li><a href="#" data-kilit="1">10. Dosya ve Dizin İşlemleri: java.nio.file</a></li><li><a href="#" data-kilit="1">11. Bayt ve Karakter Akışları</a></li><li><a href="#" data-kilit="1">12. ZIP ve GZIP ile Sıkıştırma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Jenerikler, Lambda ve Stream</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Jenerikler</a></li><li><a href="#" data-kilit="1">2. Tip Silme ve Sınırlar</a></li><li><a href="#" data-kilit="1">3. Fonksiyonel Arayüzler</a></li><li><a href="#" data-kilit="1">4. Lambda İfadeleri</a></li><li><a href="#" data-kilit="1">5. Stream</a></li><li><a href="#" data-kilit="1">6. İşlem Hattı Tasarımı</a></li><li><a href="#" data-kilit="1">7. Optional ile Yokluğu Yönetmek</a></li><li><a href="#" data-kilit="1">8. Metot Referansları ve Fonksiyonel Bileşim</a></li><li><a href="#" data-kilit="1">9. Kolektörler, Gruplama ve Paralel Akışlar</a></li><li><a href="#" data-kilit="1">10. Joker Tipler ve PECS Kuralı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Hata Ayıklama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Piramidi</a></li><li><a href="#" data-kilit="1">2. JUnit 5 ile Birim Testi</a></li><li><a href="#" data-kilit="1">3. Parametreli Testler</a></li><li><a href="#" data-kilit="1">4. Hata Ayıklama</a></li><li><a href="#" data-kilit="1">5. Günlükleme</a></li><li><a href="#" data-kilit="1">6. Test Kültürü</a></li><li><a href="#" data-kilit="1">7. Mockito ile Sahte Bağımlılıklar</a></li><li><a href="#" data-kilit="1">8. Test Verisi, Geçici Dosyalar ve Kararlı Testler</a></li><li><a href="#" data-kilit="1">9. Kapsam Ölçümü ve Mutasyon Testi</a></li><li><a href="#" data-kilit="1">10. Onay Testleri ve Anlık Görüntü Doğrulaması</a></li><li><a href="#" data-kilit="1">11. Test Adlandırma, Yapı ve Okunabilirlik</a></li><li><a href="#" data-kilit="1">12. Uzak Hata Ayıklama ve Canlı Tanılama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bellek ve Koleksiyon Seçimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. JVM Bellek Modeli</a></li><li><a href="#" data-kilit="1">2. Çöp Toplayıcı</a></li><li><a href="#" data-kilit="1">3. Referans Türleri</a></li><li><a href="#" data-kilit="1">4. Koleksiyon Karmaşıklıkları</a></li><li><a href="#" data-kilit="1">5. Bellek Sızıntıları</a></li><li><a href="#" data-kilit="1">6. Ölçüm ve Profil</a></li><li><a href="#" data-kilit="1">7. Çöp Toplayıcı Aileleri: G1, ZGC ve Shenandoah</a></li><li><a href="#" data-kilit="1">8. Heap Dump ve Bellek Sızıntısı Analizi</a></li><li><a href="#" data-kilit="1">9. JFR ve GC Günlükleriyle Ölçüm</a></li><li><a href="#" data-kilit="1">10. Nesne Düzeni, Hizalama ve Boyut Ölçümü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Maven, Gradle ve Proje Yapısı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Standart Dizin Yapısı</a></li><li><a href="#" data-kilit="1">2. Maven</a></li><li><a href="#" data-kilit="1">3. Gradle</a></li><li><a href="#" data-kilit="1">4. Bağımlılık Kapsamları</a></li><li><a href="#" data-kilit="1">5. Sürüm Çakışmaları</a></li><li><a href="#" data-kilit="1">6. Profiller</a></li><li><a href="#" data-kilit="1">7. Paketler, import ve Java Platform Modül Sistemi</a></li><li><a href="#" data-kilit="1">8. JAR Üretimi, Manifest ve Çalıştırılabilir Paketler</a></li><li><a href="#" data-kilit="1">9. Artefakt Yayınlama ve Tüketici Sözleşmesi</a></li><li><a href="#" data-kilit="1">10. Maven Yaşam Döngüsü, Eklentiler ve Enforcer</a></li><li><a href="#" data-kilit="1">11. Gradle Kotlin DSL ve Sürüm Kataloğu</a></li><li><a href="#" data-kilit="1">12. Bağımlılık Çakışmalarını Çözme</a></li><li><a href="#" data-kilit="1">13. Lisans ve Yasal Uyum Denetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Katmanlı Mimari ve Spring Boot</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Katmanlar ve Sorumluluk</a></li><li><a href="#" data-kilit="1">2. Bağımlılık Yönü</a></li><li><a href="#" data-kilit="1">3. Spring Boot&#x27;a Giriş</a></li><li><a href="#" data-kilit="1">4. Denetleyici ve Servis</a></li><li><a href="#" data-kilit="1">5. Servis Katmanı</a></li><li><a href="#" data-kilit="1">6. Veri Erişimi ve ORM</a></li><li><a href="#" data-kilit="1">7. Uçtan Uca Bir İstek</a></li><li><a href="#" data-kilit="1">8. Yapılandırma: application.yml ve @ConfigurationProperties</a></li><li><a href="#" data-kilit="1">9. Spring Boot Test Dilimleri ve Testcontainers</a></li><li><a href="#" data-kilit="1">10. Actuator, Sağlık Uçları ve Üretim Ayarları</a></li><li><a href="#" data-kilit="1">11. @Transactional Sınırları ve Tuzakları</a></li><li><a href="#" data-kilit="1">12. Projeksiyonlar, N+1 ve Sorgu Verimliliği</a></li><li><a href="#" data-kilit="1">13. Yerel Geliştirme Döngüsü ve Sıcak Yeniden Yükleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Eşzamanlılık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İş Parçacıkları</a></li><li><a href="#" data-kilit="1">2. Yarış Koşulu</a></li><li><a href="#" data-kilit="1">3. Senkronizasyon</a></li><li><a href="#" data-kilit="1">4. Kilitler</a></li><li><a href="#" data-kilit="1">5. Yürütücü Havuzları</a></li><li><a href="#" data-kilit="1">6. CompletableFuture</a></li><li><a href="#" data-kilit="1">7. Sanal İş Parçacıkları</a></li><li><a href="#" data-kilit="1">8. Atomik Türler ve Senkronizörler</a></li><li><a href="#" data-kilit="1">9. ThreadLocal, Kapsam ve Yapılandırılmış Eşzamanlılık</a></li><li><a href="#" data-kilit="1">10. Üretici-Tüketici Deseni ve Eşzamanlı Koleksiyonlar</a></li><li><a href="#" data-kilit="1">11. Thread Dump ile Kilit Analizi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Derleme, Test ve Paketleme Hattı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sürekli Tümleştirme</a></li><li><a href="#" data-kilit="1">2. Test Kapsamı</a></li><li><a href="#" data-kilit="1">3. Statik Analiz</a></li><li><a href="#" data-kilit="1">4. Paketleme ve Sürümleme</a></li><li><a href="#" data-kilit="1">5. Sırlar ve Ortam</a></li><li><a href="#" data-kilit="1">6. Hattı Teşhis Etmek</a></li><li><a href="#" data-kilit="1">7. GitHub Actions ile Derleme Hattı</a></li><li><a href="#" data-kilit="1">8. Konteyner İmajı: Jib, Katmanlar ve Küçük Taban İmajlar</a></li><li><a href="#" data-kilit="1">9. SBOM, İmzalama ve Tedarik Zinciri Güvenliği</a></li><li><a href="#" data-kilit="1">10. Tekrarlanabilir Derleme ve Önbellek</a></li><li><a href="#" data-kilit="1">11. Sürüm Notları ve Değişiklik Günlüğü Otomasyonu</a></li><li><a href="#" data-kilit="1">12. Ortam Yapılandırması ve Yapılandırma Kayması</a></li><li><a href="#" data-kilit="1">13. Artefakt Saklama ve Sürüm Arşivi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Tasarım İlkeleri ve Desenler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tek Sorumluluk ve Açık–Kapalı</a></li><li><a href="#" data-kilit="1">2. Arayüz Ayrımı ve Tersine Çevirme</a></li><li><a href="#" data-kilit="1">3. Record ile Değişmez Veri</a></li><li><a href="#" data-kilit="1">4. Strateji ve Fabrika</a></li><li><a href="#" data-kilit="1">5. Dekoratör ve Sarmalama</a></li><li><a href="#" data-kilit="1">6. Desenleri Ölçülü Kullanmak</a></li><li><a href="#" data-kilit="1">7. Builder ile Karmaşık Nesne Kurulumu</a></li><li><a href="#" data-kilit="1">8. Gözlemci, Şablon Metot ve Adaptör</a></li><li><a href="#" data-kilit="1">9. Bağımlılık Enjeksiyonunu Elle Kurmak</a></li><li><a href="#" data-kilit="1">10. Null Object ve Özel Durum Nesnesi</a></li><li><a href="#" data-kilit="1">11. Özellik Bayrakları ve Kademeli Açılış</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Dayanıklılık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Katman Bazlı Hata Yönetimi</a></li><li><a href="#" data-kilit="1">2. Geçici ve Kalıcı Hatalar</a></li><li><a href="#" data-kilit="1">3. Yeniden Deneme</a></li><li><a href="#" data-kilit="1">4. Devre Kesici</a></li><li><a href="#" data-kilit="1">5. Zaman Aşımı ve Geri Çekilme</a></li><li><a href="#" data-kilit="1">6. Kaynak Dayanıklılığı</a></li><li><a href="#" data-kilit="1">7. İdempotency Anahtarları</a></li><li><a href="#" data-kilit="1">8. Bulkhead ve Kaynak İzolasyonu</a></li><li><a href="#" data-kilit="1">9. Kaos Mühendisliği ve Tatbikat</a></li><li><a href="#" data-kilit="1">10. Yedek Yanıt ve Önbellekle Dayanıklılık</a></li><li><a href="#" data-kilit="1">11. Zaman Aşımı Bütçesi ve Deadline Yayılımı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Web Servisleri ve Doğrulama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kaynak Odaklı Tasarım</a></li><li><a href="#" data-kilit="1">2. Durum Kodları</a></li><li><a href="#" data-kilit="1">3. İstek Doğrulama</a></li><li><a href="#" data-kilit="1">4. İşlem Sınırları</a></li><li><a href="#" data-kilit="1">5. Eşzamanlılık Denetimi</a></li><li><a href="#" data-kilit="1">6. Sürümleme ve Sayfalama</a></li><li><a href="#" data-kilit="1">7. OpenAPI Sözleşmesi ve İstemci Üretimi</a></li><li><a href="#" data-kilit="1">8. Problem Details ile Standart Hata Gövdesi</a></li><li><a href="#" data-kilit="1">9. REST ve gRPC: Ne Zaman Hangisi</a></li><li><a href="#" data-kilit="1">10. HTTP Önbellekleme: ETag ve Koşullu İstekler</a></li><li><a href="#" data-kilit="1">11. Dosya Yükleme ve Çok Parçalı İstekler</a></li><li><a href="#" data-kilit="1">12. İçerik Müzakere ve API Sürümleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Güvenlik</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kimlik ve Yetki</a></li><li><a href="#" data-kilit="1">2. Parola ve Oturum</a></li><li><a href="#" data-kilit="1">3. Yetkilendirme</a></li><li><a href="#" data-kilit="1">4. Girdi Güvenliği</a></li><li><a href="#" data-kilit="1">5. Sırlar ve Günlükler</a></li><li><a href="#" data-kilit="1">6. Sürekli Güvenlik</a></li><li><a href="#" data-kilit="1">7. OAuth 2.1 ve JWT ile Token Tabanlı Kimlik</a></li><li><a href="#" data-kilit="1">8. CSRF, CORS ve Güvenlik Başlıkları</a></li><li><a href="#" data-kilit="1">9. Bağımlılık Güvenliği ve CVE Yönetimi</a></li><li><a href="#" data-kilit="1">10. Sır Yönetimi, mTLS ve Anahtar Rotasyonu</a></li><li><a href="#" data-kilit="1">11. Güvenlik Günlükleri ve Denetim İzi</a></li><li><a href="#" data-kilit="1">12. Üçüncü Taraf ve Tedarikçi Riski</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dağıtım ve İzleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yapıt ve Ortam</a></li><li><a href="#" data-kilit="1">2. JVM Ayarları</a></li><li><a href="#" data-kilit="1">3. Sağlık Kontrolü ve Yayın</a></li><li><a href="#" data-kilit="1">4. Gözlemlenebilirlik</a></li><li><a href="#" data-kilit="1">5. Geri Alma</a></li><li><a href="#" data-kilit="1">6. Kesinti Anında Sıra</a></li><li><a href="#" data-kilit="1">7. OpenTelemetry ile Dağıtık İzleme</a></li><li><a href="#" data-kilit="1">8. Prometheus Metrikleri ve Uyarı Kuralları</a></li><li><a href="#" data-kilit="1">9. Mavi-Yeşil ve Kanarya Yayın</a></li><li><a href="#" data-kilit="1">10. Kubernetes Probe&#x27;ları, Kaynak Limitleri ve JVM Uyumu</a></li><li><a href="#" data-kilit="1">11. Kapasite Planı ve Otomatik Ölçekleme</a></li><li><a href="#" data-kilit="1">12. Olay Müdahalesi ve Runbook Disiplini</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ekip Çalışması ve Kod Kalitesi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Teslim Döngüsü</a></li><li><a href="#" data-kilit="1">2. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">3. Adlandırma ve Biçim</a></li><li><a href="#" data-kilit="1">4. Teknik Borç</a></li><li><a href="#" data-kilit="1">5. Dokümantasyon</a></li><li><a href="#" data-kilit="1">6. Bilgi Paylaşımı</a></li><li><a href="#" data-kilit="1">7. Sürüm Kontrolü ve Dal Stratejisi</a></li><li><a href="#" data-kilit="1">8. Olay İncelemesi ve Öğrenme</a></li><li><a href="#" data-kilit="1">9. Kod Sahipliği ve Asenkron İletişim</a></li><li><a href="#" data-kilit="1">10. Javadoc: API Belgesini Koddan Üretmek</a></li><li><a href="#" data-kilit="1">11. Kod Metrikleri ve Teknik Borcun Ölçülmesi</a></li><li><a href="#" data-kilit="1">12. Yeni Geliştirici Katılımı ve İlk Hafta</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Kütüphane Sistemi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam ve Kabul Ölçütleri</a></li><li><a href="#" data-kilit="1">2. Paket Yapısı</a></li><li><a href="#" data-kilit="1">3. Katman Sözleşmeleri</a></li><li><a href="#" data-kilit="1">4. Test Planı</a></li><li><a href="#" data-kilit="1">5. Teslim</a></li><li><a href="#" data-kilit="1">6. Riskler ve Önlemler</a></li><li><a href="#" data-kilit="1">7. Veritabanı Şeması ve Flyway ile Göç</a></li><li><a href="#" data-kilit="1">8. Yetkilendirme: Rol, Kaynak ve Kural</a></li><li><a href="#" data-kilit="1">9. Teslim Sonrası Bakım ve Hizmet Düzeyi</a></li><li><a href="#" data-kilit="1">10. Kabul Testleri ve Devreye Alma</a></li><li><a href="#" data-kilit="1">11. Veri Taşıma ve Kesintisiz Geçiş</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürdürülebilir Java</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sürdürülebilirlik Nedir?</a></li><li><a href="#" data-kilit="1">2. Sürüm Geçişleri</a></li><li><a href="#" data-kilit="1">3. Bağımlılık Bakımı</a></li><li><a href="#" data-kilit="1">4. Uçtan Uca Örnek</a></li><li><a href="#" data-kilit="1">5. Karmaşıklığı Denetlemek</a></li><li><a href="#" data-kilit="1">6. Sürekli Öğrenme</a></li><li><a href="#" data-kilit="1">7. Java 21&#x27;den Java 25&#x27;e: Sürüm Politikası ve Yenilikler</a></li><li><a href="#" data-kilit="1">8. Kayıtlar, Kapalı Tipler ve Desen Eşleme</a></li><li><a href="#" data-kilit="1">9. Kademeli Modernleştirme ve Ölçüm</a></li><li><a href="#" data-kilit="1">10. Java Ekosistemi ve Öğrenme Yolu</a></li><li><a href="#" data-kilit="1">11. Performans Kültürü ve Ölçüme Dayalı Karar</a></li><li><a href="#" data-kilit="1">12. Sürdürülebilirlik Göstergeleri ve Yıllık Değerlendirme</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Java ile Yazılım Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

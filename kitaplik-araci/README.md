@@ -1,0 +1,37 @@
+# Kitaplık Yönetimi
+
+Bu klasör, sitedeki kitap vitrinini üreten araçları içerir. **Web'e kapalıdır** (`.htaccess` ile), yalnızca kendi bilgisayarında çalıştırılır.
+
+## Dosyalar
+
+| Dosya | Görev |
+| --- | --- |
+| `uret.js` | Kitapları kopyalar, önizleme/satın alma sayfalarını ve ana sayfa kartlarını üretir. |
+| `veri.json` | Panelden indirilen ayarlar: kitap sırası ve satın alma bağlantıları. Yoksa varsayılanlar kullanılır. |
+| `kontrol.js` | Üretim sonrası hızlı doğrulama (kart sayısı, mükerrer kontrolü, sayaçlar). |
+
+## Günlük akış
+
+1. `admin/index.html` dosyasını tarayıcıda aç (sitedeki **Admin** bağlantısı).
+2. Kitapları sürükleyerek veya **↑ ↓** ile sırala.
+3. Satın alma bağlantılarını gir. **Boş bıraktığın mağaza sitede hiç görünmez.**
+   - Sadece Google Play doluysa → yalnızca Google Play düğmesi çıkar.
+   - Google + Kobo doluysa → yalnızca bu ikisi çıkar.
+   - Üçü de boşsa → "satın alma bağlantısı henüz eklenmedi" notu görünür.
+4. **JSON indir** → inen `veri.json` dosyasını bu klasöre kopyala.
+5. Üret:
+
+```powershell
+node kitaplik-araci/uret.js
+node kitaplik-araci/kontrol.js
+```
+
+6. `git add -A && git commit -m "Kitaplık güncellendi" && git push`
+
+## Notlar
+
+- Panel değişiklikleri önce tarayıcının `localStorage`'ında tutulur. `veri.json` oluşturmadan yayına bir şey yansımaz.
+- `veri.json` içinde bir kitap varsa, o kitabın bağlantıları **tamamen** bu dosyadan okunur (temizlediğin bağlantı geri gelmez). Dosyada olmayan kitaplar `C:\book\kitaplik\ortak\magaza.json` ve `uret.js` içindeki yerleşik listeyi kullanır.
+- `uret.js` her çalıştığında `kitaplik/` klasörünü sıfırdan üretir; `index.html` kart ızgarasını da baştan yazar. Bu yüzden tekrar çalıştırmak mükerrer kart oluşturmaz.
+- Kitap kaynakları: `C:\book\kitaplik\<slug>\`. Yeni kitap eklemek için kaynak klasörü ve `ortak/kitaplar.json` kaydı gerekir.
+- Kitapların PDF/EPUB/DOCX dosyaları (`indir/`) ve kilitli bölüm metinleri bilinçli olarak siteye kopyalanmaz.

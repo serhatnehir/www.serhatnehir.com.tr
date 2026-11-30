@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 2 — Formül Temelleri ve Hata Ayıklama | İleri Excel Kullanımı</title>
+<meta name="description" content="Formül sözdizimini, işlem önceliğini, hata değerlerini, adım adım değerlendirmeyi ve kopyalamada başvuru bozulmasını inceliyoruz."/>
+<meta name="author" content="İleri Excel Kullanımı"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/ileri_excel_kullanimi.epub" data-pdf="../indir/ileri_excel_kullanimi.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">İleri Excel Kullanımı</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Formül Temelleri ve Hata Ayıklama</h1>
+<p class="bolum-baslik__ozet">Formül sözdizimini, işlem önceliğini, hata değerlerini, adım adım değerlendirmeyi ve kopyalamada başvuru bozulmasını inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Formül sözdizimini ve argüman yapısını okuyabilecek,</li>
+<li>İşlem önceliğini parantezle niyete göre kurabilecek,</li>
+<li>Yedi hata değerini nedenine göre ayırt edebilecek,</li>
+<li>Formülü adım adım değerlendirerek hatayı bulabilecek,</li>
+<li>Kopyalamada başvuruyu doğru kilitleyebilecek,</li>
+<li>Okunabilir ve bakımı kolay formül yazabilecek.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Formül Sözdizimi</h2>
+
+<p>Her formül <code>=</code> ile başlar. Ardından işlev adı, parantez ve argümanlar gelir.
+Argümanlar noktalı virgülle ayrılır (Türkçe yerel ayarda). İngilizce sürümde ayırıcı virgüldür;
+dosya paylaşımında bu fark sorun çıkarır. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sozdizimi.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code>=<span class="fn">ETOPLA</span>(<span class="type">A2</span>:<span class="type">A100</span>;<span class="str">"Ankara"</span>;<span class="type">C2</span>:<span class="type">C100</span>)
+ ↑      ↑           ↑        ↑
+işlev  aralık     ölçüt    toplanacak</code></pre>
+</div>
+</div>
+<h3>İşlev adları dile bağlıdır</h3>
+<p>Türkçe Excel'de <code>SUM</code> değil <code>TOPLA</code> yazılır. Bir formülü İngilizce
+belgelerden kopyalarken adları çevirmek gerekir. Dosya dili değişirse formüller otomatik çevrilir;
+sorun yalnızca metin olarak paylaşılan formüllerde çıkar.</p>
+
+</section>
+
+<section id="konu-2">
+<h2>2. İşlem Önceliği</h2>
+
+<p>Excel matematikteki öncelik sırasını izler. Sonuç beklediğinizden farklıysa neredeyse her zaman
+eksik bir parantez vardır. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<figure id="sekil-2-1">
+<img src="../gorseller/sekil_2_1.svg" alt="Excel'de işlem önceliği merdiveni." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Operatörlerin değerlendirme sırası ve parantezin bu sırayı nasıl değiştirdiği.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">oncelik.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>=<span class="num">2</span>+<span class="num">3</span>*<span class="num">4</span>          → <span class="num">14</span>      (önce çarpma)
+=(<span class="num">2</span>+<span class="num">3</span>)*<span class="num">4</span>        → <span class="num">20</span>      (parantez önce)
+=-<span class="num">2</span>^<span class="num">2</span>           → <span class="num">4</span>       (üs, eksi işaretinden önce)
+=<span class="num">10</span>/<span class="num">2</span>*<span class="num">3</span>         → <span class="num">15</span>      (<span class="fn">soldan</span> sağa)
+=<span class="num">2</span>^<span class="num">3</span>^<span class="num">2</span>          → <span class="num">512</span>     (<span class="fn">soldan</span> sağa: (<span class="num">2</span>^<span class="num">3</span>)^<span class="num">2</span>)</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Parantez maliyetsizdir. Karmaşık bir formülde niyeti parantezle açıkça yazın; altı ay sonra
+formülü okuyan kişi (muhtemelen siz) öncelik tablosunu hatırlamak zorunda kalmasın.</p>
+</div>
+
+</section>
+
+<section id="konu-3">
+<h2>3. Hata Değerleri</h2>
+
+<p>Excel yedi yaygın hata değeri üretir. Her birinin farklı bir nedeni ve farklı bir çözümü vardır;
+hepsini “formül bozuk” diye geçiştirmek zaman kaybettirir. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-2">
+<img src="../gorseller/sekil_2_2.svg" alt="Excel hata değerleri ve nedenleri." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Yedi yaygın hata değeri, anlamı ve tipik nedenini gösteren tablo.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hatalar.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>#N/A        → arama değeri bulunamadı (<span class="fn">DÜŞEYARA</span>, <span class="fn">KAÇINCI</span>)
+#DEĞER!     → yanlış veri türü (<span class="str">"12"</span> metni ile sayı toplama)
+#BAŞV!      → silinmiş hücreye başvuru
+#AD?        → tanınmayan işlev veya ad yazımı
+#SAYI!      → geçersiz sayısal işlem (<span class="fn">KAREKÖK</span>(-<span class="num">1</span>))
+#BÖL/<span class="num">0</span>!     → sıfıra bölme
+#####       → değer sütuna sığmıyor (hata değil, görünüm)</code></pre>
+</div>
+</div>
+<h3>Sütun genişliği ≠ hata</h3>
+<p><code>#####</code> bir hata değeri değil, uyarıdır: sütun dar. Sütunu genişletmek yeterlidir.
+Bunu <code>EHATA</code> ile yakalamaya çalışmak boşa çabadır.</p>
+
+</section>
+
+<section id="konu-4">
+<h2>4. Adım Adım Değerlendirme</h2>
+
+<p>Karmaşık bir formül hata verdiğinde tahmin yürütmek yerine değerlendirme aracını kullanın:
+<em>Formüller → Formülü Değerlendir</em>. Araç her adımı ayrı ayrı hesaplar ve hangi adımda
+bozulduğunu gösterir. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<figure id="sekil-2-3">
+<img src="../gorseller/sekil_2_3.svg" alt="Formülün adım adım değerlendirilmesi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Koşullu bir formülün dört adımda hangi ara değerleri ürettiği.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">degerlendirme.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code>Adım <span class="num">1</span>:  EĞER(D2&gt;<span class="num">1000</span>;D2*<span class="num">0,05</span>;<span class="num">0</span>)     D2 = <span class="num">1250</span>
+Adım <span class="num">2</span>:  EĞER(DOĞRU;D2*<span class="num">0,05</span>;<span class="num">0</span>)
+Adım <span class="num">3</span>:  D2*<span class="num">0,05</span>
+Adım <span class="num">4</span>:  <span class="num">62,5</span></code></pre>
+</div>
+</div>
+<h3>F9 ile kısmi hesaplama</h3>
+<p>Düzenleme modunda formülün bir parçasını seçip <code>F9</code>'a basmak, o parçanın anlık değerini
+gösterir. Kalıcı değişiklik yapmaz; <code>Esc</code> ile çıkılır.</p>
+
+</section>
+
+<section id="konu-5">
+<h2>5. Kopyalamada Başvuru Bozulması</h2>
+
+<p>Formülü kopyalarken en sık yapılan hata, sabit kalması gereken başvuruyu göreli bırakmaktır.
+Aşağıdaki örnekte oran hücresi kilitlenmezse her satırda bir aşağı kayar ve hesap bozulur.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kopyalama.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2</div>
+<pre><code>YANLIŞ:  =<span class="type">D2</span>*<span class="type">F1</span>        →  aşağı kopyalanınca <span class="type">F1</span>, <span class="type">F2</span>, <span class="type">F3</span>… olur
+DOĞRU :  =<span class="type">D2</span>*<span class="type">$F$1</span>      →  her satırda <span class="type">F1</span>'den okur</code></pre>
+</div>
+</div>
+<h3>Denetim aracı</h3>
+<p>Formüller → <em>Başvuruları İzle</em> komutu, hangi hücrelerin bu hücreye bağlı olduğunu oklarla
+gösterir. Karmaşık sayfalarda hatanın kaynağını bulmanın en hızlı yoludur.</p>
+
+</section>
+
+<section id="konu-6">
+<h2>6. Formül Yazma Disiplini</h2>
+
+<p>Çalışan bir formül iyi bir formül değildir; okunabilen ve değişebilen formül iyidir. Üç kural
+çoğu sorunu önler.</p>
+<ul>
+<li><strong>Tek sorumluluk:</strong> bir formül tek bir hesabı yapsın. Uzun zinciri ara hücrelere bölün.</li>
+<li><strong>Sabit sayı yok:</strong> oran ve eşikler adlandırılmış hücreden gelsin.</li>
+<li><strong>Yardımcı sütun serbest:</strong> “tek formülde her şey” bir marifet değil, bakım borcudur.</li>
+</ul>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">disiplin.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>Tek formül:
+=<span class="fn">EĞER</span>(<span class="type">D2</span>&gt;<span class="num">1000</span>;<span class="type">D2</span>*<span class="type">$F$1</span>;<span class="fn">EĞER</span>(<span class="type">D2</span>&gt;<span class="num">500</span>;<span class="type">D2</span>*<span class="type">$F$2</span>;<span class="num">0</span>))
+
+Üç <span class="fn">hücre</span>:
+<span class="type">F3</span>: =<span class="type">D2</span>*<span class="type">$F$1</span>
+<span class="type">F4</span>: =<span class="type">D2</span>*<span class="type">$F$2</span>
+<span class="type">F5</span>: =<span class="fn">EĞER</span>(<span class="type">D2</span>&gt;<span class="num">1000</span>;<span class="type">F3</span>;<span class="fn">EĞER</span>(<span class="type">D2</span>&gt;<span class="num">500</span>;<span class="type">F4</span>;<span class="num">0</span>))</code></pre>
+</div>
+</div>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Kontrol Listesi</h2>
+
+<p>Bir formülü teslim etmeden önce beş soruyu sorun. Bu liste, çoğu üretim hatasını daha oluşmadan
+yakalar.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.1 — Formül teslim kontrolü</caption>
+<thead><tr><th>Kontrol</th><th>Nasıl?</th></tr></thead>
+<tbody>
+<tr><td>Sabit sayı var mı?</td><td>Formülde 0,18 gibi bir sayı görünüyorsa adlandırın</td></tr>
+<tr><td>Başvurular doğru mu?</td><td>Bir satır aşağı kopyalayıp sonucu karşılaştırın</td></tr>
+<tr><td>Sınır durumları?</td><td>Boş, sıfır, negatif ve çok büyük değer deneyin</td></tr>
+<tr><td>Hata yolu?</td><td>EĞERHATA ile anlamlı mesaj verin</td></tr>
+<tr><td>Belge var mı?</td><td>Formülün üstüne bir satır açıklama yazın</td></tr>
+</tbody>
+</table>
+</div>
+
+</section>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Bir formülü başka bir sayfaya kopyalarken yalnızca hücreyi değil <em>bağlamı</em> da taşırsınız. Sayfa adı içeren başvurular (<code>Sayfa2!A1</code>) kopyalanırken sayfa adını korur; adlandırılmış aralık kullanmak bu karmaşayı tamamen ortadan kaldırır.</p>
+<p>Formülü yapıştırırken <em>Değerleri Yapıştır</em> seçmek, formülü metne çevirir ve geri dönüşü yoktur. Panoyu denetlemeden yapıştırmayın.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Kopyalanınca bozulan formül</p>
+<p>Bir muhasebe bürosunda kâr marjı tablosu, her satırda aynı oran hücresini kullanıyordu. Formül
+<code>=D2/F1</code> olarak yazılmıştı ve ilk satırda doğru çalışıyordu. Formül aşağı kopyalandığında
+<code>F1</code> her satırda bir aşağı kaydı: F2, F3, F4…</p>
+<p>Sonuç ilk bakışta makuldü; marjlar %18 ile %34 arasında değişiyordu. Kimse şüphelenmedi, çünkü
+hata mesajı yoktu. Üç ay sonra bir müşteri, teklif aldığı fiyatın kendi hesabıyla uyuşmadığını
+söyledi.</p>
+<p>Analist <strong>Elif Demir</strong> formülü inceledi ve tek karakterlik farkı buldu: oran hücresi
+kilitlenmemişti. <code>=D2/$F$1</code> yazıldı, oran adlandırılmış aralığa taşındı ve tüm marj
+sütunu yeniden hesaplandı. Düzeltme sonrası 61 satırda fiyat değişti.</p>
+<p><strong>Sonuç:</strong> Etkilenen 12 teklif müşterilere bildirildi; ikisi iptal oldu. Elif'in
+notu: “Kopyalamadan önce tek satır aşağı bakın; hata orada saklanır.”</p>
+</div>
+
+<section id="konu-8">
+<h2>8. Dinamik Diziler: FİLTRE, SIRALA, BENZERSİZ</h2>
+
+<p>Dinamik dizi, tek bir formülün birden çok hücreye sonuç yazmasıdır. Formülü girdiğiniz
+hücreye <strong>taşma aralığı</strong> denir; Excel sonucu sağa ve aşağı doğru kendiliğinden
+yayar. Bu davranış, Excel 365 ve 2021 sürümlerinde yerleşiktir; eski sürümlerde aynı işi
+yapmak için <code>Ctrl+Shift+Enter</code> ile dizi formülü yazmak gerekirdi. Bugün
+<code>=FİLTRE(...)</code> yazıp Enter'a basmak yeterlidir, süslü parantez gerekmez.</p>
+
+<p>Taşma aralığının önemi şudur: formülün kaplayacağı alan önceden ayrılmalıdır. Hedef
+hücrelerin birinde veri varsa Excel <code>#YAYILDI!</code> hatası verir ve hiçbir şey yazmaz.
+Bu hata bir kusur değil, koruma mekanizmasıdır: sessizce üzerine yazmak yerine çakışmayı
+bildirir. Çözüm, formülü boş bir alana taşımak veya alttaki veriyi temizlemektir.</p>
+
+<h3>FİLTRE: koşula uyan satırları çekmek</h3>
+
+<p><code>FİLTRE</code> üç bağımsız değişken alır: kaynak dizi, doğru/yanlış üreten koşul dizisi
+ve isteğe bağlı “sonuç yoksa” değeri. Koşul dizisi, kaynağın satır sayısıyla aynı uzunlukta
+olmalıdır. <code>Tablo1[Bölge]="Ege"</code> ifadesi her satır için doğru veya yanlış üretir;
+<code>FİLTRE</code> yalnızca doğru olan satırları döndürür. Üçüncü değişkeni boş bırakırsanız
+eşleşme olmadığında <code>#HESAPLA!</code> hatası görürsünüz.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dinamik_diziler.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>=<span class="fn">FİLTRE</span>(Tablo1;Tablo1[Bölge]="Ege";"Kayıt yok")
+=<span class="fn">FİLTRE</span>(Tablo1[[Müşteri]:[Tutar]];(Tablo1[Bölge]="Ege")*(Tablo1[Tutar]&gt;5000);"Yok")
+=<span class="fn">SIRALA</span>(Tablo1[Tutar];-1)
+=<span class="fn">SIRALA</span>(Tablo1;2;1)
+=<span class="fn">BENZERSİZ</span>(Tablo1[Müşteri])
+=<span class="fn">BENZERSİZ</span>(Tablo1[Bölge];;DOĞRU)
+=<span class="fn">SATIRSAY</span>(<span class="fn">BENZERSİZ</span>(Tablo1[Müşteri]))</code></pre>
+</div>
+</div>
+
+<p>İkinci satırdaki çarpma işlemi, iki koşulu birleştirmenin en kısa yoludur; çarpma mantıksal
+<em>VE</em> gibi davranır, çünkü yalnızca iki koşul da doğruyken sonuç 1 olur. Toplama ise
+<em>YADA</em> işlevi görür. Yalnızca ihtiyaç duyulan iki sütunu seçmek, tüm tabloyu taşımaya
+göre daha az yer kaplar ve panolarda daha okunur bir çıktı üretir.</p>
+
+<h3>SIRALA ve BENZERSİZ</h3>
+
+<p><code>SIRALA</code> dört değişken alır: dizi, sıralama sütunu numarası, yön (1 artan,
+-1 azalan) ve satır yerine sütun sıralamak için <code>DOĞRU</code>. Sıralama sütunu numarası,
+dizinin <em>kendi içindeki</em> konumdur; tablodaki gerçek sütun harfi değildir. Bu ayrım
+sık karıştırılır: <code>SIRALA(Tablo1;3;1)</code> tablonun üçüncü sütununa göre sıralar,
+“C sütunu” demek değildir. Birden çok ölçüte göre sıralamak için <code>SIRALAÖLÇÜT</code>
+kullanılır ve ölçüt dizileri ayrı ayrı verilir.</p>
+
+<p><code>BENZERSİZ</code> bir listedeki tekrarları atar. İkinci değişken <code>DOĞRU</code>
+ise sütunları karşılaştırır, üçüncü değişken <code>DOĞRU</code> ise yalnızca bir kez görünen
+değerleri döndürür. Son davranış, “tek seferlik müşteri” analizinde işe yarar: iki ve daha
+fazla alışveriş yapanları listeden çıkarır. <code>SATIRSAY(BENZERSİZ(...))</code> birleşimi
+ise tekilleştirilmiş kayıt sayısını verir ve <code>ÇOKEĞERSAY</code> ile çapraz kontrol
+edilebilir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Dinamik dizi formülünün üzerine elle değer yazmak. Taşma aralığındaki herhangi bir hücreye
+yazdığınız anda formül <code>#YAYILDI!</code> verir; çünkü sonucun kaplayacağı alan artık
+boş değildir. Dizi formülünü silmek için yalnızca ilk hücreyi değil, taşma aralığının
+tamamını seçip <code>Delete</code> tuşuna basın. Aksi hâlde formülün bir parçası kalır ve
+sayfa yavaş yavaş kilitlenir.</p>
+</div>
+
+<h3>FİLTRE ile pano kurmak</h3>
+
+<p>Dinamik dizilerin en yaygın kullanımı, kullanıcı seçimine göre değişen listelerdir.
+Bir hücreye veri doğrulamasıyla bölge listesi koyun, yanındaki <code>FİLTRE</code> formülü
+seçilen bölgeyi okusun. Kullanıcı açılır listeden “Ege” seçtiğinde tablo kendiliğinden
+güncellenir; makro gerekmez. Bu düzen, <code>Gelişmiş Filtre</code> ile yapılan elle
+işlemin canlı ve otomatik sürümüdür.</p>
+
+<p>Formülü bir tabloya bağlarken başlıkları da taşımak gerekir. <code>FİLTRE</code> yalnızca
+veri satırlarını döndürür; başlık satırını ayrıca eklemek için <code>YATAYYIĞ</code> veya
+<code>DÜŞEYYIĞ</code> kullanılır. Örneğin
+<code>DÜŞEYYIĞ(Tablo1[#Başlıklar];FİLTRE(Tablo1;...))</code> başlıkla birlikte süzülmüş
+veriyi verir. Bu yapı, çıktıyı başka bir sayfaya kopyalamadan doğrudan yazdırmayı sağlar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.1 — Dinamik dizi işlevlerinin davranışı</caption>
+<thead><tr><th>İşlev</th><th>Ne yapar</th><th>Yaygın hata</th></tr></thead>
+<tbody>
+<tr><td>FİLTRE</td><td>Koşula uyan satırları döndürür</td><td>Eşleşme yoksa üçüncü değişken unutulur</td></tr>
+<tr><td>SIRALA</td><td>Diziyi ölçüte göre sıralar</td><td>Sütun numarası sanılır</td></tr>
+<tr><td>SIRALAÖLÇÜT</td><td>Birden çok ölçütle sıralar</td><td>Ölçüt dizileri farklı uzunlukta olur</td></tr>
+<tr><td>BENZERSİZ</td><td>Tekrarları atar</td><td>Üçüncü değişkenin anlamı bilinmez</td></tr>
+<tr><td>YATAYYIĞ / DÜŞEYYIĞ</td><td>Dizileri yan yana / alt alta ekler</td><td>Sütun sayısı uyuşmazlığı</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Ölçülebilir kural: dinamik dizi formülünün altında ve sağında en az bir boş sütun ve satır
+bırakın. Taşma aralığı büyüdüğünde komşu veriye çarpmasın. Rapor sayfasını bu kurala göre
+planlamak, <code>#YAYILDI!</code> hatalarının büyük bölümünü baştan engeller.</p>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>Dinamik dizi sonucunu değere çevirmeli miyim?</strong> Yalnızca veri başka bir
+dosyaya gidecekse ve alıcı eski Excel kullanıyorsa. Değere çevirmek canlılığı bitirir;
+kaynak değiştiğinde çıktı güncellenmez. Kopyala &gt; Özel Yapıştır &gt; Değerler işlemi geri
+alınamaz biçimde formülü siler, bu yüzden önce yedek alın.</p>
+
+<p><strong>FİLTRE neden tüm sütunları getiriyor?</strong> Kaynak olarak <code>Tablo1</code>
+verildiğinde tablonun tamamı döner. Yalnızca gerekli sütunları istiyorsanız kaynağı
+<code>Tablo1[[Müşteri]:[Tutar]]</code> gibi daraltın. Sütun seçimi hem dosya boyutunu hem
+de hesaplama süresini azaltır.</p>
+</section>
+
+<section id="konu-9">
+<h2>9. YATAYYIĞ ve DÜŞEYYIĞ ile Birleştirme</h2>
+
+<p>İki ayrı tablodan gelen sonuçları tek bir çıktıda göstermek gerektiğinde <code>DÜŞEYYIĞ</code>
+(alt alta) ve <code>YATAYYIĞ</code> (yan yana) işlevleri devreye girer. <code>DÜŞEYYIĞ</code>
+dizileri satır olarak ekler: ilk dizinin altına ikincisini, onun altına üçüncüsünü koyar.
+<code>YATAYYIĞ</code> ise sütun olarak ekler: ilk dizinin sağına ikincisini yerleştirir.
+Her iki işlev de sonucu tek bir taşma aralığı olarak döndürür.</p>
+
+<p>Bu işlevlerin asıl değeri, farklı kaynakları <em>aynı şemaya</em> getirmektir. Üç şubenin
+ayrı tabloları varsa ve sütun sıraları farklıysa, önce her tablodan aynı sütunları seçip
+<code>DÜŞEYYIĞ</code> ile alt alta ekleyin. Böylece tek bir sanal tablo elde edersiniz ve
+üzerinde <code>FİLTRE</code>, <code>SIRALA</code>, <code>ÇOKETOPLA</code> çalıştırabilirsiniz.
+Sütun sırası farklıysa sonuç karışır; bu yüzden seçim sırası sözleşme gibidir.</p>
+
+<h3>Alt alta ekleme</h3>
+
+<p><code>DÜŞEYYIĞ(Tablo1;Tablo2)</code> iki tabloyu alt alta ekler. Sütun sayıları eşit
+değilse Excel eksik sütunları <code>#BOŞ!</code> ile doldurur. Bu davranış, şema uyuşmazlığını
+gizlemez ama görünür kılar: çıktıda <code>#BOŞ!</code> görüyorsanız kaynaklardan biri eksik
+sütun gönderiyor demektir. Sütun sayısını eşitlemek için <code>SEÇ</code> veya
+<code>YATAYYIĞ</code> ile eksik sütunu boş dizi olarak ekleyin.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yigma.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>=<span class="fn">DÜŞEYYIĞ</span>(Tablo1;Tablo2;Tablo3)
+=<span class="fn">DÜŞEYYIĞ</span>(Tablo1[#Başlıklar];Tablo2;Tablo3)
+=<span class="fn">YATAYYIĞ</span>(Tablo1[Müşteri];Tablo2[Tutar])
+=<span class="fn">DÜŞEYYIĞ</span>(<span class="fn">FİLTRE</span>(Tablo1;Tablo1[Bölge]="Ege");<span class="fn">FİLTRE</span>(Tablo2;Tablo2[Bölge]="Ege"))
+=<span class="fn">SIRALA</span>(<span class="fn">DÜŞEYYIĞ</span>(Tablo1;Tablo2);3;1)
+=<span class="fn">BENZERSİZ</span>(<span class="fn">DÜŞEYYIĞ</span>(Tablo1[Müşteri];Tablo2[Müşteri]))
+=<span class="fn">SATIRSAY</span>(<span class="fn">DÜŞEYYIĞ</span>(Tablo1;Tablo2))
+=<span class="fn">EĞERHATA</span>(<span class="fn">DÜŞEYYIĞ</span>(Tablo1;Tablo2);"Kaynak yok")</code></pre>
+</div>
+</div>
+
+<p>Dördüncü satır, iki ayrı tablodan aynı koşulla süzülmüş veriyi birleştirir. Bu desen,
+şube tabloları ayrı dosyalarda değil de aynı kitapta ayrı sayfalarda tutulduğunda çok işe
+yarar. Yedinci satır ise birleşik satır sayısını verir ve <code>SATIRSAY(Tablo1)+SATIRSAY(Tablo2)</code>
+ile karşılaştırılarak doğrulanabilir.</p>
+
+<h3>Başlık tekrarını önlemek</h3>
+
+<p>İki tabloyu doğrudan alt alta eklediğinizde ikinci tablonun başlık satırı da veri gibi
+araya girer. Bunu önlemek için birleştirmede <code>[#Veri]</code> bölgesini kullanın:
+<code>DÜŞEYYIĞ(Tablo1[#Tümü];Tablo2[#Veri])</code>. Böylece ilk tablonun başlığı bir kez
+görünür, ikinci tablodan yalnızca veri gelir. Başlık satırını ayrıca eklemek gerekirse
+<code>Tablo1[#Başlıklar]</code> en üste konur.</p>
+
+<p>Başlık tekrarı yalnızca görsel bir sorun değildir. Birleşik dizide <code>ÇOKETOPLA</code>
+çalıştırdığınızda ikinci başlık satırı, ölçütü tutmadığı için sessizce dışarıda kalır; yani
+toplam doğru çıkar ama satır sayısı iki fazla görünür. Raporu satır sayısıyla mutabakat
+ediyorsanız bu fark kafa karıştırır. Başlığı tekilleştirmek, mutabakatı da temizler.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>DÜŞEYYIĞ</code> içinde tam tablo yerine tek sütun vermek. <code>DÜŞEYYIĞ(Tablo1[Müşteri];Tablo2[Tutar])</code>
+tek sütunlu iki dizi üretir ve müşteri adları ile tutarlar aynı sütunda alt alta düşer.
+Sonuç teknik olarak geçerlidir ama anlamsızdır. Birleştirmede her kaynağın aynı <em>şemayı</em>
+verdiğinden emin olun; sütun sayısı ve sırası eşleşmelidir.</p>
+</div>
+
+<h3>SEÇ ile sütun düzenlemek</h3>
+
+<p>Kaynak tabloların sütun sırası farklıysa <code>SEÇ</code> işleviyle istenen sırayı
+zorlayabilirsiniz. <code>SEÇ(1;Tablo2[Tutar];Tablo2[Müşteri])</code> ifadesi iki sütunu
+yer değiştirerek döndürür; ilk bağımsız değişken sütun sayısını belirtir. Bu yöntem, kaynak
+tabloları değiştirmeden ortak şema kurmanın en temiz yoludur. Ancak <code>SEÇ</code> ile
+kurulan şema, kaynak sütun sayısı değiştiğinde kendiliğinden güncellenmez; şema sözleşmesini
+bir kontrol hücresiyle doğrulayın.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.2 — Yığma işlevlerinin karşılaştırması</caption>
+<thead><tr><th>İşlev</th><th>Yön</th><th>Eksik veri davranışı</th><th>Kullanım</th></tr></thead>
+<tbody>
+<tr><td>DÜŞEYYIĞ</td><td>Alt alta</td><td>Eksik sütun #BOŞ! olur</td><td>Aylık tabloları birleştirme</td></tr>
+<tr><td>YATAYYIĞ</td><td>Yan yana</td><td>Eksik satır #BOŞ! olur</td><td>Özet sütunları ekleme</td></tr>
+<tr><td>SEÇ</td><td>Sütun seçimi</td><td>Belirtilen sütun yoksa hata</td><td>Şema hizalama</td></tr>
+<tr><td>FİLTRE</td><td>Satır seçimi</td><td>Eşleşme yoksa #HESAPLA!</td><td>Koşullu çıktı</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Ölçülebilir kural: birleşik dizinin sütun sayısı, kaynakların en geniş sütun sayısına eşit
+olmalıdır; <code>SÜTUNSAY</code> ile kontrol edin. Satır sayısı ise kaynakların toplamına eşit
+olmalıdır: <code>SATIRSAY(DÜŞEYYIĞ(...)) = SATIRSAY(Tablo1)+SATIRSAY(Tablo2)</code>. Bu iki
+eşitlik sağlanmıyorsa birleştirmede şema veya bölge hatası vardır.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Birleşik diziyi adlandırın: <code>Veri_Birlesik = DÜŞEYYIĞ(Tablo1[#Tümü];Tablo2[#Veri];Tablo3[#Veri])</code>.
+Ad tanımı bir dizi formülü taşıyabilir. Böylece panolarda ve doğrulama listelerinde
+<code>Veri_Birlesik</code> yazmak yeterli olur; kaynak tablolar büyüdüğünde ad da büyür.
+Ad tanımının uçucu olmadığını, yani <code>KAYDIR</code> içermediğini doğrulayın.</p>
+</div>
+</section>
+
+<section id="konu-10">
+<h2>10. Hata Yönetimi, LET ve Formül Okunabilirliği</h2>
+
+<p>Uzun bir formül, hata verdiğinde okunmaz bir yığına dönüşür. <code>EĞERHATA</code> bu
+sorunun görünen yüzünü çözer: bir ifade hata üretirse yerine gösterilecek değeri belirlersiniz.
+Ancak asıl sorun genellikle daha derindedir; hata gizlendiğinde neden ortadan kalkmaz, yalnızca
+görünmez olur. Bu yüzden <code>EĞERHATA</code> ile <code>LET</code> birlikte düşünülmelidir:
+biri hatayı yönetir, diğeri formülü parçalara ayırıp izlenebilir kılar.</p>
+
+<p><code>EĞERHATA(değer; hata_ise_değer)</code> bütün hata türlerini yakalar: <code>#BOŞ!</code>,
+<code>#SAYI/Olmaz!</code>, <code>#BAŞV!</code>, <code>#AD?</code>, <code>#SAYI!</code>,
+<code>#DEĞER!</code>, <code>#YOK</code>, <code>#HESAPLA!</code>, <code>#YAYILDI!</code>.
+Türkçe arayüzde işlevin adı <strong>EĞERHATA</strong>'dır; bazı yerelleştirme sürümlerinde
+<strong>KAÇINILAN.HATA</strong> yazımına da rastlanır, İngilizce adı <code>IFERROR</code>'dur.
+Hangi adı görürseniz görün, davranış aynıdır.</p>
+
+<h3>Hata türünü ayırt etmek</h3>
+
+<p>Bütün hataları tek bir “veri yok” mesajına çevirmek, gerçek arızayı saklar. Daha iyi desen,
+hatayı türüne göre ayırmaktır. <code>EĞERYOKSA</code> yalnızca <code>#YOK</code> hatasını
+yakalar; yani arama bulunamadığında “kayıt yok” yazarken, bozuk bir başvurudan gelen
+<code>#BAŞV!</code> hatası görünür kalır. Denetim sırasında bu ayrım, sorunun veri mi yoksa
+formül mü olduğunu hemen söyler.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hata_let.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>=<span class="fn">EĞERHATA</span>(<span class="fn">XLOOKUP</span>(A2;Tablo1[Kod];Tablo1[Fiyat]);"Kod bulunamadı")
+=<span class="fn">EĞERYOKSA</span>(<span class="fn">XLOOKUP</span>(A2;Tablo1[Kod];Tablo1[Fiyat]);"Kayıt yok")
+=<span class="fn">LET</span>(fiyat;<span class="fn">XLOOKUP</span>(A2;Tablo1[Kod];Tablo1[Fiyat]);
+     adet;B2;
+     <span class="fn">EĞER</span>(<span class="fn">ESSAYI</span>(fiyat);fiyat*adet;"Hesaplanamadı"))
+=<span class="fn">LET</span>(liste;Tablo1[Tutar];
+     ort;<span class="fn">ORTALAMA</span>(liste);
+     sap;<span class="fn">STANDART_SAPMA</span>(liste);
+     <span class="fn">EĞER</span>(sap=0;0;(<span class="fn">MAK</span>(liste)-ort)/sap))</code></pre>
+</div>
+</div>
+
+<p>Üçüncü satırdaki <code>LET</code>, üç ad tanımlar: <code>fiyat</code>, <code>adet</code>
+ve sonuç. Her ad bir kez hesaplanır; aynı ifade formülde beş kez geçse bile Excel onu bir
+kez işler. Bu hem hız hem okunabilirlik kazancıdır. Adlar formül içinde yereldir, sayfaya
+veya kitaba yayılmaz; bu yüzden çakışma riski yoktur.</p>
+
+<h3>LET ile formülü parçalara ayırmak</h3>
+
+<p><code>LET</code> sözdizimi çiftler hâlinde ilerler: ad, değer, ad, değer… ve en sonda tek
+bir sonuç ifadesi. Değişken sayısı en az bir çift olmalıdır; üst sınır 126 çifttir. Son
+bağımsız değişken mutlaka bir hesaplama olmalıdır; eksik bırakılırsa <code>#DEĞER!</code>
+hatası alınır. Değişken adları işlev adlarıyla çakışmamalıdır; <code>topla</code> adı
+<code>TOPLA</code> işlevini gölgeleyebilir ve formül okunmaz hâle gelir.</p>
+
+<p>Okunabilirlik için üç kural yeterlidir. Birincisi, her değişkene iş anlamı taşıyan ad verin:
+<code>x1</code> yerine <code>kdvli_tutar</code>. İkincisi, ara sonucu formülün sonunda tekrar
+etmeyin; <code>LET</code> zaten saklar. Üçüncüsü, iç içe <code>LET</code> yerine tek
+<code>LET</code> içinde sıralı tanımlar kullanın; sonraki tanımlar öncekilere başvurabilir.
+Bu düzen, formülü yukarıdan aşağıya okunur bir hikâyeye çevirir.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — 400 karakterlik formül</p>
+<p>Marmara Sigorta'da hasar uzmanı <strong>Zeynep Arı</strong>, poliçe primini hesaplayan
+400 karakterlik tek satırlık bir formülü devraldı. Formül, aynı <code>XLOOKUP</code> aramasını
+dört kez tekrarlıyordu; birinde kodu yanlış yazılmıştı ve prim iki müşteride eksik çıkıyordu.
+Hata, ancak müşteri itirazıyla ortaya çıktı.</p>
+<p>Zeynep formülü <code>LET</code> ile yeniden yazdı: <code>brut</code>, <code>indirim</code>,
+<code>kdv</code>, <code>net</code> adlarını tanımladı ve her birini bir kez hesapladı.
+Formül 400 karakterden 210 karaktere indi, arama sayısı dörtten bire düştü. Ardından
+<code>EĞERYOKSA</code> ile yalnızca “poliçe bulunamadı” durumunu yakaladı; diğer hatalar
+görünür kaldı.</p>
+<p><strong>Sonuç:</strong> Prim farkı sıfırlandı, dosyanın hesaplama süresi 6 saniyeden
+1,8 saniyeye indi. Zeynep'in notu: “Formülü kısaltmak estetik değil; aynı hesabı iki kez
+yapmayı önlemek bir doğruluk önlemidir.”</p>
+</div>
+
+<h3>Hata gizleme politikası</h3>
+
+<p><code>EĞERHATA</code>'yı her formüle sarmak, denetlenemez bir kitap üretir. Politika
+şöyle olmalı: kullanıcıya gösterilen rapor hücrelerinde anlamlı mesaj verilir, ara hesap
+hücrelerinde hata görünür bırakılır. Böylece sorun yukarı taşınmaz, kaynağında görülür.
+Ayrıca hata mesajı metni, sayı beklenen hücrede metin üretir; bu hücreyi toplayan üst
+formüller <code>#DEĞER!</code> verir. Rapor katmanında mesaj, hesap katmanında sayı
+kullanmak bu zincirleme hatayı önler.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.3 — Hata yakalama araçlarının kapsamı</caption>
+<thead><tr><th>Araç</th><th>Yakaladığı</th><th>Ne zaman</th></tr></thead>
+<tbody>
+<tr><td>EĞERHATA</td><td>Bütün hata türleri</td><td>Son kullanıcı raporu</td></tr>
+<tr><td>EĞERYOKSA</td><td>Yalnızca #YOK</td><td>Arama sonucu boş</td></tr>
+<tr><td>HATA.TİPİ</td><td>Hatanın kodunu verir</td><td>Hata ayıklama</td></tr>
+<tr><td>ESSAYI / EMETİN</td><td>Hata değil, tür denetimi</td><td>Girdi doğrulama</td></tr>
+<tr><td>LET</td><td>Hata yakalamaz, önler</td><td>Tekrarlı hesabı azaltma</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Ölçülebilir kural: bir formülde aynı arama veya aynı aralık iki kezden fazla geçiyorsa
+<code>LET</code> kullanın. Aynı ifadenin tekrar sayısı, bakım maliyetinin doğrudan
+göstergesidir; her tekrar, birinde yapılacak düzeltmenin diğerlerine uygulanmaması riskini
+taşır.</p>
+
+<h3>Kontrol listesi</h3>
+
+<ul>
+<li>Hata mesajı son kullanıcıya anlamlı bilgi veriyor mu?</li>
+<li>Ara hesap hücrelerinde hata görünür mü, yoksa hepsi gizlenmiş mi?</li>
+<li><code>EĞERHATA</code> yerine <code>EĞERYOKSA</code> yeterli olan yerler ayrıldı mı?</li>
+<li>Formülde tekrar eden arama veya aralık <code>LET</code> ile tekleştirildi mi?</li>
+<li><code>LET</code> değişken adları işlev adlarıyla çakışıyor mu?</li>
+<li>Hata mesajı metni, sayı bekleyen üst formüle giriyor mu?</li>
+</ul>
+</section>
+
+<section id="konu-11">
+<h2>11. MAP, REDUCE ve BYROW ile Dizi Hesapları</h2>
+
+<p>Klasik dizi formülü, bir aralığın her hücresine aynı işlemi uygular ve sonucu yine bir dizi
+olarak döndürür. <code>A2:A100*1,2</code> yazdığınızda yüz hücrenin her biri için çarpma
+yapılır. Ancak bazı hesaplar hücre hücre değil, <em>satır bazında</em> veya <em>birikimli</em>
+yürür: satırın en büyük değeri, koşulu sağlayan ilk kayıt, kümülatif toplam. Excel 365 bu
+işler için <code>MAP</code>, <code>REDUCE</code>, <code>SCAN</code> ve <code>BYROW</code>
+işlevlerini sunar; bunlara <strong>dizi işleme işlevleri</strong> denir.</p>
+
+<p>Bu işlevler <code>LAMBDA</code> ile birlikte çalışır. <code>LAMBDA</code>, adsız bir işlev
+tanımlar: parametre listesi ve sonuç ifadesi. <code>MAP</code> bu işlevi dizinin her öğesine
+uygular; <code>BYROW</code> her satıra; <code>REDUCE</code> bir başlangıç değeriyle bütün
+öğeleri tek sonuca indirger; <code>SCAN</code> ise aynı yürüyüşün ara sonuçlarını dizi olarak
+döndürür. Dördü birlikte, döngü yazmadan döngüsel hesap yapmanın yoludur.</p>
+
+<h3>MAP: öğe öğe dönüşüm</h3>
+
+<p><code>MAP(dizi; LAMBDA(x; ifade))</code> her öğeyi tek tek işler. Örneğin bir fiyat
+listesindeki her tutara yüzde 20 KDV eklemek için <code>MAP(Tablo1[Fiyat];LAMBDA(f;f*1,2))</code>
+yazılır. Klasik <code>Tablo1[Fiyat]*1,2</code> ile sonuç aynıdır; <code>MAP</code>'in üstünlüğü,
+işlevin içinde <code>EĞER</code>, <code>YUVARLA</code> veya <code>METNEÇEVİR</code> gibi
+karmaşık mantık kurulabilmesidir. Böylece tek bir hücre formülü, sütunun tamamı için
+okunabilir bir dönüşüm tanımlar.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dizi_islevleri.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>=<span class="fn">MAP</span>(Tablo1[Fiyat];<span class="fn">LAMBDA</span>(f;<span class="fn">YUVARLA</span>(f*1,2;2)))
+=<span class="fn">BYROW</span>(Tablo1[[Ocak]:[Mart]];<span class="fn">LAMBDA</span>(satir;<span class="fn">TOPLA</span>(satir)))
+=<span class="fn">BYCOL</span>(Tablo1[[Ocak]:[Mart]];<span class="fn">LAMBDA</span>(sutun;<span class="fn">ORTALAMA</span>(sutun)))
+=<span class="fn">REDUCE</span>(0;Tablo1[Tutar];<span class="fn">LAMBDA</span>(toplam;deger;toplam+deger))
+=<span class="fn">SCAN</span>(0;Tablo1[Tutar];<span class="fn">LAMBDA</span>(toplam;deger;toplam+deger))
+=<span class="fn">MAP</span>(Tablo1[Ad];<span class="fn">LAMBDA</span>(ad;<span class="fn">METİNBİRLEŞTİR</span>(", ";DOĞRU;<span class="fn">METİNBÖL</span>(ad;" "))))
+=<span class="fn">REDUCE</span>("";Tablo1[Kod];<span class="fn">LAMBDA</span>(birikim;kod;<span class="fn">EĞER</span>(<span class="fn">ESSAYI</span>(<span class="fn">MBUL</span>(kod;birikim));birikim;birikim&amp;","&amp;kod)))
+=<span class="fn">BYROW</span>(Tablo1;LAMBDA(s;<span class="fn">EĞER</span>(<span class="fn">MAK</span>(s)&gt;1000;"Yüksek";"Normal")))</code></pre>
+</div>
+</div>
+
+<p>İkinci satır, her satırın Ocak-Mart toplamını tek formülde üretir; sonuç tablo satır sayısı
+kadar hücreye taşar. Üçüncü satır aynı işi sütunlar için yapar. Dördüncü ve beşinci satır
+arasındaki fark öğreticidir: <code>REDUCE</code> tek bir toplam döndürür, <code>SCAN</code>
+her adımda oluşan ara toplamı dizi olarak döndürür. Kümülatif toplam sütunu kurmak için
+<code>SCAN</code> doğru araçtır.</p>
+
+<h3>REDUCE ile tek sonuca indirgemek</h3>
+
+<p><code>REDUCE(başlangıç; dizi; LAMBDA(birikim; öğe; yeni_birikim))</code> her öğeyi sırayla
+birikime katar. Metin birleştirme, en büyük değeri bulma, koşula uyanları sayma gibi işler
+bu kalıpla yazılır. Yedinci satırdaki örnek, tekrar eden kodları virgülle ayrılmış tek bir
+metne indirger: her kod için <code>MBUL</code> ile birikimde aranır, yoksa eklenir. Sonuç,
+<code>BENZERSİZ</code> ve <code>METİNBİRLEŞTİR</code> ile de elde edilebilir; <code>REDUCE</code>
+sürümü, sıralamayı koruduğu için tercih edilir.</p>
+
+<p>Bu işlevlerin maliyeti öğe sayısıyla doğrusal büyür. On bin satırlık bir tabloda
+<code>MAP</code> on bin <code>LAMBDA</code> çağrısı yapar; bu, tek bir aritmetik işlemden
+yavaştır. Ölçüt basittir: işlem hücre bazında ve basitse klasik dizi aritmetiği; satır veya
+birikim mantığı gerekiyorsa <code>BYROW</code> / <code>REDUCE</code>. Karmaşık işlemi
+<code>LAMBDA</code> ile bir kez tanımlayıp adlandırmak, aynı mantığı onlarca hücreye
+kopyalamaktan daha bakımlıdır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>BYROW</code> içinde <code>LAMBDA</code> parametresini dizi sanmak. Parametre, satırın
+kendisidir ve <code>TOPLA</code>, <code>MAK</code> gibi işlevlere doğrudan verilebilir; ancak
+<code>satir[1]</code> gibi hücre indekslemesi çalışmaz. Satırın belirli bir sütununu almak
+için <code>İNDİS(satir;1;sütunNo)</code> kullanın. Yanlış indeksleme <code>#DEĞER!</code>
+veya beklenmedik <code>#BOŞ!</code> üretir.</p>
+</div>
+
+<h3>Dizi sabitleri ve yardımcı aralıklar</h3>
+
+<p>Küçük bir sabit listeyi formülün içine gömmek gerekirse dizi sabiti kullanılır:
+<code>{"Ege";"Marmara";"İç Anadolu"}</code>. Türkçe Excel'de sütun ayırıcısı noktalı virgül,
+satır ayırıcısı ters bölüdür. Bölgesel ayarlar değiştiğinde bu ayırıcılar da değişir; formülü
+başka bir bilgisayarda açtığınızda dizi sabiti bozulabilir. Bu yüzden sabit listeleri
+formüle gömmek yerine bir sayfada aralık olarak tutmak ve adlandırmak daha taşınabilirdir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.4 — Dizi işleme işlevlerinin seçimi</caption>
+<thead><tr><th>İşlev</th><th>Girdi → Çıktı</th><th>Tipik iş</th></tr></thead>
+<tbody>
+<tr><td>MAP</td><td>Dizi → aynı boyutlu dizi</td><td>Her fiyata zam uygulamak</td></tr>
+<tr><td>BYROW</td><td>Dizi → satır sayısı kadar dizi</td><td>Satır toplamı, satır etiketi</td></tr>
+<tr><td>BYCOL</td><td>Dizi → sütun sayısı kadar dizi</td><td>Sütun ortalaması</td></tr>
+<tr><td>REDUCE</td><td>Dizi → tek değer</td><td>Kümülatif metin, tek toplam</td></tr>
+<tr><td>SCAN</td><td>Dizi → aynı boyutlu ara sonuçlar</td><td>Kümülatif toplam sütunu</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Bu işlevler <code>LAMBDA</code> olmadan çalışmaz; <code>LAMBDA</code> parametre sayısı ile
+dizinin boyutu eşleşmelidir. <code>MAP</code> ve <code>BYROW</code> tek parametre ister;
+<code>REDUCE</code> ve <code>SCAN</code> iki parametre ister: birikim ve öğe. Parametre
+sayısını yanlış vermek <code>#DEĞER!</code> ile sonuçlanır. Formülü yazarken önce
+<code>LAMBDA</code>'yı ayrı bir hücrede denemek, hatayı izole etmenin en hızlı yoludur.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p><code>BYROW</code> ile ürettiğiniz satır sonucunu tabloya ek sütun olarak yazacaksanız,
+formülü tablonun dışına değil, yeni bir sütunun ilk hücresine girin. Taşma aralığı tablo
+sütununa yazıldığında Excel bunu hesaplanmış sütun olarak kabul eder ve yeni satırlarda
+kendiliğinden çoğaltır. Tablo dışına yazarsanız, yeni satır eklendiğinde sonuç eski satır
+sayısında kalır ve sessizce eksik hesaplar.</p>
+</div>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>MAP yerine doğrudan çarpma yazsam ne kaybederim?</strong> Basit aritmetikte hiçbir
+şey. <code>MAP</code>, işlemin içinde koşul, yuvarlama veya metin dönüşümü olduğunda ve
+mantığı adlandırmak istediğinizde değer kazanır. Gereksiz yerde kullanmak dosyayı yavaşlatır
+ve okunabilirliği azaltır.</p>
+
+<p><strong>REDUCE ile TOPLA aynı şey mi?</strong> Sonuç aynı olabilir ama maliyet farklıdır.
+<code>TOPLA</code> yerleşik ve hızlıdır; <code>REDUCE</code> her öğe için işlev çağrısı yapar.
+Basit toplamda <code>TOPLA</code>, koşullu veya birikimli mantıkta <code>REDUCE</code>
+kullanılır. Ölçüt, işin içinde öğeler arası bağımlılık olup olmamasıdır.</p>
+
+<p><strong>Bu işlevler Excel 2021'de var mı?</strong> <code>LAMBDA</code>, <code>MAP</code>,
+<code>REDUCE</code>, <code>SCAN</code>, <code>BYROW</code> ve <code>BYCOL</code> Microsoft 365
+abonelik sürümlerinde kullanılabilir; Excel 2021 kalıcı sürümünde bulunmaz. Dosyayı 2021
+kullanıcısına gönderdiğinizde bu hücreler <code>#AD?</code> verir. Paylaşım öncesi sürüm
+denetimi yapın.</p>
+</section>
+
+<section id="konu-12">
+<h2>12. Formülü Parçalara Ayırarak Test Etmek</h2>
+
+<p>Uzun bir formül hata verdiğinde, tümünü yeniden yazmak yerine parçalara ayırmak gerekir. Her işlevin sonucunu ayrı bir hücrede görmek, hatanın hangi adımda oluştuğunu gösterir. <code>LET</code> varsa, ara değerlere ad verip sonucu geçici olarak o ada çevirmek en hızlı yöntemdir.</p>
+
+<p>Parçalara ayırma, özellikle iç içe <code>EĞER</code> ve arama formüllerinde işe yarar. Önce arama değeri, sonra konum, sonra dönen değer sınanır. Hangi parça <code>#YOK</code> veya <code>#DEĞER!</code> veriyorsa, sorun oradadır. Bu yöntem, tahmin etmeyi ortadan kaldırır ve düzeltmeyi hızlandırır. Parçaları test ettikten
+sonra birleştirmek, hatanın geri dönmesini de önler; her adım tek tek doğrulandığı için
+birleşik formülün doğru çalışması beklenir.</p>
+
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Formülün genel sözdizimini yazınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Formül = ile başlar; ardından işlev adı, parantez açılır, argümanlar noktalı virgülle ayrılır, parantez kapanır: =ETOPLA(A2:A100;"Ankara";C2:C100).</p>
+</details></div></div>
+
+<div class="soru"><p>2. İşlem önceliği sırasını yazınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Parantez → yüzde → üs → çarpma/bölme → toplama/çıkarma → karşılaştırma. Aynı öncelikte soldan sağa değerlendirilir; =2^3^2 sonucu 512'dir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. #N/A ve #DEĞER! arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> #N/A arama değerinin bulunamadığını gösterir (DÜŞEYARA, KAÇINCI). #DEĞER! yanlış veri türü kullanıldığını gösterir; örneğin metinle sayı toplamaya çalışmak.</p>
+</details></div></div>
+
+<div class="soru"><p>4. ##### bir hata değeri midir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Hayır. Sütun, değeri göstermek için çok dardır. Sütunu genişletmek yeterlidir. EHATA ile yakalanmaya çalışmak boşa çabadır.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Formülde hatayı bulmak için hangi aracı kullanırsınız?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Formüller → Formülü Değerlendir. Araç her adımı ayrı hesaplar ve hangi adımda bozulduğunu gösterir. Düzenleme modunda bir parçayı seçip F9'a basmak da anlık değeri gösterir.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Formülü aşağı kopyaladığınızda sonuç neden bozulur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sabit kalması gereken başvuru göreli bırakılmıştır: =D2*F1 aşağı kopyalanınca F1, F2, F3 olur. Çözüm =D2*$F$1 yazmaktır.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Formül Sözdizimi nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her formül = ile başlar. Ardından işlev adı, parantez ve argümanlar gelir. Argümanlar noktalı virgülle ayrılır (Türkçe yerel ayarda). İngilizce sürümde ayırıcı virgüldür; dosya paylaşımında bu fark.</p>
+</details></div></div>
+<div class="soru"><p>8. İşlem Önceliği neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Excel matematikteki öncelik sırasını izler. Sonuç beklediğinizden farklıysa neredeyse her zaman eksik bir parantez vardır. [6] Şekil 2.1. Operatörlerin değerlendirme sırası ve parantezin bu sırayı.</p>
+</details></div></div>
+<div class="soru"><p>9. Hata Değerleri hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Excel yedi yaygın hata değeri üretir. Her birinin farklı bir nedeni ve farklı bir çözümü vardır; hepsini “formül bozuk” diye geçiştirmek zaman kaybettirir. [7] Şekil 2.2. Yedi yaygın hata değeri.</p>
+</details></div></div>
+<div class="soru"><p>10. Adım Adım Değerlendirme konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Karmaşık bir formül hata verdiğinde tahmin yürütmek yerine değerlendirme aracını kullanın: Formüller → Formülü Değerlendir .</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Excel&#x27;de İleri Düzey Bakış</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Excel&#x27;in Yapı Taşları</a></li><li><a href="bolum_01.html#konu-2">2. Formül ve Değer Ayrımı</a></li><li><a href="bolum_01.html#konu-3">3. Göreli, Mutlak ve Karma Başvuru</a></li><li><a href="bolum_01.html#konu-4">4. Adlandırılmış Aralıklar</a></li><li><a href="bolum_01.html#konu-5">5. Tablolar ve Yapısal Başvuru</a></li><li><a href="bolum_01.html#konu-6">6. Menüler: Hangi İş Nerede?</a></li><li><a href="bolum_01.html#konu-7">7. Veriden Karara: Katmanlar</a></li><li><a href="bolum_01.html#konu-8">8. 3B Başvurular ve Sayfa Grupları</a></li><li><a href="bolum_01.html#konu-9">9. Ad Yöneticisi ve Adlandırma Disiplini</a></li><li><a href="bolum_01.html#konu-10">10. Yapısal Başvurunun Tam Haritası</a></li><li><a href="bolum_01.html#konu-11">11. Hesaplama Modu ve Dosya Açılışı</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Formül Temelleri ve Hata Ayıklama</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Formül Sözdizimi</a></li><li><a href="bolum_02.html#konu-2">2. İşlem Önceliği</a></li><li><a href="bolum_02.html#konu-3">3. Hata Değerleri</a></li><li><a href="bolum_02.html#konu-4">4. Adım Adım Değerlendirme</a></li><li><a href="bolum_02.html#konu-5">5. Kopyalamada Başvuru Bozulması</a></li><li><a href="bolum_02.html#konu-6">6. Formül Yazma Disiplini</a></li><li><a href="bolum_02.html#konu-7">7. Kontrol Listesi</a></li><li><a href="bolum_02.html#konu-8">8. Dinamik Diziler: FİLTRE, SIRALA, BENZERSİZ</a></li><li><a href="bolum_02.html#konu-9">9. YATAYYIĞ ve DÜŞEYYIĞ ile Birleştirme</a></li><li><a href="bolum_02.html#konu-10">10. Hata Yönetimi, LET ve Formül Okunabilirliği</a></li><li><a href="bolum_02.html#konu-11">11. MAP, REDUCE ve BYROW ile Dizi Hesapları</a></li><li><a href="bolum_02.html#konu-12">12. Formülü Parçalara Ayırarak Test Etmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Mantıksal Fonksiyonlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. EĞER: Tek Koşul</a></li><li><a href="#" data-kilit="1">2. İç İçe EĞER ve IFS</a></li><li><a href="#" data-kilit="1">3. VE, YADA, DEĞİL</a></li><li><a href="#" data-kilit="1">4. Kademeli Prim Hesabı</a></li><li><a href="#" data-kilit="1">5. Metin Karşılaştırmalarında Tuzaklar</a></li><li><a href="#" data-kilit="1">6. Hata Yollarını Tasarlamak</a></li><li><a href="#" data-kilit="1">7. Karar Tablosu Kurmak</a></li><li><a href="#" data-kilit="1">8. KAÇINILAN.HATA: Hatayı Görünür Tutmak</a></li><li><a href="#" data-kilit="1">9. LET: Hesabı Bir Kez Yapmak</a></li><li><a href="#" data-kilit="1">10. LAMBDA ve Özyinelemeli Çözümler</a></li><li><a href="#" data-kilit="1">11. ÇOKEĞER ve Karar Tablosu Disiplini</a></li><li><a href="#" data-kilit="1">12. Mantıkta Türkçe Metin ve Boş Hücre Tuzakları</a></li><li><a href="#" data-kilit="1">13. İş Kuralını Formüle Çevirme Atölyesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Koşullu Sayma ve Toplama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. EĞERSAY ve ETOPLA</a></li><li><a href="#" data-kilit="1">2. Çok Koşullu Sürümler</a></li><li><a href="#" data-kilit="1">3. Ölçüt Yazım Biçimleri</a></li><li><a href="#" data-kilit="1">4. Tarih ve Sayı Aralıkları</a></li><li><a href="#" data-kilit="1">5. Alt Toplam ve Görünür Satırlar</a></li><li><a href="#" data-kilit="1">6. Bölge Bazlı Satış Özeti</a></li><li><a href="#" data-kilit="1">7. Başarım ve Sınırlar</a></li><li><a href="#" data-kilit="1">8. Çok Ölçütlü Ailenin Tamamı</a></li><li><a href="#" data-kilit="1">9. VE_SEÇ: Dizi Mantığıyla Koşullu Hesap</a></li><li><a href="#" data-kilit="1">10. Ölçüt Tasarımı: Joker, Tarih ve Dinamik Başvuru</a></li><li><a href="#" data-kilit="1">11. ALTTOPLAM, AGREGAT ve Görünür Satır Mantığı</a></li><li><a href="#" data-kilit="1">12. Koşullu Sayımda Ölçek ve Performans</a></li><li><a href="#" data-kilit="1">13. Ölçütleri Merkezileştirmek: Parametre Sayfası</a></li><li><a href="#" data-kilit="1">14. Ölçüt Hatalarını Ayıklamak</a></li><li><a href="#" data-kilit="1">15. Rapor Teslim Kontrolü</a></li><li><a href="#" data-kilit="1">16. Ölçüt Kütüphanesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">DÜŞEYARA ve Arama Fonksiyonları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. DÜŞEYARA&#x27;nın Mantığı</a></li><li><a href="#" data-kilit="1">2. Yaklaşık ve Tam Eşleşme</a></li><li><a href="#" data-kilit="1">3. Arama Yönü Sınırı</a></li><li><a href="#" data-kilit="1">4. XLOOKUP: Modern Alternatif</a></li><li><a href="#" data-kilit="1">5. DÜŞEYARA ile Ne Zaman?</a></li><li><a href="#" data-kilit="1">6. YATAYARA ve Kullanım Alanı</a></li><li><a href="#" data-kilit="1">7. Arama Hatalarını Ayıklamak</a></li><li><a href="#" data-kilit="1">8. XLOOKUP&#x27;ın Tam Sözdizimi</a></li><li><a href="#" data-kilit="1">9. XMATCH: Konumu ve Yönü Bulmak</a></li><li><a href="#" data-kilit="1">10. Çok Kriterli Arama Desenleri</a></li><li><a href="#" data-kilit="1">11. Tarih Aralıklı Arama ve Fiyat Listeleri</a></li><li><a href="#" data-kilit="1">12. Arama Hatalarını Ayıklamak</a></li><li><a href="#" data-kilit="1">13. Arama Sonuçlarını Doğrulamak</a></li><li><a href="#" data-kilit="1">14. Hangi Arama Yöntemi? Karar Ağacı</a></li><li><a href="#" data-kilit="1">15. Sürüm Uyumluluğu ve Geriye Dönük Tasarım</a></li><li><a href="#" data-kilit="1">16. Arama Sonuçlarını İzlemek</a></li><li><a href="#" data-kilit="1">17. Arama Tablosu Bakımı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İNDİS, KAÇINCI ve Dinamik Başvuru</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İNDİS: Konumdan Değer</a></li><li><a href="#" data-kilit="1">2. KAÇINCI: Değerden Konum</a></li><li><a href="#" data-kilit="1">3. XMATCH ve Yeni Nesil Arama</a></li><li><a href="#" data-kilit="1">4. KAYDIR: Oynak Aralık</a></li><li><a href="#" data-kilit="1">5. DOLAYLI ve Güvenlik</a></li><li><a href="#" data-kilit="1">6. Dinamik Diziler</a></li><li><a href="#" data-kilit="1">7. Hangi Arama Yöntemi?</a></li><li><a href="#" data-kilit="1">8. İNDİS&#x27;in Dört Kullanımı</a></li><li><a href="#" data-kilit="1">9. KAÇINCI ile Çok Kriterli İNDİS</a></li><li><a href="#" data-kilit="1">10. DOLAYLI: Adres Üretmenin Bedeli</a></li><li><a href="#" data-kilit="1">11. KAYDIR ve Uçucu Aralık Tuzağı</a></li><li><a href="#" data-kilit="1">12. Dinamik Diziler: FİLTRE, SIRALA, BENZERSİZ</a></li><li><a href="#" data-kilit="1">13. #YAYILMA ve Dizi Davranışı</a></li><li><a href="#" data-kilit="1">14. Dinamik Rapor Sayfası Kurmak</a></li><li><a href="#" data-kilit="1">15. Başvuru Yöntemini Belgelemek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Metin Fonksiyonları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Metin Bir Veridir</a></li><li><a href="#" data-kilit="1">2. Ad-Soyad Ayrıştırma</a></li><li><a href="#" data-kilit="1">3. Temizlik: KIRP, TEMİZ, YERİNEKOY</a></li><li><a href="#" data-kilit="1">4. Birleştirme: &amp; ve METİNBİRLEŞTİR</a></li><li><a href="#" data-kilit="1">5. METNEÇEVİR: Biçimli Metin</a></li><li><a href="#" data-kilit="1">6. Sayıya ve Tarihe Çevirme</a></li><li><a href="#" data-kilit="1">7. Adres ve Kod Ayrıştırma</a></li><li><a href="#" data-kilit="1">8. METİNBÖL: Ayırıcıyla Parçalama</a></li><li><a href="#" data-kilit="1">9. BİRLEŞTİR ve METİNBİRLEŞTİR</a></li><li><a href="#" data-kilit="1">10. YERİNEKOY, DEĞİŞTİR ve Konum Farkı</a></li><li><a href="#" data-kilit="1">11. PARÇAAL, SOL, SAĞ ve ARA</a></li><li><a href="#" data-kilit="1">12. Türkçe İ/ı Tuzağı ve Harf Dönüşümü</a></li><li><a href="#" data-kilit="1">13. Sayıyı Metne, Metni Sayıya Çevirmek</a></li><li><a href="#" data-kilit="1">14. Metin Temizliği ve Görünmez Karakterler</a></li><li><a href="#" data-kilit="1">15. Metin Verisinde Kalite Kapısı</a></li><li><a href="#" data-kilit="1">16. Ayırıcı Seçiminin Sonuçları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Tarih ve Saat Hesapları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tarih Aslında Bir Sayıdır</a></li><li><a href="#" data-kilit="1">2. TARİH, YIL, AY, GÜN</a></li><li><a href="#" data-kilit="1">3. İş Günü Hesapları</a></li><li><a href="#" data-kilit="1">4. Vade ve Gecikme</a></li><li><a href="#" data-kilit="1">5. Yaş ve Kıdem Hesabı</a></li><li><a href="#" data-kilit="1">6. Hafta Numarası ve Dönem</a></li><li><a href="#" data-kilit="1">7. Tarih Biçimleri ve Yazdırma</a></li><li><a href="#" data-kilit="1">8. TATİL ve SERİAY: Resmî Takvimi Hesaba Katmak</a></li><li><a href="#" data-kilit="1">9. İŞGÜNÜ.ULUSL ve Özel Hafta Desenleri</a></li><li><a href="#" data-kilit="1">10. Saat Hesapları ve Gece Vardiyası</a></li><li><a href="#" data-kilit="1">11. Tarih-Saat Ayrıştırma ve Zaman Damgası</a></li><li><a href="#" data-kilit="1">12. Hafta, Çeyrek ve Dönem Hesapları</a></li><li><a href="#" data-kilit="1">13. GÜN360, TARİHSAYISI ve Finansal Takvim</a></li><li><a href="#" data-kilit="1">14. Tarih ve Saat Hatalarının Teşhis Rehberi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Matematiksel ve Yuvarlama Fonksiyonları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dört Yuvarlama İşlevi</a></li><li><a href="#" data-kilit="1">2. Basamak ve Duyarlılık</a></li><li><a href="#" data-kilit="1">3. MOD ve Bölme Kalanı</a></li><li><a href="#" data-kilit="1">4. Kuruş Farkını Kapatmak</a></li><li><a href="#" data-kilit="1">5. TOPLA.ÇARPIM: Koşullu Ağırlıklı Toplam</a></li><li><a href="#" data-kilit="1">6. Tam Sayı ve Mutlak Değer</a></li><li><a href="#" data-kilit="1">7. Yuvarlama Politikası</a></li><li><a href="#" data-kilit="1">8. Dört Yuvarlama İşlevinin Farkı</a></li><li><a href="#" data-kilit="1">9. TAMSAYI, KIRP ve KATIYUVARLA</a></li><li><a href="#" data-kilit="1">10. Kuruş Dağıtımı ve Fatura Yuvarlaması</a></li><li><a href="#" data-kilit="1">11. KDV, İskonto ve Döviz Yuvarlaması</a></li><li><a href="#" data-kilit="1">12. Yuvarlama Hatasını Ölçmek ve Raporlamak</a></li><li><a href="#" data-kilit="1">13. Uygulama Soruları ve Çözümler</a></li><li><a href="#" data-kilit="1">14. Sektörel Yuvarlama Uygulamaları</a></li><li><a href="#" data-kilit="1">15. Kuruş Farkı Politikası</a></li><li><a href="#" data-kilit="1">16. Yuvarlama Notu Yazmak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İstatistiksel Analiz</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Merkezi Eğilim</a></li><li><a href="#" data-kilit="1">2. Yayılım Ölçüleri</a></li><li><a href="#" data-kilit="1">3. Yüzdelikler ve Çeyrekler</a></li><li><a href="#" data-kilit="1">4. Sıralama ve RANK</a></li><li><a href="#" data-kilit="1">5. Koşullu İstatistik</a></li><li><a href="#" data-kilit="1">6. Dağılım ve Histogram</a></li><li><a href="#" data-kilit="1">7. Analiz Araç Paketi ve Sınırları</a></li><li><a href="#" data-kilit="1">8. Korelasyon ve Basit Regresyon</a></li><li><a href="#" data-kilit="1">9. FREKANS, Histogram ve Dağılım</a></li><li><a href="#" data-kilit="1">10. Aykırı Değerleri Bulmak</a></li><li><a href="#" data-kilit="1">11. Örneklem, Yanlılık ve Yorum Sınırı</a></li><li><a href="#" data-kilit="1">12. Sık Sorulan Sorular</a></li><li><a href="#" data-kilit="1">13. Uygulama Atölyesi</a></li><li><a href="#" data-kilit="1">14. Sektör Örnekleriyle Metrik Seçimi</a></li><li><a href="#" data-kilit="1">15. Özet İstatistiği Sunma Biçimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Finansal Fonksiyonlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Paranın Zaman Değeri</a></li><li><a href="#" data-kilit="1">2. NBD: Net Bugünkü Değer</a></li><li><a href="#" data-kilit="1">3. İÇ_VERİM_ORANI</a></li><li><a href="#" data-kilit="1">4. Kredi Taksiti: DEVRESEL_ÖDEME</a></li><li><a href="#" data-kilit="1">5. Amortisman İşlevleri</a></li><li><a href="#" data-kilit="1">6. Yatırım Karşılaştırma Tablosu</a></li><li><a href="#" data-kilit="1">7. Faiz ve Enflasyon Ayrımı</a></li><li><a href="#" data-kilit="1">8. Kredi Tablosu: FAİZ ve ANAPARA Ödemeleri</a></li><li><a href="#" data-kilit="1">9. Amortisman Yöntemleri</a></li><li><a href="#" data-kilit="1">10. Nakit Akışı Düzeni ve NBD/İVO Tuzakları</a></li><li><a href="#" data-kilit="1">11. Duyarlılık ve Senaryo Analizi</a></li><li><a href="#" data-kilit="1">12. Reel Getiri, Enflasyon ve Fisher Denklemi</a></li><li><a href="#" data-kilit="1">13. Uygulama Soruları ve Çözümler</a></li><li><a href="#" data-kilit="1">14. Finansal Model Kurma Adımları</a></li><li><a href="#" data-kilit="1">15. Finansal Varsayımları Savunmak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Koşullu Biçimlendirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Koşullu Biçimlendirme Mantığı</a></li><li><a href="#" data-kilit="1">2. Formül Tabanlı Kurallar</a></li><li><a href="#" data-kilit="1">3. Veri Çubukları ve Renk Ölçekleri</a></li><li><a href="#" data-kilit="1">4. Gecikmiş Alacak Takibi</a></li><li><a href="#" data-kilit="1">5. Biçim ile Veriyi Ayırmak</a></li><li><a href="#" data-kilit="1">6. Kural Yönetimi ve Bakım</a></li><li><a href="#" data-kilit="1">7. Formül Kuralında Başvuru Geometrisi</a></li><li><a href="#" data-kilit="1">8. Veri Çubukları, Simge Kümeleri ve Özel Biçim</a></li><li><a href="#" data-kilit="1">9. Kural Yönetimi, Performans ve Erişilebilirlik</a></li><li><a href="#" data-kilit="1">10. Tarih, Metin ve Yineleme Kural Kalıpları</a></li><li><a href="#" data-kilit="1">11. Büyük Dosyalarda Kural Mimarisi</a></li><li><a href="#" data-kilit="1">12. Renkten Sinyale: Durum Sütunu Tasarımı</a></li><li><a href="#" data-kilit="1">13. Kural Devri ve Belgeleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Doğrulama ve Giriş Denetimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Veri Doğrulama Nedir?</a></li><li><a href="#" data-kilit="1">2. Açılır Liste Kurmak</a></li><li><a href="#" data-kilit="1">3. Bağımlı Liste</a></li><li><a href="#" data-kilit="1">4. Özel Formülle Doğrulama</a></li><li><a href="#" data-kilit="1">5. Girdi İletisi ve Hata Uyarısı</a></li><li><a href="#" data-kilit="1">6. Mevcut Veriyi Taramak</a></li><li><a href="#" data-kilit="1">7. Form Tasarımı ve Sıra</a></li><li><a href="#" data-kilit="1">8. Liste Doğrulamasında Kaynak Seçimi</a></li><li><a href="#" data-kilit="1">9. Bağımlı Liste: Üç Yöntem</a></li><li><a href="#" data-kilit="1">10. Özel Formül Doğrulaması: TCKN, IBAN ve Tarih</a></li><li><a href="#" data-kilit="1">11. Girdi İletisi, Hata Uyarısı ve Kullanıcı Yönlendirmesi</a></li><li><a href="#" data-kilit="1">12. Doğrulamayı Devretmek ve Denetlemek</a></li><li><a href="#" data-kilit="1">13. Sık Sorulan Sorular</a></li><li><a href="#" data-kilit="1">14. Uygulama Atölyesi</a></li><li><a href="#" data-kilit="1">15. Doğrulama ile İş Akışı Tasarımı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sıralama, Filtreleme ve Gelişmiş Filtre</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sıralama</a></li><li><a href="#" data-kilit="1">2. Otomatik Filtre</a></li><li><a href="#" data-kilit="1">3. Gelişmiş Filtre</a></li><li><a href="#" data-kilit="1">4. Metni Sütunlara Böl</a></li><li><a href="#" data-kilit="1">5. Yinelenenleri Kaldır</a></li><li><a href="#" data-kilit="1">6. Dilimleyici ve Zaman Çizelgesi</a></li><li><a href="#" data-kilit="1">7. Depo Stok Listesi</a></li><li><a href="#" data-kilit="1">8. Çok Düzeyli ve Özel Sıralama</a></li><li><a href="#" data-kilit="1">9. Gelişmiş Filtrede Hesaplanmış Ölçüt</a></li><li><a href="#" data-kilit="1">10. Gelişmiş Filtreyi Yönetmek ve Yinelemek</a></li><li><a href="#" data-kilit="1">11. Metni Sütunlara Bölmede Türkçe Tuzakları</a></li><li><a href="#" data-kilit="1">12. Yinelenenleri Kaldırmada Kayıt ve Karar</a></li><li><a href="#" data-kilit="1">13. Filtre Performansı ve Büyük Listeler</a></li><li><a href="#" data-kilit="1">14. Filtreyi Formüle Devretmek: FİLTRE ve SIRALA</a></li><li><a href="#" data-kilit="1">15. Türkçe Veride Sıralama ve Filtre Temizliği</a></li><li><a href="#" data-kilit="1">16. Filtre ve Sıralamayı Şablona Bağlamak</a></li><li><a href="#" data-kilit="1">17. Filtre Kararlarını Belgelemek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Pivot Tablolar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Pivot Tablo Nedir?</a></li><li><a href="#" data-kilit="1">2. Dört Alan ve Yerleşim</a></li><li><a href="#" data-kilit="1">3. Gruplama</a></li><li><a href="#" data-kilit="1">4. Hesaplanan Alan ve Ölçü</a></li><li><a href="#" data-kilit="1">5. Yüzde ve Pay Gösterimi</a></li><li><a href="#" data-kilit="1">6. Dilimleyici ve Bağlantı</a></li><li><a href="#" data-kilit="1">7. Pivot ve Formül Karşılaştırması</a></li><li><a href="#" data-kilit="1">8. GETPIVOTDATA: Pivot Hücresine Güvenli Başvuru</a></li><li><a href="#" data-kilit="1">9. Hesaplanan Alan, Hesaplanan Öğe ve Ölçü</a></li><li><a href="#" data-kilit="1">10. Gruplama: Tarih, Sayı ve Özel Kümeler</a></li><li><a href="#" data-kilit="1">11. Pivot Önbelleği, Kaynak ve Yenileme</a></li><li><a href="#" data-kilit="1">12. Pivot Performansı ve Büyük Veri</a></li><li><a href="#" data-kilit="1">13. Sık Sorulan Sorular</a></li><li><a href="#" data-kilit="1">14. Pivot Tasarımında Yedi Karar</a></li><li><a href="#" data-kilit="1">15. Pivot ile Formül Arasında Karar</a></li><li><a href="#" data-kilit="1">16. Yenileme Sırasını Anlamak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Tablolar ve Adlandırılmış Aralıklar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Aralık mı, Tablo mu?</a></li><li><a href="#" data-kilit="1">2. Yapısal Başvuru</a></li><li><a href="#" data-kilit="1">3. @ İşareti: Bu Satır</a></li><li><a href="#" data-kilit="1">4. Adlandırılmış Aralık</a></li><li><a href="#" data-kilit="1">5. Dinamik Aralık ve Tablo</a></li><li><a href="#" data-kilit="1">6. Birden Çok Tablo ve İlişki</a></li><li><a href="#" data-kilit="1">7. Bakım ve Devir</a></li><li><a href="#" data-kilit="1">8. Yapısal Başvurunun Tam Sözdizimi</a></li><li><a href="#" data-kilit="1">9. Ad Yöneticisi: Kapsam, Formül Adları ve Devir</a></li><li><a href="#" data-kilit="1">10. Tablo Tasarımı, Veri Modeli ve DOLAYLI Tuzağı</a></li><li><a href="#" data-kilit="1">11. Tablo Stilleri, Dilimleyici ve Yazdırma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Grafikler ve Görselleştirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Önce Soru, Sonra Grafik</a></li><li><a href="#" data-kilit="1">2. Grafik Oluşturma Adımları</a></li><li><a href="#" data-kilit="1">3. Eksen ve Ölçek</a></li><li><a href="#" data-kilit="1">4. İkincil Eksen</a></li><li><a href="#" data-kilit="1">5. Mini Grafik (Sparkline)</a></li><li><a href="#" data-kilit="1">6. Grafik Temizliği</a></li><li><a href="#" data-kilit="1">7. Pano İçin Grafik</a></li><li><a href="#" data-kilit="1">8. Grafik Türünü Veriye Göre Seçmek</a></li><li><a href="#" data-kilit="1">9. PivotChart ve Gösterge Panosu Mimarisi</a></li><li><a href="#" data-kilit="1">10. Koşullu Grafik: Eşik, Hedef ve Sapma</a></li><li><a href="#" data-kilit="1">11. Etiket, Eksen ve Erişilebilir Grafik</a></li><li><a href="#" data-kilit="1">12. Grafiği Yeniden Kullanmak: Şablon ve Kopyalama</a></li><li><a href="#" data-kilit="1">13. Veri Boşlukları, Hata Değerleri ve Eksen Kesintisi</a></li><li><a href="#" data-kilit="1">14. Grafik Denetimi ve Pano Teslimi</a></li><li><a href="#" data-kilit="1">15. Grafikte Veri Kaynağı Denetimi</a></li><li><a href="#" data-kilit="1">16. Grafik Arşivi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Power Query ile Veri Alma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Power Query Nedir?</a></li><li><a href="#" data-kilit="1">2. Dönüşüm Adımları</a></li><li><a href="#" data-kilit="1">3. Tür Dönüşümü ve Hatalar</a></li><li><a href="#" data-kilit="1">4. Klasörden Dosya Birleştirme</a></li><li><a href="#" data-kilit="1">5. Birleştirme ve Ekleme</a></li><li><a href="#" data-kilit="1">6. M Dili: Adımların Metni</a></li><li><a href="#" data-kilit="1">7. Yenileme ve Performans</a></li><li><a href="#" data-kilit="1">8. Birleştirme Türleri ve Anahtar Disiplini</a></li><li><a href="#" data-kilit="1">9. Gruplama, Tüm Satırlar ve Liste İşlevleri</a></li><li><a href="#" data-kilit="1">10. Özel Sütun, Koşullu Sütun ve Türkçe Mantık</a></li><li><a href="#" data-kilit="1">11. Parametreler ve Dinamik Dosya Yolu</a></li><li><a href="#" data-kilit="1">12. Sorgu Katlama ve Performans</a></li><li><a href="#" data-kilit="1">13. Hata Ayıklama ve Veri Kalitesi Kapısı</a></li><li><a href="#" data-kilit="1">14. Sorgu Yönetimi ve Klasör Düzeni</a></li><li><a href="#" data-kilit="1">15. Yükleme Biçimi: Tablo, Yalnızca Bağlantı, Veri Modeli</a></li><li><a href="#" data-kilit="1">16. Yedi Yaygın Dönüşüm Kalıbı</a></li><li><a href="#" data-kilit="1">17. Sorgu Adımlarını Adlandırmak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Makrolara Giriş ve VBA</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Makro Nedir, Ne Zaman Gerekir?</a></li><li><a href="#" data-kilit="1">2. Makro Kaydetme</a></li><li><a href="#" data-kilit="1">3. VBA Düzenleyici</a></li><li><a href="#" data-kilit="1">4. Nesne Modeli</a></li><li><a href="#" data-kilit="1">5. Döngü ve Hücre İşlemleri</a></li><li><a href="#" data-kilit="1">6. Olay Yordamları</a></li><li><a href="#" data-kilit="1">7. Hata Yönetimi</a></li><li><a href="#" data-kilit="1">8. Güvenlik ve Paylaşım</a></li><li><a href="#" data-kilit="1">9. Nesne Modeli: Application, Workbook, Worksheet, Range</a></li><li><a href="#" data-kilit="1">10. Döngüler, Diziler ve Hız</a></li><li><a href="#" data-kilit="1">11. Hata Yönetimi ve Temiz Çıkış</a></li><li><a href="#" data-kilit="1">12. Olaylar: Worksheet_Change ve EnableEvents Tuzağı</a></li><li><a href="#" data-kilit="1">13. Makro Güvenliği, İmzalama ve Güven Merkezi</a></li><li><a href="#" data-kilit="1">14. Koruma Türleri: Sayfa, Kitap, VBA ve Yapı</a></li><li><a href="#" data-kilit="1">15. Uygulama Atölyesi</a></li><li><a href="#" data-kilit="1">16. Makro Projesini Teslim Etmek ve Bakmak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Uçtan Uca Proje: Satış Panosu</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Tanımı</a></li><li><a href="#" data-kilit="1">2. Veri Katmanı</a></li><li><a href="#" data-kilit="1">3. Model Katmanı</a></li><li><a href="#" data-kilit="1">4. Özet Katmanı</a></li><li><a href="#" data-kilit="1">5. Sunum Katmanı</a></li><li><a href="#" data-kilit="1">6. Teslim ve Devir</a></li><li><a href="#" data-kilit="1">7. Kapanış: Öğrendikleriniz</a></li><li><a href="#" data-kilit="1">8. Power Pivot ve İlişkisel Model</a></li><li><a href="#" data-kilit="1">9. DAX Temelleri: CALCULATE, FILTER, SUMX</a></li><li><a href="#" data-kilit="1">10. Form Denetimleri ve Kullanıcı Arayüzü</a></li><li><a href="#" data-kilit="1">11. Birlikte Yazma ve Sürüm Geçmişi</a></li><li><a href="#" data-kilit="1">12. Erişilebilirlik Denetçisi ve Yayın</a></li><li><a href="#" data-kilit="1">13. Uygulama Atölyesi</a></li><li><a href="#" data-kilit="1">14. Bakım, Devir ve Yayın Takvimi</a></li><li><a href="#" data-kilit="1">15. Yayın Kontrol Listesi</a></li><li><a href="#" data-kilit="1">16. Künye Şablonu</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>İleri Excel Kullanımı</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

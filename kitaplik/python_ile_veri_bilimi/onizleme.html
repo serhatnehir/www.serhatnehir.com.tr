@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Önizleme — Python ile Veri Bilimi | Serhat Nehir</title>
+<meta name="description" content="pandas, NumPy, görselleştirme, istatistik ve uçtan uca analiz.">
+<link rel="stylesheet" href="../ortak/style.css?v=20261130">
+<style>
+.onizleme-kapak{display:flex;gap:1.6rem;flex-wrap:wrap;align-items:flex-start;margin:0 0 2rem}
+.onizleme-kapak img{width:220px;max-width:100%;border-radius:12px;box-shadow:0 18px 40px rgba(15,23,42,.18)}
+.onizleme-kapak__bilgi{flex:1;min-width:260px}
+.onizleme-kapak__bilgi h1{margin:.15rem 0 .5rem}
+.onizleme-kapak__bilgi p{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-rozet{display:inline-block;background:var(--renk-vurgu-acik,#eef4ff);color:var(--renk-vurgu-koyu,#1d4ed8);border-radius:999px;padding:.28rem .7rem;font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.onizleme-bolum{border-top:1px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem;margin-top:2.2rem}
+.onizleme-bolum h2{margin-top:0}
+.onizleme-toc{margin-top:3rem;border-top:2px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem}
+.onizleme-toc .icindekiler-liste>li{display:flex;align-items:baseline;gap:.55rem;padding:.6rem .2rem;border-bottom:1px solid var(--renk-cizgi,#eef0f4)}
+.onizleme-toc .icindekiler-liste>li>a{flex:1}
+.onizleme-toc .icindekiler-liste>li.kilitli{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-no{font-family:var(--yazi-kod,monospace);font-size:.78rem;color:var(--renk-vurgu,#2f6fed);min-width:1.7rem}
+.onizleme-ad{flex:1}
+.onizleme-son{margin:2.4rem 0 1rem;padding:1.3rem 1.4rem;border:1px dashed color-mix(in srgb,var(--renk-vurgu,#2f6fed) 40%,transparent);border-radius:14px;background:color-mix(in srgb,var(--renk-vurgu-acik,#eef4ff) 70%,transparent)}
+.onizleme-son h2{margin:.1rem 0 .5rem;font-size:1.2rem}
+.onizleme-son p{margin:0 0 .9rem}
+.satin-yok{display:inline-block;font-size:.86rem;color:var(--renk-metin-soluk,#5b6472);background:var(--renk-yuzey-2,#f3f5f9);border:1px dashed var(--renk-cizgi,#dfe3ea);border-radius:8px;padding:.55rem .85rem}
+</style>
+<script src="dipnot-veri.js?v=20261130" defer></script>
+<script src="../ortak/tema.js?v=20261130" defer></script>
+</head>
+<body>
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../index.html"><img class="marka-logo" src="../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../index.html">Ana Kütüphane</a></li>
+<li><a href="index.html">Python ile Veri Bilimi</a></li>
+<li aria-current="page">Önizleme</li>
+</ol>
+</nav>
+<div class="duzen" style="grid-template-columns:minmax(0,1fr)">
+<main class="icerik icerik--genis" id="icerik">
+<div class="onizleme-kapak">
+<img src="gorseller/kapak.jpg" alt="Python ile Veri Bilimi kapak görseli" width="600" height="900">
+<div class="onizleme-kapak__bilgi">
+<p class="bolum-baslik__ust">Veri Bilimi ve Yapay Zeka</p>
+<h1>Python ile Veri Bilimi</h1>
+<p>Ham Veriden Temiz Tabloya, Tablodan Karara</p>
+<p><span class="onizleme-rozet">Ücretsiz önizleme · İlk %10</span></p>
+<p>Bu sayfada kitabın ilk <strong>2 bölümü</strong> açıktır. Kitabın geri kalan <strong>18 bölümü</strong> aşağıdaki içindekiler listesinde görünür; okumak için kitabı satın almanız gerekir.</p>
+<p><a class="buton buton--birincil" href="../satin-al.html?kitap=python_ile_veri_bilimi">Kitabı Satın Al</a>
+<a class="buton" href="index.html">Kitap Ana Sayfası</a>
+<a class="buton" href="icindekiler.html">İçindekiler</a></p>
+</div>
+</div>
+<section class="onizleme-bolum" id="onizleme-bolum-1">
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 1 / 20</p>
+<h1>Veri Bilimine Giriş</h1>
+<p class="bolum-baslik__ozet">Veri biliminin tanımını, üç disiplinini, ekipteki rolleri ve ilk analiz akışını inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Veri bilimini bir karar süreci olarak tanımlayabilecek,</li>
+<li>İstatistik, programlama ve alan bilgisinin rolünü ayırabilecek,</li>
+<li>Ekipteki dört rolün sorumluluğunu bilecek,</li>
+<li>Bir analizi soru–karar çerçevesinde kurabilecek,</li>
+<li>Veriye ve ihtiyaca göre araç seçebilecek,</li>
+<li>İlk analizde referans sayıyı doğrulayabilecek.</li>
+</ul>
+</div>
+
+<section id="b1-konu-1">
+<h2>1. Veri Bilimi Nedir?</h2>
+
+<p>Veri bilimi, bir soruyu veriyle cevaplamak için istatistik, programlama ve alan bilgisini
+birleştiren bir çalışma biçimidir. Çıktı bir model değil, bir karardır. <a href="../dipnotlar.html#dn-01" class="footnote-ref" id="ref-dn-01">[1]</a></p>
+<figure id="sekil-1-1">
+<img src="gorseller/sekil_1_1.svg" alt="Veri bilimi çalışma hattı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.1.</strong> Sorudan anlatıya beş adım ve geri dönüşler.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hat.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>Soru  : <span class="str">"Hangi ürün grubu iadeyi artırıyor?"</span>
+Veri  : siparişler, iadeler, kategori
+Temiz : tanım birliği, eksik, tekrar
+Analiz: kategori bazında iade oranı
+Anlatı: <span class="str">"Şu kategoride oran iki katı, nedeni şu"</span></code></pre>
+</div>
+</div>
+<h3>Hat doğrusal değildir</h3>
+<p>Analiz sırasında veride eksik bir alan fark edilince temizliğe dönülür. Bu bir başarısızlık
+değil, sürecin doğal parçasıdır.</p>
+
+</section>
+
+<section id="b1-konu-2">
+<h2>2. Üç Disiplin</h2>
+
+<p>İstatistik belirsizliği, programlama ölçeği, alan bilgisi ise hangi sorunun anlamlı olduğunu
+sağlar. Biri eksikse sonuç ya yanlış ya işe yaramaz olur. <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+<figure id="sekil-1-2">
+<img src="gorseller/sekil_1_2.svg" alt="Veri biliminin üç disiplini." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.2.</strong> İstatistik, programlama ve alan bilgisinin kesişimi.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">disiplin.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code>İstatistik olmadan : <span class="str">"fark var"</span> der, anlamlı mı bilmez
+Programlama olmadan: her analiz elle, tekrarlanamaz
+Alan bilgisi olmadan: doğru sayı, anlamsız soru</code></pre>
+</div>
+</div>
+<h3>Alan bilgisi nerede?</h3>
+<p>“İade oranı” tanımı bile alan kararıdır: iptaller iadeye sayılır mı? Kısmi iade nasıl sayılır?
+Bu tanımı analist tek başına veremez.</p>
+
+</section>
+
+<section id="b1-konu-3">
+<h2>3. Roller ve Sorumluluklar</h2>
+
+<p>Veri ekibinde dört rol sık görülür. Küçük ekipte tek kişide birleşirler ama iş tanımları yine
+ayrıdır. <a href="../dipnotlar.html#dn-03" class="footnote-ref" id="ref-dn-03">[3]</a></p>
+<figure id="sekil-1-3">
+<img src="gorseller/sekil_1_3.svg" alt="Veri ekiplerinde roller." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.3.</strong> Dört rolün odağı ve tipik çıktısı.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">roller.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code>Veri analisti      : soruyu cevaplar → rapor
+Veri bilimci       : model kurar    → tahmin
+Veri mühendisi     : akışı kurar    → hat
+Analitik mühendis  : ikisinin arası → dönüşüm</code></pre>
+</div>
+</div>
+<h3>Rol karışıklığı</h3>
+<p>“Bu kimin işi?” sorusu her toplantıda tekrar ediyorsa, roller yazılı değildir. Kısa bir
+sorumluluk tablosu bu tartışmayı bitirir.</p>
+
+</section>
+
+<section id="b1-konu-4">
+<h2>4. Çalışma Biçimi</h2>
+
+<p>İyi bir analiz, soruyla başlar ve kararla biter. Arada kalan her adım, bu iki ucu beslemelidir. <a href="../dipnotlar.html#dn-04" class="footnote-ref" id="ref-dn-04">[4]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">akis.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="num">1.</span> Soruyu yaz: birim, dönem, karar
+<span class="num">2.</span> Veriyi tanı: kaynak, kapsam, kalite
+<span class="num">3.</span> Basit bir sayı üret: referans
+<span class="num">4.</span> Kır, grupla, karşılaştır
+<span class="num">5.</span> Sonucu tek cümlede söyle
+<span class="num">6.</span> Sınırları yaz
+<span class="num">7.</span> Tekrar üretilebilir hâle getir</code></pre>
+</div>
+</div>
+<h3>Referans sayı</h3>
+<p>Her analizde önce tek bir sayı üretin (toplam sipariş, ortalama tutar). Bu sayı sonraki tüm
+kırılımların toplamıyla tutmalı; tutmuyorsa filtre hatası vardır.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Grafikle başlamak. Grafik, soruyu cevaplamak için üretilir; süslemek için değil. Önce sayıyı
+doğrulayın, sonra görselleştirin.</p>
+</div>
+
+</section>
+
+<section id="b1-konu-5">
+<h2>5. Araç Seçimi</h2>
+
+<p>Python tek araç değildir. Seçim, verinin büyüklüğüne, ekibin alışkanlığına ve tekrar ihtiyacına
+bağlıdır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">araclar.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>Excel       : küçük veri, hızlı bakış, paylaşım
+<span class="num">SQL</span>         : büyük veri, tekrarlanabilir sorgu
+Python      : esnek analiz, model, otomasyon
+R           : istatistik ağırlıklı çalışma
+Görselleştirme: Python + <span class="num">BI</span> aracı</code></pre>
+</div>
+</div>
+<h3>Karma kullanım</h3>
+<p>Gerçek iş akışı genellikle karma: SQL ile veri çekilir, Python ile dönüştürülür, BI aracıyla
+paylaşılır. Araç seçimi bir din savaşı değil, iş bölümüdür.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Veri 100.000 satırın altındaysa neredeyse her araç yeter. Tartışma genellikle araç hakkında
+değil, tekrarlanabilirlik hakkındadır: analizi başka biri yeniden çalıştırabiliyor mu?</p>
+</div>
+
+</section>
+
+<section id="b1-konu-6">
+<h2>6. İlk Analiz</h2>
+
+<p>İlk analiz, en basit soruyu en basit araçla cevaplar. Amaç gösteri değil, verinin ne söylediğini
+duymaktır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ilk_analiz.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+df = <span class="type">pd</span>.<span class="fn">read_csv</span>(<span class="str">"siparisler.csv"</span>)
+<span class="fn">print</span>(df.shape)
+<span class="fn">print</span>(df.<span class="fn">head</span>())
+<span class="fn">print</span>(df[<span class="str">"kategori"</span>].<span class="fn">value_counts</span>())
+<span class="fn">print</span>(df[<span class="str">"tutar"</span>].<span class="fn">describe</span>())</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — İade oranı</p>
+<p>Bir market zinciri, iade oranının bir kategoride yüksek olduğunu fark etti ama nedeni bilinmiyordu.
+Yönetim “kampanya mı, ürün kalitesi mi?” diye sordu.</p>
+<p>Analist <strong>Elif Demir</strong> önce tanımı netleştirdi: iade = para geri ödemesi yapılan
+sipariş; iptaller hariç. Sonra 14 aylık veriyi kategori ve beden bazında kırdı.</p>
+<p>Sonuç: yüksek oran tek bir kategoride değil, belirli bir beden aralığındaydı. Ürün açıklamasındaki
+beden tablosu hatalıydı.</p>
+<p><strong>Sonuç:</strong> Tablo düzeltildi; o aralıkta iade %19'dan %7'ye indi. Elif'in notu:
+“Sorun modelde değil, tanımda ve tabloda.”</p>
+</div>
+
+</section>
+
+<section id="b1-konu-7">
+<h2>7. Soruyu Ölçülebilir Hale Getirmek: Analiz Brifi</h2>
+
+<p>Analiz brifi, bir soruyu ölçülebilir bir işe dönüştüren tek sayfalık sözleşmedir. İçinde beş alan
+bulunur: analiz birimi, anakütle, dönem, ölçüt formülü ve karar eşiği. Bu beş alan yazılmadığında
+aynı soruya iki analistin verdiği sayı birbirini tutmaz ve tartışma verinin kendisi hakkında değil,
+tanım hakkında yapılır. Brifin amacı bürokrasi değil, ölçümün tekrar edilebilir olmasıdır; çünkü
+tekrar edilemeyen bir sayı, karar masasında savunulamaz.</p>
+
+<p>İlk alan analiz birimidir ve en sık atlanan alandır. “Satır neyi temsil ediyor?” sorusunun cevabı
+sipariş, sipariş satırı, müşteri-gün veya oturum olabilir. Üç kalem içeren bir sipariş, sipariş bazlı
+tabloda tek satırdır; satır bazlı tabloda üç satırdır. İki sipariş düşünün: birincisi üç kalem ve
+toplam 300 TL, ikincisi tek kalem ve 100 TL. Sipariş bazında ortalama sepet 200 TL, satır bazında
+ortalama kalem tutarı 100 TL olur. İki sayı da doğrudur, ama farklı soruları cevaplar. Kampanya
+bütçesi sepet başına harcamaya bağlıysa birinci sayı, ürün bazlı fiyatlama konuşuluyorsa ikinci sayı
+gerekir. Brifte birim yazılmadığında bu iki sayı aynı toplantıda yan yana gelir ve kimse hangisinin
+hangi soruya ait olduğunu bilmez.</p>
+
+<p>İkinci alan anakütledir: hangi kayıtlar analize girer, hangileri dışarıda kalır? İptal edilen
+siparişler, test hesapları, kurumsal müşteriler ve iade edilmiş siparişler farklı davranır.
+Bu filtreler yazılı olmadığında her analist sezgisiyle farklı bir küme seçer. Filtreyi brifte
+madde madde yazmak, sonradan “sen niye iptalleri çıkardın?” sorusunu ortadan kaldırır. Filtre
+aynı zamanda bir varsayımdır; yani filtrenin gerekçesi de brifte bir cümleyle durmalıdır.</p>
+
+<h3>Dönem seçimi ve sağdan sansürleme</h3>
+
+<p>Üçüncü alan dönemdir ve burada en sinsi hata gizlenir: sağdan sansürleme. İade oranı doksan
+günlük bir pencereyle ölçülüyorsa, dün verilen siparişin iade edilip edilmeyeceği henüz bilinmez.
+Bu taze siparişleri paydaya katmak, henüz gerçekleşmemiş iadeleri sıfır saymak demektir; oran
+yapay olarak düşer ve analiz “iade azaldı” gibi yanlış bir sevinç yaratır. Doğru yaklaşım kohort
+tanımıdır: yalnızca üzerinden en az doksan gün geçmiş siparişleri hesaba katmak. Aynı mantık
+kredi temerrüdü, abonelik iptali ve garanti başvurusu için de geçerlidir.</p>
+
+<div class="kod-blok" id="b01_brif_olcut_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">brif_olcut.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+siparis = pd.<span class="fn">read_csv</span>(
+    <span class="str">"siparisler.csv"</span>,
+    dtype={<span class="str">"musteri_id"</span>: <span class="str">"string"</span>, <span class="str">"kategori"</span>: <span class="str">"category"</span>},
+    parse_dates=[<span class="str">"tarih"</span>, <span class="str">"iade_tarihi"</span>],
+    na_values=[<span class="str">""</span>, <span class="str">"NA"</span>, <span class="str">"yok"</span>],
+)
+
+<span class="com"># Karar ölçütü: teslimden sonra 90 gün içinde iade</span>
+pencere = pd.<span class="type">Timedelta</span>(days=<span class="num">90</span>)
+siparis[<span class="str">"iade_penceresinde"</span>] = (
+    siparis[<span class="str">"iade_tarihi"</span>].<span class="fn">notna</span>()
+    &amp; ((siparis[<span class="str">"iade_tarihi"</span>] - siparis[<span class="str">"tarih"</span>]) &lt;= pencere)
+)
+
+payda = siparis[
+    (siparis[<span class="str">"durum"</span>] == <span class="str">"teslim"</span>)
+    &amp; (siparis[<span class="str">"tarih"</span>] &lt;= <span class="str">"2025-12-31"</span>)
+]
+iade_orani = payda[<span class="str">"iade_penceresinde"</span>].<span class="fn">mean</span>()
+<span class="fn">print</span>(<span class="str">f"Payda: {</span><span class="fn">len</span>(payda)<span class="str">:,} sipariş"</span>)
+<span class="fn">print</span>(<span class="str">f"90 günlük iade oranı: {iade_orani:.2%}"</span>)</code></pre>
+</div>
+</div>
+
+<p>Örnek çalıştırmada ilk satır <code>Payda: 41.208 sipariş</code>, ikinci satır
+<code>90 günlük iade oranı: %11,42</code> üretir. Buradaki üç ayrıntı önemlidir. Birincisi
+<code>mean()</code> bir Boolean seride <code>True</code> oranını verir; yani yüzde hesabı için
+ayrı bir bölme gerekmez. İkincisi payda filtresi tarih üst sınırı içerir; bu sınır olmadan
+gelecekteki test kayıtları hesaba karışır. Üçüncüsü <code>dtype</code> sözlüğü kimlik sütununu
+metin, kategoriyi bellek dostu <code>category</code> tipinde tutar; büyük dosyada bu iki satır
+onlarca megabayt tasarruf sağlar.</p>
+
+<h3>Ölçüt formülü ve karar eşiği</h3>
+
+<p>Dördüncü alan formüldür: pay ve payda açıkça yazılır. “İade oranı” gibi bir ad, tek başına
+formül değildir; aynı ad altında en az dört farklı hesap yapılabilir. Beşinci alan ise karar
+eşiğidir: hangi değerden sonra ne yapılacak? Eşik, ölçütün kendisinden bağımsız bir iş kararıdır
+ve maliyet hesabı gerektirir. Gereksiz alarmın maliyeti ile gözden kaçan sorunun maliyeti
+karşılaştırılır; eşik bu iki maliyetin kesiştiği yere yakın konur.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Aynı “iade oranı” sorusunun dört tanımı</caption>
+<thead><tr><th>Tanım</th><th>Payda</th><th>Ölçülen oran</th><th>Ne zaman kullanılır?</th></tr></thead>
+<tbody>
+<tr><td>Teslim edilen tüm siparişler</td><td>41.208</td><td>%11,42</td><td>Genel operasyon takibi</td></tr>
+<tr><td>İptaller de paydada</td><td>44.930</td><td>%10,47</td><td>Müşteri kaybı raporu</td></tr>
+<tr><td>Yalnızca son 12 ay</td><td>33.510</td><td>%10,91</td><td>Güncel performans</td></tr>
+<tr><td>90 günü dolmuş kohort</td><td>38.902</td><td>%12,09</td><td>Adil karşılaştırma</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Tablodaki dört satır aynı ham veriden üretilmiştir ve hepsi “doğru”dur. Fark, tanımdan gelir.
+Yönetim “iade arttı mı?” diye sorduğunda hangi satıra bakılacağı brifte yazılı değilse, toplantı
+tanım tartışmasına döner. Bu yüzden brifte ölçütün yanına “hangi soruyu cevaplıyor” notu düşülür.
+Kohort satırı, farklı dönemleri adil karşılaştırmanın tek yoludur; ham oran ise taze siparişlerin
+paydaya girmesi yüzünden dönem sonunda mekanik olarak düşer.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Paydayı “elimizdeki tüm satırlar” saymak. Ham dosyada iptaller, test hesapları ve mükerrer
+kayıtlar vardır. Bunlar temizlenmeden hesaplanan oran, gerçek müşteri davranışını değil dosyanın
+kalitesini ölçer. Payda filtresi brifin ilk maddesi olmalıdır.</p>
+</div>
+
+<h3>Brif kontrol listesi</h3>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi kontrol</p>
+<ul>
+<li>Analiz birimi tek cümlede yazılı mı: satır neyi temsil ediyor?</li>
+<li>Anakütle filtresi ve gerekçesi maddeler hâlinde listeli mi?</li>
+<li>Dönem, kohort ve sansürleme kuralı belirtilmiş mi?</li>
+<li>Pay ve payda formülü, sütun adlarıyla birlikte yazılı mı?</li>
+<li>Karar eşiği ve eşiğin maliyet gerekçesi var mı?</li>
+<li>Ölçütün sahibi (hangi rol onaylıyor) isimlendirilmiş mi?</li>
+<li>Referans sayı, kırılımların toplamıyla tutuyor mu?</li>
+</ul>
+</div>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>Brifi kim yazar?</strong> Analizi isteyen ile yapan birlikte yazar; tek taraflı yazılan
+brif, tanımı dayatır ve itirazları görünmez kılar. Onay için tek bir sahip yeterlidir, ama
+ölçütü kullanacak ekibin itirazı kayda geçmelidir.</p>
+
+<p><strong>Küçük bir analizde de brif gerekir mi?</strong> Tek sayfalık brif on dakika sürer; yanlış
+tanımdan doğan bir toplantı ise saatlere mal olur. Brifin uzunluğu değil, beş alanın varlığı
+belirleyicidir. Tek seferlik keşif analizinde brif yerine üç satırlık not yeterli olabilir.</p>
+
+<p><strong>Ölçüt değişirse ne olur?</strong> Eski ve yeni ölçütle üretilen sayılar karşılaştırılamaz.
+Rapor başlığına “tanım değişti, seri kırıldı” notu düşülür ve iki tanım bir dönem paralel
+yayımlanır. Bu, grafikte görünen ani sıçramanın veri hatası sanılmasını önler.</p>
+
+</section>
+
+<section id="b1-konu-8">
+<h2>8. Veri Türleri ve Ölçüm Ölçekleri</h2>
+
+<p>Bir sütunun tipi, o sütuna hangi işlemin uygulanabileceğini belirler. Sayı görünen her sütun
+sayı değildir; müşteri numarası, posta kodu ve plaka kodu rakamlardan oluşur ama toplanamaz,
+ortalaması alınamaz. Bu ayrımı bilmemek, teknik olarak çalışan ama anlamsız sonuç üreten
+analizlerin en yaygın kaynağıdır. Ölçüm ölçekleri dört başlıkta toplanır: nominal, sıralı
+(ordinal), aralıklı (interval) ve oransal (ratio).</p>
+
+<p><strong>Nominal</strong> ölçek, yalnızca eşitlik ve farklılık bildirir: şehir, kategori, ödeme
+yöntemi. Sıralama yoktur, bu yüzden “ortalama ödeme yöntemi” diye bir şey yoktur. Nominal bir
+sütunda anlamlı özet, frekans ve moddur. <strong>Sıralı</strong> ölçekte bir düzen vardır ama
+aralıklar eşit değildir: memnuniyet 1–5, eğitim düzeyi, gelir bandı. Sıralı bir ölçekte medyan
+anlamlıdır; aritmetik ortalama tartışmalıdır, çünkü “4 ile 5 arasındaki fark” ile “1 ile 2
+arasındaki fark” aynı büyüklükte olmak zorunda değildir.</p>
+
+<p><strong>Aralıklı</strong> ölçekte aralıklar eşit, sıfır ise keyfîdir: Celsius sıcaklık, takvim
+yılı. 20 °C, 10 °C’nin iki katı sıcak değildir; çünkü sıfır noktası donma noktasıdır, yokluk
+değildir. <strong>Oransal</strong> ölçekte ise sıfır gerçek yokluğu bildirir: tutar, ağırlık,
+süre, adet. “300 TL, 150 TL’nin iki katıdır” cümlesi bu yüzden geçerlidir. Bu dörtlü, hangi
+özetin ve hangi grafiğin meşru olduğunu belirleyen bir çerçevedir; süsleme değildir.</p>
+
+<h3>Ölçekten pandas tipine geçiş</h3>
+
+<p>Python tarafında ölçekler doğrudan bir tip adıyla karşılanmaz; pandas <code>dtype</code> sistemi
+bellek ve davranış için farklı kategoriler kullanır. Nominal metinler için <code>category</code>,
+sıralı metinler için <code>ordered=True</code> verilmiş <code>Categorical</code>, tam sayılar için
+<code>int16</code>–<code>int64</code>, eksik içerebilen tam sayılar için büyük harfli
+<code>Int64</code>, ondalıklar için <code>float64</code>, tarih için <code>datetime64[ns]</code>
+kullanılır. Bu eşleme, hem bellek hem de hata yakalama açısından önemlidir.</p>
+
+<div class="kod-blok" id="b01_olcum_olcekleri_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">olcum_olcekleri.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+olcum = pd.<span class="type">DataFrame</span>({
+    <span class="str">"sehir"</span>: pd.<span class="type">Series</span>([<span class="str">"Ankara"</span>, <span class="str">"İzmir"</span>, <span class="str">"Bursa"</span>], dtype=<span class="str">"category"</span>),
+    <span class="str">"gelir_bandi"</span>: pd.<span class="type">Categorical</span>(
+        [<span class="str">"orta"</span>, <span class="str">"yuksek"</span>, <span class="str">"dusuk"</span>],
+        categories=[<span class="str">"dusuk"</span>, <span class="str">"orta"</span>, <span class="str">"yuksek"</span>],
+        ordered=<span class="kw">True</span>,
+    ),
+    <span class="str">"memnuniyet"</span>: pd.<span class="type">Series</span>([<span class="num">3</span>, <span class="num">5</span>, <span class="num">4</span>], dtype=<span class="str">"Int64"</span>),
+    <span class="str">"yas"</span>: pd.<span class="type">Series</span>([<span class="num">34</span>, <span class="num">41</span>, <span class="num">29</span>], dtype=<span class="str">"int16"</span>),
+})
+
+<span class="fn">print</span>(olcum.dtypes)
+<span class="fn">print</span>(olcum[<span class="str">"gelir_bandi"</span>].cat.codes.<span class="fn">to_list</span>())
+<span class="fn">print</span>(olcum[<span class="str">"gelir_bandi"</span>].cat.ordered)
+<span class="fn">print</span>(olcum[<span class="str">"memnuniyet"</span>].<span class="fn">mean</span>())</code></pre>
+</div>
+</div>
+
+<p>Çıktının ilk satırı <code>sehir category</code>, <code>gelir_bandi category</code>,
+<code>memnuniyet Int64</code>, <code>yas int16</code> gösterir. İkinci satır
+<code>[1, 2, 0]</code> verir: kodlar yazılan etikete değil, <code>categories</code> listesindeki
+konuma bağlıdır. “orta” ikinci sırada olduğu için 1, “yuksek” üçüncü sırada olduğu için 2 kodunu
+alır. Üçüncü satır <code>True</code> döner ve karşılaştırmanın (<code>dusuk &lt; orta</code>)
+anlamlı olduğunu bildirir. Dördüncü satır <code>4.0</code> verir; ama bu ortalama, aralıkların
+eşit olduğu varsayımına dayanır ve sıralı ölçekte raporlanırken bu varsayım belirtilmelidir.</p>
+
+<h3>Ölçek ihlalinin somut maliyeti</h3>
+
+<p>Nominal bir sütun sayı koduyla saklandığında sessiz bir tuzak kurulur. Ödeme yöntemi
+<code>1 = kredi kartı</code>, <code>2 = havale</code>, <code>3 = kapıda ödeme</code> olarak
+kodlanmışsa, bu sütunun ortalaması 1,8 çıkar. Bu sayının hiçbir anlamı yoktur, ama korelasyon
+matrisine girdiğinde diğer değişkenlerle “ilişki” üretir ve model bu gürültüyü öğrenir. Aynı
+şey müşteri numarası için geçerlidir: numara büyüdükçe müşterinin daha eski olduğu varsayımı
+çok az sistemde doğrudur, çoğunda numara rastgele atanır.</p>
+
+<p>Posta kodu daha da öğreticidir. “34” İstanbul’u, “06” Ankara’yı gösterir; sayısal büyüklük
+coğrafi yakınlık anlamına gelmez. Posta kodunu sayı olarak modele vermek, 34 ile 35 arasındaki
+farkın 06 ile 07 arasındaki farkla aynı olduğunu iddia etmektir. Doğrusu, posta kodunu kategori
+olarak tutmak veya ondan türetilmiş anlamlı bir değişken (bölge, kır/kent) üretmektir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Ölçek, izin verilen işlem ve uygun grafik</caption>
+<thead><tr><th>Ölçek</th><th>Örnek</th><th>Anlamlı özet</th><th>Uygun grafik</th></tr></thead>
+<tbody>
+<tr><td>Nominal</td><td>Şehir, kategori</td><td>Frekans, mod</td><td>Çubuk, pasta (az sınıfta)</td></tr>
+<tr><td>Sıralı</td><td>Memnuniyet 1–5</td><td>Medyan, çeyreklikler</td><td>Sıralı çubuk, kutu</td></tr>
+<tr><td>Aralıklı</td><td>Sıcaklık (°C)</td><td>Ortalama, standart sapma</td><td>Histogram, çizgi</td></tr>
+<tr><td>Oransal</td><td>Tutar, süre</td><td>Ortalama, oran, yüzde</td><td>Histogram, dağılım</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>df.mean(numeric_only=True)</code> çağrısını tüm sütunlara uygulamak. Bu komut yalnızca
+sayısal tipleri seçer, ama sayısal tip taşıyan nominal kodları da (ödeme yöntemi kodu, posta
+kodu, kimlik) hesaba katar. Ortalama alınmadan önce hangi sütunun gerçekten oransal olduğu
+listelenmelidir.</p>
+</div>
+
+<h3>Tip seçiminde karar ölçütü</h3>
+
+<p>Bir sütunu <code>category</code> yapmak için iki koşul aranır: benzersiz değer sayısı toplam
+satır sayısına göre küçük olmalı (pratikte %50’nin altı, ideal olarak birkaç yüz sınıf) ve sütun
+tekrar tekrar gruplamada kullanılmalı. Yüksek kardinaliteli bir kimlik sütununu kategoriye
+çevirmek bellek kazandırmaz, aksine sözlük maliyeti ekler. Eksik değer içeren tam sayı sütununda
+<code>float64</code> kullanmak, kimlik benzeri alanlarda ondalık nokta ve yuvarlama hatası
+üretir; <code>Int64</code> bu durumda doğru seçimdir.</p>
+
+<p>Tarih sütunları ayrı bir başlıktır: metin olarak saklanan tarih sıralanamaz, farkı alınamaz,
+yeniden örneklenemez. <code>parse_dates</code> ile okumak veya <code>pd.to_datetime</code> ile
+dönüştürmek, zaman serisi analizinin ön koşuludur. Dönüştürme sırasında <code>errors="coerce"</code>
+kullanmak bozuk değerleri <code>NaT</code> yapar ve kaç kaydın bozulduğunu sayma imkânı verir;
+sessizce düşürmek ise kayıp izini kaybettirir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Sütun denetim listesi</p>
+<ul>
+<li>Her sütun için ölçek türü tek kelimeyle yazıldı mı?</li>
+<li>Kimlik ve kod sütunları sayısal analizden çıkarıldı mı?</li>
+<li>Kategorik sütunların <code>categories</code> sırası iş anlamıyla uyumlu mu?</li>
+<li>Eksik içeren tam sayılar <code>Int64</code> ile mi tutuluyor?</li>
+<li>Tarihler <code>datetime64</code> tipine dönüştürüldü mü?</li>
+<li>Bozuk tarih ve sayıların sayısı raporlandı mı?</li>
+</ul>
+</div>
+
+</section>
+
+<section id="b1-konu-9">
+<h2>9. Etik, Gizlilik ve Kişisel Veri</h2>
+
+<p>Veri biliminde etik, soyut bir ahlak dersi değil, teknik bir gerekliliktir. Bir analiz
+kişisel veri içeriyorsa hukuki çerçeve devreye girer; Türkiye’de 6698 sayılı Kişisel Verilerin
+Korunması Kanunu (KVKK), kişisel verinin işlenmesinde hukuka uygunluk, belirli ve meşru amaç,
+ölçülülük ve saklama süresi gibi ilkeleri tanımlar. Bu ilkelerin pratik karşılığı şudur: veriyi
+toplarken amacı yaz, amaca yetecek kadar alan topla, gereğinden uzun saklama ve analiz çıktısında
+kimseyi yeniden tanımlanabilir hâle getirme.</p>
+
+<p>“Amaca yetecek kadar” ilkesi, veri minimizasyonu olarak bilinir ve en çok ihlal edilen
+kuraldır. Bir kredi skoru modeli için yaş aralığı yeterliyken tam doğum tarihi çekmek, adres
+ilçe düzeyinde yeterliyken kapı numarasına kadar tutmak, teknik olarak mümkün olduğu için
+yapılan ama gerekmeyen toplamalardır. Minimizasyon aynı zamanda analitik bir fayda sağlar:
+daha az sütun, daha az gürültü ve daha hızlı model demektir.</p>
+
+<h3>Anonimleştirme ile takma adlandırma farkı</h3>
+
+<p>İki kavram sık karıştırılır. Takma adlandırma (pseudonymization), doğrudan tanımlayıcıyı
+(ad, T.C. kimlik numarası) bir kodla değiştirir; ama eşleme tablosu saklanıyorsa veri hâlâ
+kişiye bağlanabilir. Anonimleştirme ise geri döndürülemez biçimde kişinin tanımlanamamasını
+hedefler. Bir sütunu silmek çoğu zaman anonimleştirme değildir; çünkü kalan sütunların
+birleşimi kişiyi işaret edebilir. Bu sütunlara yarı tanımlayıcı (quasi-identifier) denir:
+yaş, cinsiyet, il, meslek, kayıt tarihi.</p>
+
+<p>Yarı tanımlayıcıların birleşimi ne kadar inceyse, kişiyi tekil olarak bulma olasılığı o kadar
+artar. Ölçüt olarak k-anonimlik kullanılır: her yarı tanımlayıcı kombinasyonu en az k kişiyi
+kapsamalıdır. k=5 seçildiğinde, “34 yaşında, İzmir’de, kadın, öğretmen” grubunda en az beş kişi
+varsa o kayıt tek başına kimseyi göstermez. k=1 ise kombinasyon tektir ve kayıt fiilen
+tanımlayıcıdır.</p>
+
+<div class="kod-blok" id="b01_k_anonimlik_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">k_anonimlik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+hasta = pd.<span class="fn">read_csv</span>(<span class="str">"hastalar.csv"</span>, dtype={<span class="str">"il"</span>: <span class="str">"category"</span>})
+hasta[<span class="str">"yas_bandi"</span>] = pd.<span class="fn">cut</span>(
+    hasta[<span class="str">"yas"</span>],
+    bins=[<span class="num">0</span>, <span class="num">18</span>, <span class="num">30</span>, <span class="num">45</span>, <span class="num">60</span>, <span class="num">120</span>],
+    labels=[<span class="str">"0-17"</span>, <span class="str">"18-29"</span>, <span class="str">"30-44"</span>, <span class="str">"45-59"</span>, <span class="str">"60+"</span>],
+)
+
+anahtar = [<span class="str">"yas_bandi"</span>, <span class="str">"il"</span>, <span class="str">"cinsiyet"</span>]
+gruplar = hasta.<span class="fn">groupby</span>(anahtar, observed=<span class="kw">True</span>).<span class="fn">size</span>()
+riskli = gruplar[gruplar &lt; <span class="num">5</span>]
+
+<span class="fn">print</span>(<span class="str">f"Toplam grup: {</span><span class="fn">len</span>(gruplar)<span class="str">}"</span>)
+<span class="fn">print</span>(<span class="str">f"k=5 altındaki grup: {</span><span class="fn">len</span>(riskli)<span class="str">}"</span>)
+<span class="fn">print</span>(<span class="str">f"Bu gruplardaki kayıt: {riskli.</span><span class="fn">sum</span>()<span class="str">}"</span>)
+<span class="fn">print</span>(riskli.<span class="fn">sort_values</span>().<span class="fn">head</span>(<span class="num">3</span>))</code></pre>
+</div>
+</div>
+
+<p>Örnek çıktı <code>Toplam grup: 412</code>, <code>k=5 altındaki grup: 37</code>,
+<code>Bu gruplardaki kayıt: 98</code> ve en küçük üç grubun kayıt sayısını verir. Bu sayılar,
+412 hücrenin 37’sinin tek tek veya çok az kişiyle temsil edildiğini gösterir. Yayımlanacak
+tabloda bu hücreler bastırılır (suppression), yaş bandı genişletilir veya il düzeyi bölgeye
+çekilir. Bastırma sonrası toplamların bozulmaması için küçük hücre gizleme kuralı önceden
+yazılmalıdır; yoksa satır toplamları tablo toplamıyla tutmaz.</p>
+
+<h3>Toplulaştırma eşiği ve yanlılık</h3>
+
+<p>Küçük hücrelerin yayımlanmaması yaygın bir uygulamadır; eşik kurum politikasıyla belirlenir,
+kanunla sabit bir sayı değildir. Sağlık ve eğitim raporlarında sık kullanılan 5 ve 10 gibi
+eşikler, tek bir kişinin çıkarım yapmasını zorlaştırmayı hedefler. Ancak bu eşik tek başına
+yeterli değildir: iki farklı tablonun (örneğin “ilaç kullananlar” ve “ilaç kullanmayanlar”)
+farkı alınarak küçük hücre yeniden hesaplanabilir. Bu yüzden yayımlanan tüm tablolar birlikte
+değerlendirilir.</p>
+
+<p>Gizlilik kadar önemli olan ikinci konu yanlılıktır. Veri, geçmiş kararların kaydıdır ve
+geçmiş kararlar adil olmayabilir. Yalnızca erkek mühendislerin işe alındığı bir dönemin verisiyle
+eğitilen model, kadın adayları sistematik olarak düşük puanlar. Model “cinsiyet” sütununu
+görmese bile, ad, okul, hobi gibi vekil değişkenler bu bilgiyi taşır. Bu nedenle model
+değerlendirmesinde yalnızca genel doğruluk değil, alt gruplar bazında hata oranı da ölçülür.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>“Ad sütununu sildim, veri anonim oldu” varsayımı. Ad silinse de doğum tarihi, ilçe, meslek
+ve kayıt zamanı birleşimi kişiyi tekil olarak gösterebilir. Anonimlik, tek sütunun değil
+sütunların birleşiminin özelliğidir; bu yüzden k-anonimlik ölçümü zorunludur.</p>
+</div>
+
+<h3>Etik kontrol listesi</h3>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Yayın öncesi denetim</p>
+<ul>
+<li>Verinin toplanma amacı ile bu analizin amacı aynı mı?</li>
+<li>Kullanılan her sütun için “buna gerçekten gerek var mı?” sorusu soruldu mu?</li>
+<li>Doğrudan tanımlayıcılar kaldırıldı mı, yarı tanımlayıcılar ölçüldü mü?</li>
+<li>En küçük grup kaç kişi; yayımlanacak hücreler bu eşiğin üstünde mi?</li>
+<li>Sonuçlar alt gruplar bazında ayrı ayrı değerlendirildi mi?</li>
+<li>Saklama süresi ve silme sorumlusu yazılı mı?</li>
+<li>Ham veriye erişim kimlerle sınırlı; erişim kaydı tutuluyor mu?</li>
+</ul>
+</div>
+
+<p>Bu üç konu — brif, ölçüm ölçekleri ve gizlilik — bir arada düşünüldüğünde ortaya çıkan tablo
+şudur: iyi bir analiz, doğru soruyla başlar, doğru tipte veriyle hesaplanır ve yayımlanabilir
+bir çıktıyla biter. Bu üç adımdan biri eksikse, teknik olarak kusursuz bir grafik bile karar
+masasında güven kaybeder.</p>
+
+</section>
+
+<section id="b1-konu-10">
+<h2>10. Analitik Soru Türleri ve Olgunluk Düzeyleri</h2>
+
+<p>Her veri sorusu aynı türden değildir ve farklı bir zihinsel hazırlık gerektirir. Dört temel soru
+türü vardır: tanımlayıcı, tanısal, öngörücü ve kural koyucu. Tanımlayıcı soru “ne oldu?” diye
+sorar; cirosu, iade oranı, aktif müşteri sayısı bu kategoriye girer. Tanısal soru “neden oldu?”
+diye sorar ve kırılım, karşılaştırma, kohort analizi gerektirir. Öngörücü soru “ne olacak?”
+diye sorar; talep tahmini, müşteri kaybı olasılığı, stok ihtiyacı buradadır. Kural koyucu soru
+ise “ne yapmalıyız?” diye sorar ve bir optimizasyon ya da karar kuralı üretir.</p>
+
+<p>Bu sıralama keyfî değildir; her tür bir öncekinin sağlam olmasına dayanır. Tanımlayıcı sayı
+yanlışsa tanısal kırılım da yanlıştır. Tanısal ilişki yanlış kurulmuşsa öngörücü model gürültüyü
+öğrenir. Kural koyucu katman ise en üsttedir ve en pahalı hatayı taşır, çünkü doğrudan eyleme
+dönüşür. Bir ekip “yapay zekâ ile talep tahmini” istediğinde aslında çoğu zaman önce tanımlayıcı
+raporun düzeltilmesi gerekir; geçmiş satış sayısı üç ayrı sistemden farklı geliyorsa tahmin modeli
+hangi gerçeği öğrenecektir?</p>
+
+<h3>Tanısal soruyu kodla kurmak</h3>
+
+<p>Tanısal analiz, tek bir toplam sayının arkasına bakmaktır. Aşağıdaki örnek, genel iade oranını
+beden grubuna göre kırar ve her grubun genelden kaç puan saptığını hesaplar. “Fark puanı” sütunu,
+ham orandan daha okunur bir sinyaldir: yüzde 21,7 ile yüzde 10 arasındaki farkı “11,7 puan”
+diye söylemek, “iki katından fazla” demekten daha az yanıltıcıdır.</p>
+
+<div class="kod-blok" id="b01_tanisal_soru_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tanisal_soru.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+df = pd.<span class="fn">read_csv</span>(<span class="str">"siparisler.csv"</span>, parse_dates=[<span class="str">"tarih"</span>])
+df[<span class="str">"beden_grubu"</span>] = pd.<span class="fn">cut</span>(df[<span class="str">"beden"</span>], bins=[<span class="num">0</span>, <span class="num">36</span>, <span class="num">40</span>, <span class="num">44</span>, <span class="num">60</span>])
+
+ozet = (
+    df.<span class="fn">groupby</span>(<span class="str">"beden_grubu"</span>, observed=<span class="kw">True</span>)
+      .<span class="fn">agg</span>(siparis=(<span class="str">"siparis_id"</span>, <span class="str">"nunique"</span>),
+           iade=(<span class="str">"iade"</span>, <span class="str">"sum"</span>))
+)
+ozet[<span class="str">"iade_orani"</span>] = ozet[<span class="str">"iade"</span>] / ozet[<span class="str">"siparis"</span>]
+genel = ozet[<span class="str">"iade"</span>].<span class="fn">sum</span>() / ozet[<span class="str">"siparis"</span>].<span class="fn">sum</span>()
+ozet[<span class="str">"fark_puan"</span>] = (ozet[<span class="str">"iade_orani"</span>] - genel) * <span class="num">100</span>
+<span class="fn">print</span>(ozet.<span class="fn">round</span>(<span class="num">3</span>))
+<span class="fn">print</span>(<span class="str">f"Genel oran: {genel:.2%}"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktı, indeksinde beden aralıkları bulunan beş sütunlu bir tablodur: <code>siparis</code>,
+<code>iade</code>, <code>iade_orani</code> ve <code>fark_puan</code>. Örnek çalıştırmada satırlar
+sırasıyla 1,2, 8,4, 21,7 ve 6,1 yüzde iade oranı verir; genel oran yüzde 10,01’dir. 40–44
+aralığındaki fark puanı +11,7 iken diğer üç aralık negatiftir. Tek bir grafik yerine bu tablo,
+sorunun tek bir kategoriye değil belirli bir beden aralığına ait olduğunu bir bakışta gösterir.
+Buradan çıkan tanısal hipotez — beden tablosunun bu aralıkta hatalı olduğu — ayrı bir testle
+doğrulanmadan eyleme dönüştürülmemelidir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Dört soru türü ve tipik çıktıları</caption>
+<thead><tr><th>Soru türü</th><th>Örnek soru</th><th>Yöntem</th><th>Çıktı</th></tr></thead>
+<tbody>
+<tr><td>Tanımlayıcı</td><td>Bu ay kaç sipariş geldi?</td><td>Toplama, oran</td><td>Tek sayı, seri</td></tr>
+<tr><td>Tanısal</td><td>İade neden bu grupta yüksek?</td><td>Kırılım, kohort</td><td>Karşılaştırma tablosu</td></tr>
+<tr><td>Öngörücü</td><td>Gelecek ay iade ne olur?</td><td>Regresyon, sınıflandırma</td><td>Tahmin ve aralık</td></tr>
+<tr><td>Kural koyucu</td><td>Hangi siparişe ön kontrol uygulanmalı?</td><td>Optimizasyon, eşik kuralı</td><td>Karar kuralı, skor</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Olgunluk düzeyi bir iddia değil, bir sıradır</h3>
+
+<p>Kurumlar analitik olgunluğu genellikle dört düzeyde tanımlar: raporlama, kırılım, tahmin ve
+optimizasyon. Bu düzeyler bir statü yarışı değildir; her düzey bir öncekinin altyapısına
+yaslanır. Raporlama düzeyinde tanımlar sabit ve sayılar tek kaynaktan geliyorsa kırılım güvenilir
+olur. Kırılım güvenilirse tahmin modelinin öğrendiği örüntü gerçek olur. Tahmin tutarlıysa
+optimizasyon anlamlı bir girdiye sahip olur.</p>
+
+<p>Bu sıra atlandığında ortaya çıkan tablo tanıdıktır: model iyi çalışır gibi görünür ama
+iş birimi sonuçlarına yansımaz. Nedeni çoğu zaman modelde değil, modelin beslendiği tanımdadır.
+Aynı ürün iki farklı katalog kodunda görünüyorsa, talep tahmini iki ayrı seriyi öğrenir ve
+hiçbirinin gerçek talebi temsil etmediği fark edilmez. Bu yüzden olgunluk değerlendirmesinde
+ilk soru “hangi modeli kullanıyorsunuz?” değil, “ürün kimliği kaç sistemde kaç farklı biçimde
+tutuluyor?” olmalıdır.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Tahmin mi, tanım mı?</p>
+<p>Bir lojistik firması, depo bazında stok tahmini için model kurmak istedi. Veri bilimci
+<strong>Mert Kaya</strong>, modele geçmeden önce iki hafta yalnızca tanımları inceledi. Aynı
+ürünün üç depoda üç farklı birimle (koli, adet, palet) tutulduğunu ve dönüşüm katsayılarının
+depo bazında değiştiğini buldu.</p>
+<p>Önce birim dönüşüm tablosu tek kaynağa indirildi, sonra son 18 ayın stok hareketi yeniden
+hesaplandı. Ancak bundan sonra kurulan basit tahmin modeli, eski modelin iddia ettiği hatanın
+yarısına indi. Mert’in notu: “Modeli değiştirmedik; modelin gördüğü dünyayı düzelttik.”</p>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Tanımlayıcı katman bozukken öngörücü katmana atlamak. “Veri var, model kuralım” caziptir;
+ama tanımı tutmayan veriyle eğitilen model, hatayı daha ikna edici bir biçimde tekrar eder.
+Önce referans sayı, sonra kırılım, en son model.</p>
+</div>
+
+<h3>Hangi düzeyde durmalı?</h3>
+
+<p>Her kurum en üst düzeye çıkmak zorunda değildir. Karar sıklığı düşük, maliyeti küçük ve
+belirsizliği yüksek bir alanda ayrıntılı optimizasyon gereksiz karmaşıklık üretir. Buna karşılık
+günlük binlerce kararın otomatik verildiği bir fiyatlama sisteminde tanımlayıcı rapor tek başına
+yetersizdir. Karar ölçütü şudur: kararın sıklığı, kararın maliyeti ve mevcut belirsizliğin
+büyüklüğü. Üçü de yüksekse üst düzey yatırım mantıklıdır; biri düşükse bir alt düzeyde kalmak
+daha verimlidir.</p>
+
+<p>Olgunluk düzeyini yükseltmenin ilk adımı yeni araç almak değildir. İlk adım, tek bir kritik
+ölçütü uçtan uca tanımlamak ve o ölçütü üç ay boyunca aynı formülle üretmektir. Bu süre sonunda
+seride kırılma yoksa, kırılım ve tahmin için güvenilir bir zemin doğmuş olur. Kırılma varsa
+sorun modelde değil, tanımdadır ve bu bilgi en değerli çıktıdır.</p>
+
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Veri bilimi çalışma hattının adımları nelerdir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Soru, veri, temizlik, analiz ve anlatı. Hat doğrusal değildir; analiz sırasında veride eksik görülürse temizliğe dönülür.</p>
+</details></div></div>
+
+<div class="soru"><p>2. İstatistik, programlama ve alan bilgisi ne sağlar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İstatistik belirsizliği ve çıkarımı; programlama ölçeği ve tekrar üretilebilirliği; alan bilgisi hangi sorunun anlamlı olduğunu sağlar.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Veri analisti ile veri bilimcinin odağı nasıl farklıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Analist soruyu cevaplar ve rapor üretir; bilimci model kurar ve tahmin ölçütüyle uğraşır. Küçük ekipte roller birleşebilir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Bir analizi soru–karar çerçevesinde nasıl kurarsınız?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Birimi (satır neyi temsil ediyor), dönemi (hangi zaman aralığı) ve kararı (hangi eylem tetiklenecek) yazarsınız. Bu üçü olmadan ölçüt de belirsiz kalır.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Referans sayı neden gereklidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Toplam sipariş veya ortalama tutar gibi tek bir sayı, sonraki tüm kırılımların toplamıyla tutmalıdır. Tutmuyorsa filtre veya birleştirme hatası vardır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Araç seçimi neye göre yapılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Veri büyüklüğüne, ekibin alışkanlığına ve tekrar üretilebilirlik ihtiyacına göre. Küçük veride birçok araç yeterlidir; asıl soru analizin yeniden çalıştırılabilir olup olmadığıdır.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Veri Bilimi Nedir? nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Veri bilimi, bir soruyu veriyle cevaplamak için istatistik, programlama ve alan bilgisini birleştiren bir çalışma biçimidir.</p>
+</details></div></div>
+<div class="soru"><p>8. Üç Disiplin neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İstatistik belirsizliği, programlama ölçeği, alan bilgisi ise hangi sorunun anlamlı olduğunu sağlar.</p>
+</details></div></div>
+<div class="soru"><p>9. Roller ve Sorumluluklar hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Veri ekibinde dört rol sık görülür. Küçük ekipte tek kişide birleşirler ama iş tanımları yine ayrıdır. [3] Şekil 1.3. Dört rolün odağı ve tipik çıktısı. roller.txt Metin 1 2 3 4 Veri analisti :</p>
+</details></div></div>
+<div class="soru"><p>10. Çalışma Biçimi konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İyi bir analiz, soruyla başlar ve kararla biter.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="../icindekiler.html"><span>← Geri</span><strong>İçindekiler</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolumler/bolum_02.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 2</strong></a>
+</nav>
+</section>
+<section class="onizleme-bolum" id="onizleme-bolum-2">
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Python Ortamı ve Araçlar</h1>
+<p class="bolum-baslik__ozet">Paket ekosistemini, sanal ortamı, not defteri–betik ayrımını, ilk veri kontrolünü ve proje düzenini inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Proje için sanal ortam kurabilecek,</li>
+<li>Bağımlılıkları requirements dosyasına sabitleyebilecek,</li>
+<li>Not defteri ile betiğin ne zaman kullanılacağını bilecek,</li>
+<li>İlk yüklemede boyut, tip ve eksik kontrolü yapabilecek,</li>
+<li>Tekrar üretilebilir klasör düzeni kurabilecek,</li>
+<li>Analiz kodunu sürüm kontrolüne alabilecek.</li>
+</ul>
+</div>
+
+<section id="b2-konu-1">
+<h2>1. Python Ekosistemi</h2>
+
+<p>Veri bilimi için gereken paketler birkaç aileye ayrılır: sayısal işlem, tablo, görselleştirme ve
+modelleme. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img src="gorseller/sekil_2_1.svg" alt="Python veri bilimi araç zinciri." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Dil, paket yöneticisi, not defteri ve sürüm kontrolü.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">paketler.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+<span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+<span class="kontrol">import</span> matplotlib.pyplot <span class="kw">as</span> <span class="type">plt</span>
+<span class="kontrol">import</span> seaborn <span class="kw">as</span> <span class="type">sns</span>
+
+<span class="fn">print</span>(<span class="type">np</span>.__version__, <span class="type">pd</span>.__version__)</code></pre>
+</div>
+</div>
+<h3>Sürüm önemli</h3>
+<p>pandas 2.x ile 1.x arasında davranış farkları vardır (kopya/görünüm uyarıları gibi). Ekip aynı
+sürümü kullanmalıdır.</p>
+
+</section>
+
+<section id="b2-konu-2">
+<h2>2. Sanal Ortam</h2>
+
+<p>Her proje kendi paket kümesine sahip olmalıdır. Aksi hâlde bir projeyi güncellemek diğerini
+bozar. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<figure id="sekil-2-2">
+<img src="gorseller/sekil_2_2.svg" alt="Sanal ortam kurulumu." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Oluşturma, etkinleştirme ve paket kurma adımları.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ortam.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">python</span> -m venv .venv
+
+<span class="com"># Windows</span>
+.venv\Scripts\<span class="kw">activate</span>
+<span class="com"># macOS / Linux</span>
+source .venv/bin/<span class="kw">activate</span>
+
+<span class="kw">pip</span> <span class="kw">install</span> pandas numpy matplotlib seaborn jupyterlab
+<span class="kw">pip</span> freeze &gt; requirements.txt</code></pre>
+</div>
+</div>
+<h3>conda alternatifi</h3>
+<p>Bilimsel paketlerde (özellikle derleme gerektirenlerde) conda daha az sorun çıkarır. Seçim,
+ekosisteme bağlıdır; ikisini aynı projede karıştırmayın.</p>
+
+</section>
+
+<section id="b2-konu-3">
+<h2>3. Not Defteri ve Betik</h2>
+
+<p>Keşif için not defteri, üretim için betik uygundur. İkisi arasındaki geçiş bilinçli yapılmalıdır. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-3">
+<img src="gorseller/sekil_2_3.svg" alt="Not defteri ve betik karşılaştırması." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> İki çalışma biçiminin güçlü ve zayıf yönleri.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">defter.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code># not defterinde hücre sırası gizli durum üretir
+# teslimden önce: Kernel → Restart &amp; Run All
+
+# betikte her şey baştan çalışır
+python analiz.py &gt; cikti.log</code></pre>
+</div>
+</div>
+<h3>Gizli durum</h3>
+<p>Not defterinde üstteki hücreyi atlayıp alttakini çalıştırmak, olmayan bir değişkeni kullanmanıza
+veya eski değerle çalışmanıza yol açar. “Baştan çalıştır” bunu yakalar.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Not defterini “çalışıyor” diye teslim etmek. Karşı taraf aynı sırayla çalıştırmazsa sonuç
+değişir. Teslimden önce baştan sona tek seferde çalıştığını doğrulayın.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-4">
+<h2>4. İlk Yükleme ve Kontrol</h2>
+
+<p>Her çalışma, veriyi tanımakla başlar. İlk beş dakikada ne olduğunu bilmek, sonraki saatleri
+kurtarır. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tanima.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>df = <span class="type">pd</span>.<span class="fn">read_csv</span>(<span class="str">"veri.csv"</span>)
+
+<span class="fn">print</span>(df.shape)              <span class="com"># kaç satır, kaç sütun</span>
+<span class="fn">print</span>(df.dtypes)             <span class="com"># tipler</span>
+<span class="fn">print</span>(df.<span class="fn">isna</span>().<span class="fn">mean</span>().<span class="fn">round</span>(<span class="num">3</span>))   <span class="com"># eksik oranı</span>
+<span class="fn">print</span>(df.<span class="fn">duplicated</span>().<span class="fn">sum</span>()) <span class="com"># tam tekrar</span>
+<span class="fn">print</span>(df.<span class="fn">describe</span>(include=<span class="str">"all"</span>).T) <span class="com"># özet</span></code></pre>
+</div>
+</div>
+<h3>Beklentiyle karşılaştır</h3>
+<p>“Kaç satır olmalıydı?” sorusunu sorun. Kaynak sistem 100.000 satır diyorsa ve siz 87.000
+okuyorsanız, ayırıcı veya kodlama hatası vardır.</p>
+
+</section>
+
+<section id="b2-konu-5">
+<h2>5. Proje Düzeni</h2>
+
+<p>Klasör yapısı, analizin tekrar üretilebilir olmasını sağlar. Karışık klasör, kayıp dosya
+demektir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">duzen.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code>proje/
+  veri/
+    ham/           değiştirilmez
+    islenmis/      temiz çıktı
+  src/
+    oku.py
+    temizle.py
+    analiz.py
+  cikti/
+    grafikler/
+    tablolar/
+  raporlar/
+  <span class="num">README</span>.md</code></pre>
+</div>
+</div>
+<h3>Ham veri dokunulmaz</h3>
+<p>Ham dosya asla üzerine yazılmaz. Temizlik ayrı bir dosyaya yazılır; böylece bir hata
+durumunda geri dönülebilir.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Dosya adlarına tarih ekleyin: <code>siparisler_2026-11-01.csv</code>. Böylece “en son hangi
+dosyaydı?” sorusu ve yanlışlıkla üzerine yazma ortadan kalkar.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-6">
+<h2>6. Sürüm Kontrolü</h2>
+
+<p>Analiz kodu da yazılımdır. Git ile sürümlemek, “neden bu sayı değişti?” sorusunu cevaplar.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">git.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">git</span> init
+<span class="kw">git</span> add src/ <span class="num">README</span>.md requirements.txt
+<span class="kw">git</span> commit -m <span class="str">"ilk analiz: kategori bazında iade oranı"</span>
+
+<span class="com"># .gitignore</span>
+.venv/
+veri/ham/
+cikti/</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Kayıp analiz</p>
+<p>Bir ekipte analiz yalnızca bir kişinin not defterindeydi. O kişi ayrıldığında “geçen ayın
+raporu nasıl üretildi?” sorusu cevapsız kaldı.</p>
+<p>Yeni analist <strong>Kerem Şahin</strong> üç gün boyunca hücreleri sırayla çalıştırarak
+yeniden üretmeye çalıştı; iki sayı hiç tutmadı. Sebep, elle yapılmış bir Excel düzeltmesiydi.</p>
+<p>Çözüm: tüm dönüşümler fonksiyona alındı, veri kaynağı sabitlendi, betik tek komutla çalışır
+hâle getirildi ve Git'e eklendi.</p>
+<p><strong>Sonuç:</strong> Rapor artık 4 dakikada yeniden üretiliyor. Kerem'in notu: “Analiz,
+koduyla birlikte teslim edilir.”</p>
+</div>
+
+</section>
+
+<section id="b2-konu-7">
+<h2>7. Sürüm Sabitleme ve Yeniden Üretilebilir Ortam</h2>
+
+<p>“Bende çalışıyor” cümlesi, veri projelerinde en pahalı cümlelerden biridir. Aynı kod, farklı
+makinede farklı pandas sürümüyle çalıştığında sonuç sessizce değişebilir. pandas 1.x’te varsayılan
+olan bazı davranışlar 2.x’te değişti; <code>groupby</code> sonuçlarında <code>observed</code>
+parametresinin varsayılanı, <code>apply</code> içindeki grup sütununun davranışı ve kopyalama
+uyarıları bunlara örnektir. Kod hatası vermeden farklı sayı üreten bir sürüm farkı, en zor
+bulunan hata türüdür.</p>
+
+<p>Yeniden üretilebilirlik üç katmandan oluşur: Python yorumlayıcısının sürümü, doğrudan
+bağımlılıkların sürümleri ve dolaylı bağımlılıkların kilitlenmesi. Yalnızca <code>pandas</code>
+sürümünü sabitlemek yetmez; pandas’ın kullandığı <code>numpy</code> ve <code>python-dateutil</code>
+sürümleri de sonucu etkileyebilir. Bu yüzden modern projelerde iki dosya birlikte kullanılır:
+niyet bildiren <code>pyproject.toml</code> ve tam çözümü donduran kilit dosyası.</p>
+
+<div class="kod-blok" id="b02_pyproject_toml">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pyproject.toml</span>
+<span class="ide-dil">TOML</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code>[project]
+name = <span class="str">"veri-analizi"</span>
+version = <span class="str">"0.1.0"</span>
+requires-python = <span class="str">"&gt;=3.12,&lt;3.13"</span>
+dependencies = [
+    <span class="str">"pandas==2.2.3"</span>,
+    <span class="str">"numpy==1.26.4"</span>,
+    <span class="str">"matplotlib==3.9.2"</span>,
+    <span class="str">"scikit-learn==1.5.2"</span>,
+    <span class="str">"jupyterlab==4.2.5"</span>,
+]</code></pre>
+</div>
+</div>
+
+<p>Bu dosyadaki <code>==</code> işareti tam sürüm ister; <code>&gt;=</code> ise alt sınır koyar.
+Ekip kütüphanesi için alt sınır mantıklıdır, çünkü başka projelerle çakışmayı azaltır. Analiz
+projesi için ise tam sürüm daha güvenlidir: raporun üretildiği gün ile altı ay sonra aynı sayının
+çıkması gerekir. <code>requires-python</code> satırı, Python 3.13’e geçildiğinde paketlerin
+hazır olup olmadığını kontrol etmeden yükseltme yapılmasını engeller.</p>
+
+<h3>Kurulu sürümleri doğrulamak</h3>
+
+<p>Kilit dosyası olsa bile, sanal ortamın gerçekten o sürümleri içerdiği doğrulanmalıdır. Aşağıdaki
+betik, beklenen sürümleri <code>importlib.metadata</code> üzerinden okur ve eksik ya da farklı
+paketleri tek tek raporlar. Bu betik, CI hattının ilk adımı olarak çalıştırıldığında ortam
+sapmasını kod çalışmadan yakalar.</p>
+
+<div class="kod-blok" id="b02_surum_kontrol_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">surum_kontrol.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="kontrol">from</span> importlib.metadata <span class="kontrol">import</span> version, <span class="type">PackageNotFoundError</span>
+
+beklenen = {
+    <span class="str">"pandas"</span>: <span class="str">"2.2.3"</span>,
+    <span class="str">"numpy"</span>: <span class="str">"1.26.4"</span>,
+    <span class="str">"matplotlib"</span>: <span class="str">"3.9.2"</span>,
+    <span class="str">"scikit-learn"</span>: <span class="str">"1.5.2"</span>,
+}
+
+<span class="kontrol">for</span> paket, istenen <span class="kw">in</span> beklenen.<span class="fn">items</span>():
+    <span class="kontrol">try</span>:
+        kurulu = <span class="fn">version</span>(paket)
+    <span class="kontrol">except</span> <span class="type">PackageNotFoundError</span>:
+        <span class="fn">print</span>(<span class="str">f"{paket}: KURULU DEĞİL"</span>)
+        <span class="kontrol">continue</span>
+    durum = <span class="str">"ok"</span> <span class="kontrol">if</span> kurulu == istenen <span class="kontrol">else</span> <span class="str">"FARKLI"</span>
+    <span class="fn">print</span>(<span class="str">f"{paket}: {kurulu} ({durum})"</span>)</code></pre>
+</div>
+</div>
+
+<p>Sağlıklı bir ortamda çıktı dört satırdır ve her satır <code>ok</code> ile biter. Bir satırda
+<code>FARKLI</code> görünüyorsa iki olasılık vardır: ortam kilit dosyasından kurulmamıştır ya da
+başka bir araç (conda, sistem pip’i) araya girmiştir. İkinci durum, aynı makinede birden fazla
+Python kurulumu olduğunda sık görülür. Hangi yorumlayıcının kullanıldığını görmek için
+<code>python -c "import sys; print(sys.executable)"</code> komutu yeterlidir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Sürüm bildirme biçimleri ve riskleri</caption>
+<thead><tr><th>Biçim</th><th>Örnek</th><th>Esneklik</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>Tam sabit</td><td><code>pandas==2.2.3</code></td><td>Yok</td><td>Güvenlik yamasını almaz</td></tr>
+<tr><td>Uyumlu sürüm</td><td><code>pandas~=2.2.3</code></td><td>Yama düzeyi</td><td>Küçük farklar birikebilir</td></tr>
+<tr><td>Alt sınır</td><td><code>pandas&gt;=2.2</code></td><td>Yüksek</td><td>Kırıcı değişiklik gelebilir</td></tr>
+<tr><td>Kilit dosyası</td><td><code>uv.lock</code></td><td>Niyet + çözüm</td><td>Güncelleme disiplini gerekir</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>pip freeze &gt; requirements.txt</code> çıktısını doğrudan paylaşmak. Bu dosya, o an
+makinede kurulu her şeyi — işletim sistemine özgü paketler dahil — listeler ve başka makinede
+kurulumu bozar. Doğrudan bağımlılıkları elle yazmak, dolaylı olanları kilit dosyasına bırakmak
+daha temizdir.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-8">
+<h2>8. Hata Ayıklama ve Başarım Ölçümü</h2>
+
+<p>Veri kodunda hata ayıklama, geleneksel yazılımdan farklı bir sırayla yürür. Önce şekil ve tip
+kontrol edilir, sonra küçük bir örnekte sonuç doğrulanır, en son başarım ölçülür. Çünkü hataların
+büyük kısmı mantık hatası değil, veri varsayımı hatasıdır: beklenen sütun yoktur, tarih metindir,
+grup anahtarında <code>NaN</code> vardır. Bu varsayımları görünür kılmanın en hızlı yolu,
+çalıştırmanın başında <code>shape</code>, <code>dtypes</code> ve birkaç satırlık örnek yazdırmaktır.</p>
+
+<p>Başarım ölçümü ise tahminle yapılmaz. “Bu döngü yavaştır” hissi çoğu zaman yanıltıcıdır; darboğaz
+beklenmedik bir yerde, örneğin bir <code>apply</code> içinde veya kategorik olmayan bir sütunda
+<code>groupby</code> yaparken çıkabilir. Ölçüm için iki araç yeterlidir: kısa kod parçaları için
+<code>%timeit</code>, bütün bir betiğin nerede zaman harcadığını görmek için <code>cProfile</code>.
+Bellek için <code>df.memory_usage(deep=True)</code> kullanılır.</p>
+
+<div class="kod-blok" id="b02_profil_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">profil.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code><span class="kontrol">import</span> cProfile
+<span class="kontrol">import</span> pstats
+<span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+df = pd.<span class="fn">read_csv</span>(<span class="str">"buyuk_veri.csv"</span>, dtype={<span class="str">"kategori"</span>: <span class="str">"category"</span>})
+
+prof = cProfile.<span class="type">Profile</span>()
+prof.<span class="fn">enable</span>()
+sonuc = (
+    df.<span class="fn">groupby</span>(<span class="str">"kategori"</span>, observed=<span class="kw">True</span>)[<span class="str">"tutar"</span>]
+      .<span class="fn">agg</span>([<span class="str">"mean"</span>, <span class="str">"sum"</span>, <span class="str">"count"</span>])
+      .<span class="fn">sort_values</span>(<span class="str">"sum"</span>, ascending=<span class="kw">False</span>)
+)
+prof.<span class="fn">disable</span>()
+
+istatistik = pstats.<span class="type">Stats</span>(prof)
+istatistik.<span class="fn">sort_stats</span>(<span class="str">"cumulative"</span>).<span class="fn">print_stats</span>(<span class="num">5</span>)
+<span class="fn">print</span>(sonuc.<span class="fn">head</span>())</code></pre>
+</div>
+</div>
+
+<p><code>print_stats(5)</code> çıktısı, en çok kümülatif zaman harcayan beş fonksiyonu sıralar.
+Burada beklenen tablo, <code>groupby</code> ve <code>agg</code> çağrılarının toplam sürenin büyük
+kısmını aldığını gösterir; okuma satırı ise <code>read_csv</code> altında görünür. Eğer
+<code>groupby</code> beklenenden yavaşsa ilk kontrol kategori sütununun gerçekten
+<code>category</code> tipinde olup olmadığıdır. Metin sütununda her satır için karma hesabı
+yapılır; kategoriye çevirmek, tekrarlayan değerlerde belirgin bir hızlanma sağlar.</p>
+
+<h3>Hata iletisini doğru okumak</h3>
+
+<p><code>ModuleNotFoundError</code> ile <code>ImportError</code> karıştırılmamalıdır. Birincisi
+paketin kurulu olmadığını, ikincisi paket kurulu olsa da içindeki bir adın bulunamadığını söyler.
+Not defterinde “kurdum ama bulamıyor” durumunun en yaygın nedeni, kurulumun bir sanal ortama,
+çekirdeğin ise başka bir yorumlayıcıya bağlı olmasıdır. Çözüm, çekirdeği ortamla eşleştirmek
+ve <code>import sys; print(sys.executable)</code> ile hangi Python’un çalıştığını görmektir.</p>
+
+<p>İkinci sık hata <code>SettingWithCopyWarning</code> uyarısıdır. Bu uyarı, bir dilimin kopyası
+üzerinde değişiklik yapıldığını ve asıl tablonun etkilenmemiş olabileceğini bildirir. Çözüm
+uyarıyı bastırmak değil, zincirleme indekslemeyi <code>.loc</code> ile tek adıma indirmektir:
+<code>df.loc[df["tutar"] &gt; 100, "segment"] = "yuksek"</code>. Uyarıyı susturmak, hatayı
+gizlemekle aynı şeydir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Hangi soruya hangi araç</caption>
+<thead><tr><th>Soru</th><th>Araç</th><th>Çıktı</th></tr></thead>
+<tbody>
+<tr><td>Bu satır ne kadar sürüyor?</td><td><code>%timeit</code></td><td>Ortalama süre, sapma</td></tr>
+<tr><td>Betik nerede yavaş?</td><td><code>cProfile</code></td><td>Fonksiyon bazında süre</td></tr>
+<tr><td>Bellek nereye gidiyor?</td><td><code>memory_usage(deep=True)</code></td><td>Sütun başına bayt</td></tr>
+<tr><td>Değer neden yanlış?</td><td>Küçük örnek + <code>assert</code></td><td>İhlalin tam yeri</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Ölçüm disiplini</p>
+<p>En az üç çalıştırmanın ortalamasını alın; ilk çalıştırma önbellek nedeniyle yavaştır. Optimizasyon
+sonrası aynı ölçümü tekrarlayın ve kazancı yüzde olarak yazın. Ölçülmemiş optimizasyon, kodu
+karmaşıklaştırıp hiçbir şey kazandırmayan bir alışkanlıktır.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-9">
+<h2>9. Paket Kurulumunda Karşılaşılan Sorunlar</h2>
+
+<p>Kurulum hataları genellikle üç kaynaktan gelir: paketin kaynak koddan derlenmesi, ağ ve sertifika
+engelleri, birden fazla paket yöneticisinin aynı ortamı karıştırması. Python paketleri iki biçimde
+dağıtılır: tekerlek (wheel, <code>.whl</code>) ve kaynak arşivi (<code>.tar.gz</code>). Tekerlek,
+derlenmiş ikili dosyayı içerir ve kurulumu saniyeler alır. Kaynak arşivi ise kurulum sırasında
+C derleyicisi ister; Windows’ta Visual C++ Build Tools yoksa kurulum <code>error: Microsoft Visual
+C++ 14.0 or greater is required</code> iletisiyle durur.</p>
+
+<p>Bu yüzden önce tekerlek bulunup bulunmadığına bakılır. <code>pip install --only-binary=:all:</code>
+seçeneği, tekerlek yoksa kurulumu baştan reddeder ve saatler süren derleme denemesini önler.
+Hata iletisi “bu platform için tekerlek yok” diyorsa iki yol vardır: paketin desteklenen bir
+sürümüne inmek veya derleme araçlarını kurmak. Üçüncü yol, paketi hiç kullanmamak; çoğu zaman
+aynı işi yapan saf Python alternatifi vardır.</p>
+
+<div class="kod-blok" id="b02_kurulum_komutlari">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.txt</span>
+<span class="ide-dil">Kabuk</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>python -m venv .venv
+.venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install --only-binary=:all: pandas==2.2.3
+python -m pip check
+python -m pip download -r requirements.txt -d wheelhouse
+python -m pip install --no-index --find-links wheelhouse -r requirements.txt
+python -c <span class="str">"import pandas, sys; print(pandas.__version__, sys.executable)"</span></code></pre>
+</div>
+</div>
+
+<p>Satırların sırası tesadüfi değildir. Önce temiz bir sanal ortam kurulur, sonra <code>pip</code>
+kendisi güncellenir; eski pip sürümleri yeni tekerlek biçimlerini tanımaz. <code>pip check</code>
+komutu, kurulu paketler arasındaki sürüm çakışmalarını listeler ve boş çıktı “çakışma yok”
+demektir. Son iki satır, internet erişimi olmayan bir makineye kurulum için tekerlekleri önceden
+indirip yerel klasörden kurmayı gösterir. Son satır ise kurulumun hangi yorumlayıcıya gittiğini
+tek seferde doğrular; bu, “kurdum ama bulamıyor” sorununun en hızlı teşhisidir.</p>
+
+<h3>conda ile pip’i karıştırmak</h3>
+
+<p>conda ortamında <code>pip install</code> çalıştırmak yasak değildir, ama sıra önemlidir: önce
+conda ile kurulabilecekler kurulur, sonra pip ile kalanlar eklenir. Ters sırada pip ile kurulan
+bir <code>numpy</code>, conda’nın kitaplık çözümleyicisini şaşırtır ve sonraki conda kurulumu
+paketi sessizce başka sürüme çekebilir. Böyle bir ortamda <code>conda list</code> çıktısında
+aynı paketin hem <code>pypi</code> hem <code>conda-forge</code> kanalından geldiği görülür;
+bu, ortamın artık tek bir çözümleyici tarafından yönetilmediğinin işaretidir.</p>
+
+<p>Ağ tarafında iki yaygın engel vardır: kurumsal vekil sunucu ve SSL sertifika doğrulaması.
+Vekil için <code>HTTPS_PROXY</code> ortam değişkeni tanımlanır. Kurumun kendi sertifika otoritesi
+varsa, sertifika dosyası <code>REQUESTS_CA_BUNDLE</code> ve <code>PIP_CERT</code> değişkenleriyle
+tanıtılır. Sertifika doğrulamasını <code>--trusted-host</code> ile kapatmak son çaredir; bu,
+indirilen paketin kaynağını doğrulamayı bırakmak anlamına gelir ve tedarik zinciri riski taşır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Hata iletisinin son satırını okuyup ilk satırı atlamak. pip çıktısında gerçek neden genellikle
+<code>ERROR:</code> ile başlayan blokta, üstte yer alır; alttaki “failed building wheel” yalnızca
+sonuçtur. Kurulum günlüğünü baştan sona okumak, yanlış paketi saatlerce kurcalamaktan hızlıdır.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-10">
+<h2>10. Ortam Sağlık Kontrolü ve Duman Testi</h2>
+
+<p>Yeni bir makinede veya yeni bir sanal ortamda ilk iş analiz yazmak değil, ortamın sağlıklı
+olduğunu kanıtlamaktır. Buna duman testi (smoke test) denir: küçük ama uçtan uca bir çalıştırma
+yaparak temel varsayımların hepsini tek seferde sınar. Duman testi geçmiyorsa analiz kodu
+yazmanın anlamı yoktur; çünkü hata veri kodunda değil, ortamdadır.</p>
+
+<p>İyi bir duman testi dört şeyi kontrol eder: kütüphaneler içe aktarılabiliyor mu, örnek dosya
+okunabiliyor mu, beklenen sütunlar ve tipler var mı, tarih dönüşümü ve sıralama gibi kritik
+işlemler çalışıyor mu? Bu dört kontrol, projeye yeni katılan birinin ilk gün karşılaşacağı
+sorunların neredeyse tamamını yakalar. Test, sürekli tümleştirme hattında her kurulumdan sonra
+da çalıştırılabilir.</p>
+
+<div class="kod-blok" id="b02_duman_testi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">duman_testi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+<span class="kontrol">def</span> <span class="fn">ortam_kontrolu</span>() -&gt; <span class="kw">None</span>:
+    df = pd.<span class="fn">read_csv</span>(<span class="str">"ornek_veri.csv"</span>)
+    <span class="kontrol">assert</span> <span class="kontrol">not</span> df.empty, <span class="str">"Örnek veri boş"</span>
+    <span class="kontrol">assert</span> {<span class="str">"tarih"</span>, <span class="str">"tutar"</span>} &lt;= <span class="fn">set</span>(df.columns), <span class="str">"Beklenen sütun yok"</span>
+    <span class="kontrol">assert</span> df[<span class="str">"tutar"</span>].dtype.kind == <span class="str">"f"</span>, <span class="str">"tutar sayısal değil"</span>
+    df[<span class="str">"tarih"</span>] = pd.<span class="fn">to_datetime</span>(df[<span class="str">"tarih"</span>], errors=<span class="str">"raise"</span>)
+    <span class="kontrol">assert</span> df[<span class="str">"tarih"</span>].<span class="fn">is_monotonic_increasing</span>, <span class="str">"Tarihler sıralı değil"</span>
+    <span class="fn">print</span>(<span class="str">f"Satır: {</span><span class="fn">len</span>(df)<span class="str">:,} | Sütun: {df.shape[1]}"</span>)
+    <span class="fn">print</span>(df.dtypes.<span class="fn">to_string</span>())
+
+<span class="kontrol">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="fn">ortam_kontrolu</span>()</code></pre>
+</div>
+</div>
+
+<p>Test geçtiğinde çıktı iki bloktur: <code>Satır: 1.200 | Sütun: 5</code> ve altında beş sütunun
+tip listesi. Bir <code>AssertionError</code> görülürse iletinin kendisi sorunu söyler: “Beklenen
+sütun yok” ise dosya şeması değişmiştir; “tutar sayısal değil” ise ondalık ayırıcı virgül
+olabilir veya sütunda para birimi metni vardır; “Tarihler sıralı değil” ise veri kaynağı sıralama
+sözleşmesini bozmuştur.</p>
+
+<p>Duman testinin bir başka faydası, ekip içinde ortak dil kurmasıdır. Test dosyası, projenin
+veri sözleşmesinin çalışan hâlidir. Yeni gelen kişi kodu okumadan önce testi çalıştırır ve
+verinin neye benzemesi gerektiğini öğrenir. Sözleşme değiştiğinde önce test güncellenir; böylece
+değişiklik tartışması kod satırlarında değil, beklentiler düzeyinde yapılır.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Yeni makine kontrol listesi</p>
+<ul>
+<li>Yorumlayıcı sürümü 3.12 mi; <code>sys.executable</code> sanal ortamı gösteriyor mu?</li>
+<li>Kilit dosyasındaki sürümler <code>pip check</code> ile çakışmasız mı?</li>
+<li>Örnek dosya okunuyor ve şema testi geçiyor mu?</li>
+<li>Tarih ve sayı dönüşümleri hatasız mı?</li>
+<li>Not defteri çekirdeği doğru ortama bağlı mı?</li>
+<li>Test, sürüm kontrolüne eklenmiş ve tek komutla çalışıyor mu?</li>
+</ul>
+</div>
+
+</section>
+
+<section id="b2-konu-11">
+<h2>11. Not Defteri Hijyeni ve Yeniden Çalıştırılabilirlik</h2>
+
+<p>Jupyter not defteri, veri analizinin en verimli çalışma alanıdır; ama aynı esneklik, en sinsi
+yeniden üretilebilirlik sorunlarını da üretir. Bir hücreyi çalıştırıp sonra yukarıdaki bir hücreyi
+değiştirdiğinizde, ekranda görünen sonuç artık dosyadaki kodun değil, bellekteki durumun ürünüdür.
+Defteri kaydedip kapattığınızda bu durum kaybolur; aynı dosya baştan çalıştırıldığında farklı
+sayı çıkar. Bu, “dün akşam rapordaki sayı 4.126’ydı, bugün 3.980” türü tartışmaların en yaygın
+nedenidir.</p>
+
+<p>Belirti küçüktür ama kesindir: kod hücrelerinin solundaki yürütme sayacı. Sağlıklı bir defterde
+sayaçlar yukarıdan aşağıya 1, 2, 3 diye artar. <code>[17]</code>, <code>[3]</code>,
+<code>[18]</code> gibi atlamalı bir dizi, hücrelerin rastgele sırada çalıştırıldığını gösterir.
+Bu defteri teslim etmek, okuyucuya “bu sonucu üretebilirsin” demek değil, “bu sonucu bir zamanlar
+görmüştüm” demektir. Teslim öncesi ilk iş <em>Kernel → Restart &amp; Run All</em> olmalıdır.</p>
+
+<h3>Sayaçları programla denetlemek</h3>
+
+<p>Elle bakmak, onlarca defter içeren bir projede yetmez. <code>.ipynb</code> dosyası aslında
+JSON’dur; hücrelerin yürütme sayaçları okunabilir. Aşağıdaki betik, sayaçları sırayla listeler
+ve artan olup olmadığını söyler. Sürekli tümleştirme hattına eklenen bu kontrol, sırasız bir
+defterin depoya girmesini engeller.</p>
+
+<div class="kod-blok" id="b02_defter_sayac_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">defter_sayac.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="kontrol">import</span> json
+<span class="kontrol">from</span> pathlib <span class="kontrol">import</span> <span class="type">Path</span>
+
+nb = json.loads(<span class="type">Path</span>(<span class="str">"analiz.ipynb"</span>).<span class="fn">read_text</span>(encoding=<span class="str">"utf-8"</span>))
+sayaclar = [
+    hucre.<span class="fn">get</span>(<span class="str">"execution_count"</span>)
+    <span class="kontrol">for</span> hucre <span class="kw">in</span> nb[<span class="str">"cells"</span>]
+    <span class="kontrol">if</span> hucre[<span class="str">"cell_type"</span>] == <span class="str">"code"</span>
+]
+<span class="fn">print</span>(<span class="str">"Yürütme sırası:"</span>, sayaclar)
+<span class="fn">print</span>(<span class="str">"Sıralı mı:"</span>, sayaclar == <span class="fn">sorted</span>(x <span class="kontrol">for</span> x <span class="kw">in</span> sayaclar <span class="kontrol">if</span> x <span class="kontrol">is not</span> <span class="kw">None</span>))</code></pre>
+</div>
+</div>
+
+<p>Çıktı <code>Yürütme sırası: [1, 2, 3, 7, 4, 5, 6]</code> ve <code>Sıralı mı: False</code>
+biçimindeyse defter, görünen sırayla üretilmemiştir. <code>None</code> değerleri hiç çalıştırılmamış
+hücrelerdir; bunlar filtrelenir, çünkü sıralamaya katıldıklarında karşılaştırma hatası verir.
+Bu iki satırlık kontrol, rapordaki her grafiğin gerçekten dosyadaki kodla üretildiğini garanti
+etmenin en ucuz yoludur.</p>
+
+<h3>Yürütmeyi otomatikleştirmek</h3>
+
+<p>Defteri elle açıp çalıştırmak yerine komut satırından yürütmek, hem tekrarı hem de denetimi
+kolaylaştırır. <code>nbconvert</code>, defteri baştan çalıştırıp yeni bir dosyaya yazar; hata
+varsa komut sıfırdan farklı kodla döner ve hatayı görürsünüz. <code>--execute</code> olmadan
+yapılan dönüştürme yalnızca eski çıktıları taşır, yani doğrulama sağlamaz.</p>
+
+<div class="kod-blok" id="b02_nbconvert_komutlari">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">defter_komutlari.txt</span>
+<span class="ide-dil">Kabuk</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>jupyter nbconvert --to notebook --execute analiz.ipynb --output analiz_calisan.ipynb
+jupyter nbconvert --to html --execute analiz.ipynb --output rapor.html
+jupytext --to py:percent analiz.ipynb
+nbstripout --install
+python defter_sayac.py</code></pre>
+</div>
+</div>
+
+<p>İkinci satır, raporu doğrudan HTML olarak üretir; paylaşım için idealdir, çünkü okuyucunun
+Python kurması gerekmez. Üçüncü satır defteri yüzde biçimli bir <code>.py</code> dosyasına çevirir;
+bu dosya sürüm kontrolünde satır satır okunabilir ve kod incelemesi yapılabilir. Dördüncü satır,
+kaydetme sırasında çıktıları otomatik temizleyen bir Git kancası kurar; böylece depoda megabaytlarca
+gömülü görüntü birikmez. Son satır, temizliğe rağmen sırasız kalmış bir defteri yakalar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Not defteri ve betik: ne zaman hangisi</caption>
+<thead><tr><th>Ölçüt</th><th>Not defteri</th><th>Betik</th></tr></thead>
+<tbody>
+<tr><td>Keşif ve görsel inceleme</td><td>Güçlü</td><td>Zahmetli</td></tr>
+<tr><td>Kod incelemesi</td><td>Zor (JSON farkı)</td><td>Kolay</td></tr>
+<tr><td>Zamanlanmış iş</td><td>Uygun değil</td><td>Uygun</td></tr>
+<tr><td>Test edilebilirlik</td><td>Sınırlı</td><td>Yüksek</td></tr>
+<tr><td>Sonuç anlatımı</td><td>Güçlü</td><td>Zayıf</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Hücreler arasında <code>df</code> değişkenini yerinde değiştirmek (<code>df.drop(..., inplace=True)</code>)
+ve bu değişikliğin yukarıdaki hücreleri de etkilediğini unutmak. Aynı hücre iki kez çalıştırıldığında
+sonuç ikinci kez farklı çıkar. Kural: her hücre girdisini açıkça okur, çıktısını yeni bir değişkene
+yazar; <code>inplace</code> kullanılmaz.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-12">
+<h2>12. Günlükleme ve Yapılandırma Disiplini</h2>
+
+<p>Analiz betiği bir kez elle çalıştırıldığında <code>print</code> yeterlidir. Aynı betik gece
+zamanlanmış bir iş olarak çalıştığında ise <code>print</code> yetmez: çıktı bir terminalde değil,
+bir dosyada veya toplama sisteminde birikir ve “hangi çalıştırmada ne oldu?” sorusunun cevabı
+kaybolur. Günlükleme (logging), her satıra zaman damgası, önem düzeyi ve kaynak modül ekleyerek
+bu soruyu cevaplanabilir kılar.</p>
+
+<p>Önem düzeyleri bir öncelik sırasıdır: <code>DEBUG</code> ayrıntılı tanı, <code>INFO</code>
+normal akış, <code>WARNING</code> beklenmedik ama devam edilebilir durum, <code>ERROR</code>
+işin bir bölümünün başarısız olduğu durum, <code>CRITICAL</code> işin tamamen durduğu durum.
+Üretimde varsayılan eşik <code>INFO</code>’dur; geliştirmede <code>DEBUG</code> açılır. Eşiği
+kodda sabitlemek yerine ortam değişkeninden okumak, aynı betiği iki modda çalıştırmayı sağlar.</p>
+
+<div class="kod-blok" id="b02_gunluk_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">gunluk.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">import</span> logging
+<span class="kontrol">import</span> os
+
+seviye = os.environ.<span class="fn">get</span>(<span class="str">"LOG_LEVEL"</span>, <span class="str">"INFO"</span>).<span class="fn">upper</span>()
+logging.<span class="fn">basicConfig</span>(
+    level=seviye,
+    format=<span class="str">"%(asctime)s | %(levelname)s | %(name)s | %(message)s"</span>,
+    handlers=[
+        logging.<span class="type">FileHandler</span>(<span class="str">"calisma.log"</span>, encoding=<span class="str">"utf-8"</span>),
+        logging.<span class="type">StreamHandler</span>(),
+    ],
+)
+gunluk = logging.<span class="fn">getLogger</span>(<span class="str">"veri.rapor"</span>)
+
+gunluk.<span class="fn">info</span>(<span class="str">"Rapor üretimi başladı"</span>)
+gunluk.<span class="fn">warning</span>(<span class="str">"Eksik değer oranı eşiği aştı: %.1f%%"</span>, <span class="num">12.4</span>)
+<span class="kontrol">try</span>:
+    gunluk.<span class="fn">info</span>(<span class="str">"Satır sayısı: %d"</span>, <span class="num">41208</span>)
+<span class="kontrol">except</span> <span class="type">Exception</span>:
+    gunluk.<span class="fn">exception</span>(<span class="str">"Rapor üretilemedi"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çalıştırıldığında <code>calisma.log</code> dosyasına üç satır yazılır ve aynı satırlar terminalde
+de görünür. Örnek bir satır şöyledir: <code>2026-11-26 02:14:07,512 | WARNING | veri.rapor |
+Eksik değer oranı eşiği aştı: 12.4%</code>. Bu satırdaki dört parça, bir sorunu tek başına
+teşhis etmeye yeter: ne zaman, ne kadar ciddi, hangi modül ve tam olarak ne oldu. Yüzde işaretini
+<code>%%</code> ile yazmak gerekir, çünkü günlük biçimlendirmesi yüzde imini özel karakter sayar;
+tek <code>%</code> yazıldığında <code>ValueError</code> alınır.</p>
+
+<p><code>gunluk.exception</code> çağrısı, hata iletisinin yanına tam yığın izini (traceback) ekler.
+Bunu <code>gunluk.error</code> ile karıştırmamak gerekir: ikincisi yalnızca mesajı yazar, hatanın
+nereden geldiğini göstermez. Gece çalışan bir işte sabah tek bilgi kaynağı bu dosya olduğu için,
+yığın izi olmadan hata ayıklamak neredeyse imkânsızdır.</p>
+
+<h3>Yapılandırmayı koddan ayırmak</h3>
+
+<p>Dosya yolları, veritabanı adresleri ve eşikler koda gömüldüğünde betik yalnızca tek bir
+makinede çalışır. Aynı betiği test ve üretim ortamında çalıştırmak için değerlerin dışarıdan
+gelmesi gerekir. En basit yöntem ortam değişkenleridir: <code>os.environ.get("VERI_YOLU", "./veri")</code>
+gibi bir varsayılanla okumak, hem yerelde çalışmayı hem üretimde geçersiz kılmayı sağlar.</p>
+
+<p>Parola ve erişim anahtarları hiçbir zaman koda veya depoya yazılmaz. Yerelde <code>.env</code>
+dosyası kullanılırsa bu dosya <code>.gitignore</code> içine eklenir; depoya yalnızca
+<code>.env.example</code> gibi anahtarları boş bir şablon girer. Üretimde ise değerler sır yönetimi
+hizmetinden enjekte edilir. Bu ayrım, bir kez yapılan kaza sonrası tüm geçmişi temizlemek zorunda
+kalmaktan çok daha ucuzdur.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Sessiz duran iş</p>
+<p>Bir perakende ekibinde gece 03.00’te çalışan stok raporu üç gün üst üste boş geldi. Betik hata
+vermiyordu; çünkü kaynak dosya bulunamadığında <code>try/except</code> bloğu hatayı yutuyor ve
+boş bir tablo yazıyordu.</p>
+<p>Veri mühendisi <strong>Zeynep Arslan</strong> önce günlükleme ekledi, sonra hatayı yutmayı
+bıraktı: dosya yoksa <code>ERROR</code> düzeyinde kayıt düşülüp iş sıfırdan farklı kodla
+sonlandırılıyordu. Ertesi sabah günlükte tek satır vardı: dosya yolundaki ayırıcı karakter
+yanlıştı. Üç günlük sessizlik, tek satırlık bir kayıtla bitti.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Yayın öncesi kontrol</p>
+<ul>
+<li>Her betik zaman damgalı bir günlük dosyasına yazıyor mu?</li>
+<li>Hata durumları yutulmuyor, <code>exception</code> ile yığın izi kaydediliyor mu?</li>
+<li>Önem düzeyi ortam değişkeninden ayarlanabiliyor mu?</li>
+<li>Yollar ve eşikler koddan ayrılmış mı?</li>
+<li>Gizli değerler depoda yok, <code>.env</code> yok sayılıyor mu?</li>
+<li>Başarısız çalıştırma sıfırdan farklı çıkış koduyla mı bitiyor?</li>
+</ul>
+</div>
+
+</section>
+
+<section id="b2-konu-13">
+<h2>13. Dosya Yolları ve Platformlar Arası Uyum</h2>
+
+<p>Bir betik kendi makinenizde çalışıp başka makinede “dosya bulunamadı” diyorsa, sorun genellikle
+veride değil yoldadır. Windows ters bölü, Linux ve macOS eğik çizgi kullanır; ayrıca betiğin
+çalıştırıldığı dizin, betiğin bulunduğu dizinle aynı olmak zorunda değildir. <code>"veri/siparis.csv"</code>
+gibi göreli bir yol, çalışma dizinine göre çözülür; zamanlanmış bir işte bu dizin bambaşka bir yer
+olabilir. Bu yüzden yollar elle birleştirilmez, <code>pathlib</code> ile kurulur.</p>
+
+<p><code>Path(__file__).resolve().parent</code> ifadesi, betiğin gerçek konumunu verir ve tüm
+göreli yollar bu kökten türetilir. Böylece betik hangi dizinden çağrılırsa çağrılsın aynı dosyaları
+bulur. <code>pathlib</code> ayrıca <code>/</code> işlecini platforma göre doğru ayırıcıya çevirir;
+kodda ters bölü karakteri görünmez ve Windows-Linux geçişi sorun olmaktan çıkar.</p>
+
+<div class="kod-blok" id="b02_yol_yonetimi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yol_yonetimi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kontrol">from</span> pathlib <span class="kontrol">import</span> <span class="type">Path</span>
+<span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+kok = <span class="type">Path</span>(__file__).<span class="fn">resolve</span>().parent
+veri = kok / <span class="str">"veri"</span> / <span class="str">"siparisler.csv"</span>
+cikti = kok / <span class="str">"cikti"</span>
+cikti.<span class="fn">mkdir</span>(exist_ok=<span class="kw">True</span>)
+
+<span class="kontrol">if</span> <span class="kontrol">not</span> veri.<span class="fn">exists</span>():
+    <span class="kontrol">raise</span> <span class="type">FileNotFoundError</span>(<span class="str">f"Veri bulunamadı: {veri}"</span>)
+
+df = pd.<span class="fn">read_csv</span>(veri, encoding=<span class="str">"utf-8"</span>)
+df.<span class="fn">to_csv</span>(cikti / <span class="str">"ozet.csv"</span>, index=<span class="kw">False</span>, encoding=<span class="str">"utf-8-sig"</span>)
+<span class="fn">print</span>(<span class="str">f"{</span><span class="fn">len</span>(df)<span class="str">:,} satır yazıldı -&gt; {cikti / 'ozet.csv'}"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktı, tam yolu ve satır sayısını birlikte verir: <code>41.208 satır yazıldı -&gt;
+C:\proje\cikti\ozet.csv</code>. Burada iki kodlama ayrımı önemlidir. Okuma <code>utf-8</code> ile
+yapılır, çünkü kaynak dosya bu kodlamadadır. Yazma ise <code>utf-8-sig</code> ile yapılır; bu,
+dosyanın başına bayt sırası işareti ekler ve Excel’in Türkçe karakterleri doğru göstermesini
+sağlar. Aynı dosyayı başka bir Python betiği okuyacaksa <code>utf-8-sig</code> ile okumak da
+güvenlidir, çünkü işaret varsa atılır.</p>
+
+<p>Bir diğer tuzak, dosya adlarında Türkçe karakter ve boşluk bulunmasıdır. Yerelde sorunsuz
+çalışan bir yol, sunucuda farklı yerel ayarları yüzünden bozulabilir. Dosya ve klasör adlarında
+ASCII harfleri tercih etmek, <code>i/ı</code> ve <code>ş/s</code> karışıklığını baştan önler.
+Zorunlu hâllerde <code>pathlib</code> yolu doğru biçimde ele alır, ama elle string birleştirme
+yapılmaz.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>os.chdir()</code> ile çalışma dizinini betiğin içinde değiştirmek. Bu çağrı tüm süreci
+etkiler; aynı süreçte çalışan başka bir işlev göreli yolları yanlış çözer. Bunun yerine mutlak
+yollar <code>Path</code> ile türetilir ve <code>chdir</code> hiç kullanılmaz.</p>
+</div>
+
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Sanal ortam neden zorunludur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Projeler arası paket sürüm çakışmasını önler. Bir projeyi güncellemek diğerini bozmaz; her proje kendi bağımlılık kümesine sahip olur.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Bağımlılıklar nasıl sabitlenir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> pip freeze &gt; requirements.txt ile tam sürümler yazılır. Ortam klasörü (.venv) sürüm kontrolüne eklenmez, requirements dosyası eklenir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Not defteri ne zaman, betik ne zaman kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Keşif ve sunum için not defteri; üretim, otomasyon ve test için betik. Not defterinde gizli durum riski vardır; teslimden önce baştan çalıştırılmalıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>4. İlk yüklemede hangi kontroller yapılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Boyut (shape), tipler (dtypes), eksik oranı, tam tekrar sayısı ve özet istatistikler. Satır sayısı kaynak beklentisiyle karşılaştırılır.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Ham veri neden dokunulmaz?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Temizlikte hata yapılırsa geri dönüş gerekir. Ham dosya değiştirilmezse her zaman yeniden başlanabilir; temizlik ayrı dosyaya yazılır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Analiz kodu neden sürüm kontrolünde tutulur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> “Neden bu sayı değişti?” sorusunu cevaplar, tekrar üretilebilirliği sağlar ve ekip değişiminde bilgi kaybını önler.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Python Ekosistemi nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Veri bilimi için gereken paketler birkaç aileye ayrılır: sayısal işlem, tablo, görselleştirme ve modelleme.</p>
+</details></div></div>
+<div class="soru"><p>8. Sanal Ortam neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her proje kendi paket kümesine sahip olmalıdır.</p>
+</details></div></div>
+<div class="soru"><p>9. Not Defteri ve Betik hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Keşif için not defteri, üretim için betik uygundur.</p>
+</details></div></div>
+<div class="soru"><p>10. İlk Yükleme ve Kontrol konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her çalışma, veriyi tanımakla başlar. İlk beş dakikada ne olduğunu bilmek, sonraki saatleri kurtarır. [8] tanima.py Python 1 2 3 4 5 6 7 df = pd . read_csv ( "veri.csv" ) print (df.shape) # kaç.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolumler/bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolumler/bolum_03.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</section>
+<section class="onizleme-toc">
+<h2>Kitabın Tam İçindekileri</h2>
+<p>İlk 2 bölüm ücretsiz önizleme kapsamındadır. Kilitli bölümler satın alma sonrasında açılır.</p>
+<ol class="icindekiler-liste">
+<li><a href="bolumler/bolum_01.html">Veri Bilimine Giriş</a></li>
+<li><a href="bolumler/bolum_02.html">Python Ortamı ve Araçlar</a></li>
+<li class="kilitli"><span class="onizleme-no">03</span><span class="onizleme-ad">NumPy ile Sayısal Veri</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">04</span><span class="onizleme-ad">pandas: DataFrame</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">05</span><span class="onizleme-ad">Veri Okuma ve Yazma</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">06</span><span class="onizleme-ad">Veri Temizliği</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">07</span><span class="onizleme-ad">Eksik ve Aykırı Değerler</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">08</span><span class="onizleme-ad">Gruplama ve Özetleme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">09</span><span class="onizleme-ad">Birleştirme ve Yeniden Şekillendirme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">10</span><span class="onizleme-ad">Zaman Serileri</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">11</span><span class="onizleme-ad">Keşifsel Veri Analizi</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">12</span><span class="onizleme-ad">Matplotlib ile Görselleştirme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">13</span><span class="onizleme-ad">Seaborn ile Görselleştirme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">14</span><span class="onizleme-ad">İstatistiksel Temeller</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">15</span><span class="onizleme-ad">Olasılık ve Dağılımlar</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">16</span><span class="onizleme-ad">Hipotez Testleri</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">17</span><span class="onizleme-ad">Korelasyon ve Regresyon</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">18</span><span class="onizleme-ad">Özellik Mühendisliği</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">19</span><span class="onizleme-ad">Analizden Rapor ve Otomasyon</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">20</span><span class="onizleme-ad">Uçtan Uca Proje</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+</ol>
+</section>
+<div class="onizleme-son">
+<h2>Devamını okumak ister misiniz?</h2>
+<p>“Python ile Veri Bilimi” kitabının tamamına sahip olmak için aşağıdaki düğmeyi kullanın.</p>
+<a class="buton buton--birincil" href="../satin-al.html?kitap=python_ile_veri_bilimi">Kitabı Satın Al</a>
+</div>
+</main>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Python ile Veri Bilimi</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../index.html">Ana Kütüphane</a>
+<a href="index.html">Kitap Ana Sayfası</a>
+<a href="icindekiler.html">İçindekiler</a>
+<a href="../satin-al.html?kitap=python_ile_veri_bilimi">Satın Al</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Önizleme — Derin Öğrenme | Serhat Nehir</title>
+<meta name="description" content="Sinir ağı mimarileri, geri yayılım, CNN, RNN ve Transformer modelleri.">
+<link rel="stylesheet" href="../ortak/style.css?v=20261130">
+<style>
+.onizleme-kapak{display:flex;gap:1.6rem;flex-wrap:wrap;align-items:flex-start;margin:0 0 2rem}
+.onizleme-kapak img{width:220px;max-width:100%;border-radius:12px;box-shadow:0 18px 40px rgba(15,23,42,.18)}
+.onizleme-kapak__bilgi{flex:1;min-width:260px}
+.onizleme-kapak__bilgi h1{margin:.15rem 0 .5rem}
+.onizleme-kapak__bilgi p{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-rozet{display:inline-block;background:var(--renk-vurgu-acik,#eef4ff);color:var(--renk-vurgu-koyu,#1d4ed8);border-radius:999px;padding:.28rem .7rem;font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.onizleme-bolum{border-top:1px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem;margin-top:2.2rem}
+.onizleme-bolum h2{margin-top:0}
+.onizleme-toc{margin-top:3rem;border-top:2px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem}
+.onizleme-toc .icindekiler-liste>li{display:flex;align-items:baseline;gap:.55rem;padding:.6rem .2rem;border-bottom:1px solid var(--renk-cizgi,#eef0f4)}
+.onizleme-toc .icindekiler-liste>li>a{flex:1}
+.onizleme-toc .icindekiler-liste>li.kilitli{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-no{font-family:var(--yazi-kod,monospace);font-size:.78rem;color:var(--renk-vurgu,#2f6fed);min-width:1.7rem}
+.onizleme-ad{flex:1}
+.onizleme-son{margin:2.4rem 0 1rem;padding:1.3rem 1.4rem;border:1px dashed color-mix(in srgb,var(--renk-vurgu,#2f6fed) 40%,transparent);border-radius:14px;background:color-mix(in srgb,var(--renk-vurgu-acik,#eef4ff) 70%,transparent)}
+.onizleme-son h2{margin:.1rem 0 .5rem;font-size:1.2rem}
+.onizleme-son p{margin:0 0 .9rem}
+.satin-yok{display:inline-block;font-size:.86rem;color:var(--renk-metin-soluk,#5b6472);background:var(--renk-yuzey-2,#f3f5f9);border:1px dashed var(--renk-cizgi,#dfe3ea);border-radius:8px;padding:.55rem .85rem}
+</style>
+<script src="dipnot-veri.js?v=20261130" defer></script>
+<script src="../ortak/tema.js?v=20261130" defer></script>
+</head>
+<body>
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../index.html"><img class="marka-logo" src="../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../index.html">Ana Kütüphane</a></li>
+<li><a href="index.html">Derin Öğrenme</a></li>
+<li aria-current="page">Önizleme</li>
+</ol>
+</nav>
+<div class="duzen" style="grid-template-columns:minmax(0,1fr)">
+<main class="icerik icerik--genis" id="icerik">
+<div class="onizleme-kapak">
+<img src="gorseller/kapak.jpg" alt="Derin Öğrenme kapak görseli" width="600" height="900">
+<div class="onizleme-kapak__bilgi">
+<p class="bolum-baslik__ust">Veri Bilimi ve Yapay Zeka</p>
+<h1>Derin Öğrenme</h1>
+<p>Sinir Ağlarının Matematiğinden Üretime</p>
+<p><span class="onizleme-rozet">Ücretsiz önizleme · İlk %10</span></p>
+<p>Bu sayfada kitabın ilk <strong>2 bölümü</strong> açıktır. Kitabın geri kalan <strong>18 bölümü</strong> aşağıdaki içindekiler listesinde görünür; okumak için kitabı satın almanız gerekir.</p>
+<p><a class="buton buton--birincil" href="../satin-al.html?kitap=derin_ogrenme">Kitabı Satın Al</a>
+<a class="buton" href="index.html">Kitap Ana Sayfası</a>
+<a class="buton" href="icindekiler.html">İçindekiler</a></p>
+</div>
+</div>
+<section class="onizleme-bolum" id="onizleme-bolum-1">
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 1 / 20</p>
+<h1>Derin Öğrenmeye Giriş ve Tarihsel Gelişim</h1>
+<p class="bolum-baslik__ozet">Derin öğrenmenin ne olduğunu, kavram hiyerarşisini, tarihsel dalgaları ve bir projenin yaşam döngüsünü inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Derin öğrenmeyi klasik yaklaşımlardan ayırabilecek,</li>
+<li>Yapay zekâ, makine öğrenmesi ve derin öğrenme ilişkisini açıklayabilecek,</li>
+<li>Alanın tarihsel dönüm noktalarını sıralayabilecek,</li>
+<li>Veri, hesaplama ve algoritma etkenlerini ilişkilendirebilecek,</li>
+<li>Çalışma ortamını kurup sürümleri doğrulayabilecek,</li>
+<li>Bir derin öğrenme projesinin aşamalarını planlayabilecek.</li>
+</ul>
+</div>
+
+<section id="b1-konu-1">
+<h2>1. Derin Öğrenme Nedir?</h2>
+
+<p>Derin öğrenme, ham veriden kademeli temsiller öğrenen çok katmanlı sinir ağlarının ortak adıdır.
+Klasik yaklaşımda bir uzman “bu görüntüdeki kenarları çıkar, sonra köşeleri bul” der. Derin
+öğrenmede bu ara adımlar <em>tanımlanmaz</em>; eğitim sırasında veriden öğrenilir. <a href="../dipnotlar.html#dn-01" class="footnote-ref" id="ref-dn-01">[1]</a></p>
+<p>İlk katman parlaklık değişimlerini, ikinci katman kenarları, üçüncü katman dokuları, daha
+sonraki katmanlar nesne parçalarını ve en son katman sınıfı temsil eder. Bu hiyerarşi elle
+yazılmaz; kayıp fonksiyonunu küçültme çabası içinde kendiliğinden ortaya çıkar.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>“Derin” sözcüğü, katman sayısından çok <strong>öğrenilen temsil sayısını</strong> anlatır. Üç
+katmanlı bir ağ, eğer her katman anlamlı bir dönüşüm öğreniyorsa derin sayılır; yirmi katmanlı ama
+girdiyi yalnızca ölçekleyen bir ağ ise değildir.</p>
+</div>
+
+</section>
+
+<section id="b1-konu-2">
+<h2>2. Yapay Zekâ, Makine Öğrenmesi, Derin Öğrenme</h2>
+
+<p>Üç kavram iç içedir ama aynı şey değildir. Yapay zekâ, makinelerin insan zekâsı gerektiren
+görevleri yapmasını amaçlayan geniş alandır. Makine öğrenmesi bu alanın, kuralları elle yazmak
+yerine veriden çıkarılan istatistiksel modeller kuran dalıdır. Derin öğrenme ise makine
+öğrenmesinin, çok katmanlı sinir ağlarını kullanan alt dalıdır.</p>
+<figure id="sekil-1-1">
+<img src="gorseller/sekil_1_1.svg" alt="Yapay zekâ, makine öğrenmesi ve derin öğrenme kavramlarının iç içe küme gösterimi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.1.</strong> Üç kavram iç içe kümelerdir: derin öğrenme makine öğrenmesinin, o da yapay zekânın alt kümesidir.</figcaption>
+</figure>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.1 — Üç yaklaşımın karşılaştırması</caption>
+<thead><tr><th>Yaklaşım</th><th>Öznitelik</th><th>Tipik yöntem</th><th>Sınırı</th></tr></thead>
+<tbody>
+<tr><td>Kural tabanlı</td><td>Uzman yazar</td><td>if–else, kural motoru</td><td>Ölçeklenmez, kırılgan</td></tr>
+<tr><td>Klasik makine öğrenmesi</td><td>Uzman tasarlar</td><td>SVM, karar ağacı, regresyon</td><td>Öznitelik kalitesine bağımlı</td></tr>
+<tr><td>Derin öğrenme</td><td>Model öğrenir</td><td>CNN, RNN, Transformer</td><td>Veri ve hesaplama ister</td></tr>
+</tbody>
+</table>
+</div>
+
+</section>
+
+<section id="b1-konu-3">
+<h2>3. Tarihsel Dalgalar</h2>
+
+<p>Alan üç büyük dalga yaşadı. 1943'te McCulloch ve Pitts nöronu basit bir eşik birimi olarak
+modelledi. 1958'de Rosenblatt'ın algılayıcısı öğrenebilen ilk ağdı; ancak XOR gibi doğrusal
+ayrılamayan problemlerde tıkandı. 1986'da geri yayılımın yaygınlaşması çok katmanlı ağları
+eğitilebilir kıldı. <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+<p>2012'de AlexNet, ImageNet yarışmasında hata oranını belirgin biçimde düşürdü ve görüntü
+tanımada derin öğrenmenin üstünlüğünü gösterdi. 2017'de Transformer mimarisi dikkat mekanizmasıyla
+sıralı veride yeni bir çığır açtı; bugünkü dil modellerinin temeli budur.</p>
+<figure id="sekil-1-2">
+<img src="gorseller/sekil_1_2.svg" alt="1943'ten 2022'ye derin öğrenmenin dönüm noktalarını gösteren zaman çizelgesi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.2.</strong> Her dalga, veri hacmi ve hesaplama gücü arttıkça yeni bir eşik açar: nöron, algılayıcı, geri yayılım, AlexNet, Transformer.</figcaption>
+</figure>
+
+</section>
+
+<section id="b1-konu-4">
+<h2>4. Neden Şimdi? Üç Kolon</h2>
+
+<p>Aynı matematik 1990'larda da biliniyordu. Patlamayı getiren üç etken aynı anda olgunlaştı. <a href="../dipnotlar.html#dn-03" class="footnote-ref" id="ref-dn-03">[3]</a></p>
+<h3>Veri</h3>
+<p>Dijital kamera, akıllı telefon ve web, etiketlenebilir veri hacmini milyonlarca örneğe çıkardı.
+Derin ağların milyonlarca parametresini eğitmek için bu ölçek şart.</p>
+<h3>Hesaplama</h3>
+<p>Grafik işlemciler (GPU), matris çarpımını yüzlerce çekirdekte paralel yapar. Eğitim süresi
+haftalardan saatlere indi.</p>
+<h3>Algoritma</h3>
+<p>ReLU aktivasyonu, bırakma, toplu normalizasyon ve uyarlanabilir optimizasyonlar, derin ağların
+eğitilebilirliğini çözdü. Artık 50 katmanlı bir ağ, 5 katmanlı kadar kolay eğitilebiliyor.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>“Daha büyük model her zaman daha iyidir” varsayımı, veri sabitken yanlıştır. Parametre sayısını
+artırmak, veri ve düzenlileştirme aynı oranda artmıyorsa yalnızca aşırı öğrenmeyi büyütür.</p>
+</div>
+
+</section>
+
+<section id="b1-konu-5">
+<h2>5. Donanım ve Yazılım Ekosistemi</h2>
+
+<p>Derin öğrenme pratiği büyük ölçüde üç kitaplık etrafında döner: PyTorch, TensorFlow/Keras ve
+JAX. Kitap boyunca PyTorch kullanacağız; kavramlar kitaplıktan bağımsızdır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.ps1</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="com"># Ortamı hazırlama: sanal ortam ve çekirdek paketler</span>
+<span class="kw">python</span> -m venv .venv
+.venv\Scripts\<span class="kw">activate</span>
+<span class="kw">python</span> -m <span class="kw">pip</span> <span class="kw">install</span> --upgrade <span class="kw">pip</span>
+<span class="kw">pip</span> <span class="kw">install</span> torch torchvision --index-url https://download.pytorch.org/whl/cu121
+<span class="kw">pip</span> <span class="kw">install</span> numpy pandas matplotlib scikit-learn</code></pre>
+</div>
+</div>
+<p>Kurulumdan sonra sürümleri ve donanım erişimini doğrulamak, ilk yapılacak iştir. GPU görünmüyorsa
+eğitim sessizce çok yavaşlar; bu, saatler kaybettiren bir hatadır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ortam_kontrol.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code><span class="kontrol">import</span> platform
+
+<span class="kontrol">import</span> <span class="type">torch</span>
+<span class="kontrol">import</span> torchvision
+
+<span class="fn">print</span>(<span class="str">"Python  :"</span>, platform.<span class="fn">python_version</span>())
+<span class="fn">print</span>(<span class="str">"PyTorch :"</span>, <span class="type">torch</span>.__version__)
+<span class="fn">print</span>(<span class="str">"CUDA    :"</span>, <span class="type">torch</span>.version.cuda)
+<span class="fn">print</span>(<span class="str">"GPU var :"</span>, <span class="type">torch</span>.cuda.<span class="fn">is_available</span>())
+
+<span class="kontrol">if</span> <span class="type">torch</span>.cuda.<span class="fn">is_available</span>():
+    <span class="fn">print</span>(<span class="str">"Cihaz  :"</span>, <span class="type">torch</span>.cuda.<span class="fn">get_device_name</span>(<span class="num">0</span>))
+    <span class="fn">print</span>(<span class="str">"Bellek :"</span>, <span class="fn">round</span>(<span class="type">torch</span>.cuda.<span class="fn">get_device_properties</span>(<span class="num">0</span>).total_memory / <span class="num">1e9</span>, <span class="num">1</span>), <span class="str">"GB"</span>)
+
+cihaz = <span class="type">torch</span>.<span class="fn">device</span>(<span class="str">"cuda"</span> <span class="kontrol">if</span> <span class="type">torch</span>.cuda.<span class="fn">is_available</span>() <span class="kontrol">else</span> <span class="str">"cpu"</span>)
+x = <span class="type">torch</span>.<span class="fn">randn</span>(<span class="num">3</span>, <span class="num">4</span>, device=cihaz)
+<span class="fn">print</span>(<span class="str">"Tensör :"</span>, x.shape, x.device, x.dtype)
+<span class="fn">print</span>(<span class="str">"TorchVision:"</span>, torchvision.__version__)</code></pre>
+</div>
+</div>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">benchmark.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">import</span> time
+
+<span class="kontrol">import</span> <span class="type">torch</span>
+
+cihaz = <span class="type">torch</span>.<span class="fn">device</span>(<span class="str">"cuda"</span> <span class="kontrol">if</span> <span class="type">torch</span>.cuda.<span class="fn">is_available</span>() <span class="kontrol">else</span> <span class="str">"cpu"</span>)
+a = <span class="type">torch</span>.<span class="fn">randn</span>(<span class="num">2048</span>, <span class="num">2048</span>, device=cihaz)
+b = <span class="type">torch</span>.<span class="fn">randn</span>(<span class="num">2048</span>, <span class="num">2048</span>, device=cihaz)
+
+<span class="com"># Isınma: ilk çalıştırma derleme maliyeti taşır</span>
+_ = a @ b
+
+basla = time.<span class="fn">perf_counter</span>()
+<span class="kontrol">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>):
+    _ = a @ b
+gecen = (time.<span class="fn">perf_counter</span>() - basla) / <span class="num">10</span>
+
+islem = <span class="num">2</span> * <span class="num">2048</span> ** <span class="num">3</span>
+<span class="fn">print</span>(f<span class="str">"cihaz      : {cihaz}"</span>)
+<span class="fn">print</span>(f<span class="str">"süre       : {gecen * 1000:.1f} ms"</span>)
+<span class="fn">print</span>(f<span class="str">"hesaplama  : {islem / gecen / 1e12:.2f} TFLOP/s"</span>)</code></pre>
+</div>
+</div>
+
+</section>
+
+<section id="b1-konu-6">
+<h2>6. İlk Sinir Ağı</h2>
+
+<p>Tek bir nöron, ağırlıklı toplamı bir aktivasyondan geçirir. Aşağıdaki örnek, iki girdili bir
+nöronun ileri yayılımını ve gradyanını elle hesaplar; amaç, kitaplığın perde arkasını görmektir. <a href="../dipnotlar.html#dn-04" class="footnote-ref" id="ref-dn-04">[4]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tek_notron.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+x = <span class="type">np</span>.<span class="fn">array</span>([<span class="num">2.0</span>, -<span class="num">1.0</span>])
+w = <span class="type">np</span>.<span class="fn">array</span>([<span class="num">0.5</span>, <span class="num">1.5</span>])
+b = -<span class="num">0.2</span>
+
+z = x @ w + b
+y = <span class="num">1.0</span> / (<span class="num">1.0</span> + <span class="type">np</span>.<span class="fn">exp</span>(-z))
+
+<span class="fn">print</span>(f<span class="str">"z = {z:.4f}"</span>)
+<span class="fn">print</span>(f<span class="str">"çıktı = {y:.4f}"</span>)
+
+hedef = <span class="num">1.0</span>
+kayip = <span class="num">0.5</span> * (y - hedef) ** <span class="num">2</span>
+
+grad_z = (y - hedef) * y * (<span class="num">1</span> - y)
+grad_w = grad_z * x
+grad_b = grad_z
+
+<span class="fn">print</span>(f<span class="str">"kayıp  = {kayip:.6f}"</span>)
+<span class="fn">print</span>(f<span class="str">"dL/dw  = {grad_w}"</span>)
+<span class="fn">print</span>(f<span class="str">"dL/db  = {grad_b:.6f}"</span>)
+
+ogrenme_orani = <span class="num">0.1</span>
+w_yeni = w - ogrenme_orani * grad_w
+<span class="fn">print</span>(<span class="str">"güncel ağırlık:"</span>, <span class="type">np</span>.<span class="fn">round</span>(w_yeni, <span class="num">4</span>))</code></pre>
+</div>
+</div>
+<p>Aynı hesabı PyTorch yapar; tek fark, türevleri <code>backward()</code> çağrısının hesaplamasıdır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">torch_gradyan.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">import</span> <span class="type">torch</span>
+
+x = <span class="type">torch</span>.<span class="fn">tensor</span>([<span class="num">2.0</span>, -<span class="num">1.0</span>])
+w = <span class="type">torch</span>.<span class="fn">tensor</span>([<span class="num">0.5</span>, <span class="num">1.5</span>], requires_grad=<span class="kw">True</span>)
+b = <span class="type">torch</span>.<span class="fn">tensor</span>(-<span class="num">0.2</span>, requires_grad=<span class="kw">True</span>)
+
+z = x @ w + b
+y = <span class="type">torch</span>.<span class="fn">sigmoid</span>(z)
+kayip = <span class="num">0.5</span> * (y - <span class="num">1.0</span>) ** <span class="num">2</span>
+
+kayip.<span class="fn">backward</span>()
+
+<span class="fn">print</span>(f<span class="str">"kayıp = {kayip.item():.6f}"</span>)
+<span class="fn">print</span>(<span class="str">"grad w:"</span>, w.grad)
+<span class="fn">print</span>(<span class="str">"grad b:"</span>, b.grad.<span class="fn">item</span>())
+
+<span class="kontrol">with</span> <span class="type">torch</span>.<span class="fn">no_grad</span>():
+    w -= <span class="num">0.1</span> * w.grad
+
+<span class="fn">print</span>(<span class="str">"güncel ağırlık:"</span>, w.<span class="fn">detach</span>().<span class="fn">numpy</span>().<span class="fn">round</span>(<span class="num">4</span>))</code></pre>
+</div>
+</div>
+
+</section>
+
+<section id="b1-konu-7">
+<h2>7. Proje Yaşam Döngüsü ve Roller</h2>
+
+<p>Bir model dosyası, projenin yalnızca ortasıdır. Gerçek iş, veri toplama ile başlar ve servis
+izleme ile biter. Aşamalar sıralı görünse de sürekli geri besleme vardır: Değerlendirmede çıkan
+bir hata, veri toplama aşamasını yeniden açar.</p>
+<figure id="sekil-1-3">
+<img src="gorseller/sekil_1_3.svg" alt="Derin öğrenme projesinin yaşam döngüsünü ve geri besleme döngüsünü gösteren şema." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.3.</strong> Veri toplama, ön işleme, model tasarımı, eğitim, değerlendirme ve dağıtım; aralarında geri bildirim döngüsü vardır.</figcaption>
+</figure>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.2 — Aşamalar ve tipik sorular</caption>
+<thead><tr><th>Aşama</th><th>Soru</th><th>Çıktı</th></tr></thead>
+<tbody>
+<tr><td>Problem tanımı</td><td>Hangi karar, hangi ölçütle iyileşecek?</td><td>Başarı tanımı</td></tr>
+<tr><td>Veri</td><td>Etiket doğru mu, dağılım temsil ediyor mu?</td><td>Veri kümesi kartı</td></tr>
+<tr><td>Model</td><td>Hangi mimari, hangi kayıp?</td><td>Eğitim betiği</td></tr>
+<tr><td>Değerlendirme</td><td>Hangi hata türü pahalı?</td><td>Ölçüt raporu</td></tr>
+<tr><td>Dağıtım</td><td>Gecikme, maliyet, geri dönüş planı?</td><td>Servis ve izleme</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Görüntü arşivinin etiketlenmesi</p>
+<p>Mutlu Sağlık Grubu'nun radyoloji arşivinde 12 yılda biriken 340.000 görüntü vardı; bunların
+yalnızca %18'i tanı etiketi taşıyordu. Hastane, öncelik sıralaması için bir model istedi.</p>
+<p>Veri ekibinden <strong>Serhat Nehir</strong> önce sorunu yeniden tanımladı: “Hastalık var mı?”
+yerine “Bu görüntü öncelikli incelenmeli mi?” sorusu soruldu. Etiketler bu tanıma göre yeniden
+üretildi; üç radyolog bağımsız işaretledi, anlaşmazlıklar dördüncü hakemle çözüldü.</p>
+<p>İlk model %94 doğruluk verdi ama duyarlılığı %61'di: gerçek vakaların üçte biri gözden kaçıyordu.
+Ekip doğruluk yerine duyarlılığı ölçüt yaptı, eşiği düşürdü ve veri çoğaltma ekledi. Duyarlılık
+%89'a çıktı; yanlış pozitifler arttı ama bu, kaçırmaktan daha az maliyetliydi.</p>
+<p><strong>Sonuç:</strong> Model, öncelik listesinde ilk 100 görüntünün 87'sinde gerçek vakayı
+yakaladı. Serhat'ın notu: “Ölçüt yanlışsa, model doğru olsa da iş yanlış.”</p>
+</div>
+
+</section>
+
+<section id="b1-konu-8">
+<h2>8. Çerçeve Ekosistemi ve Seçim Ölçütleri</h2>
+
+<p>Bir derin öğrenme çerçevesi üç şeyi birlikte sağlar: çok boyutlu diziler üzerinde hızlı
+aritmetik, bu diziler üzerinde otomatik türev ve türevin GPU gibi hızlandırıcılara aktarılması.
+Üçü ayrı ayrı var olabilir; çerçeveyi çerçeve yapan, üçünün tek bir arabirimde birleşmesidir.
+Bu yüzden bir kütüphaneyi değerlendirirken yalnızca "hangisi daha hızlı" sorusu yetersiz kalır;
+ekip becerisi, dağıtım hedefi ve model ömrü de kararın parçasıdır.</p>
+
+<p>Tarihsel sıra, bugünkü seçeneklerin neden bu biçimde şekillendiğini açıklar. Theano (2007)
+sembolik bir grafik kurup derliyordu; hata ayıklaması zordu ama 2010'ların başındaki birçok
+akademik sonuç onunla üretildi. Caffe (2013), model tanımını <code>prototxt</code> dosyalarına
+taşıyarak görüntü sınıflandırmayı mühendisler için erişilebilir kıldı; buna karşılık yeni bir
+katman yazmak C++ bilgisi gerektiriyordu. Microsoft'un CNTK'si (2016) konuşma tanımada güçlüydü,
+Facebook'un Caffe2'si (2017) mobil çıkarımı önceledi ve 2018'de PyTorch'a katıldı. Chainer
+(2015), "çalışırken tanımla" (define-by-run) yaklaşımını yaygınlaştırdı; bu fikir PyTorch'un
+dinamik grafiğinin atasıdır. Chainer 2019'da geliştirilmeyi bıraktı, CNTK de aynı yıl durduruldu.
+Bugün yeni proje için bu iki ismi seçmek, bakımı olmayan bir yola girmek demektir.</p>
+
+<h3>Seçim ölçütleri</h3>
+
+<p>Bir çerçeve seçerken beş ölçütü ayrı ayrı puanlamak gerekir. <strong>Grafik modeli</strong>,
+hata ayıklama biçimini belirler: dinamik grafikte Python hata izi doğrudan modele işaret eder,
+statik grafikte ise derleme aşamasında alınan hata bazen anlaşılmazdır. <strong>Ekosistem</strong>,
+hazır model, veri hattı ve dağıtım araçlarının bolluğudur. <strong>Dağıtım</strong>, eğitilen
+modelin sunucuda, tarayıcıda veya gömülü cihazda çalıştırılabilmesidir. <strong>Ekip
+alışkanlığı</strong>, kod incelemesi ve işe alım maliyetini doğrudan etkiler. <strong>Uzun
+ömür</strong> ise projenin üç yıl sonra da güncelleme alabilmesidir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Yaygın çerçevelerin konumu (2026 itibarıyla)</caption>
+<thead><tr><th>Çerçeve</th><th>Grafik</th><th>Güçlü yönü</th><th>Dikkat</th></tr></thead>
+<tbody>
+<tr><td>PyTorch</td><td>Dinamik</td><td>Araştırma, hata ayıklama, geniş model zoolojisi</td><td>Dağıtım için ayrı araç seti gerekir</td></tr>
+<tr><td>TensorFlow + Keras</td><td>Statik/grafik</td><td>Sunucu, mobil (TFLite), TF Serving</td><td>Katman altı müdahale daha dolaylı</td></tr>
+<tr><td>JAX</td><td>Fonksiyonel</td><td>Derleme (jit), çoklu cihaz, araştırma</td><td>Durum yönetimi ekibin alışkanlığını değiştirir</td></tr>
+<tr><td>MXNet</td><td>Karma</td><td>Ölçekli eğitim (eski AWS yığını)</td><td>Topluluk desteği daraldı</td></tr>
+<tr><td>PaddlePaddle</td><td>Dinamik</td><td>Çince dil ve endüstriyel model deposu</td><td>Batı ekosisteminde örnek az</td></tr>
+<tr><td>MATLAB</td><td>Grafik</td><td>Eğitim, sinyal işleme, kod üretimi</td><td>Lisans maliyeti, ölçek sınırı</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Elle hesap: bellek bütçesi</h3>
+
+<p>Çerçeve seçimi çoğu zaman bellek bütçesiyle kesişir. 25,6 milyon parametreli bir ResNet-50
+için yalnızca ağırlıkların kapladığı alanı hesaplayalım. Her parametre fp32'de 4 bayttır:
+<code>25.600.000 × 4 = 102.400.000</code> bayt, yani yaklaşık 97,7 MiB. Eğitim sırasında bu
+sayı tek başına anlamlı değildir; gradyanlar bir o kadar, Adam'ın birinci ve ikinci moment
+kestirimleri iki o kadar yer kaplar. Toplam durum belleği:</p>
+
+<p><code>102,4 + 102,4 + 2 × 102,4 = 409,6 MB</code> (yaklaşık 390,6 MiB). Buna katman
+çıktıları, yani aktivasyonlar eklenir. 32'lik yığın ve 224×224 girişte ilk evrişim katmanının
+tek çıktısı <code>32 × 64 × 224 × 224 × 4 = 411.041.792</code> bayt, yani 392 MiB'tir. Bu yüzden
+"model 100 MB" diyen bir rapor, eğitim için gereken 8 GB'lık kartı açıklamaz.</p>
+
+<h3>Çalışır örnek: katman katman bellek defteri</h3>
+
+<div class="kod-blok" id="cerceve_bellek_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cerceve_bellek.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code><span class="com"># Ağırlık, gradyan ve optimizer durumunun bayt cinsinden defteri</span>
+katmanlar = [
+    (<span class="str">"conv1"</span>, <span class="num">64</span> * <span class="num">3</span> * <span class="num">7</span> * <span class="num">7</span> + <span class="num">64</span>),
+    (<span class="str">"conv2"</span>, <span class="num">64</span> * <span class="num">64</span> * <span class="num">3</span> * <span class="num">3</span> + <span class="num">64</span>),
+    (<span class="str">"fc"</span>, <span class="num">512</span> * <span class="num">1000</span> + <span class="num">1000</span>),
+]
+
+toplam_param = <span class="fn">sum</span>(p <span class="kontrol">for</span> _, p <span class="kw">in</span> katmanlar)
+<span class="fn">print</span>(f<span class="str">"{'katman':&lt;8}{'param':&gt;10}{'fp32 MB':&gt;12}"</span>)
+<span class="kontrol">for</span> ad, p <span class="kw">in</span> katmanlar:
+    <span class="fn">print</span>(f<span class="str">"{ad:&lt;8}{p:&gt;10,}{p * 4 / 1e6:&gt;12.3f}"</span>)
+
+bayt = toplam_param * <span class="num">4</span>
+egitim = bayt * <span class="num">3</span>          <span class="com"># ağırlık + gradyan + Adam m</span>
+egitim += bayt * <span class="num">2</span>      <span class="com"># Adam v</span>
+<span class="fn">print</span>(f<span class="str">"\ntoplam parametre: {toplam_param:,}"</span>)
+<span class="fn">print</span>(f<span class="str">"ağırlık: {bayt / 2**20:.1f} MiB"</span>)
+<span class="fn">print</span>(f<span class="str">"eğitim durumu: {egitim / 2**20:.1f} MiB"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktı, parametre sayısının küçük olduğu katmanlarda bile durum belleğinin ağırlıkların üç
+katına çıktığını gösterir. <code>fc</code> katmanı 513.000 parametreyle 1,96 MB tutarken, aynı
+katmanın Adam durumuyla birlikte toplam maliyeti 9,78 MB olur. Üretimde çıkarım yapılacaksa
+yalnızca ağırlık sütunu geçerlidir; eğitim planı yapılıyorsa üç sütunun toplamı esas alınır.
+Bu ayrımı yapmayan ekipler, modeli karttan taşırmadan önce sorunu fark etmez.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Eski eğiticilere körü körüne uymak</p>
+<p>CNTK, Chainer ve Caffe2 için yazılmış eğiticiler hâlâ ilk arama sonuçlarında görünür. Bu
+kütüphaneler artık bakım almıyor; kurulum adımları güncel Python sürümlerinde başarısız olur.
+Bir eğiticideki <code>pip install</code> satırını çalıştırmadan önce paketin son sürüm tarihine
+bakın. Kurulum hatasını "ortam bozuk" diye yorumlamak yerine, eğiticinin yaşını ölçün.</p>
+</div>
+
+</section>
+
+<section id="b1-konu-9">
+<h2>9. GPU Belleği ve Karışık Duyarlılık</h2>
+
+<p>Derin öğrenmede duyarlılık (precision), sayıların kaç bitte tutulduğunu belirtir. Varsayılan
+fp32, 32 bitten oluşur: 1 işaret, 8 üs ve 23 anlamlı bit. fp16'da üs 5 bite düşer; bu, aynı
+bellekte iki kat fazla sayı tutmayı sağlar ama temsil edilebilen aralığı daraltır. En büyük
+normal sayı 65.504, en küçük normal sayı 6,10×10⁻⁵ düzeyindedir. Bu sınırların dışına taşan
+gradyanlar sessizce sıfıra veya sonsuza dönüşür; eğitim "çalışıyor" görünürken kayıp düşmez.</p>
+
+<p>Karışık duyarlılık (mixed precision) bu sorunu iki hamleyle çözer. Birincisi, matris
+çarpımları fp16'da yapılırken toplama işlemleri ve kayıp hesabı fp32'de yürütülür; böylece
+hassas birikim korunur. İkincisi, geri yayılımdan önce kayıp büyük bir sabitle çarpılır. Kayıp
+ölçekleme (loss scaling) denilen bu hamle, küçük gradyanları fp16'nın normal aralığına taşır;
+güncellemeden önce aynı sabitle bölünür. Ölçek sabiti çok büyükse gradyan taşar, çok küçükse
+yine sıfırlanır. PyTorch'un <code>GradScaler</code> sınıfı bu dengeyi dinamik olarak kurar.</p>
+
+<h3>Elle hesap: aktivasyon belleği</h3>
+
+<p>224×224 girişli, 64 filtreli bir evrişim katmanını ele alalım. Yığın boyutu 32, duyarlılık
+fp32. Çıktı tensörünün boyutu <code>32 × 64 × 224 × 224</code>, yani 102.760.448 sayıdır. Her
+sayı 4 bayt tuttuğuna göre katman çıktısı <code>411.041.792</code> bayt, yaklaşık 392 MiB yer
+kaplar. Aynı tensör fp16'da 196 MiB'a iner. Geri yayılım için bu çıktı saklanmak zorundadır;
+dolayısıyla duyarlılık seçimi doğrudan yığın boyutunu sınırlar.</p>
+
+<p>Aynı hesabı 8 GB'lık bir kart için genişletelim. Ağırlıklar ve optimizer durumu 1 GB, girdi
+hattı 0,5 GB, çerçeve rezervi 0,7 GB kabul edilirse kalan 5,8 GB aktivasyonlara ayrılır.
+392 MiB'lik bir katman çıktısıyla bu bütçe 15 katmana kadar yeter. fp16'da aynı bütçe 30
+katmanı kaldırır. Bu nedenle "bellek yetmiyor" hatasının ilk çözümü modeli küçültmek değil,
+duyarlılığı ve denetim noktası (checkpointing) politikasını gözden geçirmektir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Yaygın kayan nokta biçimlerinin sınırları</caption>
+<thead><tr><th>Biçim</th><th>Bit</th><th>En büyük normal</th><th>En küçük normal</th><th>Kullanım</th></tr></thead>
+<tbody>
+<tr><td>fp32</td><td>32</td><td>3,40×10³⁸</td><td>1,18×10⁻³⁸</td><td>Varsayılan eğitim</td></tr>
+<tr><td>tf32</td><td>19 (etkin)</td><td>3,40×10³⁸</td><td>1,18×10⁻³⁸</td><td>NVIDIA matris çarpımı</td></tr>
+<tr><td>fp16</td><td>16</td><td>65.504</td><td>6,10×10⁻⁵</td><td>Karışık duyarlılık</td></tr>
+<tr><td>bf16</td><td>16</td><td>3,39×10³⁸</td><td>1,18×10⁻³⁸</td><td>Geniş aralıklı eğitim</td></tr>
+<tr><td>int8</td><td>8</td><td>127</td><td>1</td><td>Nicelenmiş çıkarım</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Çalışır örnek: taşma ve ölçekleme</h3>
+
+<div class="kod-blok" id="karisik_duyarlilik_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">karisik_duyarlilik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+gradyanlar = np.array([<span class="num">1e-6</span>, <span class="num">3e-7</span>, <span class="num">2e-8</span>, <span class="num">5e-9</span>], dtype=np.float32)
+
+<span class="kontrol">def</span> fp16_ile(g, olcek=<span class="num">1.0</span>):
+    <span class="kontrol">return</span> (g * olcek).astype(np.float16).astype(np.float32) / olcek
+
+<span class="fn">print</span>(<span class="str">"ölçek     fp16 sonrası      sıfırlanan"</span>)
+<span class="kontrol">for</span> olcek <span class="kw">in</span> (<span class="num">1.0</span>, <span class="num">256.0</span>, <span class="num">65536.0</span>):
+    sonuc = <span class="fn">fp16_ile</span>(gradyanlar, olcek)
+    sifir = <span class="fn">int</span>((sonuc == <span class="num">0</span>).<span class="fn">sum</span>())
+    <span class="fn">print</span>(f<span class="str">"{olcek:&lt;9.0f}{sonuc}  {sifir}"</span>)</code></pre>
+</div>
+</div>
+
+<p>Ölçek 1 iken dört gradyandan üçü fp16'da sıfıra yuvarlanır; çünkü 5×10⁻⁹, fp16'nın en küçük
+normal sayısının çok altındadır. Ölçek 65.536 seçildiğinde en küçük gradyan 3,3×10⁻⁴ düzeyine
+çıkar ve korunur. Aynı ölçek, 1×10⁻⁶'lık gradyanı 0,0655'e taşır; taşma sınırına uzaktır.
+Gerçek eğitimde bu denge sabit değildir: gradyanlar büyüdükçe ölçek yarıya indirilir, uzun süre
+taşma olmazsa iki katına çıkarılır. Çıktıdaki sıfır sütunu, ölçeklemenin neden isteğe bağlı
+olmadığını somut olarak gösterir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Kaybı fp16'da hesaplamak</p>
+<p>Karışık duyarlılıkta en sık hata, kayıp fonksiyonunu da fp16'da çalıştırmaktır. Çapraz
+entropi, <code>log(0)</code> yakınında büyük negatif değerler üretir; fp16'da bu değer
+<code>-inf</code> olur ve tüm gradyanlar NaN'a döner. Kayıp ve softmax her zaman fp32'de
+hesaplanmalı, yalnızca matris çarpımları düşük duyarlılıkta yapılmalıdır. Eğitim kaybı ilk
+yinelemede NaN olduysa ilk bakılacak yer burasıdır.</p>
+</div>
+
+</section>
+
+<section id="b1-konu-10">
+<h2>10. Dağıtık Eğitim ve DDP Sezgisi</h2>
+
+<p>Tek bir GPU'ya sığmayan model veya saatler süren eğitim, işi birden çok cihaza bölmeyi gerektirir.
+En yaygın yaklaşım veri paralelliğidir: her cihaz modelin bir kopyasını tutar, yığının farklı bir
+dilimini işler ve hesapladığı gradyanları diğerleriyle paylaşır. PyTorch'un DistributedDataParallel
+(DDP) modülü bu düzeni kurar; temelinde tek bir kolektif işlem vardır: all-reduce.</p>
+<p>Dört GPU ve her birinde 32 örnek olduğunu varsayalım. Etkin yığın boyutu <code>4 · 32 = 128</code>
+olur. Her GPU kendi 32 örneği üzerinden gradyanı hesaplar; all-reduce bu dört gradyanı toplayıp
+ortalamasını tüm GPU'lara dağıtır. Sonuçta her kopya aynı ortalama gradyanla güncellenir ve kopyalar
+birbirinden ayrılmaz. Bu yüzden DDP'de model parametrelerinin başlangıçta birebir aynı olması şarttır;
+aynı tohumla başlatma veya rank 0'dan yayma bunu sağlar.</p>
+<p>İletişim maliyeti, model boyutuyla doğru orantılıdır. 100 milyon parametreli bir model float32'de
+400 MB tutar. Her adımda bu 400 MB'lık gradyan vektörü paylaşılır. Halka (ring) all-reduce
+algoritmasında her cihaz <code>2(N−1)/N</code> kat veri gönderir; <code>N = 4</code> için bu
+1,5 kattır, yani cihaz başına 600 MB trafik. 25 GB/s bant genişliğinde bu yaklaşık 24 ms sürer;
+hesaplama süresi bundan kısa kalırsa iletişim darboğaz olur. Bu yüzden büyük modellerde gradyan
+biriktirme veya daha hızlı ara bağlantı gerekir.</p>
+<p>Etkin yığın büyüdüğü için öğrenme oranı da buna göre ayarlanmalıdır. Doğrusal ölçekleme kuralı
+<code>η<sub>yeni</sub> = η · N</code> önerir; karekök kuralı ise <code>η · √N</code> kullanır.
+İkisi de ampiriktir; büyük Transformer'larda ısınma ile birlikte doğrusal kural yaygındır, küçük
+modellerde karekök daha güvenli olabilir. Kural ne olursa olsun, tek GPU'daki ayarlar körü körüne
+kopyalanmamalıdır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">all_reduce.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+
+<span class="kontrol">def</span> <span class="fn">halka_all_reduce</span>(gradyanlar):
+    <span class="type">N</span> <span class="op">=</span> <span class="fn">len</span>(gradyanlar)
+    <span class="type">P</span> <span class="op">=</span> <span class="fn">len</span>(<span class="fn">gradyanlar</span>[<span class="num">0</span>])
+    t <span class="op">=</span> [[<span class="fn">g</span>[c <span class="op">*</span> <span class="type">P</span> // <span class="type">N</span>:(c <span class="op">+</span> <span class="num">1</span>) <span class="op">*</span> <span class="type">P</span> // <span class="type">N</span>].<span class="fn">copy</span>() <span class="kontrol">for</span> c <span class="kw">in</span> <span class="fn">range</span>(<span class="type">N</span>)]
+         <span class="kontrol">for</span> g <span class="kw">in</span> gradyanlar]
+    tur_sayisi <span class="op">=</span> <span class="num">0</span>
+    <span class="kontrol">for</span> k <span class="kw">in</span> <span class="fn">range</span>(<span class="type">N</span> <span class="op">-</span> <span class="num">1</span>):            <span class="com"># reduce-scatter</span>
+        y <span class="op">=</span> [[x.<span class="fn">copy</span>() <span class="kontrol">for</span> x <span class="kw">in</span> w] <span class="kontrol">for</span> w <span class="kw">in</span> t]
+        <span class="kontrol">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="type">N</span>):
+            gonder <span class="op">=</span> (i <span class="op">-</span> k) <span class="op">%</span> <span class="type">N</span>
+            al <span class="op">=</span> (i <span class="op">-</span> k <span class="op">-</span> <span class="num">1</span>) <span class="op">%</span> <span class="type">N</span>
+            <span class="fn">y</span>[i][gonder] <span class="op">=</span> <span class="fn">t</span>[i][gonder]
+            <span class="fn">y</span>[i][al] <span class="op">=</span> <span class="fn">t</span>[i][al] <span class="op">+</span> <span class="fn">t</span>[(i <span class="op">-</span> <span class="num">1</span>) <span class="op">%</span> <span class="type">N</span>][al]
+        t <span class="op">=</span> y
+        tur_sayisi += <span class="num">1</span>
+    <span class="kontrol">for</span> k <span class="kw">in</span> <span class="fn">range</span>(<span class="type">N</span> <span class="op">-</span> <span class="num">1</span>):            <span class="com"># all-gather</span>
+        y <span class="op">=</span> [[x.<span class="fn">copy</span>() <span class="kontrol">for</span> x <span class="kw">in</span> w] <span class="kontrol">for</span> w <span class="kw">in</span> t]
+        <span class="kontrol">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="type">N</span>):
+            al <span class="op">=</span> (i <span class="op">-</span> k) <span class="op">%</span> <span class="type">N</span>
+            <span class="fn">y</span>[i][al] <span class="op">=</span> <span class="fn">t</span>[(i <span class="op">-</span> <span class="num">1</span>) <span class="op">%</span> <span class="type">N</span>][al]
+        t <span class="op">=</span> y
+        tur_sayisi += <span class="num">1</span>
+    sonuc <span class="op">=</span> [<span class="type">np</span>.<span class="fn">concatenate</span>(w) <span class="kontrol">for</span> w <span class="kw">in</span> t]
+    <span class="kontrol">return</span> sonuc, tur_sayisi
+
+
+rng <span class="op">=</span> <span class="type">np</span>.random.<span class="fn">default_rng</span>(<span class="num">42</span>)
+<span class="type">N</span>, <span class="type">P</span> <span class="op">=</span> <span class="num">4</span>, <span class="num">8</span>
+grads <span class="op">=</span> [rng.<span class="fn">normal</span>(size<span class="op">=</span><span class="type">P</span>) <span class="kontrol">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="type">N</span>)]
+sonuc, tur <span class="op">=</span> <span class="fn">halka_all_reduce</span>(grads)
+ortalama <span class="op">=</span> <span class="type">np</span>.<span class="fn">mean</span>(grads, axis<span class="op">=</span><span class="num">0</span>)
+
+<span class="fn">print</span>(<span class="str">"worker gradyanları:"</span>)
+<span class="kontrol">for</span> i, g <span class="kw">in</span> <span class="fn">enumerate</span>(grads):
+    <span class="fn">print</span>(f"  g{i}: {g.<span class="fn">round</span>(<span class="num">3</span>)}")
+<span class="fn">print</span>(<span class="str">"all-reduce sonucu:"</span>, <span class="fn">sonuc</span>[<span class="num">0</span>].<span class="fn">round</span>(<span class="num">3</span>))
+<span class="fn">print</span>(<span class="str">"doğrudan ortalama:"</span>, ortalama.<span class="fn">round</span>(<span class="num">3</span>))
+<span class="fn">print</span>(<span class="str">"eşit mi:"</span>, <span class="type">np</span>.<span class="fn">allclose</span>(<span class="fn">sonuc</span>[<span class="num">0</span>], ortalama <span class="op">*</span> <span class="type">N</span>))
+<span class="fn">print</span>(<span class="str">"iletişim turu:"</span>, tur, <span class="str">"| beklenen 2(N-1):"</span>, <span class="num">2</span> <span class="op">*</span> (<span class="type">N</span> <span class="op">-</span> <span class="num">1</span>))</code></pre>
+</div>
+</div>
+<p>Çıktıda all-reduce sonucunun, gradyanların toplamına eşit olduğu görülür; DDP ortalamayı
+kendisi alır, bu yüzden toplam ile ortalama arasındaki <code>N</code> çarpanı normaldir. İletişim
+adımı <code>2(N−1) = 6</code> çıkar; halka algoritmasının her turda bir komşuya veri göndermesi,
+toplamda bu sayıyı üretir. Gerçek DDP, bu adımları tek bir çekirdek çağrısında birleştirir ve
+gradyanları katman katman ileterek hesaplama ile iletişimi örtüşürür.</p>
+<p>DDP'nin doğru çalışması için birkaç koşul vardır. Her rank aynı model mimarisini kurmalı, aynı
+sayıda adım atmalı ve veri kümesini rank'ler arasında bölmelidir. DistributedSampler bu bölmeyi
+yapar; her epoch'ta tohumu karıştırarak farklı dilimler verir. Son yığın eşit değilse
+<code>drop_last=True</code> kullanılmazsa bazı rank'ler bir adım fazla atar ve all-reduce kilitlenir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.2 — Veri paralelliğinde ölçek büyütme</caption>
+<thead><tr><th>Cihaz</th><th>Yerel yığın</th><th>Etkin yığın</th><th>Gradyan trafiği</th><th>Önerilen η</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>32</td><td>32</td><td>0</td><td>1e−3</td></tr>
+<tr><td>4</td><td>32</td><td>128</td><td>1,5×</td><td>4e−3</td></tr>
+<tr><td>8</td><td>32</td><td>256</td><td>1,75×</td><td>8e−3</td></tr>
+<tr><td>8</td><td>64</td><td>512</td><td>1,75×</td><td>8e−3 + ısınma</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>DDP'de BatchNorm'lu bir modelde her rank kendi yerel istatistiklerini kullanır; etkin yığın 128
+olsa bile normalizasyon 32 örnek üzerinden yapılır. Bu, tek GPU'daki sonuçla ciddi fark yaratır.
+Çözüm SyncBatchNorm kullanmak veya normalizasyonu rank'ler arasında senkronize etmektir. İkinci hata,
+yalnızca rank 0'da kayıt yapmaktır; diğer rank'lerin optimizer durumu kaydedilmezse yeniden başlatma
+tutarsız olur. Üçüncüsü, doğrulama kümesini de bölmektir; her rank farklı bir alt küme üzerinde
+ölçüm yaparsa metrikler karşılaştırılamaz.</p>
+</div>
+
+</section>
+
+<section id="b1-konu-11">
+<h2>11. Denetim Noktası ve Yeniden Başlatma</h2>
+
+<p>Uzun eğitimler kesilebilir: elektrik gider, süreç çöker, küme yeniden başlar. Denetim noktası
+(checkpoint), eğitimi kaldığı yerden sürdürmek için gereken tüm durumu diske yazmaktır. Yalnızca
+model ağırlıklarını kaydetmek çoğu zaman yetmez; optimizer'un iç durumu, zamanlayıcı, epoch sayacı
+ve rastgelelik durumu da gerekir.</p>
+<p>Nelere ihtiyaç olduğunu boyutlarla görelim. 10 milyon parametreli bir model float32'de 40 MB
+tutar. Adam optimize edicisi her parametre için iki moment saklar: 80 MB. Gradyanlar 40 MB. Toplam
+durum yaklaşık 160 MB'tır. Beş denetim noktası tutmak 800 MB disk ister. Bu yüzden yalnızca son iki
+noktayı saklamak ve eskilerini silmek yaygın bir politikadır.</p>
+<p>Denetim noktası sözlüğü en az şu anahtarları içermelidir: <code>model_state</code>,
+<code>optimizer_state</code>, <code>scheduler_state</code>, <code>epoch</code>,
+<code>global_step</code>, <code>rng_state</code> ve karma duyarlılık kullanılıyorsa
+<code>scaler_state</code>. <code>rng_state</code> olmadan yeniden başlatılan eğitim, veri karıştırma
+sırası ve dropout maskeleri açısından farklı bir yola girer; kayıp eğrisi beklenmedik biçimde
+sıçrar.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">checkpoint.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43</div>
+<pre><code><span class="kontrol">import</span> <span class="type">torch</span>
+<span class="kontrol">from</span> <span class="type">torch</span> <span class="kontrol">import</span> <span class="type">nn</span>
+
+<span class="type">torch</span>.<span class="fn">manual_seed</span>(<span class="num">0</span>)
+model <span class="op">=</span> <span class="type">nn</span>.<span class="type">Sequential</span>(<span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">8</span>, <span class="num">16</span>), <span class="type">nn</span>.<span class="type">ReLU</span>(), <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">16</span>, <span class="num">1</span>))
+opt <span class="op">=</span> <span class="type">torch</span>.<span class="type">optim</span>.<span class="type">Adam</span>(model.<span class="fn">parameters</span>(), lr<span class="op">=</span><span class="num">1e-2</span>)
+x <span class="op">=</span> <span class="type">torch</span>.<span class="fn">randn</span>(<span class="num">64</span>, <span class="num">8</span>)
+y <span class="op">=</span> <span class="type">torch</span>.<span class="fn">randn</span>(<span class="num">64</span>, <span class="num">1</span>)
+kayip_fn <span class="op">=</span> <span class="type">nn</span>.<span class="type">MSELoss</span>()
+
+<span class="kontrol">def</span> <span class="fn">bir_epoch</span>():
+    model.<span class="fn">train</span>()
+    opt.<span class="fn">zero_grad</span>()
+    kayip <span class="op">=</span> <span class="fn">kayip_fn</span>(<span class="fn">model</span>(x), y)
+    kayip.<span class="fn">backward</span>()
+    opt.<span class="fn">step</span>()
+    <span class="kontrol">return</span> kayip.<span class="fn">item</span>()
+
+<span class="kontrol">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="num">2</span>):
+    <span class="fn">print</span>(<span class="str">"epoch kaybı:"</span>, <span class="fn">round</span>(<span class="fn">bir_epoch</span>(), <span class="num">5</span>))
+
+nokta <span class="op">=</span> {
+    <span class="str">"model_state"</span>: model.<span class="fn">state_dict</span>(),
+    <span class="str">"optimizer_state"</span>: opt.<span class="fn">state_dict</span>(),
+    <span class="str">"epoch"</span>: <span class="num">2</span>,
+    <span class="str">"global_step"</span>: <span class="num">2</span> <span class="op">*</span> <span class="fn">len</span>(x),
+    <span class="str">"rng_state"</span>: <span class="type">torch</span>.<span class="fn">get_rng_state</span>(),
+}
+<span class="type">torch</span>.<span class="fn">save</span>(nokta, <span class="str">"denetim.pt"</span>)
+
+<span class="com"># Yeniden yükleme</span>
+yeni <span class="op">=</span> <span class="type">nn</span>.<span class="type">Sequential</span>(<span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">8</span>, <span class="num">16</span>), <span class="type">nn</span>.<span class="type">ReLU</span>(), <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">16</span>, <span class="num">1</span>))
+yeni_opt <span class="op">=</span> <span class="type">torch</span>.<span class="type">optim</span>.<span class="type">Adam</span>(yeni.<span class="fn">parameters</span>(), lr<span class="op">=</span><span class="num">1e-2</span>)
+yuk <span class="op">=</span> <span class="type">torch</span>.<span class="fn">load</span>(<span class="str">"denetim.pt"</span>, map_location<span class="op">=</span><span class="str">"cpu"</span>, weights_only<span class="op">=</span><span class="kw">False</span>)
+yeni.<span class="fn">load_state_dict</span>(<span class="fn">yuk</span>[<span class="str">"model_state"</span>])
+yeni_opt.<span class="fn">load_state_dict</span>(<span class="fn">yuk</span>[<span class="str">"optimizer_state"</span>])
+<span class="type">torch</span>.<span class="fn">set_rng_state</span>(<span class="fn">yuk</span>[<span class="str">"rng_state"</span>])
+<span class="fn">print</span>(<span class="str">"epoch:"</span>, <span class="fn">yuk</span>[<span class="str">"epoch"</span>], <span class="str">"| adım:"</span>, <span class="fn">yuk</span>[<span class="str">"global_step"</span>])
+<span class="fn">print</span>(<span class="str">"devam kaybı:"</span>, <span class="fn">round</span>(<span class="fn">kayip_fn</span>(<span class="fn">yeni</span>(x), y).<span class="fn">item</span>(), <span class="num">5</span>))
+
+<span class="com"># Sadece ağırlıkları kaydetmenin bedeli</span>
+<span class="fn">print</span>(<span class="str">"optimizer durumu var mı:"</span>, <span class="str">"optimizer_state"</span> <span class="kw">in</span> yuk)
+<span class="fn">print</span>(<span class="str">"durum boyutu ~MB:"</span>, <span class="fn">sum</span>(p.<span class="fn">numel</span>() <span class="kontrol">for</span> p <span class="kw">in</span> model.<span class="fn">parameters</span>()) <span class="op">*</span> <span class="num">4</span> <span class="op">*</span> <span class="num">4</span> <span class="op">/</span> <span class="num">1e6</span>)</code></pre>
+</div>
+</div>
+<p>Çıktıda yeniden yüklenen modelin aynı kaybı verdiği, optimizer durumunun ve epoch sayacının
+korunduğu görülür. Son satır, kaba bir boyut tahmini verir: 10 milyon parametre için dört kopya
+(ağırlık, gradyan, iki moment) yaklaşık 160 MB eder. Bu hesap, denetim noktası politikasını
+belirlerken disk ve yükleme süresi açısından yol gösterir.</p>
+<p>Kaydetme işlemi atomik olmalıdır: önce geçici bir dosyaya yazılıp sonra yeniden adlandırılmamalı,
+doğrudan hedef dosyanın üzerine yazılırsa yarım kalan dosya açılmaz. <code>torch.save</code> tek
+başına atomik değildir; <code>tmp</code> dosyasına yazıp <code>os.replace</code> ile taşımak güvenli
+yoldur. Ayrıca büyük modellerde <code>map_location</code> verilmeden yüklenen dosya, eğitimin
+yapıldığı cihaza bağlanır ve başka bir makinede bellek hatası verir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.3 — Denetim noktası içeriği ve boyutları</caption>
+<thead><tr><th>Bileşen</th><th>Örnek boyut</th><th>Atlanırsa</th></tr></thead>
+<tbody>
+<tr><td>Model ağırlıkları</td><td>40 MB</td><td>Eğitim sıfırdan başlar</td></tr>
+<tr><td>Adam momentleri</td><td>80 MB</td><td>Optimizasyon yörüngesi değişir</td></tr>
+<tr><td>Gradyanlar</td><td>40 MB</td><td>Genelde gerekmez, adım sonunda sıfırlanır</td></tr>
+<tr><td>RNG durumu</td><td>&lt; 1 MB</td><td>Karıştırma ve dropout farklılaşır</td></tr>
+<tr><td>Epoch / adım</td><td>8 bayt</td><td>Zamanlayıcı yanlış yerden devam eder</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>torch.save(model)</code> ile tüm nesneyi kaydetmek, sınıf tanımına bağımlı bir dosya üretir;
+kod yeniden düzenlendiğinde dosya açılmaz. Doğrusu <code>state_dict()</code> kaydetmektir. İkinci
+hata, optimizer durumunu kaydetmemektir; Adam'ın momentleri sıfırlanınca ilk adımlar yeniden büyük
+olur ve kayıp sıçrar. Üçüncüsü, kaydı her rank'ta yapmaktır; aynı dosyaya eşzamanlı yazma bozulmaya
+yol açar, yalnızca rank 0 yazmalıdır.</p>
+</div>
+
+</section>
+
+<section id="b1-konu-12">
+<h2>12. state_dict ile Eksiksiz Eğitim Durumu</h2>
+
+<p><code>state_dict</code>, bir PyTorch nesnesinin öğrenilen ve kalıcı olması gereken
+tüm tensörlerini isim–değer çiftleri hâlinde döndüren sözlüktür. Modelde ağırlıklar ve
+tamponlar, optimizer'da momentler ve parametre grupları, zamanlayıcıda adım sayısı bu
+sözlükte yer alır. Yalnızca model ağırlıklarını kaydetmek, eğitimi kaldığı yerden
+sürdürmek için yeterli değildir.</p>
+
+<p>Eksiksiz bir denetim noktası beş parçadan oluşur: model durumu, optimizer durumu,
+zamanlayıcı durumu, tamamlanan epoch/adım sayısı ve rastgelelik durumları. Adam
+optimizasyonunda birinci ve ikinci momentler kaybolursa, devam eden eğitim sıfırdan
+moment biriktirir; ilk birkaç yüz adımda kayıp sıçrar. Aynı şekilde veri karıştırma
+sırası da kaydedilmezse aynı örnekler farklı sırayla görülür ve tekrarlanabilirlik
+bozulur.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">durum_kaydet.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code><span class="kontrol">import</span> torch
+
+<span class="kontrol">def</span> <span class="fn">kaydet</span>(yol, model, optimizer, scheduler, epoch):
+    torch.<span class="fn">save</span>({
+        <span class="str">"model"</span>: model.<span class="fn">state_dict</span>(),
+        <span class="str">"optimizer"</span>: optimizer.<span class="fn">state_dict</span>(),
+        <span class="str">"scheduler"</span>: scheduler.<span class="fn">state_dict</span>(),
+        <span class="str">"epoch"</span>: epoch,
+        <span class="str">"rng_cpu"</span>: torch.<span class="fn">get_rng_state</span>(),
+        <span class="str">"rng_cuda"</span>: torch.cuda.<span class="fn">get_rng_state_all</span>(),
+    }, yol)
+
+<span class="kontrol">def</span> <span class="fn">yukle</span>(yol, model, optimizer, scheduler):
+    d = torch.<span class="fn">load</span>(yol, map_location=<span class="str">"cpu"</span>, weights_only=<span class="kontrol">False</span>)
+    model.<span class="fn">load_state_dict</span>(d[<span class="str">"model"</span>])
+    optimizer.<span class="fn">load_state_dict</span>(d[<span class="str">"optimizer"</span>])
+    scheduler.<span class="fn">load_state_dict</span>(d[<span class="str">"scheduler"</span>])
+    torch.<span class="fn">set_rng_state</span>(d[<span class="str">"rng_cpu"</span>])
+    <span class="kontrol">return</span> d[<span class="str">"epoch"</span>]</code></pre>
+</div>
+</div>
+
+<p>Çıktı yorumu: <code>torch.load(...)</code> sonrası dönen sözlükte altı anahtar bulunur.
+<code>load_state_dict</code> katı modda çalışır; kaydedilen ve modeldeki anahtar kümeleri
+birebir eşleşmezse eksik veya fazla anahtar hatası verir. Bu hata, mimari değişikliğinden
+sonra eski ağırlıkları yüklemenin sessizce yanlış sonuç üretmesini engeller.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Neyin kaydedildiği ve kaybolursa etkisi</caption>
+<thead><tr><th>Bileşen</th><th>İçerik</th><th>Kaydedilmezse</th></tr></thead>
+<tbody>
+<tr><td>model.state_dict()</td><td>Ağırlıklar, BN tamponları</td><td>Model sıfırdan başlar</td></tr>
+<tr><td>optimizer.state_dict()</td><td>Momentler, adım sayısı</td><td>Kayıp sıçraması</td></tr>
+<tr><td>scheduler.state_dict()</td><td>Öğrenme oranı takvimi</td><td>Yanlış LR ile devam</td></tr>
+<tr><td>epoch</td><td>İlerleme</td><td>Veri tekrarı veya atlama</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>torch.save(model, ...)</code> ile tüm nesneyi kaydetmek. Bu yöntem sınıf tanımına
+bağımlıdır; kod yeniden düzenlenince eski dosya açılmaz ve güvenlik riski taşır.
+Her zaman <code>state_dict</code> kaydedilmelidir.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Model, optimizer ve scheduler birlikte kaydediliyor.</li>
+<li>Epoch ve adım sayısı dosyada.</li>
+<li>Rastgelelik durumları saklanıyor.</li>
+<li>Yükleme, kaydetme ile aynı sürümde test edildi.</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Derin öğrenmeyi klasik makine öğrenmesinden ayıran temel fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Klasik yaklaşımda öznitelikleri uzman tasarlar; derin öğrenmede ara temsiller veriden öğrenilir. Model, sınıflandırmayı kolaylaştıran hiyerarşiyi kendi kurar; öznitelik mühendisliğinin yerini mimari, kayıp ve veri artırma tasarımı alır.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Yapay zekâ, makine öğrenmesi ve derin öğrenme arasındaki ilişkiyi açıklayınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İç içe kümelerdir: derin öğrenme makine öğrenmesinin, makine öğrenmesi de yapay zekânın alt kümesidir. Her derin öğrenme modeli bir makine öğrenmesi yöntemidir; ancak her makine öğrenmesi yöntemi sinir ağı kullanmaz.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Derin öğrenmenin 2012 sonrasında patlamasını sağlayan üç etken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Veri hacminin milyonlarca etiketli örneğe çıkması, GPU'ların matris çarpımını paralel yaparak eğitimi hızlandırması ve ReLU, bırakma, normalizasyon gibi algoritmik iyileşmelerin derin ağları eğitilebilir kılması.</p>
+</details></div></div>
+
+<div class="soru"><p>4. <code>requires_grad</code> ve <code>backward()</code> ne işe yarar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> requires_grad=True olan tensörler için PyTorch hesaplama grafiğini kurar. backward() çağrısı, grafiği geriye doğru gezerek her parametrenin gradyanını .grad alanına yazar; optimizer bu gradyanlarla güncelleme yapar.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Bir derin öğrenme projesinin aşamalarını sıralayınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Problem tanımı ve başarı ölçütü, veri toplama ve doğrulama, ön işleme ve bölme, model tasarımı, eğitim, değerlendirme ve hata analizi, dağıtım ve izleme. Aşamalar arasında geri besleme vardır; değerlendirme sonucu veri veya mimariyi değiştirir.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Başarı ölçütünü yanlış seçmek neden pahalıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Model, ölçütü optimize eder; ölçüt iş hedefinin kötü bir vekiliyse model hedefi değil vekili iyileştirir. Dengesiz veride doğruluk seçmek, hiçbir pozitifi yakalamayan bir modeli başarılı gösterebilir.</p>
+</details></div></div>
+
+
+
+<div class="soru"><p>7. Derin Öğrenme Nedir? nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Derin öğrenme, ham veriden kademeli temsiller öğrenen çok katmanlı sinir ağlarının ortak adıdır.</p>
+</details></div></div>
+<div class="soru"><p>8. Yapay Zekâ, Makine Öğrenmesi, Derin Öğrenme neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Üç kavram iç içedir ama aynı şey değildir. Yapay zekâ, makinelerin insan zekâsı gerektiren görevleri yapmasını amaçlayan geniş alandır. Makine öğrenmesi bu alanın, kuralları elle yazmak yerine.</p>
+</details></div></div>
+<div class="soru"><p>9. Tarihsel Dalgalar hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Alan üç büyük dalga yaşadı. 1943'te McCulloch ve Pitts nöronu basit bir eşik birimi olarak modelledi. 1958'de Rosenblatt'ın algılayıcısı öğrenebilen ilk ağdı; ancak XOR gibi doğrusal ayrılamayan.</p>
+</details></div></div>
+<div class="soru"><p>10. Neden Şimdi? Üç Kolon konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Aynı matematik 1990'larda da biliniyordu. Patlamayı getiren üç etken aynı anda olgunlaştı. [3] Veri Dijital kamera, akıllı telefon ve web, etiketlenebilir veri hacmini milyonlarca örneğe çıkardı..</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="../icindekiler.html"><span>← Geri</span><strong>İçindekiler</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolumler/bolum_02.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 2</strong></a>
+</nav>
+</section>
+<section class="onizleme-bolum" id="onizleme-bolum-2">
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Makine Öğrenmesinden Derin Öğrenmeye</h1>
+<p class="bolum-baslik__ozet">Öğrenme türlerini, temsil öğrenmeyi, yanlılık–varyans dengesini, veri bölmeyi ve hiperparametre seçimini inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Üç öğrenme türünü problem türüne göre ayırt edebilecek,</li>
+<li>Öznitelik mühendisliği ile temsil öğrenmeyi karşılaştırabilecek,</li>
+<li>Yanlılık ve varyans belirtilerini eğri okumadan çıkarabilecek,</li>
+<li>Veriyi sızıntısız biçimde eğitim, doğrulama ve test olarak bölebilecek,</li>
+<li>Ölçekleme istatistiklerini doğru kümeden hesaplayabilecek,</li>
+<li>Hiperparametre aramasını doğrulama kümesiyle yürütebilecek.</li>
+</ul>
+</div>
+
+<section id="b2-konu-1">
+<h2>1. Öğrenmenin Üç Türü</h2>
+
+<p>Makine öğrenmesi, veriden kural çıkarma biçimine göre üçe ayrılır. Ayrım, kullanılan algoritmadan
+değil <strong>eldeki sinyalden</strong> doğar: etiket var mı, yok mu, yoksa yalnızca ödül mü var? <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img src="gorseller/sekil_2_1.svg" alt="Danışmanlı, danışmansız ve pekiştirmeli öğrenmenin şematik karşılaştırması." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Üç öğrenme türünün veri biçimi, tipik görevleri ve kayıp tanımları karşılaştırılır.</figcaption>
+</figure>
+<h3>Danışmanlı öğrenme</h3>
+<p>Her örneğin doğru cevabı vardır. Model, tahmin ile etiket arasındaki farkı küçültür. Sınıflandırma
+ve regresyon buraya girer; bu kitabın büyük bölümü bu türle ilgilidir.</p>
+<h3>Danışmansız öğrenme</h3>
+<p>Etiket yoktur; model verinin iç yapısını bulur. Kümeleme, boyut indirgeme ve yoğunluk kestirimi
+bu ailedendir. Otokodlayıcılar ve üretken modeller de çoğunlukla buraya yerleşir.</p>
+<h3>Pekiştirmeli öğrenme</h3>
+<p>Model bir ortamda eylem seçer, karşılığında ödül alır. Doğru cevap anında verilmez; model
+sonuçları deneyerek politika öğrenir.</p>
+
+</section>
+
+<section id="b2-konu-2">
+<h2>2. Öznitelik Mühendisliğinden Temsil Öğrenmeye</h2>
+
+<p>Klasik akışta öznitelikleri uzman tasarlar: kenar yoğunluğu, renk histogramı, metin için
+kelime frekansı. Bu öznitelikler bir kez kurulur ve her yeni problemde yeniden düşünülür. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<p>Derin öğrenmede temsil, etiketle birlikte öğrenilir. Ağ, sınıflandırmayı kolaylaştıran ara
+gösterimi kendi bulur. Bu, öznitelik mühendisliğini ortadan kaldırmaz; <em>yerini değiştirir</em>:
+artık mimariyi, kaybı ve veri artırmayı tasarlıyoruz.</p>
+<figure id="sekil-2-2">
+<img src="gorseller/sekil_2_2.svg" alt="Klasik öznitelik mühendisliği ile temsil öğrenme akışlarının karşılaştırması." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Solda elle tasarlanmış öznitelikler, sağda katmanlarda öğrenilen temsiller. Amaç aynı, yol farklı.</figcaption>
+</figure>
+
+</section>
+
+<section id="b2-konu-3">
+<h2>3. Yanlılık, Varyans ve Genelleme</h2>
+
+<p>Bir modelin eğitim verisinde iyi, yeni veride kötü olması aşırı öğrenmedir. Tersi, her iki yerde
+de kötü olması eksik öğrenmedir. İkisinin toplamı, modelin gerçek hatasını verir. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<p><strong>Yanlılık</strong>, modelin gerçek ilişkiyi temsil edememesinden doğar; çok basit model
+yüksek yanlılığa sahiptir. <strong>Varyans</strong>, eğitim verisindeki rastgeleliğe aşırı uyumdan
+doğar; çok karmaşık model yüksek varyansa sahiptir.</p>
+<figure id="sekil-2-3">
+<img src="gorseller/sekil_2_3.svg" alt="Yanlılık, varyans ve toplam hatanın model karmaşıklığıyla değişimini gösteren eğriler." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Model karmaşıklığı arttıkça yanlılık düşer, varyans yükselir; toplam hata en düşük olduğu noktada denge kurulur.</figcaption>
+</figure>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Hatanın hangi tarafta olduğunu anlamanın en hızlı yolu iki eğriyi birlikte okumaktır: eğitim
+kaybı düşük, doğrulama kaybı yüksekse varyans; ikisi de yüksekse yanlılık sorunu vardır.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-4">
+<h2>4. Veri Kümesi Kavramları</h2>
+
+<p>Derin öğrenmede veri üç parçaya ayrılır: eğitim, doğrulama ve test. Eğitim parametreleri
+günceller, doğrulama hiperparametre seçer, test yalnızca son kararı verir. Test kümesine bakarak
+model ayarlamak, sınav sorularını önceden görmek gibidir. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">veri_bolme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25</div>
+<pre><code><span class="kontrol">from</span> pathlib <span class="kontrol">import</span> Path
+
+<span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+<span class="kontrol">from</span> sklearn.model_selection <span class="kontrol">import</span> train_test_split
+
+rng = <span class="type">np</span>.random.<span class="fn">default_rng</span>(<span class="num">42</span>)
+
+n = <span class="num">5000</span>
+X = rng.<span class="fn">normal</span>(size=(n, <span class="num">12</span>))
+gercek_agirlik = rng.<span class="fn">normal</span>(size=<span class="num">12</span>)
+y = (X @ gercek_agirlik + rng.<span class="fn">normal</span>(scale=<span class="num">0.5</span>, size=n) &gt; <span class="num">0</span>).<span class="fn">astype</span>(<span class="type">int</span>)
+
+X_egitim, X_gecici, y_egitim, y_gecici = <span class="fn">train_test_split</span>(
+    X, y, test_size=<span class="num">0.4</span>, random_state=<span class="num">42</span>, stratify=y
+)
+
+X_dogrulama, X_test, y_dogrulama, y_test = <span class="fn">train_test_split</span>(
+    X_gecici, y_gecici, test_size=<span class="num">0.5</span>, random_state=<span class="num">42</span>, stratify=y_gecici
+)
+
+<span class="kontrol">for</span> ad, kume <span class="kw">in</span> ((<span class="str">"eğitim"</span>, X_egitim), (<span class="str">"doğrulama"</span>, X_dogrulama), (<span class="str">"test"</span>, X_test)):
+    <span class="fn">print</span>(f<span class="str">"{ad:10}: {kume.shape} pozitif oranı {y[:1].mean():.2f}"</span>)
+
+<span class="fn">print</span>(<span class="str">"Toplam örnek:"</span>, <span class="fn">len</span>(X))
+<span class="fn">print</span>(<span class="str">"Öznitelik  :"</span>, X.shape[<span class="num">1</span>])</code></pre>
+</div>
+</div>
+<h3>Veri kümesi kartı</h3>
+<p>Her veri kümesi için kısa bir kart tutulmalıdır: kaynak, toplanma tarihi, etiket tanımı, sınıf
+dağılımı, bilinen yanlılıklar ve lisans. Bu kart, altı ay sonra modelin neden şaşırtıcı davrandığını
+açıklayan tek belge olabilir.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">veri_karti.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+rng = <span class="type">np</span>.random.<span class="fn">default_rng</span>(<span class="num">0</span>)
+
+<span class="com"># Veri kümesi kartı: dağılım ve eksik değer özeti</span>
+X = rng.<span class="fn">normal</span>(size=(<span class="num">1000</span>, <span class="num">5</span>))
+X[rng.<span class="fn">random</span>(X.shape) &lt; <span class="num">0.03</span>] = <span class="type">np</span>.nan
+etiket = (X[:, <span class="num">0</span>] &gt; <span class="num">0</span>).<span class="fn">astype</span>(<span class="type">int</span>)
+
+<span class="fn">print</span>(<span class="str">"örnek sayısı :"</span>, X.shape[<span class="num">0</span>])
+<span class="fn">print</span>(<span class="str">"öznitelik    :"</span>, X.shape[<span class="num">1</span>])
+<span class="fn">print</span>(<span class="str">"sınıf dağılımı:"</span>, <span class="type">np</span>.<span class="fn">bincount</span>(etiket).<span class="fn">tolist</span>())
+<span class="fn">print</span>(<span class="str">"eksik oran   :"</span>, <span class="type">np</span>.<span class="fn">isnan</span>(X).<span class="fn">mean</span>(axis=<span class="num">0</span>).<span class="fn">round</span>(<span class="num">3</span>).<span class="fn">tolist</span>())
+
+<span class="com"># Eksik değerleri eğitim ortalamasıyla doldur</span>
+ortalamalar = <span class="type">np</span>.<span class="fn">nanmean</span>(X, axis=<span class="num">0</span>)
+X_dolu = <span class="type">np</span>.<span class="fn">where</span>(<span class="type">np</span>.<span class="fn">isnan</span>(X), ortalamalar, X)
+<span class="fn">print</span>(<span class="str">"doldurma sonrası eksik:"</span>, <span class="type">int</span>(<span class="type">np</span>.<span class="fn">isnan</span>(X_dolu).<span class="fn">sum</span>()))
+<span class="fn">print</span>(<span class="str">"ortalama kayması:"</span>, <span class="type">np</span>.<span class="fn">abs</span>(X_dolu.<span class="fn">mean</span>(<span class="num">0</span>) - ortalamalar).<span class="fn">max</span>().<span class="fn">round</span>(<span class="num">4</span>))</code></pre>
+</div>
+</div>
+
+</section>
+
+<section id="b2-konu-5">
+<h2>5. Ölçekleme ve Ön İşleme</h2>
+
+<p>Sinir ağları girdi ölçeğine duyarlıdır. Bir öznitelik 0–1, diğeri 0–100.000 aralığındaysa
+gradyanlar dengesizleşir. Çözüm, her özniteliği kendi istatistiğiyle normalize etmektir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">olcekleme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+X_egitim = <span class="type">np</span>.<span class="fn">array</span>([[<span class="num">120.0</span>, <span class="num">3.4</span>, <span class="num">1.0</span>], [<span class="num">340.0</span>, <span class="num">2.1</span>, <span class="num">0.0</span>], [<span class="num">90.0</span>, <span class="num">5.6</span>, <span class="num">1.0</span>]])
+X_test = <span class="type">np</span>.<span class="fn">array</span>([[<span class="num">200.0</span>, <span class="num">4.0</span>, <span class="num">0.0</span>]])
+
+ortalama = X_egitim.<span class="fn">mean</span>(axis=<span class="num">0</span>)
+std = X_egitim.<span class="fn">std</span>(axis=<span class="num">0</span>)
+std[std == <span class="num">0</span>] = <span class="num">1.0</span>
+
+X_egitim_olcekli = (X_egitim - ortalama) / std
+X_test_olcekli = (X_test - ortalama) / std
+
+<span class="fn">print</span>(<span class="str">"ortalama :"</span>, <span class="type">np</span>.<span class="fn">round</span>(ortalama, <span class="num">2</span>))
+<span class="fn">print</span>(<span class="str">"std      :"</span>, <span class="type">np</span>.<span class="fn">round</span>(std, <span class="num">2</span>))
+<span class="fn">print</span>(<span class="str">"eğitim   :\n"</span>, <span class="type">np</span>.<span class="fn">round</span>(X_egitim_olcekli, <span class="num">2</span>))
+<span class="fn">print</span>(<span class="str">"test     :"</span>, <span class="type">np</span>.<span class="fn">round</span>(X_test_olcekli, <span class="num">2</span>))
+
+<span class="com"># YANLIŞ: testin kendi istatistiğiyle ölçeklemek veri sızıntısıdır</span>
+yanlis = (X_test - X_test.<span class="fn">mean</span>(axis=<span class="num">0</span>)) / X_test.<span class="fn">std</span>(axis=<span class="num">0</span>)
+<span class="fn">print</span>(<span class="str">"sızıntılı :"</span>, <span class="type">np</span>.<span class="fn">round</span>(yanlis, <span class="num">2</span>))</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Ölçekleme istatistiklerini tüm veri üzerinden hesaplamak, test bilgisini eğitime sızdırır. Model
+gerçekte olduğundan iyi görünür. İstatistikler yalnızca eğitim kümesinden alınmalı, test kümesine
+<em>uygulanmalıdır</em>.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-6">
+<h2>6. Küçük Bir Uçtan Uca Örnek</h2>
+
+<p>Kavramları birleştirelim: sentetik veri üret, ölçekle, basit bir PyTorch modeli eğit, doğrulama
+ölçütünü raporla. Yirmi satırda tüm hattı görürüz.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ucdan_uca.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+<span class="kontrol">import</span> <span class="type">torch</span>
+<span class="kontrol">from</span> <span class="type">torch</span> <span class="kontrol">import</span> <span class="type">nn</span>
+<span class="kontrol">from</span> sklearn.model_selection <span class="kontrol">import</span> train_test_split
+<span class="kontrol">from</span> sklearn.metrics <span class="kontrol">import</span> roc_auc_score
+
+rng = <span class="type">np</span>.random.<span class="fn">default_rng</span>(<span class="num">7</span>)
+X = rng.<span class="fn">normal</span>(size=(<span class="num">4000</span>, <span class="num">10</span>))
+w = rng.<span class="fn">normal</span>(size=<span class="num">10</span>)
+y = (X @ w + rng.<span class="fn">normal</span>(scale=<span class="num">1.2</span>, size=<span class="num">4000</span>) &gt; <span class="num">0</span>).<span class="fn">astype</span>(<span class="type">np</span>.float32)
+
+X_e, X_g, y_e, y_g = <span class="fn">train_test_split</span>(X, y, test_size=<span class="num">0.25</span>, random_state=<span class="num">7</span>, stratify=y)
+
+mu, sd = X_e.<span class="fn">mean</span>(<span class="num">0</span>), X_e.<span class="fn">std</span>(<span class="num">0</span>)
+X_e = (X_e - mu) / sd
+X_g = (X_g - mu) / sd
+
+Xe = <span class="type">torch</span>.<span class="fn">tensor</span>(X_e, dtype=<span class="type">torch</span>.float32)
+ye = <span class="type">torch</span>.<span class="fn">tensor</span>(y_e).<span class="fn">reshape</span>(-<span class="num">1</span>, <span class="num">1</span>)
+Xg = <span class="type">torch</span>.<span class="fn">tensor</span>(X_g, dtype=<span class="type">torch</span>.float32)
+
+model = <span class="type">nn</span>.<span class="type">Sequential</span>(
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">10</span>, <span class="num">32</span>),
+    <span class="type">nn</span>.<span class="type">ReLU</span>(),
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">32</span>, <span class="num">1</span>),
+)
+
+kayip_fn = <span class="type">nn</span>.<span class="fn">BCEWithLogitsLoss</span>()
+<span class="type">optim</span> = <span class="type">torch</span>.<span class="type">optim</span>.<span class="fn">AdamW</span>(model.<span class="fn">parameters</span>(), lr=<span class="num">1e-2</span>, weight_decay=<span class="num">1e-3</span>)
+
+<span class="kontrol">for</span> adim <span class="kw">in</span> <span class="fn">range</span>(<span class="num">400</span>):
+    model.<span class="fn">train</span>()
+    <span class="type">optim</span>.<span class="fn">zero_grad</span>()
+    tahmin = <span class="fn">model</span>(Xe)
+    kayip = <span class="fn">kayip_fn</span>(tahmin, ye)
+    kayip.<span class="fn">backward</span>()
+    <span class="type">optim</span>.<span class="fn">step</span>()
+
+    <span class="kontrol">if</span> (adim + <span class="num">1</span>) % <span class="num">100</span> == <span class="num">0</span>:
+        model.<span class="fn">eval</span>()
+        <span class="kontrol">with</span> <span class="type">torch</span>.<span class="fn">no_grad</span>():
+            olasilik = <span class="type">torch</span>.<span class="fn">sigmoid</span>(<span class="fn">model</span>(Xg)).<span class="fn">numpy</span>().<span class="fn">ravel</span>()
+        auc = <span class="fn">roc_auc_score</span>(y_g, olasilik)
+        <span class="fn">print</span>(f<span class="str">"adım {adim + 1:4d} | kayıp {kayip.item():.4f} | doğrulama AUC {auc:.4f}"</span>)</code></pre>
+</div>
+</div>
+<h3>Raporlanacak üç sayı</h3>
+<p>Her deneyde en az üç sayı yazılmalıdır: eğitim kaybı, doğrulama ölçütü ve ölçütün hangi eşikte
+alındığı. Eşiği yazmayan bir rapor, altı ay sonra yeniden üretilemez.</p>
+
+</section>
+
+<section id="b2-konu-7">
+<h2>7. Hiperparametre Seçimi</h2>
+
+<p>Modelin kendi öğrendiği değerlere parametre denir; bizim seçtiğimiz değerlere hiperparametre.
+Öğrenme oranı, katman genişliği, yığın boyutu, düzenlileştirme katsayısı hiperparametredir.</p>
+<p>Seçim yöntemi basittir: doğrulama kümesinde ölç, en iyisini seç, test kümesine dokunma. Izgara
+arama tüm kombinasyonları dener; rastgele arama aynı bütçeyle daha geniş alanı tarar ve genellikle
+daha iyi sonuç verir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hiperparametre.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49</div>
+<pre><code><span class="kontrol">import</span> itertools
+<span class="kontrol">import</span> random
+
+<span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+random.<span class="fn">seed</span>(<span class="num">0</span>)
+<span class="type">np</span>.random.<span class="fn">seed</span>(<span class="num">0</span>)
+
+uzay = {
+    <span class="str">"ogrenme_orani"</span>: [<span class="num">1e-4</span>, <span class="num">3e-4</span>, <span class="num">1e-3</span>, <span class="num">3e-3</span>, <span class="num">1e-2</span>],
+    <span class="str">"katman_genisligi"</span>: [<span class="num">32</span>, <span class="num">64</span>, <span class="num">128</span>, <span class="num">256</span>],
+    <span class="str">"yigin"</span>: [<span class="num">16</span>, <span class="num">32</span>, <span class="num">64</span>, <span class="num">128</span>],
+    <span class="str">"birakma"</span>: [<span class="num">0.0</span>, <span class="num">0.2</span>, <span class="num">0.4</span>],
+}
+
+
+<span class="kontrol">def</span> sahte_dogrulama(hiper):
+    <span class="com"># Gerçek projede burada model eğitilir ve doğrulama ölçütü döner.</span>
+    temel = <span class="num">0.80</span>
+    ceza = <span class="fn">abs</span>(<span class="type">np</span>.<span class="fn">log10</span>(hiper[<span class="str">"ogrenme_orani"</span>] / <span class="num">1e-3</span>)) * <span class="num">0.03</span>
+    ceza += <span class="fn">abs</span>(hiper[<span class="str">"birakma"</span>] - <span class="num">0.2</span>) * <span class="num">0.05</span>
+    odul = <span class="type">np</span>.<span class="fn">log2</span>(hiper[<span class="str">"katman_genisligi"</span>] / <span class="num">32</span>) * <span class="num">0.01</span>
+    gurultu = <span class="type">np</span>.random.<span class="fn">normal</span>(scale=<span class="num">0.004</span>)
+    <span class="kontrol">return</span> temel - ceza + odul + gurultu
+
+
+<span class="com"># Izgara arama: tüm kombinasyonlar</span>
+kombinasyonlar = <span class="type">list</span>(itertools.<span class="fn">product</span>(*uzay.<span class="fn">values</span>()))
+<span class="fn">print</span>(<span class="str">"Izgara boyutu:"</span>, <span class="fn">len</span>(kombinasyonlar))
+
+en_iyi = (-<span class="num">1</span>, <span class="kw">None</span>)
+<span class="kontrol">for</span> degerler <span class="kw">in</span> kombinasyonlar:
+    hiper = <span class="type">dict</span>(<span class="fn">zip</span>(uzay.<span class="fn">keys</span>(), degerler))
+    skor = <span class="fn">sahte_dogrulama</span>(hiper)
+    <span class="kontrol">if</span> skor &gt; en_iyi[<span class="num">0</span>]:
+        en_iyi = (skor, hiper)
+
+<span class="fn">print</span>(<span class="str">"Izgara en iyi:"</span>, <span class="fn">round</span>(en_iyi[<span class="num">0</span>], <span class="num">4</span>), en_iyi[<span class="num">1</span>])
+
+<span class="com"># Rastgele arama: aynı bütçe, daha geniş alan</span>
+en_iyi_r = (-<span class="num">1</span>, <span class="kw">None</span>)
+<span class="kontrol">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="num">40</span>):
+    hiper = {k: random.<span class="fn">choice</span>(v) <span class="kontrol">for</span> k, v <span class="kw">in</span> uzay.<span class="fn">items</span>()}
+    skor = <span class="fn">sahte_dogrulama</span>(hiper)
+    <span class="kontrol">if</span> skor &gt; en_iyi_r[<span class="num">0</span>]:
+        en_iyi_r = (skor, hiper)
+
+<span class="fn">print</span>(<span class="str">"Rastgele en iyi:"</span>, <span class="fn">round</span>(en_iyi_r[<span class="num">0</span>], <span class="num">4</span>), en_iyi_r[<span class="num">1</span>])
+<span class="fn">print</span>(<span class="str">"Test kümesi hâlâ kullanılmadı."</span>)</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Kampanya yanıt modeli</p>
+<p>Nehir Bilişim A.Ş.'nin pazarlama ekibi, 240.000 müşterilik bir listeye kampanya göndermek
+istiyordu. Klasik model, uzmanın seçtiği 26 öznitelikle çalışıyor ve %4,1 yanıt oranı öngörüyordu.</p>
+<p>Veri ekibinden <strong>Kerem Şahbaz</strong> ham olay kayıtlarını (tıklama, oturum süresi, sayfa
+sırası) doğrudan bir dizi modeline verdi. Öznitelik tasarımı yerine, olay dizisini temsil eden bir
+gömme katmanı kullanıldı.</p>
+<p>Doğrulama AUC'si 0,71'den 0,79'a çıktı. Ancak iş ölçütü yanıt oranıydı: ilk %10'luk dilimde
+yanıt oranı %4,1'den %7,3'e yükseldi. Aynı bütçeyle neredeyse iki kat dönüşüm.</p>
+<p><strong>Sonuç:</strong> Öznitelik mühendisliği terk edilmedi; kimlik ve zaman öznitelikleri
+korundu, geri kalanı modelin öğrenmesine bırakıldı. Kerem'in notu: “Temsil öğrenme, uzmanı işten
+atmaz; uzmanın dikkatini doğru yere taşır.”</p>
+</div>
+
+</section>
+
+<section id="b2-konu-8">
+<h2>8. Süreç Yönetimi: CRISP-DM ve Deney Defteri</h2>
+
+<p>Bir modelin başarısı, yalnızca mimariye ve optimizasyona bağlı değildir. Hangi verinin
+kullanıldığı, bölmenin nasıl yapıldığı, deneyin hangi ayarlarla tekrar edilebildiği de sonucun
+parçasıdır. CRISP-DM (Cross-Industry Standard Process for Data Mining), bu dağınık işleri altı
+aşamalı bir döngüye oturtur: işi anlama, veriyi anlama, veri hazırlama, modelleme,
+değerlendirme ve yayına alma. Aşamalar doğrusal değildir; değerlendirmede ortaya çıkan bir
+sorun, veri hazırlama aşamasına geri dönüş gerektirebilir.</p>
+
+<p>Derin öğrenme projelerinde en çok atlanan aşama "işi anlama"dır. "Kredi başvurusunda
+temerrüdü tahmin et" isteği, teknik olarak ikili sınıflandırma gibi görünür; oysa gerçek soru
+"hangi hata türü daha pahalı" sorusudur. Yanlış onayın maliyeti ile yanlış reddin maliyeti aynı
+değilse, doğruluk (accuracy) yanlış ölçüttür. İş hedefi netleşmeden seçilen kayıp fonksiyonu,
+modeli teknik olarak iyi ama iş açısından zararlı kılabilir. Bu yüzden ilk toplantıda ölçüt,
+eşik ve kabul koşulu yazılı hâle getirilir.</p>
+
+<h3>Elle hesap: tabakalı bölmenin sayıları</h3>
+
+<p>10.000 müşteri kaydı ve %12'lik bir pozitif sınıf oranı düşünelim. %70/%15/%15 bölme
+uygulandığında eğitim kümesi 7.000, doğrulama 1.500, test 1.500 örnek içerir. Tabakalı
+bölmede her kümedeki pozitif sayısı aynı oranı korur: eğitimde <code>7.000 × 0,12 = 840</code>,
+doğrulamada <code>1.500 × 0,12 = 180</code>, testte yine 180. Rastgele bölmede bu sayılar
+sapabilir; 180 pozitiflik bir doğrulama kümesinde 160'a düşerse, azınlık sınıfının ölçütleri
+±%5 hata payıyla titreşir. Beş katlı çapraz doğrulamada her kat 2.000 örnek ve 240 pozitif
+içerir; bu, tek bölmeden daha dengeli bir kestirim sağlar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — CRISP-DM aşamaları ve teslim edilebilirler</caption>
+<thead><tr><th>Aşama</th><th>Soru</th><th>Teslim</th></tr></thead>
+<tbody>
+<tr><td>İşi anlama</td><td>Hangi karar, hangi maliyetle iyileşecek?</td><td>Ölçüt ve kabul eşiği</td></tr>
+<tr><td>Veriyi anlama</td><td>Hedefle ilişkili değişkenler güvenilir mi?</td><td>Veri sözlüğü, eksiklik raporu</td></tr>
+<tr><td>Veri hazırlama</td><td>Dönüşümler sızıntısız mı?</td><td>Eğitim hattı, bölme kaydı</td></tr>
+<tr><td>Modelleme</td><td>Hangi mimari, hangi hiperparametre?</td><td>Deney kayıtları, ağırlıklar</td></tr>
+<tr><td>Değerlendirme</td><td>Test sonucu kabul eşiğini geçiyor mu?</td><td>Metrik tablosu, hata analizi</td></tr>
+<tr><td>Yayına alma</td><td>İzleme ve geri alma hazır mı?</td><td>Servis, pano, sürüm etiketi</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Çalışır örnek: sızıntısız bölme</h3>
+
+<p>Aşağıdaki betik, sabit tohumla tabakalı bölme yapar ve her kümedeki sınıf sayısını yazdırır.
+Ölçekleme ve eksik değer doldurma yalnızca eğitim kümesinden öğrenilir; doğrulama ve test
+kümelerine yalnızca dönüşüm uygulanır. Bu ayrım, veri sızıntısını önlemenin en basit yoludur.</p>
+
+<div class="kod-blok" id="crisp_bolme_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">crisp_bolme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+rng = np.random.<span class="fn">default_rng</span>(<span class="num">42</span>)
+n = <span class="num">10_000</span>
+y = (rng.random(n) &lt; <span class="num">0.12</span>).astype(<span class="type">int</span>)
+
+<span class="kontrol">def</span> tabakali_bol(y, oranlar=(<span class="num">0.70</span>, <span class="num">0.15</span>, <span class="num">0.15</span>), tohum=<span class="num">7</span>):
+    r = np.random.<span class="fn">default_rng</span>(tohum)
+    parcalar = []
+    <span class="kontrol">for</span> sinif <span class="kw">in</span> np.<span class="fn">unique</span>(y):
+        idx = np.<span class="fn">flatnonzero</span>(y == sinif)
+        r.<span class="fn">shuffle</span>(idx)
+        n1 = <span class="fn">int</span>(<span class="fn">round</span>(<span class="fn">len</span>(idx) * oranlar[<span class="num">0</span>]))
+        n2 = <span class="fn">int</span>(<span class="fn">round</span>(<span class="fn">len</span>(idx) * (oranlar[<span class="num">0</span>] + oranlar[<span class="num">1</span>])))
+        parcalar.<span class="fn">append</span>((idx[:n1], idx[n1:n2], idx[n2:]))
+    <span class="kontrol">return</span> [np.<span class="fn">concatenate</span>(p) <span class="kontrol">for</span> p <span class="kw">in</span> <span class="fn">zip</span>(*parcalar)]
+
+<span class="kontrol">for</span> ad, idx <span class="kw">in</span> <span class="fn">zip</span>((<span class="str">"eğitim"</span>, <span class="str">"doğrulama"</span>, <span class="str">"test"</span>),
+                     <span class="fn">tabakali_bol</span>(y)):
+    poz = <span class="fn">int</span>(y[idx].<span class="fn">sum</span>())
+    <span class="fn">print</span>(f<span class="str">"{ad:&lt;10} n={len(idx):&gt;5} pozitif={poz:&gt;4} oran={poz/len(idx):.3f}"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktıda üç kümenin pozitif oranı da 0,120 dolayında çıkar; fark yalnızca yuvarlamadan gelir.
+Eğitim kümesindeki 840 pozitif, modelin gerçekten gördüğü örnek sayısıdır. Doğrulama kümesi
+hiperparametre seçiminde kullanılır, test kümesi ise son rapor için bir kez açılır. Test
+kümesine bakıp hiperparametre değiştirmek, testi de doğrulama kümesine dönüştürür ve raporlanan
+başarıyı iyimser kılar.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Ölçekleyiciyi tüm veriye uydurmak</p>
+<p><code>StandardScaler</code> tüm veri kümesine uydurulup sonra bölme yapılırsa, test
+kümesinin ortalaması ve standart sapması eğitime sızar. Sızıntı, özellikle küçük veri
+kümelerinde doğruluğu birkaç puan şişirir. Doğrusu: bölmeyi önce yapmak, ölçekleyiciyi yalnızca
+eğitim kümesinde <code>fit</code> etmek, diğer kümelerde yalnızca <code>transform</code>
+çağırmaktır. Aynı kural hedef kodlama ve eksik değer doldurma için de geçerlidir.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-9">
+<h2>9. Model Karşılaştırmada İstatistiksel Belirsizlik</h2>
+
+<p>İki modelin doğruluğu %88,1 ve %90,2 çıktığında hangisinin daha iyi olduğu sanıldığı kadar
+açık değildir. Bu sayılar sonlu bir test kümesinden tahmin edilmiştir; her tahminin bir hata
+payı vardır. Tek bir bölme üzerinde ölçülen fark, farklı bir bölmede tersine dönebilir. Bu
+yüzden model karşılaştırması, nokta tahmini yerine aralık tahminiyle yapılır. Ölçütün standart
+hatası, gözlenen farkın gürültüden mi yoksa gerçek bir üstünlükten mi geldiğini ayırt etmeye
+yarar.</p>
+
+<p>Yaygın yaklaşım k-katlı çapraz doğrulamadır. Her kat ayrı bir doğruluk üretir; bu beş sayı
+ortalamanın ve standart sapmanın kestirimidir. Standart hata <code>s / √k</code> ile bulunur.
+%95 güven aralığı için küçük örneklemde t çarpanı kullanılır: 5 kat için serbestlik derecesi 4,
+t değeri 2,776'dır. Eşleştirilmiş testlerde ise aynı katlardaki farklar alınır; bu, katlar
+arası zorluk farkını eler ve daha dar bir aralık verir.</p>
+
+<h3>Elle hesap: güven aralığı</h3>
+
+<p>Beş katın doğrulukları 0,881; 0,902; 0,877; 0,895 ve 0,889 olsun. Toplam 4,444, ortalama
+<code>0,8888</code>'dir. Sapmalar −0,0078; +0,0132; −0,0118; +0,0062 ve +0,0002'dir. Kareler
+toplamı 4,128×10⁻⁴, örneklem varyansı <code>4,128×10⁻⁴ / 4 = 1,032×10⁻⁴</code>, standart
+sapma 0,01016'dır. Standart hata <code>0,01016 / √5 = 0,00454</code> olur. %95 aralık
+<code>0,8888 ± 2,776 × 0,00454</code>, yani <code>0,8888 ± 0,0126</code>; alt sınır 0,8762,
+üst sınır 0,9014'tür.</p>
+
+<p>Bu aralığın genişliği 2,5 puandır. Rakip model 0,895 doğrulukla bu aralığın içinde kalıyorsa,
+"bizim model daha iyi" iddiası veriyle desteklenmez. Aralığı daraltmanın yolu kat sayısını
+artırmak veya test kümesini büyütmektir; aralık <code>1/√n</code> hızıyla daralır. Dört kat
+fazla veri, aralığı yarıya indirir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Beş katlı çapraz doğrulama özeti</caption>
+<thead><tr><th>Kat</th><th>Doğruluk</th><th>Sapma</th><th>Sapma karesi</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0,881</td><td>−0,0078</td><td>6,08×10⁻⁵</td></tr>
+<tr><td>2</td><td>0,902</td><td>+0,0132</td><td>1,74×10⁻⁴</td></tr>
+<tr><td>3</td><td>0,877</td><td>−0,0118</td><td>1,39×10⁻⁴</td></tr>
+<tr><td>4</td><td>0,895</td><td>+0,0062</td><td>3,84×10⁻⁵</td></tr>
+<tr><td>5</td><td>0,889</td><td>+0,0002</td><td>4,0×10⁻⁸</td></tr>
+<tr><td><strong>Ortalama</strong></td><td><strong>0,8888</strong></td><td>—</td><td><strong>4,13×10⁻⁴</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Çalışır örnek: aralık ve eşleştirilmiş fark</h3>
+
+<div class="kod-blok" id="metrik_belirsizlik_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">metrik_belirsizlik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+a = np.array([<span class="num">0.881</span>, <span class="num">0.902</span>, <span class="num">0.877</span>, <span class="num">0.895</span>, <span class="num">0.889</span>])
+b = np.array([<span class="num">0.874</span>, <span class="num">0.896</span>, <span class="num">0.881</span>, <span class="num">0.890</span>, <span class="num">0.885</span>])
+t4 = <span class="num">2.776</span>
+
+<span class="kontrol">def</span> aralik(x):
+    ort = x.<span class="fn">mean</span>()
+    sh = x.<span class="fn">std</span>(ddof=<span class="num">1</span>) / np.<span class="fn">sqrt</span>(<span class="fn">len</span>(x))
+    <span class="kontrol">return</span> ort, ort - t4 * sh, ort + t4 * sh
+
+<span class="kontrol">for</span> ad, x <span class="kw">in</span> ((<span class="str">"A"</span>, a), (<span class="str">"B"</span>, b)):
+    ort, alt, ust = <span class="fn">aralik</span>(x)
+    <span class="fn">print</span>(f<span class="str">"{ad}: {ort:.4f}  GA=[{alt:.4f}, {ust:.4f}]"</span>)
+
+fark = a - b
+ort, alt, ust = <span class="fn">aralik</span>(fark)
+<span class="fn">print</span>(f<span class="str">"fark: {ort:+.4f}  GA=[{alt:+.4f}, {ust:+.4f}]"</span>)
+<span class="fn">print</span>(<span class="str">"sıfırı içeriyor mu:"</span>, alt &lt;= <span class="num">0</span> &lt;= ust)</code></pre>
+</div>
+</div>
+
+<p>Çıktıda A modelinin aralığı [0,8762; 0,9014], B'nin aralığı ise [0,8719; 0,8961] olur.
+Aralıklar geniş ölçüde örtüşür; tek başına bu bakış "A daha iyi" demeye yetmez. Eşleştirilmiş
+farkın ortalaması +0,0064, aralığı [−0,0018; +0,0146] çıkar. Aralık sıfırı içerdiği için fark
+istatistiksel olarak belirsizdir. Aynı veride farkın işareti katlara göre değişiyorsa, model
+seçimini mimariye değil, daha büyük bir doğrulama kümesine dayandırmak gerekir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Test kümesini tekrar tekrar kullanmak</p>
+<p>Her yeni denemede test kümesine bakıp "bu sefer geçti" demek, testi bir doğrulama kümesine
+çevirir. On deneme sonunda en iyi görünen sonuç, gerçek başarıdan sistematik olarak yüksektir.
+Doğru akış: seçimleri doğrulama kümesinde yapmak, test kümesini tek seferlik onay için
+saklamak, sonucu güven aralığıyla birlikte raporlamak.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-10">
+<h2>10. Öğrenme Eğrisi Teşhisi</h2>
+
+<p>Eğitim kaybı tek başına çok az şey söyler; asıl bilgi, eğitim ve doğrulama kayıplarının birlikte
+izlenmesindedir. İki eğri arasındaki fark, modelin ezberlemeye mi başladığını yoksa hâlâ öğrenmediğini
+mi gösterir. Bu yüzden her epoch'ta hem eğitim hem doğrulama kaybı kaydedilmeli, grafikleri yan yana
+çizilmelidir.</p>
+<p>Dört tipik desen vardır. Birincisi, iki eğrinin de yüksek ve yatay kalmasıdır: model yetersiz
+kapasitededir veya öğrenme oranı çok küçüktür. İkincisi, ikisinin de düşmesi ve yakın kalmasıdır:
+sağlıklı eğitim. Üçüncüsü, eğitimin düşerken doğrulamanın yükselmesidir: aşırı öğrenme. Dördüncüsü,
+doğrulamanın erken düşüp sonra dalgalanmasıdır: öğrenme oranı çok büyük veya doğrulama kümesi çok
+küçüktür.</p>
+<p>Sayısal bir örnek: sekiz epoch boyunca eğitim kaybı
+<code>(2,30, 1,20, 0,80, 0,60, 0,50, 0,45, 0,42, 0,40)</code>, doğrulama kaybı
+<code>(2,40, 1,30, 0,90, 0,75, 0,80, 0,90, 1,00, 1,10)</code> olsun. Dördüncü epoch'ta doğrulama
+en düşük değerine (<code>0,75</code>) iner; sonrasında eğitim düşmeye devam ederken doğrulama
+yükselir. Fark, dördüncü epoch'ta <code>0,15</code> iken sekizinci epoch'ta <code>0,70</code>'e
+çıkar. Bu, klasik aşırı öğrenme imzasıdır; en iyi model dördüncü epoch'taki modeldir.</p>
+<p>Farkın mutlak değeri tek başına yeterli değildir; ölçeğe göre yorumlanmalıdır. Kayıp
+<code>0,01</code> iken <code>0,05</code> fark büyüktür; kayıp <code>5,0</code> iken aynı fark küçüktür.
+Bu yüzden göreli fark <code>(L<sub>val</sub> − L<sub>train</sub>)/L<sub>train</sub></code> daha
+bilgilendirici olabilir. Ayrıca doğrulama kaybının gürültülü olduğu durumlarda tek bir sıçramaya
+değil, üç-dört epoch'luk eğilime bakılmalıdır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">egri_teshis.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+egitim <span class="op">=</span> <span class="type">np</span>.<span class="fn">array</span>([<span class="num">2.30</span>, <span class="num">1.20</span>, <span class="num">0.80</span>, <span class="num">0.60</span>, <span class="num">0.50</span>, <span class="num">0.45</span>, <span class="num">0.42</span>, <span class="num">0.40</span>])
+dogrulama <span class="op">=</span> <span class="type">np</span>.<span class="fn">array</span>([<span class="num">2.40</span>, <span class="num">1.30</span>, <span class="num">0.90</span>, <span class="num">0.75</span>, <span class="num">0.80</span>, <span class="num">0.90</span>, <span class="num">1.00</span>, <span class="num">1.10</span>])
+
+fark <span class="op">=</span> dogrulama <span class="op">-</span> egitim
+en_iyi <span class="op">=</span> <span class="fn">int</span>(dogrulama.<span class="fn">argmin</span>()) <span class="op">+</span> <span class="num">1</span>
+
+<span class="fn">print</span>(f"{<span class="str">'epoch'</span>:&gt;5} {<span class="str">'eğitim'</span>:&gt;8} {<span class="str">'doğrulama'</span>:&gt;10} {<span class="str">'fark'</span>:&gt;8}")
+<span class="kontrol">for</span> i, (t, v) <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="fn">zip</span>(egitim, dogrulama), start<span class="op">=</span><span class="num">1</span>):
+    <span class="fn">print</span>(f"{i:5d} {t:8.2f} {v:10.2f} {v <span class="op">-</span> t:8.2f}")
+
+<span class="fn">print</span>(<span class="str">"en iyi epoch:"</span>, en_iyi, <span class="str">"| en düşük doğrulama:"</span>, dogrulama.<span class="fn">min</span>())
+<span class="fn">print</span>(<span class="str">"son fark:"</span>, <span class="fn">round</span>(<span class="fn">fark</span>[<span class="op">-</span><span class="num">1</span>], <span class="num">3</span>), <span class="str">"| göreli:"</span>, <span class="fn">round</span>(<span class="fn">fark</span>[<span class="op">-</span><span class="num">1</span>] <span class="op">/</span> <span class="fn">egitim</span>[<span class="op">-</span><span class="num">1</span>], <span class="num">2</span>))
+
+<span class="kontrol">if</span> <span class="fn">fark</span>[<span class="op">-</span><span class="num">1</span>] <span class="op">&gt;</span> <span class="num">0.2</span> <span class="kw">and</span> <span class="fn">dogrulama</span>[<span class="op">-</span><span class="num">1</span>] <span class="op">&gt;</span> <span class="fn">dogrulama</span>[en_iyi <span class="op">-</span> <span class="num">1</span>]:
+    teshis <span class="op">=</span> <span class="str">"aşırı öğrenme: erken durdur"</span>
+<span class="kontrol">elif</span> <span class="fn">egitim</span>[<span class="op">-</span><span class="num">1</span>] <span class="op">&gt;</span> <span class="num">1.0</span>:
+    teshis <span class="op">=</span> <span class="str">"yetersiz öğrenme: kapasite veya oran"</span>
+<span class="kontrol">else</span>:
+    teshis <span class="op">=</span> <span class="str">"sağlıklı veya hafif sapma"</span>
+<span class="fn">print</span>(<span class="str">"teşhis:"</span>, teshis)
+
+<span class="com"># Erken durdurma ile geri alma</span>
+en_iyi_agirlik_epoch <span class="op">=</span> en_iyi
+<span class="fn">print</span>(<span class="str">"kullanılacak model epoch:"</span>, en_iyi_agirlik_epoch)</code></pre>
+</div>
+</div>
+<p>Çıktıda farkın dördüncü epoch'tan sonra büyüdüğü ve göreli farkın <code>0,70/0,40 = 1,75</code>
+gibi yüksek bir değere ulaştığı görülür. Betiğin teşhisi "aşırı öğrenme: erken durdur" çıkar.
+Gerçek eğitimde bu, dördüncü epoch'un ağırlıklarının saklanması ve sonraki epoch'ların yok sayılması
+anlamına gelir. Erken durdurma, düzenlileştirmenin en ucuz biçimidir; ek parametre gerektirmez,
+yalnızca doğrulama kaybını izler.</p>
+<p>Eğri teşhisinde bir tuzak, doğrulama kaybının eğitim kaybından her zaman yüksek olmasını beklemektir.
+Dropout ve veri artırma eğitim sırasında aktiftir; bu yüzden eğitim kaybı yapay olarak yüksek görünebilir
+ve doğrulama kaybı ondan düşük çıkabilir. Karşılaştırma yaparken her iki ölçümün de aynı modda
+(eğitim/çıkarım) alındığından emin olunmalıdır. Aksi hâlde "doğrulama daha iyi" yanılsaması doğar.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.2 — Eğri desenleri ve müdahaleler</caption>
+<thead><tr><th>Desen</th><th>Yorum</th><th>İlk müdahale</th></tr></thead>
+<tbody>
+<tr><td>İkisi de yüksek, yatay</td><td>Yetersiz öğrenme</td><td>Kapasiteyi/oranı artır</td></tr>
+<tr><td>İkisi de düşük, yakın</td><td>Sağlıklı</td><td>Devam et</td></tr>
+<tr><td>Eğitim düşer, doğrulama yükselir</td><td>Aşırı öğrenme</td><td>Erken durdur, düzenlileştir</td></tr>
+<tr><td>Doğrulama dalgalı</td><td>Gürültü / büyük oran</td><td>Oranı düşür, doğrulamayı büyüt</td></tr>
+<tr><td>Eğitim sıfıra yakın</td><td>Ezberleme</td><td>Veri artır, dropout ekle</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Yalnızca eğitim kaybına bakıp "model öğreniyor" demek, aşırı öğrenmeyi tamamen gizler; eğitim
+kaybı sıfıra inerken doğrulama kaybı yükselebilir. İkinci hata, doğrulama kümesini çok küçük tutmaktır;
+birkaç yüz örnekte kayıp eğrisi testere dişi çizer ve erken durdurma yanlış yerde tetiklenir.
+Üçüncüsü, en iyi epoch'u seçerken test kümesini kullanmaktır; bu, test bilgisinin modele sızmasıdır
+ve raporlanan başarımı olduğundan yüksek gösterir.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-11">
+<h2>11. Hiperparametre Araması ve Bütçe</h2>
+
+<p>Hiperparametre araması, sınırlı bir hesaplama bütçesiyle en iyi ayarı bulma problemidir. Bütçe
+genellikle "kaç deneme × deneme başına kaç epoch" olarak ölçülür. 20 deneme ve 30 epoch, 600
+epoch'luk bir bütçe demektir. Bu bütçeyi ızgara araması, rastgele arama veya ardışık yarıya indirme
+(successive halving) arasında paylaştırmak, sonucu doğrudan etkiler.</p>
+<p>Izgara araması, her hiperparametre için sabit değerler seçer ve tüm kombinasyonları dener.
+Üç parametre ve beşer değer <code>5³ = 125</code> deneme eder. Rastgele arama ise her denemede
+değerleri dağılımdan örnekler. Aynı 20 denemede ızgara yalnızca 20 kombinasyon görürken rastgele
+arama, her parametrede 20 farklı değer görme şansına sahiptir. Yüksek boyutlu uzaylarda bu fark
+belirleyicidir; çünkü önemli parametre az sayıdaysa, rastgele arama onları daha hızlı keşfeder.</p>
+<p>Elle bir örnek: öğrenme oranı <code>1e−4</code> ile <code>1e−2</code> arasında logaritmik,
+ağırlık cezası <code>1e−5</code> ile <code>1e−2</code> arasında logaritmik aranacak. Izgara
+<code>{1e−4, 1e−3, 1e−2} × {1e−5, 1e−4, 1e−3}</code> dokuz nokta verir. Rastgele arama dokuz
+noktada bu ızgaranın dışında değerler de görür; örneğin <code>3,2e−4</code> ve <code>2,1e−4</code>
+gibi ara değerler. Eğer optimum bu ara değerdeyse, ızgara onu hiç göremez.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hiperparametre.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+rng <span class="op">=</span> <span class="type">np</span>.random.<span class="fn">default_rng</span>(<span class="num">7</span>)
+
+<span class="kontrol">def</span> <span class="fn">hedef</span>(lr, wd):
+    <span class="com"># log uzayda optimum: lr=3e-4, wd=3e-5</span>
+    <span class="kontrol">return</span> ((<span class="type">np</span>.<span class="fn">log10</span>(lr) <span class="op">+</span> <span class="num">3.52</span>) <span class="op">**</span> <span class="num">2</span>
+            <span class="op">+</span> <span class="num">0.7</span> <span class="op">*</span> (<span class="type">np</span>.<span class="fn">log10</span>(wd) <span class="op">+</span> <span class="num">4.52</span>) <span class="op">**</span> <span class="num">2</span>
+            <span class="op">+</span> <span class="num">0.02</span> <span class="op">*</span> rng.<span class="fn">normal</span>())
+
+lr_grid <span class="op">=</span> <span class="type">np</span>.<span class="fn">array</span>([<span class="num">1e-4</span>, <span class="num">1e-3</span>, <span class="num">1e-2</span>])
+wd_grid <span class="op">=</span> <span class="type">np</span>.<span class="fn">array</span>([<span class="num">1e-5</span>, <span class="num">1e-4</span>, <span class="num">1e-3</span>])
+izgara <span class="op">=</span> [(lr, wd, <span class="fn">hedef</span>(lr, wd)) <span class="kontrol">for</span> lr <span class="kw">in</span> lr_grid <span class="kontrol">for</span> wd <span class="kw">in</span> wd_grid]
+
+lr_rast <span class="op">=</span> <span class="num">10</span> <span class="op">**</span> rng.<span class="fn">uniform</span>(<span class="op">-</span><span class="num">4</span>, <span class="op">-</span><span class="num">2</span>, <span class="num">9</span>)
+wd_rast <span class="op">=</span> <span class="num">10</span> <span class="op">**</span> rng.<span class="fn">uniform</span>(<span class="op">-</span><span class="num">5</span>, <span class="op">-</span><span class="num">3</span>, <span class="num">9</span>)
+rastgele <span class="op">=</span> [(lr, wd, <span class="fn">hedef</span>(lr, wd)) <span class="kontrol">for</span> lr, wd <span class="kw">in</span> <span class="fn">zip</span>(lr_rast, wd_rast)]
+
+en_iyi_izgara <span class="op">=</span> <span class="fn">min</span>(izgara, key<span class="op">=</span><span class="kw">lambda</span> x: <span class="fn">x</span>[<span class="num">2</span>])
+en_iyi_rast <span class="op">=</span> <span class="fn">min</span>(rastgele, key<span class="op">=</span><span class="kw">lambda</span> x: <span class="fn">x</span>[<span class="num">2</span>])
+
+<span class="fn">print</span>(<span class="str">"ızgara en iyi :"</span>, f"lr={<span class="fn">en_iyi_izgara</span>[<span class="num">0</span>]:.2e} wd={<span class="fn">en_iyi_izgara</span>[<span class="num">1</span>]:.2e} "
+                         f"skor={<span class="fn">en_iyi_izgara</span>[<span class="num">2</span>]:.4f}")
+<span class="fn">print</span>(<span class="str">"rastgele en iyi:"</span>, f"lr={<span class="fn">en_iyi_rast</span>[<span class="num">0</span>]:.2e} wd={<span class="fn">en_iyi_rast</span>[<span class="num">1</span>]:.2e} "
+                          f"skor={<span class="fn">en_iyi_rast</span>[<span class="num">2</span>]:.4f}")
+<span class="fn">print</span>(<span class="str">"gerçek optimum : lr=3.02e-04 wd=3.02e-05 skor=0.0000"</span>)
+
+<span class="com"># Ardışık yarıya indirme: 8 deneme, 3 tur</span>
+denemeler <span class="op">=</span> [(lr, wd, <span class="fn">hedef</span>(lr, wd)) <span class="kontrol">for</span> lr, wd <span class="kw">in</span>
+             <span class="fn">zip</span>(<span class="num">10</span> <span class="op">**</span> rng.<span class="fn">uniform</span>(<span class="op">-</span><span class="num">4</span>, <span class="op">-</span><span class="num">2</span>, <span class="num">8</span>), <span class="num">10</span> <span class="op">**</span> rng.<span class="fn">uniform</span>(<span class="op">-</span><span class="num">5</span>, <span class="op">-</span><span class="num">3</span>, <span class="num">8</span>))]
+kalan <span class="op">=</span> <span class="fn">sorted</span>(denemeler, key<span class="op">=</span><span class="kw">lambda</span> x: <span class="fn">x</span>[<span class="num">2</span>])
+<span class="kontrol">for</span> tur <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>):
+    kalan <span class="op">=</span> <span class="fn">sorted</span>(kalan, key<span class="op">=</span><span class="kw">lambda</span> x: <span class="fn">x</span>[<span class="num">2</span>])[:<span class="fn">max</span>(<span class="num">1</span>, <span class="fn">len</span>(kalan) // <span class="num">2</span>)]
+    <span class="fn">print</span>(f"tur {tur <span class="op">+</span> <span class="num">1</span>}: kalan {<span class="fn">len</span>(kalan)} | en iyi {<span class="fn">kalan</span>[<span class="num">0</span>][<span class="num">2</span>]:.4f}")</code></pre>
+</div>
+</div>
+<p>Çıktıda ızgara aramasının en iyi skoru ile rastgele aramanın en iyi skoru arasındaki fark,
+rastgele aramanın lehine çıkabilir; çünkü dokuz rastgele nokta, ızgaranın dokuz köşesinden daha
+geniş bir alanı tarar. Gerçek optimuma en yakın değer genellikle rastgele aramada görülür. Ardışık
+yarıya indirme satırları ise bütçenin nasıl paylaştırıldığını gösterir: ilk turda sekiz deneme,
+ikinci turda dört, üçüncü turda iki deneme kalır; kötü denemeler erken elenir.</p>
+<p>Bütçe planlanırken üç kural işe yarar. Birincisi, önce kaba bir tarama yapıp umut veren bölgeyi
+daraltmak, sonra o bölgede ince arama yapmaktır. İkincisi, her denemeyi aynı bütçeyle çalıştırmamak;
+umut veren denemelere daha çok epoch vermektir. Üçüncüsü, arama sırasında doğrulama kümesini
+kullanmak, test kümesini en sona saklamaktır. Test kümesiyle yapılan her seçim, o kümenin bir parçasını
+modele sızdırır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.3 — 600 epoch'luk bütçenin dağıtımı</caption>
+<thead><tr><th>Yöntem</th><th>Deneme</th><th>Epoch/deneme</th><th>Kapsama</th></tr></thead>
+<tbody>
+<tr><td>Izgara</td><td>20</td><td>30</td><td>Dar, düzenli</td></tr>
+<tr><td>Rastgele</td><td>20</td><td>30</td><td>Geniş, düzensiz</td></tr>
+<tr><td>Ardışık yarıya indirme</td><td>8 → 4 → 2</td><td>20 → 40 → 80</td><td>Umut verene odaklı</td></tr>
+<tr><td>Bayesçi arama</td><td>15</td><td>40</td><td>Model tabanlı</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Hiperparametreleri test kümesi üzerinde ayarlamak, en sık yapılan ve en pahalı hatadır; raporlanan
+başarım gerçek dünyada tekrarlanmaz. İkinci hata, tek bir tohumla karar vermektir; aynı ayar farklı
+tohumlarda farklı sonuç verebilir, en az üç tohumla doğrulama gerekir. Üçüncüsü, arama bütçesini
+hesaba katmamaktır; 125 denemelik bir ızgara, 20 denemelik rastgele aramadan çok daha pahalıdır
+ve çoğu zaman daha iyi sonuç vermez.</p>
+</div>
+
+</section>
+
+<section id="b2-konu-12">
+<h2>12. K-Fold Çapraz Doğrulama</h2>
+
+<p>Tek bir eğitim/doğrulama bölmesi, küçük veri kümelerinde şansa bağlı sonuç verir;
+doğrulama kümesine denk gelen zor örnekler modeli olduğundan kötü gösterebilir. K-katlı
+çapraz doğrulama, veriyi k eşit parçaya böler ve her parçayı sırayla doğrulama olarak
+kullanır. k eğitim koşusu sonunda ortalama ve standart sapma raporlanır; böylece performans
+tek bir bölmenin rastlantısından arındırılır.</p>
+
+<p>Bölme, sınıf oranını koruyacak biçimde yapılmalıdır (stratified). Aksi hâlde nadir
+sınıf bazı katlarda hiç görünmez ve o katın ölçütü tanımsız olur. Ön işleme adımları
+(scaling, eksik değer doldurma) her katın yalnızca eğitim kısmında öğrenilmelidir;
+tüm veri üzerinde hesaplanan ortalama, doğrulama bilgisini eğitime sızdırır. Zaman
+serilerinde ise rastgele bölme yerine ileriye dönük kronolojik bölme kullanılır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — 5 katlı çapraz doğrulama raporu (örnek biçim)</caption>
+<thead><tr><th>Kat</th><th>Eğitim</th><th>Doğrulama</th><th>Doğruluk</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>%80</td><td>%20</td><td>0,81</td></tr>
+<tr><td>2</td><td>%80</td><td>%20</td><td>0,79</td></tr>
+<tr><td>3</td><td>%80</td><td>%20</td><td>0,83</td></tr>
+<tr><td>4</td><td>%80</td><td>%20</td><td>0,80</td></tr>
+<tr><td>5</td><td>%80</td><td>%20</td><td>0,82</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Bu tabloda ortalama 0,81, standart sapma yaklaşık 0,014'tür. Karar verirken yalnızca
+ortalamaya değil, en kötü kata da bakılır: 0,79 ile 0,83 arasındaki fark, modelin bazı
+veri dilimlerinde belirgin biçimde zayıf olduğunu gösterebilir. Derin öğrenmede k=5
+yaygındır; her kat tam eğitim maliyetinde olduğu için k=10 nadiren tercih edilir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Hiperparametreyi çapraz doğrulama sonuçlarına bakarak seçip aynı sonuçları nihai
+performans sanmak. Seçim ve ölçüm aynı katlarda yapılırsa iyimser sapma oluşur. En
+dışta ayrılmış bir test kümesi veya iç içe çapraz doğrulama gerekir.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Katlar sınıf oranını koruyor.</li>
+<li>Ön işleme yalnızca eğitim katında öğreniliyor.</li>
+<li>Ortalama ve standart sapma birlikte raporlandı.</li>
+<li>Nihai test kümesi hiçbir seçimde kullanılmadı.</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Danışmanlı, danışmansız ve pekiştirmeli öğrenme arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Danışmanlı öğrenmede her örneğin etiketi vardır. Danışmansız öğrenmede etiket yoktur; model verinin iç yapısını bulur. Pekiştirmeli öğrenmede ajan bir ortamda eylem seçer ve ödül sinyaliyle politika öğrenir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Temsil öğrenme, öznitelik mühendisliğini neden tamamen ortadan kaldırmaz?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Temsil öğrenme ara öznitelikleri veriden çıkarır; ancak mimari seçimi, kayıp fonksiyonu, veri artırma ve hangi bilginin modele verileceği hâlâ insan kararıdır. Uzmanın dikkati hesaplamadan tasarıma kayar.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Yanlılık ve varyans arasındaki dengeyi eğri okumayla nasıl ayırt edersiniz?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Eğitim ve doğrulama kaybı birlikte yüksekse yanlılık (eksik öğrenme) vardır; kapasite veya öznitelik artırılmalıdır. Eğitim kaybı düşük, doğrulama kaybı yüksekse varyans (aşırı öğrenme) vardır; düzenlileştirme veya veri artırma gerekir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Veriyi neden üç kümeye ayırırız?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Eğitim kümesi parametreleri günceller, doğrulama kümesi hiperparametre ve model seçimini yönetir, test kümesi yalnızca son kararı verir. Test kümesine bakarak ayar yapmak, sınav sorularını önceden görmek gibidir ve sonucu iyimser gösterir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Ölçekleme istatistikleri hangi kümeden hesaplanmalıdır, neden?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Yalnızca eğitim kümesinden hesaplanmalı, diğer kümelere uygulanmalıdır. Tüm veriden hesaplamak test bilgisini eğitime sızdırır; model gerçekte olduğundan iyi görünür.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Rastgele arama, ızgara aramaya göre neden çoğu zaman daha verimlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Izgara arama tüm kombinasyonları dener ve önemsiz hiperparametreler için de tam tarama yapar. Rastgele arama aynı bütçeyle her hiperparametreyi daha geniş bir aralıkta örnekler; önemli olan parametrelerin farklı değerlerini görme olasılığı artar.</p>
+</details></div></div>
+
+
+
+<div class="soru"><p>7. Öğrenmenin Üç Türü nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Makine öğrenmesi, veriden kural çıkarma biçimine göre üçe ayrılır.</p>
+</details></div></div>
+<div class="soru"><p>8. Öznitelik Mühendisliğinden Temsil Öğrenmeye neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Klasik akışta öznitelikleri uzman tasarlar: kenar yoğunluğu, renk histogramı, metin için kelime frekansı.</p>
+</details></div></div>
+<div class="soru"><p>9. Yanlılık, Varyans ve Genelleme hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bir modelin eğitim verisinde iyi, yeni veride kötü olması aşırı öğrenmedir.</p>
+</details></div></div>
+<div class="soru"><p>10. Veri Kümesi Kavramları konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Derin öğrenmede veri üç parçaya ayrılır: eğitim, doğrulama ve test.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolumler/bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolumler/bolum_03.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</section>
+<section class="onizleme-toc">
+<h2>Kitabın Tam İçindekileri</h2>
+<p>İlk 2 bölüm ücretsiz önizleme kapsamındadır. Kilitli bölümler satın alma sonrasında açılır.</p>
+<ol class="icindekiler-liste">
+<li><a href="bolumler/bolum_01.html">Derin Öğrenmeye Giriş ve Tarihsel Gelişim</a></li>
+<li><a href="bolumler/bolum_02.html">Makine Öğrenmesinden Derin Öğrenmeye</a></li>
+<li class="kilitli"><span class="onizleme-no">03</span><span class="onizleme-ad">Nöron Modeli ve Algılayıcı</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">04</span><span class="onizleme-ad">Çok Katmanlı Ağlar ve İleri Yayılım</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">05</span><span class="onizleme-ad">Aktivasyon Fonksiyonları</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">06</span><span class="onizleme-ad">Kayıp Fonksiyonları ve Eğitim Döngüsü</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">07</span><span class="onizleme-ad">Geri Yayılım ve Otomatik Türev</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">08</span><span class="onizleme-ad">Gradyan İnişi ve Optimizasyon</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">09</span><span class="onizleme-ad">Aşırı Öğrenme ve Düzenlileştirme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">10</span><span class="onizleme-ad">Normalizasyon ve Başlatma</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">11</span><span class="onizleme-ad">Veri Hazırlama ve Çoğaltma</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">12</span><span class="onizleme-ad">Evrişimli Sinir Ağları</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">13</span><span class="onizleme-ad">CNN Mimarileri ve Transfer Öğrenme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">14</span><span class="onizleme-ad">Yinelemeli Ağlar</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">15</span><span class="onizleme-ad">Dikkat ve Transformer</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">16</span><span class="onizleme-ad">Büyük Dil Modelleri ve İstem Mühendisliği</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">17</span><span class="onizleme-ad">Otokodlayıcılar ve Üretken Modeller</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">18</span><span class="onizleme-ad">Pekiştirmeli Öğrenme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">19</span><span class="onizleme-ad">Değerlendirme, Yorumlanabilirlik ve Etik</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">20</span><span class="onizleme-ad">Uçtan Uca Proje</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+</ol>
+</section>
+<div class="onizleme-son">
+<h2>Devamını okumak ister misiniz?</h2>
+<p>“Derin Öğrenme” kitabının tamamına sahip olmak için aşağıdaki düğmeyi kullanın.</p>
+<a class="buton buton--birincil" href="../satin-al.html?kitap=derin_ogrenme">Kitabı Satın Al</a>
+</div>
+</main>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Derin Öğrenme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../index.html">Ana Kütüphane</a>
+<a href="index.html">Kitap Ana Sayfası</a>
+<a href="icindekiler.html">İçindekiler</a>
+<a href="../satin-al.html?kitap=derin_ogrenme">Satın Al</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

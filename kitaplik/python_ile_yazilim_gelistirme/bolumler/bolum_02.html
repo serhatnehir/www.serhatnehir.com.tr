@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 2 — Dil Temelleri | Python ile Yazılım Geliştirme</title>
+<meta name="description" content="Değişken ve tipleri, değiştirilebilirliği, kontrol akışını, metin işlemlerini ve girdi-çıktıyı inceliyoruz."/>
+<meta name="author" content="Python ile Yazılım Geliştirme"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/python_ile_yazilim_gelistirme.epub" data-pdf="../indir/python_ile_yazilim_gelistirme.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Python ile Yazılım Geliştirme</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Dil Temelleri</h1>
+<p class="bolum-baslik__ozet">Değişken ve tipleri, değiştirilebilirliği, kontrol akışını, metin işlemlerini ve girdi-çıktıyı inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Temel tipleri ve dinamik tipi açıklayabilecek,</li>
+<li>Değiştirilebilir ve değiştirilemez tipleri ayırabilecek,</li>
+<li>Koşul ve döngüleri doğru kurup erken çıkış kullanabilecek,</li>
+<li>Metin yöntemlerini ve f-string biçimlendirmeyi uygulayabilecek,</li>
+<li>Girdi alıp güvenli biçimde tip dönüştürebilecek,</li>
+<li>Tek işi uçtan uca yapan küçük bir araç yazabilecek.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Değişken ve Tip</h2>
+
+<p>Python'da değişken tip bildirmez; değer tipini taşır. Tip denetimi çalışma anında yapılır. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img src="../gorseller/sekil_2_1.svg" alt="Temel veri tipleri." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> int, float, str, bool ve list örnekleri.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tipler.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>x = <span class="num">42</span>
+y = <span class="num">3.14</span>
+ad = <span class="str">"Ali"</span>
+aktif = <span class="kw">True</span>
+
+<span class="fn">print</span>(<span class="type">type</span>(x), <span class="type">type</span>(y), <span class="type">type</span>(ad))
+<span class="fn">print</span>(<span class="fn">isinstance</span>(x, <span class="type">int</span>))</code></pre>
+</div>
+</div>
+<h3>Dinamik tip</h3>
+<p>Aynı değişken farklı tipler alabilir. Bu esneklik hızlı yazmayı sağlar; tip ipuçları ve statik
+denetim, büyük kodda güvenlik ekler.</p>
+
+</section>
+
+<section id="konu-2">
+<h2>2. Değiştirilebilirlik</h2>
+
+<p>Bazı tipler değiştirilebilir, bazıları değiştirilemez. Bu ayrım, yan etkilerin kaynağıdır. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<figure id="sekil-2-2">
+<img src="../gorseller/sekil_2_2.svg" alt="Değiştirilebilirlik." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Değiştirilemez ve değiştirilebilir tiplerin farkı.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kopya.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>a = [<span class="num">1</span>, <span class="num">2</span>]
+b = a            <span class="com"># aynı liste</span>
+b.<span class="fn">append</span>(<span class="num">3</span>)
+<span class="fn">print</span>(a)         <span class="com"># [1, 2, 3]</span>
+
+c = a.<span class="fn">copy</span>()     <span class="com"># bağımsız kopya</span>
+c.<span class="fn">append</span>(<span class="num">4</span>)
+<span class="fn">print</span>(a)         <span class="com"># [1, 2, 3]</span></code></pre>
+</div>
+</div>
+<h3>Varsayılan argüman tuzağı</h3>
+<p>Değiştirilebilir varsayılan, çağrılar arasında paylaşılır. <code>def f(x, liste=[])</code>
+tehlikelidir; <code>liste=None</code> kullanıp fonksiyon içinde oluşturun.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>İki değişkenin aynı listeyi gösterdiğini unutmak. Birini değiştirince diğeri de değişir; bu, test
+sırasında görünmeyen bir yan etki üretir.</p>
+</div>
+
+</section>
+
+<section id="konu-3">
+<h2>3. Kontrol Akışı</h2>
+
+<p>Koşullar ve döngüler, programın karar ve tekrar mekanizmasıdır. Girinti blokları belirler. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-3">
+<img src="../gorseller/sekil_2_3.svg" alt="Koşul ve döngü." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> if/elif/else ve for/while yapıları.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">akis.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kontrol">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):
+    <span class="kontrol">if</span> i % <span class="num">2</span> == <span class="num">0</span>:
+        <span class="kontrol">continue</span>
+    <span class="fn">print</span>(i)
+
+sayac = <span class="num">0</span>
+<span class="kontrol">while</span> sayac &lt; <span class="num">3</span>:
+    sayac += <span class="num">1</span>
+    <span class="kontrol">if</span> sayac == <span class="num">2</span>:
+        <span class="kontrol">break</span></code></pre>
+</div>
+</div>
+<h3>for-else</h3>
+<p>Döngü <code>break</code> ile bitmezse <code>else</code> bloğu çalışır. “Aranan bulunamadı”
+durumunu yazmanın okunur yoludur.</p>
+
+</section>
+
+<section id="konu-4">
+<h2>4. Metin İşlemleri</h2>
+
+<p>Metin, en çok kullanılan tip olduğu için temel yöntemleri bilmek günlük işi hızlandırır. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">metin.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>ad = <span class="str">"  ali veli  "</span>
+<span class="fn">print</span>(ad.<span class="fn">strip</span>())              <span class="com"># "ali veli"</span>
+<span class="fn">print</span>(ad.<span class="fn">strip</span>().<span class="fn">title</span>())      <span class="com"># "Ali Veli"</span>
+<span class="fn">print</span>(<span class="str">"a,b,c"</span>.<span class="fn">split</span>(<span class="str">","</span>))      <span class="com"># ['a', 'b', 'c']</span>
+<span class="fn">print</span>(<span class="str">"-"</span>.<span class="fn">join</span>([<span class="str">"a"</span>, <span class="str">"b"</span>]))    <span class="com"># "a-b"</span>
+<span class="fn">print</span>(<span class="str">"abc"</span>.<span class="fn">startswith</span>(<span class="str">"ab"</span>))  <span class="com"># True</span>
+<span class="fn">print</span>(f<span class="str">"{'x':&gt;5}|"</span>)            <span class="com"># hizalama</span></code></pre>
+</div>
+</div>
+<h3>f-string</h3>
+<p>Biçimlendirme için en okunur yol. Hizalama, ondalık ve ifade yerleştirme destekler.</p>
+
+</section>
+
+<section id="konu-5">
+<h2>5. Girdi ve Çıktı</h2>
+
+<p>Kullanıcıdan girdi almak ve çıktı vermek, küçük araçların temelidir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">girdi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code>ad = <span class="fn">input</span>(<span class="str">"Adınız: "</span>)
+<span class="fn">print</span>(f<span class="str">"Merhaba, {ad}!"</span>)
+
+<span class="com"># dosyaya yazma</span>
+<span class="kontrol">with</span> <span class="fn">open</span>(<span class="str">"cikti.txt"</span>, <span class="str">"w"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+    f.<span class="fn">write</span>(<span class="str">"satır 1\n"</span>)</code></pre>
+</div>
+</div>
+<h3>Tip dönüşümü</h3>
+<p><code>input()</code> her zaman metin döndürür. Sayı gerekiyorsa <code>int()</code> veya
+<code>float()</code> ile çevirin; hatalı girdi istisna fırlatır.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Kullanıcı girdisini doğrudan <code>eval()</code> ile çalıştırmayın. Girdi, kod olarak yürütülür;
+bu, güvenlik açığıdır. Sayı için <code>int()</code>, ifade için güvenli ayrıştırıcı kullanın.</p>
+</div>
+
+</section>
+
+<section id="konu-6">
+<h2>6. Küçük Araç</h2>
+
+<p>İlk gerçek program, tek bir işi uçtan uca yapan küçük bir araçtır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sayac.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="kontrol">import</span> sys
+
+<span class="kontrol">def</span> main(dosya):
+    <span class="kontrol">with</span> <span class="fn">open</span>(dosya, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+        satirlar = f.<span class="fn">readlines</span>()
+
+    <span class="fn">print</span>(f<span class="str">"{len(satirlar)} satır"</span>)
+    <span class="fn">print</span>(f<span class="str">"{sum(len(s.split()) for s in satirlar)} kelime"</span>)
+
+<span class="kontrol">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="fn">main</span>(sys.argv[<span class="num">1</span>])</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Günlük ayrıştırıcı</p>
+<p>Bir sistem yöneticisi, sunucu günlüklerinde hata sayısını elle sayıyordu. Günde 400 MB günlük
+dosyası vardı.</p>
+<p>Geliştirici <strong>Burak Yıldırım</strong> satır satır okuyan bir betik yazdı: dosyayı belleğe
+almadan, “ERROR” içeren satırları sayıp özetliyordu.</p>
+<p>İlk sürüm 40 satırdı. Sonra tarih filtresi, IP sayımı ve e-posta uyarısı eklendi.</p>
+<p><strong>Sonuç:</strong> Günlük inceleme 45 dakikadan 2 dakikaya indi; 400 MB dosya 30 MB bellekle
+işlendi. Burak'ın notu: “Dosyayı açma, satır satır oku.”</p>
+</div>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Sayılar, Kesinlik ve Ondalık Aritmetiği</h2>
+
+<p>Python'da üç sayı tipi günlük işlerin çoğunu karşılar: `int`, `float` ve `complex`. Bunlara
+standart kütüphaneden `decimal.Decimal` ve `fractions.Fraction` eklenir. Tip seçimi yalnızca
+gösterim meselesi değildir; yanlış seçim, para hesaplarında kuruş kaybına, bilimsel kodda ise
+sessiz hassasiyet kaybına yol açar. Bu bölümde her tipin arkasındaki sayı modelini ve ne zaman
+hangisinin kullanılacağını inceliyoruz.</p>
+
+<h3>int: sınırsız tam sayı</h3>
+
+<p>CPython'da `int` sabit genişlikli değildir; ihtiyaç kadar basamak kullanır. Bu yüzden 2'nin
+yüzüncü kuvveti taşmadan hesaplanır, faktöriyel gibi hızla büyüyen sonuçlar doğru kalır. Diğer
+dillerde bu işler için ayrı “big integer” kütüphanesi gerekir; Python'da dilin parçasıdır. Bedeli,
+çok büyük sayılarda işlemlerin daha yavaş olmasıdır.</p>
+
+<div class="kod-blok" id="b02_tamsayi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tamsayi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="fn">print</span>(<span class="num">2</span> ** <span class="num">100</span>)
+<span class="fn">print</span>(<span class="num">2</span> ** <span class="num">100</span> + <span class="num">1</span> &gt; <span class="num">2</span> ** <span class="num">100</span>)
+<span class="fn">print</span>(<span class="num">10</span> / <span class="num">3</span>)
+<span class="fn">print</span>(<span class="num">10</span> // <span class="num">3</span>, <span class="num">10</span> % <span class="num">3</span>)
+<span class="fn">print</span>(-<span class="num">7</span> // <span class="num">2</span>, -<span class="num">7</span> % <span class="num">2</span>)
+<span class="fn">print</span>(<span class="fn">divmod</span>(<span class="num">17</span>, <span class="num">5</span>))</code></pre>
+</div>
+</div>
+
+<p>Çıktı sırasıyla `1267650600228229401496703205376`, `True`, `3.3333333333333335`, `3 1`,
+`-4 1` ve `(3, 2)` olur. Son iki satır önemlidir: Python'da tam sayı bölmesi aşağı yuvarlar, kalan
+ise bölenin işaretini alır. `-7 // 2` sonucu `-3` değil `-4`'tür; çünkü `-4 * 2 + 1 = -7` eşitliği
+sağlanır. Negatif sayılarla çalışırken bu kuralı bilmemek, dilimleme ve döngü sınırlarında sessiz
+hatalara yol açar.</p>
+
+<p>`10 / 3` işleminin sonucu `int` değil `float`'tır; bölme operatörü her zaman kayan noktalı
+sonuç üretir. Tam sayı sonucu istiyorsanız `//` kullanın, ama yuvarlama davranışının yukarıdaki
+gibi olduğunu unutmayın. `divmod` iki işlemi tek çağrıda yapar ve döngülerde bölüm ile kalanı
+birlikte kullanırken okunabilirliği artırır.</p>
+
+<h3>float: IEEE 754 ve görünmez hata</h3>
+
+<p>`float` ikili (binary) kayan noktalı bir tipdir ve IEEE 754 standardını izler. 0.1 gibi ondalık
+bir sayı, ikilik tabanda sonlu bir kesirle tam olarak ifade edilemez. Bu yüzden `0.1 + 0.2` işlemi
+`0.3` değil, `0.30000000000000004` verir. Bu bir Python hatası değildir; aynı sonuç C, Java ve
+JavaScript'te de alınır. Sorun, ondalık kesirlerin ikilik gösteriminde periyodik olmasıdır.</p>
+
+<div class="kod-blok" id="b02_ondalik_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ondalik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kw">from</span> decimal <span class="kw">import</span> Decimal, ROUND_HALF_UP
+
+<span class="fn">print</span>(<span class="num">0.1</span> + <span class="num">0.2</span>)
+<span class="fn">print</span>(<span class="num">0.1</span> + <span class="num">0.2</span> == <span class="num">0.3</span>)
+
+fiyat = <span class="fn">Decimal</span>(<span class="str">"19.99"</span>)
+adet = <span class="num">3</span>
+toplam = (fiyat * adet).<span class="fn">quantize</span>(<span class="fn">Decimal</span>(<span class="str">"0.01"</span>), rounding=ROUND_HALF_UP)
+<span class="fn">print</span>(toplam)
+<span class="fn">print</span>(<span class="fn">round</span>(<span class="num">2.675</span>, <span class="num">2</span>))</code></pre>
+</div>
+</div>
+
+<p>Çıktı: `0.30000000000000004`, `False`, `59.97`, `2.67`. Son satır çoğu kişiyi şaşırtır; `2.675`
+ikilik gösterimde aslında `2.67499999...` olduğu için `round` aşağı iner. Ayrıca Python'un `round`
+fonksiyonu “yarıyı çifte yuvarlama” (banker's rounding) kuralını izler: `round(2.5)` sonucu `2`,
+`round(3.5)` sonucu `4`'tür. Muhasebe kuralları yarım kuruşu yukarı yuvarlamayı gerektiriyorsa
+`Decimal` ve `ROUND_HALF_UP` kullanmak zorunludur.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Sayı tipi seçimi</caption>
+<thead><tr><th>Tip</th><th>Kullanım</th><th>Sınır</th></tr></thead>
+<tbody>
+<tr><td>int</td><td>Sayaç, adet, kimlik</td><td>Bellek sınırı dışında yok</td></tr>
+<tr><td>float</td><td>Ölçüm, bilimsel hesap, grafik</td><td>Ondalık kesinlik yok</td></tr>
+<tr><td>Decimal</td><td>Para, fatura, vergi</td><td>Daha yavaş, bağlam ayarı gerekir</td></tr>
+<tr><td>Fraction</td><td>Oran, kesin kesir</td><td>Payda büyüdükçe yavaşlar</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Karşılaştırma ve tolerans</h3>
+
+<p>İki `float` değeri `==` ile karşılaştırmak neredeyse her zaman yanlıştır. Doğru yöntem, farkın
+kabul edilebilir bir toleranstan küçük olup olmadığına bakmaktır. `math.isclose` bunu göreli ve
+mutlak toleransla yapar; varsayılan göreli tolerans `1e-9`, mutlak tolerans `0.0`'dır. Sıfıra
+yakın değerlerde mutlak toleransı ayrıca vermek gerekir.</p>
+
+<div class="kod-blok" id="b02_tolerans_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tolerans.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="kw">import</span> math
+
+a = <span class="num">0.1</span> + <span class="num">0.2</span>
+<span class="fn">print</span>(math.<span class="fn">isclose</span>(a, <span class="num">0.3</span>))
+<span class="fn">print</span>(math.<span class="fn">isclose</span>(<span class="num">1e-12</span>, <span class="num">0.0</span>, abs_tol=<span class="num">1e-9</span>))
+<span class="fn">print</span>(math.<span class="fn">isclose</span>(<span class="num">1.0000001</span>, <span class="num">1.0</span>, rel_tol=<span class="num">1e-6</span>))</code></pre>
+</div>
+</div>
+
+<p>Üç satır da `True` verir. Testlerde `assert sonuc == 0.3` yazmak yerine `assert math.isclose(...)`
+yazmak, ortamdan bağımsız kararlı testler üretir. Aynı kural, birim testlerinde ondalık sonuç
+döndüren tüm fonksiyonlar için geçerlidir.</p>
+
+<h3>Kesirler ve oran hesabı</h3>
+
+<p>Bazı hesaplar ondalık değil kesir olarak tanımlıdır: indirim oranı, olasılık, pay-payda ilişkisi.
+`fractions.Fraction` bu değerleri tam olarak saklar; `1/3` gibi devirli bir oranı üçle çarpıp
+bire eşitlediğinizde sonuç kesin doğrudur. `float` ile aynı işlem `0.9999999999999999` verebilir.
+Fraction nesneleri toplanabilir, çarpılabilir ve `float`'a çevrilebilir; payda büyüdükçe işlem
+maliyeti artar, bu yüzden yoğun döngülerde dikkatli kullanılmalıdır.</p>
+
+<div class="kod-blok" id="b02_kesir_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kesir.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="kw">from</span> fractions <span class="kw">import</span> Fraction
+
+oran = <span class="fn">Fraction</span>(<span class="num">1</span>, <span class="num">3</span>)
+<span class="fn">print</span>(oran, <span class="fn">float</span>(oran))
+<span class="fn">print</span>(oran * <span class="num">3</span> == <span class="num">1</span>)
+<span class="fn">print</span>(<span class="fn">Fraction</span>(<span class="str">"0.25"</span>))</code></pre>
+</div>
+</div>
+
+<p>Çıktı `1/3 0.3333333333333333`, `True` ve `1/4` olur. Kesir, metinden de kurulabilir;
+`Fraction("0.25")` ondalık metni tam olarak çözer. Decimal ile Fraction arasındaki seçim, sorunun
+doğasına bağlıdır: para gibi sabit basamaklı değerlerde Decimal, oran ve olasılık gibi kesin
+ilişkilerde Fraction daha uygundur.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Kuruş farkı</p>
+<p>Bursa'da bir e-ticaret firması, aylık mutabakatta 4.312 TL'lik bir fark buldu. Fark tek bir
+kalemden değil, binlerce siparişin yuvarlanmasından birikiyordu.</p>
+<p>Kod, birim fiyatı `float` olarak tutuyor ve her satırda `round(x, 2)` çağırıyordu. Toplamlar
+bu yuvarlanmış değerler üzerinden değil, ham `float` değerler üzerinden alınınca sapma büyüdü.</p>
+<p><strong>Çözüm:</strong> Fiyatlar `Decimal` ile okundu, ara toplamlar yuvarlanmadan taşındı,
+yalnızca fatura satırında `quantize` uygulandı. Mutabakat farkı sıfırlandı; ayrıca yeni bir test
+“yüz bin satırın toplamı kuruş düzeyinde tutarlı olmalı” kuralını kalıcı hâle getirdi.</p>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>`Decimal(0.1)` yazmak. Bu çağrı, `0.1`'in ikilik yaklaşımını Decimal'e taşır ve
+`0.1000000000000000055511151231257827` gibi bir değer üretir. Metinden oluşturun:
+`Decimal("0.1")`. Aynı kural, kullanıcıdan gelen ondalık metinlerin dönüştürülmesinde de geçerlidir.</p>
+</div>
+
+<h3>Decimal bağlamı</h3>
+
+<p>`Decimal` hesapları bir “bağlam” (context) içinde yürür. Bağlam, hassasiyeti, yuvarlama modunu
+ve taşma davranışını belirler. Varsayılan hassasiyet 28 anlamlı basamaktır; bu, çoğu ticari hesap
+için fazlasıyla yeterlidir. Ancak bilimsel hesaplarda daha yüksek hassasiyet gerekebilir ve bunu
+global olarak değiştirmek, aynı süreçte çalışan başka kodun davranışını da etkiler.</p>
+
+<div class="kod-blok" id="b02_baglam_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">baglam.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">from</span> decimal <span class="kw">import</span> Decimal, localcontext
+
+<span class="kw">with</span> <span class="fn">localcontext</span>() <span class="kw">as</span> ctx:
+    ctx.prec = <span class="num">4</span>
+    <span class="fn">print</span>(<span class="fn">Decimal</span>(<span class="num">1</span>) / <span class="fn">Decimal</span>(<span class="num">3</span>))
+
+<span class="fn">print</span>(<span class="fn">Decimal</span>(<span class="num">1</span>) / <span class="fn">Decimal</span>(<span class="num">3</span>))</code></pre>
+</div>
+</div>
+
+<p>Çıktı `0.3333` ve `0.3333333333333333333333333333` olur. `localcontext` yalnızca blok içinde
+geçerlidir; blok bitince önceki bağlam geri gelir. Bu, kütüphane kodunda global ayar değiştirmekten
+çok daha güvenlidir. Bir hesaplama fonksiyonu hassasiyet gerektiriyorsa, gereksinimi kendi içinde
+tanımlamalı; çağıranın bağlamına güvenmemelidir.</p>
+
+<p>Decimal işlemleri `float`'a göre belirgin biçimde yavaştır; yüz binlerce satırda fark
+ölçülebilir hâle gelir. Buna karşılık para hesabında bir kez yapılan doğru yuvarlama, sonradan
+aranan kuruş farkından çok daha ucuzdur. Performans gerekiyorsa ham veriyi tam sayı kuruş olarak
+tutmak en hızlı çözümdür: 19,99 TL yerine 1999 kuruş saklayın, toplamları tam sayıyla alın,
+yalnızca gösterimde bölün.</p>
+
+<h3>Kontrol listesi</h3>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Sayısal kod denetimi</p>
+<p>Para `Decimal` mi? · `Decimal` metinden mi oluşturuldu? · Yuvarlama kuralı açıkça belirtildi mi? ·
+`float` karşılaştırmaları `isclose` ile mi? · Bölme işlemlerinde sıfır kontrolü var mı? · Çok büyük
+sayılarda bellek ve süre ölçüldü mü?</p>
+</div>
+
+</section>
+
+<section id="konu-8">
+<h2>8. Kısa Devre, Öncelik ve Doğruluk Değeri</h2>
+
+<p>Bir koşul yazarken çoğu kişi yalnızca sonuca bakar; oysa ifadenin hangi sırayla ve kaç parçasının
+değerlendirildiği hem doğruluğu hem performansı etkiler. `and` ve `or` operandlarını tembel
+değerlendirir, karşılaştırmalar zincirlenebilir, her nesnenin bir doğruluk değeri vardır. Bu üç
+kural bir arada, kısa ve güvenli koşullar yazmayı mümkün kılar.</p>
+
+<h3>Operatör önceliği</h3>
+
+<p>Python'da öncelik sırası matematikteki gibidir: parantez, üs, tekli işaretler, çarpma-bölme,
+toplama-çıkarma, karşılaştırma, `not`, `and`, `or`. Bu sırayı ezberlemek yerine parantez kullanmak
+okunabilirliği artırır. Özellikle `not a == b` yazımı `not (a == b)` anlamına gelir; `a != b` daha
+açıktır. Bit düzeyinde işlemlerde `&amp;` ve `|` operatörlerinin karşılaştırmalardan daha yüksek
+önceliğe sahip olduğunu bilmek gerekir; `a &amp; b == 0` beklenmedik sonuç verir, doğrusu
+`(a &amp; b) == 0`'dır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Öncelik (yüksekten düşüğe)</caption>
+<thead><tr><th>Düzey</th><th>Operatörler</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>() [] .</td><td>Gruplama, dizin, nitelik</td></tr>
+<tr><td>2</td><td>**</td><td>Sağdan sola</td></tr>
+<tr><td>3</td><td>+x -x ~x</td><td>Tekli</td></tr>
+<tr><td>4</td><td>* / // %</td><td>Aynı düzey</td></tr>
+<tr><td>5</td><td>+ -</td><td>Toplama, çıkarma</td></tr>
+<tr><td>6</td><td>&lt; &lt;= &gt; &gt;= == !=</td><td>Zincirlenebilir</td></tr>
+<tr><td>7</td><td>not</td><td>Mantıksal değil</td></tr>
+<tr><td>8</td><td>and</td><td>Kısa devre</td></tr>
+<tr><td>9</td><td>or</td><td>Kısa devre</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Kısa devre davranışı</h3>
+
+<p>`and` ilk operand yanlışsa ikinciyi hiç değerlendirmez; `or` ilk operand doğruysa ikinciyi atlar.
+Bu davranış yalnızca hız kazandırmaz, hataları da önler. `if kullanici and kullanici["ad"]` yazımı,
+`kullanici` boş sözlükse ikinci erişimi hiç yapmaz ve `KeyError` oluşmaz. Aynı kural, sıfıra bölme
+kontrolünde ve `None` denetiminde geçerlidir.</p>
+
+<div class="kod-blok" id="b02_kisadevre_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kisadevre.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code>kullanici = {<span class="str">"ad"</span>: <span class="str">"Ayse"</span>}
+
+ad = kullanici.<span class="fn">get</span>(<span class="str">"ad"</span>) <span class="kw">or</span> <span class="str">"misafir"</span>
+<span class="fn">print</span>(ad)
+
+yas = kullanici.<span class="fn">get</span>(<span class="str">"yas"</span>)
+<span class="kontrol">if</span> yas <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span> <span class="kw">and</span> yas &gt;= <span class="num">18</span>:
+    <span class="fn">print</span>(<span class="str">"yetiskin"</span>)
+
+<span class="fn">print</span>(<span class="num">1</span> &lt; <span class="num">2</span> &lt; <span class="num">3</span>)
+<span class="fn">print</span>(<span class="num">0</span> == <span class="kw">False</span>)
+<span class="fn">print</span>([] <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktı: `Ayse`, `True`, `True`, `True`. `yas` bulunamadığı için `None` olur ve karşılaştırma
+yapılmaz; bu yüzden `TypeError` oluşmaz. Son iki satır iki farklı kavramı ayırır: `0 == False`
+doğrudur çünkü `bool`, `int`'in alt sınıfıdır; `[] is not None` doğrudur çünkü boş liste `None`
+değildir, yalnızca doğruluk değeri yanlıştır. “Yanlış” ile “yok” aynı şey değildir.</p>
+
+<p>`and` ve `or` yalnızca `True`/`False` döndürmez; son değerlendirilen operandı döndürür. Bu yüzden
+`x = deger or varsayilan` deyimi bir varsayılan atama kısayoludur. Ancak `deger` sıfır veya boş
+metinse varsayılan devreye girer; sıfırın geçerli bir değer olduğu durumda bu kısayol yanlıştır.
+O durumda `x = varsayilan if deger is None else deger` yazın.</p>
+
+<h3>Doğruluk değeri ve `is` tuzağı</h3>
+
+<p>Her nesne `bool()` çağrısında bir değer üretir. `None`, `False`, `0`, `0.0`, boş metin, boş liste,
+boş sözlük ve boş küme yanlıştır; diğerleri doğrudur. Kendi sınıfınızda `__bool__` veya `__len__`
+tanımlayarak bu davranışı belirleyebilirsiniz. Boş bir sonuç nesnesinin “sonuç yok” anlamına
+gelmesi, çağıran tarafın `if sonuc:` yazmasını doğal kılar.</p>
+
+<p>`is` operatörü kimlik karşılaştırır, `==` ise eşitlik. Küçük tam sayılar ve kısa metinler
+CPython'da önbelleğe alındığı için `is` bazen doğru sonuç verir; bu bir garanti değildir ve
+kullanılmamalıdır. `None`, `True`, `False` ve `NotImplemented` gibi tekil nesnelerde `is` doğru
+tercihtir. `if x == None` yerine `if x is None` yazın; aynı şekilde `if tur is "admin"` yanlıştır,
+`==` kullanılmalıdır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Varsayılan değeri `or` ile atarken sıfırı kaybetmek: `adet = girdi or 1`. Kullanıcı `0` girdiğinde
+sonuç `1` olur. Sayısal alanlarda `None` kontrolü yapın: `adet = 1 if girdi is None else girdi`.
+Bu tür hatalar testte görünmez çünkü test verisi genellikle sıfır dışındadır.</p>
+</div>
+
+<h3>Zincirleme ve `in`</h3>
+
+<p>`a &lt; b &lt; c` yazımı `a &lt; b and b &lt; c` anlamına gelir ama `b` yalnızca bir kez
+değerlendirilir. `b` bir fonksiyon çağrısıysa bu fark hem hız hem yan etki açısından önemlidir.
+`in` operatörü ise üyelik sınamasıdır; liste, demet, küme, sözlük ve metinlerde çalışır. Kümede
+üyelik ortalama sabit zamandır, listede doğrusaldır. Sık üyelik kontrolü yapılan bir koleksiyon
+listeyse, onu kümeye çevirmek algoritmik bir iyileştirmedir.</p>
+
+<div class="kod-blok" id="b02_uyelik_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">uyelik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>yasakli = [<span class="str">"root"</span>, <span class="str">"admin"</span>, <span class="str">"test"</span>]
+kume = <span class="fn">set</span>(yasakli)
+
+<span class="kontrol">for</span> ad <span class="kw">in</span> [<span class="str">"ayse"</span>, <span class="str">"admin"</span>, <span class="str">"mehmet"</span>]:
+    <span class="kontrol">if</span> ad <span class="kw">in</span> kume:
+        <span class="fn">print</span>(<span class="str">"reddedildi:"</span>, ad)
+    <span class="kontrol">else</span>:
+        <span class="fn">print</span>(<span class="str">"kabul:"</span>, ad)</code></pre>
+</div>
+</div>
+
+<p>Çıktı `kabul: ayse`, `reddedildi: admin`, `kabul: mehmet` olur. Liste üç elemanlı olduğu için
+fark önemsizdir; binlerce kayıtta ise küme ile liste arasındaki fark saniyelerle ölçülür. Kural:
+veri değişmiyorsa ve yalnızca “içinde var mı” sorusu soruluyorsa küme kullanın.</p>
+
+<h3>Koşul ifadesi ve walrus</h3>
+
+<p>Basit iki dallı atamalar için üçlü koşul ifadesi kullanılabilir: `durum = "aktif" if giris else "pasif"`.
+Bu bir deyim değil ifadedir; değer üretir ve atamanın sağında yer alır. İç içe üçlü koşullar
+okunabilirliği hızla düşürür; üçten fazla dal gerekiyorsa `if/elif` veya sözlük eşlemesi tercih
+edilmelidir.</p>
+
+<p>`:=` (walrus) operatörü, bir ifadeyi değerlendirirken sonucu bir ada bağlar. En yaygın kullanımı
+`while` döngüsünde okunan değeri hem sınamak hem saklamaktır. Bu, aynı çağrıyı iki kez yazmayı
+önler; özellikle okuma işlemi pahalıysa veya yan etki taşıyorsa önemlidir.</p>
+
+<div class="kod-blok" id="b02_walrus_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">walrus.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>satirlar = [<span class="str">"ali"</span>, <span class="str">""</span>, <span class="str">"veli"</span>, <span class="str">""</span>]
+i = <span class="num">0</span>
+<span class="kontrol">while</span> (ad := satirlar[i]) != <span class="str">""</span>:
+    <span class="fn">print</span>(<span class="str">"isim:"</span>, ad)
+    i += <span class="num">1</span>
+
+<span class="fn">print</span>(<span class="str">"bitti"</span>, ad)</code></pre>
+</div>
+</div>
+
+<p>Çıktı `isim: ali`, ardından `bitti` ve boş metin olur. Döngü ikinci elemana gelince durur;
+`ad` değişkeni döngüden sonra da erişilebilir. Walrus'u parantez içinde kullanmak zorunludur,
+aksi hâlde sözdizimi hatası alınır. Okunabilirlik için yalnızca gerçekten tekrarı önlediği yerde
+kullanın; her atamayı walrus'a çevirmek kodu yoğunlaştırır.</p>
+
+<h3>match/case ile yapısal eşleme</h3>
+
+<p>Python 3.10 ile gelen `match` deyimi, bir değeri birden çok kalıba karşı eşler. Klasik
+`if/elif` zincirinden farkı, yalnızca eşitlik değil yapı da sınamasıdır: demet, liste, sözlük ve
+sınıf örnekleri kalıp içinde çözülebilir. Deyim “switch” değildir; bir kalıp eşleşince blok
+çalışır ve sonraki kalıplara geçilmez, `break` gerekmez. Hiçbir kalıp eşleşmezse `case _:`
+yakalayıcısı devreye girer.</p>
+
+<div class="kod-blok" id="b02_esleme_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">esleme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kontrol">def</span> <span class="fn">kategori</span>(kod):
+    <span class="kontrol">match</span> kod:
+        <span class="kontrol">case</span> <span class="str">"A"</span> | <span class="str">"B"</span>:
+            <span class="kontrol">return</span> <span class="str">"temel"</span>
+        <span class="kontrol">case</span> k <span class="kontrol">if</span> k.<span class="fn">startswith</span>(<span class="str">"X"</span>):
+            <span class="kontrol">return</span> <span class="str">"ozel"</span>
+        <span class="kontrol">case</span> _:
+            <span class="kontrol">return</span> <span class="str">"bilinmeyen"</span>
+
+<span class="fn">print</span>(<span class="fn">kategori</span>(<span class="str">"B"</span>), <span class="fn">kategori</span>(<span class="str">"X9"</span>), <span class="fn">kategori</span>(<span class="str">"Z"</span>))</code></pre>
+</div>
+</div>
+
+<p>Çıktı `temel ozel bilinmeyen` olur. `case k if ...` yazımına “koruma” (guard) denir; kalıp
+eşleştikten sonra ek koşul sınar. `_` tek başına joker karakterdir ve değeri bağlamaz; `case _:`
+yazmak zorunlu değildir ama okunabilirlik için önerilir. Kalıplar yukarıdan aşağı sınandığı için
+özel durumları genel durumlardan önce yazmak gerekir.</p>
+
+<p>`match` her yerde `if` yerine kullanılmamalıdır. İki üç dallı basit koşulda `if` daha açıktır.
+`match` asıl olarak komut ayrıştırma, olay yönlendirme ve iç içe veri yapılarını çözme gibi
+durumlarda kazanç sağlar. Kullanmadığınız bir deyimi “modern görünmek” için eklemek, kodun
+anlaşılmasını zorlaştırır.</p>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>`and`/`or` yerine `if` mi kullanmalıyım?</strong> Atama yapıyorsanız kısa devre
+kısayolu okunabilir olabilir; karmaşık koşullarda açık `if` bloğu daha iyidir. Ekip kuralı
+belirleyin ve tutarlı uygulayın.</p>
+
+<p><strong>`bool` neden `int`'in alt sınıfı?</strong> Tarihsel bir tercihtir; `True` değeri `1`,
+`False` değeri `0` olarak aritmetikte kullanılabilir. `sum(bayraklar)` bir listedeki doğru
+sayısını verir, bu kısayol yaygın kullanılır.</p>
+
+<p><strong>`is` ne zaman zorunlu?</strong> `None` karşılaştırmalarında ve tekil nesnelerde.
+Diğer tüm durumlarda `==` kullanın.</p>
+
+</section>
+
+<section id="konu-9">
+<h2>9. f-string ve Biçimlendirme Ustalığı</h2>
+
+<p>Metin biçimlendirme, bir programın çıktısının okunabilirliğini belirler. Python 3.6'dan beri
+f-string, en kısa ve en hızlı yoldur; çünkü ifadeler derleme sırasında bayt koduna gömülür, çalışma
+anında ayrı bir biçimlendirme çağrısı yapılmaz. Bu bölümde biçim belirteçlerinin dilini, hizalama
+ve sayı gösterimini, tarih-saat biçimlendirmesini ve güvenlik sınırlarını inceliyoruz.</p>
+
+<h3>Biçim belirtecinin yapısı</h3>
+
+<p>Süslü parantez içindeki iki nokta sonrası bir “biçim belirteci” başlar. Belirteç şu sırayı izler:
+dolgu ve hizalama, işaret, genişlik, binlik ayırıcı, hassasiyet, tip. Örneğin `{:&gt;10,.2f}`
+ifadesi sağa hizalar, on karakter genişliğinde yer ayırır, binlik ayırıcı koyar ve iki ondalık
+basamak gösterir. Bu dili bir kez öğrendiğinizde tablo çıktıları, faturalar ve raporlar elle
+hizalanmadan düzgün görünür.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Biçim belirteçleri</caption>
+<thead><tr><th>Belirteç</th><th>Etki</th><th>Örnek çıktı</th></tr></thead>
+<tbody>
+<tr><td>{:d}</td><td>Tam sayı</td><td>42</td></tr>
+<tr><td>{:08.2f}</td><td>Sıfır dolgulu ondalık</td><td>00003.14</td></tr>
+<tr><td>{:,.2f}</td><td>Binlik ayırıcı</td><td>1,234,567.89</td></tr>
+<tr><td>{:.1%}</td><td>Yüzde</td><td>25.6%</td></tr>
+<tr><td>{:&gt;10}</td><td>Sağa hizalama</td><td>“     Zeynep”</td></tr>
+<tr><td>{:^10}</td><td>Ortalama</td><td>“  Zeynep  ”</td></tr>
+<tr><td>{:b}</td><td>İkilik</td><td>101010</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="kod-blok" id="b02_bicim_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bicim.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>ad = <span class="str">"Zeynep"</span>
+tutar = <span class="num">1234567.891</span>
+
+<span class="fn">print</span>(f<span class="str">"{ad:&gt;10}|"</span>)
+<span class="fn">print</span>(f<span class="str">"{tutar:,.2f}"</span>)
+<span class="fn">print</span>(f<span class="str">"{0.256:.1%}"</span>)
+<span class="fn">print</span>(f<span class="str">"{42:08b}"</span>)
+<span class="fn">print</span>(f<span class="str">"{ad=}"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktı sırasıyla `    Zeynep|`, `1,234,567.89`, `25.6%`, `00010101` ve `ad='Zeynep'` olur.
+Son satırdaki `=` belirteci hata ayıklama kolaylığıdır: ifadeyi ve değerini birlikte yazar. Karmaşık
+hesaplarda `f"{toplam * oran=}"` yazarak hangi değerin basıldığını kaybetmezsiniz.</p>
+
+<p>Yüzde biçimi değeri yüzle çarpar ve `%` ekler; `0.256` değeri `25.6%` olur. İkilik biçimde
+`08b` genişliği sekiz, dolguyu sıfır yapar. Tarih-saat nesneleri `strftime` yerine f-string
+belirteciyle de biçimlendirilebilir: `f"{tarih:%d.%m.%Y}"` çıktısı `26.11.2026` olur.</p>
+
+<h3>Tablo ve rapor çıktısı</h3>
+
+<p>Hizalama belirteçleri, terminal çıktısında sütunlu rapor üretmenin en hafif yoludur. Genişlikleri
+sabit tutmak yerine başlık ve satırlar için ortak bir şablon kullanmak, kod tekrarını azaltır.
+Aşağıdaki örnek, ürün adı Türkçe karakter içerse bile sütunların bozulmadığı bir tablo üretir;
+çünkü Python genişliği karakter sayısına göre hesaplar, terminal genişliğine göre değil.</p>
+
+<div class="kod-blok" id="b02_rapor_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">rapor.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>satirlar = [(<span class="str">"Kalem"</span>, <span class="num">12.5</span>), (<span class="str">"Defter"</span>, <span class="num">45.0</span>), (<span class="str">"Silgi"</span>, <span class="num">7.25</span>)]
+<span class="fn">print</span>(f<span class="str">"{'Urun':&lt;12}{'Tutar':&gt;10}"</span>)
+<span class="fn">print</span>(<span class="str">"-"</span> * <span class="num">22</span>)
+<span class="kontrol">for</span> ad, fiyat <span class="kw">in</span> satirlar:
+    <span class="fn">print</span>(f<span class="str">"{ad:&lt;12}{fiyat:&gt;10.2f}"</span>)
+<span class="fn">print</span>(<span class="str">"-"</span> * <span class="num">22</span>)
+<span class="fn">print</span>(f<span class="str">"{'Toplam':&lt;12}{sum(f for _, f in satirlar):&gt;10.2f}"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktıda başlık sola, tutarlar sağa hizalıdır; toplam satırı `64.75` gösterir. `&lt;` sola,
+`&gt;` sağa, `^` ortaya hizalar. Türkçe karakterler tek karakter sayıldığı için sütunlar kaymaz;
+ancak Doğu Asya dillerinde genişlik farkı doğar, o durumda `wcwidth` paketi gerekir.</p>
+
+<h3>Güvenlik ve kullanıcı girdisi</h3>
+
+<p>f-string ifadeleri çalıştırır; bu yüzden kullanıcıdan gelen metni asla biçim dizesi olarak
+kullanmayın. `f"{kullanici_girdisi}"` güvenlidir çünkü metin değer olarak yerleşir. Ancak
+`kullanici_girdisi.format(...)` çağrısı, içindeki `{__class__}` gibi alanlarla nesne grafiğine
+erişebilir. Şablonu koddan, değerleri kullanıcıdan alın; ikisini karıştırmayın.</p>
+
+<p>Büyük metinleri birleştirirken `+` yerine `"".join(parcalar)` kullanın. `+` her adımda yeni
+bir metin nesnesi üretir ve karesel maliyet doğurur; `join` toplam uzunluğu bir kez hesaplar.
+`textwrap` modülü ise uzun metinleri belirli genişlikte satırlara böler; `textwrap.fill(metin, 72)`
+terminal çıktısı ve e-posta gövdesi için pratiktir.</p>
+
+<div class="kod-blok" id="b02_birlestir_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">birlestir.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">import</span> textwrap
+
+parcalar = [<span class="str">"alpha"</span>, <span class="str">"beta"</span>, <span class="str">"gamma"</span>]
+<span class="fn">print</span>(<span class="str">", "</span>.<span class="fn">join</span>(parcalar))
+
+uzun = <span class="str">"Python ile yazilim gelistirme, kucuk adimlarla buyuyen bir pratiktir."</span>
+<span class="fn">print</span>(textwrap.<span class="fn">fill</span>(uzun, width=<span class="num">30</span>))</code></pre>
+</div>
+</div>
+
+<p>İlk çıktı `alpha, beta, gamma` olur. İkinci çıktı üç satıra bölünür ve kelimeler ortadan
+kesilmez. `textwrap.dedent` ise girintili çok satırlı metinlerde ortak girintiyi kaldırır; test
+verisi ve SQL sorgusu gömülü metinlerde okunabilirliği korur.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Fatura şablonu</p>
+<p>Konya'da bir lojistik firması, müşteriye giden e-posta özetini elle hizalıyordu. Tutar
+büyüdüğünde sütunlar kayıyor, binlik ayırıcı unutuluyordu.</p>
+<p><strong>Hasan Yılmaz</strong> tek bir f-string şablonu tanımladı: ürün adı sola 20, tutar sağa
+12 karakter, tarih `%d.%m.%Y`. Şablon bir fonksiyonun içinde tutuldu ve tüm e-postalar aynı
+fonksiyondan geçti.</p>
+<p><strong>Sonuç:</strong> Biçim hatası bildirimi ayda 30'dan sıfıra indi; yeni rapor türü eklemek
+tek satırlık şablon değişikliği hâline geldi.</p>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Para değerini `f"{tutar:.2f}"` ile yazdırıp hesaplamayı `float` ile yapmak. Gösterim düzgün
+görünür ama toplam yanlış çıkar. Biçimlendirme hatayı gizler, düzeltmez; hesaplama `Decimal`
+ile yapılmalıdır.</p>
+</div>
+
+<h3>Yerelleştirme ve ondalık ayırıcı</h3>
+
+<p>Türkiye'de ondalık ayırıcı virgül, binlik ayırıcı noktadır. Varsayılan f-string biçimi ise
+İngilizce düzenini kullanır: `1,234.50`. Bu fark, müşteriye giden bir faturada yanlış okumaya yol
+açabilir. `locale` modülü sistem yerelini kullanır ama sunucu yerelinin ne olduğu garanti
+edilemez; bu yüzden biçimlendirmeyi açıkça yapmak daha güvenlidir.</p>
+
+<div class="kod-blok" id="b02_yerel_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yerel.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>tutar = <span class="num">1234.5</span>
+ingilizce = f<span class="str">"{tutar:,.2f}"</span>
+turkce = ingilizce.<span class="fn">replace</span>(<span class="str">","</span>, <span class="str">"_"</span>).<span class="fn">replace</span>(<span class="str">"."</span>, <span class="str">","</span>).<span class="fn">replace</span>(<span class="str">"_"</span>, <span class="str">"."</span>)
+<span class="fn">print</span>(ingilizce)
+<span class="fn">print</span>(turkce)</code></pre>
+</div>
+</div>
+
+<p>Çıktı `1,234.50` ve `1.234,50` olur. Ara alt çizgi kullanmak, iki değiştirmenin birbirini
+ezmesini önler. Bu dönüşüm yalnızca gösterim içindir; metni geri sayıya çevirirken aynı
+değiştirmeleri tersine uygulamak kırılgandır. Girdi ayrıştırmada `Decimal` ve açık bir ayırıcı
+kuralı kullanın; çok dilli uygulamalarda `babel` paketi yerel biçimleri güvenilir biçimde yönetir.</p>
+
+<p>Para birimi simgesi ve negatif değer gösterimi de yerelle değişir. Türkiye'de negatif tutar
+genellikle `-1.234,50 TL` biçiminde yazılır; bazı ülkelerde parantez kullanılır. Bu kararı kodun
+içine dağıtmak yerine tek bir biçimlendirme fonksiyonunda toplayın. Rapor, e-posta ve ekran aynı
+fonksiyonu çağırdığında tutarsızlık ortadan kalkar.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Biçimlendirme fonksiyonlarına “hangi yerel” bilgisini parametre olarak verin:
+`para_yaz(tutar, yerel="tr")`. Varsayılanı sabit kodlamak, ilk yurt dışı müşteride tüm raporları
+yeniden yazmanıza yol açar.</p>
+</div>
+
+<h3>Eski biçimlerle karşılaştırma</h3>
+
+<p>Python'da üç biçimlendirme yolu bir arada bulunur: `%` operatörü, `str.format` ve f-string.
+`%` en eskisidir ve `"%s: %d" % (ad, adet)` gibi yazılır; okunabilirliği düşük, tip hatalarına
+açıktır. `str.format` daha esnektir ve şablonun değerlerden ayrı tutulmasını sağlar; bu yüzden
+çeviri dosyalarında ve dışarıdan gelen şablonlarda hâlâ görülür. f-string ise sabit şablonlar için
+en kısa ve en hızlı seçenektir.</p>
+
+<p>Hız farkı, f-string'in derleme sırasında tek bir `FORMAT_VALUE` komutuna dönüşmesinden gelir;
+`format` çağrısı ise çalışma anında metot araması yapar. Tek bir çağrıda fark mikrosaniyeler
+düzeyindedir, milyonlarca satırlık bir döngüde ölçülebilir hâle gelir. Yine de okunabilirlik her
+zaman önce gelir: şablon kullanıcıya aitse güvenlik, şablon kodda ise f-string tercih edilir.</p>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>f-string mi, `format` mı?</strong> Sabit şablon kodda ise f-string daha okunur ve hızlıdır.
+Şablon dışarıdan geliyorsa `string.Template` güvenli seçenektir; `format` yalnızca güvenilir
+şablonlarda kullanılmalıdır.</p>
+
+<p><strong>Çok satırlı f-string nasıl yazılır?</strong> Üç tırnak kullanın; ifadeler satır
+içinde kalabilir. Girintiyi korumak için `textwrap.dedent` ile birleştirin.</p>
+
+<p><strong>`!r` ve `!s` ne işe yarar?</strong> `!r` değerin `repr` gösterimini, `!s` `str`
+gösterimini kullanır. Hata ayıklamada `f"{nesne!r}"` tür bilgisini de görünür kılar.</p>
+
+</section>
+
+<section id="konu-10">
+<h2>10. math ve statistics: Sayısal Araç Kutusu</h2>
+
+<p>Standart kütüphanede iki modül, günlük sayısal işlerin çoğunu karşılar:
+<code>math</code> tek değerler üzerinde çalışır, <code>statistics</code> bir koleksiyon
+üzerinde. İkisini ayırt etmek, gereksiz bağımlılık eklemeyi önler.</p>
+
+<h3>math: tek değer işlemleri</h3>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Sık kullanılan math fonksiyonları</caption>
+<thead><tr><th>Fonksiyon</th><th>Görevi</th><th>Örnek</th></tr></thead>
+<tbody>
+<tr><td><code>math.sqrt(x)</code></td><td>Karekök</td><td>sqrt(144) → 12.0</td></tr>
+<tr><td><code>math.floor(x)</code></td><td>Aşağı yuvarlama</td><td>floor(3.7) → 3</td></tr>
+<tr><td><code>math.ceil(x)</code></td><td>Yukarı yuvarlama</td><td>ceil(3.1) → 4</td></tr>
+<tr><td><code>math.gcd(a, b)</code></td><td>En büyük ortak bölen</td><td>gcd(48, 18) → 6</td></tr>
+<tr><td><code>math.isclose(a, b)</code></td><td>Yaklaşık eşitlik</td><td>isclose(0.1+0.2, 0.3) → True</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><code>gcd</code>, kesir sadeleştirmede doğrudan işe yarar. Bir faturada 48 kalem
+18 gruba bölünecekse, her grupta 48/6 = 8 kalem, toplam 18/6 = 3 grup olur; 6, iki
+sayının en büyük ortak bölenidir. Elle hesap yerine <code>math.gcd</code> çağırmak hem
+hızlı hem hatasızdır.</p>
+
+<p><code>isclose</code>, kayan nokta karşılaştırmasının doğru yoludur. <code>0.1 + 0.2
+== 0.3</code> ifadesi <code>False</code> döner; çünkü bu sayılar ikili gösterimde tam
+temsil edilemez ve toplam 0.30000000000000004 çıkar. <code>math.isclose(0.1 + 0.2, 0.3)</code>
+ise <code>True</code> döner; göreli tolerans içinde karşılaştırır. Para hesabında bu
+yöntem yerine <code>decimal</code> kullanılmalıdır; <code>isclose</code> ölçüm ve
+bilimsel hesaplar içindir.</p>
+
+<h3>statistics: koleksiyon özetleri</h3>
+
+<div class="kod-blok" id="py_statistics_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">maas_ozet.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="kw">import</span> statistics <span class="kw">as</span> st
+
+<span class="com"># Bir şirketin 7 çalışanının aylık maaşı (bin TL)</span>
+maas = [<span class="num">22</span>, <span class="num">24</span>, <span class="num">25</span>, <span class="num">27</span>, <span class="num">28</span>, <span class="num">31</span>, <span class="num">150</span>]
+
+<span class="fn">print</span>(<span class="str">f"ortalama      : {st.mean(maas):.2f}"</span>)
+<span class="fn">print</span>(<span class="str">f"medyan        : {st.median(maas):.2f}"</span>)
+<span class="fn">print</span>(<span class="str">f"mod           : {st.mode(maas)}"</span>)
+<span class="fn">print</span>(<span class="str">f"standart sapma: {st.stdev(maas):.2f}"</span>)
+<span class="fn">print</span>(<span class="str">f"çeyrekler     : {st.quantiles(maas, n=4)}"</span>)
+<span class="fn">print</span>(<span class="str">f"medyan (aykırı hariç): {st.median(maas[:-1]):.2f}"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktı:</p>
+
+<pre><code>ortalama      : 43.86
+medyan        : 27.00
+mod           : 22
+standart sapma: 47.36
+çeyrekler     : [24.5, 27.0, 29.5]
+medyan (aykırı hariç): 26.17</code></pre>
+
+<p>Ortalama 43,86 iken medyan 27. Aradaki 16,86 bin TL'lik fark, tek bir uç değerden
+(150) kaynaklanıyor. Standart sapma 47,36; bu, ortalamadan bile büyük. Bu tabloda maaş
+politikası hakkında doğru bir şey söylemek için medyan kullanılmalıdır; ortalama,
+ekibin %86'sının gerçekte kazandığından çok daha yüksek bir sayı verir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: ortalama ile karar vermek</p>
+<p>Gelir, süre, fiyat, hata sayısı gibi çarpık dağılımlarda ortalama yanıltıcıdır. Bir
+destek ekibinin "ortalama yanıt süresi 4 dakika" demesi, vakaların %10'unun 30 dakika
+sürdüğünü gizleyebilir. Raporlarda ortalama ile birlikte medyan ve 90. yüzdelik dilim
+verilmelidir; karar bu üçüne birlikte bakılarak verilir.</p>
+</div>
+
+<h3>Aykırı değer tespiti</h3>
+
+<p>Çeyrekler arası açıklık (IQR), aykırı değer bulmanın sağlam yoludur. Q1 ve Q3
+hesaplanır; alt sınır Q1 − 1,5×IQR, üst sınır Q3 + 1,5×IQR olur. Yukarıdaki maaş
+listesinde Q1 = 24,5, Q3 = 29,5, IQR = 5; üst sınır 29,5 + 7,5 = 37. 150 bu sınırın
+çok üstünde, dolayısıyla aykırı. Bu yöntem ortalamaya dayalı yöntemlerden daha
+güvenilirdir; çünkü aykırı değerin kendisi ölçütü bozmaz.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Sayısal özet kontrol listesi</p>
+<ul>
+<li>Dağılım simetrik mi; ortalamaya güvenilebilir mi?</li>
+<li>Medyan ve IQR hesaplandı mı?</li>
+<li>Aykırı değer var mı; veri hatası mı, gerçek uç değer mi?</li>
+<li>Kayan nokta karşılaştırması <code>isclose</code> veya <code>decimal</code> ile mi?</li>
+<li>Para hesabında <code>float</code> kullanılmadı mı?</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Python dinamik tipli ne demektir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Değişken tip bildirmez; değer tipini taşır ve tip denetimi çalışma anında yapılır. Aynı değişken farklı tip alabilir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Değiştirilebilir ve değiştirilemez tipler hangileridir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> int, float, str, tuple, frozenset değiştirilemez; list, dict, set değiştirilebilir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Değiştirilebilir varsayılan argüman neden tehlikelidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Varsayılan değer çağrılar arasında paylaşılır. def f(x, liste=[]) her çağrıda aynı listeyi kullanır; yerine liste=None kullanıp fonksiyon içinde oluşturun.</p>
+</details></div></div>
+
+<div class="soru"><p>4. for-else ne yapar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Döngü break ile bitmezse else bloğu çalışır. “Aranan bulunamadı” durumunu yazmanın okunur yoludur.</p>
+</details></div></div>
+
+<div class="soru"><p>5. input() neden tip dönüşümü gerektirir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> input() her zaman metin döndürür. Sayı için int() veya float() ile çevirmek gerekir; hatalı girdi istisna fırlatır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Neden eval() güvenlik açığıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kullanıcı girdisi kod olarak yürütülür. Bunun yerine int(), güvenli ayrıştırıcı veya ast.literal_eval kullanılmalıdır.</p>
+</details></div></div>
+
+
+
+<div class="soru"><p>7. Değişken ve Tip nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Python'da değişken tip bildirmez; değer tipini taşır.</p>
+</details></div></div>
+<div class="soru"><p>8. Değiştirilebilirlik neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bazı tipler değiştirilebilir, bazıları değiştirilemez.</p>
+</details></div></div>
+<div class="soru"><p>9. Kontrol Akışı hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Koşullar ve döngüler, programın karar ve tekrar mekanizmasıdır.</p>
+</details></div></div>
+<div class="soru"><p>10. Metin İşlemleri konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Metin, en çok kullanılan tip olduğu için temel yöntemleri bilmek günlük işi hızlandırır.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Python&#x27;a Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Python Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Ortam ve Bağımlılık</a></li><li><a href="bolum_01.html#konu-3">3. Proje İskeleti</a></li><li><a href="bolum_01.html#konu-4">4. Kod Çalıştırma</a></li><li><a href="bolum_01.html#konu-5">5. Geliştirme Döngüsü</a></li><li><a href="bolum_01.html#konu-6">6. Nereden Başlamalı?</a></li><li><a href="bolum_01.html#konu-7">7. CPython&#x27;un İçinde: Bayt Kodu ve Yorumlayıcı</a></li><li><a href="bolum_01.html#konu-8">8. Bağımlılık Çözümü ve Kilit Dosyaları</a></li><li><a href="bolum_01.html#konu-9">9. İlk Profesyonel Araç: argparse ile Komut Satırı</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Dil Temelleri</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Değişken ve Tip</a></li><li><a href="bolum_02.html#konu-2">2. Değiştirilebilirlik</a></li><li><a href="bolum_02.html#konu-3">3. Kontrol Akışı</a></li><li><a href="bolum_02.html#konu-4">4. Metin İşlemleri</a></li><li><a href="bolum_02.html#konu-5">5. Girdi ve Çıktı</a></li><li><a href="bolum_02.html#konu-6">6. Küçük Araç</a></li><li><a href="bolum_02.html#konu-7">7. Sayılar, Kesinlik ve Ondalık Aritmetiği</a></li><li><a href="bolum_02.html#konu-8">8. Kısa Devre, Öncelik ve Doğruluk Değeri</a></li><li><a href="bolum_02.html#konu-9">9. f-string ve Biçimlendirme Ustalığı</a></li><li><a href="bolum_02.html#konu-10">10. math ve statistics: Sayısal Araç Kutusu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Fonksiyonlar ve Modüller</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Fonksiyon Tanımı</a></li><li><a href="#" data-kilit="1">2. Kapsam</a></li><li><a href="#" data-kilit="1">3. Modül ve Paket</a></li><li><a href="#" data-kilit="1">4. Docstring ve Belge</a></li><li><a href="#" data-kilit="1">5. Saf Fonksiyon</a></li><li><a href="#" data-kilit="1">6. Fonksiyon Uzunluğu</a></li><li><a href="#" data-kilit="1">7. Parametre Mekaniği: Konumsal, Anahtar Sözcüklü ve Esnek</a></li><li><a href="#" data-kilit="1">8. Kapanışlar, Kapsam ve Geç Bağlanma</a></li><li><a href="#" data-kilit="1">9. İçe Aktarma Sistemi ve Paket Tasarımı</a></li><li><a href="#" data-kilit="1">10. Atölye: Modül, Kapanış ve Parametreyi Birleştirmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Yapıları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Liste, Demet, Küme</a></li><li><a href="#" data-kilit="1">2. Sözlük</a></li><li><a href="#" data-kilit="1">3. Koleksiyon Araçları</a></li><li><a href="#" data-kilit="1">4. Kavrama (comprehension)</a></li><li><a href="#" data-kilit="1">5. Kopyalama</a></li><li><a href="#" data-kilit="1">6. Veri Modelleme</a></li><li><a href="#" data-kilit="1">7. Karma Tablosu: Sözlük ve Kümenin Arkasındaki Mekanizma</a></li><li><a href="#" data-kilit="1">8. collections: Sözlük ve Dizilerin Uzmanlaşmış Araçları</a></li><li><a href="#" data-kilit="1">9. Sıralama: Anahtar Fonksiyonu, Kararlılık ve Çok Ölçüt</a></li><li><a href="#" data-kilit="1">10. Atölye: Günlük Analiz Aracı</a></li><li><a href="#" data-kilit="1">11. Bellek, __slots__ ve Kopyalama Maliyeti</a></li><li><a href="#" data-kilit="1">12. zip ve enumerate: Paralel Dolaşma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Nesne Yönelimli Python</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sınıf ve Nesne</a></li><li><a href="#" data-kilit="1">2. Kalıtım ve Bileşim</a></li><li><a href="#" data-kilit="1">3. dataclass</a></li><li><a href="#" data-kilit="1">4. Özel Metotlar</a></li><li><a href="#" data-kilit="1">5. Property</a></li><li><a href="#" data-kilit="1">6. Sınıf mı, Fonksiyon mu?</a></li><li><a href="#" data-kilit="1">7. Kompozisyon Örneği</a></li><li><a href="#" data-kilit="1">8. dataclass Derinlemesine: field, __post_init__ ve Doğrulama</a></li><li><a href="#" data-kilit="1">9. Descriptor&#x27;lar: property&#x27;nin Arkasındaki Mekanizma</a></li><li><a href="#" data-kilit="1">10. MRO ve super(): Çoklu Kalıtımın Kuralları</a></li><li><a href="#" data-kilit="1">11. Metot Türleri: instance, class, static ve __new__</a></li><li><a href="#" data-kilit="1">12. Atölye: Sipariş Modeli</a></li><li><a href="#" data-kilit="1">13. Dinamik Nitelikler: __getattr__ ve __setattr__</a></li><li><a href="#" data-kilit="1">14. Nesne Yaşam Döngüsü ve Zayıf Referanslar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Dosya</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İstisna Akışı</a></li><li><a href="#" data-kilit="1">2. Dosya ve Kaynak</a></li><li><a href="#" data-kilit="1">3. Günlük (logging)</a></li><li><a href="#" data-kilit="1">4. Hata Mesajı Yazmak</a></li><li><a href="#" data-kilit="1">5. Kaynak Temizliği</a></li><li><a href="#" data-kilit="1">6. Hata Ayıklama</a></li><li><a href="#" data-kilit="1">7. İstisna Zincirleme: raise from ve Kök Nedeni Koruma</a></li><li><a href="#" data-kilit="1">8. ExceptionGroup ve except*: Toplu Hatalar</a></li><li><a href="#" data-kilit="1">9. contextlib: with Bloğunun Uzman Araçları</a></li><li><a href="#" data-kilit="1">10. pathlib ile Dosya Yolları</a></li><li><a href="#" data-kilit="1">11. Kodlama, Yeni Satır ve İkili Veri</a></li><li><a href="#" data-kilit="1">12. Atölye: Atomik ve Dayanıklı Dosya Yazma</a></li><li><a href="#" data-kilit="1">13. csv ve json ile Yapılandırılmış Veri</a></li><li><a href="#" data-kilit="1">14. sqlite3 ile Kalıcı Veri</a></li><li><a href="#" data-kilit="1">15. datetime: Tarih, Saat ve Biçimlendirme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Hata Ayıklama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Piramidi</a></li><li><a href="#" data-kilit="1">2. pytest</a></li><li><a href="#" data-kilit="1">3. Hata Ayıklama Araçları</a></li><li><a href="#" data-kilit="1">4. Kapsam (coverage)</a></li><li><a href="#" data-kilit="1">5. Mock ve Sahte Nesne</a></li><li><a href="#" data-kilit="1">6. Test Stratejisi</a></li><li><a href="#" data-kilit="1">7. pytest Fixture&#x27;ları: Kurulum, Kapsam ve conftest</a></li><li><a href="#" data-kilit="1">8. parametrize, mark ve Atlama</a></li><li><a href="#" data-kilit="1">9. pdb ve Sonradan İnceleme</a></li><li><a href="#" data-kilit="1">10. pytest.raises, approx ve Anlamlı Assert</a></li><li><a href="#" data-kilit="1">11. monkeypatch ve tmp_path ile İzolasyon</a></li><li><a href="#" data-kilit="1">12. Özellik Tabanlı Test: hypothesis</a></li><li><a href="#" data-kilit="1">13. Kırılgan Testler, Süre ve Bakım</a></li><li><a href="#" data-kilit="1">14. Atölye: Sipariş Servisi Testleri</a></li><li><a href="#" data-kilit="1">15. Test Dosyalarını Düzenlemek</a></li><li><a href="#" data-kilit="1">16. CI&#x27;da Test: Paralellik, Önbellek ve Rapor</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Üreticiler ve Eşzamanlılık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Üretici Fonksiyon</a></li><li><a href="#" data-kilit="1">2. Dekoratör</a></li><li><a href="#" data-kilit="1">3. Eşzamanlılık</a></li><li><a href="#" data-kilit="1">4. asyncio</a></li><li><a href="#" data-kilit="1">5. Ölçme ve Optimizasyon</a></li><li><a href="#" data-kilit="1">6. Kaynak Yönetimi</a></li><li><a href="#" data-kilit="1">7. yield from, send ve Üretici Zincirleri</a></li><li><a href="#" data-kilit="1">8. itertools ile Akış Tarifleri</a></li><li><a href="#" data-kilit="1">9. asyncio TaskGroup ve Zaman Aşımı</a></li><li><a href="#" data-kilit="1">10. GIL: Neden İş Parçacıkları Her Zaman Hızlandırmaz</a></li><li><a href="#" data-kilit="1">11. concurrent.futures: Havuzlar ve Sonuç Toplama</a></li><li><a href="#" data-kilit="1">12. queue ile Üretici-Tüketici</a></li><li><a href="#" data-kilit="1">13. asyncio Senkronizasyonu: Semaphore, Lock, Queue</a></li><li><a href="#" data-kilit="1">14. Zaman Uyumsuz Üreticiler ve Bağlam Yöneticileri</a></li><li><a href="#" data-kilit="1">15. Atölye: Eşzamanlı İndirici</a></li><li><a href="#" data-kilit="1">16. Periyodik Görevler ve Zamanlayıcı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje Mimarisi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Kurulumu</a></li><li><a href="#" data-kilit="1">2. Katmanlı Mimari</a></li><li><a href="#" data-kilit="1">3. Yapılandırma</a></li><li><a href="#" data-kilit="1">4. Günlük ve İzleme</a></li><li><a href="#" data-kilit="1">5. Kod Kalitesi Araçları</a></li><li><a href="#" data-kilit="1">6. İlk Sürüm</a></li><li><a href="#" data-kilit="1">7. Bakım ve Sürümleme</a></li><li><a href="#" data-kilit="1">8. Yapılandırma: On İki Faktör ve pydantic-settings</a></li><li><a href="#" data-kilit="1">9. logging Yapılandırması ve Yapılandırılmış Günlük</a></li><li><a href="#" data-kilit="1">10. Araç Zinciri: ruff, mypy ve pre-commit</a></li><li><a href="#" data-kilit="1">11. Katmanlar Arası Veri: DTO ve Dönüşüm</a></li><li><a href="#" data-kilit="1">12. Servis Sınırında Hata Sözleşmesi</a></li><li><a href="#" data-kilit="1">13. Ortam Ayrımı ve Gizli Bilgi Yönetimi</a></li><li><a href="#" data-kilit="1">14. Başlatma Sırası ve Uygulama Fabrikası</a></li><li><a href="#" data-kilit="1">15. Atölye: Yapılandırılmış Servis İskeleti</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Tip Sistemi ve Kod Kalitesi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tip İpuçları</a></li><li><a href="#" data-kilit="1">2. PEP 8 ve Biçim</a></li><li><a href="#" data-kilit="1">3. Lint ve Statik Analiz</a></li><li><a href="#" data-kilit="1">4. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">5. Refactor</a></li><li><a href="#" data-kilit="1">6. Kod Okuma Alışkanlığı</a></li><li><a href="#" data-kilit="1">7. Generic&#x27;ler, TypeVar ve Protocol</a></li><li><a href="#" data-kilit="1">8. mypy: Strict Mod, cast ve reveal_type</a></li><li><a href="#" data-kilit="1">9. Literal, TypedDict, Final ve overload</a></li><li><a href="#" data-kilit="1">10. PEP 695: Yeni Tip Sözdizimi</a></li><li><a href="#" data-kilit="1">11. Çalışma Zamanı Tip Bilgisi ve Doğrulama</a></li><li><a href="#" data-kilit="1">12. Atölye: Uçtan Uca Tiplendirilmiş Modül</a></li><li><a href="#" data-kilit="1">13. Optional ve None Daraltma</a></li><li><a href="#" data-kilit="1">14. Variance: Covariant, Contravariant, Invariant</a></li><li><a href="#" data-kilit="1">15. TypedDict, dataclass ve pydantic: Hangisi Ne Zaman</a></li><li><a href="#" data-kilit="1">16. Tip Denetiminde Yaygın Hatalar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">HTTP ve API İstemcileri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. HTTP Temelleri</a></li><li><a href="#" data-kilit="1">2. requests ile Çağrı</a></li><li><a href="#" data-kilit="1">3. API Tasarımı</a></li><li><a href="#" data-kilit="1">4. Yeniden Deneme ve Zaman Aşımı</a></li><li><a href="#" data-kilit="1">5. API İstemcisi Yazmak</a></li><li><a href="#" data-kilit="1">6. Test ve Taklit</a></li><li><a href="#" data-kilit="1">7. httpx ile Modern HTTP İstemcisi</a></li><li><a href="#" data-kilit="1">8. Yeniden Deneme, Geri Çekilme ve Devre Kesici</a></li><li><a href="#" data-kilit="1">9. Kimlik Doğrulama: Bearer, API Anahtarı ve OAuth2</a></li><li><a href="#" data-kilit="1">10. Sayfalama, Akış ve Büyük Yanıtlar</a></li><li><a href="#" data-kilit="1">11. Durum Kodları, Idempotency ve Hız Sınırı</a></li><li><a href="#" data-kilit="1">12. İstemci Tasarımı: Sınıf, Taşıyıcı ve Enjeksiyon</a></li><li><a href="#" data-kilit="1">13. Atölye: Dayanıklı API İstemcisi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Web Servisi Geliştirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. FastAPI</a></li><li><a href="#" data-kilit="1">2. Veritabanı ve ORM</a></li><li><a href="#" data-kilit="1">3. Algoritma Karmaşıklığı</a></li><li><a href="#" data-kilit="1">4. Servis Katmanı</a></li><li><a href="#" data-kilit="1">5. Kimlik ve Yetki</a></li><li><a href="#" data-kilit="1">6. Servis Testi</a></li><li><a href="#" data-kilit="1">7. FastAPI: Depends ve Yaşam Döngüsü</a></li><li><a href="#" data-kilit="1">8. Pydantic Şemaları ve Hata Yanıtları</a></li><li><a href="#" data-kilit="1">9. SQLAlchemy 2.0: select ve İlişkiler</a></li><li><a href="#" data-kilit="1">10. Alembic ile Şema Göçü</a></li><li><a href="#" data-kilit="1">11. Sayfalama, Filtreleme ve Sıralama Uçları</a></li><li><a href="#" data-kilit="1">12. Kimlik Doğrulama: Parola Özeti ve Token</a></li><li><a href="#" data-kilit="1">13. Servis Testi: TestClient ve Bağımlılık Değiştirme</a></li><li><a href="#" data-kilit="1">14. Atölye: Uçtan Uca Sipariş Ucu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürüm Kontrolü ve CI</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Git Temelleri</a></li><li><a href="#" data-kilit="1">2. Dal ve Birleştirme</a></li><li><a href="#" data-kilit="1">3. CI Hattı</a></li><li><a href="#" data-kilit="1">4. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">5. Sürüm ve Etiket</a></li><li><a href="#" data-kilit="1">6. Ekip Akışı</a></li><li><a href="#" data-kilit="1">7. Rebase: Geçmişi Düzenlemek</a></li><li><a href="#" data-kilit="1">8. Cherry-pick, Stash ve Çakışma Çözümü</a></li><li><a href="#" data-kilit="1">9. GitHub Actions: Matris, Önbellek ve Artefakt</a></li><li><a href="#" data-kilit="1">10. Sürümleme: Semver, Etiket ve Değişiklik Günlüğü</a></li><li><a href="#" data-kilit="1">11. Dal Stratejisi: Trunk-Based ve Sürüm Dalları</a></li><li><a href="#" data-kilit="1">12. Yayın Hattı ve Geri Alma</a></li><li><a href="#" data-kilit="1">13. Atölye: İnceleme ve Yayın Akışı</a></li><li><a href="#" data-kilit="1">14. Commit Mesajı ve Pull Request Açıklaması</a></li><li><a href="#" data-kilit="1">15. Sürüm Doğrulama Otomasyonu</a></li><li><a href="#" data-kilit="1">16. Git Kurtarma Rehberi</a></li><li><a href="#" data-kilit="1">17. Depo Hijyeni: .gitignore ve Satır Sonları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Paketleme ve Dağıtım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Paketleme</a></li><li><a href="#" data-kilit="1">2. Dağıtım Seçenekleri</a></li><li><a href="#" data-kilit="1">3. İzleme ve Günlük</a></li><li><a href="#" data-kilit="1">4. Geri Alma</a></li><li><a href="#" data-kilit="1">5. Ölçekleme</a></li><li><a href="#" data-kilit="1">6. Üretim Kontrol Listesi</a></li><li><a href="#" data-kilit="1">7. pyproject, wheel ve sdist</a></li><li><a href="#" data-kilit="1">8. Çok Aşamalı Docker İmajı</a></li><li><a href="#" data-kilit="1">9. İmaj Boyutu ve .dockerignore</a></li><li><a href="#" data-kilit="1">10. Sinyaller ve Temiz Kapanış</a></li><li><a href="#" data-kilit="1">11. Süreç Yönetimi ve Yeniden Başlatma</a></li><li><a href="#" data-kilit="1">12. Bağımlılık Güvenliği ve SBOM</a></li><li><a href="#" data-kilit="1">13. Kaynak Limitleri ve Bellek Davranışı</a></li><li><a href="#" data-kilit="1">14. Atölye: Konteyner Yayın Paketi</a></li><li><a href="#" data-kilit="1">15. Paket İmzalama ve Güvenilir Tedarik</a></li><li><a href="#" data-kilit="1">16. Sürüm Sonrası İzleme ve Geri Alma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Nesne Yönelimli Tasarım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dört İlke</a></li><li><a href="#" data-kilit="1">2. Soyut Taban Sınıf</a></li><li><a href="#" data-kilit="1">3. Kompozisyon</a></li><li><a href="#" data-kilit="1">4. Sözleşme (Protocol)</a></li><li><a href="#" data-kilit="1">5. Miras mı Bileşim mi?</a></li><li><a href="#" data-kilit="1">6. Gerçek Tasarım</a></li><li><a href="#" data-kilit="1">7. Tek Sorumluluk: Sınıfın Tek Değişme Nedeni</a></li><li><a href="#" data-kilit="1">8. Açık-Kapalı İlke: Davranışı Genişletmek</a></li><li><a href="#" data-kilit="1">9. Liskov: Alt Sınıf Sözleşmeyi Bozmamalı</a></li><li><a href="#" data-kilit="1">10. Arayüz Ayrımı: Küçük ve Odaklı Sözleşmeler</a></li><li><a href="#" data-kilit="1">11. Bağımlılık Tersine Çevirme: Yön Önemlidir</a></li><li><a href="#" data-kilit="1">12. Değer Nesnesi ve Varlık Ayrımı</a></li><li><a href="#" data-kilit="1">13. Zengin Model ve Anemik Model</a></li><li><a href="#" data-kilit="1">14. Atölye: Fiyatlandırma Domain Modeli</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bağımlılık Yönetimi ve Desenler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Bağımlılık Enjeksiyonu</a></li><li><a href="#" data-kilit="1">2. Arayüz ve Uygulama</a></li><li><a href="#" data-kilit="1">3. Tasarım Desenleri</a></li><li><a href="#" data-kilit="1">4. Katman Sınırları</a></li><li><a href="#" data-kilit="1">5. Uygulama Fabrikası</a></li><li><a href="#" data-kilit="1">6. Test Edilebilir Tasarım</a></li><li><a href="#" data-kilit="1">7. Repository: Kalıcılığı Sınırın Arkasına Almak</a></li><li><a href="#" data-kilit="1">8. Unit of Work: İşlem Sınırını Yönetmek</a></li><li><a href="#" data-kilit="1">9. Adapter: Uyumsuz Arayüzleri Bağlamak</a></li><li><a href="#" data-kilit="1">10. Zincir ve Dekoratör: Davranışı Katmanlamak</a></li><li><a href="#" data-kilit="1">11. Olay Yayını: Observer ve Event Bus</a></li><li><a href="#" data-kilit="1">12. Komut Deseni ve İşlem Kaydı</a></li><li><a href="#" data-kilit="1">13. Composition Root: Nesne Grafiğini Tek Yerde Kurmak</a></li><li><a href="#" data-kilit="1">14. Atölye: Sipariş Akışında Desenler</a></li><li><a href="#" data-kilit="1">15. CQRS: Yazma ve Okumayı Ayırmak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İleri Mimari ve Kararlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Komut Satırı Arayüzü</a></li><li><a href="#" data-kilit="1">2. Mimari Kararlar</a></li><li><a href="#" data-kilit="1">3. Teknik Borç</a></li><li><a href="#" data-kilit="1">4. Kod Kokusu</a></li><li><a href="#" data-kilit="1">5. Ölçekleme Kararı</a></li><li><a href="#" data-kilit="1">6. Mimariyi Anlatmak</a></li><li><a href="#" data-kilit="1">7. Karar Günlüğü</a></li><li><a href="#" data-kilit="1">8. argparse ile Alt Komutlar ve Çıkış Kodları</a></li><li><a href="#" data-kilit="1">9. ADR: Mimari Kararları Yazıya Dökmek</a></li><li><a href="#" data-kilit="1">10. Karar Matrisi ve Ödünleşim Analizi</a></li><li><a href="#" data-kilit="1">11. Modüler Monolit: Dağıtık Sistemden Önce</a></li><li><a href="#" data-kilit="1">12. Outbox Deseni ve Güvenilir Olay Yayını</a></li><li><a href="#" data-kilit="1">13. Teknik Borç Kaydı ve Önceliklendirme</a></li><li><a href="#" data-kilit="1">14. Kod Kokusu Kataloğu ve Refactor Kararı</a></li><li><a href="#" data-kilit="1">15. Ölçekleme Kararı: Dikey, Yatay ve Önbellek</a></li><li><a href="#" data-kilit="1">16. Atölye: ADR ve CLI Kararı</a></li><li><a href="#" data-kilit="1">17. Mimariyi Anlatmak: C4 ve Diyagram</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Güvenlik ve Üretim</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dağıtım Akışı</a></li><li><a href="#" data-kilit="1">2. Güvenlik</a></li><li><a href="#" data-kilit="1">3. Performans</a></li><li><a href="#" data-kilit="1">4. Yük Testi</a></li><li><a href="#" data-kilit="1">5. Günlük ve İz</a></li><li><a href="#" data-kilit="1">6. Olay Müdahalesi</a></li><li><a href="#" data-kilit="1">7. Üretim Kontrolü</a></li><li><a href="#" data-kilit="1">8. Girdi Doğrulama ve Enjeksiyon Savunması</a></li><li><a href="#" data-kilit="1">9. Yetkilendirme Modelleri: RBAC ve ABAC</a></li><li><a href="#" data-kilit="1">10. Tarayıcı Güvenliği: CORS, CSRF ve Başlıklar</a></li><li><a href="#" data-kilit="1">11. Hız Sınırı ve Kötüye Kullanım Savunması</a></li><li><a href="#" data-kilit="1">12. cProfile ve timeit ile Profil Çıkarma</a></li><li><a href="#" data-kilit="1">13. Bellek Profili ve Sızıntı Avı</a></li><li><a href="#" data-kilit="1">14. Yük Testi ve Kapasite Planı</a></li><li><a href="#" data-kilit="1">15. Gözlemlenebilirlik: Günlük, Metrik ve İz</a></li><li><a href="#" data-kilit="1">16. Olay Müdahalesi ve Runbook</a></li><li><a href="#" data-kilit="1">17. Atölye: Güvenlik Başlıkları ve İstek Kimliği</a></li><li><a href="#" data-kilit="1">18. Üretim Kontrol Listesi ve Yayın Onayı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ekip Pratikleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ekip Döngüsü</a></li><li><a href="#" data-kilit="1">2. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">3. Belgeleme</a></li><li><a href="#" data-kilit="1">4. Kod Sahipliği</a></li><li><a href="#" data-kilit="1">5. Eşleşmeli Programlama</a></li><li><a href="#" data-kilit="1">6. Sürekli Öğrenme</a></li><li><a href="#" data-kilit="1">7. Kod İncelemesinde Boyut ve Geri Bildirim Dili</a></li><li><a href="#" data-kilit="1">8. Dokümantasyon Türleri ve Doğru Yer</a></li><li><a href="#" data-kilit="1">9. mkdocs ile Yaşayan Belge Sitesi</a></li><li><a href="#" data-kilit="1">10. Docstring Stilleri ve Otomatik Belge</a></li><li><a href="#" data-kilit="1">11. Onboarding: İlk Hafta Planı</a></li><li><a href="#" data-kilit="1">12. Mentörlük ve Geri Bildirim Kültürü</a></li><li><a href="#" data-kilit="1">13. Bilgi Paylaşımı ve İç Yazı</a></li><li><a href="#" data-kilit="1">14. Dağınık Ekip ve Asenkron Çalışma</a></li><li><a href="#" data-kilit="1">15. Atölye: Ekip El Kitabı</a></li><li><a href="#" data-kilit="1">16. Toplantı ve Karar Yönetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Uçtan Uca Proje</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Kapsamı</a></li><li><a href="#" data-kilit="1">2. Katmanlar ve Dosyalar</a></li><li><a href="#" data-kilit="1">3. Uçtan Uca Akış</a></li><li><a href="#" data-kilit="1">4. Kalite Kapıları</a></li><li><a href="#" data-kilit="1">5. Teslim ve Sonrası</a></li><li><a href="#" data-kilit="1">6. Sürdürülebilirlik</a></li><li><a href="#" data-kilit="1">7. Gereksinimler ve Kullanıcı Hikâyeleri</a></li><li><a href="#" data-kilit="1">8. Mimari ve Dizin Yapısı</a></li><li><a href="#" data-kilit="1">9. Veri Modeli ve SQLite Şeması</a></li><li><a href="#" data-kilit="1">10. Depo Katmanı: SQLite ile Kalıcılık</a></li><li><a href="#" data-kilit="1">11. Servis Katmanı: İş Kuralları</a></li><li><a href="#" data-kilit="1">12. CLI: Kullanıcı Arayüzü</a></li><li><a href="#" data-kilit="1">13. Testler: Model ve Depo</a></li><li><a href="#" data-kilit="1">14. Testler: Servis ve CLI</a></li><li><a href="#" data-kilit="1">15. Kalite Kapıları ve CI</a></li><li><a href="#" data-kilit="1">16. Dağıtım ve Yapılandırma</a></li><li><a href="#" data-kilit="1">17. Gözlemleme ve Hata Ayıklama</a></li><li><a href="#" data-kilit="1">18. Teslim ve Sürdürülebilirlik</a></li><li><a href="#" data-kilit="1">19. Uçtan Uca Çalıştırma</a></li><li><a href="#" data-kilit="1">20. Sık Sorulan Sorular ve Kapanış</a></li><li><a href="#" data-kilit="1">21. Yol Haritası ve Sonraki Adımlar</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Python ile Yazılım Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

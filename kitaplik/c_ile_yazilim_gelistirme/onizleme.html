@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Önizleme — C# ile Yazılım Geliştirme | Serhat Nehir</title>
+<meta name="description" content="Nesne yönelimli temellerden LINQ, async/await ve .NET ekosistemine uzanan rehber.">
+<link rel="stylesheet" href="../ortak/style.css?v=20261130">
+<style>
+.onizleme-kapak{display:flex;gap:1.6rem;flex-wrap:wrap;align-items:flex-start;margin:0 0 2rem}
+.onizleme-kapak img{width:220px;max-width:100%;border-radius:12px;box-shadow:0 18px 40px rgba(15,23,42,.18)}
+.onizleme-kapak__bilgi{flex:1;min-width:260px}
+.onizleme-kapak__bilgi h1{margin:.15rem 0 .5rem}
+.onizleme-kapak__bilgi p{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-rozet{display:inline-block;background:var(--renk-vurgu-acik,#eef4ff);color:var(--renk-vurgu-koyu,#1d4ed8);border-radius:999px;padding:.28rem .7rem;font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.onizleme-bolum{border-top:1px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem;margin-top:2.2rem}
+.onizleme-bolum h2{margin-top:0}
+.onizleme-toc{margin-top:3rem;border-top:2px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem}
+.onizleme-toc .icindekiler-liste>li{display:flex;align-items:baseline;gap:.55rem;padding:.6rem .2rem;border-bottom:1px solid var(--renk-cizgi,#eef0f4)}
+.onizleme-toc .icindekiler-liste>li>a{flex:1}
+.onizleme-toc .icindekiler-liste>li.kilitli{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-no{font-family:var(--yazi-kod,monospace);font-size:.78rem;color:var(--renk-vurgu,#2f6fed);min-width:1.7rem}
+.onizleme-ad{flex:1}
+.onizleme-son{margin:2.4rem 0 1rem;padding:1.3rem 1.4rem;border:1px dashed color-mix(in srgb,var(--renk-vurgu,#2f6fed) 40%,transparent);border-radius:14px;background:color-mix(in srgb,var(--renk-vurgu-acik,#eef4ff) 70%,transparent)}
+.onizleme-son h2{margin:.1rem 0 .5rem;font-size:1.2rem}
+.onizleme-son p{margin:0 0 .9rem}
+.satin-yok{display:inline-block;font-size:.86rem;color:var(--renk-metin-soluk,#5b6472);background:var(--renk-yuzey-2,#f3f5f9);border:1px dashed var(--renk-cizgi,#dfe3ea);border-radius:8px;padding:.55rem .85rem}
+</style>
+<script src="dipnot-veri.js?v=20261130" defer></script>
+<script src="../ortak/tema.js?v=20261130" defer></script>
+</head>
+<body>
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../index.html"><img class="marka-logo" src="../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../index.html">Ana Kütüphane</a></li>
+<li><a href="index.html">C# ile Yazılım Geliştirme</a></li>
+<li aria-current="page">Önizleme</li>
+</ol>
+</nav>
+<div class="duzen" style="grid-template-columns:minmax(0,1fr)">
+<main class="icerik icerik--genis" id="icerik">
+<div class="onizleme-kapak">
+<img src="gorseller/kapak.jpg" alt="C# ile Yazılım Geliştirme kapak görseli" width="600" height="900">
+<div class="onizleme-kapak__bilgi">
+<p class="bolum-baslik__ust">Programlama Dilleri</p>
+<h1>C# ile Yazılım Geliştirme</h1>
+<p>Nesne Yönelimli Temellerden Katmanlı Masaüstü Uygulamaya</p>
+<p><span class="onizleme-rozet">Ücretsiz önizleme · İlk %10</span></p>
+<p>Bu sayfada kitabın ilk <strong>2 bölümü</strong> açıktır. Kitabın geri kalan <strong>18 bölümü</strong> aşağıdaki içindekiler listesinde görünür; okumak için kitabı satın almanız gerekir.</p>
+<p><a class="buton buton--birincil" href="../satin-al.html?kitap=c_ile_yazilim_gelistirme">Kitabı Satın Al</a>
+<a class="buton" href="index.html">Kitap Ana Sayfası</a>
+<a class="buton" href="icindekiler.html">İçindekiler</a></p>
+</div>
+</div>
+<section class="onizleme-bolum" id="onizleme-bolum-1">
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 1 / 20</p>
+<h1>.NET Ekosistemi ve C# Diline Giriş</h1>
+<p class="bolum-baslik__ozet">Yönetilen kodun ne olduğunu, CIL/JIT derleme zincirini, .NET platformlarını ve ilk programı inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Yönetilen kod ile yönetilmeyen kod arasındaki farkı açıklayabilecek,</li>
+<li>CIL ve JIT aşamalarını sırasıyla tanımlayabilecek,</li>
+<li>.NET platformları arasında bilinçli seçim yapabilecek,</li>
+<li>Proje şablonlarını amacına göre seçebilecek,</li>
+<li>Çöp toplayıcının nesil modelini açıklayabilecek,</li>
+<li>Konsol uygulamasında güvenli girdi işleyebilecek.</li>
+</ul>
+</div>
+
+
+<section id="b1-konu-1">
+<h2>1. Yönetilen Kod ve CLR</h2>
+<p>C# ile yazdığınız bir program, işletim sisteminin üzerinde doğrudan çalışmaz. Arada, kodu yükleyen,
+denetleyen ve çalıştıran bir katman vardır: <strong>ortak dil çalışma zamanı</strong> (Common Language
+Runtime, CLR). Bu katmanın yönettiği koda <strong>yönetilen kod</strong> denir. <a href="../dipnotlar.html#dn-01" class="footnote-ref" id="ref-dn-01">[1]</a></p>
+<p>Yönetilen olması ne demek? Bellek ayrılmadan önce tür denetimi yapılır, dizi sınırları denetlenir,
+nesne yaşam süresi çöp toplayıcı tarafından izlenir ve güvenlik ilkeleri uygulanır. Bu denetimlerin
+bedeli küçük bir ek yüktür; karşılığında bellek bozulması ve işaretçi hataları büyük ölçüde ortadan
+kalkar.</p>
+<h3>Yönetilen kodun kazandırdıkları</h3>
+<p><strong>Tür güvenliği:</strong> bir nesneyi yanlış türe dönüştürmeye çalışmak çalışma zamanında
+yakalanır. <strong>Bellek güvenliği:</strong> dizi sınırı aşıldığında istisna oluşur; komşu bellek
+bozulmaz. <strong>Otomatik temizlik:</strong> serbest bırakılmayan nesneler çöp toplayıcı tarafından
+toplanır. <strong>Platform bağımsızlığı:</strong> aynı derleme, çalışma zamanı bulunan her platformda
+çalışır.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Yönetilmeyen kod ne zaman?</p>
+<p>İşletim sistemi çağrıları, sürücüler ve yüksek başarımlı yerel kütüphaneler yönetilmeyen koddur.
+C# bunlara <code>DllImport</code> ve <code>unsafe</code> bloklarıyla erişebilir; ancak bu, güvenlik
+ağlarının dışına çıkmak demektir ve bilinçli bir karar gerektirir.</p>
+</div>
+</section>
+
+<section id="b1-konu-2">
+<h2>2. CIL, JIT ve Derleme Süreci</h2>
+<p>Derleme tek adımda gerçekleşmez. İki aşamalı bir model vardır ve bu model, taşınabilirlik ile
+başarım arasındaki dengeyi kurar. <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+<figure id="sekil-1-2">
+<img src="gorseller/sekil_1_2.svg" alt="Kaynak kodun Roslyn, CIL ve JIT aşamalarından geçerek makine koduna dönüşmesini gösteren akış." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.2.</strong> Kaynak kod Roslyn tarafından CIL'e çevrilir; CIL ve metaveri taşınabilir yürütülebilir dosyada saklanır. Çalışma anında JIT derleyicisi metotları makine koduna çevirir.</figcaption>
+</figure>
+<h3>Birinci aşama: CIL üretimi</h3>
+<p><code>dotnet build</code> komutu Roslyn derleyicisini çalıştırır. Roslyn kaynak kodu ayrıştırır,
+sözdizimi ağacı kurar, anlamsal denetimleri yapar ve sonuçta <strong>CIL</strong> (Common Intermediate
+Language) üretir. CIL, yığın tabanlı bir ara dildir; platformdan bağımsızdır. <a href="../dipnotlar.html#dn-03" class="footnote-ref" id="ref-dn-03">[3]</a></p>
+<p>Üretilen dosya yalnızca CIL içermez; aynı zamanda <strong>metaveri</strong> taşır: hangi türler var,
+hangi metotlar hangi parametreleri alıyor, hangi derlemelere başvuruluyor. Bu metaveri, çalışma
+zamanının türleri keşfetmesini ve yansıma (reflection) yapmasını sağlar.</p>
+<h3>İkinci aşama: JIT derlemesi</h3>
+<p>Program çalıştırıldığında CLR derlemeyi yükler. Bir metot ilk kez çağrıldığında <strong>JIT</strong>
+(Just-In-Time) derleyicisi o metodun CIL'ini o platformun makine koduna çevirir. Sonuç önbelleğe
+alınır; sonraki çağrılar doğrudan makine kodunu çalıştırır.</p>
+<p>Bu tasarımın avantajı, JIT'in çalışma ortamını bilmesidir: işlemcinin komut kümesini, çekirdek
+sayısını ve bellek düzenini gözeterek optimize edebilir. Dezavantajı ise ilk çalıştırma maliyetidir.
+<strong>ReadyToRun</strong> ve <strong>Native AOT</strong> seçenekleri bu maliyeti azaltır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Program.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="com">// Program.cs</span>
+<span class="kontrol">using</span> System;
+
+<span class="kw">namespace</span> IlkUygulama;
+
+<span class="kw">internal</span> <span class="kw">static</span> <span class="kw">class</span> Program
+{
+    <span class="kw">private</span> <span class="kw">static</span> <span class="type">void</span> <span class="fn">Main</span>(<span class="type">string</span>[] args)
+    {
+        <span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"Merhaba, dunya!"</span>);
+        <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Arguman sayisi: {args.Length}"</span>);
+    }
+}</code></pre>
+</div>
+</div>
+<p>Bu dosya derlendiğinde <code>IlkUygulama.dll</code> üretilir. Dosya adı <code>.dll</code> olsa da
+bu bir Windows kitaplığı değil, .NET derlemesidir; Linux ve macOS'ta da çalışır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">komutlar.ps1</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>dotnet <span class="kontrol">new</span> console -n IlkUygulama -o IlkUygulama
+cd IlkUygulama
+dotnet run
+dotnet build -c Release
+dotnet publish -c Release -r win-x64 --self-contained <span class="kw">false</span></code></pre>
+</div>
+</div>
+<h3>Derlemenin içinde ne var?</h3>
+<p>Bir .NET derlemesi üç bölümden oluşur: metaveri tabloları, CIL kodu ve kaynaklar. Metaveri,
+derlemenin kendi kendini tanımlamasını sağlar. Bu yüzden <code>ildasm</code> veya
+<code>dotnet-ildasm</code> gibi araçlarla bir derlemenin içeriğini inceleyebilirsiniz.</p>
+<figure id="sekil-1-1">
+<img src="gorseller/sekil_1_1.svg" alt=".NET katmanlarını uygulama kodundan donanıma doğru gösteren yığın diyagramı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.1.</strong> Uygulama kodundan donanıma uzanan .NET katmanları. Her katman altındaki karmaşıklığı saklar; üstteki katman yalnızca sözleşmeyi bilir.</figcaption>
+</figure>
+</section>
+
+<section id="b1-konu-3">
+<h2>3. .NET Sürümleri ve Platformlar</h2>
+<p>.NET ekosistemi tek bir üründen oluşmaz; birbirini tamamlayan parçalardan oluşur. Doğru parçayı
+seçmek, projenin uzun vadeli bakımını belirler.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.1 — .NET platformları</caption>
+<thead><tr><th>Platform</th><th>Kullanım</th><th>Durum</th></tr></thead>
+<tbody>
+<tr><td>.NET Framework 4.8</td><td>Eski Windows uygulamaları</td><td>Yalnızca bakım</td></tr>
+<tr><td>.NET (5–9)</td><td>Yeni uygulamalar, tüm platformlar</td><td>Etkin geliştirme</td></tr>
+<tr><td>.NET Standard 2.0</td><td>Paylaşılan kütüphaneler</td><td>Uyumluluk köprüsü</td></tr>
+<tr><td>.NET MAUI</td><td>Mobil ve masaüstü arayüz</td><td>Etkin</td></tr>
+<tr><td>ASP.NET Core</td><td>Web uygulamaları ve API</td><td>Etkin</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Hangi sürüm?</h3>
+<p>Yeni bir proje için <strong>LTS</strong> (uzun süreli destek) sürümü seçilmelidir; genellikle üç yıl
+destek alır. STS sürümleri daha kısa ömürlüdür ama yeni dil özelliklerini erken sunar. Üretim
+sistemlerinde LTS, deneysel projelerde STS mantıklıdır.</p>
+<h3>Çalışma zamanı ile SDK farkı</h3>
+<p><strong>Çalışma zamanı</strong>, derlenmiş uygulamayı çalıştırmak için gereklidir.
+<strong>SDK</strong> ise derleme araçlarını, şablonları ve CLI'yı içerir. Sunucuya yalnızca çalışma
+zamanı kurulur; geliştirici makinesinde SDK bulunur.</p>
+</section>
+
+<section id="b1-konu-4">
+<h2>4. C#'ın Tasarım İlkeleri</h2>
+<p>C#, 2000 yılında Anders Hejlsberg liderliğindeki bir ekiple tasarlandı. Amaç, C++'ın gücünü
+korumak ama bellek yönetimi ve tür güvenliği sorunlarını ortadan kaldırmaktı.</p>
+<h3>Dilin duruşu</h3>
+<p><strong>Tanıdık sözdizimi:</strong> C, C++, Java ve JavaScript geliştiricileri hızla adapte olur.
+<strong>Modern özellikler:</strong> LINQ, async/await, pattern matching, record türleri. <strong>Tek
+platform:</strong> tek dil ile web, masaüstü, mobil, oyun ve bulut uygulaması yazılabilir.</p>
+<h3>Sürüm evrimi</h3>
+<p>C# 2.0 generics, 3.0 LINQ, 5.0 async/await, 7.0 pattern matching, 8.0 nullable reference types,
+9.0 record ve top-level statements, 10.0 global using, 11.0 raw string literals, 12.0 primary
+constructors getirdi. Her sürüm, önceki kodu bozmadan eklenir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Program.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="com">// C# 9 ve sonrasi: top-level statements</span>
+<span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Collections.Generic;
+<span class="kontrol">using</span> System.Linq;
+
+<span class="type">var</span> kargolar = <span class="kontrol">new</span> <span class="type">List</span>&lt;<span class="type">string</span>&gt; { <span class="str">"PK-1041"</span>, <span class="str">"PK-1042"</span>, <span class="str">"PK-1043"</span> };
+
+<span class="kontrol">foreach</span> (<span class="type">var</span> kargo <span class="kw">in</span> kargolar.<span class="fn">Where</span>(k =&gt; k.<span class="fn">EndsWith</span>(<span class="str">'1'</span>)))
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Secilen: {kargo}"</span>);
+}
+
+<span class="type">int</span> <span class="fn">Topla</span>(<span class="type">int</span> a, <span class="type">int</span> b) =&gt; a + b;
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Toplam: {Topla(3, 5)}"</span>);</code></pre>
+</div>
+</div>
+<p>Bu tek dosyada <code>Main</code> metodu yoktur; derleyici otomatik üretir. Küçük örnekler ve
+prototipler için idealdir. Büyük projelerde açık bir <code>Program</code> sınıfı tercih edilir.</p>
+</section>
+
+<section id="b1-konu-5">
+<h2>5. Proje Türleri</h2>
+<p>Aynı dil, farklı hedefler için farklı proje şablonlarıyla kullanılır. Doğru şablonu seçmek,
+gereksiz yapılandırmadan kurtarır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sablonlar.ps1</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>dotnet <span class="kontrol">new</span> list
+dotnet <span class="kontrol">new</span> console      -n KonsolUygulamasi
+dotnet <span class="kontrol">new</span> classlib     -n IsKurallari
+dotnet <span class="kontrol">new</span> xunit        -n Testler
+dotnet <span class="kontrol">new</span> winforms     -n MasaustuUygulama
+dotnet <span class="kontrol">new</span> webapi       -n ServisApi
+dotnet <span class="kontrol">new</span> sln          -n Cozum
+dotnet sln add KonsolUygulamasi IsKurallari Testler</code></pre>
+</div>
+</div>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.2 — Yaygın proje şablonları</caption>
+<thead><tr><th>Şablon</th><th>Çıktı</th><th>Tipik kullanım</th></tr></thead>
+<tbody>
+<tr><td><code>console</code></td><td>Konsol uygulaması</td><td>Araç, betik, öğrenme</td></tr>
+<tr><td><code>classlib</code></td><td>Sınıf kitaplığı</td><td>İş kuralları, paylaşılan kod</td></tr>
+<tr><td><code>xunit</code></td><td>Test projesi</td><td>Birim testleri</td></tr>
+<tr><td><code>winforms</code></td><td>Windows masaüstü</td><td>Kurumsal iç uygulama</td></tr>
+<tr><td><code>webapi</code></td><td>HTTP servisi</td><td>Ön yüz besleyen API</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="b1-konu-6">
+<h2>6. Çöp Toplayıcı ve Bellek Yönetimi</h2>
+<p>Yönetilen kodun en büyük kazancı, bellek yönetiminin otomatikleşmesidir. Ancak otomatik olması,
+maliyetsiz olduğu anlamına gelmez. <a href="../dipnotlar.html#dn-04" class="footnote-ref" id="ref-dn-04">[4]</a></p>
+<figure id="sekil-1-3">
+<img src="gorseller/sekil_1_3.svg" alt="Çöp toplayıcının nesil 0, 1 ve 2 öbekleri arasındaki nesne taşıma ilişkisini gösteren şema." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.3.</strong> Nesil modeli: yeni nesneler nesil 0'da başlar, hayatta kalanlar nesil 1 ve 2'ye taşınır. Toplama sıklığı nesil yükseldikçe azalır.</figcaption>
+</figure>
+<h3>Nesil modeli</h3>
+<p>Çöp toplayıcı, nesneleri üç nesle ayırır. <strong>Nesil 0</strong> yeni nesneleri barındırır ve sık
+toplanır; bu toplama çok hızlıdır çünkü çoğu nesne genç yaşta ölür. Hayatta kalanlar
+<strong>nesil 1</strong>'e, oradan <strong>nesil 2</strong>'ye taşınır. Uzun ömürlü nesneler nadiren
+denetlenir.</p>
+<h3>Büyük nesne öbeği</h3>
+<p>85.000 bayttan büyük nesneler ayrı bir öbekte (Large Object Heap) tutulur. Bu nesneler doğrudan
+nesil 2'ye yerleşir ve parçalanma yaratabilir. Bu yüzden çok büyük dizileri tekrar tekrar ayırmak
+başarımı düşürür.</p>
+<h3>Ne zaman müdahale edilmeli?</h3>
+<p>Neredeyse hiçbir zaman. <code>GC.Collect()</code> çağrısı, toplayıcının kendi dengesini bozar.
+Bellek sorunu yaşıyorsanız sorun genellikle tasarımdadır: büyük nesneler, uzun ömürlü abonelikler
+veya tutulan referanslar.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">BellekOlcumu.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Diagnostics;
+
+<span class="type">var</span> sure = Stopwatch.<span class="fn">StartNew</span>();
+
+<span class="type">long</span> toplam = <span class="num">0</span>;
+<span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5_000_000</span>; i++)
+{
+    toplam += i;
+}
+
+sure.<span class="fn">Stop</span>();
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Dongu suresi: {sure.ElapsedMilliseconds} ms"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Toplam: {toplam}"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Bellek: {GC.GetTotalMemory(false) / 1024} KB"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Nesil 0 toplama: {GC.CollectionCount(0)}"</span>);</code></pre>
+</div>
+</div>
+<p>Bu ölçüm, çöp toplayıcının ne kadar çalıştığını gösterir. Değerli olan mutlak sayı değil, aynı işi
+yapan iki sürüm arasındaki farktır.</p>
+</section>
+
+<section id="b1-konu-7">
+<h2>7. Ekosistem: NuGet, SDK ve Araçlar</h2>
+<p>Bir dilin gücü yalnızca sözdiziminde değil, ekosisteminde yatar. .NET'in ekosistemi, on binlerce
+açık kaynak paketi ve olgun araç zinciriyle desteklenir.</p>
+<h3>NuGet</h3>
+<p>NuGet, .NET'in paket yöneticisidir. Bir paket eklemek, <code>.csproj</code> dosyasına bir satır
+eklemek demektir. Paket sürümü sabitlenmelidir; aksi hâlde beklenmedik güncellemeler derlemeyi
+bozabilir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">nuget.ps1</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>dotnet add package System.Text.Json --version <span class="num">9.0.0</span>
+dotnet add package Dapper --version <span class="num">2.1.35</span>
+dotnet list package
+dotnet list package --outdated
+dotnet list package --vulnerable</code></pre>
+</div>
+</div>
+<h3>Araç zinciri</h3>
+<p><strong>Editör:</strong> Visual Studio (Windows/macOS) veya Visual Studio Code (tüm platformlar).
+<strong>Biçimlendirme:</strong> <code>dotnet format</code>. <strong>Analiz:</strong> yerleşik
+Roslyn analyzers ve <code>StyleCop</code>. <strong>Test:</strong> xUnit, NUnit veya MSTest.
+<strong>Kapsam:</strong> Coverlet. <strong>Paketleme:</strong> <code>dotnet pack</code>.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p><code>dotnet list package --vulnerable</code> komutunu sürüm hattınıza ekleyin. Bilinen güvenlik
+açıklarını erken görmek, üretimde olay yaşamaktan çok daha ucuzdur.</p>
+</div>
+</section>
+
+<section id="b1-konu-8">
+<h2>8. İlk Program ve Top-Level Statements</h2>
+<p>Öğrendiklerimizi çalışan tek bir programda birleştirelim. Program, konsoldan iki sayı alıp
+işlem seçimine göre sonuç üretir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Program.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Globalization;
+
+<span class="type">Console</span>.OutputEncoding = System.Text.Encoding.UTF8;
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"Basit Hesap Makinesi"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"--------------------"</span>);
+
+<span class="type">Console</span>.<span class="fn">Write</span>(<span class="str">"Birinci sayi : "</span>);
+<span class="type">string</span>? birinciMetin = <span class="type">Console</span>.<span class="fn">ReadLine</span>();
+
+<span class="type">Console</span>.<span class="fn">Write</span>(<span class="str">"Ikinci sayi  : "</span>);
+<span class="type">string</span>? ikinciMetin = <span class="type">Console</span>.<span class="fn">ReadLine</span>();
+
+<span class="kontrol">if</span> (!<span class="type">double</span>.<span class="fn">TryParse</span>(birinciMetin, NumberStyles.Float, CultureInfo.InvariantCulture, <span class="kw">out</span> <span class="type">double</span> a))
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"Birinci sayi gecersiz."</span>);
+    <span class="kontrol">return</span>;
+}
+
+<span class="kontrol">if</span> (!<span class="type">double</span>.<span class="fn">TryParse</span>(ikinciMetin, NumberStyles.Float, CultureInfo.InvariantCulture, <span class="kw">out</span> <span class="type">double</span> b))
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"Ikinci sayi gecersiz."</span>);
+    <span class="kontrol">return</span>;
+}
+
+<span class="type">Console</span>.<span class="fn">Write</span>(<span class="str">"Islem (+, -, *, /): "</span>);
+<span class="type">string</span> islem = <span class="type">Console</span>.<span class="fn">ReadLine</span>() ?? <span class="str">"+"</span>;
+
+<span class="type">double</span> sonuc = islem <span class="kontrol">switch</span>
+{
+    <span class="str">"+"</span> =&gt; a + b,
+    <span class="str">"-"</span> =&gt; a - b,
+    <span class="str">"*"</span> =&gt; a * b,
+    <span class="str">"/"</span> <span class="kw">when</span> b != <span class="num">0</span> =&gt; a / b,
+    <span class="str">"/"</span> =&gt; <span class="type">double</span>.NaN,
+    _ =&gt; <span class="type">double</span>.NaN
+};
+
+<span class="kontrol">if</span> (<span class="type">double</span>.<span class="fn">IsNaN</span>(sonuc))
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"Islem gecersiz veya sifira bolme."</span>);
+}
+<span class="kontrol">else</span>
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Sonuc: {sonuc}"</span>);
+}</code></pre>
+</div>
+</div>
+<p>Bu program, kitap boyunca kullanacağımız birçok yapıyı bir arada gösterir: konsol girdisi,
+<code>TryParse</code> ile güvenli dönüşüm, <code>switch</code> ifadesi, <code>double.IsNaN</code>
+denetimi ve kültürden bağımsız sayı ayrıştırma.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>double.Parse</code> kullanmak, geçersiz girdide istisna fırlatır ve program sonlanır.
+Kullanıcıdan gelen her değer için <code>TryParse</code> tercih edilmelidir; istisna yönetimi pahalıdır
+ve akışı bozar.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — VB6'dan .NET'e geçiş</p>
+<p>Mutlu Sağlık Grubu'nun laboratuvar modülü 2003'te VB6 ile yazılmıştı. Windows 11'e geçişte modül
+çalışmadı; çünkü VB6 çalışma zamanı artık desteklenmiyordu. Modülün 14.000 satırı vardı ve kimse
+tam olarak ne yaptığını bilmiyordu.</p>
+<p>Yazılım sorumlusu <strong>Serhat Aksoy</strong> önce modülün gerçek işlevini çıkardı: 47 ekran,
+3 rapor, 2 dış entegrasyon. Ardından en kritik parçayı — numune kabul ekranını — .NET ile yeniden
+yazdı ve yan yana çalıştırdı. İki sistem iki hafta paralel çalıştı; sonuçlar karşılaştırıldı.</p>
+<p>İlk haftada üç fark bulundu: yuvarlama davranışı, tarih biçimi ve boş alan işleme. Üçü de VB6'nın
+kendine özgü davranışlarıydı. Serhat bunları açıkça belgeledi ve testlerle sabitledi.</p>
+<p><strong>Sonuç:</strong> Modül altı ayda kademeli olarak taşındı; hiçbir kesinti yaşanmadı.
+Serhat'ın notu: “Eski sistemin davranışını test etmeden yenisini yazmak, iki kez yazmak demek.”</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Bölümü kapatırken</p>
+<ul>
+<li>Yönetilen kod, bellek ve tür güvenliğini çalışma zamanına devreder.</li>
+<li>İki aşamalı derleme (CIL + JIT) taşınabilirlik sağlar.</li>
+<li>Yeni projede LTS sürümü ve SDK seçin.</li>
+<li>Çöp toplayıcıya müdahale etmeyin; tasarımı düzeltin.</li>
+</ul>
+</div>
+</section>
+
+<section id="b1-konu-9">
+<h2>9. Assembly Yapısı, Meta Veri ve Yansıma</h2>
+<p>Derlenmiş bir .NET dosyası yalnızca makine komutları taşımaz. İçinde <strong>meta veri</strong> adı verilen bir tanım tablosu, CIL komutları ve kaynak havuzu bulunur. Meta veri; türlerin adlarını, alanlarını, metot imzalarını, özniteliklerini ve diğer derlemelere verilen referansları saklar. Çalışma zamanı bu tabloyu yükleyerek türleri çözer, JIT derleyicisi de yöntem gövdelerini bu tanımlara göre derler.</p>
+<p>Bu yapının pratik sonucu, .NET'te çalışan bir programın kendi kendini inceleyebilmesidir. <strong>Yansıma</strong> (reflection) API'si, çalışma zamanında tür listesi almayı, örnek oluşturmayı, metot çağırmayı ve öznitelik okumayı sağlar. Ancak bu esneklik bedava değildir: yansıma çağrıları doğrudan çağrılardan yavaştır ve kesme (trimming) ile uyumsuzluk yaratır.</p>
+<h3>Bir derlemeyi incelemek</h3>
+<div class="kod-blok" id="yansima_inceleme_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">DerlemeIncele.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Linq;
+<span class="kontrol">using</span> System.Reflection;
+
+<span class="type">Assembly</span> asm = <span class="type">typeof</span>(<span class="type">Kargo</span>).Assembly;
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Derleme : {asm.GetName().Name}"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Sürüm   : {asm.GetName().Version}"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Konum   : {asm.Location}"</span>);
+
+<span class="kontrol">foreach</span> (<span class="type">Type</span> t <span class="kw">in</span> asm.<span class="fn">GetTypes</span>().<span class="fn">Where</span>(t =&gt; t.IsPublic).<span class="fn">OrderBy</span>(t =&gt; t.Name))
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Tür: {t.FullName}"</span>);
+
+    <span class="kontrol">foreach</span> (<span class="type">PropertyInfo</span> p <span class="kw">in</span> t.<span class="fn">GetProperties</span>())
+        <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"   özellik {p.Name} : {p.PropertyType.Name}"</span>);
+
+    <span class="kontrol">foreach</span> (<span class="type">MethodInfo</span> m <span class="kw">in</span> t.<span class="fn">GetMethods</span>(<span class="type">BindingFlags</span>.Public | <span class="type">BindingFlags.Instance | BindingFlags.DeclaredOnly</span>))
+        <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"   metot   {m.Name}({string.Join(", ", m.GetParameters().Select(x =&gt; x.ParameterType.Name))})"</span>);
+}
+
+<span class="kw">public</span> <span class="kw">sealed</span> <span class="kw">class</span> <span class="type">Kargo</span>
+{
+    <span class="kw">public</span> <span class="type">string</span> No { <span class="kw">get</span>; <span class="kw">init</span>; } = <span class="str">""</span>;
+    <span class="kw">public</span> <span class="type">double</span> Agirlik { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="type">bool</span> <span class="fn">AgirMi</span>() =&gt; Agirlik &gt; <span class="num">30</span>;
+}</code></pre>
+</div>
+</div>
+<p>Çıktı, derleme adını ve sürümünü, ardından <code>Kargo</code> türünün iki özelliğini ve bir metodunu listeler. <code>BindingFlags.DeclaredOnly</code> bayrağı, <code>object</code> türünden devralınan <code>ToString</code>, <code>Equals</code> gibi üyeleri dışarıda bırakır; aksi hâlde her tür için aynı dört metot tekrar eder.</p>
+<p>Yansımanın gerçek gücü, türü derleme anında bilmeden çalışabilmesidir. Bir eklenti klasöründeki tüm <code>.dll</code> dosyalarını yükleyip belirli bir arayüzü uygulayan türleri bulmak, bu yeteneğin klasik kullanımıdır. Aşağıdaki örnek, <code>IKural</code> arayüzünü uygulayan sınıfları bulur ve çalıştırır.</p>
+<div class="kod-blok" id="eklenti_yukleme_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">EklentiYukleyici.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Collections.Generic;
+<span class="kontrol">using</span> System.IO;
+<span class="kontrol">using</span> System.Reflection;
+
+<span class="kw">public</span> <span class="kw">interface</span> <span class="type">IKural</span>
+{
+    <span class="type">string</span> <span class="fn">Ad</span> { <span class="kw">get</span>; }
+    <span class="type">bool</span> <span class="fn">Uygula</span>(<span class="type">double</span> agirlik);
+}
+
+<span class="kontrol">static</span> <span class="type">List</span>&lt;<span class="type">IKural</span>&gt; <span class="fn">Yukle</span>(<span class="type">string</span> klasor)
+{
+    <span class="type">var</span> sonuc = <span class="kontrol">new</span> <span class="type">List</span>&lt;<span class="type">IKural</span>&gt;();
+
+    <span class="kontrol">foreach</span> (<span class="type">string</span> dosya <span class="kw">in</span> <span class="type">Directory</span>.<span class="fn">EnumerateFiles</span>(klasor, <span class="str">"*.dll"</span>))
+    {
+        <span class="type">Assembly</span> asm = <span class="type">Assembly</span>.<span class="fn">LoadFrom</span>(dosya);
+
+        <span class="kontrol">foreach</span> (<span class="type">Type</span> t <span class="kw">in</span> asm.<span class="fn">GetTypes</span>())
+        {
+            <span class="kontrol">if</span> (!t.IsAbstract &amp;&amp; <span class="type">typeof</span>(<span class="type">IKural</span>).<span class="fn">IsAssignableFrom</span>(t))
+                sonuc.<span class="fn">Add</span>((<span class="type">IKural</span>)<span class="type">Activator</span>.<span class="fn">CreateInstance</span>(t)!);
+        }
+    }
+
+    <span class="kontrol">return</span> sonuc;
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>Assembly.GetTypes()</code> çağrısını korumasız kullanmak. Yüklenen bir derleme bağımlılığından biri eksikse bu metot <code>ReflectionTypeLoadException</code> fırlatır ve tek bir eksik tür yüzünden tüm listeleme durur. <code>try/catch</code> içinde <code>ex.Types</code> üzerinden <code>null</code> olmayanları toplamak gerekir. Ayrıca <code>Activator.CreateInstance</code>, parametresiz kurucu yoksa <code>MissingMethodException</code> verir; arayüz sözleşmesine bir fabrika metodu eklemek daha güvenlidir.</p>
+</div>
+<h3>Yansıma maliyeti</h3>
+<p><code>MethodInfo.Invoke</code>, argümanları bir <code>object[]</code> dizisine paketler, kutular, hedefi doğrular ve sonucu tekrar kutudan çıkarır. Sıcak bir döngüde milyonlarca kez çağrıldığında bu ek yük ölçülebilir. .NET'te derlenmiş temsilciler (<code>Delegate.CreateDelegate</code>) veya kaynak üreticileri bu maliyeti ortadan kaldırır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.5 — Yansıma erişim yolları</caption>
+<thead><tr><th>Yol</th><th>Göreli hız</th><th>Kesme uyumu</th></tr></thead>
+<tbody>
+<tr><td>Doğrudan çağrı</td><td>1×</td><td>Tam</td></tr>
+<tr><td>Derlenmiş temsilci</td><td>~1,5×</td><td>Kısmi</td></tr>
+<tr><td><code>MethodInfo.Invoke</code></td><td>~100×</td><td>Zayıf</td></tr>
+<tr><td>Kaynak üretici</td><td>1×</td><td>Tam</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Yansıma yalnızca başlangıçta mı, sıcak yolda mı?</li>
+<li><code>GetTypes()</code> hata koruması var mı?</li>
+<li>Arayüz uyumu <code>IsAssignableFrom</code> ile mi denetleniyor?</li>
+<li>Öznitelikler önbelleğe alındı mı?</li>
+<li>Kesme etkinse yansıma kullanılan türler korunuyor mu?</li>
+</ul>
+</div>
+</section>
+
+<section id="b1-konu-10">
+<h2>10. Native AOT, Kesme ve Tek Dosya Yayımlama</h2>
+<p>Geleneksel .NET dağıtımı, uygulama koduyla birlikte çalışma zamanını ve gerekli kitaplıkları taşır. Bu model esnektir; ancak başlangıç süresi, bellek ayak izi ve dosya boyutu açısından maliyetlidir. <strong>Native AOT</strong> (Ahead-of-Time) bu denklemi değiştirir: CIL kodu derleme sırasında platforma özgü makine koduna çevrilir, kullanılmayan kod atılır ve tek bir çalıştırılabilir dosya üretilir.</p>
+<p>Bu kazanç, bazı yeteneklerden feragat etmeyi gerektirir. Çalışma zamanında kod üretmek (<code>Reflection.Emit</code>), dinamik derleme ve sınırsız yansıma AOT ile uyumlu değildir. <strong>Kesme</strong> (trimming), kullanılmayan kodu atarak boyutu küçültür; ancak yansımayla erişilen üyeler “kullanılmıyor” sanılıp atılabilir. Bu yüzden kesme ve AOT, kodun kendini nasıl tanımladığına dair disiplin ister.</p>
+<h3>Yayımlama biçimleri</h3>
+<div class="kod-blok" id="aot_yayinla_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yayinla.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code><span class="com"># 1) Tek dosya, çalışma zamanı hariç (framework-dependent)</span>
+dotnet publish src/Sevkiyat.App -c Release \
+  -p:PublishSingleFile=<span class="kontrol">true</span> \
+  -p:SelfContained=<span class="kontrol">false</span> -o out/tek
+
+<span class="com"># 2) Kendi kendine yeterli, tek dosya</span>
+dotnet publish src/Sevkiyat.App -c Release \
+  -r linux-x64 --self-contained <span class="kontrol">true</span> \
+  -p:PublishSingleFile=<span class="kontrol">true</span> \
+  -p:EnableCompressionInSingleFile=<span class="kontrol">true</span> -o out/linux
+
+<span class="com"># 3) Kesilmiş (trimmed)</span>
+dotnet publish src/Sevkiyat.App -c Release \
+  -r linux-x64 -p:PublishTrimmed=<span class="kontrol">true</span> -o out/trim
+
+<span class="com"># 4) Native AOT</span>
+dotnet publish src/Sevkiyat.App -c Release \
+  -r linux-x64 -p:PublishAot=<span class="kontrol">true</span> -o out/aot
+
+<span class="com"># Boyutları karşılaştır</span>
+du -sh out/tek out/linux out/trim out/aot</code></pre>
+</div>
+</div>
+<p>Tipik bir konsol uygulamasında boyutlar şöyle sıralanır: framework-dependent tek dosya birkaç yüz kilobayt, kendi kendine yeterli tek dosya 60–80 MB, kesilmiş sürüm 15–25 MB, Native AOT ise 2–6 MB. Başlangıç süresi de benzer biçimde kısalır; AOT ile 5–15 ms mertebesine inen soğuk başlangıç, sunucusuz (serverless) ortamlarda belirgin avantaj sağlar.</p>
+<p>Ancak bu sayılar uygulamaya göre büyük ölçüde değişir. Windows Forms veya WPF gibi masaüstü çatıları AOT'yi desteklemez; çünkü bu çatılar çalışma zamanında XAML ayrıştırma ve yansıma kullanır. ASP.NET Core minimal API'ler AOT ile uyumludur, ancak MVC denetleyicileri uyumlu değildir.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Kesmeyi açıp yansımayla erişilen türleri korumayı unutmak. Uygulama geliştirmede çalışır, yayımlanmış sürümde <code>MissingMethodException</code> veya <code>NullReferenceException</code> verir. Çözüm, yansıma kullanılan yerleri <code>DynamicDependency</code> özniteliğiyle işaretlemek ya da JSON serileştirmesi için kaynak üreticili bağlam (<code>JsonSerializerContext</code>) kullanmaktır. Kesme uyarılarını (<code>IL2026</code>, <code>IL3050</code>) hata olarak değerlendirin.</p>
+</div>
+<h3>AOT uyumlu JSON</h3>
+<p>AOT ve kesme ile en sık çatışan alan serileştirmedir. <code>JsonSerializer.Serialize(kargo)</code> çağrısı, çalışma zamanında türün özelliklerini yansımayla keşfeder. Kaynak üreticili bağlam, bu keşfi derleme anına taşır.</p>
+<div class="kod-blok" id="json_baglam_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">SevkiyatJsonContext.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="kontrol">using</span> System.Text.Json.Serialization;
+
+<span class="kw">namespace</span> Sevkiyat.Core;
+
+<span class="kw">public</span> <span class="kw">sealed</span> <span class="kw">record</span> <span class="type">KargoOzeti</span>(<span class="type">string</span> No, <span class="type">string</span> Alici, <span class="type">double</span> Agirlik);
+
+[<span class="type">JsonSerializable</span>(<span class="type">typeof</span>(<span class="type">KargoOzeti</span>))]
+[<span class="type">JsonSourceGenerationOptions</span>(<span class="type">PropertyNamingPolicy</span> = <span class="type">JsonKnownNamingPolicy</span>.CamelCase)]
+<span class="kw">public</span> <span class="kw">partial</span> <span class="kw">class</span> <span class="type">SevkiyatJsonContext</span> : <span class="type">JsonSerializerContext</span>
+{
+}
+
+<span class="com">// Kullanım:</span>
+<span class="com">// string json = JsonSerializer.Serialize(kargo, SevkiyatJsonContext.Default.KargoOzeti);</span>
+<span class="com">// KargoOzeti? k = JsonSerializer.Deserialize(json, SevkiyatJsonContext.Default.KargoOzeti);</span></code></pre>
+</div>
+</div>
+<p>Üretilen <code>Default</code> özelliği, her tür için önceden hazırlanmış bir serileştirici taşır. Yansıma yoktur, kesme güvenlidir ve ölçülebilir biçimde daha hızlıdır. Aynı yaklaşım, yapılandırma bağlama ve günlük kaydı şablonlarında da geçerlidir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.6 — Yayımlama biçimleri</caption>
+<thead><tr><th>Biçim</th><th>Boyut</th><th>Başlangıç</th><th>Kısıt</th></tr></thead>
+<tbody>
+<tr><td>Framework-dependent</td><td>En küçük</td><td>Normal</td><td>Çalışma zamanı gerekir</td></tr>
+<tr><td>Self-contained</td><td>60–80 MB</td><td>Normal</td><td>Platforma özgü</td></tr>
+<tr><td>Trimmed</td><td>15–25 MB</td><td>Biraz hızlı</td><td>Yansıma riski</td></tr>
+<tr><td>Native AOT</td><td>2–6 MB</td><td>Çok hızlı</td><td>Dinamik kod yok</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Soğuk başlangıç bütçesi</p>
+<p>Nehir Bilişim, kargo durum sorgusunu sunucusuz bir işleve taşıdı. İlk sürüm .NET üzerinde framework-dependent yayımlandı; soğuk başlangıç 780 ms, bellek 210 MB ölçüldü. Sağlayıcının faturalandırma birimi 100 ms olduğu için her soğuk çağrı sekiz birim sayılıyordu.</p>
+<p>Geliştirici <strong>Zeynep Arslan</strong> Native AOT'ye geçti ve JSON için kaynak üreticili bağlam ekledi. Sonuç: 34 MB'lık tek dosya, 11 ms soğuk başlangıç, 28 MB bellek. Aylık 4,2 milyon çağrıda hesaplanan tasarruf, altyapı maliyetinin %61'i oldu. Karşılığında ekipten iki şey istendi: dinamik kod kullanmamak ve kesme uyarılarını sıfırda tutmak.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Hedef çatı AOT'yi destekliyor mu?</li>
+<li>Kesme uyarıları sıfır mı?</li>
+<li>JSON için kaynak üreticili bağlam var mı?</li>
+<li><code>DynamicDependency</code> gereken yerler işaretli mi?</li>
+<li>Soğuk başlangıç ve bellek ölçüldü mü?</li>
+<li>Yayımlanan ikili hedef platformda sınandı mı?</li>
+</ul>
+</div>
+</section>
+
+<section id="b1-konu-11">
+<h2>11. Çöp Toplayıcı Nesilleri ve Sunucu Modu</h2>
+<p>.NET'in çöp toplayıcısı nesiller (generation) yaklaşımı kullanır. Yeni ayrılan nesneler <strong>nesil 0</strong>'da başlar. Kısa ömürlü oldukları varsayılır; bu yüzden nesil 0 toplaması sık ve hızlıdır. Hayatta kalan nesneler nesil 1'e, oradan nesil 2'ye terfi eder. Nesil 2 toplaması tüm yığını tarar, en pahalıdır ve genellikle tam (full) toplama olarak anılır.</p>
+<p>Bu hiyerarşi, <strong>zayıf nesil hipotezine</strong> dayanır: çoğu nesne genç yaşta ölür. Bir web isteğini işleyen kodun ürettiği geçici diziler, dizeler ve nesneler birkaç milisaniye içinde çöp olur. Nesil 0 toplaması yalnızca bu küçük bölgeyi taradığı için hızlıdır; hayatta kalan az sayıda nesne terfi eder.</p>
+<h3>Toplama türleri</h3>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.7 — Çöp toplama türleri</caption>
+<thead><tr><th>Tür</th><th>Taranan</th><th>Süre</th><th>Tetik</th></tr></thead>
+<tbody>
+<tr><td>Nesil 0</td><td>Yeni nesneler</td><td>Mikrosaniye</td><td>Bütçe dolunca</td></tr>
+<tr><td>Nesil 1</td><td>0 + 1</td><td>Mikrosaniye–ms</td><td>Nesil 0 terfileri</td></tr>
+<tr><td>Nesil 2 (bloklama)</td><td>Tümü</td><td>10–500 ms</td><td>Bellek baskısı</td></tr>
+<tr><td>Nesil 2 (arka plan)</td><td>Tümü</td><td>Uzun, eşzamanlı</td><td>LOH baskısı</td></tr>
+</tbody>
+</table>
+</div>
+<p>Nesil 0 bütçesi, işlemcinin önbellek boyutuna göre ayarlanır. Bütçe dolduğunda toplama tetiklenir. Bu bütçeyi bilmek, ayırma hızının neden önemli olduğunu açıklar: saniyede 500 MB ayıran bir uygulama, saniyede birkaç kez nesil 0 toplaması yapar. Ayırmayı azaltmak, toplama sıklığını doğrudan düşürür.</p>
+<h3>İş istasyonu ve sunucu modu</h3>
+<p>Çöp toplayıcının iki temel çalışma modu vardır. <strong>İş istasyonu</strong> (workstation) modu, tek çekirdekli ya da az çekirdekli ortamlar için tasarlanmıştır; toplama tek iş parçacığında yapılır. <strong>Sunucu</strong> (server) modu, her çekirdek için ayrı bir yığın ve toplama iş parçacığı oluşturur; çok çekirdekli sunucularda belirgin biçimde daha hızlıdır ama bellek tüketimi yüksektir.</p>
+<div class="kod-blok" id="gc_ayarlari_csproj">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Sevkiyat.Api.csproj</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>&lt;PropertyGroup&gt;
+  &lt;ServerGarbageCollection&gt;true&lt;/ServerGarbageCollection&gt;
+  &lt;ConcurrentGarbageCollection&gt;true&lt;/ConcurrentGarbageCollection&gt;
+  &lt;TieredCompilation&gt;true&lt;/TieredCompilation&gt;
+  &lt;TieredPGO&gt;true&lt;/TieredPGO&gt;
+&lt;/PropertyGroup&gt;
+
+&lt;!-- Alternatif: çalışma zamanı yapılandırması --&gt;
+&lt;!-- System.GC.Server = true --&gt;</code></pre>
+</div>
+</div>
+<p><code>ServerGarbageCollection</code>, sunucu modunu etkinleştirir. <code>ConcurrentGarbageCollection</code> arka plan toplamayı açar; bu, uzun süren nesil 2 toplamalarının uygulamayı durdurmasını engeller. <code>TieredPGO</code> ise profil güdümlü optimizasyonu açar ve sıcak yolları daha iyi derler.</p>
+<p>Ayar seçimi ölçümle yapılmalıdır. Dört çekirdekli bir konteynerde sunucu modu, her çekirdek için yığın ayırdığından bellek sınırını aşabilir ve <code>OOMKilled</code> ile sonuçlanabilir. Bu durumda <code>DOTNET_GCConserveMemory</code> ya da iş istasyonu modu daha güvenli olabilir.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>GC.Collect()</code> çağırarak “belleği temizlemek”. Bu, nesil 0 ve 1'deki kısa ömürlü nesneleri zorla terfi ettirir, toplam süreyi artırır ve toplayıcının kendi bütçe mantığını bozar. Yalnızca bellek sızıntısı tanılama testlerinde, ölçüm öncesinde kullanılır. Üretim kodunda <code>GC.Collect</code> neredeyse hiç doğru değildir.</p>
+</div>
+<h3>LOH ve parçalanma</h3>
+<p>85.000 bayttan büyük nesneler <strong>Büyük Nesne Yığınına</strong> gider. Buradaki nesneler nesil 2'de sayılır ve varsayılan olarak sıkıştırılmaz; çünkü taşıma maliyeti yüksektir. Zamanla boşluklar oluşur ve yeni büyük nesne için yer bulunamazsa tam toplama tetiklenir. <code>GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce</code> ayarı bir sonraki toplamada sıkıştırmayı zorlar; ancak maliyetlidir.</p>
+<div class="kod-blok" id="gc_istatistik_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">GcDurum.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="kontrol">using</span> System;
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Sunucu modu : {System.Runtime.GCSettings.IsServerGC}"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Gecikme modu: {System.Runtime.GCSettings.LatencyMode}"</span>);
+
+<span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++)
+{
+    <span class="type">byte</span>[] kucuk = <span class="kontrol">new</span> <span class="type">byte</span>[<span class="num">1_000</span>];
+    <span class="type">byte</span>[] buyuk = <span class="kontrol">new</span> <span class="type">byte</span>[<span class="num">100_000</span>];
+    kucuk[<span class="num">0</span>] = buyuk[<span class="num">0</span>] = <span class="num">1</span>;
+}
+
+<span class="kontrol">for</span> (<span class="type">int</span> g = <span class="num">0</span>; g &lt;= <span class="type">GC</span>.MaxGeneration; g++)
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Nesil {g} toplaması: {GC.CollectionCount(g)}"</span>);
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Yönetilen bellek: {GC.GetTotalMemory(false) / 1024:N0} KB"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Toplam ayırma   : {GC.GetTotalAllocatedBytes(true) / 1024:N0} KB"</span>);</code></pre>
+</div>
+</div>
+<p>Çıktı, sunucu modunun açık olup olmadığını, her nesilde kaç toplama yapıldığını ve toplam ayrılan baytı gösterir. Ayrılan bayt, toplamadan sonra da artmaya devam eder; çünkü bu sayaç kümülatiftir. Yönetilen bellek değeri ise toplama sonrası yaşayan nesneleri yansıtır.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Konteynerde bellek sınırı</p>
+<p>Nehir Bilişim'in sevkiyat API'si 8 çekirdekli bir düğümde çalışıyordu ve sunucu modu açıktı. Uygulama 2 GB bellek sınırı olan bir konteynere taşındığında sürekli <code>OOMKilled</code> ile yeniden başladı; çünkü sunucu modu her çekirdek için ayrı yığın ayırıyordu.</p>
+<p>Geliştirici <strong>Kerem Şahin</strong> önce <code>DOTNET_GCHeapHardLimit</code> ile sınır koydu, sonra iş istasyonu moduna geçti. Bellek 1,6 GB'ta sabitlendi; p99 gecikme 12 ms'den 19 ms'ye çıktı. Kerem iki yapılandırmayı bir hafta yan yana ölçtü ve iş yükünün baskın olduğu saate göre karar verdi: gece toplu işlerde sunucu modu, gündüz API'de iş istasyonu.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Ayırma hızı ölçüldü mü?</li>
+<li>Sunucu modu bellek sınırına uyuyor mu?</li>
+<li><code>GC.Collect</code> üretimde var mı?</li>
+<li>LOH baskısı izleniyor mu?</li>
+<li>Konteyner sert bellek sınırı tanımlı mı?</li>
+<li>Nesil sayaçları günlüğe yazılıyor mu?</li>
+</ul>
+</div>
+</section>
+
+<section id="b1-konu-12">
+<h2>12. BenchmarkDotNet ile Güvenilir Ölçüm</h2>
+<p>“Şu kod daha hızlı” demek için <code>Stopwatch</code> ile birkaç ölçüm yapmak yeterli değildir. JIT derleyicisi ilk çağrılarda yorumlayıcı modunda çalışır, sonra optimize eder; çöp toplayıcı ölçüm sırasında devreye girer; işletim sistemi arka plan işleri yürütür. Bu etkenler, tek ölçümü gürültüye boğar.</p>
+<p><strong>BenchmarkDotNet</strong>, bu sorunları sistematik olarak ele alır: ısınma turları, çok sayıda yineleme, istatistiksel özet, bellek ayırma ölçümü ve JIT davranışının raporlanması. Sonuç tablosu, ortalamanın yanında standart sapmayı ve medyanı verir; böylece farkın gerçek mi yoksa gürültü mü olduğu anlaşılır.</p>
+<h3>Karşılaştırma ölçümü</h3>
+<div class="kod-blok" id="benchmark_ornek_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">DizeBirlestirmeBenchmark.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Text;
+<span class="kontrol">using</span> BenchmarkDotNet.Attributes;
+<span class="kontrol">using</span> BenchmarkDotNet.Running;
+
+[<span class="type">MemoryDiagnoser</span>]
+[<span class="type">SimpleJob</span>(warmupCount: <span class="num">3</span>, iterationCount: <span class="num">10</span>)]
+<span class="kw">public</span> <span class="kw">class</span> <span class="type">DizeBirlestirmeBenchmark</span>
+{
+    <span class="kw">private</span> <span class="type">string</span>[] _parcalar = <span class="type">Array</span>.Empty&lt;<span class="type">string</span>&gt;();
+
+    [<span class="type">Params</span>(<span class="num">10</span>, <span class="num">100</span>, <span class="num">1000</span>)]
+    <span class="kw">public</span> <span class="type">int</span> Adet;
+
+    [<span class="type">GlobalSetup</span>]
+    <span class="kw">public</span> <span class="type">void</span> <span class="fn">Hazirla</span>()
+    {
+        _parcalar = <span class="kontrol">new</span> <span class="type">string</span>[Adet];
+
+        <span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; Adet; i++)
+            _parcalar[i] = $<span class="str">"PK-{i:D5};Ayşe Demir;34ABC123"</span>;
+    }
+
+    [<span class="type">Benchmark</span>(Baseline = <span class="kontrol">true</span>)]
+    <span class="kw">public</span> <span class="type">string</span> <span class="fn">Artı</span>()
+    {
+        <span class="type">string</span> s = <span class="str">""</span>;
+
+        <span class="kontrol">foreach</span> (<span class="type">string</span> p <span class="kw">in</span> _parcalar) s += p + <span class="str">"\n"</span>;
+
+        <span class="kontrol">return</span> s;
+    }
+
+    [<span class="type">Benchmark</span>]
+    <span class="kw">public</span> <span class="type">string</span> <span class="fn">Birlestir</span>() =&gt; <span class="type">string</span>.<span class="fn">Join</span>(<span class="str">'\n'</span>, _parcalar);
+
+    [<span class="type">Benchmark</span>]
+    <span class="kw">public</span> <span class="type">string</span> <span class="fn">StringBuilder</span>()
+    {
+        <span class="type">var</span> sb = <span class="kontrol">new</span> <span class="type">StringBuilder</span>();
+
+        <span class="kontrol">foreach</span> (<span class="type">string</span> p <span class="kw">in</span> _parcalar) sb.<span class="fn">Append</span>(p).<span class="fn">Append</span>(<span class="str">'\n'</span>);
+
+        <span class="kontrol">return</span> sb.<span class="fn">ToString</span>();
+    }
+}
+
+<span class="type">BenchmarkRunner</span>.<span class="fn">Run</span>&lt;<span class="type">DizeBirlestirmeBenchmark</span>&gt;();</code></pre>
+</div>
+</div>
+<p>Çıktı tablosunda her metot için ortalama süre, standart sapma ve ayrılan bellek görünür. 1.000 parçada <code>Artı</code> yöntemi tipik olarak 400–900 µs ve 4–8 MB ayırma gösterir; <code>Birlestir</code> 15–25 µs ve 130 KB civarında kalır; <code>StringBuilder</code> ise 20–35 µs ve 140 KB verir. Fark, <code>+=</code> işlecinin her turda yeni bir dize ayırmasından kaynaklanır.</p>
+<p><code>Baseline = true</code> işareti, karşılaştırma tabanını belirler; rapor her satırda “1.00×”, “42.3×” gibi oranlar gösterir. <code>MemoryDiagnoser</code> olmadan ayırma bilgisi görünmez; bu, başarım analizinin en değerli sütunudur.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Benchmark'ı <code>Debug</code> yapılandırmasında çalıştırmak. Debug derlemesinde optimizasyon kapalıdır ve ölçümler yanıltıcıdır. Ayrıca ölçüm kodunu uygulamanın içinde bırakmak, üretim derlemesine gereksiz bağımlılık ekler; benchmark ayrı bir konsol projesinde olmalıdır. Son olarak tek bir ölçümle karar vermek: BenchmarkDotNet'in önerdiği yineleme sayısı, gürültüyü ayıklamak için gereklidir.</p>
+</div>
+<div class="kod-blok" id="benchmark_calistir_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">benchmark.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="com"># Benchmark projesi oluştur</span>
+dotnet <span class="kontrol">new</span> console -n Sevkiyat.Benchmarks -o benchmarks/Sevkiyat.Benchmarks
+<span class="kontrol">cd</span> benchmarks/Sevkiyat.Benchmarks
+
+dotnet add package BenchmarkDotNet --version <span class="num">0.14.0</span>
+dotnet add reference ../../src/Sevkiyat.Core
+
+<span class="com"># Her zaman Release ile çalıştır</span>
+dotnet run -c Release -- --filter <span class="str">"*DizeBirlestirme*"</span>
+
+<span class="com"># Sonuçlar: BenchmarkDotNet.Artifacts/results/*.md</span></code></pre>
+</div>
+</div>
+<p>Sonuç dosyaları Markdown, HTML ve CSV biçiminde üretilir; ekip içinde paylaşmak ve sürümler arası karşılaştırma yapmak için idealdir. Aynı benchmark'ı her sürümde çalıştırıp sonuçları saklamak, zaman içindeki başarım eğilimini görünür kılar.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.8 — Ölçüm araçları</caption>
+<thead><tr><th>Araç</th><th>Ne ölçer</th><th>Güvenilirlik</th></tr></thead>
+<tbody>
+<tr><td><code>Stopwatch</code></td><td>Duvarsaati</td><td>Düşük</td></tr>
+<tr><td><code>BenchmarkDotNet</code></td><td>Süre + bellek</td><td>Yüksek</td></tr>
+<tr><td><code>dotnet-counters</code></td><td>Canlı sayaçlar</td><td>Orta</td></tr>
+<tr><td><code>dotnet-trace</code></td><td>Olay izleme</td><td>Yüksek</td></tr>
+<tr><td><code>dotnet-gcdump</code></td><td>Yığın anlık görüntüsü</td><td>Yüksek</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Ölçüm Release yapılandırmasında mı?</li>
+<li><code>MemoryDiagnoser</code> açık mı?</li>
+<li>Taban (baseline) tanımlı mı?</li>
+<li>Girdi boyutları <code>Params</code> ile mi?</li>
+<li>Sonuçlar sürüm denetiminde mi?</li>
+<li>Ölçüm kodu üretim projesinden ayrı mı?</li>
+</ul>
+</div>
+</section>
+
+<section id="b1-konu-13">
+<h2>13. Span&lt;T&gt; ve stackalloc ile Ayırmasız Dilimleme</h2>
+<p>Bir metnin yalnızca ortasındaki üç karakteri okumak için <code>Substring</code> çağırmak, her çağrıda yeni bir <code>string</code> nesnesi ayırmak demektir. Aynı işlemi saniyede on binlerce satırda yaptığınızda, çöp toplayıcı (GC) kısa ömürlü nesnelerle dolar ve uygulamanın duraklamaları büyür. <code>Span&lt;T&gt;</code>, bir belleğin <em>görünümünü</em> taşıyan bir değer türüdür: kendi verisini barındırmaz, yalnızca bir başlangıç işaretçisi ile uzunluk taşır. Dilimleme bu yüzden kopya değil, yeni bir başlangıç ve uzunluk hesabıdır.</p>
+<p><code>stackalloc</code> ise yığın (stack) üzerinde yer ayırır. Yığın tahsisi, çöp toplayıcının görmediği, metot dönüşünde kendiliğinden geri kazanılan bir alandır. Küçük ve kısa ömürlü tamponlar için idealdir; ancak boyutu derleme zamanında veya çalışma zamanında sınırlı tutulmalıdır, çünkü yığın alanı genellikle 1 MB civarındadır ve taşması <code>StackOverflowException</code> ile süreci sonlandırır.</p>
+<h3>Kayıt ayrıştırmada iki yaklaşım</h3>
+<p>Aşağıdaki program, noktalı virgülle ayrılmış üç alanlı sevkiyat kayıtlarını ayrıştırır. Plaka alanını büyük harfe çevirmek için bile yeni dize üretmez; sonucu yığındaki bir tampona yazar. Tutar alanı <code>decimal.Parse</code> dilim aşırı yüklemesiyle doğrudan <code>ReadOnlySpan&lt;char&gt;</code> üzerinden okunur.</p>
+<div class="kod-blok" id="span_ayristirma_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">SpanAyristirma.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Globalization;
+
+<span class="type">string</span>[] kayitlar =
+{
+    <span class="str">"34ABC123;Ayşe Demir;1250,50"</span>,
+    <span class="str">"06DEF456;Mehmet Kaya;899,90"</span>,
+    <span class="str">"35GHI789;Zeynep Ak;4320,00"</span>
+};
+
+<span class="type">var</span> tr = <span class="type">CultureInfo</span>.<span class="fn">GetCultureInfo</span>(<span class="str">"tr-TR"</span>);
+<span class="type">decimal</span> toplam = <span class="num">0m</span>;
+<span class="type">int</span> gecerli = <span class="num">0</span>;
+
+<span class="kontrol">foreach</span> (<span class="type">string</span> kayit <span class="kw">in</span> kayitlar)
+{
+    <span class="type">ReadOnlySpan</span>&lt;<span class="type">char</span>&gt; span = kayit.<span class="fn">AsSpan</span>();
+
+    <span class="type">int</span> i1 = span.<span class="fn">IndexOf</span>(<span class="str">';'</span>);
+    <span class="kontrol">if</span> (i1 &lt;= <span class="num">0</span>) <span class="kontrol">continue</span>;
+
+    <span class="type">int</span> i2 = span[(i1 + <span class="num">1</span>)..].<span class="fn">IndexOf</span>(<span class="str">';'</span>) + i1 + <span class="num">1</span>;
+    <span class="kontrol">if</span> (i2 &lt;= i1) <span class="kontrol">continue</span>;
+
+    <span class="type">ReadOnlySpan</span>&lt;<span class="type">char</span>&gt; plaka = span[..i1];
+    <span class="type">ReadOnlySpan</span>&lt;<span class="type">char</span>&gt; ad = span[(i1 + <span class="num">1</span>)..i2];
+    <span class="type">ReadOnlySpan</span>&lt;<span class="type">char</span>&gt; tutarMetni = span[(i2 + <span class="num">1</span>)..];
+
+    <span class="type">Span</span>&lt;<span class="type">char</span>&gt; tampon = <span class="kontrol">stackalloc</span> <span class="type">char</span>[<span class="num">16</span>];
+    <span class="type">int</span> uzunluk = <span class="type">Math</span>.<span class="fn">Min</span>(plaka.Length, tampon.Length);
+    plaka[..uzunluk].<span class="fn">ToUpperInvariant</span>(tampon);
+
+    <span class="type">decimal</span> tutar = <span class="type">decimal</span>.<span class="fn">Parse</span>(tutarMetni, <span class="type">NumberStyles</span>.Number, tr);
+
+    toplam += tutar;
+    gecerli++;
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"{tampon[..uzunluk].ToString()} | {ad.ToString()} | {tutar:C2}"</span>);
+}
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Geçerli kayıt: {gecerli}, toplam: {toplam:C2}"</span>);</code></pre>
+</div>
+</div>
+<p>Çıktı üç satır ve bir özetten oluşur: <code>34ABC123 | Ayşe Demir | ₺1.250,50</code>, ardından diğer iki kayıt ve son satırda <code>Geçerli kayıt: 3, toplam: ₺6.470,40</code>. Dikkat edilmesi gereken nokta, döngü gövdesinde tek bir <code>string</code> tahsisi olmamasıdır: <code>Substring</code> yok, <code>ToUpper</code> yok, ara dizi yok. Yalnızca <code>Console.WriteLine</code> çıktı üretirken dize oluşturur; o da zaten zorunludur.</p>
+<p>Dilim ifadesi <code>span[..i1]</code>, <code>Span&lt;T&gt;</code> üzerinde yeni bir <code>Span&lt;T&gt;</code> döndürür. Bu nesne yığın üzerinde yaşayan bir <code>ref struct</code>'tır; dolayısıyla bir sınıfın alanına konamaz, <code>async</code> metot içinde <code>await</code> sınırını aşamaz ve <code>List&lt;Span&lt;char&gt;&gt;</code> gibi bir koleksiyona eklenemez. Bu kısıtlar keyfi değildir: span, yığındaki bir tamponu işaret edebilir; metot dönüp tampon geçersiz olduğunda span'in hâlâ yaşıyor olması bellek bozulmasına yol açardı. Derleyici bu yüzden kaçışı (escape) statik olarak engeller.</p>
+<h3>Ne zaman span, ne zaman dize</h3>
+<p>Span her derde deva değildir. Sonucu bir koleksiyonda saklayacaksanız, başka bir iş parçacığına devredeceksiniz ya da <code>await</code> sonrasında kullanacaksanız dizeye veya <code>Memory&lt;T&gt;</code>'ye dönüştürmek gerekir. Dilimleme yalnızca <em>arada</em> yapılan işlerde kazanç sağlar: doğrulama, ayrıştırma, karşılaştırma, karma hesaplama.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.9 — Metin dilimleme yöntemlerinin maliyeti</caption>
+<thead><tr><th>Yöntem</th><th>Tahsis</th><th>Ömür sınırı</th><th>Uygun kullanım</th></tr></thead>
+<tbody>
+<tr><td><code>Substring</code></td><td>Her çağrıda yeni dize</td><td>Yok</td><td>Sonucu saklayacaksanız</td></tr>
+<tr><td><code>ReadOnlySpan&lt;char&gt;</code></td><td>Yok</td><td>Yığın çerçevesi</td><td>Ayrıştırma, doğrulama</td></tr>
+<tr><td><code>Memory&lt;T&gt;</code></td><td>Nesne başlığı (küçük)</td><td>Yok</td><td><code>async</code> metotlar</td></tr>
+<tr><td><code>stackalloc</code></td><td>Yığın, GC dışı</td><td>Metot dönüşü</td><td>Küçük tamponlar (&lt; 1 KB)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>stackalloc</code> boyutunu kullanıcı girdisine bağlamak. <code>stackalloc char[girdi.Length]</code> yazıldığında, uzun bir girdi yığını taşırır ve süreç kurtarılamaz biçimde kapanır; <code>StackOverflowException</code> yakalanamaz. Doğrusu, boyutu sabit bir üst sınırla sınırlamak (<code>Math.Min</code>) ya da eşiği aşınca <code>ArrayPool&lt;char&gt;.Shared.Rent</code> ile yığın yerine havuzdan alan kullanmaktır. İkinci yaygın hata, span'i bir <code>Task</code> içinde kullanmaya çalışmaktır; derleyici bunu zaten reddeder, ancak <code>.ToString()</code> çağrısını döngü içinde yapmak kazancı sessizce yok eder.</p>
+</div>
+<h3>Ölçülebilir kazanç</h3>
+<p>10.000 satırlık bir dosyada yalnızca plaka alanını doğrulayan bir kıyaslamada, <code>Split(';')</code> tabanlı sürüm satır başına yaklaşık 4 dize ve 1 dizi ayırır; toplamda 50.000'e yakın nesne birikir. Span sürümünde satır başına ayırma sıfırdır; yalnızca sonuç raporu dize üretir. GC'nin genç nesil toplama sayısı bu örnekte tipik olarak 3–5'ten 0'a düşer. Bu fark, sunucu tarafında istek başına gecikmenin kuyruk uzunluğuna dönüştüğü yük altında belirginleşir.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Dilim sonucu <code>await</code> sonrasında veya başka iş parçacığında kullanılıyor mu? Kullanılıyorsa <code>Memory&lt;T&gt;</code> veya dize seçin.</li>
+<li><code>stackalloc</code> boyutu sabit ya da üst sınırla korunmuş mu?</li>
+<li>Döngü içinde farkında olmadan <code>ToString()</code>, <code>Substring</code> veya LINQ çağrısı var mı?</li>
+<li><code>ReadOnlySpan&lt;char&gt;</code> parametreleri çağıranın verisini değiştirmiyor mu?</li>
+<li>Kültüre duyarlı ayrıştırmada <code>CultureInfo</code> açıkça verilmiş mi?</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Yönetilen kod ile yönetilmeyen kod arasındaki farkı açıklayınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Yönetilen kod CLR tarafından yüklenir, tür ve bellek güvenliği denetlenir,
+bellek çöp toplayıcı tarafından yönetilir. Yönetilmeyen kod doğrudan işletim sistemiyle çalışır;
+bellek yönetimi programcıya aittir ve güvenlik ağları yoktur.</p>
+</details></div></div>
+
+<div class="soru"><p>2. CIL nedir ve neden doğrudan makine kodu üretilmez?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> CIL, platformdan bağımsız ara dildir. Doğrudan makine kodu üretmek her
+platform için ayrı derleme gerektirir. CIL + JIT modeli tek derlemeyle taşınabilirlik sağlar ve JIT'in
+çalışma ortamına göre optimize etmesine izin verir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Çöp toplayıcının nesil modeli neden gereklidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Çoğu nesne genç yaşta erişilemez hâle gelir. Nesil 0'ı sık ve hızlı
+toplamak, tüm öbeği taramaktan çok daha verimlidir. Uzun ömürlü nesneler nesil 2'de nadiren denetlenir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. SDK ile çalışma zamanı arasındaki farkı yazınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> SDK derleme araçlarını, şablonları ve CLI'yı içerir; geliştirici makinesinde
+bulunur. Çalışma zamanı yalnızca derlenmiş uygulamayı çalıştırır; sunucuda bu yeterlidir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. <code>GC.Collect()</code> neden normalde çağrılmamalıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Toplayıcı kendi dengesini girdi dağılımına göre kurar. Zorla toplama bu
+dengeyi bozar, gereksiz duraklamalar yaratır ve genellikle sorunu çözmez. Bellek sorunu tasarımdan
+kaynaklanır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Bir konsol uygulamasında kullanıcı girdisini neden <code>TryParse</code> ile okumak gerekir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> <code>Parse</code> geçersiz girdide istisna fırlatır ve akışı bozar.
+<code>TryParse</code> başarı durumunu boolean ile bildirir; böylece hata normal akışın parçası olur ve
+kullanıcıya anlaşılır mesaj verilebilir.</p>
+</details></div></div>
+
+<div class="soru"><p>7. Yönetilen Kod ve CLR nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> C# ile yazdığınız bir program, işletim sisteminin üzerinde doğrudan çalışmaz.</p>
+</details></div></div>
+<div class="soru"><p>8. CIL, JIT ve Derleme Süreci neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Derleme tek adımda gerçekleşmez. İki aşamalı bir model vardır ve bu model, taşınabilirlik ile başarım arasındaki dengeyi kurar. [2] Şekil 1.2. Kaynak kod Roslyn tarafından CIL'e çevrilir; CIL ve.</p>
+</details></div></div>
+<div class="soru"><p>9. .NET Sürümleri ve Platformlar hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> .NET ekosistemi tek bir üründen oluşmaz; birbirini tamamlayan parçalardan oluşur.</p>
+</details></div></div>
+<div class="soru"><p>10. C#'ın Tasarım İlkeleri konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> C#, 2000 yılında Anders Hejlsberg liderliğindeki bir ekiple tasarlandı.</p>
+</details></div></div>
+</section>
+
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="../icindekiler.html"><span>← Geri</span><strong>İçindekiler</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolumler/bolum_02.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 2</strong></a>
+</nav>
+</section>
+<section class="onizleme-bolum" id="onizleme-bolum-2">
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Geliştirme Ortamı ve Proje Yapısı</h1>
+<p class="bolum-baslik__ozet">Visual Studio ve .NET CLI ile çalışmayı, çözüm/proje yapısını, csproj ayarlarını ve hata ayıklamayı inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Visual Studio panellerini ve işlevlerini tanıyabilecek,</li>
+<li>.NET CLI ile proje ve çözüm oluşturabilecek,</li>
+<li>Katmanlı çözüm yapısı kurabilecek,</li>
+<li>csproj dosyasındaki temel ayarları yapılandırabilecek,</li>
+<li>İsim uzayları ve using kullanımını doğru uygulayabilecek,</li>
+<li>Kesme noktası ve adımlama ile hata ayıklayabilecek.</li>
+</ul>
+</div>
+
+
+<section id="b2-konu-1">
+<h2>1. Visual Studio Arayüzü</h2>
+<p>Bir geliştirme ortamı, yalnızca kod yazılan bir pencere değildir. Derleme, hata ayıklama, test ve
+sürüm yönetimi aynı çatı altında toplandığında geri bildirim döngüsü kısalır. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img src="gorseller/sekil_2_1.svg" alt="Visual Studio panellerinin ekran üzerindeki yerleşimini gösteren arayüz maketi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Visual Studio çalışma alanı: Çözüm Gezgini, kod düzenleyici, Özellikler ve Hata Listesi panelleri. Her panel aynı proje bağlamında çalışır.</figcaption>
+</figure>
+<h3>Temel paneller</h3>
+<p><strong>Çözüm Gezgini</strong> projeleri ve dosyaları ağaç yapısında gösterir; dosya ekleme,
+referans yönetimi ve derleme buradan yapılır. <strong>Kod düzenleyici</strong> sözdizimi
+renklendirmesi, IntelliSense ve satır içi önerilerle çalışır. <strong>Hata Listesi</strong> derleyici
+hatalarını, uyarılarını ve statik analiz bulgularını tek yerde toplar. <strong>Özellikler</strong>
+penceresi seçili öğenin yapılandırmasını gösterir.</p>
+<h3>IntelliSense ve Roslyn</h3>
+<p>Visual Studio'daki tamamlama, Roslyn'in anlamsal modeline dayanır. Yani yalnızca metin eşleştirmesi
+değil, tür bilgisiyle çalışır: geçerli üyeleri önerir, yanlış türde argümanı işaretler, hızlı
+düzeltmeler sunar.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p><kbd>Ctrl</kbd> + <kbd>.</kbd> kısayolu, imlecin bulunduğu yerdeki olası düzeltmeleri açar. Eksik
+<code>using</code> eklemek veya bir değişkeni yeniden adlandırmak için en hızlı yoldur.</p>
+</div>
+</section>
+
+<section id="b2-konu-2">
+<h2>2. .NET CLI ile Çalışmak</h2>
+<p>Visual Studio güçlü bir araçtır; ancak her ortamda bulunmaz. .NET CLI, tüm platformlarda aynı
+komutlarla proje oluşturmayı, derlemeyi ve yayımlamayı sağlar. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cli.ps1</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code><span class="com"># Surum bilgisi</span>
+dotnet --info
+
+<span class="com"># Yeni proje ve cozum</span>
+dotnet <span class="kontrol">new</span> sln -n Sevkiyat
+dotnet <span class="kontrol">new</span> classlib -n Sevkiyat.Core -o src/Sevkiyat.Core
+dotnet <span class="kontrol">new</span> console  -n Sevkiyat.App  -o src/Sevkiyat.App
+dotnet sln Sevkiyat.sln add src/Sevkiyat.Core src/Sevkiyat.App
+
+<span class="com"># Referans ekleme</span>
+dotnet add src/Sevkiyat.App reference src/Sevkiyat.Core
+
+<span class="com"># Derleme ve calistirma</span>
+dotnet build
+dotnet run --project src/Sevkiyat.App
+
+<span class="com"># Test ve yayinlama</span>
+dotnet test
+dotnet publish src/Sevkiyat.App -c Release -o <span class="kw">out</span></code></pre>
+</div>
+</div>
+<h3>Neden CLI?</h3>
+<p>CI/CD hatlarında, Docker imajlarında ve uzak sunucularda grafik arayüz yoktur. Ayrıca komutlar
+belgelenebilir ve tekrarlanabilir; “benim makinemde çalışıyordu” sorununu azaltır.</p>
+</section>
+
+<section id="b2-konu-3">
+<h2>3. Çözüm ve Proje Kavramı</h2>
+<p>Bir <strong>çözüm</strong> (.sln) birden çok projeyi bir arada tutar. <strong>Proje</strong>
+(.csproj) ise tek bir derleme birimidir: kaynak dosyalar, referanslar ve çıktı ayarları burada
+tanımlanır.</p>
+<figure id="sekil-2-2">
+<img src="gorseller/sekil_2_2.svg" alt="Çözüm, proje ve dosya hiyerarşisini gösteren ağaç diyagramı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Çözüm dosyası altında uygulama, çekirdek kitaplık ve test projeleri. Uygulama çekirdeğe referans verir; test projesi ikisini de sınar.</figcaption>
+</figure>
+<h3>Katman ayrımı çözüm düzeyinde başlar</h3>
+<p>İyi bir çözümde en az üç proje bulunur: <strong>uygulama</strong> (arayüz), <strong>çekirdek</strong>
+(iş kuralları) ve <strong>test</strong>. Bu ayrım, iş kurallarını arayüzden bağımsız test etmeyi
+mümkün kılar.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.1 — Proje sorumlulukları</caption>
+<thead><tr><th>Proje</th><th>Sorumluluk</th><th>Bağımlılık yönü</th></tr></thead>
+<tbody>
+<tr><td>Sevkiyat.App</td><td>Arayüz, kullanıcı etkileşimi</td><td>→ Core</td></tr>
+<tr><td>Sevkiyat.Core</td><td>İş kuralları, modeller, servisler</td><td>Bağımsız</td></tr>
+<tr><td>Sevkiyat.Data</td><td>Veri erişimi, SQL</td><td>→ Core</td></tr>
+<tr><td>Sevkiyat.Tests</td><td>Birim ve bütünleşme testleri</td><td>→ Core, Data</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="b2-konu-4">
+<h2>4. csproj Dosyası</h2>
+<p>Modern .NET'te proje dosyası kısaldı. Eskiden yüzlerce satır olan yapılandırma, artık birkaç satıra
+indi; çünkü SDK varsayılanları devralır. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Sevkiyat.App.csproj</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code>&lt;Project Sdk=<span class="str">"Microsoft.NET.Sdk"</span>&gt;
+
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;
+    &lt;TargetFramework&gt;net9.<span class="num">0</span>&lt;/TargetFramework&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;LangVersion&gt;latest&lt;/LangVersion&gt;
+    &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;
+    &lt;InvariantGlobalization&gt;false&lt;/InvariantGlobalization&gt;
+  &lt;/PropertyGroup&gt;
+
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include=<span class="str">"System.Text.Json"</span> Version=<span class="str">"9.0.0"</span> /&gt;
+  &lt;/ItemGroup&gt;
+
+  &lt;ItemGroup&gt;
+    &lt;ProjectReference Include=<span class="str">"..\Sevkiyat.Core\Sevkiyat.Core.csproj"</span> /&gt;
+  &lt;/ItemGroup&gt;
+
+&lt;/Project&gt;</code></pre>
+</div>
+</div>
+<h3>Önemli ayarlar</h3>
+<p><code>Nullable</code>, null denetimini etkinleştirir. <code>ImplicitUsings</code>, yaygın isim
+uzaylarını otomatik ekler. <code>TreatWarningsAsErrors</code>, uyarıları hataya dönüştürür ve kod
+kalitesini zorunlu kılar. <code>TargetFramework</code> ise hedef çalışma zamanını belirler.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>TreatWarningsAsErrors</code> açıkken üçüncü taraf bir paket uyarı üretirse derleme durur.
+Bu durumda uyarıyı susturmak yerine paketi güncelleyin veya belirli bir kural için istisna tanımlayın.</p>
+</div>
+</section>
+
+<section id="b2-konu-5">
+<h2>5. İsim Uzayları ve using</h2>
+<p><strong>İsim uzayı</strong>, türleri mantıksal gruplara ayırır ve ad çakışmalarını önler. Aynı adı
+taşıyan iki sınıf, farklı isim uzaylarında sorunsuz bir arada bulunabilir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Kargo.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">namespace</span> Sevkiyat.Core.Model;
+
+<span class="kw">public</span> <span class="kw">sealed</span> <span class="kw">class</span> Kargo
+{
+    <span class="kw">public</span> <span class="kw">required</span> <span class="type">string</span> No { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="kw">required</span> <span class="type">string</span> Alici { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="type">double</span> Agirlik { <span class="kw">get</span>; <span class="kw">init</span>; }
+}</code></pre>
+</div>
+</div>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Program.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code><span class="kontrol">using</span> Sevkiyat.Core.Model;
+<span class="kontrol">using</span> System.Text.Json;
+
+<span class="type">var</span> kargo = <span class="kontrol">new</span> Kargo
+{
+    No = <span class="str">"PK-1041"</span>,
+    Alici = <span class="str">"Ahmet Yilmaz"</span>,
+    Agirlik = <span class="num">4.2</span>
+};
+
+<span class="type">string</span> json = JsonSerializer.<span class="fn">Serialize</span>(kargo);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>(json);</code></pre>
+</div>
+</div>
+<h3>File-scoped namespace</h3>
+<p><code>namespace Sevkiyat.Core.Model;</code> yazımı, C# 10 ile gelen dosya kapsamlı biçimdir; süslü
+parantez gerektirmez ve tüm dosyayı kapsar. Girintiyi azalttığı için okunabilirliği artırır.</p>
+<h3>Global using</h3>
+<p>Çok kullanılan isim uzaylarını tek bir dosyada tanımlamak için <code>global using</code> kullanılır.
+<code>ImplicitUsings</code> açıkken <code>System</code>, <code>System.Collections.Generic</code>,
+<code>System.Linq</code> gibi yaygın olanlar zaten eklenir.</p>
+</section>
+
+<section id="b2-konu-6">
+<h2>6. Derleme Yapılandırmaları</h2>
+<p>İki temel yapılandırma vardır: <strong>Debug</strong> ve <strong>Release</strong>. Amaçları
+farklıdır ve karıştırılmaları ciddi sorunlara yol açar.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.2 — Debug ve Release</caption>
+<thead><tr><th>Özellik</th><th>Debug</th><th>Release</th></tr></thead>
+<tbody>
+<tr><td>Semboller</td><td>Tam</td><td>Kısmi</td></tr>
+<tr><td>Optimizasyon</td><td>Kapalı</td><td>Açık</td></tr>
+<tr><td>Hata ayıklama</td><td>Kolay</td><td>Zor</td></tr>
+<tr><td>Başarım</td><td>Düşük</td><td>Yüksek</td></tr>
+<tr><td>Kullanım</td><td>Geliştirme</td><td>Üretim</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Koşullu derleme</h3>
+<p><code>#if DEBUG</code> blokları, yalnızca geliştirme derlemesinde çalışacak kodu tanımlar. Günlük
+kaydı ve tanılama için kullanışlıdır; ancak üretim mantığını bu bloklara bağlamak risklidir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">KosulluDerleme.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code>#<span class="kontrol">if</span> DEBUG
+<span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"[DEBUG] Uygulama gelistirme modunda."</span>);
+#endif
+
+<span class="type">int</span> sayac = <span class="num">0</span>;
+
+<span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">1000</span>; i++)
+{
+    sayac += i;
+}
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Sonuc: {sayac}"</span>);</code></pre>
+</div>
+</div>
+</section>
+
+<section id="b2-konu-7">
+<h2>7. Hata Listesi ve Uyarılar</h2>
+<p>Derleyici uyarıları, çoğu zaman gerçek hataların habercisidir. Uyarıları görmezden gelmek,
+teknik borcun en hızlı biriktiği yoldur.</p>
+<h3>Uyarı kimlikleri</h3>
+<p>Her uyarının bir kodu vardır: <code>CS0168</code> kullanılmayan değişken, <code>CS8602</code>
+olası null başvurusu, <code>CS1998</code> <code>await</code> içermeyen asenkron metot. Bu kodları
+aramak, sorunun tam nedenini bulmayı hızlandırır.</p>
+<figure id="sekil-2-3">
+<img src="gorseller/sekil_2_3.svg" alt="Hata ayıklama döngüsünün beş adımını gösteren akış şeması." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Hata ayıklama döngüsü: yeniden üret, yalıt, varsayımı test et, düzelt, doğrula. Hata kapanmazsa bir üst adıma dönülür.</figcaption>
+</figure>
+<h3>Uyarı düzeyleri</h3>
+<p><code>WarningLevel</code> ve <code>AnalysisLevel</code> ayarları, hangi kuralların etkin olacağını
+belirler. Yeni projelerde <code>AnalysisLevel</code> en yüksek düzeyde başlatılmalı, mevcut projelerde
+kademeli olarak yükseltilmelidir.</p>
+</section>
+
+<section id="b2-konu-8">
+<h2>8. Hata Ayıklayıcı Temelleri</h2>
+<p>Hata ayıklayıcı, programın durumunu duraklatıp incelemenizi sağlar. Tahminle uğraşmak yerine
+kanıtla ilerlemenin aracıdır. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<h3>Temel kavramlar</h3>
+<p><strong>Kesme noktası</strong> programın durduğu satırdır. <strong>Adımlama</strong> bir sonraki
+satıra geçmeyi, <strong>içine girme</strong> çağrılan metoda girmeyi, <strong>dışına çıkma</strong>
+mevcut metottan çıkmayı sağlar. <strong>İzleme</strong> penceresi değişken değerlerini gösterir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">HataAyiklama.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Collections.Generic;
+
+<span class="type">var</span> kargolar = <span class="kontrol">new</span> <span class="type">List</span>&lt;(<span class="type">string</span> No, <span class="type">double</span> Agirlik)&gt;
+{
+    (<span class="str">"PK-1041"</span>, <span class="num">4.2</span>),
+    (<span class="str">"PK-1042"</span>, <span class="num">1.8</span>),
+    (<span class="str">"PK-1043"</span>, <span class="num">12.5</span>)
+};
+
+<span class="type">double</span> toplam = <span class="num">0</span>;
+
+<span class="kontrol">foreach</span> (<span class="type">var</span> kargo <span class="kw">in</span> kargolar)
+{
+    toplam += kargo.Agirlik;        <span class="com">// kesme noktasi: her turda degerleri izle</span>
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"{kargo.No} -&gt; toplam {toplam}"</span>);
+}
+
+<span class="type">double</span> ortalama = toplam / kargolar.Count;
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Ortalama: {ortalama:F2} kg"</span>);</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Koşullu kesme noktası kullanın: “<code>kargo.Agirlik &gt; 10</code> olduğunda dur”. Böylece yüzlerce
+turun içinden yalnızca ilgilendiğiniz duruma odaklanırsınız.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Ekip ortam standardı</p>
+<p>Nehir Bilişim A.Ş.'de yedi geliştirici vardı; her biri farklı SDK sürümü, farklı kod biçimi ve
+farklı klasör düzeni kullanıyordu. “Benim makinemde çalışıyor” cümlesi haftada birkaç kez
+tekrarlanıyordu.</p>
+<p>Ekip lideri <strong>Kerem Şahin</strong> üç adımlı bir standart kurdu. Birincisi:
+<code>global.json</code> ile SDK sürümü sabitlendi. İkincisi: <code>.editorconfig</code> ile kod biçimi
+ve analiz kuralları tanımlandı. Üçüncüsü: çözüm yapısı üç projeye indirildi.</p>
+<p>Üçüncü haftada CI hattı <code>dotnet format --verify-no-changes</code> ile biçim denetimi yapmaya
+başladı. İlk çalıştırmada 340 dosya biçim hatası verdi; otomatik düzeltmeyle kapandı.</p>
+<p><strong>Sonuç:</strong> Ortam kaynaklı sorunlar ayda ortalama 9'dan 1'e indi. Kerem'in notu:
+“Standardı yazılı hâle getirmek, tartışmayı bitirir.”</p>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hatalar</p>
+<ul>
+<li><strong>Uyarıları susturmak:</strong> <code>#pragma warning disable</code> ile kapatmak, sorunu gizler.</li>
+<li><strong>Debug modunda yayınlamak:</strong> Başarım ve optimizasyon kaybı demektir.</li>
+<li><strong>Kesme noktası bırakmak:</strong> Üretim derlemesinde etkisi yoktur ama alışkanlık kazandırır.</li>
+<li><strong>Tek proje kullanmak:</strong> Katman ayrımı olmadan test yazmak zorlaşır.</li>
+</ul>
+</div>
+</section>
+
+<section id="b2-konu-9">
+<h2>9. NuGet Paket Yönetimi ve Sürümleme</h2>
+<p>Bir .NET projesi nadiren yalnızca kendi kodundan oluşur. Günlük kaydı, JSON işleme, veri tabanı sürücüsü ve test çatısı gibi gereksinimler NuGet paketleriyle karşılanır. Paket yönetimi, “bir paket ekleyeyim” düğmesine basmaktan çok daha fazlasıdır: hangi sürümün seçildiği, o sürümün hangi bağımlılıkları getirdiği ve altı ay sonra aynı derlemenin yeniden üretilip üretilemeyeceği aynı kararın parçalarıdır.</p>
+<p>NuGet, bağımlılıkları yönlü bir grafik olarak ele alır. Projenin doğrudan eklediği paketler <strong>doğrudan bağımlılık</strong>, bu paketlerin kendi bildirdiği paketler ise <strong>geçişli bağımlılık</strong> olarak adlandırılır. Bir güvenlik açığı çoğu zaman doğrudan eklediğiniz pakette değil, onun iki kat aşağıdaki bağımlılığında çıkar. Bu nedenle yalnızca <code>csproj</code> dosyasına bakmak yeterli değildir; çözümlenmiş grafiğin tamamı görülmelidir.</p>
+<h3>Semantik sürümleme</h3>
+<p>NuGet paketleri <strong>SemVer 2.0.0</strong> düzenini izler: <code>major.minor.patch</code>. Ana sürüm, geriye uyumsuz değişiklik anlamına gelir; küçük sürüm geriye uyumlu yeni özellik ekler; yama sürümü yalnızca hata düzeltmesi içerir. Ön sürümler <code>9.0.0-rc.1</code> biçiminde tire ile ayrılır ve kararlı sürümlerden önce gelir. Bu kurala uyan bir pakette <code>8.2.5</code> sürümünden <code>8.3.0</code> sürümüne geçmek genellikle güvenlidir; <code>9.0.0</code> sürümüne geçmek ise derleme ve davranış değişikliği riski taşır.</p>
+<p>Ancak SemVer bir sözleşmedir, garanti değildir. Yayıncılar bazen küçük sürümde davranış değiştirir. Bu yüzden sürüm yükseltmesi, testlerin yeşil kalmasıyla doğrulanmalıdır. Sürüm aralığı yazmak yerine tam sürüm sabitlemek, beklenmeyen sürprizleri engeller.</p>
+<div class="kod-blok" id="directory_packages_props">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Directory.Packages.props</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code>&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;ManagePackageVersionsCentrally&gt;true&lt;/ManagePackageVersionsCentrally&gt;
+  &lt;/PropertyGroup&gt;
+
+  &lt;ItemGroup&gt;
+    &lt;PackageVersion Include=<span class="str">"Microsoft.Extensions.Logging"</span> Version=<span class="str">"9.0.0"</span> /&gt;
+    &lt;PackageVersion Include=<span class="str">"System.Text.Json"</span> Version=<span class="str">"9.0.0"</span> /&gt;
+    &lt;PackageVersion Include=<span class="str">"xunit"</span> Version=<span class="str">"2.9.2"</span> /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre>
+</div>
+</div>
+<p>Merkezî paket yönetimi, sürüm numarasını tek bir dosyada toplar. Çözümdeki yirmi proje de aynı paketin aynı sürümünü kullanır; proje dosyalarında yalnızca paket adı kalır. Bu düzen, sürüm çakışmalarını ve “bir projede 8.0, diğerinde 9.0” türünden sessiz tutarsızlıkları ortadan kaldırır.</p>
+<div class="kod-blok" id="sevkiyat_app_csproj_paket">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Sevkiyat.App.csproj</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>&lt;Project Sdk=<span class="str">"Microsoft.NET.Sdk"</span>&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net9.0&lt;/TargetFramework&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include=<span class="str">"Microsoft.Extensions.Logging"</span> /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre>
+</div>
+</div>
+<h3>Grafiği denetlemek</h3>
+<p>Aşağıdaki komutlar, bir projenin gerçekte neyi çektiğini ve hangi sürümün seçildiğini gösterir. <code>dotnet nuget why</code> komutu .NET 8 SDK ile geldi; bir paketin hangi yoldan geldiğini ağaç biçiminde yazdırır.</p>
+<div class="kod-blok" id="nuget_denetim_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">nuget-denetim.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="com"># Doğrudan ve geçişli bağımlılıkları listele</span>
+dotnet list src/Sevkiyat.App package --include-transitive
+
+<span class="com"># Bilinen güvenlik açıklarını tara</span>
+dotnet list src/Sevkiyat.App package --vulnerable --include-transitive
+
+<span class="com"># Bir paketin neden geldiğini sor</span>
+dotnet nuget why src/Sevkiyat.App Microsoft.Extensions.Logging
+
+<span class="com"># Kullanımdan kaldırılmış paketleri bul</span>
+dotnet list src/Sevkiyat.App package --deprecated
+
+<span class="com"># Kilit dosyasını üret, sonra doğrula</span>
+dotnet restore --use-lock-file
+dotnet restore --locked-mode</code></pre>
+</div>
+</div>
+<p>İlk komutun çıktısı üç sütunludur: proje adı, paket ve çözümlenen sürüm. <code>--vulnerable</code> seçeneği bir açık bulduğunda satırın sonuna “critical” veya “high” gibi bir önem derecesi ekler. <code>--locked-mode</code> ise kilit dosyasındaki sürümlerden tek bir sapmayı bile hata sayar; CI hattında bu davranış istenir, çünkü derlemenin her koşuda aynı girdilerle yapılmasını garanti eder.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>Version="*"</code> veya <code>Version="9.*"</code> gibi oynak sürüm aralıkları yazmak. Yerelde sorunsuz çalışan derleme, altı hafta sonra CI'da yeni bir yama sürümü çektiği için bozulabilir. Aynı şekilde ön sürüm paketlerini üretimde kullanmak, geriye uyumsuz değişiklik riskini kabul etmek demektir.</p>
+</div>
+<h3>Sürüm sabitleme stratejileri</h3>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.3 — Paket sürümü belirleme yöntemleri</caption>
+<thead><tr><th>Yöntem</th><th>Örnek</th><th>Ne zaman</th></tr></thead>
+<tbody>
+<tr><td>Tam sürüm</td><td><code>9.0.0</code></td><td>Üretim; öngörülebilirlik öncelikli</td></tr>
+<tr><td>Kilit dosyası</td><td><code>packages.lock.json</code></td><td>Ekip ve CI; geçişli sürümler dahil sabit</td></tr>
+<tr><td>Merkezî sürüm</td><td><code>Directory.Packages.props</code></td><td>Çok projeli çözümler</td></tr>
+<tr><td>Aralık</td><td><code>[9.0.0,10.0.0)</code></td><td>Kitaplık yayımlayan paketler</td></tr>
+<tr><td>Oynak</td><td><code>*</code></td><td>Yalnızca deneme amaçlı</td></tr>
+</tbody>
+</table>
+</div>
+<p>Kitaplık yazıyorsanız tablo tersine döner: siz tüketici değil, üreticisiniz. Kitaplığın bağımlılık aralığını dar tutmak, onu kullanan projelerde sürüm çakışmasına yol açar. Bu nedenle kitaplıklarda alt sınırı belirtip üst sınırı açık bırakmak yaygın bir denge tercihidir.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi kontrol listesi</p>
+<ul>
+<li><code>dotnet list package --vulnerable</code> çıktısı boş mu?</li>
+<li>Tüm projelerde aynı paket sürümü mü kullanılıyor?</li>
+<li><code>packages.lock.json</code> sürüm denetimine eklendi mi?</li>
+<li>Ön sürüm paketleri yalnızca test projesinde mi?</li>
+<li>Paket güncellemesi sonrası testler yeşil mi?</li>
+</ul>
+</div>
+</section>
+
+<section id="b2-konu-10">
+<h2>10. Analyzer, Source Generator ve .editorconfig</h2>
+<p>Derleyici yalnızca sözdizimini denetlemez; kodunuzu bir <strong>sözdizimi ağacı</strong> ve <strong>anlamsal model</strong> olarak belleğe alır. Roslyn bu modeli eklentilere açar. Bir <strong>analyzer</strong> ağacı okuyup kural ihlali bildirir, bir <strong>source generator</strong> ise derleme sırasında yeni C# kaynağı üretir. İkisi de derleme sürecinin parçasıdır; çalışma zamanında ek maliyet doğurmaz.</p>
+<p>Bu ayrım önemlidir. Yansıma (reflection) ile çalışma zamanında tür taramak esnektir ama başlangıç maliyeti ve kesme (trimming) sorunları yaratır. Kaynak üretici aynı işi derleme anında yapar: üretilen kod normal C# kodu olduğu için hata ayıklanabilir, okunabilir ve performanslıdır.</p>
+<h3>Analyzer'ları yapılandırmak</h3>
+<p>.NET SDK, kutu içinde yüzlerce kod kalitesi kuralı getirir. Bunlar <code>CA</code> (Code Analysis) ve <code>IDE</code> (IDE stili) önekleriyle anılır. Kuralın önem derecesi <code>.editorconfig</code> dosyasında belirlenir: <code>none</code>, <code>silent</code>, <code>suggestion</code>, <code>warning</code> veya <code>error</code>.</p>
+<div class="kod-blok" id="editorconfig_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">.editorconfig</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+dotnet_diagnostic.CA1062.severity = error
+dotnet_diagnostic.CA2007.severity = warning
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning</code></pre>
+</div>
+</div>
+<p><code>CA1062</code>, genel (public) metotlara gelen argümanların null denetimini ister. <code>CA2007</code>, kitaplık kodunda <code>ConfigureAwait(false)</code> kullanımını hatırlatır. <code>IDE0005</code> gereksiz <code>using</code> satırlarını işaretler. Bu üç kural bile, kod incelemesinde saatler harcanan tartışmaları otomatikleştirir.</p>
+<p>Kuralları tek tek yazmak yerine bir kural kümesi etkinleştirilebilir: <code>&lt;AnalysisMode&gt;Recommended&lt;/AnalysisMode&gt;</code> veya daha sıkı <code>All</code>. Yeni projede <code>All</code> ile başlamak gürültülü olabilir; mevcut projede kademeli geçiş daha gerçekçidir. Önce <code>warning</code> olarak açın, borç temizlendikçe <code>error</code> seviyesine çekin.</p>
+<h3>Kaynak üretici: GeneratedRegex</h3>
+<p>.NET 7 ile gelen <code>[GeneratedRegex]</code> özniteliği, düzenli ifadeyi derleme anında özel bir metoda çevirir. Klasik <code>new Regex(...)</code> çağrısı deseni çalışma zamanında ayrıştırır; üretici ise bunu derleme anında yapar ve her çağrıda ayrıştırma maliyetini ortadan kaldırır. Aşağıdaki örnek, Türkiye plaka biçimini doğrular.</p>
+<div class="kod-blok" id="plaka_dogrulama_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Dogrulama.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="kontrol">using</span> System.Text.RegularExpressions;
+
+<span class="kw">namespace</span> Sevkiyat.Core;
+
+<span class="kw">public</span> <span class="kw">static</span> <span class="kw">partial</span> <span class="kw">class</span> <span class="type">Dogrulama</span>
+{
+    <span class="com">// Üretici, deseni derleme anında özel metoda çevirir.</span>
+    [<span class="type">GeneratedRegex</span>(<span class="str">@"^(0[1-9]|[1-7][0-9]|8[01])[A-Z]{1,3}[0-9]{2,5}$"</span>)]
+    <span class="kw">private</span> <span class="kw">static</span> <span class="kw">partial</span> <span class="type">Regex</span> <span class="fn">PlakaDeseni</span>();
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="type">bool</span> <span class="fn">PlakaGecerli</span>(<span class="type">string</span> plaka) =&gt;
+        <span class="fn">PlakaDeseni</span>().<span class="fn">IsMatch</span>(plaka.<span class="fn">Trim</span>().<span class="fn">ToUpperInvariant</span>());
+}</code></pre>
+</div>
+</div>
+<div class="kod-blok" id="plaka_program_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Program.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kontrol">using</span> Sevkiyat.Core;
+
+<span class="type">string</span>[] plakalar = [<span class="str">"34 ABC 123"</span>, <span class="str">"06 XY 42"</span>, <span class="str">"99 ZZ 999"</span>, <span class="str">"35 AB 12"</span>];
+
+<span class="kontrol">foreach</span> (<span class="type">string</span> plaka <span class="kw">in</span> plakalar)
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"{plaka,-12} -&gt; {Dogrulama.PlakaGecerli(plaka)}"</span>);
+}</code></pre>
+</div>
+</div>
+<p>Çıktı dört satırdır: <code>34 ABC 123 -&gt; True</code>, <code>06 XY 42 -&gt; False</code>, <code>99 ZZ 999 -&gt; False</code>, <code>35 AB 12 -&gt; True</code>. Desenin ilk grubu il kodunu 01–81 aralığına sınırlar; <code>99</code> bu yüzden reddedilir. İkinci örnekte harf sayısı doğru olsa da boşluk temizlendikten sonra kalan uzunluk desene uymaz. Bu tür sınır durumlarını gerçek plaka listesiyle test etmek, desenin fazla gevşek ya da fazla katı olmasını erken yakalatır.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>[GeneratedRegex]</code> özniteliğini normal (partial olmayan) bir sınıfta kullanmak derleme hatası verir: <code>CS9050</code>. Sınıf <code>partial</code>, metot da <code>partial</code> olmalıdır. Ayrıca deseni <code>Regex</code> sınıfının statik metotlarıyla karıştırmayın; üretilen metot yalnızca kendi tanımlandığı tür içinde çağrılır.</p>
+</div>
+<h3>Üretilen kodu görmek</h3>
+<p>Source generator çıktısı diske yazılmaz; bellekte derlemeye eklenir. Görmek için <code>EmitCompilerGeneratedFiles</code> ayarı kullanılır:</p>
+<div class="kod-blok" id="uretilen_kod_csproj">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Sevkiyat.Core.csproj</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code>&lt;PropertyGroup&gt;
+  &lt;EmitCompilerGeneratedFiles&gt;true&lt;/EmitCompilerGeneratedFiles&gt;
+  &lt;CompilerGeneratedFilesOutputPath&gt;obj/uretilen&lt;/CompilerGeneratedFilesOutputPath&gt;
+&lt;/PropertyGroup&gt;</code></pre>
+</div>
+</div>
+<p>Derlemeden sonra <code>obj/uretilen</code> klasöründe <code>*.g.cs</code> dosyaları belirir. Bu dosyaları sürüm denetimine eklemeyin; her derlemede yeniden üretilirler. Yalnızca inceleme ve hata ayıklama için açın.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.4 — Derleme zamanı eklentileri</caption>
+<thead><tr><th>Tür</th><th>Ne yapar</th><th>Örnek</th></tr></thead>
+<tbody>
+<tr><td>Analyzer</td><td>Kural ihlali bildirir</td><td>CA1062, IDE0005</td></tr>
+<tr><td>Code fix</td><td>İhlali otomatik düzeltir</td><td>Gereksiz using'i siler</td></tr>
+<tr><td>Source generator</td><td>Yeni C# kaynağı üretir</td><td>GeneratedRegex, JSON bağlamı</td></tr>
+<tr><td>Incremental generator</td><td>Yalnızca değişen girdi için üretir</td><td>Büyük çözümlerde hızlı derleme</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi kontrol listesi</p>
+<ul>
+<li><code>.editorconfig</code> depo kökünde ve <code>root = true</code> mu?</li>
+<li>Kritik kurallar <code>error</code>, geri kalanı <code>warning</code> mı?</li>
+<li><code>dotnet format --verify-no-changes</code> temiz mi?</li>
+<li>Üretilen dosyalar <code>.gitignore</code> içinde mi?</li>
+<li>Analyzer paketleri test projesinde de etkin mi?</li>
+</ul>
+</div>
+</section>
+
+<section id="b2-konu-11">
+<h2>11. CI Hattı ve Tekrarlanabilir Derleme</h2>
+<p>“Benim makinemde çalışıyordu” cümlesinin en etkili panzehiri, derlemeyi temiz bir ortamda otomatik olarak tekrarlamaktır. Sürekli tümleştirme (CI) hattı, her kod değişikliğinde geri yükleme, derleme ve test adımlarını çalıştırır. Amaç hatayı geliştiricinin bilgisayarında değil, kod incelemesinden önce yakalamaktır.</p>
+<p>Tekrarlanabilir derlemenin üç ayağı vardır: sabitlenmiş SDK, sabitlenmiş paketler ve deterministik çıktı. SDK sürümü <code>global.json</code> ile, paket sürümleri kilit dosyasıyla, çıktı ise <code>Deterministic</code> ve <code>ContinuousIntegrationBuild</code> ayarlarıyla sabitlenir.</p>
+<div class="kod-blok" id="global_json_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">global.json</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>{
+  <span class="str">"sdk"</span>: {
+    <span class="str">"version"</span>: <span class="str">"9.0.100"</span>,
+    <span class="str">"rollForward"</span>: <span class="str">"latestPatch"</span>,
+    <span class="str">"allowPrerelease"</span>: <span class="kontrol">false</span>
+  }
+}</code></pre>
+</div>
+</div>
+<p><code>rollForward</code> değeri, istenen sürüm bulunamadığında hangi sürümün kabul edileceğini belirler. <code>latestPatch</code>, yalnızca aynı ana.küçük sürüm içindeki yamaları kabul eder. <code>latestFeature</code> daha esnektir ama beklenmeyen davranış değişikliklerine açıktır. CI'da <code>latestPatch</code> dengeli bir seçimdir.</p>
+<h3>Tek komutla doğrulama</h3>
+<p>Aşağıdaki betik, bir CI işçisinde çalışacak adımların tamamını içerir. <code>set -euo pipefail</code> satırı, herhangi bir komut başarısız olduğunda betiği durdurur; tanımsız değişken kullanımını da hata sayar.</p>
+<div class="kod-blok" id="ci_betik_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ci-dogrula.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="com">#!/usr/bin/env bash</span>
+<span class="kontrol">set</span> -euo pipefail
+
+<span class="kw">export</span> DOTNET_CLI_TELEMETRY_OPTOUT=1
+<span class="kw">export</span> DOTNET_NOLOGO=1
+
+dotnet --version
+dotnet restore Sevkiyat.sln --locked-mode
+dotnet build Sevkiyat.sln -c Release --no-restore -warnaserror
+dotnet test Sevkiyat.sln -c Release --no-build \
+  --logger <span class="str">"trx;LogFileName=sonuc.trx"</span> \
+  --results-directory artifacts/test
+dotnet publish src/Sevkiyat.App -c Release --no-build -o artifacts/yayin</code></pre>
+</div>
+</div>
+<p>Betiğin çıktısında önce SDK sürümü görünür: <code>9.0.100</code>. Ardından geri yükleme, derleme ve test özetleri gelir. <code>dotnet test</code> satırı başarılıysa “Passed! - Failed: 0, Passed: 42” benzeri bir özet yazar. <code>--logger trx</code> seçeneği, sonuçları CI arayüzünün okuyabildiği XML biçiminde kaydeder; başarısız bir test olduğunda hangi testin, hangi iletide kaldığı bu dosyadan görülür.</p>
+<p><code>--no-restore</code> ve <code>--no-build</code> seçenekleri gereksiz tekrarı önler. Geri yükleme bir kez yapılır, derleme onun çıktısını kullanır, test ise derlenmiş ikiliyi yeniden derlemeden çalıştırır. Orta ölçekli bir çözümde bu üç bayrak, hat süresini dakikalar mertebesinde kısaltır.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>CI'da <code>--locked-mode</code> kullanırken kilit dosyasını güncellemeyi unutmak. Yeni bir paket eklendiğinde yerelde <code>dotnet restore</code> çalışır ve dosya güncellenir; bu değişiklik sürüm denetimine eklenmezse CI “paket sürümü kilit dosyasıyla uyuşmuyor” hatası verir. Paket değişikliğiyle kilit dosyası aynı commit'te gitmelidir.</p>
+</div>
+<h3>Deterministik çıktı</h3>
+<p>Aynı kaynak ve aynı bağımlılıklarla iki farklı makinede üretilen derlemenin bit düzeyinde aynı olması, güvenlik ve denetim açısından değerlidir. .NET SDK varsayılan olarak deterministik derleme yapar; ancak yol bilgisi ve saat damgası gibi etkenler çıktıyı değiştirebilir. <code>ContinuousIntegrationBuild</code> ayarı, yolları normalleştirir.</p>
+<div class="kod-blok" id="deterministik_csproj">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Directory.Build.props</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;Deterministic&gt;true&lt;/Deterministic&gt;
+    &lt;ContinuousIntegrationBuild Condition=<span class="str">"'$(CI)' == 'true'"</span>&gt;true&lt;/ContinuousIntegrationBuild&gt;
+    &lt;DebugType&gt;embedded&lt;/DebugType&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</code></pre>
+</div>
+</div>
+<p><code>Directory.Build.props</code> dosyası, çözümdeki tüm projelere otomatik olarak içe aktarılır. Böylece her <code>csproj</code> dosyasına aynı ayarı yazmak gerekmez. <code>DebugType</code> değerinin <code>embedded</code> olması, sembol dosyasını ayrı taşımak yerine derlemenin içine gömer; dağıtımda eksik pdb sorununu azaltır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.5 — CI adımları ve amaçları</caption>
+<thead><tr><th>Adım</th><th>Komut</th><th>Yakaladığı sorun</th></tr></thead>
+<tbody>
+<tr><td>SDK doğrulama</td><td><code>dotnet --version</code></td><td>Yanlış SDK</td></tr>
+<tr><td>Geri yükleme</td><td><code>restore --locked-mode</code></td><td>Sürüm sapması</td></tr>
+<tr><td>Derleme</td><td><code>build -warnaserror</code></td><td>Uyarı birikmesi</td></tr>
+<tr><td>Test</td><td><code>test --no-build</code></td><td>Davranış regresyonu</td></tr>
+<tr><td>Biçim</td><td><code>format --verify-no-changes</code></td><td>Stil tutarsızlığı</td></tr>
+<tr><td>Yayın</td><td><code>publish -c Release</code></td><td>Paketleme hatası</td></tr>
+</tbody>
+</table>
+</div>
+<p>Hat hızlı olmalıdır; yavaş bir hat geliştiricileri bekletir ve sonunda atlanır. Orta ölçekli bir çözümde hedef, geri yükleme önbelleği açıkken üç ila beş dakikadır. Testleri paralel çalıştırmak, yalnızca değişen projeleri derlemek ve NuGet önbelleğini paylaşmak bu süreyi kısaltır.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Kilit dosyası kararı</p>
+<p>Nehir Bilişim A.Ş.'de üç kişilik sevkiyat ekibi, <em>KargoTakip</em> çözümünü haftada iki kez yayımlıyordu. Bir sabah üretimde serileştirme hatası başladı; kodda değişiklik yoktu. İnceleme, <code>System.Text.Json</code> paketinin geçişli bir bağımlılık üzerinden yeni bir yama sürümüne yükseldiğini gösterdi.</p>
+<p>Ekip lideri <strong>Elif Karaca</strong> iki önlem aldı: kilit dosyası etkinleştirildi ve CI'da <code>--locked-mode</code> zorunlu kıldı. Ardından <code>Directory.Packages.props</code> ile tüm paket sürümleri tek dosyada toplandı. Sonraki altı haftada sürüm kaynaklı olay sayısı sıfırlandı; üstelik yayın süresi 11 dakikadan 4 dakikaya indi, çünkü önbelleklenen geri yükleme her seferinde tekrarlanmıyordu.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi kontrol listesi</p>
+<ul>
+<li><code>global.json</code> SDK sürümünü sabitliyor mu?</li>
+<li>Kilit dosyası güncel ve sürüm denetiminde mi?</li>
+<li>Hat, uyarıları hata olarak mı değerlendiriyor?</li>
+<li>Test sonuçları makine okunur biçimde saklanıyor mu?</li>
+<li>Yayın çıktısı sürüm numarası taşıyor mu?</li>
+<li>Hat süresi beş dakikanın altında mı?</li>
+</ul>
+</div>
+</section>
+
+<section id="b2-konu-12">
+<h2>12. dotnet new Şablonları ve Proje İskeleti</h2>
+<p>Her yeni proje aynı sorularla başlar: hangi hedef çerçeve, hangi test çatısı, hangi klasör düzeni, hangi ortak ayarlar? Bu soruların yanıtlarını her seferinde elle vermek hem zaman kaybı hem de tutarsızlık kaynağıdır. <code>dotnet new</code> komutu, hazır şablonlardan proje iskeleti üretir; kendi şablonunuzu yazarak ekibinizin standardını tek komuta indirebilirsiniz.</p>
+<h3>Yerleşik şablonlar</h3>
+<p>SDK ile birlikte gelen şablonlar <code>dotnet new list</code> ile görülür. Konsol, sınıf kitaplığı, xUnit test projesi, ASP.NET Core boş web uygulaması ve <code>.gitignore</code> bunların en sık kullanılanlarıdır. Şablon adından sonra gelen <code>-n</code> parametresi proje adını, <code>-o</code> ise çıktı klasörünü belirler.</p>
+<div class="kod-blok" id="dotnet_new_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sablon.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="com"># Kullanılabilir şablonları listele</span>
+dotnet new list
+
+<span class="com"># Belirli bir şablonun seçeneklerini gör</span>
+dotnet new console --help
+
+<span class="com"># İskeleti üret, ama önce ne yazacağını göster</span>
+dotnet new console -n KargoTakip -o src/KargoTakip --dry-run
+
+<span class="com"># Gerçekten üret</span>
+dotnet new console -n KargoTakip -o src/KargoTakip -f net9.0
+
+<span class="com"># Var olan dosyaların üzerine yazmak için</span>
+dotnet new gitignore --force</code></pre>
+</div>
+</div>
+<p><code>--dry-run</code> seçeneği hiçbir dosya oluşturmadan işlem listesini yazar. Var olan bir klasörde çalışırken bu önizleme, yanlışlıkla dosya ezmeyi önler. <code>--force</code> ise açıkça “üzerine yaz” demektir; CI betiklerinde kullanılmamalıdır.</p>
+<h3>Kendi şablonunuzu yazmak</h3>
+<p>Bir şablon, aslında bir klasör ve içindeki <code>.template.config/template.json</code> dosyasından oluşur. Şablon motoru bu klasörü paketler; <code>dotnet new install</code> ile yüklenir. Aşağıdaki tanım, ekip standardına uygun bir sınıf kitaplığı iskeleti üretir.</p>
+<div class="kod-blok" id="template_json_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">template.json</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code>{
+  <span class="str">"$schema"</span>: <span class="str">"http://json.schemastore.org/template"</span>,
+  <span class="str">"author"</span>: <span class="str">"Nehir Bilisim"</span>,
+  <span class="str">"name"</span>: <span class="str">"Anadolu Sınıf Kitaplığı"</span>,
+  <span class="str">"shortName"</span>: <span class="str">"anadolu-lib"</span>,
+  <span class="str">"sourceName"</span>: <span class="str">"Anadolu.Template"</span>,
+  <span class="str">"tags"</span>: { <span class="str">"language"</span>: <span class="str">"C#"</span>, <span class="str">"type"</span>: <span class="str">"project"</span> },
+  <span class="str">"symbols"</span>: {
+    <span class="str">"projeAdi"</span>: {
+      <span class="str">"type"</span>: <span class="str">"parameter"</span>,
+      <span class="str">"datatype"</span>: <span class="str">"text"</span>,
+      <span class="str">"defaultValue"</span>: <span class="str">"Sevkiyat.Core"</span>
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<p><code>sourceName</code>, şablon içindeki yer tutucu adıdır. Üretim sırasında bu ad, proje adıyla değiştirilir; dosya adları ve isim uzayları da otomatik güncellenir. <code>symbols</code> bölümü, kullanıcıdan alınan ek parametreleri tanımlar. Bu sayede şablon, sabit bir iskelet değil, parametreli bir üretici olur.</p>
+<h3>Şablonu kurmak ve kullanmak</h3>
+<p>Şablon klasörünü <code>dotnet new install ./sablonlar/anadolu-lib</code> komutuyla kurun. Kurulum sonrası <code>dotnet new anadolu-lib -n Sevkiyat.Core</code> yazdığınızda, <code>Nullable</code> ve <code>TreatWarningsAsErrors</code> ayarları hazır, test klasörü ayrılmış bir kitaplık oluşur. Ekip içinde şablon sürümünü NuGet paketi olarak yayımlamak, yeni geliştiricinin kurulumunu tek komuta indirir.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>sourceName</code> ile proje adını karıştırmak. Şablon içindeki tüm dosya ve klasör adlarında yer tutucu adı geçmelidir; aksi hâlde yeniden adlandırma sessizce atlanır ve isim uzayı eski adda kalır. Üretimden sonra <code>dotnet build</code> çalıştırıp isim uzaylarını doğrulayın.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi kontrol listesi</p>
+<ul>
+<li><code>dotnet new list</code> çıktısında şablon görünüyor mu?</li>
+<li><code>--dry-run</code> beklenen dosyaları listeliyor mu?</li>
+<li>Üretilen proje uyarısız derleniyor mu?</li>
+<li>Şablon sürümü etiketlenmiş mi?</li>
+</ul>
+</div>
+<h3>Şablonu sürümlemek</h3>
+<p>Şablon değiştiğinde ekipteki herkesin aynı iskeleti üretmesi gerekir. Şablon klasörünü bir NuGet paketine dönüştürmek bunu sağlar: <code>dotnet pack</code> ile üretilen <code>.nupkg</code> dosyası, içinde <code>content/</code> altında şablon dosyalarını ve <code>content/.template.config/template.json</code> tanımını taşır. Paket, özel bir NuGet akışına (feed) yüklendiğinde <code>dotnet new install Anadolu.Sablonlar::1.2.0</code> komutuyla kurulur.</p>
+<p>Sürüm numarası burada iki iş görür: hangi iskeletin üretildiğini kaydeder ve geri dönüş imkânı verir. Bir şablon hatası keşfedildiğinde <code>dotnet new uninstall</code> ve ardından önceki sürümün kurulması yeterlidir. CI hattında ise <code>global.json</code> yanında şablon sürümünü de sabitlemek, yeni işe başlayan geliştiricinin farklı bir iskelet üretmesini engeller. Böylece “proje oluşturma” adımı da tekrarlanabilir bir süreç hâline gelir.</p>
+</section>
+
+<section id="b2-konu-13">
+<h2>13. dotnet publish ile Yayın Paketi: RID, Tek Dosya ve Kırpma</h2>
+<p><code>dotnet build</code> bir geliştirme çıktısı üretir: bağımlılıklar ayrı dosyalar hâlinde, hata ayıklama sembolleri yanında ve hedef makinede .NET çalışma zamanının kurulu olduğu varsayımıyla. <code>dotnet publish</code> ise dağıtılabilir bir paket hazırlar; hangi işletim sistemi ve mimari için, çalışma zamanının pakete dahil edilip edilmeyeceğini ve dosyaların nasıl paketleneceğini siz belirlersiniz. Bu ayrım, "benim makinemde çalışıyordu" türü sorunların büyük bölümünü ortadan kaldırır.</p>
+<p>Yayın çıktısını belirleyen üç eksen vardır: <strong>yapılandırma</strong> (<code>-c Release</code>), <strong>çalışma zamanı tanımlayıcısı</strong> (<code>-r win-x64</code>) ve <strong>kendi kendine yetme</strong> (<code>--self-contained</code>). RID verilmediğinde .NET taşınabilir (portable) bir paket üretir; bu paket tüm platformlarda çalışır ama hedef makinede uygun .NET sürümünün kurulu olmasını şart koşar. RID verildiğinde ise çıktı yalnızca o platforma özeldir ve yerel (native) bağımlılıklar da pakete girer.</p>
+<h3>Tipik bir yayın komutu</h3>
+<div class="kod-blok" id="dotnet_publish_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yayinla.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="com"># 1. Temiz bir Release derlemesi ve test</span>
+dotnet test Sevkiyat.sln -c Release
+
+<span class="com"># 2. Windows x64 için tek dosya, çalışma zamanı dahil</span>
+dotnet publish src/Sevkiyat.UI/Sevkiyat.UI.csproj \
+  -c Release \
+  -r win-x64 \
+  --self-contained <span class="kontrol">true</span> \
+  -p:PublishSingleFile=<span class="kontrol">true</span> \
+  -p:IncludeNativeLibrariesForSelfExtract=<span class="kontrol">true</span> \
+  -p:EnableCompressionInSingleFile=<span class="kontrol">true</span> \
+  -o C:/Yayin/Sevkiyat
+
+<span class="com"># 3. Çıktıyı denetle</span>
+<span class="fn">ls</span> -lh C:/Yayin/Sevkiyat</code></pre>
+</div>
+</div>
+<p>Bu komut sonunda <code>C:/Yayin/Sevkiyat</code> altında <code>Sevkiyat.UI.exe</code> ve yanında birkaç yapılandırma dosyası kalır. <code>PublishSingleFile</code> tüm yönetilen derlemeleri tek bir çalıştırılabilir dosyaya paketler; ancak yerel kütüphaneler varsayılan olarak dışarıda kalır, bu yüzden <code>IncludeNativeLibrariesForSelfExtract</code> eklenir. Sıkıştırma dosya boyutunu tipik olarak %40–60 küçültür, karşılığında ilk açılışta birkaç yüz milisaniye çıkarma maliyeti getirir.</p>
+<h3>Kırpma ve yansıma çatışması</h3>
+<p><code>-p:PublishTrimmed=true</code> kullanılmayan kod yollarını çıkarır ve özellikle kendi kendine yeten paketlerde boyutu belirgin biçimde düşürür. Ancak kırpma statiktir: yansımayla (<code>Type.GetType</code>, <code>Activator.CreateInstance</code>) yüklenen türleri göremez. Entity Framework, serileştiriciler ve bazı DI kapları bu yüzden kırpma sonrası çalışma zamanında <code>MissingMethodException</code> veya sessizce boş nesne üretebilir. Kırpma açılacaksa ya <code>TrimmerRootAssembly</code> ile kök derlemeler işaretlenmeli ya da <code>DynamicDependency</code> özniteliğiyle yansıma bağımlılıkları bildirilmelidir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.9 — Yayın seçeneklerinin etkisi</caption>
+<thead><tr><th>Seçenek</th><th>Boyut</th><th>Açılış süresi</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>Taşınabilir (RID yok)</td><td>En küçük</td><td>Hızlı</td><td>Makinede .NET gerekir</td></tr>
+<tr><td><code>--self-contained</code></td><td>60–90 MB</td><td>Hızlı</td><td>Platforma bağımlı</td></tr>
+<tr><td><code>PublishSingleFile</code></td><td>Orta</td><td>İlk açılışta çıkarma</td><td>Yerel kütüphaneler dışarıda kalabilir</td></tr>
+<tr><td><code>PublishTrimmed</code></td><td>En küçük</td><td>Hızlı</td><td>Yansıma kırılabilir</td></tr>
+<tr><td><code>PublishReadyToRun</code></td><td>Büyür</td><td>Belirgin hızlı</td><td>Platforma özel</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>PublishReadyToRun</code>, IL kodunu hedef platform için önceden makine koduna derler. JIT'in işini azalttığı için soğuk başlangıç süresini kısaltır; buna karşılık dosya boyutu artar ve derleme süresi uzar. Masaüstü uygulamasında açılış 1,8 saniyeden 1,1 saniyeye inebilir; kısa ömürlü komut satırı araçlarında ise kazanç daha belirgindir.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Yayını <code>Debug</code> yapılandırmasında almak ve <code>bin/Release</code> klasörünü elle kopyalamak. Elle kopyalanan klasörde <code>.deps.json</code> veya <code>runtimeconfig.json</code> eksik kalırsa uygulama hedef makinede açılmaz. Ayrıca <code>-o</code> ile aynı klasöre üst üste yayın yapmak, önceki sürümden kalan dosyaları temizlemez; eski bir DLL yeni sürümle karışabilir. Doğrusu, her sürüm için boş bir klasör kullanmak ve yayın öncesi <code>dotnet clean</code> çalıştırmaktır.</p>
+</div>
+<h3>Yayın paketini doğrulama</h3>
+<p>Paketi teslim etmeden önce üç kontrol yapılır. Birincisi, uygulamayı hedef makinede değil, temiz bir sanal makinede veya kullanıcı hesabında açmaktır; geliştirici makinesindeki SDK varlığı eksik çalışma zamanını gizler. İkincisi, <code>dotnet publish</code> çıktısındaki <code>.pdb</code> dosyalarının üretim paketine girmediğini doğrulamaktır; semboller hata ayıklama içindir ve kaynak yollarını sızdırır. Üçüncüsü, sürüm numarasının derlemeye gömüldüğünü kontrol etmektir: <code>-p:Version=2.4.1</code> verilmezse dosya özelliklerinde <code>1.0.0.0</code> görünür ve destek ekibi hangi sürümün kurulu olduğunu bilemez.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Yayın <code>-c Release</code> ile mi alındı?</li>
+<li>Hedef RID ve <code>--self-contained</code> bilinçli seçildi mi?</li>
+<li>Tek dosya modunda yerel kütüphaneler dahil mi?</li>
+<li>Kırpma açıksa yansıma kullanan türler işaretlendi mi?</li>
+<li><code>.pdb</code> dosyaları üretim paketinden çıkarıldı mı?</li>
+<li>Sürüm numarası ve dosya bilgisi gömüldü mü?</li>
+<li>Paket temiz bir makinede açıldı mı?</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Çözüm (.sln) ile proje (.csproj) arasındaki farkı açıklayınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Çözüm birden çok projeyi bir arada tutar ve derleme sırasını yönetir.
+Proje tek bir derleme birimidir; kaynak dosyaları, referansları ve çıktı ayarlarını tanımlar.</p>
+</details></div></div>
+
+<div class="soru"><p>2. <code>TreatWarningsAsErrors</code> neden yararlıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Uyarıların birikmesini ve görmezden gelinmesini önler. Özellikle null
+güvenliği uyarıları, üretimde oluşabilecek çökmelerin habercisidir; hataya dönüştürmek erken
+düzeltmeyi zorunlu kılar.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Debug ve Release yapılandırmaları arasındaki temel farkı yazınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Debug sembol içerir ve optimizasyon kapalıdır; hata ayıklamak kolaydır ama
+yavaştır. Release optimize edilir ve semboller kısıtlanır; başarım yüksektir, üretimde bu kullanılır.</p>
+</details></div></div>
+
+<div class="soru"><p>4. <code>ImplicitUsings</code> ne yapar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Yaygın isim uzaylarını (<code>System</code>,
+<code>System.Collections.Generic</code>, <code>System.Linq</code> gibi) otomatik olarak ekler. Böylece
+her dosyada tekrar eden <code>using</code> satırları gerekmez.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Koşullu kesme noktası hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Döngü içinde yalnızca belirli bir koşul sağlandığında durmak istendiğinde.
+Örneğin “ağırlık 10'dan büyükse dur” koşulu, yüzlerce turu tek tek geçmeyi önler.</p>
+</details></div></div>
+
+<div class="soru"><p>6. İş kurallarını ayrı bir sınıf kitaplığına taşımak hangi iki faydayı sağlar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Birincisi test edilebilirlik: iş kuralları arayüz olmadan sınanabilir.
+İkincisi yeniden kullanım: aynı kurallar masaüstü, konsol veya web arayüzünden çağrılabilir.</p>
+</details></div></div>
+
+<div class="soru"><p>7. Visual Studio Arayüzü nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bir geliştirme ortamı, yalnızca kod yazılan bir pencere değildir.</p>
+</details></div></div>
+<div class="soru"><p>8. .NET CLI ile Çalışmak neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Visual Studio güçlü bir araçtır; ancak her ortamda bulunmaz.</p>
+</details></div></div>
+<div class="soru"><p>9. Çözüm ve Proje Kavramı hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bir çözüm (.sln) birden çok projeyi bir arada tutar.</p>
+</details></div></div>
+<div class="soru"><p>10. csproj Dosyası konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Modern .NET'te proje dosyası kısaldı. Eskiden yüzlerce satır olan yapılandırma, artık birkaç satıra indi; çünkü SDK varsayılanları devralır. [7] Sevkiyat.App.csproj XML 1 2 3 4 5 6 7 8 9 10 11 12 13.</p>
+</details></div></div>
+</section>
+
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolumler/bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolumler/bolum_03.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</section>
+<section class="onizleme-toc">
+<h2>Kitabın Tam İçindekileri</h2>
+<p>İlk 2 bölüm ücretsiz önizleme kapsamındadır. Kilitli bölümler satın alma sonrasında açılır.</p>
+<ol class="icindekiler-liste">
+<li><a href="bolumler/bolum_01.html">.NET Ekosistemi ve C# Diline Giriş</a></li>
+<li><a href="bolumler/bolum_02.html">Geliştirme Ortamı ve Proje Yapısı</a></li>
+<li class="kilitli"><span class="onizleme-no">03</span><span class="onizleme-ad">Değişkenler, Sabitler ve Tür Sistemi</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">04</span><span class="onizleme-ad">Operatörler ve İfadeler</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">05</span><span class="onizleme-ad">Karar Yapıları ve Desen Eşleştirme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">06</span><span class="onizleme-ad">Döngüler</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">07</span><span class="onizleme-ad">Metotlar ve Parametre Yönetimi</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">08</span><span class="onizleme-ad">Diziler ve Bellek Yerleşimi</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">09</span><span class="onizleme-ad">Koleksiyonlar</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">10</span><span class="onizleme-ad">String ve StringBuilder</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">11</span><span class="onizleme-ad">Tarih, Zaman ve Matematik</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">12</span><span class="onizleme-ad">İstisna Yönetimi</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">13</span><span class="onizleme-ad">Nesne Yönelimli Programlama Temelleri</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">14</span><span class="onizleme-ad">Kalıtım, Polimorfizm ve Arayüzler</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">15</span><span class="onizleme-ad">Yapılar, Enum, Record ve Nullable</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">16</span><span class="onizleme-ad">Generics, Extension Methods ve LINQ</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">17</span><span class="onizleme-ad">Dosya İşlemleri ve Serileştirme</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">18</span><span class="onizleme-ad">Asenkron ve Paralel Programlama</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">19</span><span class="onizleme-ad">Windows Forms ile Masaüstü Uygulama</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+<li class="kilitli"><span class="onizleme-no">20</span><span class="onizleme-ad">Veri Tabanı, Katmanlı Mimari ve Kapanış Projesi</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">Satın alma sonrası</span></li>
+</ol>
+</section>
+<div class="onizleme-son">
+<h2>Devamını okumak ister misiniz?</h2>
+<p>“C# ile Yazılım Geliştirme” kitabının tamamına sahip olmak için aşağıdaki düğmeyi kullanın.</p>
+<a class="buton buton--birincil" href="../satin-al.html?kitap=c_ile_yazilim_gelistirme">Kitabı Satın Al</a>
+</div>
+</main>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>C# ile Yazılım Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../index.html">Ana Kütüphane</a>
+<a href="index.html">Kitap Ana Sayfası</a>
+<a href="icindekiler.html">İçindekiler</a>
+<a href="../satin-al.html?kitap=c_ile_yazilim_gelistirme">Satın Al</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 1 — PHP'ye Giriş | PHP &amp; MySQL ile Web Geliştirme</title>
+<meta name="description" content="Sunucu tarafı programlamanın ne olduğunu, PHP'nin yerini ve ilk betiğin nasıl çalıştığını kurar."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/php_ve_mysql_ile_web_gelistirme.epub" data-pdf="../indir/php_ve_mysql_ile_web_gelistirme.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><span class="rozet">SN</span> Serhat Nehir Kitapları</a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">PHP &amp; MySQL ile Web Geliştirme</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 1</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 1 / 20</p>
+<h1>PHP'ye Giriş</h1>
+<p class="bolum-baslik__ozet">Sunucu tarafı programlamanın ne olduğunu, PHP'nin yerini ve ilk betiğin nasıl çalıştığını kurar.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Sunucu tarafı ile istemci tarafını ayırmak.</li>
+<li>PHP'nin çalışma biçimini açıklamak.</li>
+<li>Geliştirme ortamını kurmak.</li>
+<li>İlk PHP betiğini yazmak.</li>
+<li>Sözdizimi kurallarını uygulamak.</li>
+<li>Hataları görünür kılmak.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. PHP Nedir?</h2>
+
+<p>PHP, sunucuda çalışan bir betik dilidir. Tarayıcı adresi istediğinde sunucu dosyayı PHP
+yorumlayıcısına verir; yorumlayıcı kodu çalıştırır ve ürettiği HTML'i tarayıcıya gönderir.</p>
+<p>Tarayıcı PHP kodunu hiç görmez. Gördüğü şey, kodun ürettiği çıktıdır. Bu ayrım, sunucu tarafı
+programlamanın temelidir: veri sunucuda işlenir, tarayıcıya yalnızca sonuç gider. <a href="../dipnotlar.html#dn-01" class="footnote-ref" id="ref-dn-01">[1]</a></p>
+<figure id="sekil-1-1">
+<img src="../gorseller/sekil_1_1.svg" alt="Üç katmanlı web mimarisi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.1.</strong> Tarayıcı, PHP ve veritabanı katmanları.</figcaption>
+</figure>
+<div class="kod-blok" id="ilk_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ilk.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code>&lt;?php
+$kitap = <span class="str">"PHP &amp; MySQL"</span>;
+$bolum = <span class="num">20</span>;
+
+<span class="kw">echo</span> <span class="str">"&lt;h1&gt;"</span> . $kitap . <span class="str">"&lt;/h1&gt;"</span>;
+<span class="kw">echo</span> <span class="str">"&lt;p&gt;Bölüm sayısı: "</span> . $bolum . <span class="str">"&lt;/p&gt;"</span>;</code></pre>
+</div>
+</div>
+<p>Yukarıdaki dosya tarayıcıda iki satır HTML üretir. Kaynak kodda <code>&lt;?php</code> görünür ama
+çıktıda yalnızca başlık ve paragraf vardır.</p>
+
+</section>
+<section id="konu-2">
+<h2>2. Sunucu ve Yorumlayıcı</h2>
+
+<p>PHP çalışmak için üç şeye ihtiyaç duyar: bir web sunucusu (Apache veya nginx), PHP yorumlayıcısı ve
+isteğe bağlı olarak MySQL. Üçü birlikte klasik LAMP yığınını oluşturur.</p>
+<p>Geliştirme sırasında Apache ve MySQL'i tek pakette kurmak (XAMPP, Laragon) en hızlı yoldur. Yalnızca
+PHP denemek için yerleşik sunucu da yeterlidir: <code>php -S localhost:8000</code>. <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+
+</section>
+<section id="konu-3">
+<h2>3. Kurulum ve İlk Betik</h2>
+
+<p>Kurulumdan sonra belge kökü (<code>htdocs</code> veya <code>www</code>) içinde bir dosya açılır.
+Dosya uzantısı <code>.php</code> olmalıdır; aksi hâlde kod çalışmaz, düz metin olarak servis edilir.</p>
+<p>Adres çubuğuna <code>http://localhost/ilk.php</code> yazıldığında istek sunucuya gider, yorumlayıcı
+kodu çalıştırır, çıktı tarayıcıya döner.</p>
+<div class="kod-blok" id="ortalama_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ortalama.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+$sayilar = [<span class="num">12</span>, <span class="num">5</span>, <span class="num">8</span>, <span class="num">21</span>];
+$toplam = <span class="num">0</span>;
+
+<span class="kw">foreach</span> ($sayilar <span class="kw">as</span> $sayi) {
+    $toplam += $sayi;
+}
+
+<span class="fn">printf</span>(<span class="str">"Ortalama: %.2f&lt;br&gt;"</span>, $toplam / <span class="fn">count</span>($sayilar));</code></pre>
+</div>
+</div>
+<p><code>declare(strict_types=1)</code> satırı tür denetimini sıkılaştırır. Yeni dosyalarda ilk satır
+olarak yazılması önerilir.</p>
+
+</section>
+<section id="konu-4">
+<h2>4. Sözdizimi Kuralları</h2>
+
+<p>Her deyim noktalı virgülle biter. Değişken adları <code>$</code> ile başlar ve büyük-küçük harfe
+duyarlıdır: <code>$ad</code> ile <code>$Ad</code> farklı değişkendir.</p>
+<p>PHP bloğu <code>&lt;?php</code> ile açılır. Yalnızca PHP içeren dosyada kapanış etiketi
+(<code>?&gt;</code>) yazılmaz; sonrasındaki boşluk çıktıya karışabilir. <a href="../dipnotlar.html#dn-03" class="footnote-ref" id="ref-dn-03">[3]</a></p>
+
+</section>
+<section id="konu-5">
+<h2>5. Hataları Görmek</h2>
+
+<p>Geliştirme sırasında hatalar görünür olmalıdır. <code>display_errors</code> açık,
+<code>error_reporting</code> en geniş düzeyde olur. Canlıda ise hatalar gizlenir ve günlüğe yazılır.</p>
+<p>Boş beyaz sayfa, çoğu zaman gizlenmiş bir hatadır. Önce günlük dosyasına bakılır, sonra ayar
+geçici olarak açılır.</p>
+<figure id="sekil-1-2">
+<img src="../gorseller/sekil_1_2.svg" alt="Bir isteğin yaşam döngüsü." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.2.</strong> İstek, PHP, SQL ve yanıt adımları.</figcaption>
+</figure>
+<figure id="sekil-1-3">
+<img src="../gorseller/sekil_1_3.svg" alt="Geliştirme ortamı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.3.</strong> Beş temel ortam kavramı.</figcaption>
+</figure>
+
+</section>
+<section id="konu-6">
+<h2>6. Sağlam Başlangıç</h2>
+
+<p>İyi başlangıç üç alışkanlıktır: küçük dosyalar, açık adlandırma ve her çıktıyı kaçıştan geçirmek.
+Bu üçü, ileride öğrenilecek güvenlik kurallarının temelidir.</p>
+<p>Kod editöründe dosya kodlaması UTF-8 olmalıdır. Türkçe karakterlerin bozulmaması buna bağlıdır.
+Veritabanı bağlantısında da <code>utf8mb4</code> kullanılacaktır. <a href="../dipnotlar.html#dn-04" class="footnote-ref" id="ref-dn-04">[4]</a></p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>Dosyayı <code>.html</code> uzantısıyla kaydetmek. Sunucu dosyayı PHP olarak çalıştırmaz; kod
+kaynağında düz metin olarak görünür.</p>
+
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Her yeni konuyu en az on satırlık bir dosyada deneyin. Küçük deneme dosyaları, hatanın yerini
+saniyeler içinde gösterir.</p>
+
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Boş beyaz sayfa</p>
+
+<p>Bir öğrenci ilk PHP dosyasını çalıştırıyor ve bembeyaz sayfa görüyor. Kodu doğru görünüyor.</p>
+<p>Neden: dosya <code>htdocs</code> dışında ve PHP etiketi eksik. Dosya belge köküne taşınıyor, etiket
+ekleniyor; sayfa açılıyor. Ders: boş sayfa bir hata mesajıdır, görünmeyen hata.</p>
+
+</div>
+<p>Bu bölüm, kitabın geri kalanının zeminini kurdu. Sunucu tarafı çalışma biçimini bilmek, ileride
+karşılaşacağınız her hatayı daha hızlı yerleştirmenizi sağlar.</p>
+
+</section>
+<section id="konu-7">
+<h2>7. PHP'nin Çalışma Modeli</h2>
+
+<p>PHP, istek başına çalışır: her istek yeni bir süreçtir, önceki istekten bellek kalmaz. Bu yüzden
+durum saklamak için oturum veya veritabanı gerekir.</p>
+<p>Bu model basittir ve ölçeklenir; ancak her istekte bağlantı, yapılandırma ve sınıf yükleme
+tekrarlanır.</p>
+<p>Uzun süren işler (rapor üretimi, e-posta gönderimi) istek içinde yapılmaz. Kuyruk veya zamanlanmış
+görev kullanılır.</p>
+<p>Modeli bilmek, “neden global değişken kayboldu” sorusunu da yanıtlar: her istek sıfırdan
+başlar.</p>
+
+</section>
+<section id="konu-8">
+<h2>8. Dosya ve Dizin Yapısı</h2>
+
+<p>Proje büyüdükçe dosya düzeni belirleyici olur. Dört klasör çoğu projeye yeter: <code>public</code>,
+<code>src</code>, <code>templates</code>, <code>var</code>.</p>
+<p><code>public</code> web köküdür; yalnızca buraya konan dosyalar tarayıcıdan erişilir. Kaynak kod
+dışarıda kalır.</p>
+<p><code>var</code> klasörü günlük, önbellek ve yüklemeleri tutar. Yazma izni yalnızca buraya
+verilir.</p>
+<p>Bu ayrım tek başına birçok sızıntıyı önler: yanlışlıkla erişilen ayar dosyası, yapılandırma
+sızıntısına dönüşmez.</p>
+
+</section>
+<section id="konu-9">
+<h2>9. Geliştirme Ayarları</h2>
+
+<p>Geliştirme ortamında hatalar görünür, canlıda gizli olmalıdır. Bu ayrım tek bir ortam değişkeniyle
+yönetilir.</p>
+<p>Geliştirmede <code>display_errors=On</code>, <code>error_reporting=E_ALL</code>. Canlıda
+<code>display_errors=Off</code>, <code>log_errors=On</code>.</p>
+<div class="kod-blok" id="ayar_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ayar.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="com">// geliştirme</span>
+ini_set(<span class="str">'display_errors'</span>, <span class="str">'1'</span>);
+<span class="fn">error_reporting</span>(<span class="num">E_ALL</span>);
+
+<span class="com">// canlı</span>
+ini_set(<span class="str">'display_errors'</span>, <span class="str">'0'</span>);
+<span class="fn">ini_set</span>(<span class="str">'log_errors'</span>, <span class="str">'1'</span>);</code></pre>
+</div>
+</div>
+<p>Bu ayarları her dosyada değil, tek bir ön yükleme dosyasında yapın. Dağınık ayar, tutarsız ortam
+üretir.</p>
+
+</section>
+
+<section id="konu-10">
+<h2>10. PHP 8.3'ün Getirdikleri ve Sürüm Yönetimi</h2>
+
+<p>PHP 8.3, 23 Kasım 2023'te yayımlandı ve 8.x serisinin dördüncü küçük sürümüdür. Bu kitaptaki kodlar
+8.3 tabanını hedefler; çünkü 8.3, kurumsal sunucularda ve paylaşımlı barındırma paketlerinde yaygın
+olarak kurulu bir sürümdür. Hangi sürümde olduğunuzu bilmek, hangi sözdizimini güvenle
+kullanabileceğinizi belirler.</p>
+<p>Bir projeye başlamadan önce üç ayrı sürüm numarasını not edin: geliştirme makinenizdeki sürüm,
+sunucudaki sürüm ve <code>composer.json</code> içinde bildirdiğiniz alt sınır. Bu üçü aynı değilse,
+geliştirmede sorunsuz çalışan kod canlıda beyaz sayfaya dönüşebilir. Sürüm farkı, en sık görülen
+"benim makinemde çalışıyordu" vakasının teknik nedenidir.</p>
+
+<h3>Sürüm desteği ve yaşam döngüsü</h3>
+<p>PHP'nin sürüm politikası 8.1'den itibaren iki yıl etkin destek, ardından iki yıl güvenlik desteği
+şeklindedir. Etkin destek döneminde hata düzeltmeleri ve yeni özellikler gelir; güvenlik döneminde
+yalnızca güvenlik açıkları kapatılır. PHP 8.3'ün etkin desteği Aralık 2025'te tamamlandı ve güvenlik
+desteği 31 Aralık 2026'da sona eriyor. Bu tarih, bir yayın planı için doğal bir son kullanma uyarısıdır.</p>
+<p>Güvenlik dönemindeki bir sürümü kullanmak yasak değildir; ancak yeni hata düzeltmesi almazsınız.
+Bu yüzden yeni projelerde 8.3'ü alt sınır kabul edip 8.4 veya 8.5'e geçiş yolunu şimdiden planlamak
+gerekir. Geçiş planı, sürüm yükseltmesini son haftaya bırakmadan önce test ortamında denenmesini
+gerektirir.</p>
+<p>Sürümü komut satırından iki komutla doğrularsınız: <code>php -v</code> yorumlayıcının sürümünü,
+<code>php -m</code> yüklü eklentileri listeler. Web üzerinden aynı bilgiyi <code>phpinfo()</code>
+verir; ancak bu çıktıyı canlı sunucuda herkese açık bırakmak, kurulu sürümleri ve yapılandırma
+yollarını saldırgana hediye eder.</p>
+
+<h3>Tipli sınıf sabitleri</h3>
+<p>8.3 öncesinde sınıf sabitlerinin türü yoktu. <code>const KDV = 0.20;</code> yazdığınızda değer float
+olarak saklanır ama bu bir sözleşme değildir; sabiti kullanan kod onu istediği gibi yorumlar. 8.3 ile
+sabitlere tür yazılır: <code>public const float KDV = 0.20;</code>. Yorumlayıcı, atanan değerin
+bildirilen türle uyumunu yükleme anında denetler.</p>
+<p>Bu denetim özellikle kalıtımda işe yarar. Alt sınıf, üst sınıfın sabitini dar bir türle yeniden
+tanımlayabilir; genişletemez. Arayüzlerde tanımlanan tipli sabitler, uygulayan sınıfların aynı türü
+korumasını zorunlu kılar. Böylece "sabit" kavramı, yalnızca değişmeyen değer değil, türü garanti
+edilmiş bir sözleşme olur.</p>
+
+<h3>json_validate() ve doğrulama maliyeti</h3>
+<p>Gelen JSON'un geçerli olup olmadığını anlamak için eskiden <code>json_decode()</code> çağrılır,
+sonuç <code>null</code> ise hata sayılırdı. Bu yöntem iki sorun taşır: geçerli ama <code>null</code>
+olan bir belge hatayla karışır ve doğrulama için tüm veri yapısı belleğe kurulur. 8.3 ile gelen
+<code>json_validate()</code> yalnızca sözdizimini denetler, veri yapısı üretmez.</p>
+<p>İş akışı iki adıma ayrılır: önce <code>json_validate()</code> ile belge doğrulanır, sonra
+<code>json_decode()</code> ile yalnızca ihtiyaç duyulan veri okunur. Büyük bir gövdenin yalnızca bir
+alanını kullanacaksanız bu ayrım bellek ve süre kazandırır. Derinlik sınırı varsayılan 512'dir; çok
+katmanlı belgelerde bu sınırı bilinçli olarak değiştirin.</p>
+
+<h3>#[\Override] ve sessiz kırılmalar</h3>
+<p>Bir üst sınıfın metodunu ezdiğinizi düşünürken yazım hatası yaptığınızı varsayın. PHP bunu hata
+saymaz; yeni bir metot tanımlamış olursunuz ve üst sınıfın metodu çalışmaya devam eder. 8.3 ile gelen
+<code>#[\Override]</code> niteliği, bu sessiz kırılmayı derleme zamanına taşır: metot gerçekten bir
+ata sınıf veya arayüz metodunu ezmiyorsa ölümcül hata verir.</p>
+<p>Niteliği yalnızca gerçekten ezme yaptığınız metotlara ekleyin. Arayüz uygularken de kullanılabilir.
+Ekip kuralı hâline getirildiğinde, yeniden adlandırılan bir ata metodu, alt sınıflarda hemen görünür
+olur.</p>
+
+<div class="kod-blok" id="b01_php83_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">surum.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">interface</span> <span class="type">Belge</span>
+{
+    <span class="kw">public function</span> <span class="fn">ozet</span>(): <span class="kw">string</span>;
+}
+
+<span class="kw">final class</span> <span class="type">Fatura</span> <span class="kw">implements</span> <span class="type">Belge</span>
+{
+    <span class="kw">public const</span> <span class="kw">float</span> KDV = <span class="num">0.20</span>;
+
+    <span class="kw">public function</span> <span class="fn">__construct</span>(
+        <span class="kw">private readonly</span> <span class="kw">string</span> $musteri,
+        <span class="kw">private readonly</span> <span class="kw">float</span> $tutar
+    ) {
+    }
+
+    #[<span class="type">\Override</span>]
+    <span class="kw">public function</span> <span class="fn">ozet</span>(): <span class="kw">string</span>
+    {
+        $toplam = <span class="fn">round</span>($this-&gt;tutar * (<span class="num">1</span> + <span class="kw">self</span>::KDV), <span class="num">2</span>);
+        <span class="kontrol">return</span> <span class="fn">sprintf</span>(<span class="str">'%s: %.2f TL'</span>, $this-&gt;musteri, $toplam);
+    }
+}
+
+$json = <span class="str">'{"musteri":"Yıldız Matbaa","tutar":1250.5}'</span>;
+
+<span class="kontrol">if</span> (!<span class="fn">json_validate</span>($json)) {
+    <span class="kontrol">throw new</span> <span class="type">RuntimeException</span>(<span class="str">'Geçersiz JSON'</span>);
+}
+
+$veri = <span class="fn">json_decode</span>($json, <span class="kw">true</span>, <span class="num">512</span>, JSON_THROW_ON_ERROR);
+$fatura = <span class="kw">new</span> <span class="type">Fatura</span>($veri[<span class="str">'musteri'</span>], (<span class="kw">float</span>) $veri[<span class="str">'tutar'</span>]);
+<span class="kw">echo</span> $fatura-&gt;<span class="fn">ozet</span>(), PHP_EOL;
+
+$sabit = <span class="str">'KDV'</span>;
+<span class="kw">echo</span> <span class="type">Fatura</span>::{$sabit}, PHP_EOL;</code></pre>
+</div>
+</div>
+<p>Çıktı iki satırdır: <code>Yıldız Matbaa: 1500.60 TL</code> ve <code>0.2</code>. Son satır, 8.3 ile
+gelen dinamik sınıf sabiti erişimini gösterir: sabitin adı bir değişkende tutuluyorsa
+<code>Fatura::{$sabit}</code> yazılır. Bu sözdizimi, sabit adını tablodan veya yapılandırmadan
+okuyan kodda <code>constant()</code> çağrısına göre daha okunurdur.</p>
+<p>Aynı örnekte üç yeni özellik birlikte çalışıyor: tipli sabit yükleme anında denetleniyor,
+<code>json_validate()</code> gövdeyi belleğe almadan doğruluyor, <code>#[\Override]</code> ise
+<code>ozet()</code> metodunun gerçekten arayüzü uyguladığını garanti ediyor. Bir özelliği tek başına
+ezberlemek yerine, günlük iş akışındaki yerini görmek kalıcı öğrenme sağlar.</p>
+
+<h3>readonly düzeltmeleri ve diğer değişiklikler</h3>
+<p>8.2'de gelen readonly sınıflar, tüm özellikleri salt okunur yapar. 8.3, readonly özelliklerin
+<code>__clone</code> içinde yeniden atanmasına izin vererek klonlama sırasında değer dönüştürmeyi
+mümkün kılar. Bu küçük değişiklik, değer nesnelerini kopyalarken iç içe nesneleri de yeniden
+oluşturmayı kolaylaştırır.</p>
+<p>8.3 ayrıca <code>Random\Randomizer</code> sınıfına <code>getBytesFromString()</code> ekledi; verilen
+alfabeden rastgele bayt üretir. Oturum belirteci veya tek kullanımlık kod üretiminde
+<code>random_int()</code> ile birlikte güvenli seçenekler sunar. <code>mt_rand()</code> ailesi
+kriptografik olarak güvenli değildir ve bu tür işlerde kullanılmaz.</p>
+<p>Buna karşılık bazı kullanımlar 8.3'te kullanımdan kaldırıldı. Argümansız <code>get_class()</code>
+çağrısı bunlardan biridir; sınıf adı <code>$nesne::class</code> ile alınır. Kullanımdan kaldırma
+hatası hemen çalışmayı durdurmaz, ama günlüğe uyarı yazar ve 9.0'da hata olur. Uyarıları görmezden
+gelen projeler, büyük sürüm atlamasında toplu kırılma yaşar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — PHP 8.x sürümlerinde bu kitabı ilgilendiren başlıca yenilikler</caption>
+<thead><tr><th>Sürüm</th><th>Öne çıkan özellik</th><th>Günlük kullanımdaki etkisi</th></tr></thead>
+<tbody>
+<tr><td>8.0</td><td>Adlandırılmış argümanlar, match, nullsafe</td><td>Uzun parametre listeleri okunur hâle gelir</td></tr>
+<tr><td>8.1</td><td>Enum, readonly özellik, never dönüş tipi</td><td>Durum kümeleri sınıf sabiti yığınından kurtulur</td></tr>
+<tr><td>8.2</td><td>readonly sınıf, DNF tipleri</td><td>Değer nesneleri tek satırda değişmez olur</td></tr>
+<tr><td>8.3</td><td>Tipli sabit, json_validate, Override</td><td>Sözleşmeler yükleme anında denetlenir</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Geliştirme makinesinde 8.3, canlı sunucuda 8.0 çalıştırmak. Tipli sabit veya
+<code>json_validate()</code> içeren dosya, canlıda ayrıştırma hatası verir ve kullanıcı beyaz sayfa
+görür. Sürümü <code>composer.json</code> içinde <code>"require": {"php": "^8.3"}</code> ile bildirin;
+böylece uyumsuz ortamda kurulum daha başlamadan durur.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Matbaanın fatura betiği</p>
+<p>Ankara'da bir matbaa, sipariş JSON'larını e-ticaret sitesinden alıp fatura üreten küçük bir betik
+kullanıyor. Betik, bozuk gövde geldiğinde <code>json_decode()</code> sonucunu <code>null</code> ile
+karşılaştırıyor ve geçerli ama boş belgeleri de hatalı sayıyordu.</p>
+<p>Ekip önce <code>json_validate()</code> ile sözdizimini ayırıyor, sonra zorunlu alanları kendi
+doğruluyor. Aynı değişiklikte sabitleri tipli hâle getiriyor ve KDV oranını tek yerden yönetiyor.
+Sonuç: hatalı fatura sayısı sıfıra iniyor, hata ayıklama süresi dakikalardan saniyelere düşüyor.
+Ders: doğrulama ile yorumlama iki ayrı adımdır.</p>
+</div>
+
+<h3>Sürüm yükseltmesini ölçmek</h3>
+<p>Yükseltme kararı, yalnızca yeni özellik hevesiyle verilmez. Önce mevcut kodun hangi sürümde
+çalıştığı, hangi eklentilere bağlı olduğu ve test kapsamının ne kadar olduğu ölçülür. Test kapsamı
+düşük bir projede sürüm atlamak, hataları kullanıcıya göstermek anlamına gelir.</p>
+<p>Uyumluluk taraması için iki araç yeterlidir: <code>php -l</code> her dosyanın sözdizimini denetler,
+statik analiz aracı ise kullanımdan kaldırılmış fonksiyonları ve sürüm gereksinimlerini raporlar.
+Sözdizimi taraması yalnızca ayrıştırma hatalarını bulur; davranış değişikliklerini göstermez. Bu
+yüzden gerçek testler, taramanın yerini tutmaz.</p>
+<p>Yükseltme sırası sabittir: önce geliştirme ortamı, sonra test ortamı, en son canlı. Her adımda
+aynı test kümesi çalıştırılır ve sonuçlar karşılaştırılır. Canlıya geçiş, veritabanı yedeği alınmış
+ve geri dönüş yolu yazılmış hâlde yapılır. Geri dönüş yolu, eski PHP sürümünü ve eski kod sürümünü
+birlikte geri getirebiliyorsa gerçektir.</p>
+<p>Küçük sürüm yükseltmelerinde bile davranış değişiklikleri olabilir. Örneğin daha önce uyarı veren
+bir çağrı hata hâline gelebilir veya varsayılan bir ayar değişebilir. Sürüm notlarını okumak, bu
+değişiklikleri önceden bilmenin tek yoludur; deneme yanılma ile bulmak, üretimde kesinti riski taşır.</p>
+
+<h3>Sık sorulan sorular</h3>
+<p><strong>PHP 8.3 yerine 8.4 kullanabilir miyim?</strong> Evet. Bu kitaptaki kod 8.3 ile uyumludur ve
+8.4'te de çalışır. Yeni sürümün getirdiği özellikleri kullanmadan önce sunucunuzun da o sürümde
+olduğunu doğrulayın.</p>
+<p><strong>Tipli sabit kullanmazsam ne kaybederim?</strong> Çalışan bir şey kaybetmezsiniz; yükleme
+anında tür denetimi kazanmazsınız. Sabitin yanlış türde bir değerle tanımlandığı hata, ancak onu
+kullanan kod çalıştığında ortaya çıkar.</p>
+<p><strong>#[\Override] zorunlu mu?</strong> Hayır, isteğe bağlı bir niteliktir. Kalıtımın yoğun
+olduğu projelerde sessiz hataları erken yakaladığı için eklenmesi önerilir.</p>
+<p><strong>Tipli sabitler çalışma hızını düşürür mü?</strong> Hayır. Tür denetimi dosya yüklenirken
+bir kez yapılır; sabitin her okunuşunda ek bir maliyet oluşmaz.</p>
+
+</section>
+<section id="konu-11">
+<h2>11. Katı Tür Denetimi: declare(strict_types=1)</h2>
+
+<p>PHP'nin varsayılan davranışı gevşek türlemedir: bir fonksiyona yanlış türde değer verdiğinizde
+yorumlayıcı elinden geldiğince çevirir. <code>declare(strict_types=1);</code> satırı bu davranışı
+dosya sınırında kapatır. Artık <code>int</code> bekleyen parametreye <code>"42"</code> verirseniz
+çeviri yapılmaz, <code>TypeError</code> fırlatılır.</p>
+<p>Bu satır bir "kalite anahtarı" değil, bir sözleşme aracıdır. Amacı, hatalı türün sessizce
+dönüşüp yanlış sonuç üretmesi yerine, hatanın kaynağında görünmesini sağlamaktır. Fatura tutarına
+metin geçtiğinde toplamın bozulmasındansa programın durması yeğdir.</p>
+
+<h3>Denetim nerede devreye girer?</h3>
+<p>Katı mod yalnızca fonksiyon çağrılarında ve dönüş değerlerinde denetim yapar. Dosya içindeki
+atamalar, aritmetik işlemler ve karşılaştırmalar bu kuraldan etkilenmez. <code>$sayi = "12" + 3;</code>
+satırı yine çalışır; çünkü burada bir fonksiyon sınırı yoktur.</p>
+<p>Denetim, çağrıyı yapan dosyanın ayarına göre yapılır. <code>strict_types</code> dosya bazlıdır ve
+<code>include</code> ile içeri alınan dosyaya miras kalmaz. Bir kütüphane katı modda, onu çağıran
+eski betik gevşek modda olabilir. Bu yüzden her yeni dosyanın başına satırı eklemek, karışık
+davranışın önüne geçer.</p>
+<p>Satır, dosyanın ilk deyimi olmalıdır. Öncesinde boşluk, yorum veya <code>echo</code> bulunamaz.
+<code>&lt;?php</code> etiketinden hemen sonra yazılır. Aksi hâlde PHP ölümcül hata verir; çünkü
+bildirim derleme aşamasında okunur.</p>
+
+<h3>Gevşek modda hangi çeviriler yapılır?</h3>
+<p>Gevşek mod kuralsız değildir; belirli çevirilere izin verir. Tam sayı istenen yere ondalık sayı
+verilirse kesir kaybı varsa 8.1'den itibaren kullanımdan kaldırma uyarısı üretilir. Sayısal metin
+tam sayıya çevrilebilir. <code>true</code> değeri 1, <code>false</code> değeri 0 olur. <code>null</code>
+ise null kabul etmeyen parametreye geçirilemez.</p>
+<p>Bu tabloyu bilmek, katı moda geçerken hangi çağrıların kırılacağını tahmin etmenizi sağlar. Çoğu
+kırılma, formdan gelen metnin doğrudan sayısal parametreye verilmesinden kaynaklanır. Doğru çözüm,
+katı modu kapatmak değil, girdiyi sınırda doğrulamaktır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Gevşek modda izin verilen ve verilmeyen dönüşümler</caption>
+<thead><tr><th>Gönderilen</th><th>Beklenen</th><th>Gevşek mod</th><th>Katı mod</th></tr></thead>
+<tbody>
+<tr><td>"42"</td><td>int</td><td>42 olur</td><td>TypeError</td></tr>
+<tr><td>42</td><td>float</td><td>42.0 olur</td><td>42.0 olur</td></tr>
+<tr><td>42.9</td><td>int</td><td>Kesir kaybı uyarısı</td><td>TypeError</td></tr>
+<tr><td>1</td><td>bool</td><td>true olur</td><td>TypeError</td></tr>
+<tr><td>null</td><td>string</td><td>TypeError</td><td>TypeError</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Doğrulama ile dönüştürme arasındaki fark</h3>
+<p>Katı moda geçen ekiplerin ilk tepkisi her yerde <code>(int)</code> ve <code>(float)</code>
+dönüşümü yazmak olur. Bu, hatayı gizler: <code>(int) "abc"</code> sonucu 0'dır ve 0 geçerli bir
+tutar gibi görünür. Doğru yaklaşım, dönüştürmeden önce değerin biçimini denetlemektir.</p>
+<p>Formdan gelen <code>$_POST['adet']</code> değeri için önce <code>filter_var()</code> ile tam sayı
+doğrulaması yapılır, sonra değer kullanılır. Geçersizse kullanıcıya alan hatası gösterilir. Böylece
+hem katı mod memnun olur hem de hatalı veri veritabanına ulaşmaz. Katı mod, doğrulamanın yerini almaz;
+onu zorunlu kılar.</p>
+
+<div class="kod-blok" id="b01_strict_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">indirim.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">function</span> <span class="fn">indirimliFiyat</span>(<span class="kw">float</span> $fiyat, <span class="kw">int</span> $yuzde): <span class="kw">float</span>
+{
+    <span class="kontrol">if</span> ($yuzde &lt; <span class="num">0</span> || $yuzde &gt; <span class="num">100</span>) {
+        <span class="kontrol">throw new</span> <span class="type">InvalidArgumentException</span>(<span class="str">'Yüzde 0-100 arasında olmalı'</span>);
+    }
+
+    <span class="kontrol">return</span> <span class="fn">round</span>($fiyat * (<span class="num">1</span> - $yuzde / <span class="num">100</span>), <span class="num">2</span>);
+}
+
+<span class="kw">echo</span> <span class="fn">indirimliFiyat</span>(<span class="num">240.0</span>, <span class="num">15</span>), PHP_EOL;
+
+$ham = <span class="str">'240.0'</span>;
+
+<span class="kontrol">if</span> (<span class="fn">filter_var</span>($ham, FILTER_VALIDATE_FLOAT) !== <span class="kw">false</span>) {
+    <span class="kw">echo</span> <span class="fn">indirimliFiyat</span>((<span class="kw">float</span>) $ham, <span class="num">15</span>), PHP_EOL;
+} <span class="kontrol">else</span> {
+    <span class="kw">echo</span> <span class="str">'Fiyat sayısal değil'</span>, PHP_EOL;
+}</code></pre>
+</div>
+</div>
+<p>Çıktı iki satırda <code>204</code> olur. İlk çağrıda değerler zaten doğru türdedir. İkinci çağrıda
+metin, kullanılmadan önce <code>filter_var()</code> ile doğrulanır ve bilinçli olarak
+<code>(float)</code> ile çevrilir. Katı modun amacı çeviriyi yasaklamak değil, çevirinin açık ve
+denetimli olmasını sağlamaktır.</p>
+<p>Aynı dosyada <code>echo indirimliFiyat('240.0', 15);</code> yazsaydınız çıktı bir
+<code>TypeError</code> olurdu: <em>Argument #1 ($fiyat) must be of type float, string given</em>.
+Hata mesajı dosya, satır ve parametre adını içerir; bu yüzden katı mod hata ayıklamayı kısaltır.</p>
+
+<h3>Dönüş tipleri, null ve birleşim tipleri</h3>
+<p>Katı mod yalnızca girişi değil çıkışı da denetler. <code>: float</code> bildiren bir fonksiyon
+<code>return "12.5";</code> yazarsa hata verir. Dönüş tipi, fonksiyonun çağırana verdiği sözü belgeler;
+çağıran taraf artık değerin türünü kontrol etmek zorunda kalmaz.</p>
+<p>Değer bazen boş olabilir. Bu durum <code>?string</code> veya <code>string|null</code> ile açıkça
+bildirilir. "Belki null" ihtimalini imzada göstermek, çağıranı kontrol yazmaya zorlar. PHP 8.0'ın
+<code>?-&gt;</code> nullsafe operatörü bu kontrolü kısaltır; ancak nullsafe yalnızca erişimi kısaltır,
+iş kuralını değiştirmez.</p>
+<p>Birden çok tür kabul eden parametrelerde birleşim tipi kullanılır: <code>int|string</code>. Birleşim
+tipi, "her şey olabilir" anlamına gelmez; <code>mixed</code> bunun için vardır ve mümkünse kaçınılır.
+Geniş tip, geniş doğrulama yükü demektir.</p>
+
+<h3>never, void ve sözleşme disiplini</h3>
+<p><code>void</code> dönüş tipi "değer döndürmez" demektir. <code>never</code> ise fonksiyonun hiç
+normal biçimde dönmediğini bildirir: ya istisna fırlatır ya da <code>exit</code> çağırır. Yönlendirme
+yapan veya ölümcül hata üreten yardımcı fonksiyonlarda <code>never</code> kullanmak, çağıran kodun
+ardından gelen satırların erişilemez olduğunu statik analiz araçlarına da söyler.</p>
+<p>Tip bildirimleri belge değildir; çalışma zamanında denetlenir. Yine de yorum bloklarında tür
+yazmaya devam etmek gerekmez; imza yeterlidir. Karmaşık dizilerde <code>@param array{id:int,ad:string}</code>
+gibi PHPDoc türleri statik analiz için ek bilgi sağlar.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>declare(strict_types=1);</code> satırını her dosyaya eklemeyi unutmak. Katı mod dosya
+bazlıdır; bir dosyada açık olması diğerlerini etkilemez. Yeni dosya oluştururken şablonunuzda bu satır
+hazır olmalıdır. Ayrıca satırı <code>namespace</code> bildiriminden önce yazın.</p>
+</div>
+
+<p>Veritabanından gelen değerler çoğu zaman metin olarak taşınır. PDO, sürücü ayarına göre tam sayıyı
+ve ondalığı metin döndürebilir. Bu değeri doğrudan <code>int</code> bekleyen bir fonksiyona vermek katı
+modda hataya yol açar. Çözüm, sürücüyü uygun moda almadan önce verinin türünü bilmek ve sınırda
+dönüştürmektir. Her satır için <code>(int)</code> yazmak yerine, satırı bir değer nesnesine dönüştüren
+tek bir fabrika metodu yazın.</p>
+<p>Bu yaklaşım, tür dönüşümünü tek yerde toplar. Veritabanı sütunu değiştiğinde yalnızca fabrika
+metodu güncellenir; iş mantığına dağılmış dönüşümler değişmez. Katı tür denetimi, bu tür bir
+merkezîleştirmeyi teşvik eder; çünkü dağınık dönüşümler hata verir ve hatanın yeri hemen görünür.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi kontrol listesi</p>
+<ul>
+<li>Her PHP dosyası <code>&lt;?php</code> sonrasında <code>declare(strict_types=1);</code> içeriyor mu?</li>
+<li>Tüm fonksiyon parametreleri ve dönüş değerleri tipli mi?</li>
+<li>Dış girdiler kullanılmadan önce doğrulanıyor mu, yoksa yalnızca çevriliyor mu?</li>
+<li>Null ihtimali imzada <code>?</code> ile gösterilmiş mi?</li>
+<li>Hiç dönmeyen fonksiyonlar <code>never</code> ile işaretlenmiş mi?</li>
+</ul>
+</div>
+
+<h3>Sık sorulan sorular</h3>
+<p><strong>Katı modu canlıda açmak riskli mi?</strong> Yalnızca açmak değil, önce test ortamında
+denemek gerekir. Gevşek modda sessizce çalışan çağrılar açıkça hata verir. Bu hataların çoğu gerçek
+hatadır; düzeltilmesi veri bütünlüğünü artırır.</p>
+<p><strong>Üçüncü taraf kütüphane katı modda değilse ne olur?</strong> Kütüphane kendi dosyalarında
+gevşek davranır; sizin dosyanızdan yapılan çağrılar sizin ayarınıza göre denetlenir. Bu yüzden sınırda
+doğrulama yapmak yine sizin sorumluluğunuzdadır.</p>
+<p><strong>Her yerde <code>mixed</code> kullanmak çözüm mü?</strong> Hayır. <code>mixed</code> derleyiciyi
+susturur, okuyucuyu bilgisiz bırakır. Gerçek türü yazamıyorsanız tasarımı gözden geçirin.</p>
+
+</section>
+<section id="konu-12">
+<h2>12. Composer, PSR-4 ve Otomatik Yükleme</h2>
+
+<p>Proje büyüdükçe <code>require</code> satırları çoğalır ve her dosyanın bağımlılıklarını elle
+yazmak sürdürülemez hâle gelir. Composer bu işi üstlenir: sınıfları isim alanına göre bulur,
+bağımlılıkları indirir ve sürümleri kilitler. PHP'nin standart paket yöneticisi olarak 2012'den bu yana
+yaygın biçimde kullanılır.</p>
+<p>Composer'ın iki dosyası vardır. <code>composer.json</code> sizin niyetinizi, yani hangi paketleri
+hangi sürüm aralığında istediğinizi yazar. <code>composer.lock</code> ise kurulan tam sürümleri ve
+indirme adreslerini kaydeder. Uygulama dağıtımında kilit dosyası depoya eklenir; böylece bütün
+makineler aynı sürümleri kurar.</p>
+
+<h3>PSR-4 kuralı nasıl çalışır?</h3>
+<p>PSR-4, isim alanı öneki ile dizin arasında birebir eşleme kurar. <code>App\</code> öneki
+<code>src/</code> dizinine eşlendiyse, <code>App\Urun</code> sınıfı <code>src/Urun.php</code>
+dosyasında aranır. <code>App\Katalog\Urun</code> ise <code>src/Katalog/Urun.php</code> olur. Dosya adı,
+sınıf adıyla büyük-küçük harf dahil aynı olmalıdır.</p>
+<p>Bu kural, otomatik yükleyicinin dosya sisteminde tahmin yürütmesini gereksiz kılar. Sınıf adı ile
+dosya yolu arasında deterministik bir ilişki vardır. Linux sunucularda büyük-küçük harf duyarlılığı
+nedeniyle <code>Urun.php</code> ile <code>urun.php</code> farklı dosyalardır; Windows'ta çalışıp
+Linux'ta kırılan projelerin klasik nedeni budur.</p>
+<p>Birden çok önek tanımlanabilir. Test sınıfları <code>Tests\</code> önekiyle <code>tests/</code>
+dizinine, uygulama sınıfları <code>App\</code> ile <code>src/</code> dizinine bağlanır. Üretim
+dağıtımında test dizini paketlenmez.</p>
+
+<div class="kod-blok" id="b01_composer_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code>mkdir -p katalog/src/Urun katalog/public
+cd katalog
+composer init --name=ornek/katalog --type=project --require=php:^8.3
+composer config autoload.psr-4.App src/
+composer dump-autoload -o
+php -r "require 'vendor/autoload.php'; echo class_exists('App\\Urun') ? 'yuklendi' : 'yok';"</code></pre>
+</div>
+</div>
+<p><code>composer init</code> dosyayı soru sorarak oluşturur; verilen seçeneklerle etkileşimsiz de
+çalışır. <code>composer config autoload.psr-4.App src/</code> satırı eşlemeyi JSON'a yazar. Son komut,
+otomatik yükleyicinin sınıfı gerçekten bulabildiğini doğrular; sınıf henüz yazılmadığı için
+<code>yok</code> çıktısı normaldir.</p>
+
+<div class="kod-blok" id="b01_psr4_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">src/Urun.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">namespace</span> App;
+
+<span class="kw">final class</span> <span class="type">Urun</span>
+{
+    <span class="kw">public function</span> <span class="fn">__construct</span>(
+        <span class="kw">public readonly</span> <span class="kw">string</span> $ad,
+        <span class="kw">public readonly</span> <span class="kw">int</span> $stok
+    ) {
+    }
+
+    <span class="kw">public function</span> <span class="fn">stoktaVar</span>(): <span class="kw">bool</span>
+    {
+        <span class="kontrol">return</span> $this-&gt;stok &gt; <span class="num">0</span>;
+    }
+}</code></pre>
+</div>
+</div>
+<p>Dosya adı <code>Urun.php</code>, sınıf adı <code>Urun</code>, isim alanı <code>App</code>. Üçü
+birlikte PSR-4 eşlemesini tamamlar. Sınıfı kullanan dosya <code>use App\Urun;</code> yazar ve
+<code>new Urun(...)</code> çağırır; <code>require</code> gerekmez.</p>
+
+<div class="kod-blok" id="b01_index_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">public/index.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">require</span> __DIR__ . <span class="str">'/../vendor/autoload.php'</span>;
+
+<span class="kw">use</span> App\Urun;
+
+$urun = <span class="kw">new</span> <span class="type">Urun</span>(<span class="str">'Kablosuz Klavye'</span>, <span class="num">12</span>);
+
+<span class="fn">printf</span>(
+    <span class="str">"%s — stok: %d — durum: %s\n"</span>,
+    $urun-&gt;ad,
+    $urun-&gt;stok,
+    $urun-&gt;stoktaVar() ? <span class="str">'satışta'</span> : <span class="str">'tükendi'</span>
+);</code></pre>
+</div>
+</div>
+<p>Çıktı: <code>Kablosuz Klavye — stok: 12 — durum: satışta</code>. <code>require</code> satırı tek
+bir dosyayı yükler: Composer'ın ürettiği otomatik yükleyiciyi. Sınıfın kendisi, ilk kullanıldığı anda
+otomatik olarak bulunur. Bu tembel yükleme sayesinde yüzlerce sınıf olsa bile istek başına yalnızca
+kullanılanlar okunur.</p>
+
+<h3>install, update ve kilit dosyası</h3>
+<p><code>composer install</code> kilit dosyasındaki tam sürümleri kurar. Kilit dosyası yoksa
+<code>composer.json</code> aralıklarını çözer ve bir kilit dosyası üretir. <code>composer update</code>
+ise aralıkları yeniden çözer, paketleri günceller ve kilidi yeniden yazar. Üretim sunucusunda
+<code>update</code> çalıştırmak, test edilmemiş sürümlerin canlıya gelmesi demektir.</p>
+<p>Bir paketi eklemek için <code>composer require</code>, kaldırmak için <code>composer remove</code>
+kullanılır. Geliştirme araçları <code>--dev</code> ile eklenir; üretimde
+<code>composer install --no-dev</code> bu paketleri kurmaz. <code>-o</code> veya
+<code>--optimize-autoloader</code> seçeneği sınıf haritası üretir, üretimde dosya aramasını hızlandırır.</p>
+<p>Kilit dosyasını elle düzenlemek yasaktır. İçinde paket sürümlerinin yanında içerik özetleri
+bulunur; elle yapılan değişiklik <code>composer install</code> tarafından reddedilir veya yanlış
+doğrulanır. Sürüm değişikliği her zaman komutla yapılır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Composer komutlarının kullanım yeri</caption>
+<thead><tr><th>Komut</th><th>Ne yapar</th><th>Nerede kullanılır</th></tr></thead>
+<tbody>
+<tr><td>composer install</td><td>Kilitteki sürümleri kurar</td><td>Geliştirme, CI, üretim</td></tr>
+<tr><td>composer update</td><td>Aralıkları çözer, sürümleri yükseltir</td><td>Yalnızca bilinçli bakım</td></tr>
+<tr><td>composer require</td><td>Paket ekler ve kilidi günceller</td><td>Geliştirme</td></tr>
+<tr><td>composer dump-autoload -o</td><td>Sınıf haritasını yeniler</td><td>Yeni sınıf sonrası</td></tr>
+<tr><td>composer audit</td><td>Bilinen güvenlik açıklarını listeler</td><td>CI ve bakım</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>vendor/</code> dizinini sürüm kontrolüne eklemek. Bu dizin binlerce dosya içerir ve her
+kurulumda yeniden üretilebilir. Depoya <code>composer.json</code> ile <code>composer.lock</code>
+girer, <code>vendor/</code> girmez. Tersini yapan ekip, paket güncellemesini elle dosya kopyalayarak
+yapmaya mahkûm olur.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Elle require yığınından PSR-4'e</p>
+<p>İzmir'de bir lojistik firmasının panelinde 60'tan fazla PHP dosyası birbirini göreli yollarla
+çağırıyordu. Bir dosyanın yeri değiştiğinde beş altı <code>require</code> satırı kırılıyor, hata
+mesajı ise yalnızca "failed to open stream" diyordu.</p>
+<p>Ekip dosyaları <code>src/</code> altına isim alanlarıyla taşıyor, <code>composer.json</code> içine
+tek bir PSR-4 eşlemesi yazıyor ve tüm elle <code>require</code> satırlarını siliyor. Dağıtım betiği
+<code>composer install --no-dev -o</code> olarak güncelleniyor. Sonuç: yol hatası kaynaklı kesintiler
+bitiyor, yeni geliştirici projeye tek komutla başlıyor. Ders: dosya yolu yerine isim alanına
+güvenmek, taşımayı bedelsiz kılar.</p>
+</div>
+
+<h3>Sınıf haritası, yetkili yükleme ve platform kontrolü</h3>
+<p>Otomatik yükleyicinin iki çalışma biçimi vardır. Varsayılan modda her sınıf için PSR-4 kuralına
+göre dosya yolu hesaplanır ve dosya sisteminde var mı diye bakılır. Üretimde bu arama, her istekte
+yüzlerce kez yapılabilir. <code>composer dump-autoload -o</code> komutu bütün sınıfları önceden tarar
+ve tek bir diziye yazar; artık dosya araması yerine diziye bakılır.</p>
+<p>Daha sıkı bir seçenek <code>--classmap-authoritative</code> bayrağıdır. Bu bayrak, sınıf haritasında
+bulunmayan bir sınıf için dosya sistemine hiç bakılmamasını söyler. Kazanç hız, bedel ise çalışma
+anında üretilen sınıfların bulunamamasıdır. Geçici olarak oluşturulan sınıflar, değerlendirme
+kütüphaneleri veya dinamik vekil sınıflar kullanıyorsanız bu bayrağı açmayın.</p>
+<p>Composer, kurulum sırasında çalıştığı makinenin PHP sürümüne ve eklentilerine göre paket seçebilir.
+Üretim sunucusu ile geliştirme makinesi farklı eklentilere sahipse, aynı kilit dosyası farklı sonuç
+verebilir. <code>config.platform</code> ayarı bu belirsizliği kaldırır: Composer, gerçek makineyi
+değil, sizin bildirdiğiniz sürümü ve eklenti listesini hesaba katar.</p>
+<p>Örneğin dağıtım hedefi PHP 8.3 ve <code>mbstring</code> eklentisi ise, <code>composer.json</code>
+içinde platform ayarı bu değerleri taşır. Geliştirici PHP 8.5 kullanıyor olsa bile bağımlılık çözümü
+8.3 kurallarına göre yapılır. Böylece "benim makinemde kuruldu, sunucuda kurulmadı" sınıfı hatalar
+azalır.</p>
+<p>Son olarak <code>composer check-platform-reqs</code> komutu, kurulu paketlerin istediği PHP sürümü
+ve eklentilerin gerçekten var olup olmadığını listeler. Dağıtım betiğine bu komutu eklemek, uygulama
+ilk isteği almadan önce eksik eklentiyi görünür kılar. Hata, kullanıcıya değil dağıtım günlüğüne
+yazılır.</p>
+<p>Bu üç ayarın ortak noktası şudur: yükleme davranışı, ortamın sessiz varsayımlarına bırakılmaz.
+Hangi sınıfın nereden geldiği, hangi sürümün kurulduğu ve hangi eklentinin beklendiği açıkça yazılır.
+Bir projeyi yeni bir makinede ayağa kaldıran geliştirici, bu bilgileri tahmin etmek zorunda kalmaz.</p>
+
+<h3>Sık sorulan sorular</h3>
+<p><strong>Composer olmadan PSR-4 kullanılabilir mi?</strong> Kullanılabilir; kendi
+<code>spl_autoload_register()</code> fonksiyonunuzu yazarsınız. Ancak bağımlılık yönetimi, sürüm
+kilidi ve güvenlik denetimi için Composer'ı yeniden icat etmeniz gerekir.</p>
+<p><strong>Kilit dosyası çakışırsa ne yapılır?</strong> Çakışan dalı çözerken kilit dosyasını elle
+birleştirmeyin. Bir tarafı seçin, ardından <code>composer update --lock</code> ile tutarlı hâle
+getirin ve testleri çalıştırın.</p>
+<p><strong>Üretimde <code>composer update</code> neden yasak?</strong> Çünkü <code>composer.json</code>
+aralıkları yeni küçük sürümleri kapsar. Test edilmemiş bir sürüm, canlıda davranış değişikliği
+yaratabilir. Üretim, kilit dosyasının izin verdiği sürümlerle kurulur.</p>
+<p><strong>Yeni bir sınıf ekledim, bulunamıyor; neden?</strong> Üretimde yetkili sınıf haritası
+kullanılıyorsa <code>composer dump-autoload -o</code> çalıştırılmalıdır. Geliştirmede ise dosya adının
+sınıf adıyla birebir aynı olduğunu ve isim alanı önekinin eşlemeyle uyuştuğunu kontrol edin.</p>
+
+</section>
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. PHP kodu nerede çalışır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sunucuda; tarayıcı yalnızca üretilen HTML çıktısını görür.</p>
+</details></div></div>
+
+<div class="soru"><p>2. PHP çalışmak için neler gerekir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Web sunucusu, PHP yorumlayıcısı ve isteğe bağlı MySQL.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Dosya uzantısı neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sunucu .php dosyalarını yorumlar; .html dosyasını düz metin servis eder.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Değişken adları neye duyarlıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Büyük-küçük harfe; $ad ile $Ad farklıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Kapanış etiketi neden yazılmaz?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sonrasındaki boşluk çıktıya karışabilir.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Boş beyaz sayfa neyi gösterir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Görünmeyen bir hata; günlük ve display_errors kontrol edilir.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. PHP Nedir? nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> PHP, sunucuda çalışan bir betik dilidir. Tarayıcı adresi istediğinde sunucu dosyayı PHP yorumlayıcısına verir; yorumlayıcı kodu çalıştırır ve ürettiği HTML'i tarayıcıya gönderir. Tarayıcı PHP kodunu.</p>
+</details></div></div>
+<div class="soru"><p>8. Sunucu ve Yorumlayıcı neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> PHP çalışmak için üç şeye ihtiyaç duyar: bir web sunucusu (Apache veya nginx), PHP yorumlayıcısı ve isteğe bağlı olarak MySQL.</p>
+</details></div></div>
+<div class="soru"><p>9. Kurulum ve İlk Betik hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kurulumdan sonra belge kökü ( htdocs veya www ) içinde bir dosya açılır.</p>
+</details></div></div>
+<div class="soru"><p>10. Sözdizimi Kuralları konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her deyim noktalı virgülle biter. Değişken adları $ ile başlar ve büyük-küçük harfe duyarlıdır:</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="../icindekiler.html"><span>← Geri</span><strong>İçindekiler</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 2</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">PHP&#x27;ye Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. PHP Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Sunucu ve Yorumlayıcı</a></li><li><a href="bolum_01.html#konu-3">3. Kurulum ve İlk Betik</a></li><li><a href="bolum_01.html#konu-4">4. Sözdizimi Kuralları</a></li><li><a href="bolum_01.html#konu-5">5. Hataları Görmek</a></li><li><a href="bolum_01.html#konu-6">6. Sağlam Başlangıç</a></li><li><a href="bolum_01.html#konu-7">7. PHP&#x27;nin Çalışma Modeli</a></li><li><a href="bolum_01.html#konu-8">8. Dosya ve Dizin Yapısı</a></li><li><a href="bolum_01.html#konu-9">9. Geliştirme Ayarları</a></li><li><a href="bolum_01.html#konu-10">10. PHP 8.3&#x27;ün Getirdikleri ve Sürüm Yönetimi</a></li><li><a href="bolum_01.html#konu-11">11. Katı Tür Denetimi: declare(strict_types=1)</a></li><li><a href="bolum_01.html#konu-12">12. Composer, PSR-4 ve Otomatik Yükleme</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Değişkenler ve Veri Türleri</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Değişkenler</a></li><li><a href="bolum_02.html#konu-2">2. Türler</a></li><li><a href="bolum_02.html#konu-3">3. Tür Dönüşümü</a></li><li><a href="bolum_02.html#konu-4">4. Karşılaştırma</a></li><li><a href="bolum_02.html#konu-5">5. Sabitler</a></li><li><a href="bolum_02.html#konu-6">6. Kapsam</a></li><li><a href="bolum_02.html#konu-7">7. Tür Bildirimi</a></li><li><a href="bolum_02.html#konu-8">8. Dizi Fonksiyonları</a></li><li><a href="bolum_02.html#konu-9">9. Null ve Boş</a></li><li><a href="bolum_02.html#konu-10">10. Enum&#x27;lar: Anlam Taşıyan Sabit Kümeleri</a></li><li><a href="bolum_02.html#konu-11">11. readonly Özellikler ve Değişmez Değer Nesneleri</a></li><li><a href="bolum_02.html#konu-12">12. Nullsafe Operatör ve null Yönetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Karar ve Döngüler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Koşullar</a></li><li><a href="#" data-kilit="1">2. switch ve match</a></li><li><a href="#" data-kilit="1">3. Döngüler</a></li><li><a href="#" data-kilit="1">4. foreach</a></li><li><a href="#" data-kilit="1">5. Döngüyü Azaltmak</a></li><li><a href="#" data-kilit="1">6. Sonsuz Döngü</a></li><li><a href="#" data-kilit="1">7. Döngüde Erken Çıkış</a></li><li><a href="#" data-kilit="1">8. Match ile Eşleme</a></li><li><a href="#" data-kilit="1">9. Sayfalama Mantığı</a></li><li><a href="#" data-kilit="1">10. Üreteçler ve Bellek Dostu Yineleme</a></li><li><a href="#" data-kilit="1">11. İç İçe Döngüler ve Kartezyen Çarpım Tuzakları</a></li><li><a href="#" data-kilit="1">12. Durum Makinesi: Döngü Yerine Geçiş Tablosu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Fonksiyonlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tanım ve Çağrı</a></li><li><a href="#" data-kilit="1">2. Parametreler</a></li><li><a href="#" data-kilit="1">3. Ok Fonksiyonları</a></li><li><a href="#" data-kilit="1">4. Yan Etki</a></li><li><a href="#" data-kilit="1">5. Belgeleme</a></li><li><a href="#" data-kilit="1">6. Test Edilebilirlik</a></li><li><a href="#" data-kilit="1">7. Saf Fonksiyon</a></li><li><a href="#" data-kilit="1">8. Değer ve Referans</a></li><li><a href="#" data-kilit="1">9. Adlandırılmış Argüman</a></li><li><a href="#" data-kilit="1">10. Birinci Sınıf Çağrılabilirler ve Closure Bağlama</a></li><li><a href="#" data-kilit="1">11. Dönüş Tipi Sözleşmeleri: void, never ve static</a></li><li><a href="#" data-kilit="1">12. Fonksiyon Kompozisyonu ve Boru Hattı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Metin ve Dizi İşlevleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Metin İşlevleri</a></li><li><a href="#" data-kilit="1">2. Çok Baytlı Metin</a></li><li><a href="#" data-kilit="1">3. Dizi İşlevleri</a></li><li><a href="#" data-kilit="1">4. Çok Boyutlu Diziler</a></li><li><a href="#" data-kilit="1">5. Biçimlendirme</a></li><li><a href="#" data-kilit="1">6. Çıktıyı Kaçırmak</a></li><li><a href="#" data-kilit="1">7. Türkçe Metin İşlemleri</a></li><li><a href="#" data-kilit="1">8. Metin Temizleme</a></li><li><a href="#" data-kilit="1">9. Dizi Sıralama</a></li><li><a href="#" data-kilit="1">10. Düzenli İfadelerle Doğrulama ve Metin Ayrıştırma</a></li><li><a href="#" data-kilit="1">11. JSON ile Veri Alışverişi</a></li><li><a href="#" data-kilit="1">12. Türkçe Metin Normalizasyonu ve Arama Anahtarı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Form Verisi ve Süper Küreseller</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. GET ve POST</a></li><li><a href="#" data-kilit="1">2. Süper Küreseller</a></li><li><a href="#" data-kilit="1">3. Girdiyi Okumak</a></li><li><a href="#" data-kilit="1">4. Doğrulama</a></li><li><a href="#" data-kilit="1">5. Kaçış</a></li><li><a href="#" data-kilit="1">6. Form Riskleri</a></li><li><a href="#" data-kilit="1">7. Süper Küresel Doğrulama</a></li><li><a href="#" data-kilit="1">8. Çoklu Seçim</a></li><li><a href="#" data-kilit="1">9. Dosya Yükleme Alanı</a></li><li><a href="#" data-kilit="1">10. E-posta ve URL Doğrulaması</a></li><li><a href="#" data-kilit="1">11. CSRF Belirteci: Formu Sahibinden Ayırmak</a></li><li><a href="#" data-kilit="1">12. Çok Adımlı Form ve Oturumda Taslak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Oturum ve Çerezler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Durum Nedir?</a></li><li><a href="#" data-kilit="1">2. Çerezler</a></li><li><a href="#" data-kilit="1">3. Oturum</a></li><li><a href="#" data-kilit="1">4. Oturum Güvenliği</a></li><li><a href="#" data-kilit="1">5. Çerez Ayarları</a></li><li><a href="#" data-kilit="1">6. Flash Mesaj</a></li><li><a href="#" data-kilit="1">7. Oturum Başlatma</a></li><li><a href="#" data-kilit="1">8. Flash Mesaj Deseni</a></li><li><a href="#" data-kilit="1">9. Çerez Ayarları</a></li><li><a href="#" data-kilit="1">10. Oturum Sabitleme ve Kimlik Yenileme</a></li><li><a href="#" data-kilit="1">11. Çerez Ayarları: HttpOnly, Secure ve SameSite</a></li><li><a href="#" data-kilit="1">12. Oturum Verisini Veritabanında Saklamak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dosya İşlemleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dosya Okuma</a></li><li><a href="#" data-kilit="1">2. Dosya Yazma</a></li><li><a href="#" data-kilit="1">3. Dosya Yükleme</a></li><li><a href="#" data-kilit="1">4. Yükleme Güvenliği</a></li><li><a href="#" data-kilit="1">5. İzinler</a></li><li><a href="#" data-kilit="1">6. Günlük Dosyası</a></li><li><a href="#" data-kilit="1">7. Dosya Yolu Güvenliği</a></li><li><a href="#" data-kilit="1">8. Kilitli Yazma</a></li><li><a href="#" data-kilit="1">9. Yükleme Klasörü</a></li><li><a href="#" data-kilit="1">10. MIME Doğrulaması ve Güvenli Dosya Yükleme</a></li><li><a href="#" data-kilit="1">11. CSV Okuma ve Yazma</a></li><li><a href="#" data-kilit="1">12. SplFileObject ve Büyük Dosyalar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">MySQL&#x27;e Giriş</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Temel Kavramlar</a></li><li><a href="#" data-kilit="1">2. Bağlantı</a></li><li><a href="#" data-kilit="1">3. Veritabanı ve Tablo</a></li><li><a href="#" data-kilit="1">4. Sütun Türleri</a></li><li><a href="#" data-kilit="1">5. Anahtar ve İlişki</a></li><li><a href="#" data-kilit="1">6. Normalizasyon</a></li><li><a href="#" data-kilit="1">7. Şema Tasarımı</a></li><li><a href="#" data-kilit="1">8. İndeks Seçimi</a></li><li><a href="#" data-kilit="1">9. Karakter Kümesi</a></li><li><a href="#" data-kilit="1">10. Depolama Motorları: InnoDB ve MyISAM</a></li><li><a href="#" data-kilit="1">11. Yabancı Anahtar ve ON DELETE Davranışları</a></li><li><a href="#" data-kilit="1">12. Kullanıcı Yetkileri: En Az Yetki İlkesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">SQL Sorguları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. SELECT</a></li><li><a href="#" data-kilit="1">2. WHERE</a></li><li><a href="#" data-kilit="1">3. Sıralama ve Sayfalama</a></li><li><a href="#" data-kilit="1">4. Toplama ve Gruplama</a></li><li><a href="#" data-kilit="1">5. JOIN</a></li><li><a href="#" data-kilit="1">6. Sorguyu Açıklamak</a></li><li><a href="#" data-kilit="1">7. Sorgu Planı Okumak</a></li><li><a href="#" data-kilit="1">8. Toplu İşlem</a></li><li><a href="#" data-kilit="1">9. Güvenli Sorgu Kalıbı</a></li><li><a href="#" data-kilit="1">10. N+1 Sorgu Sorunu ve JOIN Çözümü</a></li><li><a href="#" data-kilit="1">11. Tam Metin Arama: FULLTEXT</a></li><li><a href="#" data-kilit="1">12. Pencere Fonksiyonları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">PDO ile Veritabanı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden PDO?</a></li><li><a href="#" data-kilit="1">2. Bağlantı</a></li><li><a href="#" data-kilit="1">3. Sorgu Çalıştırma</a></li><li><a href="#" data-kilit="1">4. Parametre Bağlama</a></li><li><a href="#" data-kilit="1">5. Sonuç Okuma</a></li><li><a href="#" data-kilit="1">6. İşlem</a></li><li><a href="#" data-kilit="1">7. Bağlantı Yönetimi</a></li><li><a href="#" data-kilit="1">8. İşlem Yönetimi</a></li><li><a href="#" data-kilit="1">9. Toplu Sorgu</a></li><li><a href="#" data-kilit="1">10. Savepoint&#x27;ler ve İç İçe İşlemler</a></li><li><a href="#" data-kilit="1">11. PDO Hata Yönetimi: ERRMODE ve SQLSTATE</a></li><li><a href="#" data-kilit="1">12. Hazır Sorgu Motoru ve Emulate Prepares</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">CRUD Uygulaması</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. CRUD Akışı</a></li><li><a href="#" data-kilit="1">2. Listeleme</a></li><li><a href="#" data-kilit="1">3. Ekleme</a></li><li><a href="#" data-kilit="1">4. Güncelleme</a></li><li><a href="#" data-kilit="1">5. Silme</a></li><li><a href="#" data-kilit="1">6. Dosya Düzeni</a></li><li><a href="#" data-kilit="1">7. Liste Sayfası</a></li><li><a href="#" data-kilit="1">8. Form ve İşleme Ayrımı</a></li><li><a href="#" data-kilit="1">9. Güvenli Silme</a></li><li><a href="#" data-kilit="1">10. Depo Sınıfıyla CRUD Katmanı</a></li><li><a href="#" data-kilit="1">11. İşlemlerle Çok Tablolu Kayıt</a></li><li><a href="#" data-kilit="1">12. Uçtan Uca CRUD Kontrolü</a></li><li><a href="#" data-kilit="1">13. Sayfalama, Arama ve Kararlı Sıralama</a></li><li><a href="#" data-kilit="1">14. CSV Dışa Aktarma ve Bellek Sınırı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">SQL Enjeksiyonu ve Güvenli Sorgu</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Enjeksiyon</a></li><li><a href="#" data-kilit="1">2. Hazır Sorgu</a></li><li><a href="#" data-kilit="1">3. Ad Güvenliği</a></li><li><a href="#" data-kilit="1">4. En Az Yetki</a></li><li><a href="#" data-kilit="1">5. Hata Mesajı</a></li><li><a href="#" data-kilit="1">6. Katmanlı Savunma</a></li><li><a href="#" data-kilit="1">7. Enjeksiyonun Anatomisi</a></li><li><a href="#" data-kilit="1">8. Beyaz Liste</a></li><li><a href="#" data-kilit="1">9. Hata Mesajı Sızıntısı</a></li><li><a href="#" data-kilit="1">10. PDO Bağlantısı, DSN ve Hata Modu</a></li><li><a href="#" data-kilit="1">11. Dinamik IN Listesi ve Toplu Parametreler</a></li><li><a href="#" data-kilit="1">12. Enjeksiyon Denetimi ve Savunma Testi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kimlik Doğrulama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Giriş Akışı</a></li><li><a href="#" data-kilit="1">2. Parola Saklama</a></li><li><a href="#" data-kilit="1">3. Doğrulama</a></li><li><a href="#" data-kilit="1">4. Oturum Yenileme</a></li><li><a href="#" data-kilit="1">5. Deneme Sınırı</a></li><li><a href="#" data-kilit="1">6. Çıkış</a></li><li><a href="#" data-kilit="1">7. Parola Saklama</a></li><li><a href="#" data-kilit="1">8. Giriş Akışı</a></li><li><a href="#" data-kilit="1">9. Yetki Kontrolü</a></li><li><a href="#" data-kilit="1">10. Kayıt Akışı ve E-posta Doğrulama Belirteci</a></li><li><a href="#" data-kilit="1">11. Beni Hatırla Çerezi ve Belirteç Döndürme</a></li><li><a href="#" data-kilit="1">12. CSRF Belirteci ve Form Bütünlüğü</a></li><li><a href="#" data-kilit="1">13. Giriş Denemelerini Sınırlamak</a></li><li><a href="#" data-kilit="1">14. Parola Sıfırlama Akışı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yetkilendirme ve Roller</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Rol ve İzin</a></li><li><a href="#" data-kilit="1">2. Rol Matrisi</a></li><li><a href="#" data-kilit="1">3. Sunucu Kontrolü</a></li><li><a href="#" data-kilit="1">4. Sahiplik</a></li><li><a href="#" data-kilit="1">5. Arayüz</a></li><li><a href="#" data-kilit="1">6. Denetim Günlüğü</a></li><li><a href="#" data-kilit="1">7. Rol Matrisi</a></li><li><a href="#" data-kilit="1">8. Sahiplik Kontrolü</a></li><li><a href="#" data-kilit="1">9. Denetim Günlüğü</a></li><li><a href="#" data-kilit="1">10. Enum ile Roller ve İzin Modeli</a></li><li><a href="#" data-kilit="1">11. Politika Sınıfı ve Merkezî Yetki Kontrolü</a></li><li><a href="#" data-kilit="1">12. Sahiplik Kontrolü ve Kayıt Düzeyi Yetki</a></li><li><a href="#" data-kilit="1">13. Yetki Matrisini Test Etmek</a></li><li><a href="#" data-kilit="1">14. Denetim Günlüğü ve Yetki Değişiklikleri</a></li><li><a href="#" data-kilit="1">15. Çoklu Kiracı İzolasyonu</a></li><li><a href="#" data-kilit="1">16. Yetkilendirme Teslim Kontrolü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Şablonlama ve Yapı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Şablon Nedir?</a></li><li><a href="#" data-kilit="1">2. include ve require</a></li><li><a href="#" data-kilit="1">3. Layout</a></li><li><a href="#" data-kilit="1">4. Şablonda Kaçış</a></li><li><a href="#" data-kilit="1">5. Bileşen Parçası</a></li><li><a href="#" data-kilit="1">6. Klasör Yapısı</a></li><li><a href="#" data-kilit="1">7. Layout ve Parça</a></li><li><a href="#" data-kilit="1">8. Şablonda Kaçırma</a></li><li><a href="#" data-kilit="1">9. Alternatif Sözdizimi</a></li><li><a href="#" data-kilit="1">10. İsim Alanları ve PSR-4 Autoload</a></li><li><a href="#" data-kilit="1">11. Composer ve Kilit Dosyası</a></li><li><a href="#" data-kilit="1">12. Basit Yönlendirici ve Ön Denetleyici</a></li><li><a href="#" data-kilit="1">13. MVC Klasör Düzeni ve Önyükleme</a></li><li><a href="#" data-kilit="1">14. Şablon Katmanı ve Layout</a></li><li><a href="#" data-kilit="1">15. Hata Sayfaları ve Tutarlı Durum Kodları</a></li><li><a href="#" data-kilit="1">16. Statik Varlıkları Sürümlemek</a></li><li><a href="#" data-kilit="1">17. Parçalarla Tekrarlanan Arayüzü Toplamak</a></li><li><a href="#" data-kilit="1">18. Varlık ve Şablon Kontrol Listesi</a></li><li><a href="#" data-kilit="1">19. Yapı ve Şablon Teslim Kontrolü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Günlük</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hata Düzeyleri</a></li><li><a href="#" data-kilit="1">2. Gösterim ve Günlük</a></li><li><a href="#" data-kilit="1">3. İstisna Yakalama</a></li><li><a href="#" data-kilit="1">4. Özel İşleyici</a></li><li><a href="#" data-kilit="1">5. Günlük Satırı</a></li><li><a href="#" data-kilit="1">6. Kullanıcı Mesajı</a></li><li><a href="#" data-kilit="1">7. Hata Düzeyleri</a></li><li><a href="#" data-kilit="1">8. İstisna Yakalama</a></li><li><a href="#" data-kilit="1">9. Günlük Satırı</a></li><li><a href="#" data-kilit="1">10. .env Dosyası ve Ortam Ayrımı</a></li><li><a href="#" data-kilit="1">11. Yapılandırma Sınıfı ve Doğrulama</a></li><li><a href="#" data-kilit="1">12. Yapılandırılmış Günlük ve Korelasyon Kimliği</a></li><li><a href="#" data-kilit="1">13. Günlük Döndürme ve Saklama</a></li><li><a href="#" data-kilit="1">14. Ölümcül Hatalar ve 500 Sayfası</a></li><li><a href="#" data-kilit="1">15. İzleme, Sağlık Ucu ve Uyarı Eşikleri</a></li><li><a href="#" data-kilit="1">16. Hata Yönetimi Kontrol Listesi</a></li><li><a href="#" data-kilit="1">17. Üretim Hata Ayıklama Provası</a></li><li><a href="#" data-kilit="1">18. Yapılandırma ve Günlük Denetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Kalite</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Türleri</a></li><li><a href="#" data-kilit="1">2. PHPUnit Kurulumu</a></li><li><a href="#" data-kilit="1">3. Birim Testi</a></li><li><a href="#" data-kilit="1">4. Entegrasyon Testi</a></li><li><a href="#" data-kilit="1">5. Statik Analiz</a></li><li><a href="#" data-kilit="1">6. Sürekli Tümleştirme</a></li><li><a href="#" data-kilit="1">7. Birim Testi</a></li><li><a href="#" data-kilit="1">8. Entegrasyon Testi</a></li><li><a href="#" data-kilit="1">9. Statik Analiz</a></li><li><a href="#" data-kilit="1">10. Test Veritabanı ve İşlem Geri Alma</a></li><li><a href="#" data-kilit="1">11. Veri Sağlayıcı ve Sınır Durumları</a></li><li><a href="#" data-kilit="1">12. Kapsam Ölçümü ve Anlamlı Eşik</a></li><li><a href="#" data-kilit="1">13. Sürekli Tümleştirme Kapısı</a></li><li><a href="#" data-kilit="1">14. Statik Analiz ve Kod Standardı</a></li><li><a href="#" data-kilit="1">15. Test Verisi ve Gizlilik</a></li><li><a href="#" data-kilit="1">16. Kırılgan Testler ve Karantina</a></li><li><a href="#" data-kilit="1">17. Test ve Kalite Kontrol Listesi</a></li><li><a href="#" data-kilit="1">18. Test Ortamını Korumak</a></li><li><a href="#" data-kilit="1">19. Kalite Raporu ve Eğilim</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yayınlama ve Bakım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yayın Öncesi</a></li><li><a href="#" data-kilit="1">2. Ayar Dosyası</a></li><li><a href="#" data-kilit="1">3. Dosya İzinleri</a></li><li><a href="#" data-kilit="1">4. Yedekleme</a></li><li><a href="#" data-kilit="1">5. İzleme</a></li><li><a href="#" data-kilit="1">6. Bakım Takvimi</a></li><li><a href="#" data-kilit="1">7. Yayın Kontrolü</a></li><li><a href="#" data-kilit="1">8. Dosya İzinleri</a></li><li><a href="#" data-kilit="1">9. Yedek ve Geri Yükleme</a></li><li><a href="#" data-kilit="1">10. mysqldump ile Mantıksal Yedek</a></li><li><a href="#" data-kilit="1">11. Geri Yükleme Provası ve Kurtarma Süresi</a></li><li><a href="#" data-kilit="1">12. Sıfır Kesintili Dağıtım</a></li><li><a href="#" data-kilit="1">13. Şema Geçişlerini Sürümlemek</a></li><li><a href="#" data-kilit="1">14. Yavaş Sorgu Günlüğü ve Sorgu Analizi</a></li><li><a href="#" data-kilit="1">15. İndeks Bakımı ve Şişkinlik</a></li><li><a href="#" data-kilit="1">16. Yedeklerin Uzak Kopyası ve Saklama</a></li><li><a href="#" data-kilit="1">17. Olay Müdahalesi ve Yayın Kontrol Listesi</a></li><li><a href="#" data-kilit="1">18. Kapasite Planlaması</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Blog Uygulaması</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam</a></li><li><a href="#" data-kilit="1">2. Şema</a></li><li><a href="#" data-kilit="1">3. Çekirdek CRUD</a></li><li><a href="#" data-kilit="1">4. Kimlik ve Yetki</a></li><li><a href="#" data-kilit="1">5. Teslim</a></li><li><a href="#" data-kilit="1">6. Değerlendirme</a></li><li><a href="#" data-kilit="1">7. Proje Şeması</a></li><li><a href="#" data-kilit="1">8. Yazar Paneli</a></li><li><a href="#" data-kilit="1">9. Teslim Kontrolü</a></li><li><a href="#" data-kilit="1">10. Tam Metin Arama</a></li><li><a href="#" data-kilit="1">11. N+1 Sorgu Sorunu ve JOIN Çözümü</a></li><li><a href="#" data-kilit="1">12. EXPLAIN ile Sorgu Planını Okumak</a></li><li><a href="#" data-kilit="1">13. HTTP Önbellek Başlıkları</a></li><li><a href="#" data-kilit="1">14. Arama Sayfası ve Sonuç Sıralaması</a></li><li><a href="#" data-kilit="1">15. Yayın Öncesi Güvenlik Son Kontrolü</a></li><li><a href="#" data-kilit="1">16. Devir Teslim Notu</a></li><li><a href="#" data-kilit="1">17. Kapanış: Ölçülebilir Bir Sonraki Adım</a></li><li><a href="#" data-kilit="1">18. Uçtan Uca Yayın Provası</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>PHP &amp; MySQL ile Web Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

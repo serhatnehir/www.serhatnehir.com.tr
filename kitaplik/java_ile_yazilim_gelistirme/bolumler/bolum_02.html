@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 2 — Dil Temelleri | Java ile Yazılım Geliştirme</title>
+<meta name="description" content="İlkel tipler, metin, operatörler, koşullar ve döngülerle Java'nın günlük sözdizimini kurar."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/java_ile_yazilim_gelistirme.epub" data-pdf="../indir/java_ile_yazilim_gelistirme.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Java ile Yazılım Geliştirme</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Dil Temelleri</h1>
+<p class="bolum-baslik__ozet">İlkel tipler, metin, operatörler, koşullar ve döngülerle Java'nın günlük sözdizimini kurar.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Sekiz ilkel tipi ve bellek maliyetlerini ayırt etmek.</li>
+<li>String'in değişmezliğini ve metin işlemlerinin maliyetini açıklamak.</li>
+<li>Operatör önceliği ve tamsayı bölmesi tuzaklarından kaçınmak.</li>
+<li>Koşulları ve döngüleri okunabilir biçimde kurmak.</li>
+<li>Kapsam, gölgeleme ve tip dönüşümünü doğru yönetmek.</li>
+<li>Küçük bir hesap makinesi mantığını tam olarak yazmak.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Değişkenler ve İlkel Tipler</h2>
+
+<p>Java <strong>statik tipli</strong> bir dildir: her değişkenin tipi derleme sırasında bellidir ve
+sonradan değişmez. Bu, hataların erken yakalanmasını sağlar; karşılığında programcı tip seçimini
+bilinçli yapmak zorundadır. Sekiz ilkel tip, nesne yükü olmadan sayı ve mantıksal değer taşır.</p>
+<figure id="sekil-2-1">
+<img src="../gorseller/sekil_2_1.svg" alt="Java ilkel tipleri." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Sekiz ilkel tipin bit genişliği ve varsayılan değerleri.</figcaption>
+</figure>
+<p><code>byte</code>, <code>short</code>, <code>int</code> ve <code>long</code> tam sayı taşır;
+<code>float</code> ve <code>double</code> ondalık; <code>char</code> tek bir UTF-16 birimi;
+<code>boolean</code> ise <code>true</code> veya <code>false</code>. Günlük işte en çok
+<code>int</code>, <code>long</code>, <code>double</code> ve <code>boolean</code> kullanılır.
+Para gibi kesinlik gerektiren değerlerde <code>double</code> değil <code>BigDecimal</code>
+tercih edilir.</p>
+<div class="kod-blok" id="tipler_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Tipler.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Tipler {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="kw">int</span> adet = <span class="num">12</span>;
+        <span class="kw">long</span> toplamBayt = <span class="num">48_000_000_000</span>L;
+        <span class="kw">double</span> oran = <span class="num">0.185</span>;
+        <span class="kw">boolean</span> aktif = <span class="kw">true</span>;
+        <span class="kw">char</span> paraBirimi = <span class="str">'₺'</span>;
+
+        System.out.<span class="fn">println</span>(adet + <span class="str">" kayıt"</span>);
+        System.out.<span class="fn">println</span>(toplamBayt + <span class="str">" bayt"</span>);
+        System.out.<span class="fn">println</span>(<span class="str">"Oran: "</span> + oran);
+        System.out.<span class="fn">println</span>(<span class="str">"Durum: "</span> + aktif + <span class="str">" "</span> + paraBirimi);
+    }
+}</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-2">
+<h2>2. String ve Metin</h2>
+
+<p><code>String</code> bir ilkel tip değil, nesnedir ve <strong>değişmez</strong> (immutable)
+niteliktedir. Bir metne ekleme yaptığınızda eski nesne değişmez; yeni bir nesne oluşur. Döngü
+içinde <code>+</code> ile metin birleştirmek, kısa metinlerde zararsız görünse de büyük hacimlerde
+bellek ve süre maliyeti doğurur. Bu durumda <code>StringBuilder</code> kullanılır.</p>
+<figure id="sekil-2-2">
+<img src="../gorseller/sekil_2_2.svg" alt="String değişmezliği." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> İki değişkenin aynı metin havuzundaki nesneyi göstermesi ve değişmezlik.</figcaption>
+</figure>
+<p><code>==</code> operatörü iki referansın aynı nesneyi gösterip göstermediğini sorar;
+<code>equals</code> ise içeriği karşılaştırır. Metin karşılaştırmasında neredeyse her zaman
+<code>equals</code> doğru araçtır. <code>null</code> değerli bir metinde <code>equals</code>
+çağırmak <code>NullPointerException</code> üretir; sabit değeri sola yazmak bu riski azaltır.</p>
+<div class="kod-blok" id="metin_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Metin.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Metin {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> ad = <span class="str">"Kütüphane"</span>;
+        <span class="type">String</span> ek = <span class="str">" Otomasyonu"</span>;
+        <span class="type">String</span> tam = ad + ek;
+
+        StringBuilder sb = <span class="kontrol">new</span> StringBuilder();
+        <span class="kontrol">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">3</span>; i++) {
+            sb.<span class="fn">append</span>(i).<span class="fn">append</span>(<span class="str">". modül; "</span>);
+        }
+
+        System.out.<span class="fn">println</span>(tam.<span class="fn">toUpperCase</span>());
+        System.out.<span class="fn">println</span>(<span class="str">"Kayıt"</span>.<span class="fn">equals</span>(ad));
+        System.out.<span class="fn">println</span>(sb.<span class="fn">toString</span>().<span class="fn">trim</span>());
+    }
+}</code></pre>
+</div>
+</div>
+<p><code>String</code> metotları yeni bir metin döndürür; <code>toUpperCase</code> çağrısı
+<code>ad</code> değişkenini değiştirmez. Bu davranış, metinlerin güvenli biçimde paylaşılmasını
+sağlar ama her dönüşümün yeni bir nesne olduğunu unutmamak gerekir.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>Kullanıcıdan gelen metni <code>==</code> ile karşılaştırmak. İki metin aynı harfleri taşısa bile
+farklı nesneler olabilir; sonuç beklenmedik biçimde <code>false</code> döner. Metin karşılaştırması
+her zaman <code>equals</code> veya <code>equalsIgnoreCase</code> ile yapılmalıdır.</p>
+
+</div>
+
+</section>
+<section id="konu-3">
+<h2>3. Operatörler ve Öncelik</h2>
+
+<p>Java'da operatör önceliği C ailesiyle benzerdir: çarpma ve bölme, toplama ve çıkarmadan önce
+gelir; karşılaştırmalar mantıksal bağlaçlardan önce değerlendirilir. Parantez kullanmak, önceliği
+ezberlemekten daha güvenilirdir. Okunabilirlik, bir satırda üç operatörden fazlasını taşımamayı
+önerir.</p>
+<p>Tamsayı bölmesi en sık karşılaşılan tuzaktır: <code>7 / 2</code> sonucu <code>3</code>'tür,
+<code>3.5</code> değil. Ondalık sonuç gerekiyorsa işlenenlerden biri <code>double</code> olmalıdır.
+Ayrıca <code>%</code> operatörü negatif sayılarda sıfıra doğru değil, bölünenin işaretine göre
+sonuç verir; döngüsel indeks hesaplarında bu ayrıntı önemlidir. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<div class="kod-blok" id="hesap_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Hesap.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Hesap {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="kw">int</span> kitap = <span class="num">7</span>;
+        <span class="kw">int</span> raf = <span class="num">2</span>;
+
+        <span class="kw">int</span> tamBolum = kitap / raf;
+        <span class="kw">double</span> ondalik = (<span class="kw">double</span>) kitap / raf;
+        <span class="kw">int</span> kalan = kitap % raf;
+
+        System.out.<span class="fn">println</span>(<span class="str">"Tam bölüm: "</span> + tamBolum);
+        System.out.<span class="fn">println</span>(<span class="str">"Ondalık: "</span> + ondalik);
+        System.out.<span class="fn">println</span>(<span class="str">"Kalan: "</span> + kalan);
+        System.out.<span class="fn">println</span>(<span class="str">"Ortalama: "</span> + ((<span class="num">2</span> + <span class="num">4</span> + <span class="num">9</span>) / <span class="num">3.0</span>));
+    }
+}</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-4">
+<h2>4. Koşullar</h2>
+
+<p>Koşullar, programın karar noktalarıdır. <code>if</code>–<code>else if</code>–<code>else</code>
+zinciri, birbirini dışlayan durumlar için uygundur. <code>switch</code> ise tek bir değerin sınırlı
+sayıda sabit durumuna göre dallanır; Java 14 sonrasında ok biçimiyle daha kısa yazılır ve
+<code>break</code> unutma riski ortadan kalkar.</p>
+<figure id="sekil-2-3">
+<img src="../gorseller/sekil_2_3.svg" alt="Koşul ve döngü yapıları." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Koşul dallanması ve üç döngü biçiminin akışı.</figcaption>
+</figure>
+<p>Koşul yazarken iki kural işe yarar: olumsuzlukları azaltmak ve erken çıkış kullanmak. İç içe üç
+<code>if</code> yerine koşulları sırayla eleyip fonksiyondan erken dönmek, kodu hem kısaltır hem de
+test edilebilir hâle getirir.</p>
+<div class="kod-blok" id="karar_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Karar.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Karar {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="type">String</span> uygunluk(<span class="kw">int</span> yas, <span class="kw">boolean</span> uye) {
+        <span class="kontrol">if</span> (yas &lt; <span class="num">0</span>) {
+            <span class="kontrol">return</span> <span class="str">"geçersiz yaş"</span>;
+        }
+        <span class="kontrol">if</span> (yas &lt; <span class="num">18</span>) {
+            <span class="kontrol">return</span> <span class="str">"veli onayı gerekli"</span>;
+        }
+        <span class="kontrol">if</span> (!uye) {
+            <span class="kontrol">return</span> <span class="str">"üyelik gerekli"</span>;
+        }
+        <span class="kontrol">return</span> <span class="str">"ödünç verebilir"</span>;
+    }
+
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        System.out.<span class="fn">println</span>(<span class="fn">uygunluk</span>(<span class="num">16</span>, <span class="kw">true</span>));
+        System.out.<span class="fn">println</span>(<span class="fn">uygunluk</span>(<span class="num">34</span>, <span class="kw">false</span>));
+        System.out.<span class="fn">println</span>(<span class="fn">uygunluk</span>(<span class="num">34</span>, <span class="kw">true</span>));
+    }
+}</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-5">
+<h2>5. Döngüler</h2>
+
+<p>Java üç döngü biçimi sunar: <code>for</code>, <code>while</code> ve <code>do-while</code>.
+Sayısı bilinen yinelemelerde <code>for</code>, koşula bağlı ve sayısı belirsiz yinelemelerde
+<code>while</code>, en az bir kez çalışması gereken durumlarda <code>do-while</code> uygundur.
+Gelişmiş <code>for</code> (for-each) dizilerde ve koleksiyonlarda indeks hatasını ortadan kaldırır.</p>
+<p>Döngüden erken çıkmak için <code>break</code>, geçerli yinelemeyi atlamak için
+<code>continue</code> kullanılır. Etiketli <code>break</code> iç içe döngülerde işe yarar ama
+okunabilirliği düşürür; çoğu zaman döngüyü ayrı bir metoda taşımak daha temizdir. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<div class="kod-blok" id="dongu_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Dongu.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Dongu {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="kw">int</span> toplam = <span class="num">0</span>;
+        <span class="kontrol">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">10</span>; i++) {
+            <span class="kontrol">if</span> (i % <span class="num">2</span> == <span class="num">0</span>) {
+                <span class="kontrol">continue</span>;
+            }
+            toplam += i;
+        }
+
+        <span class="type">String</span>[] raflar = {<span class="str">"A1"</span>, <span class="str">"A2"</span>, <span class="str">"B1"</span>};
+        <span class="kontrol">for</span> (<span class="type">String</span> raf : raflar) {
+            System.out.<span class="fn">println</span>(<span class="str">"Raf: "</span> + raf);
+        }
+
+        <span class="kw">int</span> deneme = <span class="num">0</span>;
+        <span class="kw">do</span> {
+            deneme++;
+        } <span class="kontrol">while</span> (deneme &lt; <span class="num">3</span>);
+
+        System.out.<span class="fn">println</span>(<span class="str">"Tek sayıların toplamı: "</span> + toplam);
+        System.out.<span class="fn">println</span>(<span class="str">"Deneme sayısı: "</span> + deneme);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Döngü sınırlarını daima <code>&lt;=</code> ile <code>&lt;</code> arasında bilinçli seçin.
+Bir dizide <code>i &lt;= dizi.length</code> yazmak, son turda
+<code>ArrayIndexOutOfBoundsException</code> üretir. Sınırı bir kez belirleyip testte doğrulamak,
+bu hatayı kalıcı olarak ortadan kaldırır.</p>
+
+</div>
+
+</section>
+<section id="konu-6">
+<h2>6. Kapsam ve Tip Dönüşümü</h2>
+
+<p>Bir değişkenin kapsamı, tanımlandığı bloktur. Blok içinde tanımlanan değişken dışarıda görünmez;
+dışarıdaki bir değişkenle aynı adı taşıyan iç değişken onu <strong>gölgeler</strong>. Gölgeleme
+derlemeyi durdurmaz ama okumayı zorlaştırır; aynı adı farklı anlamlarla kullanmaktan kaçının.</p>
+<p>Tip dönüşümü iki türlüdür: genişletme (int → long) otomatiktir, daraltma (long → int) açık
+dönüşüm gerektirir ve veri kaybı riski taşır. <code>Integer.parseInt</code> gibi metotlar
+<code>NumberFormatException</code> fırlatabilir; dış girdi her zaman doğrulanmalıdır. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<div class="kod-blok" id="kapsam_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Kapsam.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Kapsam {
+    <span class="kontrol">static</span> <span class="kw">int</span> sayac = <span class="num">0</span>;
+
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kw">int</span> artir() {
+        <span class="kw">int</span> sayac = <span class="num">1</span>;
+        <span class="kontrol">return</span> sayac + <span class="num">1</span>;
+    }
+
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="kw">long</span> buyuk = <span class="num">4_294_967_296</span>L;
+        <span class="kw">int</span> kesik = (<span class="kw">int</span>) buyuk;
+
+        <span class="type">String</span> metin = <span class="str">"42"</span>;
+        <span class="kw">int</span> sayi = <span class="type">Integer</span>.<span class="fn">parseInt</span>(metin);
+
+        System.out.<span class="fn">println</span>(<span class="str">"Sınıf sayacı: "</span> + Kapsam.sayac);
+        System.out.<span class="fn">println</span>(<span class="str">"Yerel sayaç: "</span> + <span class="fn">artir</span>());
+        System.out.<span class="fn">println</span>(<span class="str">"Daraltılmış değer: "</span> + kesik);
+        System.out.<span class="fn">println</span>(<span class="str">"Ayrıştırılan sayı: "</span> + sayi);
+    }
+}</code></pre>
+</div>
+</div>
+<p>Yukarıdaki örnekte <code>artir</code> metodunun içindeki <code>sayac</code>, sınıf alanını
+gölgeler. Metot yalnızca yerel değeri kullanır; sınıf alanı değişmez. Bu tür gölgeleme, gerçek
+projelerde sessiz hataların kaynağıdır.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Aidat hesabı</p>
+
+<p>Bir site yönetimi, aylık aidatı hesaplayan küçük bir konsol aracı istiyor. Kural basit: daire
+sayısı, birim aidat ve gecikme günü girilecek; gecikme varsa günlük binde iki ceza eklenecek.
+Hesapta para birimi kullanıldığı için <code>double</code> yerine <code>BigDecimal</code> tercih
+edilir. Ekip önce formülü kâğıda yazar, sonra tamsayı bölmesi tuzağını test eder. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<p>Test sırasında 7 daire ve 2 taksit girildiğinde tamsayı bölmesinin ondalık kısmı attığı görülür.
+Düzeltme, bölme işleminden önce değerlerden birini ondalık tipe çevirmektir. Küçük bir ayrıntı,
+müşteriye giden tutarı değiştirir.</p>
+
+</div>
+<p>Dil temelleri, büyük mimarilerin görünmez zeminidir. Tip seçimi, metin karşılaştırması ve döngü
+sınırları doğru kurulmadığında, üstteki katmanlar ne kadar düzenli olursa olsun sistem güvenilir
+olmaz.</p>
+
+</section>
+
+<section id="konu-7">
+<h2>7. var ve Tip Çıkarımı</h2>
+
+<p>Java 10 ile gelen <code>var</code>, yerel değişkenlerde tipin yazılmasını gereksiz kılar; ama
+dilin statik tip sistemini değiştirmez. Derleyici, sağ taraftaki ifadenin tipini çıkarır ve bayt
+koduna o tipi yazar. Yani <code>var liste = new ArrayList&lt;String&gt;();</code> satırı çalışma
+zamanında <code>Object</code> ya da dinamik bir tip üretmez; <code>ArrayList&lt;String&gt;</code>
+tipinde bir değişken oluşur. Bu ayrımı kavramak önemlidir, çünkü <code>var</code>'ı "JavaScript
+gibi tipsiz değişken" sanmak, derleme hatalarını anlamsız bulmanıza yol açar.</p>
+
+<p><code>var</code> yalnızca yerel değişkenlerde, geleneksel <code>for</code> döngüsünün sayaç
+değişkeninde, gelişmiş <code>for</code> döngüsünde ve <code>try-with-resources</code> kaynağında
+kullanılabilir. Sınıf alanlarında, metot parametrelerinde, dönüş tipinde ve <code>catch</code>
+parametresinde kullanılamaz. Ayrıca ilk değer zorunludur: <code>var x;</code> derlenmez, çünkü
+çıkarılacak bir tip yoktur. <code>var x = null;</code> de derlenmez; <code>null</code> tek başına
+hiçbir tipi temsil etmez. Dizi kısaltması da tuzaktır: <code>var d = {1, 2, 3};</code> geçersizdir,
+<code>var d = new int[]{1, 2, 3};</code> geçerlidir.</p>
+
+<div class="kod-blok" id="b02_var_kullanimi_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">VarKullanimi.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25</div>
+<pre><code><span class="kontrol">import</span> java.util.<span class="type">ArrayList</span>;
+<span class="kontrol">import</span> java.util.<span class="type">List</span>;
+<span class="kontrol">import</span> java.util.<span class="type">Map</span>;
+
+<span class="kontrol">public</span> <span class="kontrol">class</span> VarKullanimi {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="kontrol">var</span> adlar = <span class="kontrol">new</span> <span class="type">ArrayList</span>&lt;<span class="type">String</span>&gt;();
+        adlar.<span class="fn">add</span>(<span class="str">"Ayse"</span>);
+        adlar.<span class="fn">add</span>(<span class="str">"Mehmet"</span>);
+
+        <span class="kontrol">var</span> uzunluklar = <span class="type">Map</span>.<span class="fn">of</span>(
+                <span class="str">"Ayse"</span>, <span class="num">4</span>,
+                <span class="str">"Mehmet"</span>, <span class="num">6</span>);
+
+        <span class="kontrol">for</span> (<span class="kontrol">var</span> ad : adlar) {
+            <span class="type">System</span>.out.<span class="fn">println</span>(ad + <span class="str">" -&gt; "</span> + uzunluklar.<span class="fn">get</span>(ad));
+        }
+
+        <span class="kontrol">var</span> toplam = uzunluklar.<span class="fn">values</span>().<span class="fn">stream</span>()
+                .<span class="fn">mapToInt</span>(<span class="type">Integer</span>::intValue)
+                .<span class="fn">sum</span>();
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"toplam: "</span> + toplam);
+        <span class="type">System</span>.out.<span class="fn">println</span>(toplam.<span class="kontrol">getClass</span>());
+    }
+}</code></pre>
+</div>
+</div>
+
+<p>Çıktı iki satır ad ve uzunluk, ardından <code>toplam: 10</code> ve
+<code>class java.lang.Integer</code> olur. Son satır, <code>toplam</code> değişkeninin tipinin
+çalışma zamanında <code>Integer</code> olduğunu kanıtlar; <code>var</code> bir sarmalayıcı
+oluşturmadı, yalnızca derleyicinin çıkardığı tipi kullanmanızı sağladı. Burada dikkat edilmesi
+gereken nokta, <code>mapToInt</code> sonrası akışın <code>IntStream</code> olması ve
+<code>sum()</code> metodunun <code>int</code> döndürmesidir; <code>toplam</code> bu yüzden ilkel
+tiptir.</p>
+
+<p><code>var</code>'ın okunabilirliğe katkısı, tipin sağ tarafta açıkça göründüğü durumlarda
+yüksektir. <code>BufferedReader okuyucu = new BufferedReader(...)</code> yerine
+<code>var okuyucu = new BufferedReader(...)</code> yazmak satırı kısaltır ve gereksiz tekrarı
+kaldırır. Buna karşılık <code>var sonuc = servis.hedefiGetir();</code> satırında tip görünmez;
+okuyucu, <code>hedefiGetir</code> imzasına bakmadan <code>sonuc</code> üzerinde hangi metotları
+çağırabileceğini bilemez. Ekip kuralı şu olmalıdır: tipi sağ taraftan anlamak için IDE'ye veya başka
+bir dosyaya bakmak gerekiyorsa <code>var</code> kullanmayın.</p>
+
+<p>Jeneriklerde <code>var</code> ile elmas operatörünün birleşimi beklenmedik sonuç verir. Java 10
+öncesinde <code>var liste = new ArrayList&lt;&gt;();</code> yazıldığında çıkarılan tip
+<code>ArrayList&lt;Object&gt;</code> olur; çünkü hedef tip yoktur ve elmas operatörü
+<code>Object</code>'e düşer. Java 10 sonrasında da bu davranış değişmedi. Bu yüzden jenerik
+koleksiyonlarda ya tip argümanını açıkça yazın ya da <code>List&lt;String&gt; liste = new
+ArrayList&lt;&gt;();</code> biçimini koruyun. Aksi hâlde <code>liste.add("metin")</code> derlenir
+ama listeyi tüketen kodda beklenmeyen dönüşümler doğar.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p><code>var</code> ile anonim sınıf kullanmak, değişkenin tipini anonim sınıf yapar; bu tip dışarıdan
+adlandırılamadığı için değişkeni başka bir metoda parametre olarak geçiremezsiniz. Ayrıca
+<code>var</code> bir dizinin bileşen tipini değiştirmez: <code>var dizi = new int[3];</code> sonrası
+<code>dizi</code> hâlâ <code>int[]</code>'tir ve <code>dizi[0] = "x"</code> derlenmez. Bu iki nokta,
+<code>var</code>'ın "her şeyi kabul eden" bir tip olmadığını hatırlatır.</p>
+
+</div>
+
+<p>Tip çıkarımının derleme süresine etkisi vardır ama çalışma zamanına etkisi yoktur. Büyük kod
+tabanlarında aşırı <code>var</code> kullanımı, IDE'nin tip çözümlemesini yavaşlatabilir ve hata
+mesajlarını uzatabilir; çünkü derleyici, hatayı raporlarken çıkarılan uzun jenerik tipi yazar.
+Ölçülü kullanım, hem okunabilirlik hem derleme hızı açısından dengedir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> var için karar ölçütleri</p>
+<ul>
+<li>Sağ taraf yapıcı çağrısı ve tip açıkça görünüyor mu?</li>
+<li>Değişkenin adı tipi tahmin ettiriyor mu, yoksa <code>veri</code>, <code>sonuc</code> gibi belirsiz mi?</li>
+<li>Jenerik parametre kayboluyor mu; elmas operatörü <code>Object</code>'e mi düşüyor?</li>
+<li>Değişken bir API sınırını mı temsil ediyor; orada açık tip daha mı okunur?</li>
+</ul>
+</div>
+
+</section>
+<section id="konu-8">
+<h2>8. İlkel Tipler, Sarmalayıcılar ve Kutulama</h2>
+
+<p>Java'da sekiz ilkel tip vardır ve her birinin bellekte sabit bir genişliği bulunur: <code>byte</code>
+8 bit, <code>short</code> 16, <code>int</code> 32, <code>long</code> 64, <code>float</code> 32,
+<code>double</code> 64, <code>char</code> 16 ve <code>boolean</code> JVM'e göre 1 bit olarak
+tanımlanır ama pratikte bir bayt veya dört bayt yer kaplar. İlkel tipler nesne değildir; değerleri
+yığında veya nesne içinde doğrudan durur. Bu yüzden bir <code>int</code> dizisi, aynı sayıda
+<code>Integer</code> nesnesinden çok daha az bellek kullanır.</p>
+
+<p>Her ilkel tipin bir sarmalayıcı sınıfı vardır: <code>Byte</code>, <code>Short</code>,
+<code>Integer</code>, <code>Long</code>, <code>Float</code>, <code>Double</code>,
+<code>Character</code>, <code>Boolean</code>. Jenerikler ilkel tip kabul etmediği için
+<code>List&lt;int&gt;</code> yazamazsınız; <code>List&lt;Integer&gt;</code> yazarsınız. Otomatik
+kutulama (autoboxing), <code>int</code> değerini <code>Integer</code>'a çevirmeyi sizin yerinize
+yapar; ters yöne kutudan çıkarma (unboxing) denir. Kolaylık gibi görünen bu mekanizma iki ciddi
+tuzağı beraberinde getirir: kimlik karşılaştırması ve <code>null</code>.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.1 — İlkel tipler ve sarmalayıcıları</caption>
+<thead><tr><th>İlkel</th><th>Genişlik</th><th>Aralık</th><th>Sarmalayıcı</th></tr></thead>
+<tbody>
+<tr><td><code>byte</code></td><td>8 bit</td><td>-128 … 127</td><td><code>Byte</code></td></tr>
+<tr><td><code>short</code></td><td>16 bit</td><td>-32.768 … 32.767</td><td><code>Short</code></td></tr>
+<tr><td><code>int</code></td><td>32 bit</td><td>-2.147.483.648 … 2.147.483.647</td><td><code>Integer</code></td></tr>
+<tr><td><code>long</code></td><td>64 bit</td><td>-9,22 × 10<sup>18</sup> … 9,22 × 10<sup>18</sup></td><td><code>Long</code></td></tr>
+<tr><td><code>float</code></td><td>32 bit</td><td>≈ ±3,4 × 10<sup>38</sup>, 7 anlamlı basamak</td><td><code>Float</code></td></tr>
+<tr><td><code>double</code></td><td>64 bit</td><td>≈ ±1,8 × 10<sup>308</sup>, 15–16 basamak</td><td><code>Double</code></td></tr>
+<tr><td><code>char</code></td><td>16 bit</td><td>0 … 65.535 (UTF-16 kodu)</td><td><code>Character</code></td></tr>
+<tr><td><code>boolean</code></td><td>JVM'e bağlı</td><td><code>true</code> / <code>false</code></td><td><code>Boolean</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p><code>Integer</code> sınıfı -128 ile 127 arasındaki değerleri önbelleğe alır. Bu aralıkta
+<code>Integer.valueOf</code> her seferinde yeni nesne üretmez, aynı nesneyi döndürür. Sonuç,
+<code>==</code> karşılaştırmasının küçük sayılarda <code>true</code>, büyük sayılarda
+<code>false</code> dönmesi gibi görünüşte tutarsız bir davranıştır. Aşağıdaki program bunu
+gösteriyor.</p>
+
+<div class="kod-blok" id="b02_kutulama_tuzagi_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">KutulamaTuzagi.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> KutulamaTuzagi {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Integer</span> a = <span class="num">127</span>;
+        <span class="type">Integer</span> b = <span class="num">127</span>;
+        <span class="type">Integer</span> c = <span class="num">128</span>;
+        <span class="type">Integer</span> d = <span class="num">128</span>;
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"127 == 127 : "</span> + (a == b));
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"128 == 128 : "</span> + (c == d));
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"equals     : "</span> + c.<span class="fn">equals</span>(d));
+
+        <span class="type">Integer</span> bos = <span class="kontrol">null</span>;
+        <span class="kontrol">try</span> {
+            <span class="kw">int</span> deger = bos;
+            <span class="type">System</span>.out.<span class="fn">println</span>(deger);
+        } <span class="kontrol">catch</span> (<span class="type">NullPointerException</span> e) {
+            <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"kutudan cikarma null ile patladi"</span>);
+        }
+    }
+}</code></pre>
+</div>
+</div>
+
+<p>Çıktı sırasıyla <code>true</code>, <code>false</code>, <code>true</code> ve
+<code>kutudan cikarma null ile patladi</code> olur. İlk satır önbellek nedeniyle aynı nesneyi,
+üçüncü satır <code>equals</code> değer karşılaştırmasını gösterir. <code>c == d</code> satırı ise
+iki ayrı nesneyi karşılaştırdığı için <code>false</code> döner. Kural nettir: sarmalayıcılarda
+değer karşılaştırması için her zaman <code>equals</code> kullanın; <code>==</code> yalnızca
+<code>null</code> denetimi için uygundur. <code>Objects.equals(a, b)</code> her iki taraf
+<code>null</code> olabildiğinde daha güvenlidir.</p>
+
+<p><code>null</code> kutusundan çıkarma, üretimde en sık görülen <code>NullPointerException</code>
+kaynaklarından biridir. Bir <code>Map&lt;String, Integer&gt;</code> içinden gelen değeri doğrudan
+<code>int</code> değişkene atamak, anahtar yoksa patlar. Çözüm, önce <code>null</code> denetimi
+yapmak veya <code>getOrDefault</code> kullanmaktır. Benzer tuzak üçlü koşulda da vardır:
+<code>boolean bayrak = kosul ? true : null;</code> gibi bir ifade, <code>Boolean</code> döndürür ve
+kutudan çıkarma sırasında patlayabilir.</p>
+
+<p>Aşırı kutulama performansı da etkiler. Bir döngüde <code>Long toplam = 0L;</code> yazıp her
+adımda <code>toplam += i;</code> yapmak, her iterasyonda yeni bir <code>Long</code> nesnesi üretir.
+Milyonlarca elemanlı bir toplama işleminde bu, ölçülebilir çöp üretimi demektir. Aynı işlemi
+<code>long</code> ile yapmak hem daha hızlı hem daha az bellek kullanır. Koleksiyon zorunlu
+kılmıyorsa ilkel tipi tercih edin.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>Aşırı yüklenmiş metotlarda <code>f(int)</code> ve <code>f(Integer)</code> birlikte tanımlandığında,
+derleyici kutulama gerektirmeyen sürümü seçer. <code>null</code> geçildiğinde ise
+<code>f(Integer)</code> çağrılır; çünkü <code>null</code> ilkel tipe dönüşemez. Bu davranış bazen
+beklenen metodu değiştirir. Aşırı yükleme yerine farklı adlar kullanmak, bu belirsizliği ortadan
+kaldırır.</p>
+
+</div>
+
+<p><code>float</code> ve <code>double</code> ile para hesabı yapılmaz. İkili kesir gösterimi
+0,1 gibi ondalık değerleri tam temsil edemediği için <code>0.1 + 0.2</code> sonucu
+<code>0.30000000000000004</code> çıkar. Para için <code>BigDecimal</code> kullanılır ve yapıcıya
+<code>String</code> verilir: <code>new BigDecimal("19.99")</code>. <code>new
+BigDecimal(19.99)</code> yazmak, ikili gösterimdeki hatayı nesneye taşır. Karşılaştırma da
+<code>equals</code> değil <code>compareTo</code> ile yapılır, çünkü <code>equals</code> ölçeği
+(scale) de karşılaştırır ve <code>2.0</code> ile <code>2.00</code> farklı sayılır.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kutulama kontrol listesi</p>
+<ul>
+<li>Sarmalayıcı karşılaştırmasında <code>equals</code> veya <code>Objects.equals</code> kullanıldı mı?</li>
+<li><code>null</code> gelebilecek bir sarmalayıcı doğrudan ilkel tipe atanıyor mu?</li>
+<li>Sıcak döngüde gereksiz kutulama var mı?</li>
+<li>Para ve ölçü hesabında <code>BigDecimal</code> tercih edildi mi?</li>
+</ul>
+</div>
+
+</section>
+<section id="konu-9">
+<h2>9. Metin Birleştirme, Blok Metinler ve Biçimlendirme</h2>
+
+<p><code>String</code> değişmezdir; bir kez oluşturulan nesnenin içeriği değişmez. Bu tasarım,
+güvenlik ve eşzamanlılık açısından büyük kolaylık sağlar: bir metni başka bir metoda verdiğinizde
+onun değişmeyeceğinden emin olursunuz. Bedeli ise birleştirme maliyetidir. <code>a + b</code>
+işlemi yeni bir <code>String</code> üretir ve iki metnin içeriğini kopyalar. Döngü içinde
+birleştirme yapmak, karesel (O(n²)) bir maliyete dönüşür.</p>
+
+<p>Derleyici, tek bir ifadedeki birleştirmeyi <code>invokedynamic</code> ve
+<code>StringConcatFactory</code> üzerinden optimize eder; yani <code>"a" + b + c</code> ifadesi
+döngü dışında genellikle verimlidir. Sorun, döngünün <em>içinde</em> her adımda yeni bir metin
+üretilmesidir. Böyle durumlarda <code>StringBuilder</code> kullanılır; kapasitesi önceden
+kestirilebiliyorsa yapıcıya verilir ve yeniden boyutlandırma azaltılır.</p>
+
+<div class="kod-blok" id="b02_metin_birlestirme_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">MetinBirlestirme.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> MetinBirlestirme {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">StringBuilder</span> sb = <span class="kontrol">new</span> <span class="type">StringBuilder</span>(<span class="num">64</span>);
+        <span class="kontrol">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i &lt;= <span class="num">5</span>; i++) {
+            sb.<span class="fn">append</span>(i).<span class="fn">append</span>(<span class="str">"-"</span>);
+        }
+        sb.<span class="fn">setLength</span>(sb.<span class="fn">length</span>() - <span class="num">1</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(sb);
+
+        <span class="type">String</span> sql = <span class="str">"""
+                SELECT ad, soyad
+                FROM uyeler
+                WHERE aktif = true
+                ORDER BY soyad
+                """</span>;
+        <span class="type">System</span>.out.<span class="fn">println</span>(sql);
+
+        <span class="type">String</span> satir = <span class="str">"%-10s|%5d|%,.2f%n"</span>.<span class="fn">formatted</span>(<span class="str">"Kalem"</span>, <span class="num">3</span>, <span class="num">1234.5</span>);
+        <span class="type">System</span>.out.<span class="fn">print</span>(satir);
+    }
+}</code></pre>
+</div>
+</div>
+
+<p>Çıktının ilk satırı <code>1-2-3-4-5</code> olur. Blok metin, girintiyi otomatik olarak kırpar;
+kapanış üçlü tırnağı en soldaki satıra yerleştirmek, tüm satırların ortak girintisini belirler.
+Son satır ise <code>Kalem     |    3|1.234,50</code> biçiminde görünür; çünkü biçimlendirme
+varsayılan yerel ayarı (locale) kullanır. Aynı kod, ondalık ayırıcısı nokta olan bir makinede
+<code>1,234.50</code> üretir. Bu fark, testlerin makineden makineye kırılmasının yaygın bir
+nedenidir.</p>
+
+<p>Blok metinler Java 15 ile geldi ve üçlü tırnak arasında satır sonlarını korur. Kapanış
+ayırıcısından önce boşluk bırakırsanız girinti korunur; <code>\</code> ile satır sonunu
+birleştirebilir, <code>\s</code> ile satır sonundaki boşluğu koruyabilirsiniz. SQL, JSON ve HTML
+şablonlarında okunabilirliği ciddi biçimde artırır. Ancak blok metin bir şablon motoru değildir;
+değişken yerleştirme için <code>formatted</code> veya <code>String.format</code> gerekir. Java 21'de
+<code>String.formatted</code>, <code>String.format</code>'ın tersine çağıran nesne üzerinde çalışır
+ve aynı biçim belirteçlerini kabul eder.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.2 — Sık kullanılan biçim belirteçleri</caption>
+<thead><tr><th>Belirteç</th><th>Anlam</th><th>Örnek çıktı</th></tr></thead>
+<tbody>
+<tr><td><code>%s</code></td><td>Metin</td><td><code>Ankara</code></td></tr>
+<tr><td><code>%d</code></td><td>Tam sayı</td><td><code>42</code></td></tr>
+<tr><td><code>%05d</code></td><td>Beş haneye sıfırla doldur</td><td><code>00042</code></td></tr>
+<tr><td><code>%,d</code></td><td>Binlik ayırıcı</td><td><code>1.234.567</code></td></tr>
+<tr><td><code>%.2f</code></td><td>İki ondalık basamak</td><td><code>3,14</code></td></tr>
+<tr><td><code>%-10s</code></td><td>Sola yasla, 10 karakter</td><td><code>ad        </code></td></tr>
+<tr><td><code>%n</code></td><td>Platform satır sonu</td><td>satır sonu</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Yerel ayar sorunu yalnızca biçimlendirmede değil, büyük-küçük harf dönüşümünde de karşınıza
+çıkar. Türkçe yerel ayarında <code>"i".toUpperCase()</code> çağrısı <code>İ</code> üretir; İngilizce
+yerel ayarında <code>I</code>. Protokol alanları, HTTP başlıkları veya dosya uzantıları gibi
+dilden bağımsız metinlerde <code>toUpperCase(Locale.ROOT)</code> kullanmak gerekir. Aksi hâlde
+"i" içeren bir kullanıcı adı, sunucuda farklı bir anahtara dönüşür ve eşleşme bozulur.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p><code>String.format("%.2f", tutar)</code> çıktısını veritabanına veya makine tarafından okunacak
+bir dosyaya yazmak. Ondalık ayırıcı yerel ayara göre virgül olur ve ayrıştırıcı bunu binlik ayırıcı
+sanır. Makine tarafından tüketilecek metinlerde <code>Locale.ROOT</code> verin veya
+<code>BigDecimal.toPlainString()</code> kullanın.</p>
+
+</div>
+
+<p>Metin karşılaştırmasında <code>==</code> yerine <code>equals</code> kullanılır; <code>==</code>
+nesne kimliğini karşılaştırır. Dize havuzu (string pool) nedeniyle iki değişmez metin bazen aynı
+nesneyi paylaşır, bazen paylaşmaz; bu yüzden <code>==</code> sonucu güvenilmez. Sıralama için
+<code>compareTo</code>, büyük-küçük harf duyarsız karşılaştırma için
+<code>equalsIgnoreCase</code> veya <code>Collator</code> kullanılır. Türkçe sıralamada
+<code>Collator.getInstance(new Locale("tr", "TR"))</code> seçilmezse "ç", "c" ile "d" arasında
+değil, alfabenin sonunda sıralanır.</p>
+
+<p>Büyük metinlerde <code>split</code> ve düzenli ifadeler maliyetlidir. Aynı deseni döngü içinde
+yeniden derlemek yerine <code>Pattern</code> nesnesini bir kez oluşturup saklayın. Basit ayırma
+işlemlerinde <code>split</code> yerine <code>indexOf</code> ve <code>substring</code> daha hızlı
+olabilir; ama okunabilirlik ve doğruluk her zaman önce gelir. Ölçmeden optimize etmeyin.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Metin işleme kontrol listesi</p>
+<ul>
+<li>Döngü içinde <code>+=</code> yerine <code>StringBuilder</code> kullanıldı mı?</li>
+<li>Makine tarafından okunacak çıktıda <code>Locale.ROOT</code> belirtildi mi?</li>
+<li>Metin karşılaştırması <code>equals</code> ile mi yapılıyor?</li>
+<li>Düzenli ifade deseni döngü dışında bir kez mi derleniyor?</li>
+</ul>
+</div>
+
+</section>
+
+<section id="konu-10">
+<h2>10. Diziler: Tanımlama, Kopyalama ve Arama</h2>
+
+<p>Dizi, aynı tipte sabit sayıda öğeyi bitişik bellekte tutan yapıdır. Uzunluğu oluşturulurken
+belirlenir ve sonradan değiştirilemez; <code>dizi.length</code> bir alandır, metot değildir.
+Dizi bir nesnedir; değişken aslında bellekteki diziye bir referans taşır. Bu yüzden bir dizi
+değişkenini başkasına atamak kopya üretmez, aynı diziye ikinci bir ad verir. Java'da dizi
+indeksleri sıfırdan başlar; son geçerli indeks <code>length - 1</code>'dir.</p>
+
+<p>Tanımlamanın üç yaygın biçimi vardır: <code>int[] sayilar = new int[5];</code>,
+<code>int[] sayilar = {3, 7, 11};</code> ve <code>int sayilar[] = new int[5];</code>. Üçüncüsü
+C dilinden gelen bir alışkanlıktır ve okunabilirliği azaltır; köşeli parantez tipin parçası
+olarak yazılmalıdır. <code>new int[5]</code> tüm öğeleri sıfırla başlatır; nesne dizilerinde
+başlangıç değeri <code>null</code>'dır. İlkel dizilerde sıfır, "değer yok" anlamına gelmez;
+boş hücreleri ayırt etmek gerekiyorsa <code>Integer[]</code> ya da ayrı bir doluluk dizisi
+kullanılmalıdır.</p>
+
+<div class="kod-blok" id="dizi_islemleri_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">DiziIslemleri.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kontrol">import</span> java.util.Arrays;
+
+<span class="kontrol">public</span> <span class="kontrol">class</span> <span class="type">DiziIslemleri</span> {
+
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="kontrol">int</span>[] sayilar = {<span class="num">42</span>, <span class="num">7</span>, <span class="num">19</span>, <span class="num">3</span>, <span class="num">88</span>};
+
+        <span class="type">Arrays</span>.<span class="fn">sort</span>(sayilar);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="type">Arrays</span>.<span class="fn">toString</span>(sayilar));
+        <span class="kontrol">int</span> yer = <span class="type">Arrays</span>.<span class="fn">binarySearch</span>(sayilar, <span class="num">19</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"19 indeksi: "</span> + yer);
+
+        <span class="kontrol">int</span>[] kopya = <span class="kontrol">new</span> <span class="kontrol">int</span>[sayilar.length];
+        <span class="type">System</span>.<span class="fn">arraycopy</span>(sayilar, <span class="num">0</span>, kopya, <span class="num">0</span>, sayilar.length);
+        kopya[<span class="num">0</span>] = <span class="num">999</span>;
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Orijinal: "</span> + <span class="type">Arrays</span>.<span class="fn">toString</span>(sayilar));
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Kopya: "</span> + <span class="type">Arrays</span>.<span class="fn">toString</span>(kopya));
+
+        <span class="kontrol">int</span>[][] tablo = <span class="kontrol">new</span> <span class="kontrol">int</span>[<span class="num">3</span>][<span class="num">4</span>];
+        <span class="kontrol">for</span> (<span class="kontrol">int</span> i = <span class="num">0</span>; i &lt; tablo.length; i++) {
+            <span class="kontrol">for</span> (<span class="kontrol">int</span> j = <span class="num">0</span>; j &lt; tablo[i].length; j++) {
+                tablo[i][j] = i * <span class="num">10</span> + j;
+            }
+        }
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Satır 2: "</span> + <span class="type">Arrays</span>.<span class="fn">toString</span>(tablo[<span class="num">2</span>]));
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Derin: "</span> + <span class="type">Arrays</span>.<span class="fn">deepToString</span>(tablo));
+    }
+}</code></pre>
+</div>
+</div>
+
+<p>Çıktı: <code>[3, 7, 19, 42, 88]</code>, <code>19 indeksi: 2</code>, orijinal dizi değişmemiş
+hâliyle <code>[3, 7, 19, 42, 88]</code>, kopya <code>[999, 7, 19, 42, 88]</code>, satır 2
+<code>[20, 21, 22, 23]</code> ve tüm tablo. <code>Arrays.sort</code> diziyi yerinde sıralar;
+<code>binarySearch</code> yalnızca sıralı dizide doğru sonuç verir, aksi hâlde tanımsız bir
+indeks döndürebilir. <code>System.arraycopy</code> sığ kopya yapar: ilkel değerler kopyalanır,
+nesne referansları paylaşılır. İç içe dizilerde bu ayrım önemlidir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Dizi kopyalama yöntemleri</caption>
+<thead><tr><th>Yöntem</th><th>Kopya türü</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td><code>b = a</code></td><td>Kopya değil, takma ad</td><td>Aynı diziye iki referans</td></tr>
+<tr><td><code>a.clone()</code></td><td>Sığ kopya</td><td>En kısa yol</td></tr>
+<tr><td><code>Arrays.copyOf(a, n)</code></td><td>Sığ, boyut değiştirir</td><td>Uzatma/kısaltma</td></tr>
+<tr><td><code>System.arraycopy</code></td><td>Sığ, aralık kopyası</td><td>En hızlı genel yöntem</td></tr>
+<tr><td><code>Arrays.deepCopy</code> yok</td><td>—</td><td>Derin kopya elle yazılır</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>dizi.length()</code> yazmak derleme hatası verir; bu bir alandır. İkinci hata,
+<code>a == b</code> ile iki dizinin içeriğini karşılaştırmaktır; bu yalnızca aynı nesne mi
+sorusunu yanıtlar, içerik için <code>Arrays.equals</code> gerekir. Üçüncü hata, dizi
+değişkenini metoda geçirip metodun diziyi değiştirmeyeceğini sanmaktır; referans geçer,
+değişiklik görünür. Dördüncü hata, <code>binarySearch</code> öncesi sıralamayı atlamaktır.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Karar kontrol listesi</p>
+<ul>
+<li>Dizi boyutu sabit mi, dinamik liste mi gerekiyor?</li>
+<li>Kopya mı, takma ad mı istendiği net mi?</li>
+<li>Nesne dizilerinde sığ/derin kopya farkı düşünüldü mü?</li>
+<li>Arama öncesi sıralama yapıldı mı?</li>
+<li>İndeks sınırları döngü koşulunda doğru mu?</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Sekiz ilkel tip hangileridir ve hangi değerleri taşır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> byte, short, int, long tam sayı; float ve double ondalık; char tek UTF-16 birimi; boolean true/false. Para gibi kesinlik gerektiren değerlerde ilkel ondalık tip yerine BigDecimal kullanılır.</p>
+</details></div></div>
+
+<div class="soru"><p>2. String neden değişmez kabul edilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bir String nesnesi oluşturulduktan sonra içeriği değiştirilemez. Ekleme veya büyük harfe çevirme gibi işlemler yeni bir nesne üretir; bu yüzden sık değişen metinlerde StringBuilder tercih edilir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. == ile equals arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> == referansların aynı nesneyi gösterip göstermediğini, equals ise içeriğin eşit olup olmadığını karşılaştırır. Metinlerde içerik karşılaştırması için equals kullanılmalıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>4. 7 / 2 neden 3 verir, 3.5 elde etmek için ne yapılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İki işlenen de tam sayı olduğunda Java tamsayı bölmesi yapar ve ondalık kısmı atar. İşlenenlerden biri double'a dönüştürülürse sonuç 3.5 olur.</p>
+</details></div></div>
+
+<div class="soru"><p>5. switch ifadesinin ok biçimi hangi riski azaltır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her durumda break yazma zorunluluğunu kaldırır; böylece bir sonraki case'e istemeden düşme hatası ortadan kalkar. Ayrıca her dalın bir değer üretmesi derleyici tarafından denetlenir.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Kapsam ve gölgeleme neden tehlikelidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İç blokta aynı adla tanımlanan değişken dıştaki değişkeni gölgeler. Kod derlenir ama yanlış değişken güncellenebilir; bu da sessiz ve bulunması zor hatalara yol açar.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Değişkenler ve İlkel Tipler nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Java statik tipli bir dildir: her değişkenin tipi derleme sırasında bellidir ve sonradan değişmez.</p>
+</details></div></div>
+<div class="soru"><p>8. String ve Metin neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> String bir ilkel tip değil, nesnedir ve değişmez (immutable) niteliktedir.</p>
+</details></div></div>
+<div class="soru"><p>9. Operatörler ve Öncelik hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Java'da operatör önceliği C ailesiyle benzerdir: çarpma ve bölme, toplama ve çıkarmadan önce gelir; karşılaştırmalar mantıksal bağlaçlardan önce değerlendirilir.</p>
+</details></div></div>
+<div class="soru"><p>10. Koşullar konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Koşullar, programın karar noktalarıdır. if – else if – else zinciri, birbirini dışlayan durumlar için uygundur. switch ise tek bir değerin sınırlı sayıda sabit durumuna göre dallanır; Java 14.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Java&#x27;ya Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Java Nedir, Nerede Durur?</a></li><li><a href="bolum_01.html#konu-2">2. Derleme ve Çalışma Modeli</a></li><li><a href="bolum_01.html#konu-3">3. JDK, JRE ve JVM</a></li><li><a href="bolum_01.html#konu-4">4. İlk Program</a></li><li><a href="bolum_01.html#konu-5">5. Geliştirme Ortamı ve Araçlar</a></li><li><a href="bolum_01.html#konu-6">6. İlk Günün Kontrol Listesi</a></li><li><a href="bolum_01.html#konu-7">7. JVM Bellek Modeline Giriş</a></li><li><a href="bolum_01.html#konu-8">8. Sınıf Yükleme ve ClassLoader</a></li><li><a href="bolum_01.html#konu-9">9. Bayt Kodunu Okumak: javap</a></li><li><a href="bolum_01.html#konu-10">10. JDK 21 Kurulumu, PATH ve Araç Zinciri</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Dil Temelleri</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Değişkenler ve İlkel Tipler</a></li><li><a href="bolum_02.html#konu-2">2. String ve Metin</a></li><li><a href="bolum_02.html#konu-3">3. Operatörler ve Öncelik</a></li><li><a href="bolum_02.html#konu-4">4. Koşullar</a></li><li><a href="bolum_02.html#konu-5">5. Döngüler</a></li><li><a href="bolum_02.html#konu-6">6. Kapsam ve Tip Dönüşümü</a></li><li><a href="bolum_02.html#konu-7">7. var ve Tip Çıkarımı</a></li><li><a href="bolum_02.html#konu-8">8. İlkel Tipler, Sarmalayıcılar ve Kutulama</a></li><li><a href="bolum_02.html#konu-9">9. Metin Birleştirme, Blok Metinler ve Biçimlendirme</a></li><li><a href="bolum_02.html#konu-10">10. Diziler: Tanımlama, Kopyalama ve Arama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sınıflar ve Nesneler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sınıf Nedir, Nesne Nedir?</a></li><li><a href="#" data-kilit="1">2. Nesne Yaşam Döngüsü</a></li><li><a href="#" data-kilit="1">3. Kapsülleme</a></li><li><a href="#" data-kilit="1">4. Erişim Belirleyicileri</a></li><li><a href="#" data-kilit="1">5. Kalıtım</a></li><li><a href="#" data-kilit="1">6. Kompozisyon mu, Kalıtım mı?</a></li><li><a href="#" data-kilit="1">7. Küçük Bir Tasarım: Ödünç Kaydı</a></li><li><a href="#" data-kilit="1">8. equals ve hashCode Sözleşmesi</a></li><li><a href="#" data-kilit="1">9. Object Sınıfının Sözleşmesi: toString, clone ve getClass</a></li><li><a href="#" data-kilit="1">10. Statik Üyeler, Başlatma Sırası ve Değişmezlik</a></li><li><a href="#" data-kilit="1">11. Yapılandırıcılar, this ve Aşırı Yükleme</a></li><li><a href="#" data-kilit="1">12. İç Sınıflar, final ve Polimorfizmin Mekaniği</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Arayüzler ve Koleksiyonlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Soyutlama ve Sözleşme</a></li><li><a href="#" data-kilit="1">2. Arayüzler</a></li><li><a href="#" data-kilit="1">3. Soyut Sınıflar</a></li><li><a href="#" data-kilit="1">4. Koleksiyon Çerçevesi</a></li><li><a href="#" data-kilit="1">5. HashMap&#x27;in İç Yapısı</a></li><li><a href="#" data-kilit="1">6. Doğru Koleksiyonu Seçmek</a></li><li><a href="#" data-kilit="1">7. Küçük Bir Katalog</a></li><li><a href="#" data-kilit="1">8. Koleksiyon Karmaşıklıkları ve Seçim Ölçütleri</a></li><li><a href="#" data-kilit="1">9. Comparable ve Comparator ile Sıralama</a></li><li><a href="#" data-kilit="1">10. ConcurrentHashMap ve Eşzamanlı Koleksiyonlar</a></li><li><a href="#" data-kilit="1">11. Arayüzlerin Evrimi: default, static ve private Metotlar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İstisna Yönetimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hata Türleri</a></li><li><a href="#" data-kilit="1">2. try-catch-finally</a></li><li><a href="#" data-kilit="1">3. Kaynak Yönetimi</a></li><li><a href="#" data-kilit="1">4. Özel İstisna Sınıfları</a></li><li><a href="#" data-kilit="1">5. Yayma ve Sarmalama</a></li><li><a href="#" data-kilit="1">6. Üretimde Hata Sözleşmesi</a></li><li><a href="#" data-kilit="1">7. try-with-resources ve Bastırılmış İstisnalar</a></li><li><a href="#" data-kilit="1">8. İstisna Hiyerarşisi ve checked–unchecked Kararı</a></li><li><a href="#" data-kilit="1">9. Özel İstisna Tasarımı ve Hata Kataloğu</a></li><li><a href="#" data-kilit="1">10. Dosya ve Dizin İşlemleri: java.nio.file</a></li><li><a href="#" data-kilit="1">11. Bayt ve Karakter Akışları</a></li><li><a href="#" data-kilit="1">12. ZIP ve GZIP ile Sıkıştırma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Jenerikler, Lambda ve Stream</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Jenerikler</a></li><li><a href="#" data-kilit="1">2. Tip Silme ve Sınırlar</a></li><li><a href="#" data-kilit="1">3. Fonksiyonel Arayüzler</a></li><li><a href="#" data-kilit="1">4. Lambda İfadeleri</a></li><li><a href="#" data-kilit="1">5. Stream</a></li><li><a href="#" data-kilit="1">6. İşlem Hattı Tasarımı</a></li><li><a href="#" data-kilit="1">7. Optional ile Yokluğu Yönetmek</a></li><li><a href="#" data-kilit="1">8. Metot Referansları ve Fonksiyonel Bileşim</a></li><li><a href="#" data-kilit="1">9. Kolektörler, Gruplama ve Paralel Akışlar</a></li><li><a href="#" data-kilit="1">10. Joker Tipler ve PECS Kuralı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Hata Ayıklama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Piramidi</a></li><li><a href="#" data-kilit="1">2. JUnit 5 ile Birim Testi</a></li><li><a href="#" data-kilit="1">3. Parametreli Testler</a></li><li><a href="#" data-kilit="1">4. Hata Ayıklama</a></li><li><a href="#" data-kilit="1">5. Günlükleme</a></li><li><a href="#" data-kilit="1">6. Test Kültürü</a></li><li><a href="#" data-kilit="1">7. Mockito ile Sahte Bağımlılıklar</a></li><li><a href="#" data-kilit="1">8. Test Verisi, Geçici Dosyalar ve Kararlı Testler</a></li><li><a href="#" data-kilit="1">9. Kapsam Ölçümü ve Mutasyon Testi</a></li><li><a href="#" data-kilit="1">10. Onay Testleri ve Anlık Görüntü Doğrulaması</a></li><li><a href="#" data-kilit="1">11. Test Adlandırma, Yapı ve Okunabilirlik</a></li><li><a href="#" data-kilit="1">12. Uzak Hata Ayıklama ve Canlı Tanılama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bellek ve Koleksiyon Seçimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. JVM Bellek Modeli</a></li><li><a href="#" data-kilit="1">2. Çöp Toplayıcı</a></li><li><a href="#" data-kilit="1">3. Referans Türleri</a></li><li><a href="#" data-kilit="1">4. Koleksiyon Karmaşıklıkları</a></li><li><a href="#" data-kilit="1">5. Bellek Sızıntıları</a></li><li><a href="#" data-kilit="1">6. Ölçüm ve Profil</a></li><li><a href="#" data-kilit="1">7. Çöp Toplayıcı Aileleri: G1, ZGC ve Shenandoah</a></li><li><a href="#" data-kilit="1">8. Heap Dump ve Bellek Sızıntısı Analizi</a></li><li><a href="#" data-kilit="1">9. JFR ve GC Günlükleriyle Ölçüm</a></li><li><a href="#" data-kilit="1">10. Nesne Düzeni, Hizalama ve Boyut Ölçümü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Maven, Gradle ve Proje Yapısı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Standart Dizin Yapısı</a></li><li><a href="#" data-kilit="1">2. Maven</a></li><li><a href="#" data-kilit="1">3. Gradle</a></li><li><a href="#" data-kilit="1">4. Bağımlılık Kapsamları</a></li><li><a href="#" data-kilit="1">5. Sürüm Çakışmaları</a></li><li><a href="#" data-kilit="1">6. Profiller</a></li><li><a href="#" data-kilit="1">7. Paketler, import ve Java Platform Modül Sistemi</a></li><li><a href="#" data-kilit="1">8. JAR Üretimi, Manifest ve Çalıştırılabilir Paketler</a></li><li><a href="#" data-kilit="1">9. Artefakt Yayınlama ve Tüketici Sözleşmesi</a></li><li><a href="#" data-kilit="1">10. Maven Yaşam Döngüsü, Eklentiler ve Enforcer</a></li><li><a href="#" data-kilit="1">11. Gradle Kotlin DSL ve Sürüm Kataloğu</a></li><li><a href="#" data-kilit="1">12. Bağımlılık Çakışmalarını Çözme</a></li><li><a href="#" data-kilit="1">13. Lisans ve Yasal Uyum Denetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Katmanlı Mimari ve Spring Boot</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Katmanlar ve Sorumluluk</a></li><li><a href="#" data-kilit="1">2. Bağımlılık Yönü</a></li><li><a href="#" data-kilit="1">3. Spring Boot&#x27;a Giriş</a></li><li><a href="#" data-kilit="1">4. Denetleyici ve Servis</a></li><li><a href="#" data-kilit="1">5. Servis Katmanı</a></li><li><a href="#" data-kilit="1">6. Veri Erişimi ve ORM</a></li><li><a href="#" data-kilit="1">7. Uçtan Uca Bir İstek</a></li><li><a href="#" data-kilit="1">8. Yapılandırma: application.yml ve @ConfigurationProperties</a></li><li><a href="#" data-kilit="1">9. Spring Boot Test Dilimleri ve Testcontainers</a></li><li><a href="#" data-kilit="1">10. Actuator, Sağlık Uçları ve Üretim Ayarları</a></li><li><a href="#" data-kilit="1">11. @Transactional Sınırları ve Tuzakları</a></li><li><a href="#" data-kilit="1">12. Projeksiyonlar, N+1 ve Sorgu Verimliliği</a></li><li><a href="#" data-kilit="1">13. Yerel Geliştirme Döngüsü ve Sıcak Yeniden Yükleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Eşzamanlılık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İş Parçacıkları</a></li><li><a href="#" data-kilit="1">2. Yarış Koşulu</a></li><li><a href="#" data-kilit="1">3. Senkronizasyon</a></li><li><a href="#" data-kilit="1">4. Kilitler</a></li><li><a href="#" data-kilit="1">5. Yürütücü Havuzları</a></li><li><a href="#" data-kilit="1">6. CompletableFuture</a></li><li><a href="#" data-kilit="1">7. Sanal İş Parçacıkları</a></li><li><a href="#" data-kilit="1">8. Atomik Türler ve Senkronizörler</a></li><li><a href="#" data-kilit="1">9. ThreadLocal, Kapsam ve Yapılandırılmış Eşzamanlılık</a></li><li><a href="#" data-kilit="1">10. Üretici-Tüketici Deseni ve Eşzamanlı Koleksiyonlar</a></li><li><a href="#" data-kilit="1">11. Thread Dump ile Kilit Analizi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Derleme, Test ve Paketleme Hattı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sürekli Tümleştirme</a></li><li><a href="#" data-kilit="1">2. Test Kapsamı</a></li><li><a href="#" data-kilit="1">3. Statik Analiz</a></li><li><a href="#" data-kilit="1">4. Paketleme ve Sürümleme</a></li><li><a href="#" data-kilit="1">5. Sırlar ve Ortam</a></li><li><a href="#" data-kilit="1">6. Hattı Teşhis Etmek</a></li><li><a href="#" data-kilit="1">7. GitHub Actions ile Derleme Hattı</a></li><li><a href="#" data-kilit="1">8. Konteyner İmajı: Jib, Katmanlar ve Küçük Taban İmajlar</a></li><li><a href="#" data-kilit="1">9. SBOM, İmzalama ve Tedarik Zinciri Güvenliği</a></li><li><a href="#" data-kilit="1">10. Tekrarlanabilir Derleme ve Önbellek</a></li><li><a href="#" data-kilit="1">11. Sürüm Notları ve Değişiklik Günlüğü Otomasyonu</a></li><li><a href="#" data-kilit="1">12. Ortam Yapılandırması ve Yapılandırma Kayması</a></li><li><a href="#" data-kilit="1">13. Artefakt Saklama ve Sürüm Arşivi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Tasarım İlkeleri ve Desenler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tek Sorumluluk ve Açık–Kapalı</a></li><li><a href="#" data-kilit="1">2. Arayüz Ayrımı ve Tersine Çevirme</a></li><li><a href="#" data-kilit="1">3. Record ile Değişmez Veri</a></li><li><a href="#" data-kilit="1">4. Strateji ve Fabrika</a></li><li><a href="#" data-kilit="1">5. Dekoratör ve Sarmalama</a></li><li><a href="#" data-kilit="1">6. Desenleri Ölçülü Kullanmak</a></li><li><a href="#" data-kilit="1">7. Builder ile Karmaşık Nesne Kurulumu</a></li><li><a href="#" data-kilit="1">8. Gözlemci, Şablon Metot ve Adaptör</a></li><li><a href="#" data-kilit="1">9. Bağımlılık Enjeksiyonunu Elle Kurmak</a></li><li><a href="#" data-kilit="1">10. Null Object ve Özel Durum Nesnesi</a></li><li><a href="#" data-kilit="1">11. Özellik Bayrakları ve Kademeli Açılış</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Dayanıklılık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Katman Bazlı Hata Yönetimi</a></li><li><a href="#" data-kilit="1">2. Geçici ve Kalıcı Hatalar</a></li><li><a href="#" data-kilit="1">3. Yeniden Deneme</a></li><li><a href="#" data-kilit="1">4. Devre Kesici</a></li><li><a href="#" data-kilit="1">5. Zaman Aşımı ve Geri Çekilme</a></li><li><a href="#" data-kilit="1">6. Kaynak Dayanıklılığı</a></li><li><a href="#" data-kilit="1">7. İdempotency Anahtarları</a></li><li><a href="#" data-kilit="1">8. Bulkhead ve Kaynak İzolasyonu</a></li><li><a href="#" data-kilit="1">9. Kaos Mühendisliği ve Tatbikat</a></li><li><a href="#" data-kilit="1">10. Yedek Yanıt ve Önbellekle Dayanıklılık</a></li><li><a href="#" data-kilit="1">11. Zaman Aşımı Bütçesi ve Deadline Yayılımı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Web Servisleri ve Doğrulama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kaynak Odaklı Tasarım</a></li><li><a href="#" data-kilit="1">2. Durum Kodları</a></li><li><a href="#" data-kilit="1">3. İstek Doğrulama</a></li><li><a href="#" data-kilit="1">4. İşlem Sınırları</a></li><li><a href="#" data-kilit="1">5. Eşzamanlılık Denetimi</a></li><li><a href="#" data-kilit="1">6. Sürümleme ve Sayfalama</a></li><li><a href="#" data-kilit="1">7. OpenAPI Sözleşmesi ve İstemci Üretimi</a></li><li><a href="#" data-kilit="1">8. Problem Details ile Standart Hata Gövdesi</a></li><li><a href="#" data-kilit="1">9. REST ve gRPC: Ne Zaman Hangisi</a></li><li><a href="#" data-kilit="1">10. HTTP Önbellekleme: ETag ve Koşullu İstekler</a></li><li><a href="#" data-kilit="1">11. Dosya Yükleme ve Çok Parçalı İstekler</a></li><li><a href="#" data-kilit="1">12. İçerik Müzakere ve API Sürümleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Güvenlik</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kimlik ve Yetki</a></li><li><a href="#" data-kilit="1">2. Parola ve Oturum</a></li><li><a href="#" data-kilit="1">3. Yetkilendirme</a></li><li><a href="#" data-kilit="1">4. Girdi Güvenliği</a></li><li><a href="#" data-kilit="1">5. Sırlar ve Günlükler</a></li><li><a href="#" data-kilit="1">6. Sürekli Güvenlik</a></li><li><a href="#" data-kilit="1">7. OAuth 2.1 ve JWT ile Token Tabanlı Kimlik</a></li><li><a href="#" data-kilit="1">8. CSRF, CORS ve Güvenlik Başlıkları</a></li><li><a href="#" data-kilit="1">9. Bağımlılık Güvenliği ve CVE Yönetimi</a></li><li><a href="#" data-kilit="1">10. Sır Yönetimi, mTLS ve Anahtar Rotasyonu</a></li><li><a href="#" data-kilit="1">11. Güvenlik Günlükleri ve Denetim İzi</a></li><li><a href="#" data-kilit="1">12. Üçüncü Taraf ve Tedarikçi Riski</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dağıtım ve İzleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yapıt ve Ortam</a></li><li><a href="#" data-kilit="1">2. JVM Ayarları</a></li><li><a href="#" data-kilit="1">3. Sağlık Kontrolü ve Yayın</a></li><li><a href="#" data-kilit="1">4. Gözlemlenebilirlik</a></li><li><a href="#" data-kilit="1">5. Geri Alma</a></li><li><a href="#" data-kilit="1">6. Kesinti Anında Sıra</a></li><li><a href="#" data-kilit="1">7. OpenTelemetry ile Dağıtık İzleme</a></li><li><a href="#" data-kilit="1">8. Prometheus Metrikleri ve Uyarı Kuralları</a></li><li><a href="#" data-kilit="1">9. Mavi-Yeşil ve Kanarya Yayın</a></li><li><a href="#" data-kilit="1">10. Kubernetes Probe&#x27;ları, Kaynak Limitleri ve JVM Uyumu</a></li><li><a href="#" data-kilit="1">11. Kapasite Planı ve Otomatik Ölçekleme</a></li><li><a href="#" data-kilit="1">12. Olay Müdahalesi ve Runbook Disiplini</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ekip Çalışması ve Kod Kalitesi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Teslim Döngüsü</a></li><li><a href="#" data-kilit="1">2. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">3. Adlandırma ve Biçim</a></li><li><a href="#" data-kilit="1">4. Teknik Borç</a></li><li><a href="#" data-kilit="1">5. Dokümantasyon</a></li><li><a href="#" data-kilit="1">6. Bilgi Paylaşımı</a></li><li><a href="#" data-kilit="1">7. Sürüm Kontrolü ve Dal Stratejisi</a></li><li><a href="#" data-kilit="1">8. Olay İncelemesi ve Öğrenme</a></li><li><a href="#" data-kilit="1">9. Kod Sahipliği ve Asenkron İletişim</a></li><li><a href="#" data-kilit="1">10. Javadoc: API Belgesini Koddan Üretmek</a></li><li><a href="#" data-kilit="1">11. Kod Metrikleri ve Teknik Borcun Ölçülmesi</a></li><li><a href="#" data-kilit="1">12. Yeni Geliştirici Katılımı ve İlk Hafta</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Kütüphane Sistemi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam ve Kabul Ölçütleri</a></li><li><a href="#" data-kilit="1">2. Paket Yapısı</a></li><li><a href="#" data-kilit="1">3. Katman Sözleşmeleri</a></li><li><a href="#" data-kilit="1">4. Test Planı</a></li><li><a href="#" data-kilit="1">5. Teslim</a></li><li><a href="#" data-kilit="1">6. Riskler ve Önlemler</a></li><li><a href="#" data-kilit="1">7. Veritabanı Şeması ve Flyway ile Göç</a></li><li><a href="#" data-kilit="1">8. Yetkilendirme: Rol, Kaynak ve Kural</a></li><li><a href="#" data-kilit="1">9. Teslim Sonrası Bakım ve Hizmet Düzeyi</a></li><li><a href="#" data-kilit="1">10. Kabul Testleri ve Devreye Alma</a></li><li><a href="#" data-kilit="1">11. Veri Taşıma ve Kesintisiz Geçiş</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürdürülebilir Java</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sürdürülebilirlik Nedir?</a></li><li><a href="#" data-kilit="1">2. Sürüm Geçişleri</a></li><li><a href="#" data-kilit="1">3. Bağımlılık Bakımı</a></li><li><a href="#" data-kilit="1">4. Uçtan Uca Örnek</a></li><li><a href="#" data-kilit="1">5. Karmaşıklığı Denetlemek</a></li><li><a href="#" data-kilit="1">6. Sürekli Öğrenme</a></li><li><a href="#" data-kilit="1">7. Java 21&#x27;den Java 25&#x27;e: Sürüm Politikası ve Yenilikler</a></li><li><a href="#" data-kilit="1">8. Kayıtlar, Kapalı Tipler ve Desen Eşleme</a></li><li><a href="#" data-kilit="1">9. Kademeli Modernleştirme ve Ölçüm</a></li><li><a href="#" data-kilit="1">10. Java Ekosistemi ve Öğrenme Yolu</a></li><li><a href="#" data-kilit="1">11. Performans Kültürü ve Ölçüme Dayalı Karar</a></li><li><a href="#" data-kilit="1">12. Sürdürülebilirlik Göstergeleri ve Yıllık Değerlendirme</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Java ile Yazılım Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

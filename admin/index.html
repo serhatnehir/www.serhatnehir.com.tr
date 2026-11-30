@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Kitap Yönetimi | Serhat Nehir</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../kitaplik/ortak/sn.png" type="image/png">
+<style>
+:root{
+  --vurgu:#2f6fed;--vurgu-koyu:#1d4ed8;--metin:#101828;--soluk:#5b6472;
+  --cizgi:#e3e7ee;--yuzey:#fff;--arka:#f4f6fa;--basari:#12805c;--uyari:#b45309;--hata:#b42318;
+  --golge:0 8px 26px rgba(16,24,40,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--arka);color:var(--metin);
+  font-family:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--cizgi)}
+.ic{max-width:1180px;margin:0 auto;padding:.8rem 1.1rem;display:flex;gap:.9rem;align-items:center;flex-wrap:wrap}
+.marka{display:flex;align-items:center;gap:.55rem;font-weight:700;text-decoration:none;color:inherit;margin-right:auto}
+.marka img{width:34px;height:34px;border-radius:50%}
+.marka small{display:block;font-weight:500;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soluk)}
+button,.dugme{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--cizgi);
+  background:#fff;color:var(--metin);padding:.52rem .85rem;font-weight:600;font-size:.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:.35rem}
+button:hover,.dugme:hover{border-color:var(--vurgu);color:var(--vurgu-koyu)}
+button.birincil{background:var(--vurgu);border-color:var(--vurgu);color:#fff}
+button.birincil:hover{background:var(--vurgu-koyu);color:#fff}
+button.tehlike:hover{border-color:var(--hata);color:var(--hata)}
+main{max-width:1180px;margin:0 auto;padding:1.2rem 1.1rem 4rem}
+.komut{background:#fff;border:1px solid var(--cizgi);border-radius:14px;padding:1rem 1.1rem;margin-bottom:1rem;box-shadow:var(--golge)}
+.komut h1{margin:.1rem 0 .35rem;font-size:1.18rem}
+.komut p{margin:.25rem 0;color:var(--soluk);font-size:.88rem}
+.komut code{background:#eef2fb;border-radius:5px;padding:.1rem .35rem;font-size:.85em}
+.arac{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:.8rem}
+.arac input[type="search"]{flex:1;min-width:220px;font:inherit;padding:.55rem .8rem;border:1px solid var(--cizgi);border-radius:9px}
+.rozet{display:inline-block;border-radius:999px;padding:.16rem .55rem;font-size:.72rem;font-weight:700}
+.rozet--var{background:#e7f6ef;color:var(--basari)}
+.rozet--yok{background:#fdf0e6;color:var(--uyari)}
+.liste{display:flex;flex-direction:column;gap:.6rem}
+.satir{background:#fff;border:1px solid var(--cizgi);border-radius:12px;padding:.7rem .85rem;
+  display:grid;grid-template-columns:auto 44px minmax(150px,1fr) minmax(240px,2fr);gap:.85rem;align-items:center;
+  transition:border-color .15s,box-shadow .15s,opacity .15s}
+.satir.uzerinde{border-color:var(--vurgu);box-shadow:0 0 0 3px rgba(47,111,237,.16)}
+.satir.suruklenen{opacity:.45}
+.tut{display:flex;flex-direction:column;gap:.2rem;align-items:center}
+.tut .kulp{cursor:grab;font-size:1.05rem;color:#98a2b3;line-height:1;user-select:none}
+.tut .kulp:active{cursor:grabbing}
+.tut .no{font-size:.68rem;color:#98a2b3;font-variant-numeric:tabular-nums}
+.tut button{padding:.16rem .4rem;font-size:.66rem;border-radius:6px;line-height:1}
+.satir img{width:44px;height:62px;object-fit:cover;border-radius:6px;border:1px solid var(--cizgi)}
+.ad{min-width:0}
+.ad strong{display:block;font-size:.9rem;line-height:1.3}
+.ad span{font-size:.76rem;color:var(--soluk)}
+.ad .baglantilar{margin-top:.3rem;display:flex;gap:.35rem;flex-wrap:wrap}
+.ad .baglantilar a{font-size:.72rem;color:var(--vurgu-koyu);text-decoration:none}
+.ad .baglantilar a:hover{text-decoration:underline}
+.alanlar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.alan{display:flex;flex-direction:column;gap:.18rem;min-width:0}
+.alan label{font-size:.68rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--soluk);display:flex;justify-content:space-between;align-items:center}
+.alan label .temizle{border:0;background:none;color:#98a2b3;padding:0 .1rem;font-size:.68rem;font-weight:600}
+.alan label .temizle:hover{color:var(--hata)}
+.alan input{font:inherit;font-size:.76rem;padding:.42rem .5rem;border:1px solid var(--cizgi);border-radius:7px;width:100%;min-width:0}
+.alan input:focus{outline:2px solid rgba(47,111,237,.35);outline-offset:1px;border-color:var(--vurgu)}
+.alan input.dolu{background:#f3f8ff;border-color:#c7d9fb}
+.bos{color:var(--soluk);text-align:center;padding:2rem 1rem}
+.durum{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(1.5rem);opacity:0;
+  background:#101828;color:#fff;padding:.6rem 1rem;border-radius:10px;font-size:.85rem;pointer-events:none;transition:.25s;z-index:50}
+.durum.acik{opacity:1;transform:translateX(-50%) translateY(0)}
+.yardim{margin-top:1.4rem;background:#fff;border:1px dashed var(--cizgi);border-radius:12px;padding:1rem 1.1rem}
+.yardim h2{font-size:.95rem;margin:0 0 .5rem}
+.yardim ol{margin:0;padding-left:1.2rem;color:var(--soluk);font-size:.85rem}
+.yardim li{margin:.25rem 0}
+@media (max-width:860px){
+  .satir{grid-template-columns:auto 40px 1fr;grid-template-areas:"tut kap ad" "alan alan alan"}
+  .tut{grid-area:tut}.satir img{grid-area:kap}.ad{grid-area:ad}.alanlar{grid-area:alan;grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="ic">
+<a class="marka" href="../index.html"><img src="../kitaplik/ortak/sn.png" alt=""><span>Serhat Nehir<small>Kitap Yönetimi</small></span></a>
+<button class="birincil" id="indir" type="button">JSON indir</button>
+<label class="dugme" for="yukle">JSON yükle</label>
+<input id="yukle" type="file" accept="application/json,.json" hidden>
+<button id="sifirla" class="tehlike" type="button">Sıfırla</button>
+<a class="dugme" href="../index.html">Siteye dön</a>
+</div>
+</header>
+
+<main>
+<section class="komut">
+<h1>Kitapları sırala ve satın alma bağlantılarını yönet</h1>
+<p>Satırları sürükleyerek veya <strong>↑ ↓</strong> düğmeleriyle sırayı değiştir. Bir mağaza alanını boş bırakırsan o mağaza sitede <strong>hiç görünmez</strong>. Yalnızca doldurduğun bağlantılar yayınlanır.</p>
+<p>Değişiklikler otomatik olarak bu tarayıcıda saklanır. Kalıcı olması için <strong>JSON indir</strong> ile dosyayı kaydet, <code>kitaplik-araci/veri.json</code> olarak yerleştir ve <code>node kitaplik-araci/uret.js</code> komutunu çalıştır.</p>
+<div class="arac">
+<input type="search" id="ara" placeholder="Kitap adı veya kategori ara…" aria-label="Kitap ara">
+<span id="ozet" class="rozet rozet--var"></span>
+</div>
+</section>
+
+<div class="liste" id="liste"></div>
+<p class="bos" id="bos" hidden>Eşleşen kitap yok.</p>
+
+<section class="yardim">
+<h2>Nasıl yayınlanır?</h2>
+<ol>
+<li>Bu sayfada sırayı ve bağlantıları düzenle.</li>
+<li><strong>JSON indir</strong> düğmesine bas. İnen dosyanın adı <code>veri.json</code>.</li>
+<li>Dosyayı <code>C:\dev\www.serhatnehir.com.tr\kitaplik-araci\veri.json</code> olarak kaydet (varsa üzerine yaz).</li>
+<li>Terminalde <code>node kitaplik-araci/uret.js</code> çalıştır. Site, kitaplık sayfaları ve bu panel yeniden üretilir.</li>
+<li>Değişiklikleri git ile commit’leyip yayına al.</li>
+</ol>
+</section>
+</main>
+
+<div class="durum" id="durum" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var TEMEL = [{"slug":"yapay_zekaya_giris","ad":"Yapay Zekaya Giriş","kategori":"Veri Bilimi ve Yapay Zeka","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=ZCk1EgAAQBAJ","kobo":"","apple":""}},{"slug":"yapay_zekada_kolaylastirici_araclar","ad":"Yapay Zekâda Kolaylaştırıcı Araçlar","kategori":"Veri Bilimi ve Yapay Zeka","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=ucwyEgAAQBAJ","kobo":"","apple":""}},{"slug":"derin_ogrenme","ad":"Derin Öğrenme","kategori":"Veri Bilimi ve Yapay Zeka","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=cLcxEgAAQBAJ","kobo":"","apple":""}},{"slug":"makine_ogrenimi","ad":"Makine Öğrenimi","kategori":"Veri Bilimi ve Yapay Zeka","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=_KDPEQAAQBAJ","kobo":"","apple":""}},{"slug":"yapay_zeka","ad":"Yapay Zeka","kategori":"Veri Bilimi ve Yapay Zeka","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=dLcxEgAAQBAJ","kobo":"","apple":""}},{"slug":"programlamaya_giris_algoritmalar","ad":"Programlamaya Giriş: Algoritmalar ve Akış Şemaları","kategori":"Programlama Dilleri","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=C9mTDwAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/programlamaya-giris-algoritmalar-ve-aks-semalar","apple":""}},{"slug":"algoritmalar_ve_programlama","ad":"Algoritmalar ve Programlama","kategori":"Programlama Dilleri","bolum":17,"magaza":{"google":"https://play.google.com/store/books/details?id=MaDPEQAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/programlamaya-giris-algoritmalar-ve-aks-semalar","apple":""}},{"slug":"veri_yapilari","ad":"Veri Yapıları","kategori":"Veri ve Sistem","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=3xIuEAAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/veri-yaplar","apple":""}},{"slug":"react_ile_web_gelistirme","ad":"React ile Web Geliştirme","kategori":"Web Geliştirme","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=hGBYEAAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/react-ile-web-programlama","apple":""}},{"slug":"angular_ile_web_gelistirme","ad":"Angular ile Web Geliştirme","kategori":"Web Geliştirme","bolum":18,"magaza":{"google":"https://play.google.com/store/books/details?id=KKHPEQAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/angular-ile-web-programlama","apple":""}},{"slug":"java_ile_yazilim_gelistirme","ad":"Java ile Yazılım Geliştirme","kategori":"Programlama Dilleri","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=OKHPEQAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/java-ile-nesneye-yonelik-programlama","apple":""}},{"slug":"c_ile_yazilim_gelistirme","ad":"C# ile Yazılım Geliştirme","kategori":"Programlama Dilleri","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=HqHPEQAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/c-ile-nesneye-yonelik-programlama","apple":""}},{"slug":"python_ile_yazilim_gelistirme","ad":"Python ile Yazılım Geliştirme","kategori":"Programlama Dilleri","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=PKHPEQAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/python-ile-programlama","apple":""}},{"slug":"delphi_ile_programlama","ad":"Borland Delphi ile Programlama","kategori":"Programlama Dilleri","bolum":9,"magaza":{"google":"https://play.google.com/store/books/details?id=DdmTDwAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/borland-delphi-ile-programlama","apple":""}},{"slug":"visual_basic_ile_programlama","ad":"Microsoft Visual Basic ile Programlama","kategori":"Programlama Dilleri","bolum":8,"magaza":{"google":"https://play.google.com/store/books/details?id=U9mTDwAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/microsoft-visual-basic-ile-programlama","apple":""}},{"slug":"office_programlari_kullanimi","ad":"Office Programları Kullanımı","kategori":"Ofis ve Tasarım","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=yRIuEAAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/office-programlar-kullanm","apple":""}},{"slug":"ileri_excel_kullanimi","ad":"İleri Excel Kullanımı","kategori":"Ofis ve Tasarım","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=nsn1EAAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/leri-excel-kullanm","apple":""}},{"slug":"komut_istemi_kullanimi","ad":"Komut İstemi Kullanımı","kategori":"Veri ve Sistem","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=oMn1EAAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/komut-stemi-kullanm","apple":""}},{"slug":"python_ile_veri_bilimi","ad":"Python ile Veri Bilimi","kategori":"Veri Bilimi ve Yapay Zeka","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=1xIuEAAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/python-ile-veri-bilimi-1","apple":""}},{"slug":"veri_ambari_ve_veri_madenciligi","ad":"Veri Ambarı ve Veri Madenciliği","kategori":"Veri Bilimi ve Yapay Zeka","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=3RIuEAAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/veri-ambar-ve-veri-madenciligi","apple":""}},{"slug":"veri_tabani_tasarimi","ad":"Veri Tabanı Tasarımı","kategori":"Veri ve Sistem","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=2xIuEAAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/sql-server-2019-veri-taban","apple":""}},{"slug":"yazilimcilar_icin_ingilizce","ad":"Yazılımcılar için İngilizce","kategori":"Matematik ve Dil","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=IWb1EAAAQBAJ","kobo":"","apple":""}},{"slug":"yazilimcilar_icin_matematik","ad":"Yazılımcılar için Matematik","kategori":"Matematik ve Dil","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=PqHPEQAAQBAJ","kobo":"","apple":""}},{"slug":"web_tasarimi_ve_kodlama","ad":"Web Tasarımı ve Kodlama","kategori":"Web Geliştirme","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=DcVvEAAAQBAJ","kobo":"","apple":""}},{"slug":"php_ve_mysql_ile_web_gelistirme","ad":"PHP & MySQL ile Web Geliştirme","kategori":"Web Geliştirme","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=OqHPEQAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/php-mysql-ile-web-programlama","apple":""}},{"slug":"grafik_tasarimi","ad":"Grafik Tasarımı","kategori":"Ofis ve Tasarım","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=Y8f0EAAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/coreldraw-ile-grafik-tasarm","apple":""}},{"slug":"windows_11_kullanimi","ad":"Windows 11 Kullanımı","kategori":"İşletim Sistemleri","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=jEoyEgAAQBAJ","kobo":"","apple":""}},{"slug":"yazilim_testi","ad":"Yazılım Testi","kategori":"Yazılım Mühendisliği","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=gkoyEgAAQBAJ","kobo":"","apple":""}},{"slug":"siber_guvenlik","ad":"Siber Güvenlik","kategori":"Güvenlik","bolum":20,"magaza":{"google":"https://play.google.com/store/books/details?id=ikoyEgAAQBAJ","kobo":"","apple":""}},{"slug":"bilgisayar_kullanimi","ad":"Bilgisayar Kullanımı","kategori":"Veri ve Sistem","bolum":5,"magaza":{"google":"https://play.google.com/store/books/details?id=l-WTDwAAQBAJ","kobo":"https://www.kobo.com/tr/tr/ebook/bilgisayar-sletmenligi","apple":""}}];
+  var ANAHTAR = "sn-admin-veri";
+  var MAGAZALAR = [
+    ["google", "Google Play Kitap"],
+    ["kobo", "Kobo"],
+    ["apple", "Apple Books"]
+  ];
+
+  function kopyala(v) { return JSON.parse(JSON.stringify(v)); }
+  function depoOku() {
+    try {
+      var ham = localStorage.getItem(ANAHTAR);
+      return ham ? JSON.parse(ham) : null;
+    } catch (e) { return null; }
+  }
+  function depoYaz(v) {
+    try { localStorage.setItem(ANAHTAR, JSON.stringify(v)); } catch (e) {}
+  }
+  function durum(metin) {
+    var d = document.getElementById("durum");
+    d.textContent = metin;
+    d.classList.add("acik");
+    clearTimeout(durum.zaman);
+    durum.zaman = setTimeout(function () { d.classList.remove("acik"); }, 2200);
+  }
+  function kacis(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function urlGecerli(deger) {
+    var s = String(deger || "").trim();
+    if (!s) { return ""; }
+    if (/^https?:\/\//i.test(s)) { return s; }
+    return "";
+  }
+
+  var temelMap = {};
+  TEMEL.forEach(function (k) { temelMap[k.slug] = k; });
+
+  var kayit = depoOku();
+  var durumVerisi;
+
+  if (kayit && Array.isArray(kayit.sira) && kayit.sira.length) {
+    var sirali = kayit.sira.filter(function (s) { return temelMap[s]; });
+    var kalan = TEMEL.map(function (k) { return k.slug; }).filter(function (s) {
+      return sirali.indexOf(s) === -1;
+    });
+    durumVerisi = { sira: sirali.concat(kalan), magaza: kayit.magaza || {} };
+  } else {
+    durumVerisi = {
+      sira: TEMEL.map(function (k) { return k.slug; }),
+      magaza: {}
+    };
+  }
+
+  function magazaDeger(slug, anahtar) {
+    var m = durumVerisi.magaza[slug];
+    if (m && typeof m[anahtar] === "string") { return m[anahtar]; }
+    var t = temelMap[slug] && temelMap[slug].magaza;
+    return t && t[anahtar] ? t[anahtar] : "";
+  }
+
+  function magazaYaz(slug, anahtar, deger) {
+    if (!durumVerisi.magaza[slug]) { durumVerisi.magaza[slug] = {}; }
+    durumVerisi.magaza[slug][anahtar] = deger;
+  }
+
+  function baglantiSayisi(slug) {
+    return MAGAZALAR.reduce(function (n, m) {
+      return n + (magazaDeger(slug, m[0]) ? 1 : 0);
+    }, 0);
+  }
+
+  var liste = document.getElementById("liste");
+  var bos = document.getElementById("bos");
+  var ara = document.getElementById("ara");
+
+  function ciz() {
+    var q = (ara.value || "").toLocaleLowerCase("tr").trim();
+    liste.innerHTML = "";
+    var gorunen = 0;
+
+    durumVerisi.sira.forEach(function (slug, i) {
+      var k = temelMap[slug];
+      if (!k) { return; }
+      if (q && (k.ad + " " + k.kategori).toLocaleLowerCase("tr").indexOf(q) === -1) { return; }
+      gorunen += 1;
+
+      var satir = document.createElement("div");
+      satir.className = "satir";
+      satir.draggable = true;
+      satir.setAttribute("data-slug", slug);
+      satir.setAttribute("data-indeks", String(i));
+
+      var alanlar = MAGAZALAR.map(function (m) {
+        var deger = magazaDeger(slug, m[0]);
+        return '<div class="alan">' +
+          '<label>' + m[1] +
+          '<button class="temizle" type="button" data-temizle="' + m[0] + '" title="Bu bağlantıyı sil">temizle</button></label>' +
+          '<input type="url" inputmode="url" spellcheck="false" data-slug="' + slug + '" data-magaza="' + m[0] +
+          '" value="' + kacis(deger) + '" placeholder="https://…" class="' + (deger ? "dolu" : "") + '">' +
+          '</div>';
+      }).join("");
+
+      var n = baglantiSayisi(slug);
+      satir.innerHTML =
+        '<div class="tut">' +
+          '<span class="kulp" title="Sürükleyerek taşı" aria-hidden="true">⠿</span>' +
+          '<span class="no">' + (i + 1) + '</span>' +
+          '<button type="button" data-yukari title="Yukarı taşı" aria-label="Yukarı taşı">↑</button>' +
+          '<button type="button" data-asagi title="Aşağı taşı" aria-label="Aşağı taşı">↓</button>' +
+        '</div>' +
+        '<img src="../kitaplik/' + slug + '/gorseller/kapak.jpg" alt="" loading="lazy">' +
+        '<div class="ad"><strong>' + kacis(k.ad) + '</strong>' +
+          '<span>' + kacis(k.kategori) + ' · ' + k.bolum + ' bölüm</span>' +
+          '<div class="baglantilar">' +
+            '<span class="rozet ' + (n ? "rozet--var" : "rozet--yok") + '">' +
+              (n ? n + " bağlantı" : "bağlantı yok") + '</span>' +
+            '<a href="../kitaplik/' + slug + '/index.html" target="_blank" rel="noopener">Kitabı aç ↗</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="alanlar">' + alanlar + '</div>';
+
+      liste.appendChild(satir);
+    });
+
+    bos.hidden = gorunen > 0;
+    guncelleOzet();
+  }
+
+  function guncelleOzet() {
+    var toplam = durumVerisi.sira.length;
+    var satista = durumVerisi.sira.filter(function (s) { return baglantiSayisi(s) > 0; }).length;
+    var o = document.getElementById("ozet");
+    o.textContent = toplam + " kitap · " + satista + " satışta";
+  }
+
+  function kaydet() {
+    depoYaz(durumVerisi);
+  }
+
+  function tasi(indeks, yon) {
+    var hedef = indeks + yon;
+    if (hedef < 0 || hedef >= durumVerisi.sira.length) { return; }
+    var s = durumVerisi.sira;
+    var gecici = s[indeks];
+    s[indeks] = s[hedef];
+    s[hedef] = gecici;
+    kaydet();
+    ciz();
+  }
+
+  // Butonlar / temizle / input
+  liste.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) { return; }
+    var satir = b.closest(".satir");
+    var slug = satir.getAttribute("data-slug");
+    var indeks = durumVerisi.sira.indexOf(slug);
+
+    if (b.hasAttribute("data-yukari")) { tasi(indeks, -1); return; }
+    if (b.hasAttribute("data-asagi")) { tasi(indeks, 1); return; }
+    if (b.hasAttribute("data-temizle")) {
+      magazaYaz(slug, b.getAttribute("data-temizle"), "");
+      kaydet();
+      ciz();
+    }
+  });
+
+  liste.addEventListener("input", function (e) {
+    var g = e.target;
+    if (!g.matches("input[data-magaza]")) { return; }
+    var slug = g.getAttribute("data-slug");
+    var anahtar = g.getAttribute("data-magaza");
+    var deger = urlGecerli(g.value);
+    magazaYaz(slug, anahtar, deger);
+    g.classList.toggle("dolu", !!deger);
+    kaydet();
+    var satir = g.closest(".satir");
+    var rozet = satir.querySelector(".rozet");
+    var n = baglantiSayisi(slug);
+    rozet.className = "rozet " + (n ? "rozet--var" : "rozet--yok");
+    rozet.textContent = n ? n + " bağlantı" : "bağlantı yok";
+    guncelleOzet();
+  });
+
+  liste.addEventListener("change", function (e) {
+    var g = e.target;
+    if (!g.matches("input[data-magaza]")) { return; }
+    var ham = g.value.trim();
+    if (ham && !urlGecerli(ham)) {
+      durum("Geçerli bir http(s) adresi girin.");
+      g.value = "";
+      magazaYaz(g.getAttribute("data-slug"), g.getAttribute("data-magaza"), "");
+      kaydet();
+    }
+  });
+
+  // Sürükle-bırak
+  var suruklenen = null;
+  liste.addEventListener("dragstart", function (e) {
+    var satir = e.target.closest(".satir");
+    if (!satir) { return; }
+    suruklenen = satir;
+    satir.classList.add("suruklenen");
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", satir.getAttribute("data-slug"));
+    }
+  });
+  liste.addEventListener("dragend", function () {
+    if (suruklenen) { suruklenen.classList.remove("suruklenen"); }
+    suruklenen = null;
+    Array.prototype.forEach.call(liste.querySelectorAll(".satir"), function (s) {
+      s.classList.remove("uzerinde");
+    });
+  });
+  liste.addEventListener("dragover", function (e) {
+    var satir = e.target.closest(".satir");
+    if (!satir || !suruklenen || satir === suruklenen) { return; }
+    e.preventDefault();
+    Array.prototype.forEach.call(liste.querySelectorAll(".satir"), function (s) {
+      s.classList.remove("uzerinde");
+    });
+    satir.classList.add("uzerinde");
+  });
+  liste.addEventListener("drop", function (e) {
+    var satir = e.target.closest(".satir");
+    if (!satir || !suruklenen || satir === suruklenen) { return; }
+    e.preventDefault();
+    var s = durumVerisi.sira;
+    var kaynak = s.indexOf(suruklenen.getAttribute("data-slug"));
+    var hedef = s.indexOf(satir.getAttribute("data-slug"));
+    if (kaynak === -1 || hedef === -1) { return; }
+    s.splice(hedef, 0, s.splice(kaynak, 1)[0]);
+    kaydet();
+    ciz();
+    durum("Sıra güncellendi.");
+  });
+
+  ara.addEventListener("input", ciz);
+
+  // Dışa aktarma
+  function disaAktar() {
+    var magaza = {};
+    // Panelde dokunulan her kitap, üç mağaza alanıyla birlikte tam olarak dışa aktarılır.
+    // Dokunulmayan kitaplar dosyaya yazılmaz; onlar varsayılan bağlantılarını korur.
+    Object.keys(durumVerisi.magaza).forEach(function (slug) {
+      var temiz = {};
+      MAGAZALAR.forEach(function (x) {
+        var ham = Object.prototype.hasOwnProperty.call(durumVerisi.magaza[slug] || {}, x[0])
+          ? durumVerisi.magaza[slug][x[0]]
+          : magazaDeger(slug, x[0]);
+        temiz[x[0]] = urlGecerli(ham);
+      });
+      magaza[slug] = temiz;
+    });
+    var cikti = { sira: durumVerisi.sira.slice(), magaza: magaza };
+    var metin = JSON.stringify(cikti, null, 2);
+    var blob = new Blob([metin], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "veri.json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    durum("veri.json indirildi.");
+  }
+
+  document.getElementById("indir").addEventListener("click", disaAktar);
+
+  document.getElementById("yukle").addEventListener("change", function (e) {
+    var dosya = e.target.files && e.target.files[0];
+    if (!dosya) { return; }
+    var okuyucu = new FileReader();
+    okuyucu.onload = function () {
+      try {
+        var g = JSON.parse(String(okuyucu.result));
+        var sira = (g.sira || []).filter(function (s) { return temelMap[s]; });
+        var kalan = TEMEL.map(function (k) { return k.slug; }).filter(function (s) {
+          return sira.indexOf(s) === -1;
+        });
+        durumVerisi = { sira: sira.concat(kalan), magaza: g.magaza || {} };
+        kaydet();
+        ciz();
+        durum("JSON yüklendi.");
+      } catch (hata) {
+        durum("Dosya okunamadı: geçerli bir JSON değil.");
+      }
+      e.target.value = "";
+    };
+    okuyucu.readAsText(dosya, "utf-8");
+  });
+
+  document.getElementById("sifirla").addEventListener("click", function () {
+    if (!confirm("Bu tarayıcıdaki tüm değişiklikler silinsin mi?")) { return; }
+    try { localStorage.removeItem(ANAHTAR); } catch (e) {}
+    durumVerisi = {
+      sira: TEMEL.map(function (k) { return k.slug; }),
+      magaza: {}
+    };
+    ciz();
+    durum("Sıfırlandı.");
+  });
+
+  ciz();
+})();
+</script>
+</body>
+</html>

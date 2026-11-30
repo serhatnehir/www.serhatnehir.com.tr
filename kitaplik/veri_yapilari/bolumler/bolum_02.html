@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 2 — Diziler ve Dinamik Diziler | Veri Yapıları</title>
+<meta name="description" content="Sabit ve büyüyebilen dizilerin bellek düzenini, ekleme maliyetini ve amortize analizini kurar."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/veri_yapilari.epub" data-pdf="../indir/veri_yapilari.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Veri Yapıları</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Diziler ve Dinamik Diziler</h1>
+<p class="bolum-baslik__ozet">Sabit ve büyüyebilen dizilerin bellek düzenini, ekleme maliyetini ve amortize analizini kurar.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Dizi erişiminde adres hesabını açıklamak.</li>
+<li>Araya ekleme ve silmede kaydırma maliyetini hesaplamak.</li>
+<li>Kapasite ile boyut arasındaki farkı ayırt etmek.</li>
+<li>Dinamik büyümede amortize O(1) sonucunu türetmek.</li>
+<li>Çok boyutlu dizilerin satır önceliğini kavramak.</li>
+<li>Dizi tabanlı bir tamponu güvenli biçimde yazmak.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Dizi Nedir?</h2>
+
+<p>Dizi, aynı türden öğelerin bellekte ardışık olarak saklandığı yapıdır. Ardışıklık, indeksle
+erişimi sabit zamana indirir: adres, taban adresine indeks ile öğe boyutunun çarpımı eklenerek
+bulunur. Donanım bu hesabı tek bir komutla yapar.</p>
+<figure id="sekil-2-1">
+<img src="../gorseller/sekil_2_1.svg" alt="Dizi bellekte." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Altı elemanlı dizinin hücreleri, adresleri ve indeksle erişim hesabı.</figcaption>
+</figure>
+<p>Dizinin bu sadeliği aynı zamanda sınırıdır: boyut derleme zamanında veya oluşturma anında
+belirlenir ve sonradan değişmez. Araya ekleme yapıldığında sonraki tüm öğelerin kaydırılması
+gerekir. Bu iki özellik, dizinin ne zaman doğru araç olduğunu belirler. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<div class="kod-blok" id="dizi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dizi.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="kw">#include &lt;stdio.h&gt;</span>
+
+<span class="kw">#define BOYUT 6</span>
+
+<span class="type">int</span> main(<span class="type">void</span>) {
+    <span class="type">int</span> dizi[<span class="num">BOYUT</span>] = {<span class="num">10</span>, <span class="num">13</span>, <span class="num">16</span>, <span class="num">19</span>, <span class="num">22</span>, <span class="num">25</span>};
+
+    <span class="kontrol">for</span> (<span class="type">size_t</span> i = <span class="num">0</span>; i &lt; <span class="num">BOYUT</span>; i++) {
+        <span class="fn">printf</span>(<span class="str">"dizi[%zu] = %d  adres = %p\n"</span>, i, dizi[i], (<span class="type">void</span> *)&amp;dizi[i]);
+    }
+
+    <span class="fn">printf</span>(<span class="str">"boyut = %zu bayt, eleman = %zu bayt\n"</span>,
+           <span class="kontrol">sizeof</span> dizi, <span class="kontrol">sizeof</span> dizi[<span class="num">0</span>]);
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p><code>sizeof dizi</code> ifadesi yalnızca gerçek dizi üzerinde toplam baytı verir; işaretçiye
+dönüştüğünde bu bilgi kaybolur. İşlevlere dizi geçirirken boyutu ayrıca iletmek bu yüzden
+zorunludur.</p>
+
+</section>
+<section id="konu-2">
+<h2>2. Araya Ekleme ve Silme</h2>
+
+<p>Dizinin <code>k</code> indeksine eleman eklemek için <code>k</code>'den sonraki tüm öğeler bir
+sağa kaydırılır. En kötü durumda, başa eklemede, n öğe kaydırılır: O(n). Silme de aynı şekilde
+boşluğu kapatmak için kaydırma gerektirir.</p>
+<figure id="sekil-2-3">
+<img src="../gorseller/sekil_2_3.svg" alt="Dizi işlem maliyetleri." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Dizi işlemlerinin kaydırma ihtiyacına göre maliyet tablosu.</figcaption>
+</figure>
+<p>Bu maliyet, dizinin küçük olduğu durumlarda önemsizdir. Ancak yüz bin öğelik bir dizide her
+eklemede ortalama elli bin kaydırma yapılırsa, işlem saniyeler alır. Böyle bir iş yükü için bağlı
+liste veya farklı bir yapı gerekir. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<div class="kod-blok" id="ekle_sil">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ekle_sil.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="kw">#include &lt;stddef.h&gt;</span>
+
+<span class="com">/* k indeksine ekleme; kapasite yeterli varsayilir */</span>
+<span class="type">int</span> araya_ekle(<span class="type">int</span> *dizi, <span class="type">size_t</span> *boyut, <span class="type">size_t</span> kapasite, <span class="type">size_t</span> k, <span class="type">int</span> deger) {
+    <span class="kontrol">if</span> (k &gt; *boyut || *boyut &gt;= kapasite) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    <span class="kontrol">for</span> (<span class="type">size_t</span> i = *boyut; i &gt; k; i--) {
+        dizi[i] = dizi[i - <span class="num">1</span>];
+    }
+    dizi[k] = deger;
+    (*boyut)++;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="com">/* k indeksini silme; bosluk sola kaydirilir */</span>
+<span class="type">int</span> sil(<span class="type">int</span> *dizi, <span class="type">size_t</span> *boyut, <span class="type">size_t</span> k) {
+    <span class="kontrol">if</span> (k &gt;= *boyut) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    <span class="kontrol">for</span> (<span class="type">size_t</span> i = k; i + <span class="num">1</span> &lt; *boyut; i++) {
+        dizi[i] = dizi[i + <span class="num">1</span>];
+    }
+    (*boyut)--;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}</code></pre>
+</div>
+</div>
+<p>Kaydırma döngüsünü sondan başa doğru yazmak kritiktir. Baştan sona yazılırsa, henüz taşınmamış
+değerlerin üzerine yazılır ve veri bozulur. Bu hata, özellikle elle yazılan ekleme kodlarında sık
+görülür.</p>
+
+</section>
+<section id="konu-3">
+<h2>3. Kapasite ve Boyut</h2>
+
+<p>Dinamik dizilerde iki ayrı sayı vardır: <strong>boyut</strong> (kullanılan öğe sayısı) ve
+<strong>kapasite</strong> (ayrılmış hücre sayısı). Boyut kapasiteyi aştığında yeni, daha büyük bir
+blok ayrılır; eski öğeler kopyalanır ve eski blok serbest bırakılır.</p>
+<figure id="sekil-2-2">
+<img src="../gorseller/sekil_2_2.svg" alt="Kapasite büyütme." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Dolu dizinin iki katına kopyalanması ve eski bloğun bırakılması.</figcaption>
+</figure>
+<p>Kapasiteyi her eklemede bir artırmak, her eklemede kopyalama demektir; toplam maliyet O(n²)
+olur. Bunun yerine kapasiteyi sabit bir oranla (genellikle iki kat) büyütmek, toplam maliyeti
+doğrusal tutar. Bu, amortize analizinin klasik sonucudur. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<div class="kod-blok" id="tampon">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tampon.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</div>
+<pre><code><span class="kw">#include &lt;stdio.h&gt;</span>
+<span class="kw">#include &lt;stdlib.h&gt;</span>
+
+<span class="kontrol">typedef</span> <span class="kontrol">struct</span> {
+    <span class="type">int</span> *veri;
+    <span class="type">size_t</span> boyut;
+    <span class="type">size_t</span> kapasite;
+} Tampon;
+
+<span class="kontrol">static</span> <span class="type">int</span> buyut(Tampon *t) {
+    <span class="type">size_t</span> yeni = t-&gt;kapasite ? t-&gt;kapasite * <span class="num">2</span> : <span class="num">4</span>;
+    <span class="type">int</span> *blok = <span class="fn">realloc</span>(t-&gt;veri, yeni * <span class="kontrol">sizeof</span> *blok);
+    <span class="kontrol">if</span> (blok == <span class="kw">NULL</span>) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    t-&gt;veri = blok;
+    t-&gt;kapasite = yeni;
+    <span class="fn">printf</span>(<span class="str">"kapasite -&gt; %zu\n"</span>, yeni);
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="type">int</span> tampon_ekle(Tampon *t, <span class="type">int</span> deger) {
+    <span class="kontrol">if</span> (t-&gt;boyut == t-&gt;kapasite &amp;&amp; !<span class="fn">buyut</span>(t)) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    t-&gt;veri[t-&gt;boyut++] = deger;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="type">void</span> tampon_birak(Tampon *t) {
+    <span class="fn">free</span>(t-&gt;veri);
+    t-&gt;veri = <span class="kw">NULL</span>;
+    t-&gt;boyut = <span class="num">0</span>;
+    t-&gt;kapasite = <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p><code>realloc</code> başarısız olduğunda eski blok geçerli kalır; bu yüzden dönüş değeri geçici
+bir işaretçiye atanmalıdır. Doğrudan <code>t-&gt;veri</code> üzerine yazmak, belleği kaybetmeye yol
+açar.</p>
+
+</section>
+<section id="konu-4">
+<h2>4. Amortize Maliyet</h2>
+
+<p>Amortize analiz, tek bir işlemin değil bir işlem dizisinin ortalama maliyetini sorar. n ekleme
+yapıldığında kopyalanan toplam öğe sayısı 1 + 2 + 4 + ... + n/2 &lt; n'dir. Yani n eklemenin
+toplam maliyeti O(n), ekleme başına ortalama O(1) olur.</p>
+<p>Bu sonuç, tek bir eklemenin her zaman hızlı olduğu anlamına gelmez: büyüme anında O(n) kopyalama
+olur. Gerçek zamanlı sistemlerde bu ani gecikme sorun olabilir; bu durumda kapasite önceden
+ayrılır veya parçalı büyüme kullanılır.</p>
+<div class="kod-blok" id="amortize">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">amortize.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">#include &lt;stdio.h&gt;</span>
+<span class="kw">#include &lt;stdlib.h&gt;</span>
+
+<span class="type">int</span> main(<span class="type">void</span>) {
+    <span class="type">size_t</span> kapasite = <span class="num">1</span>;
+    <span class="type">size_t</span> toplam_kopya = <span class="num">0</span>;
+    <span class="kontrol">const</span> <span class="type">size_t</span> n = <span class="num">1024</span>;
+
+    <span class="kontrol">for</span> (<span class="type">size_t</span> boyut = <span class="num">0</span>; boyut &lt; n; boyut++) {
+        <span class="kontrol">if</span> (boyut == kapasite) {
+            toplam_kopya += kapasite;
+            kapasite *= <span class="num">2</span>;
+        }
+    }
+
+    <span class="fn">printf</span>(<span class="str">"n = %zu, toplam kopya = %zu\n"</span>, n, toplam_kopya);
+    <span class="fn">printf</span>(<span class="str">"ekleme basina ortalama kopya = %.3f\n"</span>,
+           (<span class="type">double</span>)toplam_kopya / (<span class="type">double</span>)n);
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-5">
+<h2>5. Çok Boyutlu Diziler</h2>
+
+<p>İki boyutlu dizi, bellekte tek bir blok olarak satır satır yerleştirilir. C dilinde
+<code>dizi[satir][sutun]</code> yazımı, satır önceliği (row-major) düzenine karşılık gelir. Aynı
+satırdaki elemanlar ardışıktır; bu yüzden satır satır gezinmek önbellek dostudur.</p>
+<div class="kod-blok" id="matris">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">matris.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25</div>
+<pre><code><span class="kw">#include &lt;stdio.h&gt;</span>
+
+<span class="kw">#define SATIR 3</span>
+<span class="kw">#define SUTUN 4</span>
+
+<span class="type">int</span> main(<span class="type">void</span>) {
+    <span class="type">int</span> matris[<span class="num">SATIR</span>][<span class="num">SUTUN</span>];
+
+    <span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">SATIR</span>; i++) {
+        <span class="kontrol">for</span> (<span class="type">int</span> j = <span class="num">0</span>; j &lt; <span class="num">SUTUN</span>; j++) {
+            matris[i][j] = i * <span class="num">SUTUN</span> + j;
+        }
+    }
+
+    <span class="type">long</span> toplam = <span class="num">0</span>;
+    <span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">SATIR</span>; i++) {
+        <span class="kontrol">for</span> (<span class="type">int</span> j = <span class="num">0</span>; j &lt; <span class="num">SUTUN</span>; j++) {
+            toplam += matris[i][j];
+        }
+    }
+
+    <span class="fn">printf</span>(<span class="str">"satir oncelikli toplam = %ld\n"</span>, toplam);
+    <span class="fn">printf</span>(<span class="str">"tek blok = %zu bayt\n"</span>, <span class="kontrol">sizeof</span> matris);
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>Gezinme sırasını değiştirmek sonucu değiştirmez ama süreyi değiştirir. Büyük matrislerde sütun
+satır yerine satır satır gezmek, önbellek isabetini artırarak birkaç kat hız kazandırabilir.
+<a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>İşleve dizi geçirirken boyutu ayrıca iletmemek. İşlev içinde <code>sizeof</code> artık toplam
+baytı değil işaretçi boyutunu verir; döngü sınırı yanlış hesaplanır ve dizi taşar.</p>
+
+</div>
+
+</section>
+<section id="konu-6">
+<h2>6. Güvenli Bir Tampon</h2>
+
+<p>Dizi tabanlı yapıların en kritik noktası sınır denetimidir. Her erişimde indeksin
+<code>[0, boyut)</code> aralığında olduğu doğrulanmalıdır. Denetimsiz yazma, bellekteki başka
+değişkenleri bozar; hata çok sonra, ilgisiz bir yerde ortaya çıkar.</p>
+<p>Aşağıdaki tampon, büyüme, ekleme, okuma ve serbest bırakma işlemlerini tek bir sözleşmede
+toplar. İşlemler başarısızlık durumunu dönüş değeriyle bildirir; böylece çağıran kod sessiz hataya
+düşmez.</p>
+<div class="kod-blok" id="vektor">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">vektor.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51</div>
+<pre><code><span class="kw">#include &lt;stddef.h&gt;</span>
+<span class="kw">#include &lt;stdlib.h&gt;</span>
+<span class="kw">#include &lt;string.h&gt;</span>
+
+<span class="kontrol">typedef</span> <span class="kontrol">struct</span> {
+    <span class="type">double</span> *veri;
+    <span class="type">size_t</span> boyut;
+    <span class="type">size_t</span> kapasite;
+} Vektor;
+
+<span class="type">int</span> vektor_baslat(Vektor *v, <span class="type">size_t</span> baslangic) {
+    v-&gt;veri = <span class="kw">NULL</span>;
+    v-&gt;boyut = <span class="num">0</span>;
+    v-&gt;kapasite = <span class="num">0</span>;
+    <span class="kontrol">if</span> (baslangic == <span class="num">0</span>) {
+        <span class="kontrol">return</span> <span class="num">1</span>;
+    }
+    v-&gt;veri = <span class="fn">calloc</span>(baslangic, <span class="kontrol">sizeof</span> *v-&gt;veri);
+    <span class="kontrol">if</span> (v-&gt;veri == <span class="kw">NULL</span>) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    v-&gt;kapasite = baslangic;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="type">int</span> vektor_ekle(Vektor *v, <span class="type">double</span> deger) {
+    <span class="kontrol">if</span> (v-&gt;boyut == v-&gt;kapasite) {
+        <span class="type">size_t</span> yeni = v-&gt;kapasite ? v-&gt;kapasite * <span class="num">2</span> : <span class="num">8</span>;
+        <span class="type">double</span> *blok = <span class="fn">realloc</span>(v-&gt;veri, yeni * <span class="kontrol">sizeof</span> *blok);
+        <span class="kontrol">if</span> (blok == <span class="kw">NULL</span>) {
+            <span class="kontrol">return</span> <span class="num">0</span>;
+        }
+        v-&gt;veri = blok;
+        v-&gt;kapasite = yeni;
+    }
+    v-&gt;veri[v-&gt;boyut++] = deger;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="type">int</span> vektor_oku(<span class="kontrol">const</span> Vektor *v, <span class="type">size_t</span> i, <span class="type">double</span> *cikti) {
+    <span class="kontrol">if</span> (i &gt;= v-&gt;boyut) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    *cikti = v-&gt;veri[i];
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="type">void</span> vektor_birak(Vektor *v) {
+    <span class="fn">free</span>(v-&gt;veri);
+    <span class="fn">memset</span>(v, <span class="num">0</span>, <span class="kontrol">sizeof</span> *v);
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Kapasiteyi baştan tahmin edebiliyorsanız <code>calloc</code> veya <code>realloc</code> ile önceden
+ayırın. Bu, büyüme anındaki ani gecikmeleri ortadan kaldırır ve bellek parçalanmasını azaltır.</p>
+
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Günlük kayıt tamponu</p>
+
+<p>Bir sunucu, saniyede binlerce günlük satırı üretiyor. Her satır için ayrı <code>malloc</code>
+çağırmak, bellek parçalanmasını artırıyor ve gecikmeyi yükseltiyor. Ekip, büyüyen tek bir tampon
+kullanır; satırlar sonunda topluca diske yazılır.</p>
+<p>Geçiş sonrası bellek kullanımı düşer, yazma gecikmesi öngörülebilir hâle gelir. Kapasite iki
+katına büyüdüğü için kopyalama maliyeti toplamda doğrusal kalır.</p>
+
+</div>
+<p>Dizi, en temel ve en hızlı yapıdır; ancak yalnızca erişim ağırlıklı iş yüklerinde parlar. Araya
+ekleme ve silme sıklaşıyorsa, sonraki bölümün konusu olan bağlı liste daha uygun bir araçtır.</p>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Dinamik Dizi Büyütme ve Amortize O(1) Kanıtı</h2>
+
+<p>Dinamik dizi, sabit kapasiteli bir tamponun üzerine iki sayaç ekler: boyut (kaç eleman var) ve
+kapasite (kaç eleman sığar). Boyut kapasiteye ulaştığında yeni ve daha büyük bir tampon ayrılır,
+eski elemanlar kopyalanır ve eskisi serbest bırakılır. Tek bir ekleme, bu anda O(n) sürer. Buna
+rağmen n eklemenin toplam maliyeti O(n)'dir; yani ekleme başına ortalama O(1). Bu sonuca amortize
+maliyet denir ve dinamik dizinin tüm gücü buradan gelir.</p>
+
+<p>Kanıt, kopyalama sayısını toplamaktır. Kapasite her dolduğunda ikiye katlanıyorsa kopyalanan
+eleman sayısı 1 + 2 + 4 + ... + n/2 = n - 1'dir. n ekleme için toplam n - 1 kopya yapılır; ekleme
+başına maliyet sabittir. Bu nedenle büyüme çarpanı 2 olduğunda amortize maliyet O(1)'dir. Çarpan
+1,5 olduğunda da sonuç O(1)'dir; yalnızca sabit katsayı büyür. Çarpan 1 + ε gibi çok küçük seçilirse
+kopyalama sayısı artar ama yine doğrusal kalır.</p>
+
+<h3>7.1 Kopyalama sayısını ölçmek</h3>
+
+<p>Aşağıdaki sınıf, kendi dinamik dizisini gerçekler ve yapılan kopya sayısını sayar. Aynı program
+iki farklı büyüme çarpanıyla çalıştırılır; böylece çarpanın kopya sayısına etkisi görülür.</p>
+
+<div class="kod-blok" id="dinamik_dizi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dinamik_dizi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31</div>
+<pre><code><span class="com"># dinamik_dizi.py - buyume carpani ve kopya sayisi</span>
+<span class="kontrol">class</span> <span class="type">DinamikDizi</span>:
+    <span class="kontrol">def</span> <span class="fn">__init__</span>(self, carpan):
+        self.carpan = carpan
+        self.a = [<span class="kw">None</span>]
+        self.n = <span class="num">0</span>
+        self.kapasite = <span class="num">1</span>
+        self.kopya = <span class="num">0</span>
+
+    <span class="kontrol">def</span> <span class="fn">ekle</span>(self, x):
+        <span class="kontrol">if</span> self.n == self.kapasite:
+            yeni_kapasite = <span class="fn">max</span>(self.kapasite + <span class="num">1</span>,
+                                  <span class="fn">int</span>(self.kapasite * self.carpan))
+            yeni = [<span class="kw">None</span>] * yeni_kapasite
+            <span class="kontrol">for</span> i <span class="kontrol">in</span> <span class="fn">range</span>(self.n):
+                yeni[i] = self.a[i]
+                self.kopya += <span class="num">1</span>
+            self.a = yeni
+            self.kapasite = yeni_kapasite
+        self.a[self.n] = x
+        self.n += <span class="num">1</span>
+
+    <span class="kontrol">def</span> <span class="fn">liste</span>(self):
+        <span class="kontrol">return</span> self.a[:self.n]
+
+<span class="kontrol">for</span> carpan <span class="kontrol">in</span> (<span class="num">2.0</span>, <span class="num">1.5</span>):
+    d = <span class="type">DinamikDizi</span>(carpan)
+    <span class="kontrol">for</span> i <span class="kontrol">in</span> <span class="fn">range</span>(<span class="num">1024</span>):
+        d.<span class="fn">ekle</span>(i * i)
+    print(<span class="str">f"çarpan={carpan} boyut={d.n} kapasite={d.kapasite} kopya={d.kopya}"</span>)
+    print(<span class="str">"  son üç:"</span>, d.<span class="fn">liste</span>()[-<span class="num">3</span>:])</code></pre>
+</div>
+</div>
+
+<div class="kod-blok" id="dinamik_dizi_cikti">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">çıktı</span>
+<span class="ide-dil">Konsol</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code>çarpan=2.0 boyut=1024 kapasite=1024 kopya=1023
+  son üç: [1038361, 1046529, 1054729]
+çarpan=1.5 boyut=1024 kapasite=1066 kopya=2137
+  son üç: [1038361, 1046529, 1054729]</code></pre>
+</div>
+</div>
+
+<p>İki çarpan da aynı veriyi üretir; fark yalnızca kopya sayısı ve kapasitededir. Çarpan 2 ile 1024
+eleman için tam 1023 kopya yapılır; bu, n - 1 formülünün birebir doğrulamasıdır. Çarpan 1,5 ile
+kopya sayısı 2137'ye çıkar, kapasite ise 1024 yerine 1066'da durur. Yani 1,5 çarpanı daha çok
+kopyalama, daha az bellek israfı demektir; 2 çarpanı tersini yapar. Seçim, bellek baskısı ile hız
+arasındaki dengeye bağlıdır.</p>
+
+<p>Bu ölçüm, amortize analizin pratik anlamını gösterir: 1024 ekleme için 1023 kopya, ekleme başına
+yaklaşık bir kopya demektir. Kopyalama işlemi ucuz olduğunda (küçük tam sayılar) bu maliyet
+hissedilmez. Kopyalama pahalı olduğunda (büyük nesneler, derin kopya) ise çarpan seçimi ve taşıma
+maliyeti öne çıkar. Bu durumda nesne yerine işaretçi dizisi tutmak, kopyalamayı sabit maliyete indirir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Büyüme çarpanının etkisi (n = 1024)</caption>
+<thead><tr><th>Çarpan</th><th>Kapasite</th><th>Kopya</th><th>Bellek israfı</th></tr></thead>
+<tbody>
+<tr><td>2,0</td><td>1024</td><td>1023</td><td>Düşük</td></tr>
+<tr><td>1,5</td><td>1066</td><td>2137</td><td>Çok düşük</td></tr>
+<tr><td>1,25</td><td>~1160</td><td>~3500</td><td>En düşük</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: sabit artışla büyütmek</p>
+<p>Kapasiteyi her dolduğunda 10 eleman artırmak, amortize O(1) garantisini yok eder. n eleman için
+n/10 büyüme, her büyümede ortalama n/2 kopya; toplam O(n²) kopya demektir. 100.000 eleman için bu,
+500 milyon kopya anlamına gelir ve program dakikalarca bekler. Büyüme mutlaka çarpımsal olmalıdır.
+Ayrıca <code>int(kapasite * 1.5)</code> küçük kapasitelerde 1 dönebilir; <code>max(kapasite + 1, ...)</code>
+koruması olmadan dizi hiç büyümez ve sonsuz döngüye girer.</p>
+</div>
+</section>
+
+<section id="konu-8">
+<h2>8. Küçültme, Seyreltme ve Bellek Geri Kazanımı</h2>
+
+<p>Dizi büyürken olduğu gibi küçülürken de kapasite yönetilir. Elemanlar silindiğinde boyut düşer
+ama kapasite aynı kalır; bellek boşa durur. Uzun süre büyük bir dosyayı işleyip sonra küçük bir
+sonuç tutan bir program, gigabaytlarca boş kapasite taşıyabilir. Bu yüzden küçültme politikası
+gerekir: boyut kapasitenin belirli bir oranının altına indiğinde tampon küçültülür.</p>
+
+<p>Naif politika, boyut kapasitenin yarısının altına indiğinde kapasiteyi yarıya indirmektir. Bu,
+dalgalanma (thrashing) sorununa yol açar. Kapasite 1024, boyut 512 olsun; bir silme boyutu 511 yapar
+ve kapasite 512'ye iner. Hemen ardından bir ekleme kapasiteyi yine doldurur ve 1024'e çıkar. Ekleme
+ve silme dönüşümlü yapılırsa her işlem O(n) kopyalama yapar; amortize O(1) çöker.</p>
+
+<h3>8.1 Histerezis: iki eşik kuralı</h3>
+
+<p>Çözüm, küçültme eşiğini büyütme eşiğinden ayırmaktır. Kapasite, yalnızca boyut kapasitenin
+dörtte birine indiğinde yarıya düşürülür. Böylece 512'ye inen kapasite, boyut 512'yi aşana kadar
+tekrar büyümez; arada geniş bir tampon bölge kalır. Bu aralığa histerezis denir ve dalgalanmayı
+ortadan kaldırır. Kural şudur: küçültme eşiği, büyütme eşiğinin en az yarısı kadar olmalıdır.</p>
+
+<div class="kod-blok" id="kucultme_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kucultme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37</div>
+<pre><code><span class="com"># kucultme.py - histerezisli kucultme ve dalgalanma karsilastirmasi</span>
+<span class="kontrol">class</span> <span class="type">Dizi</span>:
+    <span class="kontrol">def</span> <span class="fn">__init__</span>(self, histerezis):
+        self.histerezis = histerezis
+        self.kapasite = <span class="num">8</span>
+        self.a = [<span class="num">0</span>] * self.kapasite
+        self.n = <span class="num">0</span>
+        self.tasima = <span class="num">0</span>
+
+    <span class="kontrol">def</span> <span class="fn">ekle</span>(self, x):
+        <span class="kontrol">if</span> self.n == self.kapasite:
+            self.<span class="fn">_yeniden</span>(self.kapasite * <span class="num">2</span>)
+        self.a[self.n] = x
+        self.n += <span class="num">1</span>
+
+    <span class="kontrol">def</span> <span class="fn">sil</span>(self):
+        self.n -= <span class="num">1</span>
+        esik = self.kapasite // (<span class="num">4</span> <span class="kontrol">if</span> self.histerezis <span class="kontrol">else</span> <span class="num">2</span>)
+        <span class="kontrol">if</span> self.n &lt;= esik <span class="kontrol">and</span> self.kapasite &gt; <span class="num">8</span>:
+            self.<span class="fn">_yeniden</span>(self.kapasite // <span class="num">2</span>)
+
+    <span class="kontrol">def</span> <span class="fn">_yeniden</span>(self, yeni):
+        yeni_dizi = [<span class="num">0</span>] * yeni
+        <span class="kontrol">for</span> i <span class="kontrol">in</span> <span class="fn">range</span>(self.n):
+            yeni_dizi[i] = self.a[i]
+            self.tasima += <span class="num">1</span>
+        self.a = yeni_dizi
+        self.kapasite = yeni
+
+<span class="kontrol">for</span> histerezis <span class="kontrol">in</span> (<span class="kw">False</span>, <span class="kw">True</span>):
+    d = <span class="type">Dizi</span>(histerezis)
+    <span class="kontrol">for</span> i <span class="kontrol">in</span> <span class="fn">range</span>(<span class="num">64</span>):
+        d.<span class="fn">ekle</span>(i)
+    <span class="kontrol">for</span> _ <span class="kontrol">in</span> <span class="fn">range</span>(<span class="num">200</span>):
+        d.<span class="fn">sil</span>()
+        d.<span class="fn">ekle</span>(<span class="num">7</span>)
+    print(<span class="str">f"histerezis={histerezis} kapasite={d.kapasite} taşıma={d.tasima}"</span>)</code></pre>
+</div>
+</div>
+
+<div class="kod-blok" id="kucultme_cikti">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">çıktı</span>
+<span class="ide-dil">Konsol</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2</div>
+<pre><code>histerezis=False kapasite=64 taşıma=106
+histerezis=True kapasite=32 taşıma=104</code></pre>
+</div>
+</div>
+
+<p>Bu küçük örnekte fark dramatik değildir; çünkü dalgalanma 64 elemanlı bir dizide sınırlı kalır.
+Kritik nokta, histerezisli sürümün kapasiteyi 32'de tutması, diğerinin 64'e geri dönmesidir. Gerçek
+bir iş yükünde, milyonlarca elemanlı bir dizide dönüşümlü ekleme/silme yapıldığında histerezissiz
+sürüm her adımda kopyalama yapar ve süre saniyelerden dakikalara çıkar. Ölçümü büyük n ile
+tekrarlamak, farkı net gösterir.</p>
+
+<p>Küçültmenin bir bedeli daha vardır: kopyalama sırasında geçici olarak iki tampon bellenir. Kapasite
+1 GB ise küçültme anında 1,5 GB bellek gerekir; bu, bellek sıkışıklığı olan sistemlerde sorun
+yaratabilir. Bu yüzden bazı kütüphaneler küçültmeyi hiç yapmaz, bazıları ise yalnızca açık bir
+<code>shrink_to_fit</code> çağrısıyla yapar. Otomatik küçültme, kolaylık ile öngörülebilirlik
+arasında bir tercihtir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Küçültme politikası kontrol listesi</p>
+<p>Küçültme eşiği büyütme eşiğinden ayrı mı? Küçültme sonrası kapasite, eşiğin en az iki katı mı?
+Küçültme sırasında geçici bellek tepesi hesaplandı mı? Küçültme isteğe bağlı mı, otomatik mi?
+Otomatikse, sık dalgalanan iş yüklerinde kapalı tutulabiliyor mu? Bu beş soru, bellek sorunlarının
+çoğunu önler.</p>
+</div>
+</section>
+
+<section id="konu-9">
+<h2>9. Dil Kütüphanelerinde Dinamik Dizi</h2>
+
+<p>Aynı soyut yapı, farklı dillerde farklı adlarla ve farklı büyüme politikalarıyla karşımıza çıkar.
+Python'da <code>list</code>, C++'ta <code>std::vector</code>, Java'da <code>ArrayList</code>, C#'ta
+<code>List&lt;T&gt;</code>, Go'da slice. Hepsi bitişik bir tampon, bir boyut ve bir kapasite tutar;
+hepsi amortize O(1) ekleme sunar. Aralarındaki farklar, büyüme oranı, bellek fazlalığı ve arayüz
+detaylarındadır.</p>
+
+<p>CPython'un listesi, kapasiteyi yaklaşık yüzde 12,5 fazlalıkla büyütür; bu, 2 çarpanına göre daha
+az bellek israfı, daha çok kopyalama demektir. Java'nın <code>ArrayList</code>'i kapasiteyi yüzde 50
+artırır. C#'ın <code>List&lt;T&gt;</code> sınıfı kapasiteyi ikiye katlar. C++ standardı büyüme oranını
+belirtmez; <code>std::vector</code> gerçeklemesi derleyiciye göre 1,5 veya 2 kullanır. Bu yüzden
+"vector neden 1,5 ile büyüyor" sorusunun yanıtı standarda değil, kütüphaneye bağlıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Yaygın dinamik dizi gerçeklemeleri</caption>
+<thead><tr><th>Dil</th><th>Tür</th><th>Büyüme</th><th>Erişim</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td>Python</td><td>list</td><td>~1,125</td><td>O(1)</td><td>Nesne işaretçisi tutar</td></tr>
+<tr><td>C++</td><td>std::vector</td><td>1,5–2</td><td>O(1)</td><td>Gerçeklemeye bağlı</td></tr>
+<tr><td>Java</td><td>ArrayList</td><td>1,5</td><td>O(1)</td><td>Kutulama maliyeti</td></tr>
+<tr><td>C#</td><td>List&lt;T&gt;</td><td>2,0</td><td>O(1)</td><td>Değer tipinde kutulama yok</td></tr>
+<tr><td>Go</td><td>slice</td><td>~2 (küçükte)</td><td>O(1)</td><td>Kapasite ayrı alan</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Python listesinin önemli bir özelliği, elemanları nesne olarak tutmasıdır: liste 8 baytlık
+işaretçilerden oluşur, nesneler ayrı yerde durur. Bu yüzden bir milyon tam sayılık liste, 8 MB
+işaretçi artı yaklaşık 28 MB tam sayı nesnesi tüketir. C++ <code>vector&lt;int&gt;</code> aynı veriyi
+4 MB'ta tutar. Bellek kritikse Python'da <code>array</code> veya NumPy dizisi kullanmak gerekir;
+bunlar ham bayt üzerinde çalışır ve önbellek davranışı da daha iyidir.</p>
+
+<p>Arayüz farkları da önemlidir. C++ <code>vector</code>, <code>reserve</code> ile önceden kapasite
+ayırmaya izin verir; kaç eleman geleceğini biliyorsanız tüm kopyalamaları ortadan kaldırırsınız.
+Java'da <code>ensureCapacity</code>, C#'ta <code>Capacity</code> özelliği aynı işi yapar. Python'da
+bu doğrudan yoktur; <code>[None] * n</code> ile önceden doldurup sonra atama yapmak en yakın
+eşdeğerdir. Toplu ekleme yapacaksanız ön ayırma, ölçülebilir bir kazanç sağlar.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: döngü içinde birleştirme</p>
+<p>Python'da <code>sonuc = sonuc + [x]</code> yazmak her adımda yeni liste ayırır ve tüm elemanları
+kopyalar; toplam O(n²) olur. Doğrusu <code>sonuc.append(x)</code> veya <code>sonuc.extend(parca)</code>
+kullanmaktır. Aynı hata string birleştirmede de görülür: <code>s = s + parca</code> yerine parçaları
+listeye toplayıp <code>"".join(parcalar)</code> yapmak gerekir. Java'da döngü içinde
+<code>String +=</code> aynı sorunu üretir; <code>StringBuilder</code> çözümdür.</p>
+</div>
+</section>
+
+<section id="konu-10">
+<h2>10. Sık Sorulan Sorular</h2>
+
+<h3>10.1 Dizinin başına ekleme neden yavaş?</h3>
+
+<p>Çünkü tüm elemanlar bir sağa kaydırılmalıdır; n elemanlı dizide bu O(n) iştir. Başa ekleme sık
+yapılacaksa dairesel tampon, deque veya bağlı liste düşünülmelidir. Ancak unutmayın: bu yapılar
+arama ve taramada diziden yavaştır. Ekleme sıklığı ile arama sıklığını karşılaştırmadan karar
+vermeyin.</p>
+
+<h3>10.2 Kapasiteyi önceden ayarlamak gerçekten fark eder mi?</h3>
+
+<p>Evet, özellikle büyük n ve pahalı kopyalama durumunda. Bir milyon eleman eklenecekse ve büyüme
+çarpanı 2 ise yaklaşık bir milyon kopya yapılır; ön ayırma bunu sıfıra indirir. Küçük n ve ucuz
+kopyalamada fark ölçülemez. Kural: n binlerceyse ve önceden biliniyorsa ayırın; değilse ölçün.</p>
+
+<h3>10.3 İki boyutlu dizi nasıl saklanır?</h3>
+
+<p>Tek bir bitişik tampon ve indeks hesabıyla: <code>i * sutun + j</code>. Bu, satır öncelikli
+düzenlemedir ve önbellek dostudur. Liste listesi (jagged array) ise her satırı ayrı nesne olarak
+tutar; satırlar dağınık olabilir ve erişim daha yavaştır. Sayısal işlerde tek tampon, nesne
+dizilerine göre belirgin biçimde hızlıdır.</p>
+
+<h3>10.4 Diziyi sıralamak neden O(n log n)?</h3>
+
+<p>Karşılaştırma tabanlı sıralamada her karşılaştırma en fazla ikiye böler; n! olası sıralamayı
+ayırt etmek için en az log₂(n!) ≈ n log n karşılaştırma gerekir. Bu alt sınır, algoritmadan bağımsızdır.
+Sayarak sıralama gibi karşılaştırma yapmayan yöntemler bu sınırı aşabilir, ama anahtar aralığı
+sınırlıysa.</p>
+
+<h3>10.5 Dinamik dizi neden bağlı listeden daha çok tercih ediliyor?</h3>
+
+<p>Çünkü gerçek iş yüklerinde tarama ve erişim baskındır. Bitişik bellek, önbellek dostudur ve
+işaretçi kovalaması yoktur. Bağlı liste yalnızca ortada ekleme/silme çok sık ve düğüm konumu
+biliniyorsa kazanır. Çoğu uygulama, bu koşulu sağlamaz.</p>
+</section>
+
+<section id="konu-11">
+<h2>11. Dilimleme: Görünüm mü Kopya mı?</h2>
+
+<p>Dilim (slice), bir dizinin alt aralığını ifade eder; ancak sonucun asıl diziyle
+bellek paylaşıp paylaşmadığı dile ve kütüphaneye göre değişir. Python'un yerleşik
+listesinde dilim yeni bir liste üretir, yani kopyadır. NumPy dizisinde ise dilim bir
+görünümdür: aynı tamponu farklı bir başlangıç, adım ve uzunlukla gösterir. Bu ayrım,
+kodu okurken görünmediği için en sık yapılan bellek hatalarından birini doğurur.</p>
+
+<p>Kopya, güvenli ama pahalıdır: n elemanlı dilim O(n) bellek ve zaman ister. Görünüm
+sabit maliyetlidir, fakat yazma işlemi asıl veriyi değiştirir. Büyük bir matrisin satırını
+işleyen fonksiyona dilim geçirirken hangi davranışı istediğinizi açıkça bilmeniz gerekir.
+NumPy'da kopya istiyorsanız <code>.copy()</code> çağrısı zorunludur.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dilim_kopya.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+liste = <span class="fn">list</span>(<span class="fn">range</span>(<span class="num">6</span>))
+liste_dilim = liste[<span class="num">1</span>:<span class="num">4</span>]
+liste_dilim[<span class="num">0</span>] = <span class="num">99</span>
+<span class="fn">print</span>(<span class="str">"liste :"</span>, liste)
+<span class="fn">print</span>(<span class="str">"dilim :"</span>, liste_dilim)
+
+dizi = <span class="type">np</span>.<span class="fn">arange</span>(<span class="num">6</span>)
+dizi_dilim = dizi[<span class="num">1</span>:<span class="num">4</span>]
+dizi_dilim[<span class="num">0</span>] = <span class="num">99</span>
+<span class="fn">print</span>(<span class="str">"dizi  :"</span>, dizi)
+<span class="fn">print</span>(<span class="str">"paylaşılan bellek:"</span>, <span class="type">np</span>.<span class="fn">shares_memory</span>(dizi, dizi_dilim))</code></pre>
+</div>
+</div>
+
+<p>Çıktıda <code>liste</code> değişmez, çünkü dilim bağımsız bir kopyadır; <code>dizi</code>
+ise 99 değerini gösterir, çünkü görünüm aynı tampona yazar. Son satır
+<code>True</code> döndürerek paylaşımı kanıtlar. Bu tek satır, bir fonksiyonun veriyi
+yan etkili değiştirip değiştirmediğini anlamanın en hızlı yoludur.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Dilim davranışının karşılaştırması</caption>
+<thead><tr><th>Yapı</th><th>Dilim sonucu</th><th>Yazma etkisi</th><th>Maliyet</th></tr></thead>
+<tbody>
+<tr><td>Python listesi</td><td>Kopya</td><td>Asıl liste değişmez</td><td>O(k) bellek</td></tr>
+<tr><td>NumPy dizisi</td><td>Görünüm</td><td>Asıl dizi değişir</td><td>O(1)</td></tr>
+<tr><td>Python <code>memoryview</code></td><td>Görünüm</td><td>Asıl tampon değişir</td><td>O(1)</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Bir fonksiyonun içinde <code>parca = dizi[:10]</code> alıp <code>parca[0] = 0</code>
+yapmak ve çağıranın verisini istemeden bozmak. Kopya gerekiyorsa <code>.copy()</code>
+kullanın; görünüm yeterliyse bunu docstring'de belirtin.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Dilimin kopya mı görünüm mü olduğunu biliyorum.</li>
+<li>Yan etki istemiyorsam açıkça kopyaladım.</li>
+<li>Büyük dizilerde gereksiz kopya üretmiyorum.</li>
+<li>Paylaşımı <code>shares_memory</code> ile doğruladım.</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Dizi erişimi neden sabit zamandır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Elemanın adresi taban adresine indeks çarpı eleman boyutu eklenerek hesaplanır. Bu hesap, dizi boyutundan bağımsız olarak tek adımda yapılır.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Araya eklemede kaydırma neden gerekir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Dizi ardışık olduğu için yeni elemana yer açmak amacıyla sonraki tüm elemanlar bir sağa kaydırılır. En kötü durumda n eleman taşınır.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Kapasite ile boyut arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Boyut kullanılan öğe sayısıdır; kapasite ayrılmış hücre sayısıdır. Boyut kapasiteyi aştığında yeni blok ayrılır ve öğeler kopyalanır.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Amortize O(1) ne anlama gelir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Tek bir ekleme O(n) kopyalama yapabilir; ancak n eklemenin toplam maliyeti O(n) olduğu için ekleme başına ortalama maliyet sabittir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. realloc başarısız olduğunda ne olur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Eski blok geçerli kalır ve NULL döner. Dönüş değerini doğrudan asıl işaretçiye atamak eski bloğa erişimi kaybettirir.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Satır öncelikli gezinme neden daha hızlıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Aynı satırdaki elemanlar bellekte ardışık olduğu için önbellek satırları verimli kullanılır. Sütun öncelikli gezinmede her adımda yeni satıra atlanır.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Dizi Nedir? nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Dizi, aynı türden öğelerin bellekte ardışık olarak saklandığı yapıdır.</p>
+</details></div></div>
+<div class="soru"><p>8. Araya Ekleme ve Silme neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Dizinin k indeksine eleman eklemek için k 'den sonraki tüm öğeler bir sağa kaydırılır.</p>
+</details></div></div>
+<div class="soru"><p>9. Kapasite ve Boyut hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Dinamik dizilerde iki ayrı sayı vardır: boyut (kullanılan öğe sayısı) ve kapasite (ayrılmış hücre sayısı).</p>
+</details></div></div>
+<div class="soru"><p>10. Amortize Maliyet konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Amortize analiz, tek bir işlemin değil bir işlem dizisinin ortalama maliyetini sorar.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Veri Yapılarına Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Veri Yapısı Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Soyut Veri Tipi</a></li><li><a href="bolum_01.html#konu-3">3. Karmaşıklık Analizi</a></li><li><a href="bolum_01.html#konu-4">4. Bellek Düzeni</a></li><li><a href="bolum_01.html#konu-5">5. Ortalama ve En Kötü Durum</a></li><li><a href="bolum_01.html#konu-6">6. Yapı Seçimi İçin Sorular</a></li><li><a href="bolum_01.html#konu-7">7. Büyüme Merdiveni ve Baskın Terim</a></li><li><a href="bolum_01.html#konu-8">8. Özyineleme Bağıntıları ve Ana Teorem</a></li><li><a href="bolum_01.html#konu-9">9. Küçük Girdilerde Asimptotik Yanılgı ve Sabit Etken</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Diziler ve Dinamik Diziler</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Dizi Nedir?</a></li><li><a href="bolum_02.html#konu-2">2. Araya Ekleme ve Silme</a></li><li><a href="bolum_02.html#konu-3">3. Kapasite ve Boyut</a></li><li><a href="bolum_02.html#konu-4">4. Amortize Maliyet</a></li><li><a href="bolum_02.html#konu-5">5. Çok Boyutlu Diziler</a></li><li><a href="bolum_02.html#konu-6">6. Güvenli Bir Tampon</a></li><li><a href="bolum_02.html#konu-7">7. Dinamik Dizi Büyütme ve Amortize O(1) Kanıtı</a></li><li><a href="bolum_02.html#konu-8">8. Küçültme, Seyreltme ve Bellek Geri Kazanımı</a></li><li><a href="bolum_02.html#konu-9">9. Dil Kütüphanelerinde Dinamik Dizi</a></li><li><a href="bolum_02.html#konu-10">10. Sık Sorulan Sorular</a></li><li><a href="bolum_02.html#konu-11">11. Dilimleme: Görünüm mü Kopya mı?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bağlı Listeler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Düğüm ve Baş</a></li><li><a href="#" data-kilit="1">2. Başa Ekleme</a></li><li><a href="#" data-kilit="1">3. Sona ve Araya Ekleme</a></li><li><a href="#" data-kilit="1">4. Arama ve Silme</a></li><li><a href="#" data-kilit="1">5. Sahte Düğüm (Sentinel)</a></li><li><a href="#" data-kilit="1">6. Listenin Sınırları</a></li><li><a href="#" data-kilit="1">7. Bellek Yönetimi</a></li><li><a href="#" data-kilit="1">8. Ters Çevirme, Çevrim Tespiti ve Palindrom Denetimi</a></li><li><a href="#" data-kilit="1">9. Bağlı Listede Birleştirmeli Sıralama</a></li><li><a href="#" data-kilit="1">10. Rastgele İşaretçili Listenin Kopyalanması</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Çift Yönlü ve Dairesel Listeler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Çift Yönlü Düğüm</a></li><li><a href="#" data-kilit="1">2. Ekleme ve Silme</a></li><li><a href="#" data-kilit="1">3. Dairesel Liste</a></li><li><a href="#" data-kilit="1">4. Kuyruk Gerçeklemesi</a></li><li><a href="#" data-kilit="1">5. Bellek ve Hata Maliyeti</a></li><li><a href="#" data-kilit="1">6. Ne Zaman Hangisi?</a></li><li><a href="#" data-kilit="1">7. Josephus Problemi ve Dairesel Yürüyüş</a></li><li><a href="#" data-kilit="1">8. LRU Önbelleği: Karma Tablo ve Çift Yönlü Liste</a></li><li><a href="#" data-kilit="1">9. İki Listeyi Birleştirme ve Kararlı Bölümleme</a></li><li><a href="#" data-kilit="1">10. XOR Bağlı Liste: Tek Alanda İki Yön</a></li><li><a href="#" data-kilit="1">11. Toplu (Unrolled) Bağlı Liste: Düğüm İçinde Dizi</a></li><li><a href="#" data-kilit="1">12. Atlama Listesi: Olasılıksal Denge</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yığın</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yığın ADT&#x27;si</a></li><li><a href="#" data-kilit="1">2. Dizi Gerçeklemesi</a></li><li><a href="#" data-kilit="1">3. Özyineleme ve Çağrı Yığını</a></li><li><a href="#" data-kilit="1">4. Parantez Denetimi</a></li><li><a href="#" data-kilit="1">5. Bağlı Liste ile Yığın</a></li><li><a href="#" data-kilit="1">6. Nerede Kullanılır?</a></li><li><a href="#" data-kilit="1">7. Sonek İfade Değerlendirme</a></li><li><a href="#" data-kilit="1">8. Geri Al Yığını ve İşlem Günlüğü</a></li><li><a href="#" data-kilit="1">9. Özyineleme Derinliği ve Yığın Taşması</a></li><li><a href="#" data-kilit="1">10. Yığınla Labirent Çözümü ve Geri İzleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kuyruklar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kuyruk ADT&#x27;si</a></li><li><a href="#" data-kilit="1">2. Dairesel Tampon</a></li><li><a href="#" data-kilit="1">3. Bağlı Liste ile Kuyruk</a></li><li><a href="#" data-kilit="1">4. Öncelikli Kuyruk</a></li><li><a href="#" data-kilit="1">5. Geri Basınç</a></li><li><a href="#" data-kilit="1">6. Görev Zamanlayıcı Tasarımı</a></li><li><a href="#" data-kilit="1">7. Deque: İki Uçlu Kuyruk ve Kaydırmalı Pencere</a></li><li><a href="#" data-kilit="1">8. Öncelikli Kuyrukta Kararlılık ve Zamanlayıcı</a></li><li><a href="#" data-kilit="1">9. Üretici-Tüketici ve Tampon Boyu</a></li><li><a href="#" data-kilit="1">10. Tek Üretici Tek Tüketici Halka Tampon</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Karma Tablolar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Karma Fonksiyonu</a></li><li><a href="#" data-kilit="1">2. Çakışma ve Zincirleme</a></li><li><a href="#" data-kilit="1">3. Açık Adresleme</a></li><li><a href="#" data-kilit="1">4. Yük Faktörü</a></li><li><a href="#" data-kilit="1">5. Gerçek Bir Karma Tablo</a></li><li><a href="#" data-kilit="1">6. Ne Zaman Karma, Ne Zaman Ağaç?</a></li><li><a href="#" data-kilit="1">7. Karma Fonksiyonu Tasarımı: FNV, MurmurHash ve Dağılım Kalitesi</a></li><li><a href="#" data-kilit="1">8. Karma Tablo Saldırıları ve Savunma: Hash Flooding</a></li><li><a href="#" data-kilit="1">9. Açık Adreslemede Silme: Mezar Taşı Sorunu ve Geri Kaydırma</a></li><li><a href="#" data-kilit="1">10. Guguk Kuşu Karması: İki Tablo, En Kötü Durumda Sabit Arama</a></li><li><a href="#" data-kilit="1">11. Tutarlı Karma ve Halka Yerleşimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ağaçlar ve İkili Arama Ağaçları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ağaç Terminolojisi</a></li><li><a href="#" data-kilit="1">2. İkili Arama Ağacı</a></li><li><a href="#" data-kilit="1">3. Ekleme ve Silme</a></li><li><a href="#" data-kilit="1">4. Dolaşma Sıraları</a></li><li><a href="#" data-kilit="1">5. Çarpık Ağaç</a></li><li><a href="#" data-kilit="1">6. Doğrulama ve Serbest Bırakma</a></li><li><a href="#" data-kilit="1">7. Sıra İstatistiği, Aralık Sorguları ve Ardıl-Öncül</a></li><li><a href="#" data-kilit="1">8. Yinelemeli Dolaşma ve Morris Dolaşması</a></li><li><a href="#" data-kilit="1">9. En Düşük Ortak Ata ve Euler Turu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dengeli Ağaçlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Denge Sorunu</a></li><li><a href="#" data-kilit="1">2. Döndürmeler</a></li><li><a href="#" data-kilit="1">3. AVL Ekleme</a></li><li><a href="#" data-kilit="1">4. Kırmızı-Siyah Ağaç</a></li><li><a href="#" data-kilit="1">5. Hangisi Ne Zaman?</a></li><li><a href="#" data-kilit="1">6. B-Ağaçları</a></li><li><a href="#" data-kilit="1">7. AVL Ağacında Silme ve Denge Onarımı</a></li><li><a href="#" data-kilit="1">8. Kırmızı-Siyah Ağaçta Ekleme Vakaları</a></li><li><a href="#" data-kilit="1">9. B-Ağacında Ekleme ve Bölünme</a></li><li><a href="#" data-kilit="1">10. B-Ağacında Silme: Ödünç Alma ve Birleştirme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yığınlar (Heap)</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yığın Özelliği</a></li><li><a href="#" data-kilit="1">2. Dizi Gösterimi</a></li><li><a href="#" data-kilit="1">3. Ekleme ve Çıkarma</a></li><li><a href="#" data-kilit="1">4. Yığın Kurma</a></li><li><a href="#" data-kilit="1">5. Yığın Sıralaması</a></li><li><a href="#" data-kilit="1">6. Öncelikli Kuyruk</a></li><li><a href="#" data-kilit="1">7. Yığın Kurma: Aşağıdan Yukarı Heapify ve O(n) Kanıtı</a></li><li><a href="#" data-kilit="1">8. K-Yollu Birleştirme: Yığınla Sıralı Listeleri Birleştirmek</a></li><li><a href="#" data-kilit="1">9. D-Ary Yığın ve Önbellek Dostu Yerleşim</a></li><li><a href="#" data-kilit="1">10. Yığında Anahtar Güncelleme ve Konum Dizisi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Grafikler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Grafik Nedir?</a></li><li><a href="#" data-kilit="1">2. Komşuluk Listesi</a></li><li><a href="#" data-kilit="1">3. Komşuluk Matrisi</a></li><li><a href="#" data-kilit="1">4. Ağırlıklı ve Yönlü Grafikler</a></li><li><a href="#" data-kilit="1">5. Derece, Yol ve Döngü</a></li><li><a href="#" data-kilit="1">6. Gösterim Seçimi</a></li><li><a href="#" data-kilit="1">7. Bellek Yerleşimi: CSR ve COO</a></li><li><a href="#" data-kilit="1">8. Giriş ve Çıkış Derecesi, Kaynak ve Havza</a></li><li><a href="#" data-kilit="1">9. Kenar Listesi ve Olay Matrisi</a></li><li><a href="#" data-kilit="1">10. Yoğunluk Ölçümü ve Gösterim Kararı</a></li><li><a href="#" data-kilit="1">11. Bitset Komşuluk ve Küme İşlemleri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Grafik Dolaşması ve En Kısa Yol</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Genişlik Öncelikli Arama</a></li><li><a href="#" data-kilit="1">2. Derinlik Öncelikli Arama</a></li><li><a href="#" data-kilit="1">3. Topolojik Sıralama</a></li><li><a href="#" data-kilit="1">4. Dijkstra</a></li><li><a href="#" data-kilit="1">5. Algoritma Seçimi</a></li><li><a href="#" data-kilit="1">6. Dolaşma Kalıplarını Birleştirmek</a></li><li><a href="#" data-kilit="1">7. BFS&#x27;nin Gizli Gücü: Bileşen, İki Parçalılık ve Çok Kaynaklı Yayılım</a></li><li><a href="#" data-kilit="1">8. DFS&#x27;in Derin Uygulamaları: Köprü, Kesim Noktası ve Çevrim Tespiti</a></li><li><a href="#" data-kilit="1">9. Dijkstra&#x27;da Yol Geri İzleme: Ebeveyn Dizisi ve Rotanın Kurulması</a></li><li><a href="#" data-kilit="1">10. 0-1 BFS: İki Uçlu Kuyrukla Ağırlıkları Sıfır ve Bir Olan Grafikler</a></li><li><a href="#" data-kilit="1">11. Tarjan ile Güçlü Bağlı Bileşenler</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">En Kısa Yol Algoritmaları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Gevşetme</a></li><li><a href="#" data-kilit="1">2. Dijkstra</a></li><li><a href="#" data-kilit="1">3. Bellman-Ford</a></li><li><a href="#" data-kilit="1">4. Floyd-Warshall</a></li><li><a href="#" data-kilit="1">5. Algoritma Seçimi</a></li><li><a href="#" data-kilit="1">6. Gerçek Bir Uygulama</a></li><li><a href="#" data-kilit="1">7. Negatif Çevrim Tespiti: Döviz Arbitrajı</a></li><li><a href="#" data-kilit="1">8. A* Sezgisel Arama</a></li><li><a href="#" data-kilit="1">9. A*&#x27;da Kabul Edilebilirlik ve Tutarlılık</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sıralama Algoritmaları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sıralama Aileleri</a></li><li><a href="#" data-kilit="1">2. Birleştirmeli Sıralama</a></li><li><a href="#" data-kilit="1">3. Hızlı Sıralama</a></li><li><a href="#" data-kilit="1">4. Kararlılık ve Yerindelik</a></li><li><a href="#" data-kilit="1">5. Karşılaştırıcı Tasarımı</a></li><li><a href="#" data-kilit="1">6. Sıralama Seçimi</a></li><li><a href="#" data-kilit="1">7. Doğrusal Zamanda Sıralama: Sayma, Kova ve Taban Sıralaması</a></li><li><a href="#" data-kilit="1">8. Sıralama Algoritmalarının Karşılaştırması ve Kararlılık Ölçümü</a></li><li><a href="#" data-kilit="1">9. Önbellek Dostu Sıralama ve Bloklu Birleştirme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Arama ve Seçim</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İkili Arama</a></li><li><a href="#" data-kilit="1">2. Sınır Durumları</a></li><li><a href="#" data-kilit="1">3. Seçim Problemi</a></li><li><a href="#" data-kilit="1">4. Medyan ve Akış</a></li><li><a href="#" data-kilit="1">5. Arama Yapısı Seçimi</a></li><li><a href="#" data-kilit="1">6. Karşılaştırma ve Ölçüm</a></li><li><a href="#" data-kilit="1">7. Alt ve Üst Sınır: Aralık Sayımı</a></li><li><a href="#" data-kilit="1">8. Quickselect: Ortalama ve En Kötü Durum</a></li><li><a href="#" data-kilit="1">9. İkili Aramanın Dört Varyantı: Sınırlar ve Kapalı Aralık Tuzakları</a></li><li><a href="#" data-kilit="1">10. Akışta Medyan: İki Yığınla O(log n) Ekleme</a></li><li><a href="#" data-kilit="1">11. Aralık Güncellemesi ve Fark Dizisi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Trie ve Önek Ağaçları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Trie Nedir?</a></li><li><a href="#" data-kilit="1">2. Ekleme ve Arama</a></li><li><a href="#" data-kilit="1">3. Otomatik Tamamlama</a></li><li><a href="#" data-kilit="1">4. Sıkıştırılmış Trie</a></li><li><a href="#" data-kilit="1">5. Trie mi, Karma Tablo mu?</a></li><li><a href="#" data-kilit="1">6. Gerçek Kullanım</a></li><li><a href="#" data-kilit="1">7. Trie&#x27;de Silme ve Joker Karakterli Arama</a></li><li><a href="#" data-kilit="1">8. Aho-Corasick: Çoklu Desen Arama</a></li><li><a href="#" data-kilit="1">9. Trie&#x27;de Alfabe Boyutu ve Düğüm Belleği</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Birlik–Bulma ve Segment Ağacı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Küme Birleştirme Problemi</a></li><li><a href="#" data-kilit="1">2. İki İyileştirme</a></li><li><a href="#" data-kilit="1">3. Kruskal ve Çevrim</a></li><li><a href="#" data-kilit="1">4. Segment Ağacı</a></li><li><a href="#" data-kilit="1">5. Tembel Yayma</a></li><li><a href="#" data-kilit="1">6. Hangi Yapı, Hangi Problem?</a></li><li><a href="#" data-kilit="1">7. Fenwick Ağacı: Önek Toplamlarının Ucuz Yolu</a></li><li><a href="#" data-kilit="1">8. Fenwick ile Aralık Güncelleme ve Aralık Toplamı</a></li><li><a href="#" data-kilit="1">9. Segment Ağacında Maksimum Alt Dizi Toplamı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bellek, Önbellek ve Başarım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Bellek Bölgeleri</a></li><li><a href="#" data-kilit="1">2. Bellek Havuzu</a></li><li><a href="#" data-kilit="1">3. Önbellek ve Yerellik</a></li><li><a href="#" data-kilit="1">4. Sabit Katsayılar</a></li><li><a href="#" data-kilit="1">5. Bellek Hataları</a></li><li><a href="#" data-kilit="1">6. Ölçüme Dayalı İyileştirme</a></li><li><a href="#" data-kilit="1">7. Dizi Yerleşimi: AoS ve SoA</a></li><li><a href="#" data-kilit="1">8. Önbellek Satırı ve Erişim Deseni</a></li><li><a href="#" data-kilit="1">9. Bellek Hatalarını Araçlarla Bulmak</a></li><li><a href="#" data-kilit="1">10. Önbellek Dostu Döngü Sırası ve Bloklama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Katalog Sistemi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam ve Kabul Ölçütleri</a></li><li><a href="#" data-kilit="1">2. İndeks Seçimi</a></li><li><a href="#" data-kilit="1">3. Katmanlı Yapı</a></li><li><a href="#" data-kilit="1">4. Değişmezler ve Test</a></li><li><a href="#" data-kilit="1">5. Bellek Sahipliği</a></li><li><a href="#" data-kilit="1">6. Teslim</a></li><li><a href="#" data-kilit="1">7. Ölçek Testi: Küçük Veriden Büyük Veriye</a></li><li><a href="#" data-kilit="1">8. Gözlemlenebilirlik: Günlük, Ölçüm ve İz</a></li><li><a href="#" data-kilit="1">9. Teslim Öncesi Denetim ve Kod İncelemesi</a></li><li><a href="#" data-kilit="1">10. Katalogda Ters İndeks: Kelimeden Kayda Posting Listesi</a></li><li><a href="#" data-kilit="1">11. Sayfalama: OFFSET&#x27;in Gizli Maliyeti ve İmleç Tabanlı Gezinme</a></li><li><a href="#" data-kilit="1">12. Anlık Görüntü ve Yazma Öncesi Günlük</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürdürülebilir Veri Yapıları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sürdürülebilirlik Nedir?</a></li><li><a href="#" data-kilit="1">2. Karar Kaydı</a></li><li><a href="#" data-kilit="1">3. Test Piramidi</a></li><li><a href="#" data-kilit="1">4. Karmaşıklık ve Bellek Bütçesi</a></li><li><a href="#" data-kilit="1">5. API ve Geriye Uyumluluk</a></li><li><a href="#" data-kilit="1">6. Karmaşıklığı Denetlemek</a></li><li><a href="#" data-kilit="1">7. Öğrenme ve Topluluk</a></li><li><a href="#" data-kilit="1">8. Sürümleme ve Veri Yapısı Göçü</a></li><li><a href="#" data-kilit="1">9. Teknik Borç ve Yeniden Yazma Kararı</a></li><li><a href="#" data-kilit="1">10. Ekip Sözleşmesi ve Dokümantasyon</a></li><li><a href="#" data-kilit="1">11. Sık Sorulan Sorular</a></li><li><a href="#" data-kilit="1">12. Kıyaslama Disiplini: Isınma, Yineleme ve Ortanca</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Veri Yapıları</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

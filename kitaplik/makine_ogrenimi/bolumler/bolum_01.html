@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 1 — Makine Öğrenimine Giriş | Makine Öğrenimi</title>
+<meta name="description" content="Makine öğreniminin ne olduğunu, yapay zekâ ile ilişkisini, öğrenme türlerini ve ilk model seçimini inceliyoruz."/>
+<meta name="author" content="Makine Öğrenimi"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/makine_ogrenimi.epub" data-pdf="../indir/makine_ogrenimi.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Makine Öğrenimi</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 1</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 1 / 20</p>
+<h1>Makine Öğrenimine Giriş</h1>
+<p class="bolum-baslik__ozet">Makine öğreniminin ne olduğunu, yapay zekâ ile ilişkisini, öğrenme türlerini ve ilk model seçimini inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Makine öğrenimini klasik programlamadan ayırabilecek,</li>
+<li>Yapay zekâ, makine öğrenmesi ve derin öğrenme ilişkisini açıklayabilecek,</li>
+<li>İstatistik, veri madenciliği ve makine öğrenmesi amaç farkını ayırt edebilecek,</li>
+<li>Beş öğrenme türünü problem türüne göre seçebilecek,</li>
+<li>Sınıflandırma ile regresyonu hedef değişkenin türünden ayırabilecek,</li>
+<li>Basit referans modelle başlama alışkanlığı kazanabilecek.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Makine Öğrenimi Nedir?</h2>
+
+<p>Makine öğrenimi, bir görevi kurallarla değil <strong>örneklerle</strong> çözmenin yoludur.
+Klasik programlamada kuralı insan yazar; makine öğrenmesinde kural, veri ile cevap arasındaki
+ilişkiden çıkarılır. <a href="../dipnotlar.html#dn-01" class="footnote-ref" id="ref-dn-01">[1]</a></p>
+<p>Resmi tanım kısadır: bir görev <em>T</em>, performans ölçütü <em>P</em> ve deneyim <em>E</em>
+için, <em>E</em> arttıkça <em>T</em> görevinde <em>P</em> ölçütü iyileşiyorsa sistem öğreniyordur.</p>
+<figure id="sekil-1-2">
+<img src="../gorseller/sekil_1_2.svg" alt="Klasik programlama ve makine öğrenmesi akışı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.2.</strong> Solda kurallar elle yazılır; sağda kural veriden öğrenilir.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">iki_yaklasim.txt</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>Klasik:
+  kural = <span class="str">"tutar &gt; 5000 ise riskli"</span>
+  <span class="kontrol">if</span> kural: ...
+
+Makine öğrenmesi:
+  model.<span class="fn">fit</span>(X_gecmis, y_gecmis)     <span class="com"># kuralı veriden öğren</span>
+  model.<span class="fn">predict</span>(X_yeni)             <span class="com"># yeni kayıtta uygula</span></code></pre>
+</div>
+</div>
+<h3>Neden şimdi?</h3>
+<p>Algoritmaların çoğu onlarca yıllıktır. Patlamayı getiren üç etken: veri hacmi, hesaplama gücü
+ve açık kaynak kitaplıklar. Bugün bir lisans öğrencisi, 1990'ların süper bilgisayarında zor
+eğitilen modeli dizüstünde eğitebiliyor.</p>
+
+</section>
+
+<section id="konu-2">
+<h2>2. Yapay Zekâ, Makine Öğrenmesi, Derin Öğrenme</h2>
+
+<p>Üç kavram iç içedir. <strong>Yapay zekâ</strong> en geniş alandır: makinelerin zeki davranış
+göstermesi. <strong>Makine öğrenmesi</strong> bu alanın veriden öğrenen dalıdır.
+<strong>Derin öğrenme</strong> ise makine öğrenmesinin çok katmanlı sinir ağlarını kullanan alt
+dalıdır. <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+<figure id="sekil-1-1">
+<img src="../gorseller/sekil_1_1.svg" alt="Yapay zekâ, makine öğrenmesi, derin öğrenme." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.1.</strong> Üç iç içe küme: yapay zekâ, makine öğrenmesi ve derin öğrenme.</figcaption>
+</figure>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.1 — Üç yaklaşım</caption>
+<thead><tr><th>Yaklaşım</th><th>Kural kaynağı</th><th>Tipik yöntem</th></tr></thead>
+<tbody>
+<tr><td>Kural tabanlı</td><td>Uzman yazar</td><td>if–else, uzman sistemi</td></tr>
+<tr><td>Makine öğrenmesi</td><td>Veriden çıkarılır</td><td>Regresyon, ağaç, SVM, kümeleme</td></tr>
+<tr><td>Derin öğrenme</td><td>Katmanlarda öğrenilir</td><td>CNN, RNN, Transformer</td></tr>
+</tbody>
+</table>
+</div>
+
+</section>
+
+<section id="konu-3">
+<h2>3. Veri Madenciliği ve İstatistikle İlişki</h2>
+
+<p>Makine öğrenimi, istatistiğin araçlarını kullanır ama amacı farklıdır. İstatistik çoğu zaman
+<em>açıklamak</em> ister: hangi değişken neyi etkiliyor, güven aralığı ne? Makine öğrenimi
+<em>tahmin</em> ister: yeni kayıtta sonuç ne olacak?</p>
+<p>Veri madenciliği ise büyük veri kümelerinde desen arayan şemsiye terimdir; makine öğrenmesi
+bu şemsiyenin en güçlü aracıdır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">amac_farki.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>İstatistik sorusu:
+  <span class="str">"Yaş, geliri anlamlı biçimde etkiliyor mu?"</span>  → p değeri, güven aralığı
+
+Makine öğrenmesi sorusu:
+  <span class="str">"Bu müşteri gelecek ay iptal eder mi?"</span>     → tahmin, olasılık</code></pre>
+</div>
+</div>
+<h3>Aynı veri, iki bakış</h3>
+<p>Regresyon katsayısı istatistikte yorumlanır (bir birim artış şu kadar etkiler); makine
+öğrenmesinde çoğu zaman yalnızca tahmin gücü önemlidir. İkisi birbirini dışlamaz; iyi bir
+çalışma her ikisini de raporlar.</p>
+
+</section>
+
+<section id="konu-4">
+<h2>4. Öğrenme Türleri: Genel Bakış</h2>
+
+<p>Algoritma seçimi, ilk soruyla başlar: <strong>veride etiket var mı?</strong> Varsa denetimli,
+yoksa denetimsiz öğrenme. Üçüncü durum, ajanın ödülle öğrendiği pekiştirmeli öğrenmedir. <a href="../dipnotlar.html#dn-03" class="footnote-ref" id="ref-dn-03">[3]</a></p>
+<figure id="sekil-1-3">
+<img src="../gorseller/sekil_1_3.svg" alt="Öğrenme türleri ve görevler." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.3.</strong> Beş öğrenme türü ve ait oldukları tipik görevler.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">karar_agaci.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code>Etiket var mı?
+├── Evet, her örnekte  →  Denetimli (sınıflandırma / regresyon)
+├── Hayır              →  Denetimsiz (kümeleme / boyut indirgeme)
+├── Kısmen             →  Yarı denetimli
+├── Ödül sinyali       →  Pekiştirmeli
+└── Başka veride öğrenilmiş model  →  Transfer</code></pre>
+</div>
+</div>
+
+</section>
+
+<section id="konu-5">
+<h2>5. Sınıflandırma ve Regresyon</h2>
+
+<p>Denetimli öğrenmenin iki temel görevi vardır. Hedef değişken <strong>ayrık</strong> ise
+sınıflandırma, <strong>sürekli</strong> ise regresyon. <a href="../dipnotlar.html#dn-04" class="footnote-ref" id="ref-dn-04">[4]</a></p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.2 — Sınıflandırma ve regresyon</caption>
+<thead><tr><th>Özellik</th><th>Sınıflandırma</th><th>Regresyon</th></tr></thead>
+<tbody>
+<tr><td>Hedef</td><td>Ayrık sınıf</td><td>Sürekli sayı</td></tr>
+<tr><td>Örnek</td><td>Spam / normal</td><td>Ev fiyatı</td></tr>
+<tr><td>Ölçüt</td><td>Doğruluk, F1, AUC</td><td>MAE, RMSE, R²</td></tr>
+<tr><td>Çıktı</td><td>Olasılık → sınıf</td><td>Sayısal tahmin</td></tr>
+</tbody>
+</table>
+</div>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">gorev_tipi.txt</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2</div>
+<pre><code>Sınıflandırma:  y = [<span class="str">"düşük"</span>, <span class="str">"orta"</span>, <span class="str">"yüksek"</span>]  veya  [<span class="num">0</span>, <span class="num">1</span>]
+Regresyon:      y = [<span class="num">1250.0</span>, <span class="num">3400.5</span>, <span class="num">980.0</span>]      (sürekli)</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Sürekli bir hedefi sınıflara bölmek (fiyatı “ucuz/orta/pahalı” yapmak) bilgi kaybettirir.
+Bölme kararı iş kuralından gelmiyorsa regresyon tercih edilmelidir.</p>
+</div>
+
+</section>
+
+<section id="konu-6">
+<h2>6. Model, Öznitelik, Etiket</h2>
+
+<p>Üç terim her bölümde geçecek. <strong>Öznitelik</strong> (feature), modelin gördüğü girdidir.
+<strong>Etiket</strong> (label), öğrenmesi istenen cevaptır. <strong>Model</strong>, öznitelikten
+etikete giden fonksiyondur.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">terimler.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>X = df[[<span class="str">"yas"</span>, <span class="str">"gelir"</span>, <span class="str">"abonelik_ayı"</span>]]   <span class="com"># öznitelikler (n × p)</span>
+y = df[<span class="str">"iptal"</span>]                            <span class="com"># etiket (n)</span>
+
+model.<span class="fn">fit</span>(X, y)                            <span class="com"># f: X → y öğrenilir</span>
+tahmin = model.<span class="fn">predict</span>(X_yeni)</code></pre>
+</div>
+</div>
+<h3>Örneklem ve anakütle</h3>
+<p><code>X</code> satırları örneklemdir (gözlem), sütunları özniteliklerdir. Model bu
+örneklemden anakütleyi temsil eden bir kural çıkarır. Örneklem temsil edici değilse kural da
+yanlı olur.</p>
+
+</section>
+
+<section id="konu-7">
+<h2>7. İlk Bakışta Model Seçimi</h2>
+
+<p>Yeni başlayanların en sık sorusu: “hangi algoritma?” Cevap, veriyle ve soruyla başlar. Aşağıdaki
+kaba rehber, ilk denemeyi seçmek içindir; kesin karar ölçümle verilir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.3 — İlk deneme rehberi</caption>
+<thead><tr><th>Durum</th><th>İlk deneme</th><th>Sonra</th></tr></thead>
+<tbody>
+<tr><td>Tablo verisi, sınıflandırma</td><td>Lojistik regresyon</td><td>Random Forest</td></tr>
+<tr><td>Tablo verisi, regresyon</td><td>Doğrusal regresyon</td><td>Gradient Boosting</td></tr>
+<tr><td>Küçük veri, çok öznitelik</td><td>Düzenlileştirilmiş model</td><td>SVM</td></tr>
+<tr><td>Gruplama, etiket yok</td><td>K-Means</td><td>DBSCAN</td></tr>
+<tr><td>Metin</td><td>Naive Bayes / TF-IDF</td><td>Gömme + sınıflandırıcı</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Her zaman basit bir referans modelle başlayın: sınıflandırmada “çoğunluk sınıfı”, regresyonda
+“ortalamayı” tahmin eden model. Kendi modeliniz bunu geçemiyorsa sorun algoritmada değil,
+özniteliklerde veya veridedir.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Hasar tahmini kararı</p>
+<p>Mutlu Sağlık Grubu'nun bağlı olduğu sigorta şirketi, araç hasar tutarını tahmin etmek istiyordu.
+İlk toplantıda “hasar olacak mı?” sorusu soruldu; bu bir sınıflandırma problemidir.</p>
+<p>Veri ekibinden <strong>Serhat Nehir</strong> soruyu yeniden çerçeveledi: poliçe biriminin asıl
+ihtiyacı <em>rezerv</em> ayırmaktı, yani hasarın <em>tutarı</em>. Bu regresyon problemidir ve
+sınıflandırmadan tamamen farklı ölçütler gerektirir.</p>
+<p>İkinci sorun, veride hasarlı poliçelerin yalnızca %6 olmasıydı. “Hasar var mı?” modeli
+kolayca %94 doğruluk verirdi ama hiçbir hasarı yakalamazdı. Regresyon yaklaşımı bu tuzağı
+tamamen ortadan kaldırdı.</p>
+<p><strong>Sonuç:</strong> İlk model MAE 2.840 TL verdi; üç ay sonra öznitelik çalışmasıyla
+1.960 TL'ye indi. Serhat'ın notu: “Yanlış soruya doğru cevap, işe yaramaz.”</p>
+</div>
+
+</section>
+
+<section id="konu-8">
+<h2>8. Problemi Makine Öğrenimi Problemine Çevirmek</h2>
+
+<p>Bir iş biriminden gelen talep çoğu zaman çözüm değil, semptom cümlesidir: “Müşteri kaybını
+azaltalım”, “stok fazlasını düşürelim”, “sahtekârlığı yakalayalım”. Bu cümlelerin hiçbiri doğrudan
+bir modele girdi olarak verilemez. Çerçeveleme, semptomu ölçülebilir bir tahmin görevine çevirme
+işidir ve bir projenin başarısını algoritmadan daha çok belirler.</p>
+
+<p>Çerçevelemenin beş zorunlu kararı vardır. <strong>Gözlem birimi</strong> tek bir satırın neyi
+temsil ettiğini söyler: müşteri mi, sipariş mi, gün mü, cihaz-oturum çifti mi? <strong>Hedef
+değişken</strong>, tahmin edilmek istenen şeyin tam tanımıdır. <strong>Tahmin anı</strong>, modelin
+çalışacağı zaman noktasıdır ve o anda hangi bilgilerin gerçekten mevcut olduğunu belirler.
+<strong>Etiket kaynağı</strong>, doğru cevabın nereden ve ne kadar gecikmeyle geldiğini tanımlar.
+<strong>Karar bağlantısı</strong> ise tahminin hangi eylemi değiştireceğini ortaya koyar.</p>
+
+<p>Bu beş karardan biri eksik kaldığında ortaya çıkan model teknik olarak çalışır ama işe
+yaramaz. Örneğin “müşteri kaybı” hedefi tanımsızdır; 30 gün boyunca hiç giriş yapmamak mı, aboneliği
+iptal etmek mi, paket düşürmek mi? Her tanım farklı bir hedef değişken, farklı bir sınıf dengesi ve
+farklı bir müdahale stratejisi üretir. Tanım yazılmadan toplanan veri, çoğu zaman yanlış soruyu
+mükemmel cevaplar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.4 — Çerçeveleme kararları ve tipik hataları</caption>
+<thead><tr><th>Karar</th><th>Doğru soru</th><th>Tipik hata</th></tr></thead>
+<tbody>
+<tr><td>Gözlem birimi</td><td>Bir satır neyi temsil ediyor?</td><td>Müşteri bazında veri varken sipariş bazında etiket üretmek</td></tr>
+<tr><td>Hedef değişken</td><td>Hangi olay, hangi pencerede gerçekleşirse “evet”?</td><td>“Kayıp” kavramını tanımsız bırakmak</td></tr>
+<tr><td>Tahmin anı</td><td>Karar verilirken hangi bilgi elimizde?</td><td>Karar sonrası oluşan sütunları öznitelik yapmak</td></tr>
+<tr><td>Etiket kaynağı</td><td>Doğru cevap ne zaman kesinleşir?</td><td>Henüz kesinleşmemiş olayları negatif saymak</td></tr>
+<tr><td>Karar bağlantısı</td><td>Hangi eşikte hangi eylem uygulanacak?</td><td>Modeli üretime alacak sahibi belirlememek</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Zaman penceresi ve etiket gecikmesi</h3>
+
+<p>Hedef değişkenin bir zaman penceresi vardır ve bu pencere yazılı olmalıdır. “Önümüzdeki 90 gün
+içinde iptal” ile “önümüzdeki 12 ay içinde iptal” aynı veri kümesinde tamamen farklı sınıf oranları
+verir. Pencere daraldıkça pozitif örnek sayısı azalır, model daha kısa vadeli sinyallere yaslanır;
+pencere genişledikçe etiket daha geç kesinleşir ve model bayat veriyle eğitilir. Doğru pencere,
+müdahalenin etkisini göstermesi için gereken süreye göre seçilir. Kampanya iki haftada sonuç
+veriyorsa 12 aylık kayıp tanımı işe yaramaz.</p>
+
+<p>Etiket gecikmesi, sınıflandırma projelerinde en sık gözden kaçan sızıntı kaynağıdır. Bir kredi
+başvurusunda “temerrüt” etiketi ancak 12 ay sonra kesinleşir. Bugünün verisinden eğitim kümesi
+kurarken son 12 ayın başvurularını dahil ederseniz, henüz ödenmemiş kredileri yanlışlıkla “sorunsuz”
+olarak etiketlersiniz. Model, gerçekte riskli olan genç kredileri negatif sınıfa yazar ve temerrüt
+oranını olduğundan düşük öğrenir. Çözüm, eğitim kümesini etiketinin kesinleştiği tarihe kadar
+kesmektir; buna <em>etiket olgunlaşma penceresi</em> denir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Hedef değişkeni tanımlarken “kolay bulunan” sütunu seçmek. Çağrı merkezi verisinde “müşteri
+şikâyet etti mi?” sütunu kolayca etiket gibi kullanılır; oysa şikâyet, kaybın nedeni değil
+sonucudur. Model şikâyeti tahmin etmeyi öğrenir, kaybı değil.</p>
+</div>
+
+<h3>Çerçeveleme atölyesi: kargo gecikmesi</h3>
+
+<p>Bir e-ticaret şirketi “teslimat gecikmelerini azaltmak” istiyor. İlk toplantıda ekip, gecikmiş
+siparişleri tahmin eden bir sınıflandırıcı kurmaya karar verir. Sorular başlar: gözlem birimi sipariş
+mi, koli mi? Aynı sipariş birden fazla koliyle çıkabiliyorsa koli bazında çalışmak operasyon ekibine
+daha yararlıdır, çünkü müdahale koli düzeyinde yapılır.</p>
+
+<p>Hedef değişken şöyle tanımlanır: “Koli, vaat edilen teslim tarihinden 24 saatten fazla gecikmeli
+teslim edildi.” Tahmin anı, kolinin kargoya verildiği andır; o anda bilinen ağırlık, hacim, çıkış
+deposu, varış ilişkisi, taşıyıcı ve hava durumu kullanılabilir. Koli teslim edildikten sonra oluşan
+“teslim tarihi” ve “gecikme nedeni” sütunları öznitelik olamaz; bunlar hedefin kendisidir.</p>
+
+<p>Karar bağlantısı nettir: olasılık 0,65'in üzerindeyse koli farklı taşıyıcıya yönlendirilir ve
+müşteriye bilgilendirme e-postası gider. Bu eşik, operasyon maliyeti ile memnuniyet kaybı
+karşılaştırılarak belirlenir; modelin değil işin kararıdır. Eşiğin yazılı olması, model çıktısının
+hangi eyleme dönüşeceğini ve başarının nasıl ölçüleceğini de sabitler.</p>
+
+<p>Aşağıdaki betik, çerçevelemenin ilk somut adımını gösterir: hedefin tanımını veriye uygulamak,
+sınıf oranını ve etiket olgunluğunu kontrol etmek. Çıktı, model kurmadan önce çerçevelemenin tutup
+tutmadığını söyler.</p>
+
+<div class="kod-blok" id="cerceveleme_kontrol_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cerceveleme_kontrol.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+df = <span class="type">pd</span>.<span class="fn">read_csv</span>(<span class="str">"kargo_koli.csv"</span>, parse_dates=[<span class="str">"cikis_ts"</span>, <span class="str">"teslim_ts"</span>, <span class="str">"vaat_ts"</span>])
+<span class="fn">print</span>(df.shape)                      <span class="com"># (48210, 14)</span>
+
+<span class="com"># Hedef: vaat edilenden 24 saatten fazla gecikme</span>
+gecikme_saat = (df[<span class="str">"teslim_ts"</span>] - df[<span class="str">"vaat_ts"</span>]).dt.total_seconds() / <span class="num">3600</span>
+df[<span class="str">"gecikmeli"</span>] = (gecikme_saat &gt; <span class="num">24</span>).astype(<span class="type">int</span>)
+
+<span class="com"># Henüz teslim edilmemiş koliler etiketsizdir, eğitime giremez</span>
+df[<span class="str">"olgun"</span>] = df[<span class="str">"teslim_ts"</span>].notna()
+egitim = df[df[<span class="str">"olgun"</span>]]
+<span class="fn">print</span>(<span class="fn">len</span>(egitim), <span class="str">"olgun koli"</span>)    <span class="com"># 44130 olgun koli</span>
+<span class="fn">print</span>(egitim[<span class="str">"gecikmeli"</span>].mean().<span class="fn">round</span>(<span class="num">3</span>))  <span class="com"># 0.183</span>
+
+<span class="com"># Tahmin anında mevcut olması gereken sütunlar</span>
+ozellikler = [<span class="str">"agirlik_kg"</span>, <span class="str">"hacim_dm3"</span>, <span class="str">"cikis_depo"</span>,
+              <span class="str">"varis_il"</span>, <span class="str">"tasiyici"</span>, <span class="str">"cikis_saat"</span>]
+X = egitim[ozellikler]
+y = egitim[<span class="str">"gecikmeli"</span>]
+<span class="fn">print</span>(X.isna().mean().<span class="fn">round</span>(<span class="num">3</span>).to_dict())
+<span class="com"># {'agirlik_kg': 0.0, 'hacim_dm3': 0.012, 'cikis_depo': 0.0,</span>
+<span class="com">#  'varis_il': 0.0, 'tasiyici': 0.004, 'cikis_saat': 0.0}</span></code></pre>
+</div>
+</div>
+
+<p>Çıktı üç şey söylüyor. Birincisi, 48.210 kolinin 4.080'i henüz teslim edilmemiş; bunlar etiketsiz
+olduğu için eğitim kümesinden çıkarıldı ve veri kaybı %8,5'te kaldı, kabul edilebilir. İkincisi,
+gecikme oranı %18,3; ne %1 kadar nadir ne de %50 kadar dengeli, bu yüzden doğruluk tek başına yanıltıcı
+olacak ve ek ölçütler gerekecek. Üçüncüsü, özniteliklerde eksiklik oranı %1,2'nin altında; doldurma
+stratejisi basit tutulabilir.</p>
+
+<h3>Çerçeveleme kontrol listesi</h3>
+
+<p>Bir problemi modele vermeden önce şu altı soruya yazılı cevap isteyin. Cevaplardan biri “henüz
+netleşmedi” ise modelleme başlamamalıdır; belirsizlik modelin değil tanımın sorunudur. Bu disiplin,
+ileride “model çalışıyor ama kimse kullanmıyor” durumunun en yaygın nedenini baştan keser.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Çerçeveleme kontrol listesi</p>
+<ul>
+<li>Bir satır tam olarak neyi temsil ediyor ve bu birim müdahale birimiyle aynı mı?</li>
+<li>Hedef değişkenin olay tanımı, zaman penceresi ve eşiği yazılı mı?</li>
+<li>Tahmin anı belirli mi; o anda hangi sütunlar gerçekten oluşmuş durumda?</li>
+<li>Etiket hangi kaynaktan, ne kadar gecikmeyle ve ne kadar güvenilir geliyor?</li>
+<li>Hangi olasılık aralığında hangi eylem uygulanacak, eylemin sahibi kim?</li>
+<li>Model olmadan bugünkü karar nasıl veriliyor ve o kararın başarısı nasıl ölçülüyor?</li>
+</ul>
+</div>
+
+<p>Son madde çoğu zaman atlanır ama en değerlisidir. Mevcut kararın ölçütü bilinmiyorsa, modelin
+iyileştirme sağladığı kanıtlanamaz. Çerçeveleme aşamasının çıktısı bir belgedir: hedef tanımı, gözlem
+birimi, tahmin anı, etiket kaynağı, eylem eşiği ve mevcut durumun ölçütü. Bu belge olmadan yazılan
+kod, sahibi olmayan bir rapor üretir.</p>
+
+</section>
+
+<section id="konu-9">
+<h2>9. Öğrenme Türünü Probleme Göre Seçmek</h2>
+
+<p>Bölümün başında beş öğrenme türü sayıldı. Pratikte seçim, “hangisi daha gelişmiş” sorusuyla
+değil, “elimde ne var” sorusuyla yapılır. Elinizde etiketli örnek varsa denetimli öğrenme; yoksa
+denetimsiz; kısmen varsa yarı denetimli; ortamla etkileşim ve gecikmeli ödül varsa pekiştirmeli;
+başka bir veri kümesinde eğitilmiş güçlü bir model varsa transfer öğrenme devreye girer.</p>
+
+<p>Bu seçimin en somut belirleyicisi <strong>etiket maliyetidir</strong>. Bir müşterinin ayrılıp
+ayrılmayacağını etiketlemek için 90 gün beklemek gerekir; bir görüntüdeki arızalı parçayı etiketlemek
+için uzmanın 40 saniyesi gerekir. Etiket başına maliyet ve elde edilebilir etiket sayısı, algoritma
+listesini büyük ölçüde kısaltır. 400 etiketle derin öğrenme denemek yerine, aynı 400 etiketle
+düzenlileştirilmiş bir doğrusal model veya küçük bir gradyan artırma modeli çoğu zaman daha iyi
+geneller.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.5 — Veri durumuna göre öğrenme türü</caption>
+<thead><tr><th>Eldeki veri</th><th>Uygun tür</th><th>Tipik görev</th><th>Tuzak</th></tr></thead>
+<tbody>
+<tr><td>Her satırda güvenilir etiket</td><td>Denetimli</td><td>Sınıflandırma, regresyon</td><td>Etiket sızıntısı, dengesizlik</td></tr>
+<tr><td>Etiket yok, yapı aranıyor</td><td>Denetimsiz</td><td>Kümeleme, boyut indirgeme</td><td>Küme sayısını veriye uydurmak</td></tr>
+<tr><td>Az etiketli, çok etiketsiz</td><td>Yarı denetimli</td><td>Pseudo-labeling, self-training</td><td>Yanlış etiketlerin büyümesi</td></tr>
+<tr><td>Etkileşim ve gecikmeli ödül</td><td>Pekiştirmeli</td><td>Öneri, fiyatlama, kontrol</td><td>Çevrimdışı değerlendirme zorluğu</td></tr>
+<tr><td>Büyük veride eğitilmiş model</td><td>Transfer</td><td>Gömme, ince ayar</td><td>Kaynak ve hedef dağılım farkı</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Etiket maliyeti hesabı</h3>
+
+<p>Etiket maliyeti, projenin gizli bütçesidir. Bir sigorta hasar dosyasında etiket, eksper raporunun
+kesinleşmesiyle oluşur; dosya başına ortalama 18 gün ve 240 TL operasyon maliyeti vardır. 20.000
+dosyalık bir eğitim kümesi, yalnızca etiketleme için 4,8 milyon TL ve aylar sürer. Bu tabloda
+denetimli öğrenme hâlâ doğru seçim olabilir, ama örneklem seçimi stratejisi (belirsiz dosyalara
+odaklanma) ve aktif öğrenme ciddi biçimde düşünülmelidir.</p>
+
+<p>Aktif öğrenme, modelin en çok kararsız kaldığı örnekleri etiketletme yaklaşımıdır. Rastgele
+20.000 dosya yerine, ilk 2.000 dosyayla model kurup tahmin olasılığı 0,4–0,6 aralığında kalan 6.000
+dosyayı etiketletmek, çoğu zaman aynı başarıyı %40 daha az etiketle verir. Bu bir algoritma değil,
+veri toplama stratejisidir ve çerçeveleme aşamasında kararlaştırılmalıdır.</p>
+
+<h3>Sınıflandırma mı, regresyon mu, sıralama mı?</h3>
+
+<p>Aynı iş sorusu üç farklı göreve çevrilebilir ve her çeviri farklı ölçüt gerektirir. “Hangi
+müşteriler bize en çok gelir getirir?” sorusu regresyon olarak gelir tutarını tahmin edebilir,
+sınıflandırma olarak “yüksek değerli mi?” diye sorabilir, sıralama olarak müşterileri beklenen
+değere göre dizip ilk %10'u seçebilir. Ekip yalnızca ilk 500 müşteriyle ilgilenecekse sıralama
+görevi en doğrudan çözümdür; regresyon hatası düşük olsa bile sıralamanın tepesi kötü olabilir.</p>
+
+<p>Benzer biçimde “hasar ne kadar olacak?” sorusu iki parçaya ayrılabilir: hasarın oluşup
+oluşmayacağı (sınıflandırma) ve oluşursa tutarı (regresyon). Sigorta ve sağlık gibi alanlarda bu
+iki aşamalı yapı, tek bir regresyondan daha yüksek başarı verir çünkü sıfır yığını ayrı modellenir.
+Ancak iki modelin hataları birleşir; toplam hata bütçesi baştan hesaplanmalıdır.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Etiket bütçesi</p>
+<p>Ankara merkezli bir lojistik şirketinde “hangi sevkiyat hasarlı varır?” modeli isteniyordu.
+Operasyon müdürü <strong>Murat Ergin</strong>, hasar tespitinin ancak teslimattan sonra ve müşteri
+bildirimiyle ortaya çıktığını söyledi: 12 ayda 31.000 sevkiyattan yalnızca 640'ı hasar bildirimi
+almıştı.</p>
+<p>Veri bilimci <strong>Zeynep Aksoy</strong> iki seçenek sundu. Birincisi, 640 pozitife karşı 30.360
+negatifle denetimli model; ikincisi, hasar bildirimlerini hiç kullanmadan taşıma koşullarına göre
+kümeleme. İkinci seçenek etiketsizdi ama müdahale edilebilir bir ayrım üretmiyordu.</p>
+<p>Denetimli yol seçildi, fakat sınıf dengesizliği nedeniyle doğruluk yerine PR-AUC ölçütü
+kilitlendi. Referans model (her sevkiyata “hasarsız” diyen) %97,9 doğruluk veriyordu; PR-AUC'u ise
+hasar taban oranı olan 0,021'e eşitti. Gerçek model 0,34 PR-AUC'a ulaştı; bu, taban oranın 16 katı
+ama hâlâ mütevazı bir ayrımdı.</p>
+<p><strong>Sonuç:</strong> Model, hasar riski yüksek %5'lik dilimi yakalamak için kullanıldı ve
+paketleme standardı bu dilimde değiştirildi. Altı ayda hasar bildirimi %19 azaldı. Etiket sayısı
+640'tı; projenin değeri algoritmanın karmaşıklığından değil, doğru görev seçiminden geldi.</p>
+</div>
+
+<h3>Referans model: seçimin ilk sınavı</h3>
+
+<p>Her öğrenme türünde bir referans model tanımlanabilir. Sınıflandırmada çoğunluk sınıfını tahmin
+eden model, regresyonda eğitim hedefinin ortalamasını tahmin eden model, kümelemede tüm noktaları tek
+kümeye atayan çözüm referanstır. Referans, mutlak bir başarı çıtası değil, “hiç öğrenmemek” ile
+“öğrenmek” arasındaki farkı ölçen bir taban çizgisidir.</p>
+
+<p>scikit-learn bu taban çizgisini hazır sağlar. Aşağıdaki betik, aynı veri kümesinde iki referans
+modeli ve tek bir gerçek modeli karşılaştırır. Sayılar, modelin gerçekten bir şey öğrenip
+öğrenmediğini gösterir; R²'nin negatif çıkması, modelin ortalamadan bile kötü olduğunun işaretidir.</p>
+
+<div class="kod-blok" id="referans_model_karsilastirma_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">referans_model_karsilastirma.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+<span class="kontrol">from</span> sklearn.dummy <span class="kontrol">import</span> DummyClassifier, DummyRegressor
+<span class="kontrol">from</span> sklearn.linear_model <span class="kontrol">import</span> LogisticRegression, Ridge
+<span class="kontrol">from</span> sklearn.model_selection <span class="kontrol">import</span> train_test_split
+<span class="kontrol">from</span> sklearn.metrics <span class="kontrol">import</span> roc_auc_score, mean_absolute_error
+
+df = <span class="type">pd</span>.<span class="fn">read_csv</span>(<span class="str">"kargo_koli.csv"</span>)
+X = df[[<span class="str">"agirlik_kg"</span>, <span class="str">"hacim_dm3"</span>]]
+y = df[<span class="str">"gecikmeli"</span>]
+X_tr, X_te, y_tr, y_te = <span class="fn">train_test_split</span>(X, y, test_size=<span class="num">0.2</span>,
+                                        stratify=y, random_state=<span class="num">42</span>)
+
+<span class="kontrol">for</span> ad, model <span class="kw">in</span> [(<span class="str">"dummy"</span>, DummyClassifier(strategy=<span class="str">"prior"</span>)),
+                   (<span class="str">"lojistik"</span>, LogisticRegression(max_iter=<span class="num">1000</span>))]:
+    model.<span class="fn">fit</span>(X_tr, y_tr)
+    olasilik = model.<span class="fn">predict_proba</span>(X_te)[:, <span class="num">1</span>]
+    <span class="fn">print</span>(ad, <span class="fn">round</span>(roc_auc_score(y_te, olasilik), <span class="num">3</span>))
+<span class="com"># dummy 0.500</span>
+<span class="com"># lojistik 0.681</span></code></pre>
+</div>
+</div>
+
+<p>Dummy sınıflandırıcı 0,500 ROC-AUC verir; bu tesadüften farksızdır ve tanım gereği referanstır.
+Lojistik regresyon 0,681'e çıkarır: model, ağırlık ve hacimden gecikme olasılığına dair gerçek bir
+sinyal çıkarabilmiştir. Fark 0,181'dir; eğer fark 0,01 olsaydı, iki özniteliğin yetersiz olduğunu ve
+öznitelik mühendisliğine dönmek gerektiğini anlardık. Aynı mantık regresyonda R² ve MAE ile kurulur;
+DummyRegressor eğitim ortalamasını tahmin eder ve R²'si sıfırdır.</p>
+
+<p>Bu karşılaştırmanın bir yan faydası vardır: model seçimini ölçüte bağlar. “Gradient boosting
+kullanalım, daha güçlü” cümlesi bir tercih değil, temennidir. Güçlü model, referansı anlamlı biçimde
+geçtiği ve ek karmaşıklığın bakım maliyetini karşıladığı ölçüde savunulabilir.</p>
+
+</section>
+
+<section id="konu-10">
+<h2>10. Başarı Ölçütü, Eşik ve İş Değeri</h2>
+
+<p>Ölçüt seçimi, modellemenin en çok ihmal edilen kararıdır. Aynı model, farklı ölçütlerle
+birbirine zıt sonuçlar verebilir. Doğruluk, sınıf dengesizken çoğunluk sınıfını ödüllendirir; ROC-AUC,
+nadir sınıfın tepedeki sıralamasına duyarsızdır; MAE, büyük hatalara RMSE kadar sert ceza vermez.
+Ölçüt, işin hangi hatadan ne kadar zarar gördüğüne göre seçilir, alışkanlığa göre değil.</p>
+
+<p>Ölçütü seçmenin pratik yolu bir <strong>hata maliyeti tablosu</strong> kurmaktır. İki sınıflı bir
+kararda dört sonuç vardır ve her birinin parasal veya operasyonel maliyeti yazılır. Bu tablo, hem
+hangi ölçütün anlamlı olduğunu hem de karar eşiğinin nerede olması gerektiğini verir. Maliyetler
+eşitse 0,5 eşiği mantıklıdır; yanlış pozitifin maliyeti yanlış negatifin on katıysa eşik 0,5'te
+kalmamalıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.6 — Kargo gecikmesi için hata maliyetleri</caption>
+<thead><tr><th>Sonuç</th><th>Anlamı</th><th>Birim maliyet</th></tr></thead>
+<tbody>
+<tr><td>Doğru pozitif</td><td>Gecikme tahmin edildi, önlem alındı</td><td>18 TL (bilgilendirme)</td></tr>
+<tr><td>Yanlış pozitif</td><td>Gecikmeyecek koli için önlem alındı</td><td>18 TL + 6 TL gereksiz yönlendirme</td></tr>
+<tr><td>Yanlış negatif</td><td>Gecikme kaçtı, müşteri mağdur oldu</td><td>95 TL (destek, iade, kayıp güven)</td></tr>
+<tr><td>Doğru negatif</td><td>Gecikme yok, işlem yok</td><td>0 TL</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Bu tabloda yanlış negatifin maliyeti yanlış pozitifin yaklaşık dört katıdır. Dolayısıyla modelin
+eşiği 0,5'in altına çekilmelidir; ama ne kadar? Optimum eşik, iki maliyetin kesiştiği noktada değil,
+marjinal faydanın sıfırlandığı noktada bulunur ve bunu en iyi yol veriden hesaplamaktır. Aşağıdaki
+betik, doğrulama kümesinde eşiği tarayıp toplam maliyeti en küçükleyen değeri bulur.</p>
+
+<div class="kod-blok" id="esik_maliyet_taramasi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">esik_maliyet_taramasi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+<span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+<span class="kontrol">from</span> sklearn.linear_model <span class="kontrol">import</span> LogisticRegression
+<span class="kontrol">from</span> sklearn.model_selection <span class="kontrol">import</span> train_test_split
+
+df = <span class="type">pd</span>.<span class="fn">read_csv</span>(<span class="str">"kargo_koli.csv"</span>)
+X = df[[<span class="str">"agirlik_kg"</span>, <span class="str">"hacim_dm3"</span>]]
+y = df[<span class="str">"gecikmeli"</span>]
+X_tr, X_va, y_tr, y_va = <span class="fn">train_test_split</span>(X, y, test_size=<span class="num">0.25</span>,
+                                        stratify=y, random_state=<span class="num">42</span>)
+
+model = LogisticRegression(max_iter=<span class="num">1000</span>).<span class="fn">fit</span>(X_tr, y_tr)
+p = model.<span class="fn">predict_proba</span>(X_va)[:, <span class="num">1</span>]
+
+maliyet_fp, maliyet_fn = <span class="num">24</span>, <span class="num">95</span>
+en_iyi = (np.inf, <span class="num">0.5</span>)
+<span class="kontrol">for</span> esik <span class="kw">in</span> np.<span class="fn">arange</span>(<span class="num">0.05</span>, <span class="num">0.96</span>, <span class="num">0.01</span>):
+    tahmin = p &gt;= esik
+    fp = ((tahmin == <span class="num">1</span>) &amp; (y_va == <span class="num">0</span>)).<span class="fn">sum</span>()
+    fn = ((tahmin == <span class="num">0</span>) &amp; (y_va == <span class="num">1</span>)).<span class="fn">sum</span>()
+    toplam = fp * maliyet_fp + fn * maliyet_fn
+    <span class="kontrol">if</span> toplam &lt; en_iyi[<span class="num">0</span>]:
+        en_iyi = (toplam, esik)
+
+<span class="fn">print</span>(<span class="fn">round</span>(en_iyi[<span class="num">1</span>], <span class="num">2</span>), <span class="fn">int</span>(en_iyi[<span class="num">0</span>]), <span class="str">"TL"</span>)   <span class="com"># 0.28 12168 TL</span>
+esik = en_iyi[<span class="num">1</span>]
+<span class="fn">print</span>(<span class="str">"0.5 eşiğinde:"</span>, <span class="fn">int</span>((((p &gt;= <span class="num">0.5</span>) &amp; (y_va == <span class="num">0</span>)).<span class="fn">sum</span>() * maliyet_fp)
+      + (((p &lt; <span class="num">0.5</span>) &amp; (y_va == <span class="num">1</span>)).<span class="fn">sum</span>() * maliyet_fn)), <span class="str">"TL"</span>)
+<span class="com"># 0.5 eşiğinde: 16257 TL</span></code></pre>
+</div>
+</div>
+
+<p>Sonuç öğreticidir: eşiği 0,5'ten 0,28'e çekmek, aynı modelin doğrulama kümesindeki toplam
+maliyetini 16.257 TL'den 12.168 TL'ye indirir; yani %25 tasarruf. Model değişmedi, yalnızca karar
+kuralı değişti. Bu, eşik seçiminin modelleme kadar önemli olduğunu gösterir ve eşiğin test kümesine
+dokunmadan, doğrulama kümesinde seçilmesi gerektiğini hatırlatır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Eşiği test kümesinde ayarlamak. Test kümesi yalnızca bir kez, nihai rapor için kullanılır. Eşik
+ve hiperparametre seçimi doğrulama kümesinde veya çapraz doğrulama içinde yapılmazsa, raporlanan
+başarı iyimser çıkar ve üretimdeki gerçek başarı sürpriz olur.</p>
+</div>
+
+<h3>Ölçütü erken kilitlemek</h3>
+
+<p>Ölçüt, deneyler başlamadan önce yazılmalıdır. Aksi hâlde her denemede en iyi görünen sayı seçilir
+ve bu seçim, farkında olmadan test kümesini eğitim verisi hâline getirir. Yazılı bir ölçüt sözleşmesi
+şu üç satırı içerir: birincil ölçüt ve yönü, ikincil ölçütler, kabul eşiği. Örneğin “birincil ölçüt
+doğrulama PR-AUC, en az 0,30; ikincil ölçüt duyarlılık 0,60'ın altına düşmeyecek; kabul için
+referans modelin 2 katı” gibi.</p>
+
+<p>Ölçüt kilitlemenin bir yan etkisi, ekip içi tartışmayı verimli kılmaktır. “Model iyi mi?” sorusu
+öznel bir tartışmadır; “PR-AUC 0,30 eşiğini geçti mi?” sorusu ise evet/hayır sorusudur. Ölçüt
+sözleşmesi, teknik ekiple iş birimini aynı masada ve aynı dilde buluşturur.</p>
+
+<h3>Çevrimdışı başarıdan iş değerine</h3>
+
+<p>Çevrimdışı ölçüt, iş değerinin garantisi değildir. Doğrulama kümesinde iyi performans gösteren
+model, üretimde farklı bir dağılımla, farklı bir müdahale oranıyla ve farklı bir maliyet yapısıyla
+karşılaşır. Bu yüzden her model raporunda üç katman ayrı ayrı yazılır: istatistiksel başarı (AUC, F1,
+MAE), karar etkisi (eşikte kaç kişiye müdahale edilir, kaç doğru yakalanır) ve iş etkisi (tasarruf,
+ciro, memnuniyet).</p>
+
+<p>Kargo örneğinde istatistiksel başarı ROC-AUC 0,681'dir; karar etkisi, doğrulama kümesinde
+eşikte %22'lik dilime müdahale ve gecikmelerin %41'ini yakalamaktır; iş etkisi ise yıllık 1,4
+milyon TL'lik destek ve iade maliyeti azalmasıdır. Bu üç sayı birbirini desteklemiyorsa model
+üretime alınmaz. Örneğin AUC yüksek ama müdahale edilen dilim çok genişse operasyon ekibi bunu
+uygulayamaz; iş etkisi kâğıt üzerinde kalır.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+<p>İş etkisi hesabı her zaman bir varsayım içerir: “müdahale, gecikmeyi gerçekten önler.” Bu
+varsayım modele dahil değildir ve ayrı bir deneyle (A/B testi veya pilot uygulama) doğrulanmalıdır.
+Modelin tahmini doğru olsa bile müdahale etkisizse iş değeri oluşmaz.</p>
+</div>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>Tek bir ölçüt yeterli mi?</strong> Hayır. Birincil ölçüt seçimi yönlendirir, ama tek
+sayı her zaman bir şeyi gizler. Sınıflandırmada yanında duyarlılık ve kesinlik, regresyonda yanında
+artık dağılımı raporlanmalıdır.</p>
+
+<p><strong>Doğruluk ne zaman kullanılır?</strong> Sınıflar dengeli, hata maliyetleri eşit ve karar
+tek bir eşikle veriliyorsa doğruluk anlaşılır bir ölçüttür. Bu üç koşuldan biri bozulduğunda
+doğruluk yanıltıcı olur.</p>
+
+<p><strong>Modeli iş birimine nasıl anlatmalı?</strong> AUC veya R² ile değil, karar tablosuyla:
+“Bu eşikte günde 340 koliye müdahale ediyoruz, 140 gecikmeyi yakalıyoruz, 200 gereksiz müdahale
+yapıyoruz.” Sayılar işin diline çevrildiğinde model tartışılabilir hâle gelir.</p>
+
+<p><strong>Ölçüt kötüyse ne yapılır?</strong> Sırayla üç yere bakılır: hedef tanımı ve etiket
+kalitesi, özniteliklerin tahmin anında mevcut olup olmadığı, ardından algoritma. Çoğu zaman sorun
+üçüncüde değil, ilk ikidedir.</p>
+
+</section>
+
+<section id="konu-11">
+<h2>11. Öğrenme Türü Seçiminde Son Kontrol: Veri Elimizde mi?</h2>
+
+<p>Bir öğrenme türü seçildiğinde, son soru her zaman aynıdır: bu türün gerektirdiği veri,
+gerçekten elimizde mi ve istenen zamanda elimizde olacak mı? Denetimli öğrenme etiket ister,
+pekiştirmeli öğrenme etkileşim ister, transfer öğrenme uygun bir kaynak model ister. Bu koşullar
+sağlanmadan yapılan seçim, kağıt üzerinde doğru ama uygulanamaz olur.</p>
+
+<p>Bu yüzden her çerçeveleme belgesine bir “veri erişilebilirlik” satırı eklenmelidir: hangi veri
+hangi kaynaktan, hangi sıklıkta, hangi gecikmeyle ve hangi izinle gelecek. Bu satır boşsa, proje
+takvimi ilk haftada kayar. Teknik ekip, veri sahipliği ve erişim süreçlerini modelleme kadar erken
+konuşmalıdır.</p>
+
+<p>İkinci kontrol, ölçeğin yeterliliğidir. 200 etiketle derin öğrenme, 50.000 etiketle doğrusal
+model — hangisinin daha iyi olacağı veriyle belirlenir. Etiket sayısı, sınıf sayısı ve öznitelik
+boyutu birlikte değerlendirilmeden algoritma seçimi yapılmamalıdır.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+<p>Veri erişimi bir kez sağlandığında bile süreklilik garanti değildir. Kaynak sistem değişebilir,
+izin iptal edilebilir, veri sağlayıcı sözleşmesi bitebilir. Model kartında veri kaynağı ve
+süreklilik riski yazılmalıdır.</p>
+</div>
+
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Makine öğrenimini klasik programlamadan ayıran temel fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Klasik programlamada kurallar elle yazılır; makine öğreniminde kurallar, örneklerden ve hedef etiketlerden çıkarılır. Girdi ve çıktı örnekleri verilir, program kuralı öğrenir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Gözetimli ve gözetimsiz öğrenme arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Gözetimli öğrenmede her örnek için doğru cevap (etiket) vardır ve model bu cevabı tahmin etmeyi öğrenir. Gözetimsiz öğrenmede etiket yoktur; model veri içindeki yapıyı, grupları veya yoğunlaşmaları bulur.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Bir problemi makine öğrenimiyle çözmek neden her zaman doğru tercih değildir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kurallar net ve az sayıdaysa, veri yoksa veya karar açıklanabilirlik gerektiriyorsa kural tabanlı çözüm daha ucuz ve güvenilirdir. Makine öğrenimi; örüntü karmaşık, veri bol ve ölçüt ölçülebilir olduğunda anlamlıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Eğitim hatası düşerken doğrulama hatası yükseliyorsa ne oluyor demektir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Aşırı öğrenme (overfitting) vardır. Model eğitim verisindeki gürültüyü de ezberlemiş, yeni veriye genelleme yeteneğini kaybetmiştir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Bir modelin üretimde işe yarayıp yaramayacağını anlamak için hangi üç soru sorulur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> 1) Tahmin anında hangi bilgiler gerçekten mevcut? 2) Hangi hata tipi pahalı ve ölçüt bunu yansıtıyor mu? 3) Karar bu tahminle gerçekten değişecek mi? Bu üçü net değilse model teknik olarak çalışsa da iş değeri üretmez.</p>
+</details></div></div>
+
+<div class="soru"><p>6. “Öğrenme” kelimesi bu alanda neyi ifade eder?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Parametrelerin, bir kayıp fonksiyonunu azaltacak biçimde veriden güncellenmesini ifade eder. Model, örnekleri ezberlemek yerine örnekler arasındaki genellenebilir ilişkiyi yakalamaya çalışır.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Makine Öğrenimi Nedir? nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Makine öğrenimi, bir görevi kurallarla değil örneklerle çözmenin yoludur.</p>
+</details></div></div>
+<div class="soru"><p>8. Yapay Zekâ, Makine Öğrenmesi, Derin Öğrenme neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Üç kavram iç içedir. Yapay zekâ en geniş alandır:</p>
+</details></div></div>
+<div class="soru"><p>9. Veri Madenciliği ve İstatistikle İlişki hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Makine öğrenimi, istatistiğin araçlarını kullanır ama amacı farklıdır.</p>
+</details></div></div>
+<div class="soru"><p>10. Öğrenme Türleri: Genel Bakış konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Algoritma seçimi, ilk soruyla başlar: veride etiket var mı? Varsa denetimli, yoksa denetimsiz öğrenme.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="../icindekiler.html"><span>← Geri</span><strong>İçindekiler</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 2</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Makine Öğrenimine Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Makine Öğrenimi Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Yapay Zekâ, Makine Öğrenmesi, Derin Öğrenme</a></li><li><a href="bolum_01.html#konu-3">3. Veri Madenciliği ve İstatistikle İlişki</a></li><li><a href="bolum_01.html#konu-4">4. Öğrenme Türleri: Genel Bakış</a></li><li><a href="bolum_01.html#konu-5">5. Sınıflandırma ve Regresyon</a></li><li><a href="bolum_01.html#konu-6">6. Model, Öznitelik, Etiket</a></li><li><a href="bolum_01.html#konu-7">7. İlk Bakışta Model Seçimi</a></li><li><a href="bolum_01.html#konu-8">8. Problemi Makine Öğrenimi Problemine Çevirmek</a></li><li><a href="bolum_01.html#konu-9">9. Öğrenme Türünü Probleme Göre Seçmek</a></li><li><a href="bolum_01.html#konu-10">10. Başarı Ölçütü, Eşik ve İş Değeri</a></li><li><a href="bolum_01.html#konu-11">11. Öğrenme Türü Seçiminde Son Kontrol: Veri Elimizde mi?</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Python Ekosistemi ve Araçlar</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Python Neden Standart?</a></li><li><a href="bolum_02.html#konu-2">2. Ortam Kurulumu</a></li><li><a href="bolum_02.html#konu-3">3. NumPy: Dizi ve Vektörleştirme</a></li><li><a href="bolum_02.html#konu-4">4. pandas: DataFrame</a></li><li><a href="bolum_02.html#konu-5">5. scikit-learn API Kalıbı</a></li><li><a href="bolum_02.html#konu-6">6. Görselleştirme</a></li><li><a href="bolum_02.html#konu-7">7. İlk Uçtan Uca Betik</a></li><li><a href="bolum_02.html#konu-8">8. Jupyter ve Betik Disiplini</a></li><li><a href="bolum_02.html#konu-9">9. pandas 2.x: Türler, Kopya ve Bellek</a></li><li><a href="bolum_02.html#konu-10">10. scikit-learn Sözleşmesi: Estimator, Transformer, Pipeline</a></li><li><a href="bolum_02.html#konu-11">11. Tekrarlanabilirlik: Tohum, Sürüm ve Ortam</a></li><li><a href="bolum_02.html#konu-12">12. Performans Profili: Nerede Yavaşlıyor?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Öğrenme Türleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Denetimli Öğrenme</a></li><li><a href="#" data-kilit="1">2. Denetimsiz Öğrenme</a></li><li><a href="#" data-kilit="1">3. Pekiştirmeli Öğrenme</a></li><li><a href="#" data-kilit="1">4. Yarı Denetimli Öğrenme</a></li><li><a href="#" data-kilit="1">5. Transfer Öğrenme</a></li><li><a href="#" data-kilit="1">6. Tür Karşılaştırması</a></li><li><a href="#" data-kilit="1">7. Etiketsiz Veriden Değer Üretmek</a></li><li><a href="#" data-kilit="1">8. Etiketsiz Veriden Değer Üretmek: Keşif, Segment ve Anomali</a></li><li><a href="#" data-kilit="1">9. Pekiştirmeli Öğrenme ve Bağlamsal Bandit</a></li><li><a href="#" data-kilit="1">10. Yarı Denetimli ve Transfer Öğrenme Pratikte</a></li><li><a href="#" data-kilit="1">11. Etiket Kalitesi: Gürültülü Etiketler ve Düzeltme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Makine Öğrenimi Süreci</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Süreç Haritası</a></li><li><a href="#" data-kilit="1">2. Problemi Ölçülebilir Tanımlamak</a></li><li><a href="#" data-kilit="1">3. Veri Kümesi Kartı</a></li><li><a href="#" data-kilit="1">4. Veri Sızıntısı: Görünmez Düşman</a></li><li><a href="#" data-kilit="1">5. Eğitim, Doğrulama, Test</a></li><li><a href="#" data-kilit="1">6. Deney Kaydı</a></li><li><a href="#" data-kilit="1">7. Süreç Disiplini</a></li><li><a href="#" data-kilit="1">8. Eğitim, Doğrulama ve Test: Oranlar ve Bölme Stratejisi</a></li><li><a href="#" data-kilit="1">9. Zaman Serisinde Kronolojik Bölme</a></li><li><a href="#" data-kilit="1">10. Veri Sızıntısı Türleri Kataloğu</a></li><li><a href="#" data-kilit="1">11. Bölme Sonrası Bütünlük Testleri ve Otomasyon</a></li><li><a href="#" data-kilit="1">12. Bölme Kararının Belgelenmesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Keşfi ve Kalite</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İlk Bakış: Boyut ve Tür</a></li><li><a href="#" data-kilit="1">2. Eksik Değerler</a></li><li><a href="#" data-kilit="1">3. Aykırı Değerler</a></li><li><a href="#" data-kilit="1">4. Dağılım ve İlişki</a></li><li><a href="#" data-kilit="1">5. Kategorik Değişkenler</a></li><li><a href="#" data-kilit="1">6. Veri Kalitesi Raporu</a></li><li><a href="#" data-kilit="1">7. Sızıntı ve Mantık Denetimi</a></li><li><a href="#" data-kilit="1">8. Eksik Veri Doldurma Stratejileri</a></li><li><a href="#" data-kilit="1">9. Kategorik Kodlama: One-Hot, Ordinal ve Hedef Kodlama</a></li><li><a href="#" data-kilit="1">10. Aykırı Değerler: Tespit, Karar ve Yanlış Panik</a></li><li><a href="#" data-kilit="1">11. Keşif Raporundan Öznitelik Kararına: Kalite Kapısı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Öznitelik Mühendisliği ve Ölçekleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Öznitelik Nedir, Neden Üretilir?</a></li><li><a href="#" data-kilit="1">2. Kategorik Kodlama</a></li><li><a href="#" data-kilit="1">3. Ölçekleme</a></li><li><a href="#" data-kilit="1">4. Dengesiz Sınıf</a></li><li><a href="#" data-kilit="1">5. Öznitelik Seçimi</a></li><li><a href="#" data-kilit="1">6. Pipeline: Sırayı Koruma</a></li><li><a href="#" data-kilit="1">7. Öznitelik Mühendisliği Disiplini</a></li><li><a href="#" data-kilit="1">8. Ölçekleme: Standard, MinMax ve Robust Karşılaştırması</a></li><li><a href="#" data-kilit="1">9. ColumnTransformer ile Uçtan Uca Ön İşleme</a></li><li><a href="#" data-kilit="1">10. Öznitelik Seçimi: Filtre, Sarmalayıcı ve Gömülü Yöntemler</a></li><li><a href="#" data-kilit="1">11. Etkileşim, Polinom ve Döngüsel Öznitelikler</a></li><li><a href="#" data-kilit="1">12. Ölçekleme Sonrası Kontrol: Dağılım Bozuldu mu?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Eğitim, Test ve Çapraz Doğrulama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Veri Bölünür?</a></li><li><a href="#" data-kilit="1">2. Çapraz Doğrulama</a></li><li><a href="#" data-kilit="1">3. Sızıntının Üç Yolu</a></li><li><a href="#" data-kilit="1">4. Zaman Serisi Bölmesi</a></li><li><a href="#" data-kilit="1">5. Hiperparametre Arama</a></li><li><a href="#" data-kilit="1">6. Bölme Stratejisi Seçimi</a></li><li><a href="#" data-kilit="1">7. Ölçüt Kilitleme</a></li><li><a href="#" data-kilit="1">8. Çapraz Doğrulama Stratejileri: K-Fold, Stratified, Group, Zaman</a></li><li><a href="#" data-kilit="1">9. GridSearchCV: Sistematik Hiperparametre Araması</a></li><li><a href="#" data-kilit="1">10. RandomizedSearchCV ve HalvingSearchCV</a></li><li><a href="#" data-kilit="1">11. İç İçe Çapraz Doğrulama ve Seçim Yanlılığı</a></li><li><a href="#" data-kilit="1">12. Deney Tasarımı: Tek Değişken İlkesi ve Ablasyon</a></li><li><a href="#" data-kilit="1">13. Doğrulama Şeması Seçiminde Son Kontrol: Sızıntı Simülasyonu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Doğrusal Regresyon</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Doğrusal İlişki Modeli</a></li><li><a href="#" data-kilit="1">2. En Küçük Kareler</a></li><li><a href="#" data-kilit="1">3. Varsayımlar ve İhlalleri</a></li><li><a href="#" data-kilit="1">4. Düzenlileştirme: Ridge ve Lasso</a></li><li><a href="#" data-kilit="1">5. Polinom ve Etkileşim</a></li><li><a href="#" data-kilit="1">6. Katsayı Yorumu ve İş İletişimi</a></li><li><a href="#" data-kilit="1">7. Model Değerlendirme Raporu</a></li><li><a href="#" data-kilit="1">8. MAE, RMSE ve R²: Hangi Ölçüt Ne Zaman?</a></li><li><a href="#" data-kilit="1">9. Artık Analizi: Modelin Nerede Yanıldığını Görmek</a></li><li><a href="#" data-kilit="1">10. ElasticNet ve Düzenlileştirme Yolu</a></li><li><a href="#" data-kilit="1">11. Çoklu Bağlantı: VIF, Koşul Sayısı ve Çözümler</a></li><li><a href="#" data-kilit="1">12. Segmentli Modelleme: Tek Model mi, Ayrı Modeller mi?</a></li><li><a href="#" data-kilit="1">13. Doğrusal Modeli Teslim Etmek: Katsayı Tablosu ve Belirsizlik</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Lojistik Regresyon</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Olasılıktan Sınıfa</a></li><li><a href="#" data-kilit="1">2. Katsayılar ve Odds Oranı</a></li><li><a href="#" data-kilit="1">3. Karar Sınırı</a></li><li><a href="#" data-kilit="1">4. Düzenlileştirme ve C</a></li><li><a href="#" data-kilit="1">5. Sınıf Dengesizliği</a></li><li><a href="#" data-kilit="1">6. Değerlendirme</a></li><li><a href="#" data-kilit="1">7. Eşik Seçimi</a></li><li><a href="#" data-kilit="1">8. Yorumlanabilirlik</a></li><li><a href="#" data-kilit="1">9. Çok Sınıflı Lojistik Regresyon</a></li><li><a href="#" data-kilit="1">10. Olasılık Kalibrasyonu: Modelin Güveni Güvenilir mi?</a></li><li><a href="#" data-kilit="1">11. Örnek Ağırlıklandırma ve Maliyet Duyarlı Öğrenme</a></li><li><a href="#" data-kilit="1">12. Doğrusal Sınırın Ötesi: Spline, Etkileşim ve Genişletme</a></li><li><a href="#" data-kilit="1">13. Katsayıyı Nedensel Etki Sanmak: Karıştırıcı Değişkenler</a></li><li><a href="#" data-kilit="1">14. Üretimde Lojistik Regresyon: İzleme ve Yeniden Kalibrasyon</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">K-En Yakın Komşuluk</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Mesafeye Dayalı Sınıflandırma</a></li><li><a href="#" data-kilit="1">2. k Seçimi</a></li><li><a href="#" data-kilit="1">3. Ölçekleme Zorunluluğu</a></li><li><a href="#" data-kilit="1">4. Mesafe Ölçütleri</a></li><li><a href="#" data-kilit="1">5. Ağırlıklı Oylama</a></li><li><a href="#" data-kilit="1">6. Güçlü ve Zayıf Yanlar</a></li><li><a href="#" data-kilit="1">7. Regresyon için KNN</a></li><li><a href="#" data-kilit="1">8. Ölçek Etkisini Ölçmek: Kontrollü Bir Deney</a></li><li><a href="#" data-kilit="1">9. Boyut Laneti: Komşuluk Anlamını Yitirdiğinde</a></li><li><a href="#" data-kilit="1">10. KNN&#x27;de Hız: Ağaç Tabanlı İndeksler ve Yaklaşık Komşuluk</a></li><li><a href="#" data-kilit="1">11. KNN ile Eksik Değer Doldurma ve Benzerlik Temelli Tamamlama</a></li><li><a href="#" data-kilit="1">12. KNN Tabanlı Anomali Tespiti: LOF ve Komşu Mesafesi</a></li><li><a href="#" data-kilit="1">13. KNN&#x27;i Üretime Almak: Soğuk Başlangıç ve Bakım</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Naive Bayes</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Olasılık Temelli Sınıflandırma</a></li><li><a href="#" data-kilit="1">2. Bağımsızlık Varsayımı</a></li><li><a href="#" data-kilit="1">3. Metin Sınıflandırma</a></li><li><a href="#" data-kilit="1">4. Ne Zaman Uygun?</a></li><li><a href="#" data-kilit="1">5. Kalibrasyon</a></li><li><a href="#" data-kilit="1">6. Tamamlayıcı Naive Bayes</a></li><li><a href="#" data-kilit="1">7. Kıyas ve Karar</a></li><li><a href="#" data-kilit="1">8. Metin Boru Hattı: TF-IDF, n-gram ve Multinomial Naive Bayes</a></li><li><a href="#" data-kilit="1">9. Laplace Düzeltmesi ve alpha&#x27;nın Etkisi</a></li><li><a href="#" data-kilit="1">10. Sınıf Önseli, Dengesizlik ve Eşik</a></li><li><a href="#" data-kilit="1">11. Dört Naive Bayes Varyantı: Hangisi Hangi Veriye?</a></li><li><a href="#" data-kilit="1">12. Naive Bayes&#x27;in Kalibrasyon Sorunu ve Düzeltilmesi</a></li><li><a href="#" data-kilit="1">13. Naive Bayes&#x27;i Üretimde Tutmak: Boyut, Tazelik ve Drift</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Destek Vektör Makineleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Marj Maksimizasyonu</a></li><li><a href="#" data-kilit="1">2. Çekirdek Hilesi</a></li><li><a href="#" data-kilit="1">3. C ve Gamma</a></li><li><a href="#" data-kilit="1">4. Doğrusal SVM ve Metin</a></li><li><a href="#" data-kilit="1">5. Sınıf Ağırlığı ve Dengesizlik</a></li><li><a href="#" data-kilit="1">6. Ölçek ve Performans</a></li><li><a href="#" data-kilit="1">7. Yorumlanabilirlik</a></li><li><a href="#" data-kilit="1">8. Çekirdek Fonksiyonlarını Karşılaştırmak</a></li><li><a href="#" data-kilit="1">9. C ve Gamma Düzlemi: Aşırı Öğrenme Haritası</a></li><li><a href="#" data-kilit="1">10. Önceden Hesaplanmış Çekirdekler ve Özel Benzerlikler</a></li><li><a href="#" data-kilit="1">11. Büyük Veride SVM: Doğrusal Modeller ve Yaklaşımlar</a></li><li><a href="#" data-kilit="1">12. SVM&#x27;de Olasılık: decision_function, Platt ve Maliyeti</a></li><li><a href="#" data-kilit="1">13. Destek Vektörlerini Okumak: Hata ve Marj Analizi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Karar Ağaçları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ağaç Yapısı ve Bölme</a></li><li><a href="#" data-kilit="1">2. Aşırı Öğrenme</a></li><li><a href="#" data-kilit="1">3. Öznitelik Önemi</a></li><li><a href="#" data-kilit="1">4. Sınıflandırma ve Regresyon</a></li><li><a href="#" data-kilit="1">5. Hangi Bölmeyi Seçer?</a></li><li><a href="#" data-kilit="1">6. Ağacı Görselleştirmek</a></li><li><a href="#" data-kilit="1">7. Ağacın Yeri</a></li><li><a href="#" data-kilit="1">8. Gini, Entropi ve Bilgi Kazancı: Bölme Ölçütlerinin Matematiği</a></li><li><a href="#" data-kilit="1">9. Budama: ccp_alpha ile Maliyet-Karmaşıklık Budaması</a></li><li><a href="#" data-kilit="1">10. Ağaçlarda Olasılık, Sınıf Ağırlığı ve Dengesiz Veri</a></li><li><a href="#" data-kilit="1">11. Ağacı Kural Setine Çevirmek ve İş Birimine Anlatmak</a></li><li><a href="#" data-kilit="1">12. Ağaçlarda Eksik Değer ve Kategorik Değişkenler</a></li><li><a href="#" data-kilit="1">13. Ağacı Denetlemek: Kararlılık ve Duyarlılık Analizi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Topluluk Yöntemleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Topluluk Fikri</a></li><li><a href="#" data-kilit="1">2. Random Forest</a></li><li><a href="#" data-kilit="1">3. Gradient Boosting</a></li><li><a href="#" data-kilit="1">4. Karşılaştırma</a></li><li><a href="#" data-kilit="1">5. Hiperparametre Stratejisi</a></li><li><a href="#" data-kilit="1">6. Öznitelik Önemi ve Açıklama</a></li><li><a href="#" data-kilit="1">7. Dengesiz Veri ve Topluluk</a></li><li><a href="#" data-kilit="1">8. Üretimde Topluluk</a></li><li><a href="#" data-kilit="1">9. Random Forest&#x27;ın İç İşleyişi: Bootstrap, mtry ve Varyans Azaltma</a></li><li><a href="#" data-kilit="1">10. OOB Skoru, Permütasyon Önemi ve Öznitelik Önemi Yanılgısı</a></li><li><a href="#" data-kilit="1">11. Gradient Boosting&#x27;i Anlamak: Artık, Öğrenme Oranı ve Erken Durdurma</a></li><li><a href="#" data-kilit="1">12. XGBoost ve LightGBM: Parametre Sözlüğü ve Ayar Sırası</a></li><li><a href="#" data-kilit="1">13. Topluluklarda Çeşitlilik: Stacking, Blending ve Ne Zaman İşe Yarar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">K-Means Kümeleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. K-Means Mantığı</a></li><li><a href="#" data-kilit="1">2. k Seçimi: Dirsek ve Silhouette</a></li><li><a href="#" data-kilit="1">3. Silhouette Skoru</a></li><li><a href="#" data-kilit="1">4. Ölçekleme ve Aykırı Değer</a></li><li><a href="#" data-kilit="1">5. Küme Profili Çıkarma</a></li><li><a href="#" data-kilit="1">6. K-Means Sınırları</a></li><li><a href="#" data-kilit="1">7. Segmentasyon Uygulaması</a></li><li><a href="#" data-kilit="1">8. K-Means&#x27;in İç İşleyişi: Lloyd Algoritması ve Başlangıç Duyarlılığı</a></li><li><a href="#" data-kilit="1">9. Küme Sayısını Seçmek: Dirsek, Silhouette ve Gap İstatistiği</a></li><li><a href="#" data-kilit="1">10. Küme Profili Çıkarmak ve Segmentleri İş Diline Çevirmek</a></li><li><a href="#" data-kilit="1">11. Mini-Batch K-Means ve Büyük Veride Kümeleme</a></li><li><a href="#" data-kilit="1">12. K-Means&#x27;in Sınırları: Küresel Varsayım, Eşit Varyans ve Alternatifler</a></li><li><a href="#" data-kilit="1">13. Segmentasyonun İş Değerini Ölçmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hiyerarşik Kümeleme ve DBSCAN</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hiyerarşik Kümeleme</a></li><li><a href="#" data-kilit="1">2. Dendrogram Okumak</a></li><li><a href="#" data-kilit="1">3. DBSCAN</a></li><li><a href="#" data-kilit="1">4. eps Seçimi</a></li><li><a href="#" data-kilit="1">5. Üç Yöntem Karşılaştırması</a></li><li><a href="#" data-kilit="1">6. Gürültü ve Aykırılık</a></li><li><a href="#" data-kilit="1">7. Ölçek ve Mesafe</a></li><li><a href="#" data-kilit="1">8. Bağlantı Ölçütleri: Single, Complete, Average ve Ward</a></li><li><a href="#" data-kilit="1">9. DBSCAN&#x27;in Mekaniği: Çekirdek Nokta, Sınır Nokta ve Gürültü</a></li><li><a href="#" data-kilit="1">10. eps Seçimi: k-Mesafe Grafiği ve Diz Dirseği</a></li><li><a href="#" data-kilit="1">11. Gürültüyü Yönetmek: Aykırı Değer mi, Veri Hatası mı?</a></li><li><a href="#" data-kilit="1">12. HDBSCAN: Yoğunluk Hiyerarşisi ve Parametresiz Kümeleme</a></li><li><a href="#" data-kilit="1">13. Yoğunluk Tabanlı Yöntemlerde Değerlendirme Protokolü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Birliktelik Kuralları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Birliktelik Kuralları</a></li><li><a href="#" data-kilit="1">2. Apriori Algoritması</a></li><li><a href="#" data-kilit="1">3. Kural Yorumlama</a></li><li><a href="#" data-kilit="1">4. Öneri Sistemine Dönüştürme</a></li><li><a href="#" data-kilit="1">5. FP-Growth ve Alternatifler</a></li><li><a href="#" data-kilit="1">6. Zaman ve Bağlam</a></li><li><a href="#" data-kilit="1">7. İş Değeri</a></li><li><a href="#" data-kilit="1">8. Destek, Güven ve Lift: Ölçütlerin Matematiği ve Tuzakları</a></li><li><a href="#" data-kilit="1">9. Apriori ve FP-Growth: Karmaşıklık, Bellek ve Seçim</a></li><li><a href="#" data-kilit="1">10. Kuraldan İş Kararına: İlginçlik Ölçütleri ve Eylem Tasarımı</a></li><li><a href="#" data-kilit="1">11. Sıralı Kurallar ve Zaman Boyutu: Ne Zaman Ne Alındı?</a></li><li><a href="#" data-kilit="1">12. Öneri Sistemlerine Geçiş: Kurallardan Kişiselleştirmeye</a></li><li><a href="#" data-kilit="1">13. Kural Madenciliğinde Otomasyon: Zamanlanmış Yeniden Hesaplama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Boyut İndirgeme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Boyut Sorunu</a></li><li><a href="#" data-kilit="1">2. PCA: Varyans Eksenleri</a></li><li><a href="#" data-kilit="1">3. Bileşen Sayısı Seçimi</a></li><li><a href="#" data-kilit="1">4. PCA&#x27;nın Sınırları</a></li><li><a href="#" data-kilit="1">5. t-SNE</a></li><li><a href="#" data-kilit="1">6. UMAP</a></li><li><a href="#" data-kilit="1">7. Seçim mi, Çıkarım mı?</a></li><li><a href="#" data-kilit="1">8. Görselleştirme Tuzağı</a></li><li><a href="#" data-kilit="1">9. PCA&#x27;nın Matematiği: Kovaryans, Özdeğer ve Tekil Değer Ayrışımı</a></li><li><a href="#" data-kilit="1">10. Kernel PCA ve Doğrusal Olmayan İndirgeme</a></li><li><a href="#" data-kilit="1">11. Öznitelik Seçimi mi, Çıkarımı mı? Karar Çerçevesi</a></li><li><a href="#" data-kilit="1">12. İndirgemenin Üretim Boyutu: Dönüşüm, Sürüm ve İzleme</a></li><li><a href="#" data-kilit="1">13. MDS, Isomap ve Mesafe Koruyan İndirgeme</a></li><li><a href="#" data-kilit="1">14. İndirgemenin Yorumlanması: Eksenler ve Anlam</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Model Değerlendirme ve Seçimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tek Sayı Yetmez</a></li><li><a href="#" data-kilit="1">2. Sınıflandırma Ölçütleri</a></li><li><a href="#" data-kilit="1">3. Regresyon Ölçütleri</a></li><li><a href="#" data-kilit="1">4. Çapraz Doğrulama Stratejileri</a></li><li><a href="#" data-kilit="1">5. Hiperparametre Araması</a></li><li><a href="#" data-kilit="1">6. İç İçe Çapraz Doğrulama</a></li><li><a href="#" data-kilit="1">7. Veri Sızıntısı</a></li><li><a href="#" data-kilit="1">8. İstatistiksel Karşılaştırma</a></li><li><a href="#" data-kilit="1">9. Karışıklık Matrisi: Hücreleri İş Maliyetine Çevirmek</a></li><li><a href="#" data-kilit="1">10. ROC-AUC ve PR-AUC: Dengesizlikte Doğru Seçim</a></li><li><a href="#" data-kilit="1">11. Kalibrasyonun Ölçülmesi: Brier Ayrışımı ve Güvenilirlik Diyagramı</a></li><li><a href="#" data-kilit="1">12. İstatistiksel Karşılaştırma: McNemar, Bootstrap ve DeLong</a></li><li><a href="#" data-kilit="1">13. Model Kartı: Seçimi Belgelenen Tek Karar</a></li><li><a href="#" data-kilit="1">14. Değerlendirme Hataları Kataloğu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Uçtan Uca Proje</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Problem Tanımı</a></li><li><a href="#" data-kilit="1">2. Veri Toplama ve Keşif</a></li><li><a href="#" data-kilit="1">3. Öznitelik ve Modelleme</a></li><li><a href="#" data-kilit="1">4. Deney Takibi</a></li><li><a href="#" data-kilit="1">5. Üretime Alma</a></li><li><a href="#" data-kilit="1">6. İzleme ve Drift</a></li><li><a href="#" data-kilit="1">7. Yeniden Eğitim</a></li><li><a href="#" data-kilit="1">8. Proje Kontrol Listesi</a></li><li><a href="#" data-kilit="1">9. Üretim Mimarisi: Batch, Gerçek Zamanlı ve Gölge Mod</a></li><li><a href="#" data-kilit="1">10. Deney Takibi ve Model Kayıt Defteri</a></li><li><a href="#" data-kilit="1">11. Çevrimdışı Başarı ile Çevrimiçi Sonuç Arasındaki Fark</a></li><li><a href="#" data-kilit="1">12. Drift Türleri ve Yeniden Eğitim Politikası</a></li><li><a href="#" data-kilit="1">13. Etik, Yasal Çerçeve ve Sorumlu Yapay Zekâ</a></li><li><a href="#" data-kilit="1">14. Model Bakım Maliyeti ve Teknik Borç</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Makine Öğrenimi</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 1 — Bilgisayar Bilimi ve Programlamaya Giriş | Algoritmalar ve Programlama</title>
+<meta name="description" content="Bilgisayarın veriyi nasıl işlediğini, donanım-yazılım katmanlarını ve kaynak kodun çalıştırılabilir bir sürece dönüşme yolculuğunu adım adım inceliyoruz."/>
+<meta name="author" content="Algoritmalar ve Programlama"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/algoritmalar_ve_programlama.epub" data-pdf="../indir/algoritmalar_ve_programlama.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Algoritmalar ve Programlama</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 1</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 1 / 17</p>
+<h1>Bilgisayar Bilimi ve Programlamaya Giriş</h1>
+<p class="bolum-baslik__ozet">Bilgisayarın veriyi nasıl işlediğini, donanım-yazılım katmanlarını ve kaynak kodun çalıştırılabilir bir sürece dönüşme yolculuğunu adım adım inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Bilgisayarın girdi-işlem-çıktı-depolama modelini açıklayabilecek,</li>
+<li>Donanım bileşenlerinin görevlerini ve bellek hiyerarşisini ayırt edebilecek,</li>
+<li>Von Neumann mimarisini ve getir-çöz-yürüt döngüsünü tanımlayabilecek,</li>
+<li>Yazılım katmanlarının sorumluluklarını sınıflandırabilecek,</li>
+<li>Derleme, bağlama ve yükleme aşamalarını sırasıyla açıklayabilecek,</li>
+<li>Algoritma, program ve yazılım kavramlarını birbirinden ayırabilecek.</li>
+</ul>
+</div>
+
+
+<section id="konu-1">
+<h2>1. Bilgi İşlem Makinesi Olarak Bilgisayar</h2>
+<p>Bir bilgisayarı ilk kez açtığınızda gördüğünüz şey bir ekran, bir klavye ve belki bir kasadır. Oysa
+bütün bu parçaların arkasında tek bir amaç vardır: dışarıdan gelen ham veriyi alıp, tanımlanmış kurallara
+göre işleyip, anlamlı bir sonuca dönüştürmek. Bu dönüşümün her aşaması ölçülebilir, tekrarlanabilir ve
+denetlenebilir olmak zorundadır. Bilgisayarı cazip kılan da tam olarak budur: aynı girdi için aynı sonucu,
+yorulmadan ve tutarlı biçimde üretmesi. <a href="../dipnotlar.html#dn-01" class="footnote-ref" id="ref-dn-01">[1]</a></p>
+<p>Bu süreci dört temel bileşen üzerinden okuyabilirsiniz. <strong>Girdi</strong>, dış dünyadan gelen
+verinin makineye aktarılmasıdır; klavye, fare, mikrofon, tarayıcı ya da bir sensör bu görevi üstlenir.
+<strong>İşlem</strong>, merkezî işlem biriminin bu veri üzerinde aritmetik ve mantıksal dönüşümler
+uygulamasıdır. <strong>Çıktı</strong>, ortaya çıkan sonucun insana ya da başka bir sisteme sunulmasıdır.
+<strong>Depolama</strong> ise verinin ve sonucun geçici ya da kalıcı olarak saklanmasıdır. Bu dörtlü, bir
+kitabın okunmasından bir banka işleminin tamamlanmasına kadar bütün bilgi işlem süreçlerinin ortak
+iskeletidir.</p>
+<p>Burada sık karıştırılan bir ayrımı baştan netleştirmek gerekir: <em>veri</em> ile <em>bilgi</em> aynı
+şey değildir. Veri, henüz yorumlanmamış işaretler topluluğudur; örneğin <code>38,7</code> tek başına bir
+anlam taşımaz. Bu sayıya “hastanın vücut sıcaklığı, santigrat derece, ölçüm saati 14:20” bağlamını
+eklediğinizde bilgiye dönüşür. Programlama, büyük ölçüde bu bağlamı taşıyan yapıları kurma sanatıdır.
+Değişken adları, veri türleri, dosya biçimleri ve veri tabanı şemaları; hepsi veriye anlam kazandırmak
+için vardır.</p>
+<p>Aynı donanımın farklı işler yapabilmesi, <strong>programlanabilirlik</strong> özelliğinden gelir. Bir
+matbaa makinesi yalnızca baskı yapar; bir fotoğraf makinesi yalnızca görüntü kaydeder. Bilgisayar ise
+yüklenen talimat dizisi değiştiğinde muhasebe defteri, ses stüdyosu, navigasyon cihazı ya da oyun konsolu
+olabilir. Bu esneklik, yazılımı donanımdan ayıran ve bilgisayarı genel amaçlı bir araç hâline getiren
+temel özelliktir.</p>
+<figure id="sekil-1-1">
+<img src="../gorseller/sekil_1_1.svg" alt="Girdi birimlerinden gelen verinin işlemcide işlenip çıktı ve depolama birimlerine aktarılmasını gösteren döngü şeması." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.1.</strong> Girdi, işlem, çıktı ve depolama bileşenlerinin oluşturduğu temel çalışma döngüsü. İşlenen veri geçici olarak bellekte tutulur, kalıcı sonuç diske yazılır.</figcaption>
+</figure>
+<h3>Program, yazılım ve algoritma arasındaki fark</h3>
+<p>Günlük dilde bu üç sözcük birbirinin yerine kullanılır; teknik yazında ise sınırları belidir.
+<strong>Algoritma</strong>, bir problemi çözmek için izlenecek adımların soyut tanımıdır; hiçbir programlama
+diline bağlı değildir. <strong>Program</strong>, bir algoritmanın belirli bir dilde yazılmış, çalıştırılabilir
+somut hâlidir. <strong>Yazılım</strong> ise programlar, veri dosyaları, yapılandırma dosyaları, kullanım
+kılavuzları ve bakım araçlarından oluşan bütün üründür. Bir market rafındaki ürün etiketi gibi
+düşünün: algoritma tarif, program yemek, yazılım ise tariften ambalajlamaya kadar bütün üretim sürecidir.</p>
+<p>Bu ayrım pratikte ciddi sonuçlar doğurur. Aynı algoritmayı C++ ile yazdığınızda hızlı ama karmaşık,
+Python ile yazdığınızda okunaklı ama görece yavaş bir program elde edersiniz. Algoritma doğruysa dil
+değişikliği yalnızca maliyeti etkiler; algoritma yanlışsa en hızlı dil bile sizi kurtarmaz. Bu yüzden
+iyi geliştiriciler önce kalemle algoritmayı kurar, sonra koda geçer.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Kavram kontrolü</p>
+<p>Bir yemek tarifindeki malzeme listesi <em>veriyi</em>, adımlar <em>algoritmayı</em>, tarifin
+yayımlanmış hâli <em>programı</em>, mutfakta kullanılan araçlar ve saklama kapları ise <em>altyapıyı</em>
+temsil eder. Bu benzetmeyi aklınızda tutmak, ilerleyen bölümlerde veri yapısı ile algoritma arasındaki
+ayrımı kavramanızı kolaylaştıracaktır.</p>
+</div>
+</section>
+
+<section id="konu-2">
+<h2>2. Donanım Bileşenleri ve Görevleri</h2>
+<p>Bilgisayarın fiziksel parçalarına topluca <strong>donanım</strong> denir. Donanım, yazılımın üzerinde
+koştuğu sahneyi hazırlar; ancak sahnenin büyüklüğü, hızı ve düzeni doğrudan yazılımın başarımını belirler.
+Bir programın neden belirli bir bellek sınırında çöktüğünü ya da neden aynı kodun bir makinede hızlı,
+diğerinde yavaş çalıştığını anlamak için donanımı tanımak zorunludur. <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+<h3>Merkezî işlem birimi</h3>
+<p><strong>Merkezî işlem birimi (CPU)</strong>, komutları yorumlayan ve yürüten birimdir. İçinde üç temel
+bölüm bulunur. <strong>Kontrol birimi</strong>, hangi komutun hangi sırayla çalışacağını yönetir; komutu
+bellekten getirir, çözümler ve ilgili birimlere dağıtır. <strong>Aritmetik ve mantık birimi (ALU)</strong>,
+toplama, çıkarma, çarpma gibi aritmetik işlemlerle karşılaştırma ve mantıksal işlemleri gerçekleştirir.
+<strong>Yazmaçlar</strong> ise işlemcinin en hızlı, en küçük geçici saklama alanlarıdır; bir sonraki
+komutun işlenmesi için gerekli değerleri tutar.</p>
+<p>İşlemcinin hızını tek bir sayıyla anlatmak yanıltıcıdır. Saat frekansı (GHz) saniyedeki çevrim sayısını
+verir, ancak gerçek başarım komut başına çevrim sayısına, çekirdek sayısına, ön bellek boyutuna ve
+bellek gecikmesine de bağlıdır. Bu yüzden “daha yüksek GHz daha hızlıdır” kestirmesi çoğu zaman yanlıştır.</p>
+<h3>Bellek türleri</h3>
+<p><strong>RAM (rastgele erişimli bellek)</strong>, çalışan programların komutlarını ve verilerini tutar.
+Elektrik kesildiğinde içeriği silinir; bu yüzden <em>uçucu</em> bellek denir. <strong>ROM</strong> ise
+kalıcıdır ve genellikle sistemin açılış yazılımını barındırır. <strong>Ön bellek (cache)</strong>, işlemci
+ile RAM arasındaki hız farkını kapatmak için kullanılan küçük ve çok hızlı bir ara katmandır.</p>
+<p>RAM miktarı, aynı anda açabileceğiniz program sayısını ve işleyebileceğiniz veri boyutunu sınırlar.
+Bir görüntü işleme uygulamasında 4K çözünürlüklü bir kareyi işlemek, yüzlerce megabaytlık geçici alan
+gerektirebilir. Bu alan ayrılamadığında program çöker ya da işletim sistemi diski bellek gibi kullanmaya
+başlar; ikinci durumda başarım dramatik biçimde düşer.</p>
+<figure id="sekil-1-2">
+<img src="../gorseller/sekil_1_2.svg" alt="Merkezî işlem birimi, ana bellek, girdi ve çıktı birimleri ile ikincil depolamanın bağlantılarını gösteren blok diyagram." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.2.</strong> Von Neumann mimarisinde komutlar ve veriler aynı ana bellekte tutulur; CPU, bellek, girdi, çıktı ve ikincil depolama birimleri veri yolları üzerinden haberleşir.</figcaption>
+</figure>
+<h3>Girdi, çıktı ve ikincil depolama</h3>
+<p>Girdi birimleri veriyi makineye aktarır; çıktı birimleri sonucu insana ulaştırır. İkincil depolama
+birimleri (SSD, sabit disk, USB bellek) ise uçucu olmayan kalıcı saklama sağlar. Günümüzde SSD'ler
+mekanik parça içermediği için rastgele erişimde sabit disklere göre kat kat hızlıdır; buna karşılık
+birim kapasite maliyeti daha yüksektir. Bu denge, veri tabanı ve dosya sistemi tasarımında doğrudan
+belirleyicidir.</p>
+<p>Donanımı bir bütün olarak düşündüğünüzde şu zinciri kurmak yararlıdır: CPU hızlıdır ama küçük,
+ön bellek daha büyük ama daha yavaş, RAM daha da büyük ve yavaş, disk en büyük ve en yavaş. Bir programın
+başarımı büyük ölçüde “veriye nereden ve ne sıklıkla eriştiğine” bağlıdır. İlerleyen bölümlerde
+karmaşıklık analizi yaparken bu hiyerarşiyi sürekli hatırlayacaksınız.</p>
+</section>
+
+<section id="konu-3">
+<h2>3. Von Neumann Mimarisi ve Getir-Çöz-Yürüt Döngüsü</h2>
+<p>Bugün kullandığımız bilgisayarların çoğu, 1940'lı yıllarda ortaya konan <strong>von Neumann
+mimarisi</strong> üzerine kuruludur. Bu modelin en kritik kararı, program komutları ile verinin
+<em>aynı bellekte</em> tutulmasıdır. Bu sayede bir program, başka bir programı veri olarak okuyabilir,
+derleyiciler kendi çıktısını üretebilir ve işletim sistemleri programları belleğe yükleyebilir. <a href="../dipnotlar.html#dn-03" class="footnote-ref" id="ref-dn-03">[3]</a></p>
+<p>İşlemci sürekli aynı dört adımlı döngüyü tekrarlar. <strong>Getir</strong> adımında program sayacının
+gösterdiği adresteki komut okunur. <strong>Çöz</strong> adımında komutun türü ve operantları belirlenir.
+<strong>Yürüt</strong> adımında gerekli işlem yapılır. <strong>Yaz</strong> adımında sonuç ilgili yazmaca
+veya belleğe kaydedilir; program sayacı bir sonraki komuta ilerletilir. Bu döngü saniyede milyarlarca kez
+tekrarlanır.</p>
+<h3>Von Neumann darboğazı</h3>
+<p>Aynı yol üzerinden hem komut hem veri taşındığı için işlemci, belleğin yetişebildiğinden daha hızlı
+çalıştığında beklemek zorunda kalır. Bu olguya <strong>von Neumann darboğazı</strong> denir. Modern
+işlemciler bu sorunu ön bellek hiyerarşisi, komut/veri ön belleğinin ayrılması (Harvard benzeri düzen),
+komut düzeyinde paralellik ve çok çekirdeklilik ile hafifletir; ancak tamamen ortadan kaldıramaz.</p>
+<p>Bu darboğaz, yazılım tasarımında da karşınıza çıkar. Bellekte art arda duran verilere erişmek,
+rastgele sıçramalı erişime göre ön bellek dostudur. Aynı işi yapan iki matris çarpımından döngü sırası
+doğru olan, yanlış olandan birkaç kat hızlı çalışabilir. Bölüm 9'da dizilerin bellek yerleşimini
+incelerken bu noktayı somut örneklerle göreceksiniz.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Bir performans sorunuyla karşılaştığınızda önce algoritmanın karmaşıklığına, sonra veri yerleşimine,
+en son mikro düzeydeki optimizasyonlara bakın. Yanlış algoritmayı mikro optimizasyonla düzeltmeye
+çalışmak, bozuk bir motoru daha iyi yağlamaya benzer.</p>
+</div>
+</section>
+
+<section id="konu-4">
+<h2>4. Yazılım Katmanları</h2>
+<p>Bilgisayarı kullanırken doğrudan donanımla konuşmazsınız. Arada birbirini saran katmanlar vardır ve her
+katman, altındaki karmaşıklığı sizin için saklar. Bu <strong>soyutlama</strong> fikri, bilgisayar biliminin
+en güçlü düşünme araçlarından biridir. <a href="../dipnotlar.html#dn-04" class="footnote-ref" id="ref-dn-04">[4]</a></p>
+<h3>Sistem yazılımları</h3>
+<p><strong>İşletim sistemi</strong>, donanım kaynaklarını yöneten temel yazılımdır. İşlemci zamanını
+programlar arasında paylaştırır, belleği tahsis eder, dosya sistemini yönetir, aygıt sürücüleri aracılığıyla
+donanımla konuşur ve güvenlik sınırlarını korur. <strong>Sürücüler</strong>, belirli bir donanım parçasının
+nasıl kullanılacağını işletim sistemine anlatan küçük programlardır. <strong>Yardımcı programlar</strong>
+ise disk temizleme, yedekleme, sıkıştırma gibi bakım işlerini yapar.</p>
+<h3>Uygulama yazılımları</h3>
+<p>Kullanıcının belirli bir işi yapmak için çalıştırdığı programlar uygulama yazılımıdır: kelime işlemci,
+tarayıcı, muhasebe paketi, oyun, mobil uygulama. Uygulamalar genellikle işletim sisteminin sunduğu
+arayüzleri kullanır; dosya açmak için disk sürücüsünün ayrıntılarını bilmeleri gerekmez.</p>
+<h3>Ara katmanlar ve çalışma zamanı</h3>
+<p>Modern yazılımda bunların arasında ek katmanlar bulunur. <strong>Çalışma zamanı (runtime)</strong>,
+programın çalışması için gereken desteği sağlar; örneğin Python yorumlayıcısı ya da .NET çalışma zamanı.
+<strong>Kütüphaneler</strong>, sık kullanılan işlevleri tekrar yazmamanız için hazır paketler sunar.
+<strong>Çerçeveler (framework)</strong> ise uygulamanın iskeletini belirler ve sizden belirli noktalarda
+kod yazmanızı bekler. Çerçeve kullanmak, mimari kararların bir kısmını devretmek anlamına gelir; bu
+hız kazandırır ama esnekliği sınırlayabilir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.1 — Yazılım katmanları ve tipik sorumlulukları</caption>
+<thead><tr><th>Katman</th><th>Görevi</th><th>Örnek</th><th>Sizin rolünüz</th></tr></thead>
+<tbody>
+<tr><td>Donanım</td><td>Fiziksel işlem ve saklama</td><td>CPU, RAM, SSD</td><td>Kaynakları verimli kullanmak</td></tr>
+<tr><td>Ürün yazılımı</td><td>Aygıtı başlatmak</td><td>BIOS/UEFI</td><td>Genellikle dolaylı</td></tr>
+<tr><td>İşletim sistemi</td><td>Kaynak yönetimi, dosya sistemi</td><td>Windows, Linux</td><td>Süreç, dosya, izin yönetimi</td></tr>
+<tr><td>Çalışma zamanı</td><td>Dil desteği, bellek yönetimi</td><td>Python, .NET, JVM</td><td>Sürüm ve bağımlılık yönetimi</td></tr>
+<tr><td>Kütüphane</td><td>Hazır işlevler</td><td>NumPy, STL</td><td>Doğru kütüphaneyi seçmek</td></tr>
+<tr><td>Uygulama</td><td>Kullanıcı işi</td><td>Muhasebe, tarayıcı</td><td>İş kurallarını yazmak</td></tr>
+</tbody>
+</table>
+</div>
+<p>Bu katmanları bilmek, hata ayıklarken nereye bakacağınızı da söyler. Dosya açılamıyorsa sorun
+uygulama kodunda, izinlerde, sürücüde ya da diskte olabilir. Deneyimli bir geliştirici, hatayı katman
+katman daraltarak arar; tahminle ilerlemez.</p>
+</section>
+
+<section id="konu-5">
+<h2>5. Programlama Dillerinin Evrimi</h2>
+<p>Bilgisayar yalnızca ikilik düzende yazılmış komutları anlar. İnsanın bu düzeyde program yazması
+neredeyse imkânsızdır; bu yüzden diller, insan düşüncesi ile makine komutları arasında giderek
+genişleyen bir çeviri köprüsü kurmuştur.</p>
+<h3>Makine dili ve assembly</h3>
+<p><strong>Makine dili</strong>, doğrudan işlemcinin anladığı ikilik komut kümesidir. Her komut bir işlem
+kodu ve operantlardan oluşur. <strong>Assembly</strong>, bu komutlara kısa anımsatıcı adlar verir:
+<code>MOV</code>, <code>ADD</code>, <code>JMP</code>. Donanıma en yakın düzeydir; çok hızlı ve küçük
+kod üretir, ancak taşınabilirliği yoktur ve yazımı zahmetlidir.</p>
+<h3>Yüksek seviyeli diller</h3>
+<p>Fortran, C, C++, Java, Python, C# gibi diller, makine ayrıntılarını soyutlar. Değişkenler, döngüler,
+fonksiyonlar ve nesneler gibi insan düşüncesine yakın yapılar sunar. <strong>C</strong>, donanıma yakın
+kontrol ile taşınabilirliği dengeleyen sistem programlama dilidir. <strong>C++</strong>, C'nin üzerine
+nesne yönelimli ve genel programlama özellikleri ekler. <strong>Java</strong> ve <strong>C#</strong>,
+sanal makine/çalışma zamanı üzerinde çalışarak bellek güvenliğini artırır. <strong>Python</strong> ise
+okunabilirliği öne çıkarır ve hızlı prototipleme için idealdir.</p>
+<h3>Derleyici ve yorumlayıcı</h3>
+<p><strong>Derleyici</strong>, kaynak kodun tamamını önceden makine koduna çevirir. Program çalışmadan
+önce hataların önemli bir kısmı yakalanır ve çalışma zamanı hızı yüksektir. <strong>Yorumlayıcı</strong>
+ise kodu satır satır çalıştırır; geliştirme döngüsü hızlıdır ama genellikle daha yavaştır. Bazı diller
+karma model kullanır: Java bayt kodu üretir, çalışma zamanında tam zamanında derleme (JIT) yapılır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.2 — Derleyici ve yorumlayıcı karşılaştırması</caption>
+<thead><tr><th>Ölçüt</th><th>Derleyici</th><th>Yorumlayıcı</th></tr></thead>
+<tbody>
+<tr><td>Hata yakalama</td><td>Çalışmadan önce, toplu</td><td>Çalışma sırasında, satır satır</td></tr>
+<tr><td>Çalışma hızı</td><td>Genellikle yüksek</td><td>Genellikle düşük</td></tr>
+<tr><td>Geliştirme hızı</td><td>Derleme adımı beklenir</td><td>Anında deneme</td></tr>
+<tr><td>Taşınabilirlik</td><td>Platforma özgü çıktı</td><td>Yorumlayıcı varsa taşınır</td></tr>
+<tr><td>Tipik örnek</td><td>C, C++, Rust</td><td>Python, Ruby</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>“Python yorumlanır, dolayısıyla yavaştır” kestirmesi eksik bir değerlendirmedir. Ağır hesaplamaları
+NumPy gibi C ile yazılmış kütüphanelere devrettiğinizde Python kodu derlenmiş kod hızına çok yaklaşır.
+Dil seçimi yaparken yalnızca teorik hıza değil, ekosisteme ve geliştirme maliyetine de bakın.</p>
+</div>
+</section>
+
+<section id="konu-6">
+<h2>6. Kaynak Kodun Yolculuğu</h2>
+<p>Yazdığınız bir C++ dosyası, ekranda gördüğünüz metinden çalışan bir sürece dönüşene kadar beş ayrı
+aşamadan geçer. Bu aşamaları bilmek, derleme hatalarını doğru okumanın ön koşuludur.</p>
+<figure id="sekil-1-3">
+<img src="../gorseller/sekil_1_3.svg" alt="C++ kaynak dosyasının önişleyici, derleyici, bağlayıcı ve yükleyici aşamalarından geçişini gösteren akış." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.3.</strong> Kaynak kodun önişleme, derleme, bağlama ve yükleme aşamalarından geçerek çalıştırılabilir dosyaya dönüşmesi. Her aşamada farklı türde hata oluşabilir.</figcaption>
+</figure>
+<h3>Önişleme</h3>
+<p>Önişleyici, kaynak dosyayı derleyiciye vermeden önce metinsel dönüşümler yapar. <code>#include</code>
+ile eklenen başlık dosyaları yerine konur, <code>#define</code> ile tanımlı makrolar açılır, koşullu
+derleme blokları (<code>#ifdef</code>) değerlendirilir. Sonuçta ortaya çıkan metin, artık önişleyici
+direktifi içermeyen tek bir büyük dosyadır.</p>
+<h3>Derleme</h3>
+<p>Derleyici bu metni çözümler, sözdizimini denetler, tür uyumunu kontrol eder ve nesne koduna çevirir.
+Bu aşamada eksik noktalı virgül, tanımsız değişken ya da uyumsuz tür gibi hatalar yakalanır. Derleyici
+hataları genellikle ilk gerçek hatadan sonra zincirleme hatalar üretir; bu yüzden listedeki <em>ilk</em>
+hatayı düzeltmek çoğu zaman diğerlerinin çoğunu ortadan kaldırır.</p>
+<h3>Bağlama</h3>
+<p>Bağlayıcı, üretilen nesne dosyalarını ve kullanılan kütüphaneleri birleştirerek çalıştırılabilir
+dosyayı oluşturur. “Tanımsız referans” (undefined reference) hataları bu aşamada ortaya çıkar: bir
+fonksiyonu çağırdınız ama tanımını bağlamadınız demektir.</p>
+<h3>Yükleme ve çalıştırma</h3>
+<p>İşletim sistemi, çalıştırılabilir dosyayı belleğe yükler; komutları ve veriyi yerleştirir, yığını
+hazırlar ve program sayacını giriş noktasına ayarlar. Artık program bir <strong>süreç</strong> olarak
+çalışır. Bu aşamada oluşan hatalar çalışma zamanı hatalarıdır: sıfıra bölme, geçersiz bellek erişimi,
+bulunamayan dosya gibi.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">merhaba_dunya.cpp</span>
+<span class="ide-dil">C++</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;<span class="type">string</span>&gt;
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="kw">std</span>::<span class="type">string</span> ad;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Adinizi giriniz: "</span>;
+    <span class="kw">std</span>::<span class="fn">getline</span>(<span class="kw">std</span>::<span class="kw">cin</span>, ad);
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Merhaba, "</span> &lt;&lt; ad &lt;&lt; <span class="str">"!"</span> &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Bu program derlendi ve calisti."</span> &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>Yukarıdaki dosyayı <code>g++ merhaba_dunya.cpp -o merhaba_dunya</code> komutuyla derleyip
+<code>./merhaba_dunya</code> ile çalıştırabilirsiniz. Aynı işi Python'da karşılaştırmalı olarak görelim:</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">merhaba_dunya.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code>ad = <span class="fn">input</span>(<span class="str">"Adinizi giriniz: "</span>)
+<span class="kw">print</span>(f<span class="str">"Merhaba, {ad}!"</span>)
+<span class="kw">print</span>(<span class="str">"Bu program yorumlayici tarafindan calistirildi."</span>)</code></pre>
+</div>
+</div>
+<p>Python'da ayrı bir derleme adımı yoktur; yorumlayıcı dosyayı okur ve çalıştırır. C++ sürümünde ise
+derleme ve bağlama ayrı ayrı yapılır. İki programın çıktısı aynıdır, ancak arka planda olan biten
+tamamen farklıdır.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Derleme hatası mesajlarını okurken satır numarasından çok <em>hatadan önceki son doğru satıra</em>
+bakın. Eksik bir kapanış parantezi çoğu zaman birkaç satır sonra “beklenmeyen belirteç” hatası olarak
+görünür. Hatayı bulmak için yukarı doğru tarayın.</p>
+</div>
+</section>
+
+<section id="konu-7">
+<h2>7. Neden Algoritma Öğrenmeliyiz?</h2>
+<p>Modern geliştirici araçları, kütüphaneler ve yapay zekâ destekli kod tamamlama sayesinde basit bir
+programı çalıştırmak hiç olmadığı kadar kolay. Peki neden hâlâ algoritma öğreniyoruz? Çünkü araçlar
+kodu yazar, ancak <em>hangi</em> kodun yazılacağına karar vermez. Bir arama motorunun milyonlarca kaydı
+milisaniyeler içinde taraması, bir navigasyon uygulamasının en kısa rotayı bulması, bir bankanın
+işlemleri tutarlı biçimde kaydetmesi; hepsi doğru algoritma ve veri yapısı seçimine dayanır.</p>
+<h3>Problem çözme becerisi</h3>
+<p>Algoritma eğitimi, problemi parçalara ayırma, girdi ve çıktıyı netleştirme, sınır durumlarını görme
+ve çözümü kanıtlama alışkanlığı kazandırır. Bu beceriler yalnızca kod yazarken değil, bir süreci
+iyileştirirken, bir rapor tasarlarken ya da bir ekibi yönetirken de işe yarar.</p>
+<h3>Başarım ve ölçeklenebilirlik</h3>
+<p>100 kayıtla çalışan bir kod, 100 milyon kayıtta çökebilir. Karmaşıklık analizi, bu duvara çarpmadan
+önce görmenizi sağlar. Doğrusal arama ile ikili arama arasındaki fark, küçük veri kümelerinde
+hissedilmez; ölçek büyüdüğünde ise dakikalar ile milisaniyeler arasındaki farka dönüşür.</p>
+<h3>Sürdürülebilirlik</h3>
+<p>Yazılımın maliyeti yazılma anında değil, sonraki yıllarda ortaya çıkar. Anlaşılır algoritma, iyi
+adlandırılmış değişken ve doğru veri yapısı; altı ay sonra kodu okuyacak kişinin (çoğu zaman sizin)
+işini kolaylaştırır. Kısa ama anlaşılmaz kod, uzun ama açık koddan daha pahalıdır.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Mutlu Sağlık Grubu</p>
+<p>Mutlu Sağlık Grubu'nun laboratuvar birimi, günlük ortalama 3.000 kan tahlili sonucunu kâğıt formdan
+dijital sisteme taşımak istiyor. Birim sorumlusu <strong>Serhat Nehir</strong>, üç aşamalı bir plan
+kuruyor: (1) sonuçların girileceği bir arayüz, (2) referans aralıklarına göre otomatik değerlendirme
+yapan iş kuralları, (3) sonuçları kalıcı olarak saklayan bir veri katmanı.</p>
+<p>Serhat önce hangi verinin nerede tutulacağını belirliyor: hasta kimliği ve tarih kalıcı olmalı,
+hesaplanan değerlendirme ise her sorguda yeniden üretilebilir olmalı. Böylece referans aralıkları
+güncellendiğinde eski sonuçlar da doğru biçimde yeniden yorumlanabiliyor. Bu karar, ileride veri
+tutarlılığı sorunlarının önüne geçiyor.</p>
+<p>Ardından bir darboğaz fark ediyor: sonuç listesi her açılışta baştan taranıp sıralanıyor ve 3.000
+kayıtta arayüz donuyor. Çözüm basit ama etkili: kayıtlar bir kez okunup bellekte tutuluyor, arama ve
+sıralama için uygun veri yapıları kullanılıyor. Bu, Bölüm 13'te göreceğiniz karmaşıklık düşüncesinin
+gerçek bir uygulamasıdır.</p>
+<p><strong>Sonuç:</strong> Proje, doğru katman ayrımı ve doğru veri yapısı seçimi sayesinde hem hızlı
+hem bakımı kolay bir sisteme dönüşüyor. Serhat'ın not defterindeki ilk cümle şu: “Önce veriyi tanı,
+sonra kodu yaz.”</p>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hatalar</p>
+<ul>
+<li><strong>Koda erken başlamak:</strong> Problemi anlamadan yazılan kod, genellikle atılır. Önce girdi,
+çıktı ve kısıtları yazın.</li>
+<li><strong>Donanımı yok saymak:</strong> Bellek sınırını aşan bir çözüm, teoride doğru olsa da
+pratikte çalışmaz.</li>
+<li><strong>Yalnızca mutlu yolu düşünmek:</strong> Boş liste, sıfır, negatif sayı ve çok büyük girdi
+gibi sınır durumlarını baştan planlayın.</li>
+<li><strong>Ölçmeden iyileştirmek:</strong> “Bence yavaş” yeterli bir gerekçe değildir; ölçün,
+darboğazı bulun, sonra değiştirin.</li>
+</ul>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipuçları</p>
+<ul>
+<li>Her yeni konuyu küçük bir kod parçasıyla hemen deneyin; okumak öğrenmenin yalnızca yarısıdır.</li>
+<li>Hata mesajlarını not edin. Aynı hata bir yıl içinde mutlaka tekrar karşınıza çıkar.</li>
+<li>Bir algoritmayı anlatamıyorsanız henüz anlamamışsınızdır. Sesli anlatmayı deneyin.</li>
+<li>Kütüphane kullanmadan önce o işin nasıl yapıldığını en az bir kez elle yazın.</li>
+</ul>
+</div>
+</section>
+
+<section id="konu-8">
+<h2>8. Derleyici, Yorumlayıcı ve Tam Zamanında Derleme</h2>
+<p>Bir kaynak dosyanın çalışması için tek bir doğru yol yoktur. C++ derleyicisi dosyayı önceden
+makine koduna çevirir; Python yorumlayıcısı satırları çalışma anında bytecode'a dönüştürüp yürütür;
+Java ve C# ise arada bir sanal makine kullanır ve sıcak noktaları çalışma sırasında derler. Üç yol
+aynı sonucu üretir, ancak başlangıç süresi, tepe başarım ve taşınabilirlik açısından birbirinden
+ayrılır. Doğru soru “hangisi daha iyi” değil, “hangi iş yükü için hangi maliyet kabul edilebilir”
+sorusudur.</p>
+<p><strong>Önceden derleme (AOT)</strong>, kaynak kodun tamamının program dağıtılmadan önce hedef
+platformun makine koduna çevrilmesidir. Derleyici bu sırada sözdizimini denetler, türleri çözer,
+ara temsiller üzerinde optimizasyon yapar ve sonunda bağlayıcıya devredilecek nesne dosyalarını
+üretir. Kullanıcı programı açtığında çeviri işi çoktan bitmiştir; bu yüzden başlangıç gecikmesi
+düşüktür. Buna karşılık üretilen dosya işlemci mimarisine ve işletim sistemine bağlıdır; aynı kaynak
+kodun Windows, Linux ve ARM sürümleri için ayrı ayrı derlenmesi gerekir.</p>
+<h3>Bytecode ve sanal makine</h3>
+<p>Yorumlayıcı modelinde kaynak kod önce daha basit bir ara dile çevrilir. Python'da bu ara dil
+<strong>bytecode</strong> olarak adlandırılır ve <code>.pyc</code> dosyalarında saklanır. Bytecode,
+makine kodu değildir; sanal bir yığın makinesinin anlayacağı kısa komutlardan oluşur. Çalışma
+anında yorumlayıcı bu komutları tek tek okur, hangi işlem olduğunu belirler ve ilgili C fonksiyonunu
+çağırır. Her komut için bir okuma, bir dallanma ve bir çağrı yapıldığından, aynı işi yapan derlenmiş
+bir döngüye göre komut başına daha fazla çevrim harcanır.</p>
+<p>Bu modelin önemli bir avantajı vardır: bytecode platformdan bağımsızdır. Aynı <code>.pyc</code>
+dosyası, yorumlayıcının bulunduğu her sistemde çalışır. Ayrıca yorumlayıcı, çalışma sırasında türleri
+ve nesneleri denetleyebildiği için bellek güvenliği ve hata mesajları açısından geliştiriciye daha
+fazla bilgi sunar. Buna karşılık dinamik tür denetimi her işlemde ek maliyet demektir.</p>
+<h3>JIT ne zaman devreye girer?</h3>
+<p><strong>Tam zamanında derleme (JIT)</strong>, çalışan programın hangi bölümlerinin sık
+kullanıldığını izler. Bir fonksiyon belirli bir eşiği aştığında, o fonksiyonun bytecode'u makine
+koduna çevrilir ve bundan sonra doğrudan yürütülür. Java sanal makinesi, .NET çalışma zamanı ve
+modern JavaScript motorları bu yaklaşımı kullanır. JIT'in bedeli <strong>ısınma süresidir</strong>:
+program ilk saniyelerde yorumlanmış hızda çalışır, profil verisi biriktikçe hızlanır. Bu yüzden kısa
+ömürlü komut satırı araçları için AOT, uzun süre çalışan sunucular için JIT daha uygun olabilir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.3 — Çeviri stratejilerinin karşılaştırması</caption>
+<thead><tr><th>Strateji</th><th>Temsilci</th><th>Başlangıç</th><th>Tepe başarım</th><th>Taşınabilirlik</th></tr></thead>
+<tbody>
+<tr><td>AOT</td><td>C, C++, Rust</td><td>Çok hızlı</td><td>Yüksek</td><td>Platforma özgü ikili dosya</td></tr>
+<tr><td>Bytecode yorumlama</td><td>CPython</td><td>Hızlı</td><td>Düşük-orta</td><td>Aynı dosya her yerde</td></tr>
+<tr><td>JIT</td><td>Java, C#, Node.js</td><td>Isınma bekler</td><td>Çok yüksek</td><td>Bayt kodu taşınır</td></tr>
+<tr><td>Karma</td><td>.NET ReadyToRun, Android ART</td><td>Orta</td><td>Yüksek</td><td>Ön derlenmiş artı JIT</td></tr>
+</tbody>
+</table>
+</div>
+<p>Aşağıdaki ölçüm, yorumlayıcı ile C ile yazılmış bir yerleşik fonksiyon arasındaki farkı aynı
+algoritma üzerinde gösterir. İki sürüm de bir listenin toplamını bulur; fark yalnızca döngünün
+nerede döndüğündedir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yorumlama_olcumu.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38</div>
+<pre><code><span class="kw">import</span> dis
+<span class="kw">import</span> sys
+<span class="kw">import</span> time
+
+
+<span class="kw">def</span> <span class="fn">dongu_ile_topla</span>(veri):
+    toplam = <span class="num">0</span>
+    <span class="kontrol">for</span> sayi <span class="kw">in</span> veri:
+        toplam += sayi
+    <span class="kontrol">return</span> toplam
+
+
+<span class="kw">def</span> <span class="fn">dahili_sum_ile_topla</span>(veri):
+    <span class="kontrol">return</span> <span class="fn">sum</span>(veri)
+
+
+<span class="kw">def</span> <span class="fn">sure_olc</span>(fonksiyon, veri, tekrar=<span class="num">7</span>):
+    en_iyi = <span class="fn">float</span>(<span class="str">"inf"</span>)
+    sonuc = <span class="kw">None</span>
+    <span class="kontrol">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(tekrar):
+        baslangic = time.<span class="fn">perf_counter</span>()
+        sonuc = <span class="fn">fonksiyon</span>(veri)
+        gecen = time.<span class="fn">perf_counter</span>() - baslangic
+        en_iyi = <span class="fn">min</span>(en_iyi, gecen)
+    <span class="kontrol">return</span> sonuc, en_iyi
+
+
+veri = <span class="fn">list</span>(<span class="fn">range</span>(<span class="num">2_000_000</span>))
+sonuc1, sure1 = <span class="fn">sure_olc</span>(dongu_ile_topla, veri)
+sonuc2, sure2 = <span class="fn">sure_olc</span>(dahili_sum_ile_topla, veri)
+
+<span class="kw">print</span>(<span class="str">"Python surumu:"</span>, sys.version.<span class="fn">split</span>()[<span class="num">0</span>])
+<span class="kw">print</span>(f<span class="str">"Dongu : {sure1 * 1000:7.2f} ms  sonuc={sonuc1}"</span>)
+<span class="kw">print</span>(f<span class="str">"sum() : {sure2 * 1000:7.2f} ms  sonuc={sonuc2}"</span>)
+<span class="kw">print</span>(f<span class="str">"Oran  : {sure1 / sure2:7.1f} kat"</span>)
+<span class="kw">print</span>(<span class="str">"Ayni sonuc mu?"</span>, sonuc1 == sonuc2)
+
+dis.<span class="fn">dis</span>(dongu_ile_topla)</code></pre>
+</div>
+</div>
+<p>Tipik bir masaüstünde döngü sürümü 40-90 ms, <code>sum()</code> sürümü 6-12 ms aralığında
+ölçülür; yani fark 5-10 kat civarındadır. Nedeni algoritma değil, yürütme katmanıdır: <code>sum()</code>
+C dilinde yazılmış bir döngüyü çalıştırır ve her eleman için Python bytecode üretmez. Programın sonunda
+<code>dis.dis</code> çağrısı, döngünün <code>FOR_ITER</code>, <code>STORE_FAST</code> ve
+<code>BINARY_OP</code> gibi komutlara ayrıldığını gösterir. Her turda bu komutların sırayla okunup
+yürütülmesi, aradaki farkın somut kaynağıdır.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>JIT kullanan bir dilde ölçümü programın ilk saniyesinde yapmak yanıltıcıdır. Isınma tamamlanmadan
+alınan süre, yorumlanmış kodu ölçer. Ölçümü en az birkaç tur ısındıktan sonra yapın, tek koşu yerine
+birkaç koşunun en iyisini raporlayın. Ayrıca <code>print</code> çağrılarını ölçüm döngüsünün dışına
+alın; ekran yazımı ölçülen işten daha pahalı olabilir.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Dağıtım hedefi tek platform mu, çok platform mu? Çok ise bytecode veya JIT maliyeti kabul edilebilir.</li>
+<li>Program kısa ömürlü mü? Kısa ömürlü araçlarda başlangıç süresi tepe hızdan önemlidir.</li>
+<li>Darboğaz dilde mi, kütüphanede mi? Ağır işi C ile yazılmış bir kütüphaneye devredin.</li>
+<li>Ölçümde ısınma, disk önbelleği ve arka plan yükü kontrol edildi mi?</li>
+<li>“Yavaş” teşhisi ölçümle mi, tahminle mi konuldu?</li>
+</ul>
+</div>
+</section>
+
+<section id="konu-9">
+<h2>9. Buyruk Düzeyinde Paralellik ve Saat Çevrimi Ölçümü</h2>
+<p>İşlemcinin bir komutu bitirmeden bir sonrakine başlamadığını düşünmek sezgisel görünür, ama
+gerçek donanım böyle çalışmaz. Modern bir çekirdek, komutları bir <strong>boru hattı</strong> içinde
+kademelere ayırır ve farklı komutların farklı kademelerini aynı anda yürütür. Bir komut getirilirken
+öncekinin çözümlenmesi, ondan öncekinin de yürütülmesi sürer. Bu sayede saat frekansı değişmeden
+saniyede tamamlanan komut sayısı artar. Bu olguya <strong>buyruk düzeyinde paralellik (ILP)</strong>
+denir.</p>
+<p>Boru hattının kademeleri tipik olarak getir, çöz, yürüt, bellek erişimi ve geri yazma adlarını
+taşır. Her kademe bir çevrim sürerse, ideal durumda her çevrimde bir komut tamamlanır. Ancak üç tür
+<strong>tehlike</strong> bu ideali bozar. Veri tehlikesi, bir komutun önceki komutun henüz üretmediği
+bir değeri istemesidir. Kontrol tehlikesi, dallanma kararı verilmeden sonraki komutların getirilmiş
+olmasıdır. Yapısal tehlike ise iki komutun aynı donanım birimini istemesidir.</p>
+<h3>Gecikme ile verim arasındaki fark</h3>
+<p>Bir işlemin <strong>gecikmesi</strong>, tek başına başladığında sonucun kaç çevrim sonra hazır
+olduğudur. <strong>Verimi</strong> ise aynı işlemden art arda kaç tanesinin birim zamanda
+tamamlandığıdır. Kayan noktalı çarpma işleminin gecikmesi dört çevrim, verimi bir çevrim olabilir:
+tek bir çarpma dört çevrim bekletir, ama bağımsız dört çarpma boru hattına doldurulduğunda her çevrimde
+bir sonuç üretilir. Bu ayrım, performans kodunun neden “bağımsız işleri yan yana koy” kuralına
+dayandığını açıklar.</p>
+<p>Bağımlı zincir, boru hattını boş bırakır. <code>x = x * a</code> biçimindeki bir döngüde her
+çarpma önceki sonucu beklemek zorundadır; işlemci bu sırada başka iş bulamazsa bekler. Aynı toplam
+işi dört ayrı değişkene dağıtmak, dört bağımsız zincir oluşturur ve boru hattı dolar. Sonuçta toplam
+işlem sayısı değişmez, geçen süre belirgin biçimde azalır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.4 — Boru hattı tehlikeleri ve tipik çözümler</caption>
+<thead><tr><th>Tehlike</th><th>Neden oluşur?</th><th>Donanım çözümü</th><th>Yazılım karşılığı</th></tr></thead>
+<tbody>
+<tr><td>Veri</td><td>Önceki komutun sonucu henüz hazır değil</td><td>İleri besleme, bekleme</td><td>Bağımsız zincirleri ayır</td></tr>
+<tr><td>Kontrol</td><td>Dallanma hedefi belirsiz</td><td>Dallanma tahmini, spekülasyon</td><td>Tahmin edilebilir dallar yaz</td></tr>
+<tr><td>Yapısal</td><td>Aynı birim iki komut istiyor</td><td>Birimi çoğaltma</td><td>İşlem karışımını dengele</td></tr>
+</tbody>
+</table>
+</div>
+<p>Aşağıdaki C++ programı aynı sayıda çarpma yapar; yalnızca bunları tek zincire mi yoksa dört
+bağımsız zincire mi dağıttığını değiştirir. Ölçüm <code>steady_clock</code> ile yapılır ve sonuçlar
+<code>volatile</code> bir değişkende toplanarak derleyicinin döngüyü tamamen silmesi engellenir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">boru_hatti.cpp</span>
+<span class="ide-dil">C++</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34</div>
+<pre><code>#<span class="kw">include</span> &lt;chrono&gt;
+#<span class="kw">include</span> &lt;iostream&gt;
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="kw">const</span> <span class="type">long</span> <span class="type">long</span> tur = <span class="num">100000000LL</span>;
+    <span class="kw">const</span> <span class="type">double</span> carpan = <span class="num">1.0000001</span>;
+
+    <span class="kw">auto</span> basla = std::chrono::steady_clock::<span class="fn">now</span>();
+    <span class="type">double</span> tek = <span class="num">1.0</span>;
+    <span class="kontrol">for</span> (<span class="type">long</span> <span class="type">long</span> i = <span class="num">0</span>; i &lt; tur; ++i) {
+        tek *= carpan;
+    }
+    <span class="kw">auto</span> bitis = std::chrono::steady_clock::<span class="fn">now</span>();
+    <span class="type">double</span> tekMs = std::chrono::duration&lt;<span class="type">double</span>, std::milli&gt;(bitis - basla).<span class="fn">count</span>();
+
+    basla = std::chrono::steady_clock::<span class="fn">now</span>();
+    <span class="type">double</span> a = <span class="num">1.0</span>, b = <span class="num">1.0</span>, c = <span class="num">1.0</span>, d = <span class="num">1.0</span>;
+    <span class="kontrol">for</span> (<span class="type">long</span> <span class="type">long</span> i = <span class="num">0</span>; i &lt; tur / <span class="num">4</span>; ++i) {
+        a *= carpan;
+        b *= carpan;
+        c *= carpan;
+        d *= carpan;
+    }
+    bitis = std::chrono::steady_clock::<span class="fn">now</span>();
+    <span class="type">double</span> dortMs = std::chrono::duration&lt;<span class="type">double</span>, std::milli&gt;(bitis - basla).<span class="fn">count</span>();
+
+    <span class="kw">volatile</span> <span class="type">double</span> engel = tek + a + b + c + d;
+
+    std::<span class="kw">cout</span> &lt;&lt; <span class="str">"Tek zincir    : "</span> &lt;&lt; tekMs &lt;&lt; <span class="str">" ms"</span> &lt;&lt; std::<span class="kw">endl</span>;
+    std::<span class="kw">cout</span> &lt;&lt; <span class="str">"Dort bagimsiz : "</span> &lt;&lt; dortMs &lt;&lt; <span class="str">" ms"</span> &lt;&lt; std::<span class="kw">endl</span>;
+    std::<span class="kw">cout</span> &lt;&lt; <span class="str">"Hizlanma      : "</span> &lt;&lt; tekMs / dortMs &lt;&lt; <span class="str">" kat"</span> &lt;&lt; std::<span class="kw">endl</span>;
+    std::<span class="kw">cout</span> &lt;&lt; <span class="str">"Kontrol degeri: "</span> &lt;&lt; engel &lt;&lt; std::<span class="kw">endl</span>;
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>Derleyici optimizasyonu açıkken (<code>g++ -O2 boru_hatti.cpp -o boru_hatti</code>) tipik sonuç
+şöyledir: tek zincir 120-160 ms, dört bağımsız zincir 35-50 ms, hızlanma 3-4 kat. Toplam çarpma
+sayısı iki sürümde de yüz milyondur; kazanç yalnızca komutların birbirini beklemeden ilerlemesinden
+gelir. Aynı deneyi <code>-O0</code> ile derlediğinizde fark küçülür, çünkü optimizasyon kapalıyken
+derleyici her değişkeni belleğe yazıp geri okur ve ek gecikmeler ekler.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Mikro ölçümlerde en büyük tuzak, ölçülen işin derleyici tarafından silinmesidir. Sonucu
+kullanmayan bir döngü, “ölü kod” olarak tamamen kaldırılabilir ve süre sıfıra yakın çıkar. Sonucu
+<code>volatile</code> bir değişkene yazmak veya programın çıktısında kullanmak bu tuzağı önler.
+İkinci tuzak, tek koşuya güvenmektir; işletim sisteminin zamanlayıcısı, turbo frekans ve arka plan
+süreçleri ölçümü dalgalandırır.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Ölçülen döngünün sonucu program çıktısında kullanılıyor mu?</li>
+<li>Aynı iş yükü iki sürümde de aynı sayıda işlem yapıyor mu?</li>
+<li>Ölçüm en az beş koşunun en iyisi mi, tek koşu mu?</li>
+<li>Derleme bayrakları üretimdekiyle aynı mı?</li>
+<li>Darboğaz hesap mı, bellek erişimi mi, dallanma hatası mı? Üçünü ayrı ölçün.</li>
+</ul>
+</div>
+</section>
+
+<section id="konu-10">
+<h2>10. Gecikme Bütçesi: Programın Nerede Beklediğini Hesaplamak</h2>
+<p>Bir programın toplam süresi, yaptığı işlerin sürelerinin toplamıdır; ama bu toplamda baskın
+terim genellikle beklenen yerde değildir. İşlemcide bir milyon aritmetik işlem yapmak milisaniyeler
+sürerken, diskten tek bir rastgele okuma aynı süreyi tek başına yiyebilir. Bu yüzden başarım
+çalışmasının ilk adımı kod yazmak değil, <strong>gecikme bütçesi</strong> çıkarmaktır: hangi işlem
+kaç kez yapılıyor ve her biri ne kadar sürüyor?</p>
+<p>Bütçe hesabı için büyüklük sıralarını bilmek yeterlidir. Bir yazmaç erişimi bir çevrimden kısa
+sürer; L1 ön bellek birkaç çevrim, RAM yaklaşık yüz çevrim, NVMe SSD'de rastgele okuma yüz mikro
+saniye, sabit diskte milisaniye mertebesindedir. Bu sayılar modelden modele değişir, ancak aralarındaki
+<em>katlar</em> yirmi yıldır büyük ölçüde korunur. Bir program tasarlarken “bu veri nerede duruyor ve
+kaç kez oraya gidiyorum” sorusu, mikro optimizasyondan önce gelir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 1.5 — Tipik gecikmeler ve insan ölçeğinde karşılıkları</caption>
+<thead><tr><th>Katman</th><th>Tipik gecikme</th><th>3 GHz'de çevrim</th><th>1 çevrim = 1 saniye ise</th></tr></thead>
+<tbody>
+<tr><td>Yazmaç</td><td>0,3 ns</td><td>1</td><td>1 saniye</td></tr>
+<tr><td>L1 ön bellek</td><td>1 ns</td><td>3</td><td>3 saniye</td></tr>
+<tr><td>L2 ön bellek</td><td>4 ns</td><td>12</td><td>12 saniye</td></tr>
+<tr><td>L3 ön bellek</td><td>15 ns</td><td>45</td><td>45 saniye</td></tr>
+<tr><td>RAM</td><td>90 ns</td><td>270</td><td>4,5 dakika</td></tr>
+<tr><td>NVMe SSD (rastgele)</td><td>100 µs</td><td>300.000</td><td>3,5 gün</td></tr>
+<tr><td>Sabit disk (rastgele)</td><td>8 ms</td><td>24.000.000</td><td>278 gün</td></tr>
+</tbody>
+</table>
+</div>
+<p>Bu ölçek, “veriyi bellekte tut” tavsiyesinin neden bu kadar güçlü olduğunu açıklar. RAM'e
+gitmek insan ölçeğinde dakikalar, diske gitmek aylar sürüyorsa, aynı sorguyu iki kez yapmak yerine
+sonucu saklamak akılcıdır. Ancak önbellek de bedavadır sanılmamalıdır: yanlış anahtarla kurulan bir
+önbellek, güncel olmayan veri döndürür ve hatayı görünmez kılar.</p>
+<p>Aşağıdaki program, bir sipariş listesini işlerken iki yaklaşımın bütçesini hesaplar. İlk yaklaşım
+her sipariş için ayrı sorgu yapar (N+1 problemi), ikincisi tüm siparişleri tek sorguda çeker. Süreler
+temsilîdir; amaç kesin ölçüm değil, büyüklük farkını görünür kılmaktır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">gecikme_butcesi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39</div>
+<pre><code>SAAT_GHz = <span class="num">3.0</span>
+cevrim_ns = <span class="num">1</span> / SAAT_GHz
+
+gecikmeler = {
+    <span class="str">"Yazmac"</span>: <span class="num">0.3</span>,
+    <span class="str">"L1 on bellek"</span>: <span class="num">1.0</span>,
+    <span class="str">"L2 on bellek"</span>: <span class="num">4.0</span>,
+    <span class="str">"L3 on bellek"</span>: <span class="num">15.0</span>,
+    <span class="str">"RAM"</span>: <span class="num">90.0</span>,
+    <span class="str">"NVMe SSD (rastgele)"</span>: <span class="num">100_000.0</span>,
+    <span class="str">"Sabit disk (rastgele)"</span>: <span class="num">8_000_000.0</span>,
+}
+
+
+<span class="kw">def</span> <span class="fn">insan_olcegi</span>(ns):
+    saniye = ns / cevrim_ns
+    <span class="kontrol">if</span> saniye &lt; <span class="num">60</span>:
+        <span class="kontrol">return</span> f<span class="str">"{saniye:.0f} saniye"</span>
+    <span class="kontrol">if</span> saniye &lt; <span class="num">3600</span>:
+        <span class="kontrol">return</span> f<span class="str">"{saniye / 60:.1f} dakika"</span>
+    <span class="kontrol">if</span> saniye &lt; <span class="num">86400</span>:
+        <span class="kontrol">return</span> f<span class="str">"{saniye / 3600:.1f} saat"</span>
+    <span class="kontrol">return</span> f<span class="str">"{saniye / 86400:.1f} gun"</span>
+
+
+<span class="kw">print</span>(f<span class="str">"Bir cevrim = {cevrim_ns:.3f} ns"</span>)
+<span class="kw">print</span>(f<span class="str">"{'Katman':26}{'ns':>12}{'cevrim':>14}   Insan olcegi"</span>)
+<span class="kontrol">for</span> ad, ns <span class="kw">in</span> gecikmeler.<span class="fn">items</span>():
+    <span class="kw">print</span>(f<span class="str">"{ad:26}{ns:>12.1f}{ns / cevrim_ns:>14,.0f}   {insan_olcegi(ns)}"</span>)
+
+<span class="kw">print</span>()
+siparis_sayisi = <span class="num">40</span>
+ag_ms = <span class="num">0.5</span>
+ssd_ms = <span class="num">0.1</span>
+tek_tek_ms = siparis_sayisi * (ag_ms + ssd_ms)
+toplu_ms = ag_ms + siparis_sayisi * ssd_ms
+<span class="kw">print</span>(f<span class="str">"N+1 sorgu : {tek_tek_ms:.1f} ms"</span>)
+<span class="kw">print</span>(f<span class="str">"Tek toplu : {toplu_ms:.1f} ms"</span>)
+<span class="kw">print</span>(f<span class="str">"Fark      : {tek_tek_ms / toplu_ms:.1f} kat"</span>)</code></pre>
+</div>
+</div>
+<p>Çıktıda RAM satırı 90 ns yerine 270 çevrim ve “4.5 dakika” olarak görünür; sabit disk satırı ise
+milyonlarca çevrime karşılık 277.8 güne yayılır. Son üç satır, 40 sipariş için N+1 yaklaşımının 24 ms,
+tek toplu sorgunun 4,5 ms sürdüğünü ve arada 5,3 kat fark oluştuğunu gösterir. Gerçek bir sistemde
+ağ gecikmesi ve sorgu planı bu sayıları değiştirir; ama “kaç kez dışarı çıkıyorum” sorusunun baskın
+olduğu gerçeği değişmez.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Bütçenin yüzde doksanı ağ veya diskteyken döngü içindeki aritmetiği optimize etmek, yanlış
+katmanda uğraşmaktır. Önce ölçün: işlem toplam süresinin ne kadarı hesap, ne kadarı bekleme? Cevap
+bekleme ise yapılacak iş sayısını azaltmak, tek tek iyileştirmelerden kat kat daha etkilidir.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Toplam süre hesap, bellek, disk ve ağ arasında kabaca nasıl dağılıyor?</li>
+<li>Döngü içinde dış servis çağrısı var mı? Toplu çağrıya çevrilebilir mi?</li>
+<li>Aynı veri birden fazla kez mi okunuyor?</li>
+<li>Önbellek hangi katmanda, hangi geçersizleştirme kuralıyla duruyor?</li>
+<li>Ölçüm üretim boyutunda bir veri kümesiyle mi yapıldı?</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Veri ile bilgi arasındaki farkı bir örnekle açıklayınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Veri, işlenmemiş ham işaretlerdir; bilgi ise verinin bağlam kazanmış,
+yorumlanabilir hâlidir. <code>38,7</code> bir veridir. “Hastanın 14:20'de ölçülen vücut sıcaklığı
+38,7 °C'dir ve bu değer ateş sınırının üzerindedir” ifadesi bilgidir. Veri tek başına karar vermeye
+yetmez; bilgi, karar üretmek için gereken bağlamı taşır.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Von Neumann darboğazı nedir ve hangi yöntemlerle hafifletilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Komutlar ile verinin aynı bellek yolunu paylaşması nedeniyle işlemcinin
+bellek hızına takılmasıdır. Ön bellek hiyerarşisi, komut ve veri ön belleklerinin ayrılması, komut
+düzeyinde paralellik, çok çekirdeklilik ve veri yerelliğine uygun kod yazımıyla hafifletilir. Tamamen
+ortadan kaldırılamaz, çünkü mimarinin temel varsayımı komut ve verinin aynı bellekte olmasıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Derleyici ile yorumlayıcı arasındaki temel farkı ve bunun geliştirme sürecine etkisini yazınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Derleyici kaynak kodun tamamını önceden makine koduna çevirir; hatalar
+çalışmadan önce toplu olarak raporlanır ve çalışma hızı genellikle yüksektir. Yorumlayıcı kodu çalışma
+sırasında satır satır işler; geri bildirim anındadır ancak hız görece düşüktür. Derleyici kullanan bir
+geliştirici “yaz-derle-çalıştır” döngüsünde bekler; yorumlayıcı kullanan geliştirici daha hızlı deneme
+yapar. Bu fark, prototipleme ile üretim performansı arasındaki dengeyi belirler.</p>
+</details></div></div>
+
+<div class="soru"><p>4. RAM ile SSD arasındaki farkı uçuculuk, hız ve maliyet açısından karşılaştırınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> RAM uçucudur; güç kesildiğinde içeriği silinir. SSD kalıcıdır. RAM, SSD'ye
+göre kat kat daha hızlıdır ve rastgele erişim gecikmesi çok düşüktür. Birim kapasite maliyeti ise RAM'de
+SSD'ye göre daha yüksektir. Bu nedenle çalışan veri RAM'de, kalıcı veri SSD'de tutulur; ikisi arasındaki
+fark, dosya ve veri tabanı tasarımının temel gerekçesidir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. “Program” ile “yazılım” kavramlarını ayrı ayrı tanımlayıp aralarındaki ilişkiyi açıklayınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Program, bir algoritmanın belirli bir dilde yazılmış çalıştırılabilir hâlidir.
+Yazılım ise bir veya daha fazla programla birlikte veri dosyaları, yapılandırma, belge, test ve bakım
+araçlarını içeren bütün üründür. Her yazılım en az bir program içerir; ancak her program tek başına
+bir yazılım ürünü sayılmaz.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Bir öğrenci “algoritma öğrenmek yerine hazır kütüphane kullanırım” diyor. Bu görüşü iki gerekçeyle değerlendiriniz.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Birincisi, doğru kütüphaneyi seçmek için seçeneklerin nasıl çalıştığını
+bilmek gerekir; aksi hâlde yanlış veri yapısı seçilir ve sistem ölçekte çöker. İkincisi, kütüphaneler
+her özel gereksinimi karşılamaz; sıra dışı bir kısıt ortaya çıktığında temeli bilen geliştirici çözüm
+üretebilir, bilmeyen tıkanır. Kütüphane hız kazandırır, ancak temel bilgi olmadan kütüphane bir kara
+kutuya dönüşür.</p>
+</details></div></div>
+
+<div class="soru"><p>7. Bilgi İşlem Makinesi Olarak Bilgisayar nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bir bilgisayarı ilk kez açtığınızda gördüğünüz şey bir ekran, bir klavye ve belki bir kasadır.</p>
+</details></div></div>
+<div class="soru"><p>8. Donanım Bileşenleri ve Görevleri neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bilgisayarın fiziksel parçalarına topluca donanım denir.</p>
+</details></div></div>
+<div class="soru"><p>9. Von Neumann Mimarisi ve Getir-Çöz-Yürüt Döngüsü hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bugün kullandığımız bilgisayarların çoğu, 1940'lı yıllarda ortaya konan von Neumann mimarisi üzerine kuruludur.</p>
+</details></div></div>
+<div class="soru"><p>10. Yazılım Katmanları konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bilgisayarı kullanırken doğrudan donanımla konuşmazsınız.</p>
+</details></div></div>
+</section>
+
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="../icindekiler.html"><span>← Geri</span><strong>İçindekiler</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 2</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Bilgisayar Bilimi ve Programlamaya Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Bilgi İşlem Makinesi Olarak Bilgisayar</a></li><li><a href="bolum_01.html#konu-2">2. Donanım Bileşenleri ve Görevleri</a></li><li><a href="bolum_01.html#konu-3">3. Von Neumann Mimarisi ve Getir-Çöz-Yürüt Döngüsü</a></li><li><a href="bolum_01.html#konu-4">4. Yazılım Katmanları</a></li><li><a href="bolum_01.html#konu-5">5. Programlama Dillerinin Evrimi</a></li><li><a href="bolum_01.html#konu-6">6. Kaynak Kodun Yolculuğu</a></li><li><a href="bolum_01.html#konu-7">7. Neden Algoritma Öğrenmeliyiz?</a></li><li><a href="bolum_01.html#konu-8">8. Derleyici, Yorumlayıcı ve Tam Zamanında Derleme</a></li><li><a href="bolum_01.html#konu-9">9. Buyruk Düzeyinde Paralellik ve Saat Çevrimi Ölçümü</a></li><li><a href="bolum_01.html#konu-10">10. Gecikme Bütçesi: Programın Nerede Beklediğini Hesaplamak</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Sayı Sistemleri, Veri Temsili ve Bellek</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Konumsal Sayı Sistemleri</a></li><li><a href="bolum_02.html#konu-2">2. Taban Dönüşümleri</a></li><li><a href="bolum_02.html#konu-3">3. İkilik Aritmetik ve Negatif Sayılar</a></li><li><a href="bolum_02.html#konu-4">4. Tam Sayı ve Gerçek Sayı Temsili</a></li><li><a href="bolum_02.html#konu-5">5. Karakter Kodlaması</a></li><li><a href="bolum_02.html#konu-6">6. Görüntü, Ses ve Video Temsili</a></li><li><a href="bolum_02.html#konu-7">7. Bellek Hiyerarşisi ve Yerellik İlkesi</a></li><li><a href="bolum_02.html#konu-8">8. Bit Düzeyi İşlemler ve Maskeleme</a></li><li><a href="bolum_02.html#konu-9">9. Bayt Sırası ve Bellekte Veri Yerleşimi</a></li><li><a href="bolum_02.html#konu-10">10. Sağlama Toplamı ve Veri Bütünlüğü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Algoritma Kavramı ve Problem Çözme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Algoritma Nedir, Ne Değildir?</a></li><li><a href="#" data-kilit="1">2. Algoritmanın Beş Temel Özelliği</a></li><li><a href="#" data-kilit="1">3. Problem Çözme Süreci</a></li><li><a href="#" data-kilit="1">4. Problem Ayrıştırma ve Soyutlama</a></li><li><a href="#" data-kilit="1">5. Algoritma Tasarım Stratejilerine Bakış</a></li><li><a href="#" data-kilit="1">6. Doğruluk ve Sınama</a></li><li><a href="#" data-kilit="1">7. Algoritma ve Sürdürülebilirlik</a></li><li><a href="#" data-kilit="1">8. Adım Sayımı: Bir Algoritmanın Maliyetini Elle Ölçmek</a></li><li><a href="#" data-kilit="1">9. Döngü Değişmezi ile Doğruluk Kanıtı</a></li><li><a href="#" data-kilit="1">10. İzleme Tablosu ve Elle Yürütme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Algoritma Gösterimi ve Akış Şemaları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Doğal Dil ile Gösterim</a></li><li><a href="#" data-kilit="1">2. Sözde Kod Standartları</a></li><li><a href="#" data-kilit="1">3. Akış Şeması Sembolleri</a></li><li><a href="#" data-kilit="1">4. Sıralı, Koşullu ve Döngülü Akış</a></li><li><a href="#" data-kilit="1">5. Akış Şemasından Koda Geçiş</a></li><li><a href="#" data-kilit="1">6. Hatalı Şema Okuma ve Yaygın Kusurlar</a></li><li><a href="#" data-kilit="1">7. Görsel Düşünme ve Ekip İletişimi</a></li><li><a href="#" data-kilit="1">8. Karar Tablosu ve Karar Ağacıyla Kural Çözümleme</a></li><li><a href="#" data-kilit="1">9. Yapısal Şemalar ve Yapısal Programlama</a></li><li><a href="#" data-kilit="1">10. Durum Diyagramları: Olay Güdümlü Süreçlerin Gösterimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Değişkenler, Veri Türleri, Sabitler ve Operatörler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Değişken Kavramı ve Bellek Modeli</a></li><li><a href="#" data-kilit="1">2. Temel Veri Türleri</a></li><li><a href="#" data-kilit="1">3. Sabitler ve Değişmezlik</a></li><li><a href="#" data-kilit="1">4. Aritmetik Operatörler</a></li><li><a href="#" data-kilit="1">5. Karşılaştırma ve Mantıksal Operatörler</a></li><li><a href="#" data-kilit="1">6. Atama ve Birleşik Atama</a></li><li><a href="#" data-kilit="1">7. Tür Dönüşümleri</a></li><li><a href="#" data-kilit="1">8. İfade Değerlendirme ve Hata Ayıklama</a></li><li><a href="#" data-kilit="1">9. Kısa Devre Değerlendirme ve Yan Etki Tuzağı</a></li><li><a href="#" data-kilit="1">10. Sayısal Taşma, Doygunluk ve Güvenli Aralık Denetimi</a></li><li><a href="#" data-kilit="1">11. Numaralandırma, Bit Bayrakları ve Anlamlı Sabitler</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Karar Yapıları ve Mantıksal Akıl Yürütme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Koşul Nedir, Neden Gerekir?</a></li><li><a href="#" data-kilit="1">2. if, else if ve else</a></li><li><a href="#" data-kilit="1">3. İç İçe Kararlar ve Askıda else</a></li><li><a href="#" data-kilit="1">4. switch ve case Yapısı</a></li><li><a href="#" data-kilit="1">5. Mantıksal İfadeler ve Doğruluk Tabloları</a></li><li><a href="#" data-kilit="1">6. Koşul Tasarımında Sınır Durumları</a></li><li><a href="#" data-kilit="1">7. Savunmacı Programlama</a></li><li><a href="#" data-kilit="1">8. Karar Tablosu ile Kural Çözümleme</a></li><li><a href="#" data-kilit="1">9. Üçlü Operatör ve Koşul İfadesi Tasarımı</a></li><li><a href="#" data-kilit="1">10. Durum Makinesi Olarak Karar Yapıları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Döngüler ve Tekrarlı İşlemler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tekrar Neden Gerekir?</a></li><li><a href="#" data-kilit="1">2. for Döngüsü</a></li><li><a href="#" data-kilit="1">3. while Döngüsü</a></li><li><a href="#" data-kilit="1">4. do-while Döngüsü</a></li><li><a href="#" data-kilit="1">5. İç İçe Döngüler</a></li><li><a href="#" data-kilit="1">6. break ve continue</a></li><li><a href="#" data-kilit="1">7. Döngü Kalıpları</a></li><li><a href="#" data-kilit="1">8. Sonsuz Döngü ve Döngü Değişmezi</a></li><li><a href="#" data-kilit="1">9. Etiketli Çıkış ve Çok Katmanlı Döngüler</a></li><li><a href="#" data-kilit="1">10. Erken Çıkış, Arama Sırası ve Yarım Kalan Tarama</a></li><li><a href="#" data-kilit="1">11. Döngü Maliyetini Ölçmek: İç İçe Döngü ve Süre Deneyi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Fonksiyonlar, Parametreler ve Modüler Programlama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Fonksiyon Neden Gerekir?</a></li><li><a href="#" data-kilit="1">2. Fonksiyon Tanımı ve Çağrısı</a></li><li><a href="#" data-kilit="1">3. Parametre ve Argüman</a></li><li><a href="#" data-kilit="1">4. Dönüş Değeri ve Erken Dönüş</a></li><li><a href="#" data-kilit="1">5. Kapsam ve Yaşam Süresi</a></li><li><a href="#" data-kilit="1">6. Aşırı Yükleme ve Varsayılan Parametreler</a></li><li><a href="#" data-kilit="1">7. Modüler Tasarım</a></li><li><a href="#" data-kilit="1">8. Test Edilebilir Fonksiyon Tasarımı</a></li><li><a href="#" data-kilit="1">9. Fonksiyon Sözleşmesi: Önkoşul, Sonkoşul ve Assert</a></li><li><a href="#" data-kilit="1">10. Özyineleme, Yığın Derinliği ve Çağrı Sayısı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Diziler, Matrisler ve Koleksiyon Mantığı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dizi Kavramı ve Bellek Yerleşimi</a></li><li><a href="#" data-kilit="1">2. Dizi Tanımlama ve Başlatma</a></li><li><a href="#" data-kilit="1">3. Dizi Gezinme ve Sınır Denetimi</a></li><li><a href="#" data-kilit="1">4. Dizilerde Temel Algoritmalar</a></li><li><a href="#" data-kilit="1">5. İki Boyutlu Diziler</a></li><li><a href="#" data-kilit="1">6. Matris İşlemleri</a></li><li><a href="#" data-kilit="1">7. Dinamik Koleksiyonlar</a></li><li><a href="#" data-kilit="1">8. Performans ve Bellek Maliyeti</a></li><li><a href="#" data-kilit="1">9. İkili Arama ve Sınır Hataları</a></li><li><a href="#" data-kilit="1">10. Kabarcık, Seçmeli ve Eklemeli Sıralama</a></li><li><a href="#" data-kilit="1">11. Böl ve Yönet: Birleştirmeli ve Hızlı Sıralama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Metin İşleme ve Dosya Yönetimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Karakter Dizisi Kavramı</a></li><li><a href="#" data-kilit="1">2. Metin İşlemleri</a></li><li><a href="#" data-kilit="1">3. Palindrom ve Anogram Kontrolü</a></li><li><a href="#" data-kilit="1">4. Dosya Kavramı ve Akışlar</a></li><li><a href="#" data-kilit="1">5. Dosya Okuma ve Yazma</a></li><li><a href="#" data-kilit="1">6. CSV ve Yapılandırılmış Veri</a></li><li><a href="#" data-kilit="1">7. Hata ve Kaynak Yönetimi</a></li><li><a href="#" data-kilit="1">8. Günlük (Log) Dosyası Uygulaması</a></li><li><a href="#" data-kilit="1">9. Karakter Kodlaması ve Türkçe Harf Dönüşümü</a></li><li><a href="#" data-kilit="1">10. JSON ile Yapılandırılmış Veri Alışverişi</a></li><li><a href="#" data-kilit="1">11. Büyük Dosyaları Satır Satır İşleme ve Atomik Yazma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Nesne Yönelimli Programlamaya Giriş</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Nesne Yönelimli Programlama?</a></li><li><a href="#" data-kilit="1">2. Sınıf ve Nesne</a></li><li><a href="#" data-kilit="1">3. Kapsülleme</a></li><li><a href="#" data-kilit="1">4. Kalıtım</a></li><li><a href="#" data-kilit="1">5. Çok Biçimlilik</a></li><li><a href="#" data-kilit="1">6. Bileşim ve İlişkiler</a></li><li><a href="#" data-kilit="1">7. Sınıf Tasarım İlkeleri</a></li><li><a href="#" data-kilit="1">8. Gerçek Modelleme Atölyesi</a></li><li><a href="#" data-kilit="1">9. Kopyalama, Taşıma ve Kaynak Sahipliği</a></li><li><a href="#" data-kilit="1">10. Operatör Aşırı Yükleme ve const Doğruluğu</a></li><li><a href="#" data-kilit="1">11. Statik Üyeler ve Sınıf Düzeyi Durum</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Ayıklama, Test ve Kod Kalitesi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hata Türleri</a></li><li><a href="#" data-kilit="1">2. Hata Mesajı Okuma</a></li><li><a href="#" data-kilit="1">3. Adım Adım İzleme</a></li><li><a href="#" data-kilit="1">4. Savunmacı Programlama</a></li><li><a href="#" data-kilit="1">5. Birim Testi</a></li><li><a href="#" data-kilit="1">6. Hata Ayıklama Stratejileri</a></li><li><a href="#" data-kilit="1">7. Kod Kalitesi</a></li><li><a href="#" data-kilit="1">8. Sürüm Kontrolü ve Kod İncelemesi</a></li><li><a href="#" data-kilit="1">9. Test Çiftleri ve Test Edilebilir Tasarım</a></li><li><a href="#" data-kilit="1">10. Kapsam Ölçümü, Regresyon ve Test Piramidi</a></li><li><a href="#" data-kilit="1">11. Hata Günlüğü, Hata Raporu ve Kök Neden Analizi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Algoritma Analizi ve Asimptotik Karmaşıklık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Analiz Yaparız?</a></li><li><a href="#" data-kilit="1">2. Büyüme Mertebesi</a></li><li><a href="#" data-kilit="1">3. Asimptotik Gösterimler</a></li><li><a href="#" data-kilit="1">4. En İyi, En Kötü ve Ortalama Durum</a></li><li><a href="#" data-kilit="1">5. Döngü ve İç İçe Döngü Analizi</a></li><li><a href="#" data-kilit="1">6. Özyinelemeli Analiz</a></li><li><a href="#" data-kilit="1">7. Uzay Karmaşıklığı</a></li><li><a href="#" data-kilit="1">8. Profil Oluşturma</a></li><li><a href="#" data-kilit="1">9. Amortize Edilmiş Analiz ve Dinamik Dizi Maliyeti</a></li><li><a href="#" data-kilit="1">10. Karmaşıklık Sınıfları ve Problem Zorluğu</a></li><li><a href="#" data-kilit="1">11. Performans Bütçesi ve Karmaşıklık Regresyonu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Arama ve Sıralama Algoritmaları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Arama Probleminin Tanımı</a></li><li><a href="#" data-kilit="1">2. Doğrusal Arama</a></li><li><a href="#" data-kilit="1">3. İkili Arama</a></li><li><a href="#" data-kilit="1">4. Baloncuk Sıralaması</a></li><li><a href="#" data-kilit="1">5. Seçmeli ve Araya Sokma Sıralaması</a></li><li><a href="#" data-kilit="1">6. Hızlı Sıralama</a></li><li><a href="#" data-kilit="1">7. Birleştirmeli Sıralama ve Yığın Sıralaması</a></li><li><a href="#" data-kilit="1">8. Karşılaştırmalı Değerlendirme ve Doğrulama</a></li><li><a href="#" data-kilit="1">9. Seçim Problemi ve En Büyük k Öğe</a></li><li><a href="#" data-kilit="1">10. Kabuk Sıralaması ve Melez Sıralama Stratejileri</a></li><li><a href="#" data-kilit="1">11. Dış Sıralama: Belleğe Sığmayan Veri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Özyineleme ve İleri Algoritma Tasarımı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Özyineleme Mantığı</a></li><li><a href="#" data-kilit="1">2. Özyineleme Örnekleri</a></li><li><a href="#" data-kilit="1">3. Özyineleme mi Döngü mü?</a></li><li><a href="#" data-kilit="1">4. Böl ve Yönet</a></li><li><a href="#" data-kilit="1">5. Açgözlü Algoritmalar</a></li><li><a href="#" data-kilit="1">6. Dinamik Programlama</a></li><li><a href="#" data-kilit="1">7. Geri İzleme</a></li><li><a href="#" data-kilit="1">8. Strateji Seçim Rehberi</a></li><li><a href="#" data-kilit="1">9. Küçült ve Fethet Stratejisi</a></li><li><a href="#" data-kilit="1">10. Özyinelemeyi Açık Yığına Çevirme</a></li><li><a href="#" data-kilit="1">11. Sezgisel Yöntemler ve Zaman Bütçeli Arama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Yapıları ve Çizge Algoritmaları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Veri Yapısı Seçimi</a></li><li><a href="#" data-kilit="1">2. Bağlı Listeler</a></li><li><a href="#" data-kilit="1">3. Yığın (Stack)</a></li><li><a href="#" data-kilit="1">4. Kuyruk (Queue)</a></li><li><a href="#" data-kilit="1">5. Ağaçlar ve İkili Arama Ağacı</a></li><li><a href="#" data-kilit="1">6. Yığın Ağacı (Heap)</a></li><li><a href="#" data-kilit="1">7. Hash Tabloları</a></li><li><a href="#" data-kilit="1">8. Çizgeler ve Çizge Algoritmaları</a></li><li><a href="#" data-kilit="1">9. Karmaşıklık Analizi: O Gösterimi ve Büyüme Tablosu</a></li><li><a href="#" data-kilit="1">10. Bellek Karmaşıklığı ve Zaman–Alan Ödünleşimi</a></li><li><a href="#" data-kilit="1">11. Ölçüm Yöntemi ve Küçük n Davranışı</a></li><li><a href="#" data-kilit="1">12. Algoritma Seçim Karar Ağacı ve Gerçek Veriyle Karşılaştırma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kapanış Projesi: Akıllı Lojistik Planlayıcı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Tanımı ve Gereksinimler</a></li><li><a href="#" data-kilit="1">2. Veri Modeli Tasarımı</a></li><li><a href="#" data-kilit="1">3. Modül Mimarisi</a></li><li><a href="#" data-kilit="1">4. Algoritma Seçimi</a></li><li><a href="#" data-kilit="1">5. Uygulama: Veri Yükleme</a></li><li><a href="#" data-kilit="1">6. Uygulama: Rota Optimizasyonu</a></li><li><a href="#" data-kilit="1">7. Uygulama: Raporlama</a></li><li><a href="#" data-kilit="1">8. Test ve Teslim</a></li><li><a href="#" data-kilit="1">9. Proje Yönetimi: Gereksinim, Kabul Ölçütü ve İş Kırılım Yapısı</a></li><li><a href="#" data-kilit="1">10. Sürüm Kontrolü ve Geliştirme Ortamının Kurulumu</a></li><li><a href="#" data-kilit="1">11. Hata Ayıklama Oturumu: Belirtiden Kök Nedene</a></li><li><a href="#" data-kilit="1">12. Kod İnceleme, Demo ve Teslim Paketi</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Algoritmalar ve Programlama</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

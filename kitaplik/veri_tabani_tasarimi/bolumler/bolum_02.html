@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 2 — Varlık–İlişki Modelleme | Veri Tabanı Tasarımı</title>
+<meta name="description" content="Varlıkları, ilişkileri, kardinaliteyi ve zayıf varlıkları kavramsal şemaya çevirir."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/veri_tabani_tasarimi.epub" data-pdf="../indir/veri_tabani_tasarimi.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Veri Tabanı Tasarımı</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Varlık–İlişki Modelleme</h1>
+<p class="bolum-baslik__ozet">Varlıkları, ilişkileri, kardinaliteyi ve zayıf varlıkları kavramsal şemaya çevirir.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Varlık, öznitelik ve ilişkiyi ayırt etmek.</li>
+<li>Kardinaliteyi (1:1, 1:N, N:M) belirlemek.</li>
+<li>N:M ilişkiyi ara tabloya çevirmek.</li>
+<li>Zayıf varlığı ve bileşik anahtarı tanımak.</li>
+<li>ER şemasını tablolara dönüştürmek.</li>
+<li>Modeli iş kurallarıyla sınamak.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Üç Kavram</h2>
+
+<p>Kavramsal model üç öğeden oluşur. <strong>Varlık</strong>, ayrı ayrı izlenmesi gereken şeydir:
+müşteri, sipariş, ürün. <strong>Öznitelik</strong>, varlığın taşıdığı bilgidir: ad, tarih, fiyat.
+<strong>İlişki</strong>, iki varlık arasındaki bağdır: müşteri sipariş verir.</p>
+<figure id="sekil-2-1">
+<img src="../gorseller/sekil_2_1.svg" alt="Varlık–ilişki gösterimi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Varlık kutusu, öznitelik elipsi ve ilişki baklavası; 1:N kardinalite.</figcaption>
+</figure>
+<p>Modelin amacı tablo üretmek değil, <em>anlamı</em> yakalamaktır. “Bir müşteri birden çok sipariş
+verebilir” cümlesi, modelin kalbinde durur. Bu cümle yanlışsa, tablolar ne kadar düzenli olursa
+olsun sistem yanlış çalışır. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<div class="kod-blok" id="kavramsal">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kavramsal.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="com">-- Kavramsal modelden tabloya: 1:N ilişki</span>
+<span class="kw">create</span> <span class="kw">table</span> musteri (
+    musteri_no  <span class="type">bigserial</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    ad          <span class="type">varchar</span>(<span class="num">120</span>) <span class="kw">not</span> null,
+    sehir       <span class="type">varchar</span>(<span class="num">80</span>)  <span class="kw">not</span> null
+);
+
+<span class="kw">create</span> <span class="kw">table</span> siparis (
+    siparis_no  <span class="type">bigserial</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    musteri_no  <span class="type">bigint</span> <span class="kw">not</span> null <span class="kw">references</span> musteri(musteri_no),
+    tarih       <span class="type">date</span>   <span class="kw">not</span> null,
+    tutar       <span class="type">numeric</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">not</span> null check (tutar &gt;= <span class="num">0</span>)
+);</code></pre>
+</div>
+</div>
+<p>Dikkat: <code>musteri_no</code> sipariş tablosunda yabancı anahtar olarak durur. Yani 1:N ilişki,
+“N tarafına anahtar ekle” kuralıyla kurulur. Bu tek kural, ER modelinin tabloya dönüşümünün
+yarısıdır.</p>
+
+</section>
+<section id="konu-2">
+<h2>2. Kardinalite</h2>
+
+<p>Kardinalite, “kaç tane” sorusunun yanıtıdır. Bir müşterinin kaç siparişi olabilir? Bir siparişin
+kaç müşterisi? Yanıtlar 1:1, 1:N veya N:M ilişkiyi belirler. Kardinalite, iş kuralından türetilir;
+tahminle verilmez.</p>
+<figure id="sekil-2-2">
+<img src="../gorseller/sekil_2_2.svg" alt="Kardinalite." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> 1:1, 1:N ve N:M ilişkilerin kurulum biçimleri.</figcaption>
+</figure>
+<p>1:1 ilişki nadirdir ve genellikle güvenlik veya performans nedeniyle tablo ayrımıdır: kimlik
+bilgileri ayrı tabloda. N:M ilişki ise her zaman ara tablo gerektirir; ara tablo kendi
+özniteliklerini taşıyabilir (kayıt tarihi, rol, miktar). <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<div class="kod-blok" id="nm">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">nm.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="com">-- N:M ilişki: kitap–yazar, ara tablo ile</span>
+<span class="kw">create</span> <span class="kw">table</span> kitap (
+    kitap_no   <span class="type">bigserial</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    ad         <span class="type">varchar</span>(<span class="num">200</span>) <span class="kw">not</span> null
+);
+
+<span class="kw">create</span> <span class="kw">table</span> yazar (
+    yazar_no   <span class="type">bigserial</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    ad         <span class="type">varchar</span>(<span class="num">140</span>) <span class="kw">not</span> null
+);
+
+<span class="kw">create</span> <span class="kw">table</span> kitap_yazar (
+    kitap_no   <span class="type">bigint</span> <span class="kw">not</span> null <span class="kw">references</span> kitap(kitap_no) <span class="kw">on</span> <span class="kw">delete</span> cascade,
+    yazar_no   <span class="type">bigint</span> <span class="kw">not</span> null <span class="kw">references</span> yazar(yazar_no),
+    rol        <span class="type">varchar</span>(<span class="num">20</span>) <span class="kw">not</span> null <span class="kw">default</span> <span class="str">'YAZAR'</span>,
+    <span class="kw">primary</span> <span class="kw">key</span> (kitap_no, yazar_no)
+);</code></pre>
+</div>
+</div>
+<p>Ara tablonun birincil anahtarı iki yabancı anahtarın bileşimidir. Bu, aynı kitap–yazar çiftinin
+iki kez yazılmasını yapısal olarak engeller. Ara tablo kendi özniteliklerini de taşıyabilir:
+görev, katkı oranı, sıra numarası.</p>
+
+</section>
+<section id="konu-3">
+<h2>3. Zayıf Varlık</h2>
+
+<p>Bazı varlıklar tek başına anlam taşımaz. Sipariş satırı, sipariş olmadan var olamaz; sipariş
+silinince satırları da silinmelidir. Bu tür varlıklara <strong>zayıf varlık</strong> denir ve
+birincil anahtarları kısmen sahiplerinden gelir.</p>
+<figure id="sekil-2-3">
+<img src="../gorseller/sekil_2_3.svg" alt="Zayıf varlık." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Sipariş ve ona bağımlı sipariş satırı; bileşik anahtar ve cascade silme.</figcaption>
+</figure>
+<p>Zayıf varlığa ayrı bir vekil anahtar vermek de mümkündür; ancak o zaman “aynı siparişin aynı
+satırı iki kez” kuralını ayrıca UNIQUE kısıtıyla korumak gerekir. Bileşik anahtar bu kuralı
+doğrudan taşır.</p>
+<div class="kod-blok" id="zayif">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">zayif.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">create</span> <span class="kw">table</span> siparis_satir (
+    siparis_no  <span class="type">bigint</span>  <span class="kw">not</span> null <span class="kw">references</span> siparis(siparis_no) <span class="kw">on</span> <span class="kw">delete</span> cascade,
+    sira        <span class="type">smallint</span> <span class="kw">not</span> null check (sira &gt; <span class="num">0</span>),
+    urun_no     <span class="type">bigint</span>  <span class="kw">not</span> null <span class="kw">references</span> urun(urun_no),
+    adet        <span class="type">integer</span> <span class="kw">not</span> null check (adet &gt; <span class="num">0</span>),
+    birim_fiyat <span class="type">numeric</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">not</span> null check (birim_fiyat &gt;= <span class="num">0</span>),
+    <span class="kw">primary</span> <span class="kw">key</span> (siparis_no, sira)
+);</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-4">
+<h2>4. ER'den Tabloya</h2>
+
+<p>Dönüşüm dört kurala indirgenir. Her güçlü varlık bir tablo olur. 1:N ilişki, N tarafına yabancı
+anahtar ekler. N:M ilişki ara tablo gerektirir. Çok değerli öznitelik ayrı tabloya taşınır.</p>
+<p>Bu dört kural, ER şemasının tamamını kapsar. Kalan iş, adlandırma ve kısıt seçimidir: hangi alan
+zorunlu, hangi alan tekil, hangi aralık geçerli? Bu kararlar modelin kalitesini belirler.
+<a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<div class="kod-blok" id="cok_degerli">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cok_degerli.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="com">-- Çok değerli öznitelik: telefonlar ayrı tabloya</span>
+<span class="kw">create</span> <span class="kw">table</span> musteri_telefon (
+    musteri_no  <span class="type">bigint</span> <span class="kw">not</span> null <span class="kw">references</span> musteri(musteri_no) <span class="kw">on</span> <span class="kw">delete</span> cascade,
+    tur         <span class="type">varchar</span>(<span class="num">12</span>) <span class="kw">not</span> null check (tur <span class="kw">in</span> (<span class="str">'CEP'</span>, <span class="str">'EV'</span>, <span class="str">'IS'</span>)),
+    numara      <span class="type">varchar</span>(<span class="num">20</span>) <span class="kw">not</span> null,
+    <span class="kw">primary</span> <span class="kw">key</span> (musteri_no, tur)
+);</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>Çok değerli özniteliği tek sütunda virgülle saklamak (“555-1111, 555-2222”). Bu, birinci normal
+formu bozar; arama, güncelleme ve tekil denetim imkânsızlaşır. Ayrı tablo doğru çözümdür.</p>
+
+</div>
+
+</section>
+<section id="konu-5">
+<h2>5. İş Kurallarıyla Sınamak</h2>
+
+<p>Model, iş kurallarına karşı sınanır. Her kural bir cümle ve bir testtir: “Bir siparişin en az bir
+satırı olmalı”, “Aynı müşteri aynı gün aynı ürünü iki kez sipariş edemez”, “İndirim tutarı toplamı
+aşamaz”.</p>
+<p>Bazı kurallar kısıtla, bazıları trigger ile, bazıları yalnızca uygulamada uygulanır. Kuralın
+nerede yaşayacağı, ihlalin maliyetine göre seçilir: veri bozulmasına yol açan kural veritabanında
+olmalıdır. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Modeli kâğıda çizip iş birimine okutun. “Bir müşterinin birden çok adresi olabilir mi?” sorusunun
+yanıtı, tablo sayısını değiştirir. Bu on dakika, sonradan yapılacak göçü önler.</p>
+
+</div>
+
+</section>
+<section id="konu-6">
+<h2>6. Modeli Belgemek</h2>
+
+<p>ER şeması tek başına yetmez; yanına kısa bir sözlük gerekir: her tablonun amacı, her sütunun
+anlamı, her kısıtın gerekçesi. Bu belge, yeni geliştiricinin ilk gün okuduğu metindir.</p>
+<p>Belge kodla birlikte yaşamalıdır. Şema değiştiğinde sözlük de değişir; ayrı tutulan belge
+kaçınılmaz olarak eskir.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Kurs kayıt sistemi</p>
+
+<p>Bir eğitim kurumu, kurs kayıtlarını üç Excel sayfasında tutuyor. Aynı öğrenci iki farklı yazımla
+(“Ayşe Y.”, “ayşe yılmaz”) iki kez kayıtlı görünüyor.</p>
+<p>Ekip ER modelini kurar: <code>ogrenci</code>, <code>kurs</code>, <code>kayit</code>. Kayıt
+tablosu N:M ilişkiyi taşır ve (ogrenci_no, kurs_no) bileşik anahtarıyla tekrarı engeller. Mükerrer
+kayıt sorunu yapısal olarak biter.</p>
+
+</div>
+<p>ER modeli, veritabanının mimari çizimidir. Doğru kurulduğunda tablolar kendiliğinden düzgün
+çıkar; yanlış kurulduğunda hiçbir indeks kurtarmaz.</p>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Zayıf Varlık, Köprü Tablo ve İlişki Nitelikleri</h2>
+
+<p>Kavramsal modelde üç yapı sık karışır: zayıf varlık, köprü tablo ve ilişki niteliği.
+Üçü de “arada duran” bir şey gibi görünür, ama farklı sorulara cevap verir. Zayıf varlık
+sahibine bağımlıdır; köprü tablo iki güçlü varlığın çoktan çoğa bağını taşır; ilişki niteliği
+ise bağın kendisine ait bir ölçüdür. Yanlış seçim, ya gereksiz tablo ya da kaybolan veri üretir.</p>
+
+<h3>Zayıf Varlığın Kimliği Sahibinden Gelir</h3>
+<p>Sipariş satırı, sipariş olmadan anlamsızdır. Satır numarası yalnızca kendi siparişi içinde
+tektir; 1 numaralı satır her siparişte bulunur. Bu yüzden birincil anahtar, sahibin anahtarı ile
+kısmi anahtarın birleşimidir: <code>(siparis_id, sira)</code>. Tanımlayıcı ilişki, satırın
+sahibini zorunlu kılar ve sahip silindiğinde satırları da siler. Modelde zayıf varlık çift
+çerçeveyle, tanımlayıcı ilişki çift çizgiyle gösterilir.</p>
+<p>Doğal anahtar kullanıldığında kısmi anahtar iş anlamı taşır: sipariş numarası 2026-000417,
+satır numarası 3. Vekil anahtar kullanıldığında satır kimliği <code>siparis_satir_id</code>
+olur, ama tekillik yine <code>(siparis_id, sira)</code> üzerinde kurulmalıdır. Aksi hâlde aynı
+siparişe iki kez 3 numaralı satır eklenebilir. Vekil anahtar, iş anahtarının yerini almaz;
+yanına eklenir.</p>
+
+<div class="kod-blok" id="b02_zayif">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">zayif_varlik.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kw">create</span> <span class="kw">table</span> satis.siparis (
+  siparis_id   <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+  musteri_id   <span class="type">bigint</span> <span class="kw">not null</span> <span class="kw">references</span> satis.musteri,
+  acilis_ts    <span class="type">timestamptz</span> <span class="kw">not null</span> <span class="kw">default</span> now()
+);
+
+<span class="kw">create</span> <span class="kw">table</span> satis.siparis_satir (
+  siparis_id   <span class="type">bigint</span> <span class="kw">not null</span>
+               <span class="kw">references</span> satis.siparis <span class="kw">on</span> <span class="kw">delete</span> <span class="kw">cascade</span>,
+  sira         <span class="type">smallint</span> <span class="kw">not null</span> <span class="kw">check</span> (sira &gt; <span class="num">0</span>),
+  urun_id      <span class="type">bigint</span> <span class="kw">not null</span> <span class="kw">references</span> satis.urun,
+  adet         <span class="type">numeric</span>(<span class="num">12</span>,<span class="num">3</span>) <span class="kw">not null</span> <span class="kw">check</span> (adet &gt; <span class="num">0</span>),
+  birim_fiyat  <span class="type">numeric</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">not null</span> <span class="kw">check</span> (birim_fiyat &gt;= <span class="num">0</span>),
+  <span class="kw">primary</span> <span class="kw">key</span> (siparis_id, sira)
+);
+
+<span class="com">-- Aynı ürün aynı siparişte iki satırda yer alamaz</span>
+<span class="kw">create</span> <span class="kw">unique</span> <span class="kw">index</span> siparis_satir_urun_tekil
+  <span class="kw">on</span> satis.siparis_satir (siparis_id, urun_id);
+
+<span class="kw">insert</span> <span class="kw">into</span> satis.siparis (musteri_id) <span class="kw">values</span> (<span class="num">1</span>);
+<span class="kw">insert</span> <span class="kw">into</span> satis.siparis_satir
+  (siparis_id, sira, urun_id, adet, birim_fiyat)
+<span class="kw">values</span> (<span class="num">1</span>, <span class="num">1</span>, <span class="num">10</span>, <span class="num">2</span>, <span class="num">149.90</span>),
+       (<span class="num">1</span>, <span class="num">2</span>, <span class="num">11</span>, <span class="num">1</span>, <span class="num">89.50</span>);
+
+<span class="kw">delete</span> <span class="kw">from</span> satis.siparis <span class="kw">where</span> siparis_id = <span class="num">1</span>;
+<span class="kw">select</span> count(*) <span class="kw">as</span> kalan_satir <span class="kontrol">from</span> satis.siparis_satir;</code></pre>
+</div>
+</div>
+
+<p>Son iki satır, <code>ON DELETE CASCADE</code> davranışını gösterir: sipariş silinince satırlar
+da gider, <code>kalan_satir</code> sıfır döner. Bu davranış zayıf varlıkta doğaldır, çünkü satır
+sahipsiz yaşayamaz. Güçlü varlıklarda aynı davranış tehlikelidir: bir müşteri silindiğinde
+sipariş geçmişinin de silinmesi, muhasebe kayıtlarını yok eder. Orada <code>RESTRICT</code> veya
+<code>SET NULL</code> tercih edilir.</p>
+
+<h3>Köprü Tablo Ne Zaman Varlığa Dönüşür?</h3>
+<p>Ürün ile tedarikçi arasındaki çoktan çoğa ilişki, başlangıçta iki yabancı anahtardan oluşan
+bir köprü tablodur. İş “hangi tedarikçi bu ürünü kaça veriyor, kaç günde getiriyor” diye
+sorduğunda tablo nitelik kazanır: <code>alis_fiyati</code>, <code>tedarik_suresi_gun</code>,
+<code>minimum_parti</code>. Nitelik eklenince köprü, <em>ilişki varlığı</em> olur ve kendi
+yaşam döngüsünü kazanır. Artık “bu tedarikçiyle çalışmayı bıraktık” demek, satırı silmek yerine
+<code>aktif</code> alanını kapatmak anlamına gelir.</p>
+<p>Karar ölçütü üç sorudur: bağın kendi niteliği var mı, bağın geçmişi tutulacak mı, bağa başka
+bir şey bağlanacak mı? Üçünden biri “evet” ise köprü artık varlıktır ve vekil anahtar hak eder.
+Üçü de “hayır” ise iki sütunlu bileşik anahtar yeterlidir; gereksiz kimlik sütunu indeks
+boyutunu ve birleştirme maliyetini artırır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Üç yapının karşılaştırması</caption>
+<thead><tr><th>Yapı</th><th>Anahtar</th><th>Silme davranışı</th><th>Tipik örnek</th></tr></thead>
+<tbody>
+<tr><td>Zayıf varlık</td><td>(sahip, kısmi)</td><td>CASCADE</td><td>sipariş satırı</td></tr>
+<tr><td>Salt köprü</td><td>(A, B)</td><td>CASCADE veya RESTRICT</td><td>ürün–etiket</td></tr>
+<tr><td>İlişki varlığı</td><td>Vekil + UNIQUE (A, B, zaman)</td><td>Durum alanı, nadiren silme</td><td>tedarik fiyatı</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>İlişki Niteliğini Yanlış Yere Koymak</h3>
+<p>“Siparişin toplam tutarı” siparişin niteliğidir, satırın değil. “Satırın indirim oranı”
+satırın niteliğidir. “Müşterinin siparişte kullandığı kredi kartı” ise ilişkinin niteliğidir:
+kart müşteriye de siparişe de ait değil, ikisinin buluşmasına aittir. Bu ayrımı yapmak için
+niteliğin hangi soruya cevap verdiğini sorun: “hangi satır?”, “hangi sipariş?”, “hangi
+müşteri–sipariş çifti?”</p>
+<p>Yanlış yere konan nitelik, güncelleme anomalisi üretir. Kart bilgisi müşteri tablosuna
+konursa müşterinin son kartı tutulur, geçmiş kaybolur. Siparişe konursa aynı kart birden çok
+siparişte tekrarlanır. İlişkiye konursa her sipariş kendi kartını taşır ve geçmiş korunur.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: zayıf varlığa bağımsız kimlik vermek</p>
+<p><code>siparis_satir_id</code> birincil anahtar yapılıp <code>(siparis_id, sira)</code>
+tekilliği unutulursa, aynı siparişte aynı sıra numarası iki kez yer alabilir. Uygulama sıra
+numarasını kendisi üretiyorsa bu hata aylar sonra faturalarda çift satır olarak ortaya çıkar.
+Tekillik, kimlikten ayrı bir kısıttır ve her zaman kurulmalıdır.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Ege Tekstil</p>
+<p>Bir konfeksiyon üreticisi, ürün–tedarikçi ilişkisini yalnızca iki sütunlu köprü olarak
+kurmuştu. Altı ay sonra “aynı kumaşı iki tedarikçiden alıyoruz, fiyat farkı raporu istiyoruz”
+talebi geldi. Fiyat, ürün tablosuna eklendi; ikinci tedarikçinin fiyatı birincisini ezdi.
+İlişki varlığına geçiş, 14 bin satırlık geçmişin yeniden kurulmasını gerektirdi. Doğru model
+baştan kurulsaydı geçiş maliyeti sıfırdı.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Karar kontrolü</p>
+<ul>
+<li>Bağın kendi niteliği var mı?</li>
+<li>Bağın zaman içindeki değişimi tutulacak mı?</li>
+<li>Bağa başka bir varlık bağlanacak mı?</li>
+<li>Silme davranışı iş açısından doğru mu?</li>
+<li>İş anahtarı için ayrı bir UNIQUE kısıtı var mı?</li>
+</ul>
+</div>
+
+</section>
+<section id="konu-8">
+<h2>8. ER Modelinden Şemaya: Adım Adım Tam Dönüşüm</h2>
+
+<p>Dönüşüm kuralları kâğıt üzerinde dört maddedir; uygulamada ise sıra, adlandırma ve tip
+seçimi kararları devreye girer. Bu bölümde yedi varlıklı bir satış modelini baştan sona
+kuruyoruz. Amaç, tek bir <code>CREATE TABLE</code> betiğini ezberletmek değil, kararların
+sırasını göstermektir.</p>
+
+<h3>Modelin Envanteri</h3>
+<p>Elimizde şu varlıklar var: <code>musteri</code>, <code>adres</code>, <code>siparis</code>,
+<code>siparis_satir</code>, <code>urun</code>, <code>kategori</code>, <code>tedarikci</code>.
+İlişkiler: müşterinin çok adresi olabilir (1:N, opsiyonel), sipariş bir müşteriye aittir
+(1:N, zorunlu), sipariş satırları siparişe bağımlıdır (zayıf varlık), ürün bir kategoriye
+aittir (1:N, zorunlu), ürün ile tedarikçi çoktan çoğa ve ilişkinin fiyat niteliği vardır.</p>
+<p>Adresin ayrı varlık olması bilinçli bir karardır: aynı adres birden çok müşteriye
+bağlanabilir ve adresin kendi türü (fatura, teslimat, şube) vardır. Bu karar, adresi tek metin
+alanı olarak tutan basit yaklaşımdan farklıdır ve teslimat yönlendirmesi gerektiren işlerde
+zorunludur.</p>
+
+<h3>Dönüşüm Sırası</h3>
+<p>Tablolar, yabancı anahtar bağımlılığına göre kurulur: önce bağımsız varlıklar, sonra
+bunlara bağlı olanlar. Aksi hâlde <code>references</code> ifadesi henüz var olmayan tabloyu
+gösteremez. Tek bir betikte <code>CREATE TABLE</code> sırası bu yüzden önemlidir; sonradan
+<code>ALTER TABLE ... ADD CONSTRAINT</code> ile de bağ eklenebilir, ama iki adımlı yol daha
+fazla hata yüzeyi yaratır.</p>
+<ol>
+<li>Bağımsız varlıkları kur: kategori, tedarikci, musteri.</li>
+<li>Birinci düzey bağımlıları kur: urun, adres.</li>
+<li>İkinci düzey bağımlıları kur: siparis.</li>
+<li>Zayıf varlığı ve köprüyü kur: siparis_satir, urun_tedarikci.</li>
+<li>İş anahtarlarına UNIQUE, arama sütunlarına indeks ekle.</li>
+<li>Kısıtları örnek veriyle sına, sonra <code>ANALYZE</code> çalıştır.</li>
+</ol>
+
+<h3>Şema Betiği</h3>
+<p>Aşağıdaki betik, kararları yorumlarla birlikte taşır. <code>numeric(12,2)</code> para için
+seçildi; <code>float</code> ikili kesir hatası üretir ve kuruş farkları birikir.
+<code>timestamptz</code> saat dilimi taşır; sunucu taşınsa bile an aynı kalır.</p>
+
+<div class="kod-blok" id="b02_sema">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">satis_semasi.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51</div>
+<pre><code><span class="kw">create</span> <span class="kw">table</span> satis.kategori (
+  kategori_id <span class="type">int</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+  ad          <span class="type">text</span> <span class="kw">not null</span> <span class="kw">unique</span>,
+  ust_id      <span class="type">int</span> <span class="kw">references</span> satis.kategori
+);
+
+<span class="kw">create</span> <span class="kw">table</span> satis.tedarikci (
+  tedarikci_id <span class="type">int</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+  unvan        <span class="type">text</span> <span class="kw">not null</span>,
+  vergi_no     <span class="type">char</span>(<span class="num">10</span>) <span class="kw">not null</span> <span class="kw">unique</span>
+);
+
+<span class="kw">create</span> <span class="kw">table</span> satis.musteri (
+  musteri_id <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+  ad         <span class="type">text</span> <span class="kw">not null</span>,
+  eposta     <span class="type">text</span> <span class="kw">not null</span> <span class="kw">unique</span>
+);
+
+<span class="kw">create</span> <span class="kw">table</span> satis.adres (
+  adres_id   <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+  musteri_id <span class="type">bigint</span> <span class="kw">not null</span> <span class="kw">references</span> satis.musteri <span class="kw">on</span> <span class="kw">delete</span> <span class="kw">cascade</span>,
+  tur        <span class="type">text</span> <span class="kw">not null</span> <span class="kw">check</span> (tur <span class="kw">in</span> (<span class="str">'fatura'</span>, <span class="str">'teslimat'</span>, <span class="str">'sube'</span>)),
+  il         <span class="type">text</span> <span class="kw">not null</span>,
+  ilce       <span class="type">text</span> <span class="kw">not null</span>,
+  acik_adres <span class="type">text</span> <span class="kw">not null</span>,
+  <span class="kw">unique</span> (musteri_id, tur, acik_adres)
+);
+
+<span class="kw">create</span> <span class="kw">table</span> satis.urun (
+  urun_id     <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+  stok_kodu   <span class="type">text</span> <span class="kw">not null</span> <span class="kw">unique</span>,
+  ad          <span class="type">text</span> <span class="kw">not null</span>,
+  kategori_id <span class="type">int</span> <span class="kw">not null</span> <span class="kw">references</span> satis.kategori,
+  liste_fiyat <span class="type">numeric</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">not null</span> <span class="kw">check</span> (liste_fiyat &gt;= <span class="num">0</span>)
+);
+
+<span class="kw">create</span> <span class="kw">table</span> satis.siparis (
+  siparis_id <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+  musteri_id <span class="type">bigint</span> <span class="kw">not null</span> <span class="kw">references</span> satis.musteri,
+  adres_id   <span class="type">bigint</span> <span class="kw">references</span> satis.adres,
+  durum      <span class="type">text</span> <span class="kw">not null</span> <span class="kw">default</span> <span class="str">'yeni'</span>,
+  acilis_ts  <span class="type">timestamptz</span> <span class="kw">not null</span> <span class="kw">default</span> now()
+);
+
+<span class="kw">create</span> <span class="kw">table</span> satis.urun_tedarikci (
+  urun_id      <span class="type">bigint</span> <span class="kw">not null</span> <span class="kw">references</span> satis.urun,
+  tedarikci_id <span class="type">int</span>    <span class="kw">not null</span> <span class="kw">references</span> satis.tedarikci,
+  alis_fiyati  <span class="type">numeric</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">not null</span> <span class="kw">check</span> (alis_fiyati &gt;= <span class="num">0</span>),
+  tedarik_gun  <span class="type">smallint</span> <span class="kw">not null</span> <span class="kw">check</span> (tedarik_gun &gt; <span class="num">0</span>),
+  <span class="kw">primary</span> <span class="kw">key</span> (urun_id, tedarikci_id)
+);</code></pre>
+</div>
+</div>
+
+<h3>Dönüşümü Sınamak</h3>
+<p>Şema kurulduktan sonra üç şey sınanır: kısıtlar gerçekten çalışıyor mu, birleştirmeler
+beklenen satırı veriyor mu, plan makul mü? Aşağıdaki sorgu kategori–ürün–tedarikçi zincirini
+birleştirir ve her ürün için en düşük alış fiyatını bulur. <code>DISTINCT ON</code>, PostgreSQL’e
+özgü ve okunur bir çözümdür; standart SQL’de pencere fonksiyonu gerekir.</p>
+
+<div class="kod-blok" id="b02_dogrulama">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dogrulama.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code><span class="kw">select</span> <span class="kw">distinct</span> <span class="kw">on</span> (u.urun_id)
+       u.stok_kodu,
+       u.ad,
+       t.unvan <span class="kw">as</span> en_ucuz_tedarikci,
+       ut.alis_fiyati
+<span class="kontrol">from</span>   satis.urun u
+<span class="kw">join</span>   satis.kategori k       <span class="kw">on</span> k.kategori_id = u.kategori_id
+<span class="kw">join</span>   satis.urun_tedarikci ut <span class="kw">on</span> ut.urun_id = u.urun_id
+<span class="kw">join</span>   satis.tedarikci t      <span class="kw">on</span> t.tedarikci_id = ut.tedarikci_id
+<span class="kw">where</span>  k.ad = <span class="str">'El Aletleri'</span>
+<span class="kw">order</span> <span class="kw">by</span> u.urun_id, ut.alis_fiyati;
+
+<span class="kw">explain</span> (<span class="kw">analyze</span>, buffers)
+<span class="kw">select</span> u.ad, sum(ss.adet * ss.birim_fiyat) <span class="kw">as</span> ciro
+<span class="kontrol">from</span>   satis.siparis_satir ss
+<span class="kw">join</span>   satis.siparis s <span class="kw">on</span> s.siparis_id = ss.siparis_id
+<span class="kw">join</span>   satis.urun u    <span class="kw">on</span> u.urun_id = ss.urun_id
+<span class="kw">where</span>  s.acilis_ts &gt;= <span class="kw">date</span> <span class="str">'2026-01-01'</span>
+<span class="kw">group</span> <span class="kw">by</span> u.ad
+<span class="kw">order</span> <span class="kw">by</span> ciro <span class="kw">desc</span>
+<span class="kw">limit</span>  <span class="num">10</span>;</code></pre>
+</div>
+</div>
+
+<p>Plan çıktısında <code>Nested Loop</code> görülürse, dış taraftaki satır sayısı düşük ve iç
+tarafta indeks varsa bu doğaldır. <code>Hash Join</code> görülürse, iki taraf da büyük ve
+bellekte karma tablo kurulabiliyor demektir. <code>Seq Scan on siparis</code> satırı, tarih
+filtresinin indekssiz kaldığını ima ediyorsa <code>acilis_ts</code> üzerine indeks gerekir.
+Karar, tahminle değil bu çıktıyla verilir.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Adlandırma sözleşmesi</p>
+<p>Tablolar tekil ad alır (<code>musteri</code>, <code>siparis</code>), anahtar sütunu
+<code>tablo_id</code> biçiminde yazılır. Böylece her birleştirmede <code>on s.musteri_id =
+m.musteri_id</code> kalıbı tekrar eder ve <code>using (musteri_id)</code> kısayolu çalışır.
+Türkçe karakterli adlar kullanılacaksa çift tırnak zorunluluğu ekibe baştan duyurulur.</p>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: çoktan çoğa ilişkiyi iki sütuna sıkıştırmak</p>
+<p><code>urun.tedarikci_id</code> ve <code>urun.ikinci_tedarikci_id</code> gibi çözümler, üçüncü
+tedarikçi gerektiğinde şemayı değiştirir. “Kaç tane olacağını biliyoruz” cümlesi, iş büyüdüğünde
+neredeyse her zaman yanlış çıkar. Köprü tablo, sınırsız sayıyı tek yapıyla taşır.</p>
+</div>
+
+</section>
+<section id="konu-9">
+<h2>9. Kardinalite Tuzakları: Fan Trap, Chasm Trap ve Model Kokuları</h2>
+
+<p>Model doğru çizilse bile yanlış sorgu yanlış sayı üretir. İki klasik tuzak, birleştirme
+yollarının çarpılmasından doğar: <em>fan trap</em> ve <em>chasm trap</em>. İkisi de hata
+mesajı vermez; yalnızca toplamları şişirir. Bu yüzden modeli sınamak, yalnızca kısıtları değil,
+sorgu sonuçlarının mantığını da denetlemeyi gerektirir.</p>
+
+<h3>Fan Trap: Yelpaze Çarpılması</h3>
+<p>Bir departmanın çok çalışanı, her çalışanın çok gideri varsa, departman–çalışan–gider
+zincirinde birleştirme yapıldığında her gider satırı, çalışan sayısı kadar tekrarlanır.
+Departman toplamı, gerçek toplamın katları olur. Sorun veride değil, iki ayrı 1:N yolunun tek
+sorguda aynı anda birleştirilmesindedir.</p>
+<p>Çözüm üç tanedir: her ölçüyü kendi alt sorgusunda toplamak, <code>LATERAL</code> ile ayrı
+hesaplamak veya önceden toplanmış bir görünüm kullanmak. Alt sorgu yolu en taşınabilir olanıdır
+ve MySQL, Oracle dahil her sistemde çalışır.</p>
+
+<div class="kod-blok" id="b02_fantrap">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">fan_trap.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="com">-- Yanlış: iki 1:N yolunu aynı düzeyde birleştirmek</span>
+<span class="kw">select</span> d.ad,
+       sum(g.tutar) <span class="kw">as</span> sismis_toplam
+<span class="kontrol">from</span>   satis.departman d
+<span class="kw">join</span>   satis.calisan c <span class="kw">on</span> c.departman_id = d.departman_id
+<span class="kw">join</span>   satis.gider g   <span class="kw">on</span> g.calisan_id = c.calisan_id
+<span class="kw">group</span> <span class="kw">by</span> d.ad;
+
+<span class="com">-- Doğru: ölçüyü kendi yolunda toplamak</span>
+<span class="kw">select</span> d.ad,
+       (<span class="kw">select</span> sum(g.tutar)
+        <span class="kontrol">from</span>   satis.gider g
+        <span class="kw">join</span>   satis.calisan c <span class="kw">on</span> c.calisan_id = g.calisan_id
+        <span class="kw">where</span>  c.departman_id = d.departman_id) <span class="kw">as</span> gercek_toplam
+<span class="kontrol">from</span>   satis.departman d;</code></pre>
+</div>
+</div>
+
+<p>İkinci sorgunun planı, her departman için bir alt plan çalıştırır. Departman sayısı onlarla
+ifade edilirse bu maliyet önemsizdir. Binlerce departman varsa <code>LATERAL</code> veya
+maddileştirilmiş ara toplam daha uygun olur; karar, <code>EXPLAIN (ANALYZE)</code> ile ölçülür.</p>
+
+<h3>Chasm Trap: Kaybolan Yol</h3>
+<p>Opsiyonel ilişkilerde iki varlık arasındaki tek yol, arada zorunlu bir kayıt gerektiriyorsa
+uçtaki veri görünmez. Müşteri–sipariş–ödeme zincirinde, hiç sipariş vermemiş müşteri iç
+birleştirmeyle kaybolur. Aynı şekilde siparişi olup ödemesi olmayan sipariş de kaybolur.
+Rapor “hiç ödeme yapmayan müşteri” diyorsa sonuç eksiktir.</p>
+<p>Çözüm <code>LEFT JOIN</code> ve <code>COALESCE</code> kombinasyonudur; ancak <code>LEFT
+JOIN</code>’in filtresi <code>WHERE</code>’e değil <code>ON</code>’a yazılmalıdır. Filtre
+<code>WHERE g.tutar IS NULL</code> biçiminde dış birleştirmeyi iç birleştirmeye çevirir ve
+tuzağı geri getirir. Bu ayrım, SQL’de en sık yapılan hatalardan biridir.</p>
+
+<div class="kod-blok" id="b02_chasm">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">chasm_trap.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="com">-- Ödeme yapmamış müşteriler: dış birleştirme şart</span>
+<span class="kw">select</span> m.musteri_id, m.ad, count(o.odeme_id) <span class="kw">as</span> odeme_sayisi
+<span class="kontrol">from</span>   satis.musteri m
+<span class="kw">left</span> <span class="kw">join</span> satis.siparis s <span class="kw">on</span> s.musteri_id = m.musteri_id
+<span class="kw">left</span> <span class="kw">join</span> satis.odeme o   <span class="kw">on</span> o.siparis_id = s.siparis_id
+<span class="kw">group</span> <span class="kw">by</span> m.musteri_id, m.ad
+<span class="kw">having</span> count(o.odeme_id) = <span class="num">0</span>;
+
+<span class="com">-- Yanlış: filtreyi WHERE'e taşımak dış birleştirmeyi bozar</span>
+<span class="kw">select</span> m.ad
+<span class="kontrol">from</span>   satis.musteri m
+<span class="kw">left</span> <span class="kw">join</span> satis.siparis s <span class="kw">on</span> s.musteri_id = m.musteri_id
+<span class="kw">left</span> <span class="kw">join</span> satis.odeme o   <span class="kw">on</span> o.siparis_id = s.siparis_id
+<span class="kw">where</span>  o.tutar <span class="kw">is</span> <span class="kw">null</span>;   <span class="com">-- siparişi olmayanı da eler</span></code></pre>
+</div>
+</div>
+
+<p>Son sorgu, siparişi olup ödemesi olmayan müşteriyi de döndürür ama hiç siparişi olmayanı
+döndürmez. Fark, iş raporunda “temassız müşteri” listesinin eksik kalması demektir. Test
+verisinde her müşterinin en az bir siparişi olduğu için hata görünmez; üretimde ortaya çıkar.
+Bu yüzden test verisi, uç durumları (sıfır, bir, çok) içermelidir.</p>
+
+<h3>Model Kokuları</h3>
+<p>Bazı tasarımlar hata vermez ama kokar; ileride pahalı değişikliklere yol açar. Kokuları
+tanımak, ilk ayda ucuz düzeltme yapmayı sağlar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Yedi model kokusu ve düzeltmesi</caption>
+<thead><tr><th>Koku</th><th>Belirti</th><th>Düzeltme</th></tr></thead>
+<tbody>
+<tr><td>Polimorfik yabancı anahtar</td><td><code>hedef_tip</code> + <code>hedef_id</code></td><td>Tür başına bağ tablosu veya ortak üst tablo</td></tr>
+<tr><td>Tekrarlanan grup</td><td><code>telefon1</code>, <code>telefon2</code></td><td>Ayrı tablo, 1:N</td></tr>
+<tr><td>Virgüllü liste</td><td><code>'a,b,c'</code> tek sütunda</td><td>Köprü tablo veya dizi türü</td></tr>
+<tr><td>Aşırı genel sütun</td><td><code>deger1..deger10</code></td><td>Anlamlı adlar veya JSONB + kısıt</td></tr>
+<tr><td>Durum sütununda gömülü anlam</td><td><code>'A'</code>, <code>'B'</code></td><td>Okunur kod + CHECK veya enum</td></tr>
+<tr><td>Yinelenen iş anahtarı</td><td>İki tabloda aynı <code>vergi_no</code></td><td>Tek kaynak, FK ile referans</td></tr>
+<tr><td>Zamanı olmayan fiyat</td><td>Fiyat güncellenince geçmiş kaybolur</td><td>Fiyat geçmişi tablosu, geçerlilik aralığı</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Kampanya raporu</p>
+<p>Bir e-ticaret ekibi, kampanya cirosunu departman bazında raporladı. Fan trap nedeniyle her
+gider, çalışan sayısıyla çarpıldı ve ciro üç kat göründü. Yönetim bütçeyi buna göre artırdı.
+Alt sorguya geçiş, iki günde yapıldı ve rakam gerçek değerine indi. Hata kodda değil, sorgu
+yolundaydı; bu yüzden birim testi değil, veri doğrulama testi yakaladı.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kardinalite denetimi</p>
+<ul>
+<li>Her birleştirme için “bu yol satır sayısını çarpıyor mu?” sorusunu sorun.</li>
+<li>Toplamları, ayrı yolların ayrı toplamlarıyla karşılaştırın.</li>
+<li>Dış birleştirme filtresinin <code>ON</code>’da mı <code>WHERE</code>’de mi olduğunu kontrol edin.</li>
+<li>Test verisinde sıfır ve bir uç durumlarını bulundurun.</li>
+<li>Rapor sorgularını ham veri toplamıyla çapraz doğrulayın.</li>
+</ul>
+</div>
+
+</section>
+<section id="konu-10">
+<h2>10. Çok Değerli Öznitelik: Ayrı Tablo, Dizi mi, JSONB mi?</h2>
+
+<p>Bir müşterinin birden çok telefonu, bir ürünün birden çok etiketi, bir ilanın birden çok
+fotoğrafı vardır. Kavramsal modelde bunlar çok değerli özniteliklerdir ve ilişkisel dönüşümde
+ayrı tabloya taşınır. PostgreSQL 16, aynı ihtiyacı dizi veya JSONB ile tek sütunda da karşılar.
+Seçim, teorik zarafet değil erişim deseni ve bütünlük ihtiyacıyla yapılır.</p>
+
+<h3>Üç Seçeneğin Maliyeti</h3>
+<p>Ayrı tablo, her değeri kendi satırında tutar; tekillik, yabancı anahtar ve tip kısıtları
+doğal olarak çalışır. Dizi, sıralı ve tipli bir liste verir; indekslenebilir ama öğe başına
+yabancı anahtar kurulamaz. JSONB esnektir, iç içe yapı taşır, GIN ile indekslenir; buna karşılık
+şema denetimi zayıftır ve her okuma ayrıştırma maliyeti getirir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Çok değerli veri için üç çözüm</caption>
+<thead><tr><th>Ölçüt</th><th>Ayrı tablo</th><th>Dizi</th><th>JSONB</th></tr></thead>
+<tbody>
+<tr><td>Öğe bazlı FK</td><td>Var</td><td>Yok</td><td>Yok</td></tr>
+<tr><td>Tekillik kısıtı</td><td>UNIQUE ile</td><td>Zor</td><td>Zor</td></tr>
+<tr><td>Sorgu esnekliği</td><td>Yüksek</td><td>Orta</td><td>Yüksek</td></tr>
+<tr><td>Güncelleme maliyeti</td><td>Düşük</td><td>Satırın tamamı</td><td>Satırın tamamı</td></tr>
+<tr><td>Şema denetimi</td><td>Güçlü</td><td>Tip düzeyinde</td><td>Zayıf</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Karar kuralı şudur: değerler başka tablolara referans verecekse, üzerinde tekillik veya iş
+kuralı aranacaksa ayrı tablo kullanılır. Değerler yalnızca birlikte okunup birlikte yazılıyorsa
+ve sayıları onlarla sınırlıysa dizi pratiktir. Yapı sürümden sürüme değişiyorsa, iç içe ve
+seyrek alanlar taşıyorsa JSONB uygundur. Etiketler tipik dizi adayıdır; telefonlar ise ayrı
+tablo adayıdır, çünkü her telefonun türü, doğrulama durumu ve sahibi ayrı izlenir.</p>
+
+<div class="kod-blok" id="b02_dizi_jsonb">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dizi_jsonb.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</div>
+<pre><code><span class="kw">create</span> <span class="kw">table</span> satis.urun_etiket (
+  urun_id <span class="type">bigint</span> <span class="kw">references</span> satis.urun <span class="kw">on</span> <span class="kw">delete</span> <span class="kw">cascade</span>,
+  etiket  <span class="type">text</span> <span class="kw">not null</span>,
+  <span class="kw">primary</span> <span class="kw">key</span> (urun_id, etiket)
+);
+
+<span class="com">-- Dizi alternatifi: aynı bilgi tek sütunda</span>
+<span class="kw">alter</span> <span class="kw">table</span> satis.urun
+  <span class="kw">add</span> <span class="kw">column</span> etiketler <span class="type">text</span>[] <span class="kw">not null</span> <span class="kw">default</span> <span class="str">'{}'</span>;
+
+<span class="kw">create</span> <span class="kw">index</span> urun_etiketler_gin <span class="kw">on</span> satis.urun
+  <span class="kw">using</span> gin (etiketler);
+
+<span class="kw">select</span> ad
+<span class="kontrol">from</span>   satis.urun
+<span class="kw">where</span>  etiketler @&gt; <span class="kw">array</span>[<span class="str">'kampanya'</span>];
+
+<span class="com">-- JSONB alternatifi: seyrek ve iç içe alanlar için</span>
+<span class="kw">alter</span> <span class="kw">table</span> satis.urun
+  <span class="kw">add</span> <span class="kw">column</span> ozellik <span class="type">jsonb</span> <span class="kw">not null</span> <span class="kw">default</span> <span class="str">'{}'</span>;
+
+<span class="kw">select</span> ad, ozellik -&gt;&gt; <span class="str">'renk'</span> <span class="kw">as</span> renk
+<span class="kontrol">from</span>   satis.urun
+<span class="kw">where</span>  ozellik @&gt; <span class="str">'{"renk": "kırmızı"}'</span>;</code></pre>
+</div>
+</div>
+
+<p><code>@&gt;</code> işleci “içerir” anlamındadır ve GIN indeksiyle hızlanır. Dizi sütununda
+GIN indeksi <code>gin (etiketler)</code> biçiminde kurulur; JSONB’de varsayılan GIN işleç
+sınıfı <code>jsonb_ops</code>, daha küçük ve hızlı olan alternatif <code>jsonb_path_ops</code>’tur.
+İkisi de yalnızca <code>@&gt;</code> ve <code>?</code> gibi işleçleri destekler; sıradan
+karşılaştırmalar B-tree indeksi gerektirir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: JSONB’yi şemasızlık sanmak</p>
+<p>JSONB esnekliği depolama biçiminden gelir, bütünlükten feragat etmek zorunda değildir.
+<code>CHECK (ozellik ? 'renk')</code> ve <code>CHECK (jsonb_typeof(ozellik -&gt; 'adet') =
+'number')</code> gibi kısıtlar kurulabilir. Bunlar yoksa aynı alan bir kayıtta sayı, başka
+kayıtta metin olur ve raporlar sessizce yanlış toplar.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Seçim kontrolü</p>
+<ul>
+<li>Öğe başka tabloya referans verecek mi?</li>
+<li>Öğe üzerinde tekillik veya aralık kuralı var mı?</li>
+<li>Öğeler tek tek güncellenecek mi?</li>
+<li>Liste büyüklüğü onlarla mı sınırlı?</li>
+<li>Yapı sürümden sürüme değişiyor mu?</li>
+</ul>
+</div>
+
+</section>
+﻿<section id="konu-11">
+<h2>11. Kalıtım ve Alt Türler: Süper Tip/Alt Tip Modelini Şemaya Çevirmek</h2>
+
+<p>Gerçek dünyada bir varlık, ortak özelliklerin yanında kendine özgü alanlar da taşır.
+Müşteri kavramı hem bireysel hem kurumsal müşteriyi kapsar; ikisinin de adı, iletişim
+bilgisi ve kayıt tarihi vardır, ama yalnızca kurumsal müşterinin vergi numarası, ticaret
+sicil numarası ve ödeme vadesi bulunur. ER modelinde bu yapı <strong>üst tip</strong>
+(supertype) ve <strong>alt tip</strong> (subtype) olarak çizilir. Modeli kâğıtta çizmek
+kolaydır; zor olan, bu yapıyı ilişkisel şemaya dönüştürürken bütünlüğü korumaktır.</p>
+
+<p>Üç temel dönüşüm stratejisi vardır: tek tabloda ayırt edici sütun, alt tip başına ayrı
+tablo ve somut tip başına ayrı tablo. Her strateji aynı sorulara farklı maliyetle cevap
+verir. Seçim, "hangi sorgu sık çalışacak" ve "hangi kural kesinlikle ihlal edilmemeli"
+sorularının cevabına bağlıdır; moda ya da alışkanlığa değil.</p>
+
+<h3>Tek Tablo ve Ayırt Edici Sütun</h3>
+<p>En yalın yol, tüm alanları tek tabloda toplamak ve bir <code>tur</code> sütunuyla
+satırın hangi alt tipe ait olduğunu belirtmektir. Alt tiplere özgü sütunlar boş kalabilir;
+bu nedenle <code>NOT NULL</code> kısıtı yalnızca koşullu olarak ifade edilebilir. Aşağıdaki
+tanım, bu koşullu zorunluluğu <code>CHECK</code> ile kurar: tür kurumsal ise vergi numarası
+zorunlu, bireysel ise kimlik numarası zorunludur.</p>
+
+<div class="kod-blok" id="b02_tek_tablo_alt_tip">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tek_tablo_alt_tip.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code><span class="kw">create</span> <span class="kw">table</span> musteri (
+    musteri_id   <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    tur          <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">check</span> (tur <span class="kw">in</span> (<span class="num">0</span>, <span class="num">1</span>)),
+    ad           <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span>,
+    eposta       <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span>,
+    kayit_ts     <span class="type">timestamptz</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> now(),
+    kimlik_no    <span class="type">text</span>,
+    vergi_no     <span class="type">text</span>,
+    vergi_dairesi <span class="type">text</span>,
+    odeme_vadesi <span class="type">smallint</span>,
+    <span class="kw">constraint</span> musteri_tip_alanlari <span class="kw">check</span> (
+        (tur = <span class="num">0</span> <span class="kw">and</span> kimlik_no <span class="kw">is</span> <span class="kw">not</span> <span class="kw">null</span>
+            <span class="kw">and</span> vergi_no <span class="kw">is</span> <span class="kw">null</span> <span class="kw">and</span> odeme_vadesi <span class="kw">is</span> <span class="kw">null</span>)
+        <span class="kw">or</span>
+        (tur = <span class="num">0</span> <span class="kw">and</span> vergi_no <span class="kw">is</span> <span class="kw">not</span> <span class="kw">null</span>
+            <span class="kw">and</span> odeme_vadesi <span class="kw">between</span> <span class="num">0</span> <span class="kw">and</span> <span class="num">120</span>)
+    )
+);
+
+<span class="kw">create</span> <span class="kw">index</span> musteri_kurumsal_idx
+    <span class="kw">on</span> musteri (vergi_no)
+    <span class="kw">where</span> tur = <span class="num">0</span>;</code></pre>
+</div>
+</div>
+
+<p>Bu yaklaşımın en büyük avantajı, tek satırda tüm bilgiyi okumaktır: müşteri listesi
+hiçbir birleştirme yapmadan üretilir. Kısmi indeks, yalnızca kurumsal satırları indeksler
+ve bireysel müşterilerin oluşturduğu gereksiz yükü ortadan kaldırır. Buna karşılık alt tip
+sayısı arttıkça boş sütunlar çoğalır ve <code>CHECK</code> ifadesi okunamaz hâle gelir;
+yeni bir alt tip eklemek, var olan kısıtı değiştirmeyi gerektirir.</p>
+
+<h3>Alt Tip Başına Tablo: Ortak Kimlik</h3>
+<p>İkinci yol, ortak alanları üst tabloda, alt tipe özgü alanları ayrı tablolarda tutmak
+ve alt tablonun birincil anahtarını aynı zamanda üst tabloya yabancı anahtar yapmaktır.
+Böylece bir alt tip satırı, ancak üst tip satırı varsa var olabilir; kimlik tek yerden
+üretilir. Bu yapı, "her kurumsal müşteri aynı zamanda müşteridir" kuralını veritabanı
+düzeyinde garanti eder.</p>
+
+<div class="kod-blok" id="b02_alt_tip">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">alt_tip_tablolari.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">create</span> <span class="kw">table</span> musteri (
+    musteri_id <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    ad         <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span>,
+    eposta     <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">unique</span>,
+    kayit_ts   <span class="type">timestamptz</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> now()
+);
+
+<span class="kw">create</span> <span class="kw">table</span> bireysel_musteri (
+    musteri_id <span class="type">bigint</span> <span class="kw">primary</span> <span class="kw">key</span>
+        <span class="kw">references</span> musteri (musteri_id) <span class="kw">on</span> <span class="kw">delete</span> <span class="kw">cascade</span>,
+    kimlik_no  <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">unique</span>
+);
+
+<span class="kw">create</span> <span class="kw">table</span> kurumsal_musteri (
+    musteri_id    <span class="type">bigint</span> <span class="kw">primary</span> <span class="kw">key</span>
+        <span class="kw">references</span> musteri (musteri_id) <span class="kw">on</span> <span class="kw">delete</span> <span class="kw">cascade</span>,
+    vergi_no      <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">unique</span>,
+    vergi_dairesi <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span>,
+    odeme_vadesi  <span class="type">smallint</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">check</span> (odeme_vadesi <span class="kw">between</span> <span class="num">0</span> <span class="kw">and</span> <span class="num">120</span>)
+);</code></pre>
+</div>
+</div>
+
+<p>Bu şemada bir müşteri hem bireysel hem kurumsal alt tabloda yer alabilir; model
+"ayrık" (disjoint) ise bu durum ihlaldir ama yabancı anahtarlar bunu engellemez. Ayrıklığı
+zorlamak için her iki alt tabloya tetikleyici yazmak ya da üst tabloda <code>tur</code>
+sütunu tutup alt tablo kısıtlarıyla birlikte denetlemek gerekir. Çoğu projede bu kural
+uygulama katmanında kalır; bunun bilinçli bir ödünleşim olduğu yazılmalıdır.</p>
+
+<p>Okuma tarafında bedeli birleştirmedir. Müşteri listesini tür bilgisiyle üretmek için
+iki alt tabloya <code>LEFT JOIN</code> yapılır; her alt tip için bir birleştirme eklenir.
+Aşağıdaki plan, üç tablonun sıralı tarama ve hash birleştirme ile bir araya geldiğini
+gösterir. Tablo sayısı arttıkça planlayıcının yanılma payı da büyür; çünkü her birleştirme
+için satır tahmini ayrı hesaplanır.</p>
+
+<div class="kod-blok" id="b02_alt_tip_plani">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">alt_tip_plani.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</div>
+<pre><code><span class="kw">explain</span> (<span class="kw">analyze</span>, <span class="kw">buffers</span>, costs off)
+<span class="kw">select</span> m.musteri_id, m.ad,
+       <span class="kw">coalesce</span>(b.kimlik_no, k.vergi_no) <span class="kw">as</span> kimlik,
+       <span class="kw">case</span> <span class="kw">when</span> k.musteri_id <span class="kw">is</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">then</span> <span class="num">0</span>
+            <span class="kw">else</span> <span class="num">0</span> <span class="kw">end</span> <span class="kw">as</span> tur
+<span class="kw">from</span>   musteri m
+left <span class="kw">join</span> bireysel_musteri b <span class="kw">on</span> b.musteri_id = m.musteri_id
+left <span class="kw">join</span> kurumsal_musteri k <span class="kw">on</span> k.musteri_id = m.musteri_id
+<span class="kw">where</span>  m.kayit_ts &gt;= now() - <span class="kw">interval</span> <span class="num">0</span>;
+
+<span class="com">-- Çıktı (özet):</span>
+<span class="com">-- Hash Left Join (actual rows=1200 loops=1)</span>
+<span class="com">--   Hash Cond: (m.musteri_id = k.musteri_id)</span>
+<span class="com">--   Buffers: shared hit=48</span>
+<span class="com">--   -&gt;  Hash Left Join (actual rows=1200 loops=1)</span>
+<span class="com">--         Hash Cond: (m.musteri_id = b.musteri_id)</span>
+<span class="com">--         -&gt;  Index Scan using musteri_kayit_idx on musteri m</span>
+<span class="com">--               Index Cond: (kayit_ts &gt;= (now() - '30 days'::interval))</span>
+<span class="com">--               (actual rows=1200 loops=1)</span>
+<span class="com">--         -&gt;  Hash (actual rows=840 loops=1)</span>
+<span class="com">--               -&gt;  Seq Scan on bireysel_musteri b (actual rows=840 loops=1)</span>
+<span class="com">--   -&gt;  Hash (actual rows=360 loops=1)</span>
+<span class="com">--         -&gt;  Seq Scan on kurumsal_musteri k (actual rows=360 loops=1)</span></code></pre>
+</div>
+</div>
+
+<p>Planın okunuşu şöyledir: önce son otuz günün müşterileri indeksten bulunur (1.200
+satır), sonra bireysel ve kurumsal alt tablolar bellekte hash tablosuna alınır ve
+birleştirilir. <code>shared hit=48</code> düşük bir değerdir; alt tablolar küçük olduğu
+için tam tarama makul bir seçimdir. Buna karşılık alt tablolar milyonlara çıktığında
+tam tarama pahalılaşır ve planlayıcı birleştirme sırasını değiştirebilir.</p>
+
+<h3>Somut Tip Başına Tablo ve Kopya Alanlar</h3>
+<p>Üçüncü yol, her alt tip için ortak alanları da içeren bağımsız bir tablo kurmaktır.
+Sorgular tek tabloya gider, birleştirme yoktur; ancak ortak alanlar kopyalanır ve ortak
+kurallar her tabloda ayrı ayrı tanımlanır. "E-posta tekil olmalı" kuralı iki tabloda iki
+ayrı <code>UNIQUE</code> kısıtı olur; bu kısıtlar birbirinden habersizdir ve aynı e-posta
+hem bireysel hem kurumsal müşteride bulunabilir. Ortak kimlik üretimi de bölünür: iki ayrı
+dizi, aynı numarayı iki farklı kişiye verebilir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Üç alt tip stratejisinin karşılaştırması</caption>
+<thead><tr><th>Ölçüt</th><th>Tek tablo</th><th>Alt tip tablosu</th><th>Somut tablo</th></tr></thead>
+<tbody>
+<tr><td>Okuma sorgusu</td><td>Birleştirmesiz</td><td>Alt tip sayısı kadar JOIN</td><td>Birleştirmesiz</td></tr>
+<tr><td>Boş sütun</td><td>Alt tipler arasında çok</td><td>Yok</td><td>Yok</td></tr>
+<tr><td>Ortak kural</td><td>Tek yerde</td><td>Tek yerde</td><td>Her tabloda tekrar</td></tr>
+<tr><td>Ayrıklık garantisi</td><td>CHECK ile</td><td>Tetikleyici gerekir</td><td>Yok</td></tr>
+<tr><td>Yeni alt tip maliyeti</td><td>Kısıt değişir</td><td>Yeni tablo eklenir</td><td>Yeni tablo + ortak alanlar</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: kalıtımı veritabanı kalıtımıyla karıştırmak</p>
+<p>PostgreSQL'in <code>INHERITS</code> özelliği tablo düzeyinde kalıtım sunar ve ilk bakışta
+caziptir. Ancak alt tablo, üst tablonun kısıtlarını ve birincil anahtarını devralmaz;
+üst tabloya yapılan sorgu varsayılan olarak alt tabloları okumaz, okumak için
+<code>ONLY</code> dışında bir anahtar gerekir. Ayrıca üst tablodaki tekil kısıt, alt
+tabloları kapsamaz. Üretimde bu özellik yalnızca bölümleme öncesi dönemlerde veya çok özel
+durumlarda kullanılmalı; genel amaçlı modelleme aracı sayılmamalıdır.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Sigorta poliçe sahipleri</p>
+<p>Bursa'da bir sigorta şirketi, poliçe sahiplerini tek tabloda tutuyordu. Yıllar içinde
+"sigortalı", "aracı", "grup üyesi" ve "kurumsal" tipleri eklendi; tabloda 41 sütunun 26'sı
+tipe göre boştu. Kısıt ifadesi 9 satıra çıkmış, yeni tip eklemek her seferinde kısıtı
+değiştirmeyi gerektiriyordu. Ekip, ortak alanları üst tabloya, tipe özgü alanları dört alt
+tabloya taşıdı. Aylık poliçe raporu iki birleştirme kazandı ama yanlış tip alanı
+doldurulmasından kaynaklanan 37 hatalı kayıt bir daha oluşmadı. Kazanç hızda değil,
+bütünlükte ölçüldü.</p>
+</div>
+
+<p>Karar verirken üç sayıya bakın: alt tip sayısı, alt tipler arasındaki alan farkı ve
+ortak alanlarla çalışan sorguların oranı. Alt tip sayısı ikiyi geçmiyorsa ve alanların
+çoğu ortaksa tek tablo pratiktir. Alt tipler birbirinden belirgin biçimde farklıysa ve
+her biri kendi yaşam döngüsüne sahipse alt tip tabloları daha temizdir. Somut tablo
+yaklaşımı ise yalnızca alt tipler arasında hiç ortak sorgu yoksa savunulabilir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Alt tip modelleme kontrolü</p>
+<ul>
+<li>Her alt tipin kendine özgü, zorunlu alanı var mı?</li>
+<li>Ayrıklık ve tamlık kuralları hangi katmanda zorlanıyor?</li>
+<li>Ortak kimlik tek bir diziden mi üretiliyor?</li>
+<li>Ortak alanlara uygulanan tekil kısıt tüm alt tipleri kapsıyor mu?</li>
+<li>Alt tip sayısı arttığında kısıt okunabilir kalıyor mu?</li>
+<li>Rapor sorgularının planı alt tip sayısıyla birlikte ölçüldü mü?</li>
+</ul>
+</div>
+</section>
+<section id="konu-12">
+<h2>12. Modelleme Atölyesi: Randevu Sistemi</h2>
+
+<p>Bu atölye, bir özel kliniğin randevu sistemini sıfırdan modeller. Amaç, ER
+diyagramındaki kutuları ezberletmek değil; bir gereksinim cümlesinin şemada hangi karara
+dönüştüğünü ve o kararın hangi sorguda bedel ürettiğini göstermektir. Klinikte üç hekim,
+iki hizmet odası ve günde ortalama 120 randevu vardır. Hastalar telefonla veya web
+üzerinden randevu alır; randevu iptal edilebilir, ertelenebilir ve tamamlanabilir.</p>
+
+<h3>Gereksinimden Varlıklara</h3>
+<p>Sözlü anlatımda geçen adlar şunlardır: hasta, hekim, hizmet, oda, randevu, çalışma
+saati. "Randevu" bir olaydır; kendi kimliği, zamanı ve durumu vardır. "Hizmet" (örneğin
+muayene, ultrason, pansuman) ayrı bir varlıktır; çünkü her hizmetin süresi ve ücreti
+farklıdır ve bir randevuda birden çok hizmet verilebilir. Randevu ile hizmet arasındaki
+ilişki çoktan çoğa olduğu için köprü tablo gerekir; köprüye "bu hizmet kaç dakika sürdü"
+gibi bir nitelik eklenebilir.</p>
+
+<p>Oda, ilk bakışta randevunun bir sütunu gibi görünür. Ama bir odanın kapasitesi, katı ve
+kullanım dışı olduğu tarihler vardır; ayrıca aynı odada aynı saatte iki randevu
+verilmemelidir. Oda ayrı varlık olur ve randevuya yabancı anahtarla bağlanır. Hekimin
+çalışma saatleri ise hekimin niteliği değil, haftanın gününe göre değişen bir çizelgedir;
+bu nedenle <code>hekim_calisma</code> adında ayrı bir tablo gerekir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Gereksinim cümlesinden şema kararına</caption>
+<thead><tr><th>Cümle</th><th>Karar</th><th>Gerekçe</th></tr></thead>
+<tbody>
+<tr><td>"Bir randevuda iki hizmet olabilir."</td><td>randevu_hizmet köprü tablosu</td><td>Çoktan çoğa, kendi nitelikleri var.</td></tr>
+<tr><td>"Aynı odada aynı saatte iki hasta olmaz."</td><td>oda_id + zaman aralığı dışlama kısıtı</td><td>Kural veri düzeyinde zorlanmalı.</td></tr>
+<tr><td>"Hekim salı günleri 09:00-13:00 çalışır."</td><td>hekim_calisma tablosu</td><td>Haftaya göre değişen çizelge.</td></tr>
+<tr><td>"Randevu iptal edilince saat boşalır."</td><td>durum sütunu + kısmi dışlama</td><td>İptal kayıtları çakışma sayılmamalı.</td></tr>
+<tr><td>"Hasta aynı gün iki randevu alamaz."</td><td>Kısmi tekil indeks</td><td>İptalleri kapsamayan tekillik.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Zaman Aralığını Tek Sütunda Tutmak</h3>
+<p>Randevunun başlangıç ve bitişini iki ayrı sütunda tutmak yaygındır ama çakışma
+denetimini zorlaştırır: <code>baslangic &lt; yeni_bitis and bitis &gt; yeni_baslangic</code>
+koşulu her sorguda yeniden yazılır ve indekslenmesi güçtür. PostgreSQL'in
+<code>tstzrange</code> tipi, aralığı tek değer olarak saklar; <code>&amp;&amp;</code>
+operatörü kesişmeyi, GiST indeksi ise aralık aramasını destekler. Aşağıdaki şema, hekim
+ve oda çakışmalarını veritabanı düzeyinde engeller.</p>
+
+<div class="kod-blok" id="b02_randevu_semasi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">randevu_semasi.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56</div>
+<pre><code><span class="kw">create</span> <span class="kw">extension</span> <span class="kw">if</span> <span class="kw">not</span> <span class="kw">exists</span> btree_gist;
+
+<span class="kw">create</span> <span class="kw">table</span> hasta (
+    hasta_id   <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    ad_soyad   <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span>,
+    telefon    <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">unique</span>,
+    dogum_tarihi <span class="kw">date</span> <span class="kw">not</span> <span class="kw">null</span>,
+    kayit_ts   <span class="type">timestamptz</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> now()
+);
+
+<span class="kw">create</span> <span class="kw">table</span> hekim (
+    hekim_id  <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    ad_soyad  <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span>,
+    uzmanlik  <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span>,
+    aktif     <span class="type">boolean</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> true
+);
+
+<span class="kw">create</span> <span class="kw">table</span> oda (
+    oda_id  <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    ad      <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">unique</span>,
+    kat     <span class="type">smallint</span> <span class="kw">not</span> <span class="kw">null</span>
+);
+
+<span class="kw">create</span> <span class="kw">table</span> hizmet (
+    hizmet_id <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    ad        <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">unique</span>,
+    sure_dk   <span class="type">smallint</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">check</span> (sure_dk <span class="kw">between</span> <span class="num">5</span> <span class="kw">and</span> <span class="num">240</span>),
+    ucret     <span class="kw">numeric</span>(<span class="num">10</span>,<span class="num">2</span>) <span class="kw">not</span> <span class="kw">null</span> <span class="kw">check</span> (ucret &gt;= <span class="num">0</span>)
+);
+
+<span class="kw">create</span> <span class="kw">table</span> randevu (
+    randevu_id <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    hasta_id   <span class="type">bigint</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">references</span> hasta (hasta_id),
+    hekim_id    <span class="type">bigint</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">references</span> hekim (hekim_id),
+    oda_id      <span class="type">bigint</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">references</span> oda (oda_id),
+    sure        tstzrange <span class="kw">not</span> <span class="kw">null</span>,
+    durum       <span class="type">text</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> <span class="num">0</span>
+                <span class="kw">check</span> (durum <span class="kw">in</span> (<span class="num">0</span>, <span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>)),
+    olusma_ts   <span class="type">timestamptz</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> now(),
+    <span class="kw">constraint</span> randevu_zaman_dolu <span class="kw">check</span> (<span class="kw">not</span> isempty(sure)),
+    <span class="kw">constraint</span> randevu_hekim_cakisma exclude <span class="kw">using</span> gist (
+        hekim_id <span class="kw">with</span> =,
+        sure <span class="kw">with</span> &amp;&amp;
+    ) <span class="kw">where</span> (durum <span class="kw">in</span> (<span class="num">0</span>, <span class="num">1</span>)),
+    <span class="kw">constraint</span> randevu_oda_cakisma exclude <span class="kw">using</span> gist (
+        oda_id <span class="kw">with</span> =,
+        sure <span class="kw">with</span> &amp;&amp;
+    ) <span class="kw">where</span> (durum <span class="kw">in</span> (<span class="num">0</span>, <span class="num">1</span>))
+);
+
+<span class="kw">create</span> <span class="kw">table</span> randevu_hizmet (
+    randevu_id <span class="type">bigint</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">references</span> randevu (randevu_id) <span class="kw">on</span> <span class="kw">delete</span> <span class="kw">cascade</span>,
+    hizmet_id  <span class="type">bigint</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">references</span> hizmet (hizmet_id),
+    adet       <span class="type">smallint</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> <span class="num">1</span> <span class="kw">check</span> (adet &gt; <span class="num">0</span>),
+    <span class="kw">primary</span> <span class="kw">key</span> (randevu_id, hizmet_id)
+);</code></pre>
+</div>
+</div>
+
+<p><code>EXCLUDE USING gist</code> kısıtı, aynı hekimin veya aynı odanın çakışan zaman
+aralığına sahip iki randevusunu reddeder. <code>WHERE</code> yan tümcesi, iptal edilen ve
+gelinmeyen randevuların çakışma hesabına katılmamasını sağlar; aksi hâlde iptal edilen bir
+saat bir daha kullanılamazdı. <code>btree_gist</code> uzantısı, <code>bigint</code>
+eşitliğinin GiST indeksinde kullanılabilmesi için gereklidir; onsuz kısıt oluşturulamaz.</p>
+
+<h3>Günlük Çizelge Sorgusu ve Planı</h3>
+<p>Resepsiyonun en sık çalıştırdığı sorgu, bir hekimin belirli gündeki randevularını
+hasta adıyla listeler. Sorgu aralık tipini kullandığı için indeks, tarih aritmetiğiyle
+değil doğrudan aralık kesişmesiyle çalışır. Bu, "günün başlangıcı ve bitişi" hesaplarının
+sorgudan çıkması demektir.</p>
+
+<div class="kod-blok" id="b02_gunluk_cizelge">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">gunluk_cizelge.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27</div>
+<pre><code><span class="kw">explain</span> (<span class="kw">analyze</span>, <span class="kw">buffers</span>, costs off)
+<span class="kw">select</span> r.randevu_id,
+       h.ad_soyad <span class="kw">as</span> hasta,
+       lower(r.sure) <span class="kw">as</span> baslangic,
+       upper(r.sure) <span class="kw">as</span> bitis,
+       r.durum
+<span class="kw">from</span>   randevu r
+<span class="kw">join</span>   hasta h <span class="kw">on</span> h.hasta_id = r.hasta_id
+<span class="kw">where</span>  r.hekim_id = <span class="num">7</span>
+  <span class="kw">and</span>  r.sure &amp;&amp; tstzrange(
+           <span class="type">timestamptz</span> <span class="num">0</span>,
+           <span class="type">timestamptz</span> <span class="num">0</span>,
+           <span class="num">0</span>)
+<span class="kw">order</span>  <span class="kw">by</span> lower(r.sure);
+
+<span class="com">-- Çıktı (özet):</span>
+<span class="com">-- Nested Loop (actual time=0.031..0.412 rows=14 loops=1)</span>
+<span class="com">--   Buffers: shared hit=21</span>
+<span class="com">--   -&gt;  Index Scan using randevu_hekim_cakisma on randevu r</span>
+<span class="com">--         Index Cond: ((hekim_id = 7) AND (sure &amp;&amp; '["2026-11-26 00:00:00+03",</span>
+<span class="com">--                      "2026-11-27 00:00:00+03")'::tstzrange))</span>
+<span class="com">--         (actual rows=14 loops=1)</span>
+<span class="com">--   -&gt;  Index Scan using hasta_pkey on hasta h</span>
+<span class="com">--         Index Cond: (hasta_id = r.hasta_id)</span>
+<span class="com">--         (actual rows=1 loops=1)</span>
+<span class="com">-- Planning Time: 0.180 ms</span>
+<span class="com">-- Execution Time: 0.470 ms</span></code></pre>
+</div>
+</div>
+
+<p>Plan iki indeks taramasından oluşur: önce hekim ve gün koşuluna uyan 14 randevu
+bulunur, sonra her randevu için hasta birincil anahtarından tek satır okunur. On dört
+satır için <code>Nested Loop</code> doğru seçimdir; satır sayısı binlere çıksaydı
+planlayıcı <code>Hash Join</code> seçebilirdi. <code>Buffers: shared hit=21</code> değeri,
+21 sayfanın bellekte olduğunu gösterir; günlük çizelge için bu, milisaniye altı yanıt
+demektir.</p>
+
+<p>Dikkat edilmesi gereken nokta, <code>order by lower(r.sure)</code> cümlesinin ayrı bir
+sıralama düğümü üretmemesidir; çünkü GiST taraması aralıkları sıralı döndürmez. Küçük
+sonuç kümelerinde bu fark görünmez, ama bir günün tüm randevuları yerine bir yılın
+randevuları çekildiğinde sıralama maliyeti belirginleşir. Alternatif, başlangıç zamanını
+ayrı bir <code>baslangic_ts</code> sütununda tutup B-tree indeksiyle sıralamaktır; bu,
+aralık tipinin sağladığı çakışma garantisini bozmadan okuma yolunu hızlandırır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: çakışmayı yalnızca uygulamada denetlemek</p>
+<p>"Önce sorgula, boşsa ekle" deseni, iki resepsiyonist aynı saniyede aynı saati
+doldurduğunda çalışmaz: iki işlem de saati boş görür, ikisi de ekler. Kısıt veritabanında
+olduğunda ikinci ekleme hata alır ve uygulama kullanıcıya "bu saat doldu" diyebilir.
+Uygulama denetimi kullanıcı deneyimi için gereklidir, ama tek başına yeterli değildir.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Çift randevu</p>
+<p>Antalya'da bir diş kliniği, aynı koltuğa iki hastayı aynı saatte yazdırdı. Nedeni,
+çakışma denetiminin yalnızca tarayıcıda yapılması ve iki sekmenin aynı anda gönderilmesiydi.
+Klinik, <code>randevu_oda_cakisma</code> kısıtını ekledi; ilk gün 3 çakışma denemesi
+veritabanı tarafından reddedildi ve resepsiyon ekranına anlaşılır bir uyarı eklendi.
+Şikâyet sayısı aynı ay içinde sıfıra indi. Değişiklik, uygulama kodunda tek satırlık hata
+yakalama ile tamamlandı.</p>
+</div>
+
+<h3>Durum Geçişlerini Modele Yazmak</h3>
+<p>Randevunun durumu rastgele değişmemelidir: "tamamlandı" durumundan "planlandı"ya dönüş
+olmamalı, iptal edilen randevu yeniden onaylanmamalıdır. Bu kural bir <code>CHECK</code>
+ile ifade edilemez, çünkü kural satırın önceki değerine bağlıdır. Çözüm, <code>UPDATE</code>
+öncesi çalışan bir tetikleyicidir; tetikleyici eski ve yeni durumu karşılaştırır ve izin
+verilmeyen geçişte hata yükseltir.</p>
+
+<div class="kod-blok" id="b02_durum_gecisi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">durum_gecisi.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</div>
+<pre><code><span class="kw">create</span> <span class="kw">or</span> <span class="kw">replace</span> <span class="kw">function</span> randevu_durum_kontrol()
+<span class="kw">returns</span> <span class="kw">trigger</span>
+<span class="kw">language</span> plpgsql
+<span class="kw">as</span> $$
+<span class="kw">begin</span>
+    <span class="kw">if</span> <span class="kw">old</span>.durum = <span class="kw">new</span>.durum <span class="kw">then</span>
+        return <span class="kw">new</span>;
+    <span class="kw">end</span> <span class="kw">if</span>;
+    <span class="kw">if</span> <span class="kw">old</span>.durum = <span class="num">0</span> <span class="kw">then</span>
+        <span class="kw">raise</span> <span class="kw">exception</span> <span class="num">0</span>, <span class="kw">old</span>.randevu_id;
+    <span class="kw">end</span> <span class="kw">if</span>;
+    <span class="kw">if</span> <span class="kw">old</span>.durum = <span class="num">0</span> <span class="kw">and</span> <span class="kw">new</span>.durum = <span class="num">1</span> <span class="kw">then</span>
+        <span class="kw">raise</span> <span class="kw">exception</span> <span class="num">0</span>, <span class="kw">old</span>.randevu_id;
+    <span class="kw">end</span> <span class="kw">if</span>;
+    <span class="kw">if</span> <span class="kw">new</span>.durum = <span class="num">0</span> <span class="kw">and</span> <span class="kw">old</span>.durum <span class="kw">not</span> <span class="kw">in</span> (<span class="num">1</span>) <span class="kw">then</span>
+        <span class="kw">raise</span> <span class="kw">exception</span> <span class="num">0</span>, <span class="kw">old</span>.randevu_id;
+    <span class="kw">end</span> <span class="kw">if</span>;
+    return <span class="kw">new</span>;
+<span class="kw">end</span>;
+$$;
+
+<span class="kw">create</span> <span class="kw">trigger</span> randevu_durum_trg
+<span class="kw">before</span> <span class="kw">update</span> <span class="kw">of</span> durum <span class="kw">on</span> randevu
+<span class="kw">for</span> <span class="kw">each</span> <span class="kw">row</span> <span class="kw">execute</span> <span class="kw">function</span> randevu_durum_kontrol();</code></pre>
+</div>
+</div>
+
+<p>Tetikleyici, kuralı tek yerde tutar ve uygulamadan bağımsız çalışır. Buna karşılık
+toplu güncellemelerde satır satır çalıştığı için maliyetlidir; aylık arşivleme gibi
+işlemlerde tetikleyiciyi geçici olarak devre dışı bırakmak gerekebilir. Bu tür bir
+devre dışı bırakma, kuralın denetim dışı kaldığı anlamına gelir; işlem sonunda kural
+ihlallerinin sayısı ayrıca doğrulanmalıdır.</p>
+
+<p>Modelin son hâli altı tablo ve iki dışlama kısıtı içerir. Bu yapı, randevu çakışmasını,
+geçersiz durum geçişini ve var olmayan hastaya randevuyu aynı anda engeller. Sorgu
+tarafında günlük çizelge iki indeksle yanıtlanır; raporlama için ayrı bir maddileştirilmiş
+görünüm ileride eklenebilir. Modelin savunması, "neden bu tablo var" sorusuna her satırda
+cevap verebilmesidir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Randevu modeli teslim kontrolü</p>
+<ul>
+<li>Zaman aralığı tek bir <code>tstzrange</code> sütununda mı?</li>
+<li>Hekim ve oda çakışması dışlama kısıtıyla mı engelleniyor?</li>
+<li>İptal kayıtları çakışma hesabından çıkarıldı mı?</li>
+<li>Durum geçişleri tetikleyiciyle mi korunuyor?</li>
+<li>Günlük çizelge sorgusu indeks kullanıyor mu, planı ölçüldü mü?</li>
+<li>Hizmet süresi ile randevu süresi tutarlı mı denetleniyor?</li>
+</ul>
+</div>
+</section>
+
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Varlık, öznitelik ve ilişki nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Varlık ayrı izlenen şeydir (müşteri), öznitelik taşıdığı bilgidir (ad), ilişki iki varlık arasındaki bağdır (sipariş verir).</p>
+</details></div></div>
+
+<div class="soru"><p>2. 1:N ilişki tabloya nasıl çevrilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> N tarafındaki tabloya, 1 tarafının anahtarını yabancı anahtar olarak ekleyerek.</p>
+</details></div></div>
+
+<div class="soru"><p>3. N:M ilişki neden ara tablo gerektirir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her iki taraf da çok sayıda karşı taraf taşıyabildiği için anahtarlar tek tabloya sığmaz; iki anahtarı taşıyan ara tablo gerekir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Zayıf varlığın anahtarı nasıl oluşur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kısmen sahibinden gelen bileşik anahtarla. Örneğin sipariş satırı (siparis_no, sira).</p>
+</details></div></div>
+
+<div class="soru"><p>5. ER şeması tabloya hangi dört kuralla çevrilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Güçlü varlık tablo olur; 1:N ilişki N tarafına FK ekler; N:M ilişki ara tablo gerektirir; çok değerli öznitelik ayrı tabloya taşınır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Bir iş kuralı nerede uygulanmalıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Veri bozulmasına yol açıyorsa veritabanında (kısıt/trigger); yalnızca kullanıcı deneyimini ilgilendiriyorsa uygulamada.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Üç Kavram nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kavramsal model üç öğeden oluşur. Varlık , ayrı ayrı izlenmesi gereken şeydir:</p>
+</details></div></div>
+<div class="soru"><p>8. Kardinalite neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kardinalite, “kaç tane” sorusunun yanıtıdır. Bir müşterinin kaç siparişi olabilir?</p>
+</details></div></div>
+<div class="soru"><p>9. Zayıf Varlık hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bazı varlıklar tek başına anlam taşımaz. Sipariş satırı, sipariş olmadan var olamaz; sipariş silinince satırları da silinmelidir. Bu tür varlıklara zayıf varlık denir ve birincil anahtarları kısmen.</p>
+</details></div></div>
+<div class="soru"><p>10. ER'den Tabloya konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Dönüşüm dört kurala indirgenir. Her güçlü varlık bir tablo olur. 1:N ilişki, N tarafına yabancı anahtar ekler. N:M ilişki ara tablo gerektirir. Çok değerli öznitelik ayrı tabloya taşınır. Bu dört.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Veri Tabanına Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Dosya Sistemi Neden Yetmez?</a></li><li><a href="bolum_01.html#konu-2">2. Dört Güvence</a></li><li><a href="bolum_01.html#konu-3">3. Üç Şema Düzeyi</a></li><li><a href="bolum_01.html#konu-4">4. Veri Modeli Aileleri</a></li><li><a href="bolum_01.html#konu-5">5. Nereden Başlamalı?</a></li><li><a href="bolum_01.html#konu-6">6. İlk Veritabanı</a></li><li><a href="bolum_01.html#konu-7">7. Gereksinimden Varlık–İlişki Modeline</a></li><li><a href="bolum_01.html#konu-8">8. PostgreSQL 16 Kurulumu ve psql ile Çalışma</a></li><li><a href="bolum_01.html#konu-9">9. VTYS İç Mimarisi: Süreç, Bellek ve Dosya</a></li><li><a href="bolum_01.html#konu-10">10. Sorgunun Yolculuğu: Ayrıştırma, Yeniden Yazma, Planlama, Yürütme</a></li><li><a href="bolum_01.html#konu-11">11. SQL Lehçeleri: Aynı İşin Üç Yazımı</a></li><li><a href="bolum_01.html#konu-12">12. Şema, search_path ve Adlandırma Disiplini</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Varlık–İlişki Modelleme</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Üç Kavram</a></li><li><a href="bolum_02.html#konu-2">2. Kardinalite</a></li><li><a href="bolum_02.html#konu-3">3. Zayıf Varlık</a></li><li><a href="bolum_02.html#konu-4">4. ER&#x27;den Tabloya</a></li><li><a href="bolum_02.html#konu-5">5. İş Kurallarıyla Sınamak</a></li><li><a href="bolum_02.html#konu-6">6. Modeli Belgemek</a></li><li><a href="bolum_02.html#konu-7">7. Zayıf Varlık, Köprü Tablo ve İlişki Nitelikleri</a></li><li><a href="bolum_02.html#konu-8">8. ER Modelinden Şemaya: Adım Adım Tam Dönüşüm</a></li><li><a href="bolum_02.html#konu-9">9. Kardinalite Tuzakları: Fan Trap, Chasm Trap ve Model Kokuları</a></li><li><a href="bolum_02.html#konu-10">10. Çok Değerli Öznitelik: Ayrı Tablo, Dizi mi, JSONB mi?</a></li><li><a href="bolum_02.html#konu-11">11. Kalıtım ve Alt Türler: Süper Tip/Alt Tip Modelini Şemaya Çevirmek</a></li><li><a href="bolum_02.html#konu-12">12. Modelleme Atölyesi: Randevu Sistemi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Anahtarlar ve Kısıtlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Anahtar Adayları</a></li><li><a href="#" data-kilit="1">2. Yabancı Anahtar</a></li><li><a href="#" data-kilit="1">3. Kısıt Ailesi</a></li><li><a href="#" data-kilit="1">4. Silme ve Güncelleme</a></li><li><a href="#" data-kilit="1">5. Kısıtları Test Etmek</a></li><li><a href="#" data-kilit="1">6. Anahtar Tasarımı</a></li><li><a href="#" data-kilit="1">7. Doğal Anahtar mı, Vekil Anahtar mı?</a></li><li><a href="#" data-kilit="1">8. CHECK, UNIQUE, EXCLUDE ve Ertelenebilir Kısıtlar</a></li><li><a href="#" data-kilit="1">9. Kısıtların Plan ve Başarım Üzerindeki Etkisi</a></li><li><a href="#" data-kilit="1">10. Kısıt İhlallerini Teşhis Etmek</a></li><li><a href="#" data-kilit="1">11. UUID, ULID ve bigint: Anahtar Tipinin Gerçek Maliyeti</a></li><li><a href="#" data-kilit="1">12. Sequence, IDENTITY ve Boşlukların Anlamı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Normalleştirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Fonksiyonel Bağımlılık</a></li><li><a href="#" data-kilit="1">2. Birinci Normal Form</a></li><li><a href="#" data-kilit="1">3. İkinci ve Üçüncü Normal Form</a></li><li><a href="#" data-kilit="1">4. BCNF</a></li><li><a href="#" data-kilit="1">5. Denormalizasyon</a></li><li><a href="#" data-kilit="1">6. Normalizasyonu Test Etmek</a></li><li><a href="#" data-kilit="1">7. Ne Kadar Normalize?</a></li><li><a href="#" data-kilit="1">8. Adım Adım Ayrıştırma: 1NF’ten BCNF’ye Tek Örnek</a></li><li><a href="#" data-kilit="1">9. Bağımlılık Kapanışı, Aday Anahtar ve Kayıpsız Ayrıştırma</a></li><li><a href="#" data-kilit="1">10. Türetilmiş Veri ve Bilinçli Denormalizasyon</a></li><li><a href="#" data-kilit="1">11. 4NF ve 5NF: Çok Değerli ve Birleşim Bağımlılıkları</a></li><li><a href="#" data-kilit="1">12. Normalizasyonun Faturası: JOIN Sayısı ve Ölçülebilir Denormalizasyon</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İşlemler ve ACID</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. ACID</a></li><li><a href="#" data-kilit="1">2. İşlem Akışı</a></li><li><a href="#" data-kilit="1">3. Yalıtım Düzeyleri</a></li><li><a href="#" data-kilit="1">4. Kilitleme ve Sürümleme</a></li><li><a href="#" data-kilit="1">5. Kilitlenme</a></li><li><a href="#" data-kilit="1">6. Uzun İşlemler</a></li><li><a href="#" data-kilit="1">7. İşlem Davranışını Test Etmek</a></li><li><a href="#" data-kilit="1">8. İzolasyon Düzeyleri ve Anomali Tablosu</a></li><li><a href="#" data-kilit="1">9. SAVEPOINT, Alt İşlemler ve Hata Yönetimi</a></li><li><a href="#" data-kilit="1">10. MVCC, Vacuum ve Tablo Şişmesi</a></li><li><a href="#" data-kilit="1">11. Commit’in Maliyeti ve synchronous_commit</a></li><li><a href="#" data-kilit="1">12. İşlemleri Gözlemlemek: pg_stat_activity ve pg_locks</a></li><li><a href="#" data-kilit="1">13. Kilit Uyumluluk Matrisi ve Satır Kilitleri</a></li><li><a href="#" data-kilit="1">14. Serileştirme Hatası ve Yeniden Deneme Deseni</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İndeksleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İndeks Nedir?</a></li><li><a href="#" data-kilit="1">2. B-ağacı ve Karma</a></li><li><a href="#" data-kilit="1">3. Bileşik İndeks</a></li><li><a href="#" data-kilit="1">4. Kapsayan İndeks</a></li><li><a href="#" data-kilit="1">5. Kısmi İndeks</a></li><li><a href="#" data-kilit="1">6. İndeks Seçimi</a></li><li><a href="#" data-kilit="1">7. İndeksi Test Etmek</a></li><li><a href="#" data-kilit="1">8. GIN, GiST ve BRIN: B-ağacının Yapamadıkları</a></li><li><a href="#" data-kilit="1">9. Sargable Sorgu ve İfade İndeksleri</a></li><li><a href="#" data-kilit="1">10. Çok Sütunlu İndeksin Sırası</a></li><li><a href="#" data-kilit="1">11. İndeks Bakımı: Kullanılmayanlar, Şişme ve Yeniden Kurma</a></li><li><a href="#" data-kilit="1">12. pg_trgm ile Bulanık Metin Arama</a></li><li><a href="#" data-kilit="1">13. Hash İndeksi: Yalnızca Eşitlik İçin Küçük Bir Araç</a></li><li><a href="#" data-kilit="1">14. Index Scan, Bitmap Scan ve Index Only Scan: Plan Düğümlerini Ayırt Etmek</a></li><li><a href="#" data-kilit="1">15. İndeksin Yazma Maliyeti: HOT, WAL ve Şişme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sorgu Eniyileme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Plan Okumak</a></li><li><a href="#" data-kilit="1">2. Tahmin ve Gerçek</a></li><li><a href="#" data-kilit="1">3. Yaygın Plan Sorunları</a></li><li><a href="#" data-kilit="1">4. Adım Adım Eniyileme</a></li><li><a href="#" data-kilit="1">5. Birleştirme Yöntemleri</a></li><li><a href="#" data-kilit="1">6. Sorguyu Sadeleştirmek</a></li><li><a href="#" data-kilit="1">7. Birleştirme Yöntemleri: Nested Loop, Hash Join, Merge Join</a></li><li><a href="#" data-kilit="1">8. İstatistikler: Planlayıcının Gözü</a></li><li><a href="#" data-kilit="1">9. Vaka Analizi: 4,2 Saniyelik Raporu 90 Milisaniyeye İndirmek</a></li><li><a href="#" data-kilit="1">10. Alt Sorgu, EXISTS ve Yarı Birleştirme</a></li><li><a href="#" data-kilit="1">11. Paralel Sorgu ve JIT</a></li><li><a href="#" data-kilit="1">12. Sayfalama ve Gereksiz İş: OFFSET’in Gizli Maliyeti</a></li><li><a href="#" data-kilit="1">13. Plan Kararlılığı ve Zorlama Seçenekleri</a></li><li><a href="#" data-kilit="1">14. Genişletilmiş İstatistikler: Çok Sütunlu Korelasyon</a></li><li><a href="#" data-kilit="1">15. Plan Atölyesi: Üç Sorgu, Üç Yanlış Tahmin</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Görünüm, Bölümleme ve Kümeleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İki Görünüm Türü</a></li><li><a href="#" data-kilit="1">2. Tazelik Yönetimi</a></li><li><a href="#" data-kilit="1">3. Bölümleme</a></li><li><a href="#" data-kilit="1">4. Kümeleme</a></li><li><a href="#" data-kilit="1">5. Fiziksel Düzeni Ölçmek</a></li><li><a href="#" data-kilit="1">6. Ne Zaman Hangisi?</a></li><li><a href="#" data-kilit="1">7. Pencere Fonksiyonları: Satırları Gruplamadan Hesaplamak</a></li><li><a href="#" data-kilit="1">8. CTE, Özyinelemeli CTE ve LATERAL</a></li><li><a href="#" data-kilit="1">9. Bölümleme: Range, List ve Hash</a></li><li><a href="#" data-kilit="1">10. Bölüm Bakımı: Ekleme, Arşiv ve Varsayılan Bölüm</a></li><li><a href="#" data-kilit="1">11. Toplama Kümeleri: GROUPING SETS, ROLLUP ve CUBE</a></li><li><a href="#" data-kilit="1">12. Zaman Serisi Raporu: Eksik Günleri Sıfırla Doldurmak</a></li><li><a href="#" data-kilit="1">13. JSONB ile Yarı Yapılı Raporlama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kurtarma ve Yedekleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hareketli Kurtarma (WAL)</a></li><li><a href="#" data-kilit="1">2. Yedek Türleri</a></li><li><a href="#" data-kilit="1">3. RPO ve RTO</a></li><li><a href="#" data-kilit="1">4. Zaman Noktalı Kurtarma</a></li><li><a href="#" data-kilit="1">5. Kurtarma Senaryoları</a></li><li><a href="#" data-kilit="1">6. Tatbikat</a></li><li><a href="#" data-kilit="1">7. Fiziksel Yedeği Doğrulamak</a></li><li><a href="#" data-kilit="1">8. Saklama, Şifreleme ve Değiştirilemez Yedek</a></li><li><a href="#" data-kilit="1">9. Mantıksal Yedek ve Seçmeli Kurtarma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Güvenlik ve Yetkilendirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Savunma Derinliği</a></li><li><a href="#" data-kilit="1">2. Rol Tabanlı Yetki</a></li><li><a href="#" data-kilit="1">3. Satır Düzeyi Güvenlik</a></li><li><a href="#" data-kilit="1">4. Maskeleme</a></li><li><a href="#" data-kilit="1">5. Bağlantı Güvenliği</a></li><li><a href="#" data-kilit="1">6. Yetki Denetimi</a></li><li><a href="#" data-kilit="1">7. GRANT, Varsayılan Yetkiler ve Rol Hiyerarşisi</a></li><li><a href="#" data-kilit="1">8. Denetim Günlüğü ve Erişim İzleri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Eşzamanlılık ve Kilitler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kilit Türleri</a></li><li><a href="#" data-kilit="1">2. İşlem Sınırı</a></li><li><a href="#" data-kilit="1">3. Kilitlenme</a></li><li><a href="#" data-kilit="1">4. Bekleme İzleme</a></li><li><a href="#" data-kilit="1">5. İyimser Sürümleme</a></li><li><a href="#" data-kilit="1">6. Eşzamanlılığı Test Etmek</a></li><li><a href="#" data-kilit="1">7. Advisory Kilitler ve SKIP LOCKED Kuyruğu</a></li><li><a href="#" data-kilit="1">8. DDL Kilitleri, lock_timeout ve Kilit Olayı İncelemesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dağıtık Veritabanları ve Çoğaltma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Çoğaltma Türleri</a></li><li><a href="#" data-kilit="1">2. Eşzamanlı ve Asenkron</a></li><li><a href="#" data-kilit="1">3. CAP Ödünleşimi</a></li><li><a href="#" data-kilit="1">4. Okuma–Yazma Ayrımı</a></li><li><a href="#" data-kilit="1">5. Parçalama</a></li><li><a href="#" data-kilit="1">6. Dağıtık İşlem</a></li><li><a href="#" data-kilit="1">7. Fiziksel Çoğaltmayı Kurmak ve Gecikmeyi İzlemek</a></li><li><a href="#" data-kilit="1">8. Yük Devretme, pg_rewind ve Mantıksal Çoğaltma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Şema Göçü ve Sürümleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Göç Nedir?</a></li><li><a href="#" data-kilit="1">2. Sürümlü Göç Dosyaları</a></li><li><a href="#" data-kilit="1">3. Güvenli Göç Kuralları</a></li><li><a href="#" data-kilit="1">4. Veri Dönüşümü</a></li><li><a href="#" data-kilit="1">5. Göçü Test Etmek</a></li><li><a href="#" data-kilit="1">6. Başarısız Göç</a></li><li><a href="#" data-kilit="1">7. Expand-Contract: Kesintisiz Sütun Değişimi</a></li><li><a href="#" data-kilit="1">8. Göç Araçları ve Sürüm Takibi</a></li><li><a href="#" data-kilit="1">9. Geri Alma Stratejisi ve Veri Kaybı Olmadan Dönüş</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">NoSQL ve Model Seçimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dört Aile</a></li><li><a href="#" data-kilit="1">2. Belge Modeli</a></li><li><a href="#" data-kilit="1">3. Yatay Ölçek ve Tutarlılık</a></li><li><a href="#" data-kilit="1">4. Ne Zaman Ayrılmalı?</a></li><li><a href="#" data-kilit="1">5. Poli-glot Kalıcılık</a></li><li><a href="#" data-kilit="1">6. Hibrit Tasarım</a></li><li><a href="#" data-kilit="1">7. Erişim Deseni Odaklı Tasarım ve Gömme-Referans Kararı</a></li><li><a href="#" data-kilit="1">8. Tutarlılık Modelleri ve Okuma Endişesi</a></li><li><a href="#" data-kilit="1">9. JSONB ile Hibrit Modelin Sınırları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Başarım ve İzleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İzlenecek Göstergeler</a></li><li><a href="#" data-kilit="1">2. Yavaş Sorgu Günlüğü</a></li><li><a href="#" data-kilit="1">3. Bağlantı Havuzu</a></li><li><a href="#" data-kilit="1">4. Kapasite Planı</a></li><li><a href="#" data-kilit="1">5. Önbellek İsabeti</a></li><li><a href="#" data-kilit="1">6. Üretim İzlemesi</a></li><li><a href="#" data-kilit="1">7. pg_stat_statements ile En Pahalı Sorguyu Bulmak</a></li><li><a href="#" data-kilit="1">8. PgBouncer ve Bağlantı Havuzu Yapılandırması</a></li><li><a href="#" data-kilit="1">9. EXPLAIN (ANALYZE, BUFFERS) ile Gerçek Maliyeti Okumak</a></li><li><a href="#" data-kilit="1">10. Uyarı Eşikleri ve İzleme Panosu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Kalite</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Piramidi</a></li><li><a href="#" data-kilit="1">2. Değişmez Testleri</a></li><li><a href="#" data-kilit="1">3. Kısıt Testleri</a></li><li><a href="#" data-kilit="1">4. Göç Testi</a></li><li><a href="#" data-kilit="1">5. Test Verisi</a></li><li><a href="#" data-kilit="1">6. Eşzamanlılık Testi</a></li><li><a href="#" data-kilit="1">7. pgTAP ile Şema ve Kısıt Testleri</a></li><li><a href="#" data-kilit="1">8. Test İzolasyonu: Şablon Veritabanı ve İşlem Geri Alma</a></li><li><a href="#" data-kilit="1">9. Performans Regresyon Testi ve CI</a></li><li><a href="#" data-kilit="1">10. Üretim Benzeri Test Verisi Üretmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Kütüphane Veritabanı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam</a></li><li><a href="#" data-kilit="1">2. ER Modeli</a></li><li><a href="#" data-kilit="1">3. İndeksler</a></li><li><a href="#" data-kilit="1">4. Göç Sırası</a></li><li><a href="#" data-kilit="1">5. Test Paketi</a></li><li><a href="#" data-kilit="1">6. Teslim</a></li><li><a href="#" data-kilit="1">7. Ödünç Verme İşlemi: Tek İşlemde Stok ve Kayıt</a></li><li><a href="#" data-kilit="1">8. İade ve Ceza Hesabı</a></li><li><a href="#" data-kilit="1">9. Raporlama Sorguları ve Pencere Fonksiyonları</a></li><li><a href="#" data-kilit="1">10. Teslim ve Devir</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Analitik ve Yeni Yaklaşımlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İki İş Yükü</a></li><li><a href="#" data-kilit="1">2. Sütun Depolama</a></li><li><a href="#" data-kilit="1">3. Vektör Arama</a></li><li><a href="#" data-kilit="1">4. Veritabanı İçi Analitik</a></li><li><a href="#" data-kilit="1">5. Sorgu Desenini Ölçmek</a></li><li><a href="#" data-kilit="1">6. Hangi İş, Hangi Depo?</a></li><li><a href="#" data-kilit="1">7. Pencere Fonksiyonlarıyla Kohort ve Tutundurma Analizi</a></li><li><a href="#" data-kilit="1">8. Maddileştirilmiş Görünümle Özet Katman</a></li><li><a href="#" data-kilit="1">9. pgvector ile Benzerlik Arama</a></li><li><a href="#" data-kilit="1">10. CDC ve Mantıksal Kod Çözme ile Veri Akışı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürdürülebilirlik ve Dokümantasyon</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Göstergeler</a></li><li><a href="#" data-kilit="1">2. Şema Sözlüğü</a></li><li><a href="#" data-kilit="1">3. Göç Geçmişi</a></li><li><a href="#" data-kilit="1">4. Kurtarma Runbook&#x27;u</a></li><li><a href="#" data-kilit="1">5. Bilgi Paylaşımı</a></li><li><a href="#" data-kilit="1">6. Bakım Rutini</a></li><li><a href="#" data-kilit="1">7. Üretim Olay İncelemesi: Postmortem</a></li><li><a href="#" data-kilit="1">8. Runbook Yazımı ve Tatbikat Disiplini</a></li><li><a href="#" data-kilit="1">9. Şema Sözlüğünü Otomatik Üretmek</a></li><li><a href="#" data-kilit="1">10. Bakım Takvimi ve Teknik Borç Envanteri</a></li><li><a href="#" data-kilit="1">11. Devir Teslim ve Bilgi Tek Noktası Riski</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veritabanı Seçimi ve Kapanış</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Seçim Ölçütleri</a></li><li><a href="#" data-kilit="1">2. Toplam Sahip Olma Maliyeti</a></li><li><a href="#" data-kilit="1">3. Pilot Proje</a></li><li><a href="#" data-kilit="1">4. Geçiş Riski</a></li><li><a href="#" data-kilit="1">5. Bakım ve Öğrenme</a></li><li><a href="#" data-kilit="1">6. Kapanış</a></li><li><a href="#" data-kilit="1">7. Benchmark&#x27;ı Doğru Kurmak</a></li><li><a href="#" data-kilit="1">8. Tedarikçi Bağımlılığı ve Çıkış Planı</a></li><li><a href="#" data-kilit="1">9. Karar Kaydı ve 90 Günlük Uygulama Planı</a></li><li><a href="#" data-kilit="1">10. Bulut Maliyeti ve Kaynak Boyutlandırma</a></li><li><a href="#" data-kilit="1">11. Kapasite Planı: Büyüme Eğrisi ve Eşikler</a></li><li><a href="#" data-kilit="1">12. Sahiplik, Nöbet ve İnceleme Kapıları</a></li><li><a href="#" data-kilit="1">13. Karar Simülasyonu: Üç Senaryo</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Veri Tabanı Tasarımı</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

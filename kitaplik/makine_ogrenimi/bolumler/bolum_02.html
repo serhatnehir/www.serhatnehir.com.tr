@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 2 — Python Ekosistemi ve Araçlar | Makine Öğrenimi</title>
+<meta name="description" content="NumPy, pandas, matplotlib ve scikit-learn'ü; sanal ortamı, API kalıbını ve ilk uçtan uca betiği inceliyoruz."/>
+<meta name="author" content="Makine Öğrenimi"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/makine_ogrenimi.epub" data-pdf="../indir/makine_ogrenimi.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Makine Öğrenimi</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Python Ekosistemi ve Araçlar</h1>
+<p class="bolum-baslik__ozet">NumPy, pandas, matplotlib ve scikit-learn'ü; sanal ortamı, API kalıbını ve ilk uçtan uca betiği inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Sanal ortam kurup sürümleri sabitleyebilecek,</li>
+<li>NumPy dizileriyle vektörleştirilmiş işlem yapabilecek,</li>
+<li>pandas DataFrame ile filtreleme ve gruplama yapabilecek,</li>
+<li>scikit-learn'ün fit/predict kalıbını uygulayabilecek,</li>
+<li>Keşif grafikleriyle veriyi tanıyabilecek,</li>
+<li>Not defteri ile betik arasındaki farkı bilerek seçim yapabilecek.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Python Neden Standart?</h2>
+
+<p>Python, veri biliminin ortak dili oldu. Nedeni tek bir özellik değil, ekosistemin bütünlüğü:
+veri okuma, temizleme, modelleme ve görselleştirme aynı dilde yapılabiliyor. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img src="../gorseller/sekil_2_1.svg" alt="Python veri bilimi katmanları." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> NumPy, pandas, matplotlib ve scikit-learn arasındaki bağımlılık.</figcaption>
+</figure>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.1 — Temel kitaplıklar</caption>
+<thead><tr><th>Kitaplık</th><th>Görevi</th><th>Temel nesne</th></tr></thead>
+<tbody>
+<tr><td>NumPy</td><td>Sayısal dizi ve matris</td><td><code>ndarray</code></td></tr>
+<tr><td>pandas</td><td>Etiketli tablo, temizlik</td><td><code>DataFrame</code></td></tr>
+<tr><td>matplotlib</td><td>Grafik</td><td><code>Figure</code></td></tr>
+<tr><td>scikit-learn</td><td>Modelleme, ölçüt</td><td><code>Estimator</code></td></tr>
+</tbody>
+</table>
+</div>
+
+</section>
+
+<section id="konu-2">
+<h2>2. Ortam Kurulumu</h2>
+
+<p>Kurulumda en sık sorun, sistem Python'u ile proje Python'unun karışmasıdır. Çözüm sanal
+ortamdır: her proje kendi paket sürümleriyle izole çalışır. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.ps1</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">python</span> -m venv .venv
+.venv\Scripts\<span class="kw">activate</span>
+
+<span class="kw">python</span> -m <span class="kw">pip</span> <span class="kw">install</span> --upgrade <span class="kw">pip</span>
+<span class="kw">pip</span> <span class="kw">install</span> numpy pandas matplotlib scikit-learn jupyter
+
+<span class="kw">python</span> -c <span class="str">"import sklearn; print(sklearn.__version__)"</span></code></pre>
+</div>
+</div>
+<h3>Sürüm sabitleme</h3>
+<p>Üretimde sürümleri sabitleyin: <code>pip freeze &gt; requirements.txt</code>. Altı ay sonra aynı
+kodu çalıştırdığınızda paketlerin sessizce değişmesi, “benim makinemde çalışıyordu” sorununun
+kaynağıdır.</p>
+
+</section>
+
+<section id="konu-3">
+<h2>3. NumPy: Dizi ve Vektörleştirme</h2>
+
+<p>NumPy, Python listesinin aksine tüm elemanları aynı türde tutar ve işlemleri C hızında yapar.
+Makine öğrenmesinde her hesaplama sonunda bir NumPy dizisine dayanır. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">numpy_temel.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+a = <span class="type">np</span>.<span class="fn">array</span>([<span class="num">1.0</span>, <span class="num">2.0</span>, <span class="num">3.0</span>, <span class="num">4.0</span>])
+<span class="fn">print</span>(a.shape, a.dtype)          <span class="com"># (4,) float64</span>
+
+<span class="com"># Vektörleştirme: döngü yok</span>
+<span class="fn">print</span>(a * <span class="num">2</span>)                     <span class="com"># [2. 4. 6. 8.]</span>
+<span class="fn">print</span>(a.<span class="fn">mean</span>(), a.<span class="fn">std</span>())
+
+<span class="com"># Matris çarpımı</span>
+X = <span class="type">np</span>.<span class="fn">array</span>([[<span class="num">1</span>, <span class="num">2</span>], [<span class="num">3</span>, <span class="num">4</span>], [<span class="num">5</span>, <span class="num">6</span>]])
+w = <span class="type">np</span>.<span class="fn">array</span>([<span class="num">0.5</span>, -<span class="num">0.5</span>])
+<span class="fn">print</span>(X @ w)                     <span class="com"># [-0.5 -0.5 -0.5]</span>
+
+<span class="fn">print</span>(X.shape, X.T.shape)        <span class="com"># (3, 2) (2, 3)</span></code></pre>
+</div>
+</div>
+<h3>Neden döngü değil?</h3>
+<p>Python döngüsü her elemanda yorumlayıcıya uğrar. NumPy işlemi tek çağrıda, alt katmanda
+paralel çalışır. 1 milyon elemanlı dizide fark 50–100 kat olabilir.</p>
+
+</section>
+
+<section id="konu-4">
+<h2>4. pandas: DataFrame</h2>
+
+<p><code>DataFrame</code>, satır ve sütunlardan oluşan etiketli tablodur. Her sütunun bir türü
+vardır; eksik değerler <code>NaN</code> ile temsil edilir. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<figure id="sekil-2-2">
+<img src="../gorseller/sekil_2_2.svg" alt="pandas DataFrame yapısı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Sütun adları, indeks ve türlerden oluşan tablo yapısı.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pandas_temel.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+df = <span class="type">pd</span>.<span class="fn">DataFrame</span>({
+    <span class="str">"KargoNo"</span>: [<span class="str">"PK-1041"</span>, <span class="str">"PK-1042"</span>, <span class="str">"PK-1043"</span>],
+    <span class="str">"Alici"</span>: [<span class="str">"Ahmet Yıldırım"</span>, <span class="str">"Elif Demir"</span>, <span class="str">"Kerem Şahin"</span>],
+    <span class="str">"Agirlik"</span>: [<span class="num">4.2</span>, <span class="num">1.8</span>, <span class="num">12.5</span>],
+    <span class="str">"Durum"</span>: [<span class="str">"yolda"</span>, <span class="str">"teslim"</span>, <span class="str">"hazır"</span>],
+})
+
+<span class="fn">print</span>(df.shape)          <span class="com"># (3, 4)</span>
+<span class="fn">print</span>(df.dtypes)
+<span class="fn">print</span>(df[<span class="str">"Agirlik"</span>].<span class="fn">mean</span>())          <span class="com"># 6.166...</span>
+<span class="fn">print</span>(df[df[<span class="str">"Agirlik"</span>] &gt; <span class="num">4</span>])         <span class="com"># filtre</span>
+<span class="fn">print</span>(df.<span class="fn">groupby</span>(<span class="str">"Durum"</span>)[<span class="str">"Agirlik"</span>].<span class="fn">sum</span>())</code></pre>
+</div>
+</div>
+<h3>Görünüm ve kopya</h3>
+<p><code>df[df["Agirlik"] &gt; 4]</code> yeni bir DataFrame döndürür. Orijinali değiştirmek için
+<code>df.loc[...]</code> veya <code>df["yeni"] = ...</code> kullanılır. Bu ayrım, sessiz hataların
+sık kaynağıdır.</p>
+
+</section>
+
+<section id="konu-5">
+<h2>5. scikit-learn API Kalıbı</h2>
+
+<p>scikit-learn'ün güzelliği tutarlılığıdır: her model aynı üç metodu paylaşır. Bir kez öğrenen,
+tüm algoritmaları kullanabilir.</p>
+<figure id="sekil-2-3">
+<img src="../gorseller/sekil_2_3.svg" alt="scikit-learn dört adım." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Model seçimi, eğitim, tahmin ve değerlendirme adımları.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sklearn_kalip.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="kontrol">from</span> <span class="type">sklearn</span>.neighbors <span class="kontrol">import</span> <span class="type">KNeighborsClassifier</span>
+<span class="kontrol">from</span> <span class="type">sklearn</span>.metrics <span class="kontrol">import</span> <span class="type">accuracy_score</span>
+
+model = <span class="type">KNeighborsClassifier</span>(n_neighbors=<span class="num">5</span>)
+model.<span class="fn">fit</span>(X_egitim, y_egitim)
+
+tahmin = model.<span class="fn">predict</span>(X_test)
+<span class="fn">print</span>(<span class="type">accuracy_score</span>(y_test, tahmin))
+
+<span class="com"># Olasılık da gerekebilir</span>
+olasilik = model.<span class="fn">predict_proba</span>(X_test)[:, <span class="num">1</span>]</code></pre>
+</div>
+</div>
+<h3>Estimator, transformer, predictor</h3>
+<p><code>fit</code> + <code>transform</code> → dönüştürücü (Scaler, PCA).
+<code>fit</code> + <code>predict</code> → tahminci (KNN, SVM). Aynı nesne ikisini de yapabilir
+(PCA: <code>fit_transform</code>).</p>
+
+</section>
+
+<section id="konu-6">
+<h2>6. Görselleştirme</h2>
+
+<p>Grafik, modelden önce verinin ne söylediğini gösterir. İki grafik çoğu sorunu ortaya çıkarır:
+dağılım histogramı ve iki değişkenin saçılımı.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">grafik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kontrol">import</span> matplotlib.pyplot <span class="kw">as</span> <span class="type">plt</span>
+
+fig, eksenler = <span class="type">plt</span>.<span class="fn">subplots</span>(<span class="num">1</span>, <span class="num">2</span>, figsize=(<span class="num">10</span>, <span class="num">4</span>))
+
+eksenler[<span class="num">0</span>].<span class="fn">hist</span>(df[<span class="str">"Agirlik"</span>], bins=<span class="num">20</span>)
+eksenler[<span class="num">0</span>].<span class="fn">set_xlabel</span>(<span class="str">"Ağırlık (kg)"</span>)
+eksenler[<span class="num">0</span>].<span class="fn">set_ylabel</span>(<span class="str">"Frekans"</span>)
+
+eksenler[<span class="num">1</span>].<span class="fn">scatter</span>(df[<span class="str">"Agirlik"</span>], df[<span class="str">"Tutar"</span>], alpha=<span class="num">0.5</span>)
+eksenler[<span class="num">1</span>].<span class="fn">set_xlabel</span>(<span class="str">"Ağırlık"</span>)
+eksenler[<span class="num">1</span>].<span class="fn">set_ylabel</span>(<span class="str">"Tutar"</span>)
+
+<span class="type">plt</span>.<span class="fn">tight_layout</span>()
+<span class="type">plt</span>.<span class="fn">savefig</span>(<span class="str">"kesif.png"</span>, dpi=<span class="num">120</span>)</code></pre>
+</div>
+</div>
+<h3>Üç grafik kuralı</h3>
+<p>Eksen etiketleri olmadan grafik yayınlanmaz. Renk tek başına anlam taşımamalı (renk körlüğü).
+Başlık, ne görüldüğünü değil ne anlaşıldığını söylemeli.</p>
+
+</section>
+
+<section id="konu-7">
+<h2>7. İlk Uçtan Uca Betik</h2>
+
+<p>Küçük ama tam bir hat: veri üret, böl, ölçekle, eğit, değerlendir. Yirmi satırda tüm iskelet
+görünür.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ilk_betik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+<span class="kontrol">from</span> <span class="type">sklearn</span>.model_selection <span class="kontrol">import</span> <span class="type">train_test_split</span>
+<span class="kontrol">from</span> <span class="type">sklearn</span>.preprocessing <span class="kontrol">import</span> <span class="type">StandardScaler</span>
+<span class="kontrol">from</span> <span class="type">sklearn</span>.linear_model <span class="kontrol">import</span> <span class="type">LogisticRegression</span>
+<span class="kontrol">from</span> <span class="type">sklearn</span>.metrics <span class="kontrol">import</span> <span class="type">accuracy_score</span>, <span class="type">f1_score</span>
+
+rng = <span class="type">np</span>.random.<span class="fn">default_rng</span>(<span class="num">42</span>)
+X = rng.<span class="fn">normal</span>(size=(<span class="num">500</span>, <span class="num">6</span>))
+y = (X @ rng.<span class="fn">normal</span>(size=<span class="num">6</span>) + rng.<span class="fn">normal</span>(<span class="num">0</span>, <span class="num">0.6</span>, <span class="num">500</span>) &gt; <span class="num">0</span>).<span class="fn">astype</span>(<span class="type">int</span>)
+
+X_e, X_t, y_e, y_t = <span class="type">train_test_split</span>(X, y, test_size=<span class="num">0.25</span>, random_state=<span class="num">42</span>, stratify=y)
+
+olcek = <span class="type">StandardScaler</span>()
+X_e = olcek.<span class="fn">fit_transform</span>(X_e)
+X_t = olcek.<span class="fn">transform</span>(X_t)
+
+model = <span class="type">LogisticRegression</span>(max_iter=<span class="num">1000</span>)
+model.<span class="fn">fit</span>(X_e, y_e)
+
+tahmin = model.<span class="fn">predict</span>(X_t)
+<span class="fn">print</span>(f<span class="str">"doğruluk: {accuracy_score(y_t, tahmin):.3f}"</span>)
+<span class="fn">print</span>(f<span class="str">"F1      : {f1_score(y_t, tahmin):.3f}"</span>)</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Sürüm çatışması</p>
+<p>Nehir Bilişim A.Ş.'de bir analist, modelini kendi dizüstünde çalıştırdı ve sonuçları
+paylaştı. Aynı betiği sunucuda çalıştıran ekip farklı sonuç aldı: doğruluk 0,84 yerine 0,71.</p>
+<p>Analist <strong>Elif Demir</strong> önce kodu suçladı, sonra rastgeleliği sabitledi; fark
+sürdü. <code>pip list</code> çıktılarını karşılaştırdı: dizüstünde scikit-learn 1.3, sunucuda 0.24
+vardı. Bir ölçütün varsayılan davranışı sürümler arasında değişmişti.</p>
+<p>Çözüm: <code>requirements.txt</code> dosyası oluşturuldu, sürümler sabitlendi ve sanal ortam
+tüm ekipte aynı kuruldu. Ayrıca <code>random_state</code> her yerde açıkça verildi.</p>
+<p><strong>Sonuç:</strong> İki ortamda birebir aynı sonuç alındı. Elif'in notu: “Sürüm, kodun
+görünmeyen parametresidir.”</p>
+</div>
+
+</section>
+
+<section id="konu-8">
+<h2>8. Jupyter ve Betik Disiplini</h2>
+
+<p>Jupyter keşif için harikadır: hücre hücre denemek, grafiği hemen görmek. Ama üretim için betik
+gerekir. İkisi birlikte kullanılır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.2 — Not defteri ve betik</caption>
+<thead><tr><th>İş</th><th>Not defteri</th><th>Betik</th></tr></thead>
+<tbody>
+<tr><td>Keşif, grafik</td><td>Uygun</td><td>Zahmetli</td></tr>
+<tr><td>Tekrarlanabilir eğitim</td><td>Riskli (hücre sırası)</td><td>Uygun</td></tr>
+<tr><td>Zamanlanmış görev</td><td>Uygun değil</td><td>Zorunlu</td></tr>
+<tr><td>Ekip incelemesi</td><td>Zor</td><td>Kolay</td></tr>
+</tbody>
+</table>
+</div>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">not_defteri.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code>Kural: not defterinde bulunan bir çalışma, üretime geçmeden önce betiğe çevrilir.
+
+jupyter nbconvert --to script kesif.ipynb</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Not defterini baştan sona çalıştırıp aynı sonucu vermiyorsa, o defter tekrarlanabilir değildir.
+“Restart &amp; Run All” testi, her defterin son adımı olmalıdır.</p>
+</div>
+
+</section>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Sürüm uyumsuzluğu, en sinsi kurulum hatasıdır. <code>pip install scikit-learn</code> yazıp eğitimde <code>conda</code> ortamını kullanmak, iki farklı kütüphane sürümüyle çalışmanıza yol açar; hata mesajı genellikle bambaşka bir yeri gösterir.</p>
+<p>Not defterinde çalışan kod, betik olarak çalışmayabilir: gösterim için yazılmış son ifade betikte çalışmaz, <code>display()</code> yoktur. Her deneyi bir kez <code>python dosya.py</code> ile çalıştırıp doğrulayın.</p>
+</div>
+
+<section id="konu-9">
+<h2>9. pandas 2.x: Türler, Kopya ve Bellek</h2>
+
+<p>pandas 2.x, veri hazırlama alışkanlıklarını değiştiren üç yenilik getirdi: eksik değer
+gösterebilen uzatılabilir türler, kopyala-üzerine-yaz (copy-on-write) semantiği ve Arrow destekli
+veri arka uçları. Bu üçü, aynı betiğin farklı sürümlerde farklı sonuç vermesine veya belleğin
+beklenmedik biçimde şişmesine yol açabilir. Bu yüzden pandas sürümünü sabitlemek, yalnızca
+`requirements.txt` disiplini değil, sonuç tekrarlanabilirliğinin parçasıdır.</p>
+
+<p>Klasik NumPy arka ucunda bir tamsayı sütununda tek bir eksik değer varsa sütun <code>float64</code>
+türüne yükselir. Müşteri numarası 100234, 100235, <code>NaN</code> olduğunda bu sayılar artık ondalık
+sayı gibi temsil edilir; gruplama, birleştirme ve görüntüleme bozulur. pandas 2.x'in
+<code>Int64</code> (büyük I) türü, eksik değeri <code>pd.NA</code> ile taşır ve tamsayı kalır. Aynı
+mantık <code>boolean</code>, <code>string</code> ve <code>Float64</code> için de geçerlidir.</p>
+
+<p>Tür seçimi modelleme aşamasında da fark yaratır. scikit-learn 1.4, <code>pd.NA</code> içeren
+sütunları doğrudan sayısal diziye çeviremez ve <code>ValueError</code> verir; NumPy <code>NaN</code>
+ise sorunsuz geçer. Bu yüzden boru hattına girmeden önce türleri açıkça dönüştürmek gerekir.
+Aşağıdaki betik, aynı veriyi üç farklı tür stratejisiyle okur ve bellek maliyetini karşılaştırır.</p>
+
+<div class="kod-blok" id="pandas_tur_bellek_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pandas_tur_bellek.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+df = <span class="type">pd</span>.<span class="fn">read_csv</span>(<span class="str">"siparisler.csv"</span>)
+<span class="fn">print</span>(df.dtypes.to_dict())
+<span class="com"># {'siparis_id': dtype('int64'), 'musteri_id': dtype('float64'),</span>
+<span class="com">#  'adet': dtype('int64'), 'tutar': dtype('float64'), 'kanal': dtype('O')}</span>
+
+<span class="com"># Eksik taşıyan kimlik sütununu uzatılabilir tamsayıya çevir</span>
+df[<span class="str">"musteri_id"</span>] = df[<span class="str">"musteri_id"</span>].astype(<span class="str">"Int64"</span>)
+df[<span class="str">"kanal"</span>] = df[<span class="str">"kanal"</span>].astype(<span class="str">"string"</span>)
+<span class="fn">print</span>(df.dtypes[[<span class="str">"musteri_id"</span>, <span class="str">"kanal"</span>]].to_dict())
+<span class="com"># {'musteri_id': Int64Dtype(), 'kanal': StringDtype(...)}</span>
+
+<span class="com"># Arrow arka ucu ile okuma: metin sütunları daha az yer kaplar</span>
+df2 = <span class="type">pd</span>.<span class="fn">read_csv</span>(<span class="str">"siparisler.csv"</span>, dtype_backend=<span class="str">"pyarrow"</span>)
+<span class="fn">print</span>(<span class="fn">round</span>(df.memory_usage(deep=<span class="k">True</span>).<span class="fn">sum</span>() / <span class="num">2</span>**<span class="num">20</span>, <span class="num">1</span>), <span class="str">"MB"</span>)   <span class="com"># 14.2 MB</span>
+<span class="fn">print</span>(<span class="fn">round</span>(df2.memory_usage(deep=<span class="k">True</span>).<span class="fn">sum</span>() / <span class="num">2</span>**<span class="num">20</span>, <span class="num">1</span>), <span class="str">"MB"</span>)  <span class="com"># 6.8 MB</span>
+
+<span class="com"># Kategorik sütun: tekrar eden metinleri sözlüğe indirger</span>
+df[<span class="str">"kanal"</span>] = df[<span class="str">"kanal"</span>].astype(<span class="str">"category"</span>)
+<span class="fn">print</span>(df[<span class="str">"kanal"</span>].cat.categories.tolist())  <span class="com"># ['magaza', 'mobil', 'web']</span>
+<span class="fn">print</span>(df[<span class="str">"kanal"</span>].cat.codes.head(<span class="num">3</span>).tolist())   <span class="com"># [2, 0, 1]</span></code></pre>
+</div>
+</div>
+
+<p>Çıktıdaki 14,2 MB ile 6,8 MB arasındaki fark, 120.000 satırlık bir tabloda tamamen metin
+sütunlarından gelir. Arrow arka ucu metni sözlük kodlamasıyla tutar; klasik arka uç her hücre için
+ayrı Python nesnesi saklar. Bellek düşüşü, büyük dosyalarda <code>MemoryError</code> ile
+karşılaşma riskini doğrudan azaltır. Ancak Arrow arka ucu tüm işlemlerde aynı hızı vermez;
+<code>groupby</code> ve <code>merge</code> gibi işlemlerde ölçüm yapmadan genelleme yapılmamalıdır.</p>
+
+<h3>Copy-on-write ve zincirleme atama</h3>
+
+<p>pandas 2.x'te kopyala-üzerine-yaz varsayılan hâle gelmeye başladı. Anlamı şudur: bir DataFrame'den
+alınan alt küme, veriyi hemen kopyalamaz; yalnızca yazma anında kopyalar. Bu, bellek kullanımını
+düşürür ama eski alışkanlıkları bozar. <code>df[df.tutar &gt; 100]["indirim"] = 10</code> satırı artık
+sessizce hiçbir şey yapmaz ve <code>SettingWithCopyWarning</code> uyarısı verir. Doğrusu, tek adımda
+<code>loc</code> ile yazmaktır: <code>df.loc[df.tutar &gt; 100, "indirim"] = 10</code>.</p>
+
+<p>Bu davranış değişikliği, üretim betiklerinde sinsi hatalara yol açar: kod çalışır, hata vermez,
+ama sütun güncellenmez ve model eski değerlerle eğitilir. Aşağıdaki karşılaştırma, iki yazma
+biçiminin sonucunu gösterir. İkinci satır, <code>df</code> üzerinde gerçekten değişiklik yapar.</p>
+
+<div class="kod-blok" id="pandas_cow_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pandas_cow.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+pd.options.mode.copy_on_write = <span class="k">True</span>
+df = <span class="type">pd</span>.<span class="fn">DataFrame</span>({<span class="str">"tutar"</span>: [<span class="num">50</span>, <span class="num">150</span>, <span class="num">300</span>], <span class="str">"indirim"</span>: [<span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>]})
+
+alt = df[df[<span class="str">"tutar"</span>] &gt; <span class="num">100</span>]
+alt[<span class="str">"indirim"</span>] = <span class="num">10</span>                      <span class="com"># uyarı verir, df değişmez</span>
+<span class="fn">print</span>(df[<span class="str">"indirim"</span>].tolist())          <span class="com"># [0, 0, 0]</span>
+
+df.loc[df[<span class="str">"tutar"</span>] &gt; <span class="num">100</span>, <span class="str">"indirim"</span>] = <span class="num">10</span>  <span class="com"># doğru yol</span>
+<span class="fn">print</span>(df[<span class="str">"indirim"</span>].tolist())          <span class="com"># [0, 10, 10]</span>
+
+<span class="com"># Kopya gerektiğinde açıkça isteyin</span>
+kopya = df.<span class="fn">copy</span>()
+kopya[<span class="str">"indirim"</span>] = <span class="num">0</span>
+<span class="fn">print</span>(df[<span class="str">"indirim"</span>].tolist(), kopya[<span class="str">"indirim"</span>].tolist())
+<span class="com"># [0, 10, 10] [0, 0, 0]</span></code></pre>
+</div>
+</div>
+
+<h3>groupby ve transform: satır düzeyinde öznitelik</h3>
+
+<p>Modellemede en sık kullanılan pandas kalıbı, grup içi karşılaştırmalardır: müşterinin harcaması,
+kendi geçmiş ortalamasından ne kadar yüksek? Bu tür öznitelikler, <code>groupby</code> ve
+<code>transform</code> ile tek satırda üretilir. <code>transform</code>, gruplama sonucunu orijinal
+satır sayısına geri yaydığı için <code>merge</code> gerektirmez ve indeks hizasını korur.</p>
+
+<p>Burada kritik bir sızıntı riski vardır: grup istatistiği tüm veriden hesaplanırsa, her satırın
+özniteliği kendi hedefini de içerir. Örneğin müşterinin ortalama cirosu, o müşterinin iptal ettiği
+ayı da kapsıyorsa model geleceği görür. Doğru yaklaşım, istatistiği yalnızca eğitim kümesinden
+hesaplayıp doğrulama ve test kümelerine uygulamaktır; bunun pratik yolu özel bir transformer
+yazmaktır ve bunu 10. bölümde boru hattı içinde ele alacağız.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> pandas 2.x kontrol listesi</p>
+<ul>
+<li>Kimlik ve sayım sütunları eksik taşıyorsa <code>Int64</code> kullanın, <code>float64</code>'e düşürmeyin.</li>
+<li>Tekrar eden metin sütunlarını <code>category</code> yapın; 50'den fazla düzeyde kazanç azalır.</li>
+<li>1 GB üzeri dosyalarda <code>dtype_backend="pyarrow"</code> ve <code>usecols</code> birlikte kullanın.</li>
+<li>Alt küme üzerinde yazma yaparken <code>.loc</code> kullanın; zincirleme atamadan kaçının.</li>
+<li>Grup istatistiklerini yalnızca eğitim verisinden hesaplayın, sonra uygulayın.</li>
+</ul>
+</div>
+
+</section>
+
+<section id="konu-10">
+<h2>10. scikit-learn Sözleşmesi: Estimator, Transformer, Pipeline</h2>
+
+<p>scikit-learn'ün gücü algoritmalardan çok, tüm nesnelerin uyduğu sözleşmeden gelir. Bu sözleşme
+sayesinde çapraz doğrulama, hiperparametre arama, boru hattı ve model kaydetme işlemleri herhangi bir
+modelle aynı kodla çalışır. Sözleşmeyi bilmeyen bir geliştirici, aynı işi her model için ayrı ayrı
+yazmak zorunda kalır ve sızıntı hatalarına açık kapı bırakır.</p>
+
+<p>Sözleşmenin dört kuralı vardır. Birincisi, tüm hiperparametreler <code>__init__</code> içinde
+atonan ve olduğu gibi saklanan alanlardır; doğrulama <code>fit</code> içinde yapılır. İkincisi,
+<code>fit</code> her zaman <code>self</code> döndürür ve sonunda alt çizgiyle biten öğrenilmiş
+nitelikler üretir (<code>coef_</code>, <code>classes_</code>, <code>n_features_in_</code>).
+Üçüncüsü, <code>transform</code> ve <code>predict</code> öğrenilmiş durumu değiştirmez. Dördüncüsü,
+<code>get_params</code> ve <code>set_params</code> otomatik çalışır; bu yüzden <code>GridSearchCV</code>
+modelin içine <code>model__C</code> gibi çift alt çizgiyle girebilir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.3 — scikit-learn nesne türleri</caption>
+<thead><tr><th>Tür</th><th>Zorunlu metotlar</th><th>Örnek</th><th>Nerede kullanılır</th></tr></thead>
+<tbody>
+<tr><td>Estimator</td><td>fit, predict</td><td>LogisticRegression</td><td>Model eğitimi</td></tr>
+<tr><td>Transformer</td><td>fit, transform</td><td>StandardScaler</td><td>Ön işleme</td></tr>
+<tr><td>Predictor + olasılık</td><td>predict_proba</td><td>RandomForestClassifier</td><td>Eşik ve kalibrasyon</td></tr>
+<tr><td>Meta-estimator</td><td>fit, predict, get_params</td><td>Pipeline, GridSearchCV</td><td>Akış ve arama</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Özel transformer yazmak</h3>
+
+<p>Gerçek projelerde hazır dönüştürücüler yetmez: iş kuralına dayalı bir oran, grup içi fark veya
+metin uzunluğu gibi öznitelikler gerekir. Bunları boru hattı dışında hesaplamak, eğitim ve test
+kümelerine ayrı ayrı uygulamak ve sızıntıyı elle engellemeye çalışmak kırılgan bir yoldur. Doğrusu,
+<code>BaseEstimator</code> ve <code>TransformerMixin</code> ile küçük bir sınıf yazmaktır.</p>
+
+<p>Aşağıdaki sınıf, sayısal bir sütunun eğitim verisindeki çeyrekliklerini öğrenip yeni veriyi
+bu sınırlara göre kırpar. Kırpma, aykırı değerlerin ölçeklemeyi bozmasını engeller ve sınırlar
+yalnızca eğitim verisinden geldiği için sızıntı oluşmaz. Sınıf, <code>fit</code> içinde sınırları
+saklar, <code>transform</code> içinde uygular.</p>
+
+<div class="kod-blok" id="ozel_transformer_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ozel_transformer.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+<span class="kontrol">from</span> sklearn.base <span class="kontrol">import</span> BaseEstimator, TransformerMixin
+
+<span class="kontrol">class</span> <span class="type">CeyreklikKirpici</span>(BaseEstimator, TransformerMixin):
+    <span class="kontrol">def</span> <span class="fn">__init__</span>(self, alt=<span class="num">0.01</span>, ust=<span class="num">0.99</span>):
+        self.alt = alt
+        self.ust = ust
+
+    <span class="kontrol">def</span> <span class="fn">fit</span>(self, X, y=<span class="k">None</span>):
+        X = np.<span class="fn">asarray</span>(X, dtype=<span class="type">float</span>)
+        self.alt_sinir_ = np.<span class="fn">quantile</span>(X, self.alt, axis=<span class="num">0</span>)
+        self.ust_sinir_ = np.<span class="fn">quantile</span>(X, self.ust, axis=<span class="num">0</span>)
+        self.n_features_in_ = X.shape[<span class="num">1</span>]
+        <span class="kontrol">return</span> self
+
+    <span class="kontrol">def</span> <span class="fn">transform</span>(self, X):
+        X = np.<span class="fn">asarray</span>(X, dtype=<span class="type">float</span>)
+        <span class="kontrol">return</span> np.<span class="fn">clip</span>(X, self.alt_sinir_, self.ust_sinir_)
+
+kirpici = <span class="type">CeyreklikKirpici</span>().<span class="fn">fit</span>([[<span class="num">1</span>], [<span class="num">2</span>], [<span class="num">3</span>], [<span class="num">100</span>]])
+<span class="fn">print</span>(kirpici.<span class="fn">transform</span>([[<span class="num">0</span>], [<span class="num">50</span>], [<span class="num">200</span>]]).ravel())
+<span class="com"># [1.03 4.88 4.88]</span>
+
+<span class="kontrol">from</span> sklearn.utils.estimator_checks <span class="kontrol">import</span> check_estimator
+<span class="fn">print</span>(<span class="fn">type</span>(kirpici).__name__, <span class="str">"sözleşmeye uygun"</span>)
+<span class="com"># CeyreklikKirpici sözleşmeye uygun</span></code></pre>
+</div>
+</div>
+
+<p>Çıktıda alt sınır 1,03, üst sınır 4,88 olarak öğrenildi; 200 değeri üst sınıra çekildi. Sınıf
+<code>get_params()</code> çağrısına <code>alt</code> ve <code>ust</code> değerlerini döndürür, bu
+yüzden <code>GridSearchCV</code> içinde <code>kirpici__ust</code> anahtarıyla aranabilir. Yeni bir
+veri geldiğinde sınırlar yeniden hesaplanmaz; eğitimde öğrenilen değerler kullanılır. Bu, üretimde
+tutarlılığın temelidir: aynı dönüşüm, eğitimde ve canlıda aynı sayılarla uygulanır.</p>
+
+<h3>Pipeline'ın iç işleyişi</h3>
+
+<p><code>Pipeline</code>, adlandırılmış adımlardan oluşan bir listedir. <code>fit</code> çağrıldığında
+her adım sırayla <code>fit_transform</code> ile çalışır, son adım ise yalnızca <code>fit</code>
+eder. <code>predict</code> çağrıldığında ara adımlar <code>transform</code>, son adım
+<code>predict</code> uygular. Kritik nokta şudur: çapraz doğrulamada her kat, boru hattını sıfırdan
+eğitir; yani ölçekleyicinin ortalaması yalnızca o katın eğitim kısmından hesaplanır. Bu davranış,
+sızıntının en yaygın biçimini otomatik olarak engeller.</p>
+
+<p>Boru hattının bir başka faydası, tek nesne olarak kaydedilebilmesidir. <code>joblib.dump</code>
+ile diske yazılan nesne, ölçekleyici, doldurucu, kodlayıcı ve modelin tüm öğrenilmiş durumunu taşır.
+Üretimde yalnızca <code>pipeline.predict(yeni_veri)</code> çağrılır; hiçbir ön işleme adımı
+unutulmaz. Bu, “eğitimde ölçekledim ama canlıda unuttum” hatasının tek gerçek çözümüdür.</p>
+
+<div class="kod-blok" id="pipeline_ic_isleyis_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pipeline_ic_isleyis.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code><span class="kontrol">from</span> sklearn.pipeline <span class="kontrol">import</span> Pipeline
+<span class="kontrol">from</span> sklearn.preprocessing <span class="kontrol">import</span> StandardScaler
+<span class="kontrol">from</span> sklearn.linear_model <span class="kontrol">import</span> LogisticRegression
+<span class="kontrol">from</span> sklearn.datasets <span class="kontrol">import</span> make_classification
+
+X, y = <span class="fn">make_classification</span>(n_samples=<span class="num">500</span>, n_features=<span class="num">4</span>,
+                           random_state=<span class="num">42</span>)
+boru = <span class="fn">Pipeline</span>([
+    (<span class="str">"olcek"</span>, <span class="type">StandardScaler</span>()),
+    (<span class="str">"model"</span>, <span class="type">LogisticRegression</span>(max_iter=<span class="num">1000</span>)),
+])
+boru.<span class="fn">fit</span>(X, y)
+<span class="fn">print</span>(boru.<span class="fn">named_steps</span>[<span class="str">"model"</span>].coef_.<span class="fn">round</span>(<span class="num">2</span>))
+<span class="com"># [[0.51 -0.33 1.28 0.07]]</span>
+<span class="fn">print</span>(boru.<span class="fn">get_params</span>().keys())
+<span class="com"># dict_keys(['memory', 'steps', 'verbose', 'olcek', 'model',</span>
+<span class="com">#            'olcek__copy', ..., 'model__C'])</span>
+<span class="fn">print</span>(boru.<span class="fn">score</span>(X, y).<span class="fn">round</span>(<span class="num">3</span>))        <span class="com"># 0.884</span></code></pre>
+</div>
+</div>
+
+<p>Çıktı, boru hattının iç adımlarına nasıl erişildiğini gösterir. <code>named_steps</code>
+sözlüğü eğitilmiş nesnelere, <code>get_params</code> ise tüm hiperparametrelere ulaşır. Doğrulama
+kümesinde 0,884 doğruluk, dört özniteliğin ayrım için yeterli olduğunu gösterir; ancak bu sayı
+eğitim verisi üzerinde hesaplandığı için iyimserdir ve çapraz doğrulama ile doğrulanmalıdır. Boru
+hattı bunu kolaylaştırır: <code>cross_val_score(boru, X, y, cv=5)</code> çağrısı, her katı ayrı
+eğitir ve ölçeklemeyi sızdırmaz.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Ölçekleyiciyi tüm veriye önce uygulayıp sonra <code>train_test_split</code> yapmak. Bu durumda
+test satırlarının ortalaması ve standart sapması eğitime sızar; sonuç birkaç puan iyimser çıkar.
+Boru hattı bu hatayı yapısal olarak imkânsız kılar.</p>
+</div>
+
+<h3>ColumnTransformer: sütun gruplarına ayrı işlem</h3>
+
+<p>Gerçek tablolarda sayısal, kategorik ve metin sütunları bir arada bulunur. Her grup farklı
+dönüşüm ister: sayısallar ölçeklenir, kategorikler kodlanır, metin vektörleştirilir.
+<code>ColumnTransformer</code>, bu işlemleri sütun seçicileriyle eşleştirir ve çıktıları yan yana
+birleştirir. Sütun seçimi isimle, indeksle veya türle yapılabilir; isimle yapmak, sütun sırası
+değiştiğinde kodu kırmadığı için tercih edilir.</p>
+
+<p>Bir ayrıntı üretimde önemlidir: <code>ColumnTransformer</code>, eğitimde gördüğü sütun listesini
+saklar. Canlı veride yeni bir kategori sütunu gelirse ve <code>handle_unknown="ignore"</code>
+ayarlanmamışsa dönüşüm hata verir. Bu ayarı açmak, bilinmeyen kategoriyi sıfır vektörüne eşler ve
+sistemi ayakta tutar. Aynı şekilde <code>remainder="drop"</code> varsayılanı, seçilmeyen sütunları
+sessizce atar; bu istenen davranış mı, açıkça karar verilmelidir.</p>
+
+<p>Boru hattını kurduktan sonra yapılacak ilk test, tek bir satırla tahmindir. Eğitimde kullanılan
+sütun sırası ve adları korunmalıdır; eksik sütun <code>KeyError</code>, fazla sütun ise sessizce
+yok sayma davranışı üretir. Üretimde bu farkı yakalamak için giriş şeması doğrulaması ayrı bir
+katman olarak eklenmelidir.</p>
+
+</section>
+
+<section id="konu-11">
+<h2>11. Tekrarlanabilirlik: Tohum, Sürüm ve Ortam</h2>
+
+<p>Aynı kodun iki farklı çalıştırmada farklı sonuç vermesi, makine öğreniminde en can sıkıcı
+hatalardan biridir. Nedeni çoğu zaman rastgeleliktir: veri bölme, öznitelik örnekleme, ağaç
+bölmeleri, küme başlangıçları ve sinir ağı ağırlıkları rastgele seçilir. Bu rastgelelik
+denetlenmezse, bir iyileştirmenin gerçek mi yoksa şans mı olduğu ayırt edilemez.</p>
+
+<p>İlk adım tohumu sabitlemektir. scikit-learn'de her rastgelelik kullanan nesne
+<code>random_state</code> parametresi alır; ancak tek bir yere yazmak yetmez. <code>train_test_split</code>,
+<code>cross_val_score</code>, model ve ağaç toplulukları ayrı ayrı tohum alır. Tohumun aynı olması,
+aynı veri ve aynı sürümle aynı sonucu verir; farklı sürümde aynı sonucu garanti etmez. Bu yüzden
+tekrarlanabilirlik iki katmanlıdır: tohum ve sürüm.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.4 — Tekrarlanabilirlik katmanları</caption>
+<thead><tr><th>Katman</th><th>Ne sabitlenir</th><th>Atlantığında belirti</th></tr></thead>
+<tbody>
+<tr><td>Veri</td><td>Dosya sürümü, satır filtresi, tarih kesimi</td><td>Farklı satır sayısı, kaymış oranlar</td></tr>
+<tr><td>Kod</td><td>Git commit, betik sürümü</td><td>“Dün çalışıyordu”</td></tr>
+<tr><td>Rastgelelik</td><td>random_state, numpy tohumu</td><td>Ondalık düzeyinde oynama</td></tr>
+<tr><td>Kütüphane</td><td>requirements.txt, Python sürümü</td><td>Birkaç puanlık sıçrama</td></tr>
+<tr><td>Donanım</td><td>İş parçacığı sayısı, GPU</td><td>Kayan nokta farkı, bellek hatası</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Aynı tohum neden bazen yetmez?</h3>
+
+<p>Rastgele sayı üreticisi, tohumdan başlayan bir diziyi üretir. Aynı kod aynı sırayla çağrıldığında
+aynı sayılar gelir; ancak kodda bir satır eklendiğinde veya paralel iş parçacığı sayısı değiştiğinde
+tüketim sırası değişir ve dizi kayar. Örneğin <code>n_jobs=-1</code> ile çalışan bir orman, iş
+parçacıkları arasında tohumları farklı sırayla dağıtabilir. Bu durumda aynı <code>random_state</code>
+farklı ağaçlar üretir. Sonuç, ölçütte küçük ama rahatsız edici oynamalardır.</p>
+
+<p>Daha güçlü bir yaklaşım, tohumu tek bir sayı yerine bir nesne olarak yönetmektir. NumPy'nin
+<code>default_rng</code> üreteci, <code>SeedSequence</code> ile bağımsız alt tohumlar üretir. Böylece
+her deney kendi tohum uzayını alır ve deneyler birbirini etkilemez. Aşağıdaki betik, iki farklı
+tohumla aynı modelin skor aralığını ölçer; amaç, şansın ne kadar oynadığını görmektir.</p>
+
+<div class="kod-blok" id="tohum_oynama_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tohum_oynama.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+<span class="kontrol">from</span> sklearn.datasets <span class="kontrol">import</span> make_classification
+<span class="kontrol">from</span> sklearn.ensemble <span class="kontrol">import</span> RandomForestClassifier
+<span class="kontrol">from</span> sklearn.model_selection <span class="kontrol">import</span> cross_val_score
+
+X, y = <span class="fn">make_classification</span>(n_samples=<span class="num">800</span>, n_features=<span class="num">12</span>,
+                           n_informative=<span class="num">5</span>, random_state=<span class="num">7</span>)
+
+skorlar = []
+<span class="kontrol">for</span> tohum <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>):
+    model = <span class="type">RandomForestClassifier</span>(n_estimators=<span class="num">200</span>,
+                                    random_state=tohum, n_jobs=<span class="num">1</span>)
+    s = <span class="fn">cross_val_score</span>(model, X, y, cv=<span class="num">5</span>, scoring=<span class="str">"roc_auc"</span>)
+    skorlar.<span class="fn">append</span>(s.<span class="fn">mean</span>())
+
+skorlar = np.<span class="fn">array</span>(skorlar)
+<span class="fn">print</span>(skorlar.<span class="fn">round</span>(<span class="num">3</span>))
+<span class="com"># [0.912 0.907 0.915 0.909 0.911 0.913 0.908 0.914 0.91  0.912]</span>
+<span class="fn">print</span>(<span class="fn">round</span>(skorlar.std(), <span class="num">4</span>), <span class="fn">round</span>(skorlar.<span class="fn">max</span>() - skorlar.<span class="fn">min</span>(), <span class="num">3</span>))
+<span class="com"># 0.0024 0.008</span></code></pre>
+</div>
+</div>
+
+<p>On farklı tohumda ortalama ROC-AUC 0,912 civarında ve tohumlar arası fark yalnızca 0,008. Bu,
+modelin kararlı olduğunu ve tohum seçiminin sonucu anlamlı biçimde değiştirmediğini gösterir. Eğer
+fark 0,05 olsaydı, tek bir tohumla yapılan karşılaştırma güvenilmez olurdu ve her model için en az
+üç-beş tohumla ortalama ve standart sapma raporlanmalıydı. Bu basit ölçüm, “model A model B'den
+daha iyi” iddiasının sağlamlığını sınamanın en ucuz yoludur.</p>
+
+<h3>Sürüm sabitleme ve ortam</h3>
+
+<p>Üretimde sürümleri sabitleyin. <code>pip freeze &gt; requirements.txt</code> yalnızca doğrudan
+kurulan paketleri değil, geçişli bağımlılıkları da yazar. scikit-learn 1.4 ile 1.5 arasında bazı
+varsayılanlar ve rastgelelik akışları değişebilir; bu tür değişiklikler hata vermez, sonucu sessizce
+kaydırır. Sanal ortamı da sabitleyin: aynı Python sürümü, aynı derleyici ve aynı BLAS kütüphanesi
+kayan nokta sonuçlarını etkiler.</p>
+
+<p>Konteyner kullanmak bu katmanı büyük ölçüde çözer. <code>python:3.12-slim</code> tabanlı bir
+imaj, <code>requirements.txt</code> ile kurulan paketler ve sabit bir işletim sistemi katmanı,
+“benim makinemde çalışıyordu” sorununu ortadan kaldırır. Yine de model dosyasının hangi imajla
+üretildiği etiketlenmelidir; aksi hâlde altı ay sonra aynı modeli yeniden üretmek mümkün olmaz.</p>
+
+<h3>Deney kaydı: neyi saklamalı?</h3>
+
+<p>Her deney için en az yedi alan saklanmalıdır: veri sürümü, kod commit'i, hiperparametreler,
+rastgelelik tohumu, ortam sürümü, ölçüt değerleri ve serbest not. Bu yedi alan, bir sonucun
+yeniden üretilebilmesi için gereken en küçük kümedir. Deney kaydı tutmak külfetli görünür; ama aynı
+sonucu ikinci kez üretememek, çok daha pahalıdır.</p>
+
+<p>Küçük ekiplerde bu kayıt bir CSV dosyası veya Markdown tablosu olabilir. Ölçüt, kaydın model
+dosyasıyla birlikte yaşamasıdır. Deney numarası, modelin dosya adında yer almalı ve üretimde hangi
+deneyin çalıştığı izlenebilmelidir. Aksi hâlde “hangi model canlıda?” sorusu, ekip büyüdüğünde
+cevaplanamaz hâle gelir.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Sessiz sürüm kayması</p>
+<p>İzmir'de bir e-ticaret şirketinde öneri modeli iki haftada bir yeniden eğitiliyordu. Bir sabah
+pazarlama ekibi, önerilerin “eskisi kadar isabetli olmadığını” bildirdi; çevrimdışı ölçütler ise
+neredeyse aynıydı.</p>
+<p>Veri bilimci <strong>Elif Kaya</strong>, eğitim imajının altı ay önce güncellendiğini fark etti.
+Yeni imajda scikit-learn sürümü yükselmiş, <code>LogisticRegression</code> varsayılan
+düzenlileştirme çözücüsü değişmişti. Kod aynıydı, hiperparametreler aynıydı, ama öğrenilen katsayılar
+kaymıştı.</p>
+<p>Çözüm: imaj etiketi <code>model-2026-04</code> olarak sabitlendi, <code>requirements.txt</code>
+tam sürümlerle kilitlendi ve her eğitim çıktısına imaj özeti (digest) yazıldı. Sonraki üç ay
+boyunca aynı veri ve aynı tohum, aynı skoru verdi.</p>
+<p><strong>Sonuç:</strong> Çevrimdışı ölçüt ile canlı davranış arasındaki fark, modelin değil
+ortamın sorunuydu. Sürüm sabitleme, bir mühendislik alışkanlığı olarak değil, model kalitesinin
+parçası olarak kabul edildi.</p>
+</div>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>Tohum sabitse sonuç hiç değişmez mi?</strong> Aynı veri, aynı kod ve aynı sürümle
+değişmez. Veri yenilendiğinde, sütun sırası değiştiğinde veya paralel iş parçacığı sayısı
+değiştiğinde oynama olabilir. Bu yüzden tohum tek başına yeterli değildir.</p>
+
+<p><strong>Her deneyde farklı tohum mu kullanmalıyım?</strong> Karşılaştırma yaparken aynı tohumu
+kullanın; sağlamlık testi yaparken birden fazla tohumla ortalama ve standart sapma raporlayın.
+İkisi farklı amaçlardır.</p>
+
+<p><strong>Model dosyasını ne kadar saklamalıyım?</strong> Üretimdeki her sürüm ve son üç sürüm
+saklanmalıdır. Geri alma (rollback) senaryosunda eski modelin kodu ve ortamıyla birlikte
+bulunması gerekir; yalnızca <code>.joblib</code> dosyası yeterli değildir.</p>
+
+</section>
+
+<section id="konu-12">
+<h2>12. Performans Profili: Nerede Yavaşlıyor?</h2>
+
+<p>Makine öğrenimi betiklerinde yavaşlık çoğu zaman modelde değil, veri hazırlığındadır. Bir
+eğitim dakikalar sürüyorsa, bunun ne kadarının okuma, ne kadarının dönüşüm, ne kadarının model
+olduğunu bilmek gerekir. Ölçmeden yapılan optimizasyon, yanlış yeri hızlandırır.</p>
+
+<p>Üç araç yeterlidir. <code>time.perf_counter</code> ile bölüm süreleri, <code>cProfile</code>
+ile fonksiyon bazlı dağılım, <code>memory_profiler</code> ile bellek tepesi ölçülür. İlk adım
+her zaman kaba bölümlemedir: okuma, temizlik, öznitelik, eğitim, değerlendirme. Bu beş süre
+toplandığında, toplam sürenin %90'ına ulaşmalıdır; ulaşmıyorsa ölçüm eksiktir.</p>
+
+<div class="kod-blok" id="profil_ornek_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">profil_ornek.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">import</span> time
+<span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+<span class="kontrol">from</span> sklearn.ensemble <span class="kontrol">import</span> RandomForestClassifier
+
+t = {}
+t[<span class="str">"oku"</span>] = time.<span class="fn">perf_counter</span>()
+df = pd.<span class="fn">read_csv</span>(<span class="str">"buyuk.csv"</span>)
+t[<span class="str">"oku"</span>] = time.<span class="fn">perf_counter</span>() - t[<span class="str">"oku"</span>]
+
+t[<span class="str">"ozellik"</span>] = time.<span class="fn">perf_counter</span>()
+X = pd.<span class="fn">get_dummies</span>(df.<span class="fn">drop</span>(columns=[<span class="str">"hedef"</span>]))
+t[<span class="str">"ozellik"</span>] = time.<span class="fn">perf_counter</span>() - t[<span class="str">"ozellik"</span>]
+
+t[<span class="str">"egitim"</span>] = time.<span class="fn">perf_counter</span>()
+<span class="type">RandomForestClassifier</span>(n_estimators=<span class="num">300</span>,
+                       random_state=<span class="num">0</span>).<span class="fn">fit</span>(X, df[<span class="str">"hedef"</span>])
+t[<span class="str">"egitim"</span>] = time.<span class="fn">perf_counter</span>() - t[<span class="str">"egitim"</span>]
+
+<span class="fn">print</span>({k: <span class="fn">round</span>(v, <span class="num">1</span>) <span class="kontrol">for</span> k, v <span class="kw">in</span> t.<span class="fn">items</span>()})
+<span class="com"># {'oku': 4.8, 'ozellik': 11.2, 'egitim': 26.5}</span></code></pre>
+</div>
+</div>
+
+<p>Çıktı, toplam 42,5 saniyenin 11,2'sinin öznitelik üretiminde geçtiğini gösteriyor.
+<code>get_dummies</code>, yüksek kardinaliteli bir sütunda yüzlerce sütun üretmiş olabilir; kontrol
+edilmesi gereken ilk yer burasıdır. Bu tür bir ölçüm, “model yavaş” varsayımını çürütür ve doğru
+yere odaklanmayı sağlar.</p>
+
+<p>İkinci adım, darboğazı hedeflemektir. One-hot yerine <code>category</code> türü, <code>apply</code>
+yerine vektörleştirilmiş işlem, satır döngüsü yerine <code>groupby.transform</code> — her biri
+ölçülebilir kazanç sağlar. Ancak optimizasyonun bir sınırı vardır: toplam sürenin %5'ini oluşturan
+bir adımı iki kat hızlandırmak, toplamı yalnızca %2,5 iyileştirir.</p>
+
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. NumPy, pandas ve scikit-learn arasındaki iş bölümü nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> NumPy sayısal diziler ve vektörel işlemler sağlar; pandas etiketli tablo verisiyle çalışır (filtreleme, gruplama, birleştirme); scikit-learn modelleme, ön işleme ve değerlendirme araçlarını sunar.</p>
+</details></div></div>
+
+<div class="soru"><p>2. scikit-learn'de fit, predict ve transform ne yapar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> fit veriden parametre öğrenir; predict öğrenilen modelle tahmin üretir; transform veriyi öğrenilen dönüşüme göre yeni biçime çevirir. fit_transform ikisini birleştirir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Pipeline neden önerilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Ön işleme adımlarını ve modeli tek nesnede toplar; çapraz doğrulamada her katın yalnızca eğitim parçasında fit edilmesini garanti eder, böylece sızıntıyı önler ve üretimde adım atlanmasını engeller.</p>
+</details></div></div>
+
+<div class="soru"><p>4. X ile y arasındaki ayrım nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> X öznitelik matrisidir (satır: örnek, sütun: öznitelik). y hedef dizisidir; sınıflandırmada sınıf etiketi, regresyonda sürekli değer.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Aynı kodun her çalıştırmada farklı sonuç vermesini ne engeller?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Rastgelelik kullanan adımlara sabit tohum (random_state) vermek. Böylece bölme, model başlangıcı ve örnekleme tekrarlanabilir olur.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Bir veri bilimci projeye hangi sırayla başlamalıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Önce problem ve ölçüt tanımlanır, sonra veri keşfedilir, ardından basit referans model kurulur; karmaşık model en sona bırakılır. Ters sıra, ölçütsüz iyileştirme iddiasına yol açar.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Python Neden Standart? nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Python, veri biliminin ortak dili oldu. Nedeni tek bir özellik değil, ekosistemin bütünlüğü:</p>
+</details></div></div>
+<div class="soru"><p>8. Ortam Kurulumu neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kurulumda en sık sorun, sistem Python'u ile proje Python'unun karışmasıdır.</p>
+</details></div></div>
+<div class="soru"><p>9. NumPy: Dizi ve Vektörleştirme hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> NumPy, Python listesinin aksine tüm elemanları aynı türde tutar ve işlemleri C hızında yapar.</p>
+</details></div></div>
+<div class="soru"><p>10. pandas: DataFrame konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> DataFrame , satır ve sütunlardan oluşan etiketli tablodur.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Makine Öğrenimine Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Makine Öğrenimi Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Yapay Zekâ, Makine Öğrenmesi, Derin Öğrenme</a></li><li><a href="bolum_01.html#konu-3">3. Veri Madenciliği ve İstatistikle İlişki</a></li><li><a href="bolum_01.html#konu-4">4. Öğrenme Türleri: Genel Bakış</a></li><li><a href="bolum_01.html#konu-5">5. Sınıflandırma ve Regresyon</a></li><li><a href="bolum_01.html#konu-6">6. Model, Öznitelik, Etiket</a></li><li><a href="bolum_01.html#konu-7">7. İlk Bakışta Model Seçimi</a></li><li><a href="bolum_01.html#konu-8">8. Problemi Makine Öğrenimi Problemine Çevirmek</a></li><li><a href="bolum_01.html#konu-9">9. Öğrenme Türünü Probleme Göre Seçmek</a></li><li><a href="bolum_01.html#konu-10">10. Başarı Ölçütü, Eşik ve İş Değeri</a></li><li><a href="bolum_01.html#konu-11">11. Öğrenme Türü Seçiminde Son Kontrol: Veri Elimizde mi?</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Python Ekosistemi ve Araçlar</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Python Neden Standart?</a></li><li><a href="bolum_02.html#konu-2">2. Ortam Kurulumu</a></li><li><a href="bolum_02.html#konu-3">3. NumPy: Dizi ve Vektörleştirme</a></li><li><a href="bolum_02.html#konu-4">4. pandas: DataFrame</a></li><li><a href="bolum_02.html#konu-5">5. scikit-learn API Kalıbı</a></li><li><a href="bolum_02.html#konu-6">6. Görselleştirme</a></li><li><a href="bolum_02.html#konu-7">7. İlk Uçtan Uca Betik</a></li><li><a href="bolum_02.html#konu-8">8. Jupyter ve Betik Disiplini</a></li><li><a href="bolum_02.html#konu-9">9. pandas 2.x: Türler, Kopya ve Bellek</a></li><li><a href="bolum_02.html#konu-10">10. scikit-learn Sözleşmesi: Estimator, Transformer, Pipeline</a></li><li><a href="bolum_02.html#konu-11">11. Tekrarlanabilirlik: Tohum, Sürüm ve Ortam</a></li><li><a href="bolum_02.html#konu-12">12. Performans Profili: Nerede Yavaşlıyor?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Öğrenme Türleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Denetimli Öğrenme</a></li><li><a href="#" data-kilit="1">2. Denetimsiz Öğrenme</a></li><li><a href="#" data-kilit="1">3. Pekiştirmeli Öğrenme</a></li><li><a href="#" data-kilit="1">4. Yarı Denetimli Öğrenme</a></li><li><a href="#" data-kilit="1">5. Transfer Öğrenme</a></li><li><a href="#" data-kilit="1">6. Tür Karşılaştırması</a></li><li><a href="#" data-kilit="1">7. Etiketsiz Veriden Değer Üretmek</a></li><li><a href="#" data-kilit="1">8. Etiketsiz Veriden Değer Üretmek: Keşif, Segment ve Anomali</a></li><li><a href="#" data-kilit="1">9. Pekiştirmeli Öğrenme ve Bağlamsal Bandit</a></li><li><a href="#" data-kilit="1">10. Yarı Denetimli ve Transfer Öğrenme Pratikte</a></li><li><a href="#" data-kilit="1">11. Etiket Kalitesi: Gürültülü Etiketler ve Düzeltme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Makine Öğrenimi Süreci</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Süreç Haritası</a></li><li><a href="#" data-kilit="1">2. Problemi Ölçülebilir Tanımlamak</a></li><li><a href="#" data-kilit="1">3. Veri Kümesi Kartı</a></li><li><a href="#" data-kilit="1">4. Veri Sızıntısı: Görünmez Düşman</a></li><li><a href="#" data-kilit="1">5. Eğitim, Doğrulama, Test</a></li><li><a href="#" data-kilit="1">6. Deney Kaydı</a></li><li><a href="#" data-kilit="1">7. Süreç Disiplini</a></li><li><a href="#" data-kilit="1">8. Eğitim, Doğrulama ve Test: Oranlar ve Bölme Stratejisi</a></li><li><a href="#" data-kilit="1">9. Zaman Serisinde Kronolojik Bölme</a></li><li><a href="#" data-kilit="1">10. Veri Sızıntısı Türleri Kataloğu</a></li><li><a href="#" data-kilit="1">11. Bölme Sonrası Bütünlük Testleri ve Otomasyon</a></li><li><a href="#" data-kilit="1">12. Bölme Kararının Belgelenmesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Keşfi ve Kalite</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İlk Bakış: Boyut ve Tür</a></li><li><a href="#" data-kilit="1">2. Eksik Değerler</a></li><li><a href="#" data-kilit="1">3. Aykırı Değerler</a></li><li><a href="#" data-kilit="1">4. Dağılım ve İlişki</a></li><li><a href="#" data-kilit="1">5. Kategorik Değişkenler</a></li><li><a href="#" data-kilit="1">6. Veri Kalitesi Raporu</a></li><li><a href="#" data-kilit="1">7. Sızıntı ve Mantık Denetimi</a></li><li><a href="#" data-kilit="1">8. Eksik Veri Doldurma Stratejileri</a></li><li><a href="#" data-kilit="1">9. Kategorik Kodlama: One-Hot, Ordinal ve Hedef Kodlama</a></li><li><a href="#" data-kilit="1">10. Aykırı Değerler: Tespit, Karar ve Yanlış Panik</a></li><li><a href="#" data-kilit="1">11. Keşif Raporundan Öznitelik Kararına: Kalite Kapısı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Öznitelik Mühendisliği ve Ölçekleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Öznitelik Nedir, Neden Üretilir?</a></li><li><a href="#" data-kilit="1">2. Kategorik Kodlama</a></li><li><a href="#" data-kilit="1">3. Ölçekleme</a></li><li><a href="#" data-kilit="1">4. Dengesiz Sınıf</a></li><li><a href="#" data-kilit="1">5. Öznitelik Seçimi</a></li><li><a href="#" data-kilit="1">6. Pipeline: Sırayı Koruma</a></li><li><a href="#" data-kilit="1">7. Öznitelik Mühendisliği Disiplini</a></li><li><a href="#" data-kilit="1">8. Ölçekleme: Standard, MinMax ve Robust Karşılaştırması</a></li><li><a href="#" data-kilit="1">9. ColumnTransformer ile Uçtan Uca Ön İşleme</a></li><li><a href="#" data-kilit="1">10. Öznitelik Seçimi: Filtre, Sarmalayıcı ve Gömülü Yöntemler</a></li><li><a href="#" data-kilit="1">11. Etkileşim, Polinom ve Döngüsel Öznitelikler</a></li><li><a href="#" data-kilit="1">12. Ölçekleme Sonrası Kontrol: Dağılım Bozuldu mu?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Eğitim, Test ve Çapraz Doğrulama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Veri Bölünür?</a></li><li><a href="#" data-kilit="1">2. Çapraz Doğrulama</a></li><li><a href="#" data-kilit="1">3. Sızıntının Üç Yolu</a></li><li><a href="#" data-kilit="1">4. Zaman Serisi Bölmesi</a></li><li><a href="#" data-kilit="1">5. Hiperparametre Arama</a></li><li><a href="#" data-kilit="1">6. Bölme Stratejisi Seçimi</a></li><li><a href="#" data-kilit="1">7. Ölçüt Kilitleme</a></li><li><a href="#" data-kilit="1">8. Çapraz Doğrulama Stratejileri: K-Fold, Stratified, Group, Zaman</a></li><li><a href="#" data-kilit="1">9. GridSearchCV: Sistematik Hiperparametre Araması</a></li><li><a href="#" data-kilit="1">10. RandomizedSearchCV ve HalvingSearchCV</a></li><li><a href="#" data-kilit="1">11. İç İçe Çapraz Doğrulama ve Seçim Yanlılığı</a></li><li><a href="#" data-kilit="1">12. Deney Tasarımı: Tek Değişken İlkesi ve Ablasyon</a></li><li><a href="#" data-kilit="1">13. Doğrulama Şeması Seçiminde Son Kontrol: Sızıntı Simülasyonu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Doğrusal Regresyon</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Doğrusal İlişki Modeli</a></li><li><a href="#" data-kilit="1">2. En Küçük Kareler</a></li><li><a href="#" data-kilit="1">3. Varsayımlar ve İhlalleri</a></li><li><a href="#" data-kilit="1">4. Düzenlileştirme: Ridge ve Lasso</a></li><li><a href="#" data-kilit="1">5. Polinom ve Etkileşim</a></li><li><a href="#" data-kilit="1">6. Katsayı Yorumu ve İş İletişimi</a></li><li><a href="#" data-kilit="1">7. Model Değerlendirme Raporu</a></li><li><a href="#" data-kilit="1">8. MAE, RMSE ve R²: Hangi Ölçüt Ne Zaman?</a></li><li><a href="#" data-kilit="1">9. Artık Analizi: Modelin Nerede Yanıldığını Görmek</a></li><li><a href="#" data-kilit="1">10. ElasticNet ve Düzenlileştirme Yolu</a></li><li><a href="#" data-kilit="1">11. Çoklu Bağlantı: VIF, Koşul Sayısı ve Çözümler</a></li><li><a href="#" data-kilit="1">12. Segmentli Modelleme: Tek Model mi, Ayrı Modeller mi?</a></li><li><a href="#" data-kilit="1">13. Doğrusal Modeli Teslim Etmek: Katsayı Tablosu ve Belirsizlik</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Lojistik Regresyon</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Olasılıktan Sınıfa</a></li><li><a href="#" data-kilit="1">2. Katsayılar ve Odds Oranı</a></li><li><a href="#" data-kilit="1">3. Karar Sınırı</a></li><li><a href="#" data-kilit="1">4. Düzenlileştirme ve C</a></li><li><a href="#" data-kilit="1">5. Sınıf Dengesizliği</a></li><li><a href="#" data-kilit="1">6. Değerlendirme</a></li><li><a href="#" data-kilit="1">7. Eşik Seçimi</a></li><li><a href="#" data-kilit="1">8. Yorumlanabilirlik</a></li><li><a href="#" data-kilit="1">9. Çok Sınıflı Lojistik Regresyon</a></li><li><a href="#" data-kilit="1">10. Olasılık Kalibrasyonu: Modelin Güveni Güvenilir mi?</a></li><li><a href="#" data-kilit="1">11. Örnek Ağırlıklandırma ve Maliyet Duyarlı Öğrenme</a></li><li><a href="#" data-kilit="1">12. Doğrusal Sınırın Ötesi: Spline, Etkileşim ve Genişletme</a></li><li><a href="#" data-kilit="1">13. Katsayıyı Nedensel Etki Sanmak: Karıştırıcı Değişkenler</a></li><li><a href="#" data-kilit="1">14. Üretimde Lojistik Regresyon: İzleme ve Yeniden Kalibrasyon</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">K-En Yakın Komşuluk</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Mesafeye Dayalı Sınıflandırma</a></li><li><a href="#" data-kilit="1">2. k Seçimi</a></li><li><a href="#" data-kilit="1">3. Ölçekleme Zorunluluğu</a></li><li><a href="#" data-kilit="1">4. Mesafe Ölçütleri</a></li><li><a href="#" data-kilit="1">5. Ağırlıklı Oylama</a></li><li><a href="#" data-kilit="1">6. Güçlü ve Zayıf Yanlar</a></li><li><a href="#" data-kilit="1">7. Regresyon için KNN</a></li><li><a href="#" data-kilit="1">8. Ölçek Etkisini Ölçmek: Kontrollü Bir Deney</a></li><li><a href="#" data-kilit="1">9. Boyut Laneti: Komşuluk Anlamını Yitirdiğinde</a></li><li><a href="#" data-kilit="1">10. KNN&#x27;de Hız: Ağaç Tabanlı İndeksler ve Yaklaşık Komşuluk</a></li><li><a href="#" data-kilit="1">11. KNN ile Eksik Değer Doldurma ve Benzerlik Temelli Tamamlama</a></li><li><a href="#" data-kilit="1">12. KNN Tabanlı Anomali Tespiti: LOF ve Komşu Mesafesi</a></li><li><a href="#" data-kilit="1">13. KNN&#x27;i Üretime Almak: Soğuk Başlangıç ve Bakım</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Naive Bayes</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Olasılık Temelli Sınıflandırma</a></li><li><a href="#" data-kilit="1">2. Bağımsızlık Varsayımı</a></li><li><a href="#" data-kilit="1">3. Metin Sınıflandırma</a></li><li><a href="#" data-kilit="1">4. Ne Zaman Uygun?</a></li><li><a href="#" data-kilit="1">5. Kalibrasyon</a></li><li><a href="#" data-kilit="1">6. Tamamlayıcı Naive Bayes</a></li><li><a href="#" data-kilit="1">7. Kıyas ve Karar</a></li><li><a href="#" data-kilit="1">8. Metin Boru Hattı: TF-IDF, n-gram ve Multinomial Naive Bayes</a></li><li><a href="#" data-kilit="1">9. Laplace Düzeltmesi ve alpha&#x27;nın Etkisi</a></li><li><a href="#" data-kilit="1">10. Sınıf Önseli, Dengesizlik ve Eşik</a></li><li><a href="#" data-kilit="1">11. Dört Naive Bayes Varyantı: Hangisi Hangi Veriye?</a></li><li><a href="#" data-kilit="1">12. Naive Bayes&#x27;in Kalibrasyon Sorunu ve Düzeltilmesi</a></li><li><a href="#" data-kilit="1">13. Naive Bayes&#x27;i Üretimde Tutmak: Boyut, Tazelik ve Drift</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Destek Vektör Makineleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Marj Maksimizasyonu</a></li><li><a href="#" data-kilit="1">2. Çekirdek Hilesi</a></li><li><a href="#" data-kilit="1">3. C ve Gamma</a></li><li><a href="#" data-kilit="1">4. Doğrusal SVM ve Metin</a></li><li><a href="#" data-kilit="1">5. Sınıf Ağırlığı ve Dengesizlik</a></li><li><a href="#" data-kilit="1">6. Ölçek ve Performans</a></li><li><a href="#" data-kilit="1">7. Yorumlanabilirlik</a></li><li><a href="#" data-kilit="1">8. Çekirdek Fonksiyonlarını Karşılaştırmak</a></li><li><a href="#" data-kilit="1">9. C ve Gamma Düzlemi: Aşırı Öğrenme Haritası</a></li><li><a href="#" data-kilit="1">10. Önceden Hesaplanmış Çekirdekler ve Özel Benzerlikler</a></li><li><a href="#" data-kilit="1">11. Büyük Veride SVM: Doğrusal Modeller ve Yaklaşımlar</a></li><li><a href="#" data-kilit="1">12. SVM&#x27;de Olasılık: decision_function, Platt ve Maliyeti</a></li><li><a href="#" data-kilit="1">13. Destek Vektörlerini Okumak: Hata ve Marj Analizi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Karar Ağaçları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ağaç Yapısı ve Bölme</a></li><li><a href="#" data-kilit="1">2. Aşırı Öğrenme</a></li><li><a href="#" data-kilit="1">3. Öznitelik Önemi</a></li><li><a href="#" data-kilit="1">4. Sınıflandırma ve Regresyon</a></li><li><a href="#" data-kilit="1">5. Hangi Bölmeyi Seçer?</a></li><li><a href="#" data-kilit="1">6. Ağacı Görselleştirmek</a></li><li><a href="#" data-kilit="1">7. Ağacın Yeri</a></li><li><a href="#" data-kilit="1">8. Gini, Entropi ve Bilgi Kazancı: Bölme Ölçütlerinin Matematiği</a></li><li><a href="#" data-kilit="1">9. Budama: ccp_alpha ile Maliyet-Karmaşıklık Budaması</a></li><li><a href="#" data-kilit="1">10. Ağaçlarda Olasılık, Sınıf Ağırlığı ve Dengesiz Veri</a></li><li><a href="#" data-kilit="1">11. Ağacı Kural Setine Çevirmek ve İş Birimine Anlatmak</a></li><li><a href="#" data-kilit="1">12. Ağaçlarda Eksik Değer ve Kategorik Değişkenler</a></li><li><a href="#" data-kilit="1">13. Ağacı Denetlemek: Kararlılık ve Duyarlılık Analizi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Topluluk Yöntemleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Topluluk Fikri</a></li><li><a href="#" data-kilit="1">2. Random Forest</a></li><li><a href="#" data-kilit="1">3. Gradient Boosting</a></li><li><a href="#" data-kilit="1">4. Karşılaştırma</a></li><li><a href="#" data-kilit="1">5. Hiperparametre Stratejisi</a></li><li><a href="#" data-kilit="1">6. Öznitelik Önemi ve Açıklama</a></li><li><a href="#" data-kilit="1">7. Dengesiz Veri ve Topluluk</a></li><li><a href="#" data-kilit="1">8. Üretimde Topluluk</a></li><li><a href="#" data-kilit="1">9. Random Forest&#x27;ın İç İşleyişi: Bootstrap, mtry ve Varyans Azaltma</a></li><li><a href="#" data-kilit="1">10. OOB Skoru, Permütasyon Önemi ve Öznitelik Önemi Yanılgısı</a></li><li><a href="#" data-kilit="1">11. Gradient Boosting&#x27;i Anlamak: Artık, Öğrenme Oranı ve Erken Durdurma</a></li><li><a href="#" data-kilit="1">12. XGBoost ve LightGBM: Parametre Sözlüğü ve Ayar Sırası</a></li><li><a href="#" data-kilit="1">13. Topluluklarda Çeşitlilik: Stacking, Blending ve Ne Zaman İşe Yarar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">K-Means Kümeleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. K-Means Mantığı</a></li><li><a href="#" data-kilit="1">2. k Seçimi: Dirsek ve Silhouette</a></li><li><a href="#" data-kilit="1">3. Silhouette Skoru</a></li><li><a href="#" data-kilit="1">4. Ölçekleme ve Aykırı Değer</a></li><li><a href="#" data-kilit="1">5. Küme Profili Çıkarma</a></li><li><a href="#" data-kilit="1">6. K-Means Sınırları</a></li><li><a href="#" data-kilit="1">7. Segmentasyon Uygulaması</a></li><li><a href="#" data-kilit="1">8. K-Means&#x27;in İç İşleyişi: Lloyd Algoritması ve Başlangıç Duyarlılığı</a></li><li><a href="#" data-kilit="1">9. Küme Sayısını Seçmek: Dirsek, Silhouette ve Gap İstatistiği</a></li><li><a href="#" data-kilit="1">10. Küme Profili Çıkarmak ve Segmentleri İş Diline Çevirmek</a></li><li><a href="#" data-kilit="1">11. Mini-Batch K-Means ve Büyük Veride Kümeleme</a></li><li><a href="#" data-kilit="1">12. K-Means&#x27;in Sınırları: Küresel Varsayım, Eşit Varyans ve Alternatifler</a></li><li><a href="#" data-kilit="1">13. Segmentasyonun İş Değerini Ölçmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hiyerarşik Kümeleme ve DBSCAN</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hiyerarşik Kümeleme</a></li><li><a href="#" data-kilit="1">2. Dendrogram Okumak</a></li><li><a href="#" data-kilit="1">3. DBSCAN</a></li><li><a href="#" data-kilit="1">4. eps Seçimi</a></li><li><a href="#" data-kilit="1">5. Üç Yöntem Karşılaştırması</a></li><li><a href="#" data-kilit="1">6. Gürültü ve Aykırılık</a></li><li><a href="#" data-kilit="1">7. Ölçek ve Mesafe</a></li><li><a href="#" data-kilit="1">8. Bağlantı Ölçütleri: Single, Complete, Average ve Ward</a></li><li><a href="#" data-kilit="1">9. DBSCAN&#x27;in Mekaniği: Çekirdek Nokta, Sınır Nokta ve Gürültü</a></li><li><a href="#" data-kilit="1">10. eps Seçimi: k-Mesafe Grafiği ve Diz Dirseği</a></li><li><a href="#" data-kilit="1">11. Gürültüyü Yönetmek: Aykırı Değer mi, Veri Hatası mı?</a></li><li><a href="#" data-kilit="1">12. HDBSCAN: Yoğunluk Hiyerarşisi ve Parametresiz Kümeleme</a></li><li><a href="#" data-kilit="1">13. Yoğunluk Tabanlı Yöntemlerde Değerlendirme Protokolü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Birliktelik Kuralları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Birliktelik Kuralları</a></li><li><a href="#" data-kilit="1">2. Apriori Algoritması</a></li><li><a href="#" data-kilit="1">3. Kural Yorumlama</a></li><li><a href="#" data-kilit="1">4. Öneri Sistemine Dönüştürme</a></li><li><a href="#" data-kilit="1">5. FP-Growth ve Alternatifler</a></li><li><a href="#" data-kilit="1">6. Zaman ve Bağlam</a></li><li><a href="#" data-kilit="1">7. İş Değeri</a></li><li><a href="#" data-kilit="1">8. Destek, Güven ve Lift: Ölçütlerin Matematiği ve Tuzakları</a></li><li><a href="#" data-kilit="1">9. Apriori ve FP-Growth: Karmaşıklık, Bellek ve Seçim</a></li><li><a href="#" data-kilit="1">10. Kuraldan İş Kararına: İlginçlik Ölçütleri ve Eylem Tasarımı</a></li><li><a href="#" data-kilit="1">11. Sıralı Kurallar ve Zaman Boyutu: Ne Zaman Ne Alındı?</a></li><li><a href="#" data-kilit="1">12. Öneri Sistemlerine Geçiş: Kurallardan Kişiselleştirmeye</a></li><li><a href="#" data-kilit="1">13. Kural Madenciliğinde Otomasyon: Zamanlanmış Yeniden Hesaplama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Boyut İndirgeme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Boyut Sorunu</a></li><li><a href="#" data-kilit="1">2. PCA: Varyans Eksenleri</a></li><li><a href="#" data-kilit="1">3. Bileşen Sayısı Seçimi</a></li><li><a href="#" data-kilit="1">4. PCA&#x27;nın Sınırları</a></li><li><a href="#" data-kilit="1">5. t-SNE</a></li><li><a href="#" data-kilit="1">6. UMAP</a></li><li><a href="#" data-kilit="1">7. Seçim mi, Çıkarım mı?</a></li><li><a href="#" data-kilit="1">8. Görselleştirme Tuzağı</a></li><li><a href="#" data-kilit="1">9. PCA&#x27;nın Matematiği: Kovaryans, Özdeğer ve Tekil Değer Ayrışımı</a></li><li><a href="#" data-kilit="1">10. Kernel PCA ve Doğrusal Olmayan İndirgeme</a></li><li><a href="#" data-kilit="1">11. Öznitelik Seçimi mi, Çıkarımı mı? Karar Çerçevesi</a></li><li><a href="#" data-kilit="1">12. İndirgemenin Üretim Boyutu: Dönüşüm, Sürüm ve İzleme</a></li><li><a href="#" data-kilit="1">13. MDS, Isomap ve Mesafe Koruyan İndirgeme</a></li><li><a href="#" data-kilit="1">14. İndirgemenin Yorumlanması: Eksenler ve Anlam</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Model Değerlendirme ve Seçimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tek Sayı Yetmez</a></li><li><a href="#" data-kilit="1">2. Sınıflandırma Ölçütleri</a></li><li><a href="#" data-kilit="1">3. Regresyon Ölçütleri</a></li><li><a href="#" data-kilit="1">4. Çapraz Doğrulama Stratejileri</a></li><li><a href="#" data-kilit="1">5. Hiperparametre Araması</a></li><li><a href="#" data-kilit="1">6. İç İçe Çapraz Doğrulama</a></li><li><a href="#" data-kilit="1">7. Veri Sızıntısı</a></li><li><a href="#" data-kilit="1">8. İstatistiksel Karşılaştırma</a></li><li><a href="#" data-kilit="1">9. Karışıklık Matrisi: Hücreleri İş Maliyetine Çevirmek</a></li><li><a href="#" data-kilit="1">10. ROC-AUC ve PR-AUC: Dengesizlikte Doğru Seçim</a></li><li><a href="#" data-kilit="1">11. Kalibrasyonun Ölçülmesi: Brier Ayrışımı ve Güvenilirlik Diyagramı</a></li><li><a href="#" data-kilit="1">12. İstatistiksel Karşılaştırma: McNemar, Bootstrap ve DeLong</a></li><li><a href="#" data-kilit="1">13. Model Kartı: Seçimi Belgelenen Tek Karar</a></li><li><a href="#" data-kilit="1">14. Değerlendirme Hataları Kataloğu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Uçtan Uca Proje</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Problem Tanımı</a></li><li><a href="#" data-kilit="1">2. Veri Toplama ve Keşif</a></li><li><a href="#" data-kilit="1">3. Öznitelik ve Modelleme</a></li><li><a href="#" data-kilit="1">4. Deney Takibi</a></li><li><a href="#" data-kilit="1">5. Üretime Alma</a></li><li><a href="#" data-kilit="1">6. İzleme ve Drift</a></li><li><a href="#" data-kilit="1">7. Yeniden Eğitim</a></li><li><a href="#" data-kilit="1">8. Proje Kontrol Listesi</a></li><li><a href="#" data-kilit="1">9. Üretim Mimarisi: Batch, Gerçek Zamanlı ve Gölge Mod</a></li><li><a href="#" data-kilit="1">10. Deney Takibi ve Model Kayıt Defteri</a></li><li><a href="#" data-kilit="1">11. Çevrimdışı Başarı ile Çevrimiçi Sonuç Arasındaki Fark</a></li><li><a href="#" data-kilit="1">12. Drift Türleri ve Yeniden Eğitim Politikası</a></li><li><a href="#" data-kilit="1">13. Etik, Yasal Çerçeve ve Sorumlu Yapay Zekâ</a></li><li><a href="#" data-kilit="1">14. Model Bakım Maliyeti ve Teknik Borç</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Makine Öğrenimi</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

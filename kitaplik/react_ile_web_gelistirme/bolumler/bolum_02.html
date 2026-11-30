@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 2 — Kurulum ve Araçlar | React ile Web Geliştirme</title>
+<meta name="description" content="Node.js ve npm'i, Vite proje iskeletini, betikleri, bağımlılık yönetimini ve ortam değişkenlerini inceliyoruz."/>
+<meta name="author" content="React ile Web Geliştirme"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/react_ile_web_gelistirme.epub" data-pdf="../indir/react_ile_web_gelistirme.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">React ile Web Geliştirme</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Kurulum ve Araçlar</h1>
+<p class="bolum-baslik__ozet">Node.js ve npm'i, Vite proje iskeletini, betikleri, bağımlılık yönetimini ve ortam değişkenlerini inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Node sürümünü kontrol edip sabitleyebilecek,</li>
+<li>Vite projesinin dosyalarını tanıyabilecek,</li>
+<li>npm betiklerini yazıp çalıştırabilecek,</li>
+<li>Bağımlılıkları doğru bölmeye yazabilecek,</li>
+<li>Ortam değişkenlerini güvenli biçimde kullanabilecek,</li>
+<li>Şablonu temizleyip ilk sayfayı kurabilecek.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Node.js ve npm</h2>
+
+<p>React projesi, tarayıcıya gitmeden önce derlenir. Bu iş için Node.js çalışma zamanı ve npm paket
+yöneticisi gerekir. <a href="../dipnotlar.html#dn-05" class="footnote-ref" id="ref-dn-05">[5]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kontrol.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>node --version      <span class="com"># v20.x veya üzeri</span>
+npm --version       <span class="com"># 10.x</span>
+
+<span class="com"># sürüm yöneticisi kullanmak (önerilir)</span>
+<span class="com"># nvm-windows, fnm veya volta</span></code></pre>
+</div>
+</div>
+<h3>Neden sürüm sabitlenir?</h3>
+<p>Ekipte herkesin aynı Node sürümünü kullanması, “bende çalışıyor” sorununu azaltır.
+<code>.nvmrc</code> veya <code>package.json</code> içindeki <code>engines</code> alanı bunu belgeler.</p>
+
+</section>
+
+<section id="konu-2">
+<h2>2. Proje İskeleti</h2>
+
+<p>Vite şablonu, çalışan en küçük React uygulamasını üretir. Dosyaları tanımak, ilk değişikliği
+güvenle yapmayı sağlar. <a href="../dipnotlar.html#dn-06" class="footnote-ref" id="ref-dn-06">[6]</a></p>
+<figure id="sekil-2-1">
+<img src="../gorseller/sekil_2_1.svg" alt="Vite tabanlı React proje iskeleti." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.1.</strong> Giriş dosyası, kaynak klasörü ve yapılandırma dosyaları.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dosyalar.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>index.html        &lt;div id=<span class="str">"root"</span>&gt;&lt;/div&gt; barındırır
+src/main.jsx      React<span class="str">'i root'</span>a bağlar
+src/App.jsx       kök bileşen
+vite.config.js    eklentiler, sunucu ayarları
+package.json      bağımlılıklar ve betikler</code></pre>
+</div>
+</div>
+<h3>index.html neden src'de değil?</h3>
+<p>Vite, HTML dosyasını giriş noktası kabul eder. Bu yüzden proje kökünde durur ve modül betiğini
+içerir.</p>
+
+</section>
+
+<section id="konu-3">
+<h2>3. npm Betikleri</h2>
+
+<p>Geliştirme, derleme ve önizleme komutları <code>package.json</code> içinde tanımlanır. Herkes aynı
+komutları kullanır. <a href="../dipnotlar.html#dn-07" class="footnote-ref" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-2">
+<img src="../gorseller/sekil_2_2.svg" alt="npm betikleri." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.2.</strong> Kurulum, geliştirme ve derleme komutlarının akışı.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">package.json</span>
+<span class="ide-dil">JSON</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>{
+  <span class="str">"scripts"</span>: {
+    <span class="str">"dev"</span>: <span class="str">"vite"</span>,
+    <span class="str">"build"</span>: <span class="str">"vite build"</span>,
+    <span class="str">"preview"</span>: <span class="str">"vite preview"</span>,
+    <span class="str">"lint"</span>: <span class="str">"eslint src"</span>,
+    <span class="str">"test"</span>: <span class="str">"vitest run"</span>
+  }
+}</code></pre>
+</div>
+</div>
+<h3>CI aynı betikleri kullanır</h3>
+<p>Sunucu hattında farklı komut çalıştırmak, yerelde geçen testin sunucuda farklı davranmasına yol
+açar. Tek kaynak: <code>package.json</code>.</p>
+
+</section>
+
+<section id="konu-4">
+<h2>4. Bağımlılık Yönetimi</h2>
+
+<p>Her paket doğru bölmeye yazılmalıdır. Yanlış bölme, üretim paketini şişirir veya çalışma anında
+modül bulunamamasına yol açar. <a href="../dipnotlar.html#dn-08" class="footnote-ref" id="ref-dn-08">[8]</a></p>
+<figure id="sekil-2-3">
+<img src="../gorseller/sekil_2_3.svg" alt="package.json bağımlılık bölümleri." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 2.3.</strong> Dört bağımlılık türü ve üretimde gereklilikleri.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bagimlilik.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>npm <span class="kw">install</span> react-router-dom     <span class="com"># dependencies</span>
+npm <span class="kw">install</span> -D vitest            <span class="com"># devDependencies</span>
+
+<span class="com"># kilit dosyası commit edilir</span>
+package-lock.json</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>node_modules</code> klasörünü sürüm kontrolüne eklemek, depoyu hızla şişirir ve platform
+farklarını taşır. <code>package-lock.json</code> commit edilir, <code>node_modules</code> edilmez.</p>
+</div>
+
+</section>
+
+<section id="konu-5">
+<h2>5. Ortam Değişkenleri</h2>
+
+<p>API adresleri ve anahtarlar koda gömülmez. Vite, <code>VITE_</code> önekiyle başlayan değişkenleri
+tarayıcı paketine taşır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">env.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code># .env.local
+<span class="num">VITE_API_URL</span>=http://localhost:<span class="num">8000</span>
+
+# kodda
+const url = <span class="kontrol">import</span>.meta.env.<span class="num">VITE_API_URL</span>;</code></pre>
+</div>
+</div>
+<h3>Gizli anahtar uyarısı</h3>
+<p>Tarayıcıya giden her değer okunabilir. <code>VITE_</code> önekli bir değişkene veritabanı şifresi
+yazmak, onu herkese açık etmek demektir.</p>
+
+</section>
+
+<section id="konu-6">
+<h2>6. İlk Sayfa ve Yapılandırma</h2>
+
+<p>Şablonu kendi projenize çevirirken gereksiz dosyaları silmek, ilk adımdır. Sonra başlık, düzen ve
+ilk bileşen eklenir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">App.jsx</span>
+<span class="ide-dil">JSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">export</span> <span class="kw">default</span> <span class="kw">function</span> App() {
+  <span class="kontrol">return</span> (
+    &lt;main className=<span class="str">"kapsayici"</span>&gt;
+      &lt;h1&gt;Görev Listesi&lt;/h1&gt;
+      &lt;GorevFormu /&gt;
+      &lt;GorevListesi /&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Şablonu olduğu gibi bırakmak, ilk gün “hangi dosya ne yapıyor?” sorusunu doğurur. Kurulumdan
+sonra beş dakika ayırıp kullanılmayan dosyaları silin ve <code>App.jsx</code> içeriğini tek bir
+başlıkla değiştirin.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Ekip kurulumu</p>
+<p>Bir ajans, her projede farklı Node sürümü ve farklı klasör düzeni kullanıyordu. Yeni geliştirici
+ilk gün ortalama 5 saat kaybediyordu.</p>
+<p>Teknoloji lideri <strong>Kerem Şahin</strong> bir başlangıç şablonu hazırladı: sabit Node sürümü,
+tek komutla çalışan betikler, hazır lint ve test yapılandırması.</p>
+<p><strong>Sonuç:</strong> Kurulum süresi 5 saatten 40 dakikaya indi; ilk gün açılan hata
+biletleri %70 azaldı. Kerem'in notu: “Kurulum, ilk izlenimdir.”</p>
+</div>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Vite 6 Yapılandırması ve Derleme Hattı</h2>
+
+<p>Vite, geliştirme ve üretim için iki farklı hat çalıştırır. Geliştirme sunucusu dosyaları dönüştürüp tarayıcıya yerel ES modülleri olarak sunar; bu sayede tüm uygulamayı paketlemeden saniyeler içinde açılır. Üretim derlemesinde ise Rollup devreye girer, modüller ağaç sallama ile elenir, küçültülür ve parçalara ayrılır. Bu ikili yapı, geliştirme hızıyla üretim çıktısının farklı gereksinimlerini aynı araçta karşılar. Ancak farkı bilmemek, “geliştirmede çalışıyordu” türündeki hataların en yaygın kaynağıdır.</p>
+
+<p>Yapılandırma dosyası <code>vite.config.ts</code> içinde <code>defineConfig</code> ile tanımlanır. Tip desteği sayesinde geçersiz alan adları editörde işaretlenir; bu, sürüm yükseltmelerinde yapılandırmanın sessizce bozulmasını önler. Tipik bir kurumsal yapılandırmada yol takma adı, geliştirme proxy'si, derleme hedefi ve kaynak haritası ayarları bulunur. Bu ayarların her biri, farklı bir geliştirici acısını çözer.</p>
+
+<div class="kod-blok" id="vite_config_ts">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">vite.config.ts</span>
+<span class="ide-dil">TypeScript</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="kontrol">import</span> { defineConfig } <span class="kontrol">from</span> <span class="str">"vite"</span>;
+<span class="kontrol">import</span> react <span class="kontrol">from</span> <span class="str">"@vitejs/plugin-react"</span>;
+<span class="kontrol">import</span> path <span class="kontrol">from</span> <span class="str">"node:path"</span>;
+
+<span class="kw">export default</span> <span class="fn">defineConfig</span>(({ mode }) =&gt; ({
+  plugins: [<span class="fn">react</span>()],
+  resolve: {
+    alias: {
+      <span class="str">"@"</span>: path.<span class="fn">resolve</span>(__dirname, <span class="str">"src"</span>),
+    },
+  },
+  server: {
+    port: <span class="num">5173</span>,
+    proxy: {
+      <span class="str">"/api"</span>: {
+        target: <span class="str">"http://localhost:3001"</span>,
+        changeOrigin: <span class="kw">true</span>,
+      },
+    },
+  },
+  build: {
+    target: <span class="str">"es2022"</span>,
+    sourcemap: mode !== <span class="str">"production"</span>,
+    chunkSizeWarningLimit: <span class="num">500</span>,
+  },
+}));</code></pre>
+</div>
+</div>
+
+<p><code>resolve.alias</code> girdisi, derin klasör yollarını kısaltır. <code>../../../bilesenler/Buton</code> yerine <code>@/bilesenler/Buton</code> yazmak, dosya taşındığında import yollarının kırılmasını azaltır. Ancak bu takma adın TypeScript tarafında da tanımlanması gerekir; aksi hâlde Vite derlemesi başarılı olurken editör kırmızı çizgi gösterir. İki yapılandırmanın aynı gerçeği anlatması, bu tür araç eşleştirmelerinin temel kuralıdır.</p>
+
+<p><code>server.proxy</code> ayarı, geliştirme sırasında tarayıcının aynı kaynak politikasını aşmak için kullanılır. Uygulama <code>/api</code> adresine istek atar; Vite bu isteği arka plandaki sunucuya iletir. Böylece tarayıcı açısından istek kendi kaynağına yapılmış olur ve CORS başlıklarına ihtiyaç kalmaz. <code>changeOrigin</code> seçeneği, iletilen isteğin <code>Host</code> başlığını hedefe göre değiştirir; sanal alan adı kullanan arka uçlarda gereklidir. Bu proxy yalnızca geliştirme içindir; üretimde aynı yönlendirme ters vekil sunucuda tanımlanmalıdır.</p>
+
+<p>Derleme hedefi, çıktının hangi tarayıcı sürümlerinde çalışacağını belirler. <code>es2022</code> hedefi, modern tarayıcıları hedefleyip gereksiz dönüşümleri azaltır. Kurumsal bir ortamda eski tarayıcı zorunluysa hedef düşürülür, ancak paket boyutu artar. Hangi tarayıcıların destekleneceği bir mühendislik kararı değil, ürün ve sözleşme kararıdır; bu karar yazılı olmadıkça her geliştirici farklı varsayım yapar.</p>
+
+<h3>Ortam değişkenleri ve modlar</h3>
+
+<p>Vite, <code>.env</code>, <code>.env.local</code>, <code>.env.production</code> gibi dosyaları mode göre yükler. Yalnızca <code>VITE_</code> öneki taşıyan değişkenler istemci paketine girer. Bu önek bir güvenlik sınırı değil, bir işaretçidir: pakete giren her değer tarayıcıda okunabilir. API anahtarı, veritabanı parolası veya gizli jeton kesinlikle istemci değişkeni olmamalıdır. Gizli değerler sunucuda kalır; istemci yalnızca genel yapılandırmayı görür.</p>
+
+<div class="kod-blok" id="env_kullanimi_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">env.ts</span>
+<span class="ide-dil">TypeScript</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="kw">interface</span> <span class="type">UygulamaEnv</span> {
+  apiUrl: <span class="type">string</span>;
+  surum: <span class="type">string</span>;
+}
+
+<span class="kw">function</span> <span class="fn">zorunlu</span>(anahtar: <span class="type">string</span>, deger: <span class="type">string</span> | <span class="kw">undefined</span>): <span class="type">string</span> {
+  <span class="kontrol">if</span> (!deger) {
+    <span class="kontrol">throw new</span> <span class="type">Error</span>(<span class="str">`Eksik ortam değişkeni: ${anahtar}`</span>);
+  }
+  <span class="kontrol">return</span> deger;
+}
+
+<span class="kw">export const</span> env: <span class="type">UygulamaEnv</span> = {
+  apiUrl: <span class="fn">zorunlu</span>(<span class="str">"VITE_API_URL"</span>, import.meta.env.VITE_API_URL),
+  surum: import.meta.env.VITE_SURUM ?? <span class="str">"0.0.0"</span>,
+};</code></pre>
+</div>
+</div>
+
+<p>Bu küçük modül, eksik değişkeni uygulamanın derinliklerinde <code>undefined</code> olarak görmek yerine açılışta anlaşılır bir hata ile durdurur. Hata mesajı hangi değişkenin eksik olduğunu söyler; dağıtım sırasında bu bilgi dakikalar kazandırır. <code>import.meta.env</code> tipleri varsayılan olarak <code>any</code> benzeri genişliktedir; <code>src/vite-env.d.ts</code> içinde arayüz genişletmesi yaparak kendi değişkenlerinizi tipleyebilirsiniz.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.1 — Geliştirme ve üretim hattı farkları</caption>
+<thead><tr><th>Konu</th><th>Geliştirme</th><th>Üretim</th></tr></thead>
+<tbody>
+<tr><td>Modül sunumu</td><td>Tarayıcıya yerel ESM</td><td>Rollup ile paketlenmiş</td></tr>
+<tr><td>Dönüşüm</td><td>İstenen dosya anında</td><td>Tüm grafik baştan</td></tr>
+<tr><td>Kaynak haritası</td><td>Varsayılan açık</td><td>Ayara bağlı</td></tr>
+<tr><td>Ortam dosyası</td><td><code>.env.development</code></td><td><code>.env.production</code></td></tr>
+<tr><td>Hata mesajları</td><td>Ayrıntılı, okunur</td><td>Kısaltılmış</td></tr>
+<tr><td>StrictMode</td><td>Çift çağrı denetimi</td><td>Tek çağrı</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata — Proxy'yi üretim çözümü sanmak</p>
+<p><code>server.proxy</code> yalnızca <code>vite dev</code> sürecinde çalışır. Üretim paketinde böyle bir yönlendirme yoktur; <code>/api</code> isteği doğrudan statik sunucuya gider ve 404 döner. Üretimde ters vekil (Nginx, Caddy, platform yönlendirmesi) yapılandırılmalı veya istemci doğrudan tam adrese istek atmalıdır.</p>
+</div>
+
+<p>Kaynak haritası üretimi bir denge kararıdır. Hata izleme servisine yüklenen gizli kaynak haritaları, üretim kodunu okunur hâle getirir ama kaynak kodu da açığa çıkarır. Yaygın yaklaşım, haritayı ayrı üretip yalnızca hata izleme servisine yüklemek, genel erişime kapatmaktır. <code>build.sourcemap: "hidden"</code> seçeneği haritayı üretir ancak paket sonuna yorum satırı eklemez. Böylece tarayıcı geliştirici araçları haritayı otomatik bulamaz.</p>
+
+<h3>Parça bölme ve önbellek</h3>
+
+<p>Büyük bir uygulamada tüm kodu tek dosyaya koymak, küçük bir değişiklikte kullanıcıya megabaytlarca veriyi yeniden indirtir. Rollup, dinamik <code>import</code> çağrılarını otomatik olarak ayrı parçaya böler. Satıcı kütüphanelerini ayrı parçada tutmak da yaygındır; ancak elle parça tanımlamak, bağımlılık grafiğini bozabilir ve gereksiz istek üretebilir. Ölçüm yapmadan <code>manualChunks</code> yazmak, çoğu projede kazandırdığından fazlasını kaybettirir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Yapılandırma kontrol listesi</p>
+<ul>
+<li><code>resolve.alias</code> ile <code>tsconfig</code> yolları aynı mı?</li>
+<li>Geliştirme proxy hedefi ortam değişkeninden mi okunuyor?</li>
+<li>Üretimde gizli anahtar istemci paketine sızmıyor mu?</li>
+<li>Kaynak haritası politikası belirlendi mi?</li>
+<li>Alt dizinde yayın için <code>base</code> ayarlandı mı?</li>
+<li>Derleme hedefi desteklenen tarayıcılarla uyumlu mu?</li>
+</ul>
+</div>
+
+<p>Bu ayarların tümü sürüm kontrolünde yaşamalı, makineye özel yollar veya gizli değerler dosyaya yazılmamalıdır. Ortama özel farklar <code>.env</code> dosyaları ve modlarla yönetilir; böylece aynı yapılandırma her ortamda okunabilir kalır.</p>
+
+</section>
+
+<section id="konu-8">
+<h2>8. TypeScript ve Kod Kalitesi Araçları</h2>
+
+<p>Bir React projesinde TypeScript yapılandırması, derleyicinin ne kadar katı davranacağını belirler. Vite şablonu üç dosyalı bir düzen üretir: kök <code>tsconfig.json</code> yalnızca referansları tutar, <code>tsconfig.app.json</code> uygulama kodunu, <code>tsconfig.node.json</code> ise yapılandırma dosyalarını denetler. Bu ayrım, tarayıcı kodunun Node.js tiplerini yanlışlıkla görmesini engeller. Örneğin uygulama kodunda <code>process.env</code> yazmak derleme hatası verir; doğru yol <code>import.meta.env</code> kullanmaktır.</p>
+
+<p>Katılık ayarları kademeli açılmalıdır. <code>strict</code> ana bayrağı açtığında <code>null</code> ve <code>undefined</code> denetimi devreye girer; bu tek başına hataların büyük bölümünü yakalar. <code>noUncheckedIndexedAccess</code> ise dizi ve nesne erişimlerinin sonucuna <code>undefined</code> ekler. Bu ayar başlangıçta yüzlerce hata üretebilir; ancak gerçek bir riski görünür kılar. Yeni projede açık, mevcut projede kademeli geçiş mantıklıdır.</p>
+
+<div class="kod-blok" id="tsconfig_app_json">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tsconfig.app.json</span>
+<span class="ide-dil">JSON</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code>{
+  <span class="str">"compilerOptions"</span>: {
+    <span class="str">"target"</span>: <span class="str">"ES2022"</span>,
+    <span class="str">"lib"</span>: [<span class="str">"ES2022"</span>, <span class="str">"DOM"</span>, <span class="str">"DOM.Iterable"</span>],
+    <span class="str">"module"</span>: <span class="str">"ESNext"</span>,
+    <span class="str">"moduleResolution"</span>: <span class="str">"bundler"</span>,
+    <span class="str">"jsx"</span>: <span class="str">"react-jsx"</span>,
+    <span class="str">"strict"</span>: <span class="kw">true</span>,
+    <span class="str">"noUncheckedIndexedAccess"</span>: <span class="kw">true</span>,
+    <span class="str">"noUnusedLocals"</span>: <span class="kw">true</span>,
+    <span class="str">"noUnusedParameters"</span>: <span class="kw">true</span>,
+    <span class="str">"verbatimModuleSyntax"</span>: <span class="kw">true</span>,
+    <span class="str">"noEmit"</span>: <span class="kw">true</span>,
+    <span class="str">"baseUrl"</span>: <span class="str">"."</span>,
+    <span class="str">"paths"</span>: { <span class="str">"@/*"</span>: [<span class="str">"./src/*"</span>] }
+  },
+  <span class="str">"include"</span>: [<span class="str">"src"</span>]
+}</code></pre>
+</div>
+</div>
+
+<p><code>verbatimModuleSyntax</code>, tip importları ile değer importlarını ayırmayı zorunlu kılar. <code>import type { Urun }</code> yazılmadığında derleyici uyarır. Bunun pratik faydası, tip importlarının üretim paketine sızmaması ve modül yan etkilerinin öngörülebilir olmasıdır. <code>moduleResolution: "bundler"</code> ayarı, Vite gibi paketleyicilerin uzantısız importları çözmesine uygun davranır; klasik Node çözümlemesiyle karıştırılmamalıdır.</p>
+
+<h3>ESLint 9 ve düz yapılandırma</h3>
+
+<p>ESLint 9 ile birlikte düz yapılandırma (<em>flat config</em>) varsayılan hâle geldi. Tek bir <code>eslint.config.js</code> dosyası, eklentileri ve kuralları bir dizi içinde tanımlar. Eski <code>.eslintrc</code> dosyalarındaki iç içe geçmiş <code>extends</code> zinciri yerini açık ve okunabilir bir listeye bıraktı. React projelerinde hooks kuralları ve yeni JSX dönüşümü için gerekli ayarlar bu dosyada toplanır.</p>
+
+<div class="kod-blok" id="eslint_config_js">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">eslint.config.js</span>
+<span class="ide-dil">JavaScript</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33</div>
+<pre><code><span class="kontrol">import</span> js <span class="kontrol">from</span> <span class="str">"@eslint/js"</span>;
+<span class="kontrol">import</span> globals <span class="kontrol">from</span> <span class="str">"globals"</span>;
+<span class="kontrol">import</span> tseslint <span class="kontrol">from</span> <span class="str">"typescript-eslint"</span>;
+<span class="kontrol">import</span> reactHooks <span class="kontrol">from</span> <span class="str">"eslint-plugin-react-hooks"</span>;
+<span class="kontrol">import</span> reactRefresh <span class="kontrol">from</span> <span class="str">"eslint-plugin-react-refresh"</span>;
+
+<span class="kw">export default</span> tseslint.<span class="fn">config</span>(
+  { ignores: [<span class="str">"dist"</span>, <span class="str">"coverage"</span>] },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    files: [<span class="str">"**/*.{ts,tsx}"</span>],
+    languageOptions: {
+      ecmaVersion: <span class="num">2022</span>,
+      globals: globals.browser,
+    },
+    plugins: {
+      <span class="str">"react-hooks"</span>: reactHooks,
+      <span class="str">"react-refresh"</span>: reactRefresh,
+    },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      <span class="str">"react-refresh/only-export-components"</span>: [
+        <span class="str">"warn"</span>,
+        { allowConstantExport: <span class="kw">true</span> },
+      ],
+      <span class="str">"@typescript-eslint/no-unused-vars"</span>: [
+        <span class="str">"error"</span>,
+        { argsIgnorePattern: <span class="str">"^_"</span> },
+      ],
+    },
+  }
+);</code></pre>
+</div>
+</div>
+
+<p><code>react-hooks</code> eklentisinin iki temel kuralı vardır: hook'ları yalnızca bileşen veya hook gövdesinde çağırmak ve bağımlılık dizisini eksiksiz vermek. Bu kurallar, çalışma anında ortaya çıkan ve nedeni zor bulunan hataları derleme zamanına taşır. Kuralı devre dışı bırakmak yerine, uyarının işaret ettiği tasarım sorununu çözmek gerekir; çoğu zaman çözüm bir değeri bileşen dışına taşımak veya güncelleyici fonksiyon kullanmaktır.</p>
+
+<p><code>react-refresh/only-export-components</code> kuralı, sıcak yenilemenin doğru çalışması için dosyanın yalnızca bileşen dışa aktarmasını ister. Bir dosyada hem bileşen hem sabit dışa aktarılırsa, geliştirme sırasında tam sayfa yenilemesi tetiklenebilir. Uyarı ölümcül değildir; ancak sabitleri ayrı modüle taşımak hem bu uyarıyı hem de bağımlılık döngülerini azaltır.</p>
+
+<h3>Biçimlendirme ve editör uyumu</h3>
+
+<p>ESLint doğruluk kurallarını, Prettier ise biçimlendirmeyi üstlenir. İkisini aynı işi yapmaya zorlamak, çelişen kurallar ve gürültülü uyarılar üretir. ESLint'in biçim kurallarını kapatan <code>eslint-config-prettier</code> paketi bu çakışmayı giderir. Prettier ayarları depoya eklenmeli ve editörde kaydetmede biçimlendirme açılmalıdır; aksi hâlde her geliştirici farklı biçim üretir ve kod incelemesi anlamsız diff'lerle dolar.</p>
+
+<p>Sürekli tümleştirme hattında üç komut yeterlidir: tip denetimi, lint ve derleme. <code>tsc --noEmit</code> tip hatalarını, <code>eslint .</code> kural ihlallerini, <code>vite build</code> ise gerçek paketin üretilebildiğini doğrular. Bu üç adım, yerelde çalışan kodun sunucuda da derleneceğinin en ucuz güvencesidir. Testler ayrı bir adım olarak eklenir; ancak tip ve lint adımları testlerden önce çalıştırılarak daha hızlı geri bildirim alınır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.2 — TypeScript katılık bayrakları</caption>
+<thead><tr><th>Bayrak</th><th>Ne yapar</th><th>Ne zaman açılır</th></tr></thead>
+<tbody>
+<tr><td><code>strict</code></td><td>Null denetimi ve örtük any yasağı</td><td>Her yeni projede</td></tr>
+<tr><td><code>noUncheckedIndexedAccess</code></td><td>Dizi erişimine undefined ekler</td><td>Veri yoğun kodda</td></tr>
+<tr><td><code>exactOptionalPropertyTypes</code></td><td>undefined ile eksik alanı ayırır</td><td>API tiplerinde</td></tr>
+<tr><td><code>noUnusedLocals</code></td><td>Kullanılmayan değişkeni hata yapar</td><td>Yeni projede</td></tr>
+<tr><td><code>verbatimModuleSyntax</code></td><td>Tip importunu zorunlu kılar</td><td>Paketleyici kullanılıyorsa</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata — <code>skipLibCheck</code> ile her şeyi susturmak</p>
+<p><code>skipLibCheck</code> yalnızca bağımlılık tip dosyalarındaki çakışmaları bastırır; kendi kodunuzdaki hataları gizlemez. Yine de her tip hatasında bu bayrağa sığınmak, kütüphane sürüm uyumsuzluklarının görünmez kalmasına yol açar. Önce hatanın kaynağını okuyun; çoğu zaman çözüm bir paketi güncellemek veya iki tip sürümünü hizalamaktır.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kalite hattı kontrol listesi</p>
+<ul>
+<li><code>tsc --noEmit</code> hatasız geçiyor mu?</li>
+<li>Lint uyarıları sıfıra indirildi mi, yoksa bilinçli olarak mı bastırıldı?</li>
+<li>Prettier ve ESLint çakışmıyor mu?</li>
+<li>Yol takma adı hem Vite hem TypeScript tarafında tanımlı mı?</li>
+<li>CI aynı Node.js sürümünü mü kullanıyor?</li>
+</ul>
+</div>
+
+</section>
+
+<section id="konu-9">
+<h2>9. Paket Yönetimi ve Tedarik Zinciri Güvenliği</h2>
+
+<p>Bir React projesi, doğrudan yazdığınız onlarca satırın yanında yüzlerce dolaylı paket çalıştırır. <code>npm ls --all</code> çıktısı, küçük bir uygulamada bile yüzlerce düğüm gösterebilir. Bu bağımlılık grafiği, güvenlik açıklarının ve sürüm çakışmalarının ana kaynağıdır. Paket yönetimini “kur ve unut” olarak ele almak, aylar sonra nedeni anlaşılmayan derleme hatalarına ve güvenlik açıklarına davetiye çıkarır.</p>
+
+<p>Sürüm numaraları anlamsal sürümleme kuralına göre üç parçadan oluşur: ana, küçük, yama. <code>^1.4.2</code> yazımı, <code>1.x.x</code> aralığındaki en yeni sürüme izin verir; <code>~1.4.2</code> ise yalnızca <code>1.4.x</code> yamalarını kabul eder. React gibi olgun kütüphanelerde küçük sürümler genellikle geriye uyumludur; ancak her paket bu sözü tutmaz. Kilit dosyası (<code>package-lock.json</code>) tam sürümleri sabitlediği için, depoya commit edilmelidir. Kilit dosyası olmadan iki geliştirici farklı sürümlerle çalışır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.3 — Paket komutlarının karşılaştırması</caption>
+<thead><tr><th>Komut</th><th>Ne yapar</th><th>Ne zaman</th></tr></thead>
+<tbody>
+<tr><td><code>npm install</code></td><td>Kilit dosyasını güncelleyebilir</td><td>Bağımlılık eklerken</td></tr>
+<tr><td><code>npm ci</code></td><td>Kilit dosyasına birebir uyar</td><td>CI ve dağıtımda</td></tr>
+<tr><td><code>npm update</code></td><td>Aralıktaki en yeni sürümlere çıkar</td><td>Planlı bakımda</td></tr>
+<tr><td><code>npm audit</code></td><td>Bilinen açıkları listeler</td><td>Her sürüm öncesi</td></tr>
+<tr><td><code>npm outdated</code></td><td>Geri kalan sürümleri gösterir</td><td>Aylık bakımda</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><code>npm ci</code> komutu, <code>node_modules</code> klasörünü silip kilit dosyasındaki sürümleri baştan kurar. Kilit dosyasıyla <code>package.json</code> uyuşmuyorsa hata verir. Bu katılık, sürekli tümleştirme ortamında istenen davranıştır: üretime giden paket, geliştiricinin yerelde gördüğüyle aynı olmalıdır. <code>npm install</code> ise yeni paket eklerken kilit dosyasını günceller; CI'da kullanılması sürüm kaymasına yol açabilir.</p>
+
+<h3>Bağımlılık türlerini doğru seçmek</h3>
+
+<p><code>dependencies</code> çalışma anında gereken paketleri, <code>devDependencies</code> ise yalnızca geliştirme ve derleme sırasında gereken araçları tutar. Test kütüphanesi, lint aracı ve tip paketleri geliştirme bağımlılığıdır; üretim paketine girmez. Bir kütüphaneyi yanlış kategoriye koymak, paket boyutunu şişirebilir veya dağıtımda eksik modül hatasına yol açabilir. Karar ölçütü, paketin çalışma anında tarayıcıda çalışıp çalışmadığıdır.</p>
+
+<p><code>peerDependencies</code> ise paketin ana projeden beklediği sürümleri bildirir. Bir React bileşen kütüphanesi, React'i kendi bağımlılığı olarak kurmaz; projede hangi React sürümü varsa onu kullanır. Bu sayede uygulamada iki farklı React kopyası oluşmaz. İki React kopyası, hook'ların “geçersiz hook çağrısı” hatası vermesinin en yaygın nedenlerinden biridir; <code>npm ls react</code> ile hızlıca kontrol edilebilir.</p>
+
+<p>Bir paketi projeye eklemeden önce üç soru sorulmalıdır. Paket gerçekten gerekiyor mu, yoksa yirmi satırlık bir fonksiyon yeterli mi? Bakımı sürüyor mu; son sürüm ne zaman yayımlandı? Lisansı kurumsal kullanıma uygun mu? Bu üç soru, bağımlılık sayısını düşük tutar. Az bağımlılık, yalnızca güvenlik değil, derleme hızı ve paket boyutu açısından da avantajdır.</p>
+
+<h3>Güvenlik ve güncelleme disiplini</h3>
+
+<p><code>npm audit</code> çıktısı, bilinen açıkları önem derecesine göre listeler. Ancak her uyarı acil değildir; açığın kullanılabilir olması, o kod yolunun uygulamada gerçekten çalışmasına bağlıdır. Yine de yüksek önem dereceli açıklar sürüm öncesi kapatılmalıdır. <code>npm audit fix</code> otomatik yükseltme yapar; büyük sürüm atlamaları gerektiğinde davranış değişikliklerini test etmek gerekir. Otomatik düzeltmeyi körü körüne çalıştırmak, çalışan bir uygulamayı bozabilir.</p>
+
+<p>Tedarik zinciri saldırıları, güvenilir görünen bir paketin ele geçirilmesiyle gerçekleşir. Son yıllarda yaygınlaşan saldırı yöntemi, kurulum sırasında çalışan betiklerle ortam değişkenlerini dışarı sızdırmaktır. Bunu azaltmanın somut yolları vardır: <code>npm ci --ignore-scripts</code> ile kurulum betiklerini atlamak, yeni paket sürümlerini otomatik değil gözden geçirerek almak, kilit dosyası değişikliklerini kod incelemesinde ayrıca ele almak. Kurumsal ortamda özel kayıt defteri ve paket imzası doğrulaması da değerlendirilebilir.</p>
+
+<div class="kod-blok" id="npm_guvenlik_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bakim.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="com"># kilit dosyasına birebir kurulum</span>
+npm ci
+
+<span class="com"># bilinen açıkları listele</span>
+npm audit --omit=dev
+
+<span class="com"># geri kalan sürümleri gör</span>
+npm outdated
+
+<span class="com"># React kopyası tek mi?</span>
+npm ls react
+
+<span class="com"># paket boyutu raporu</span>
+npm run build &amp;&amp; npx vite-bundle-visualizer</code></pre>
+</div>
+</div>
+
+<p>Güncelleme stratejisi takvime bağlanmalıdır. Aylık bir bakım penceresinde yama ve küçük sürümler toplu alınır; ana sürüm yükseltmeleri ayrı bir iş olarak planlanır. Her yükseltmede değişiklik günlüğü okunur, testler çalıştırılır ve paket boyutu karşılaştırılır. Otomatik bağımlılık botları bu süreci hızlandırır; ancak botun açtığı her birleştirme isteği yeşil testle birlikte insan gözüyle de onaylanmalıdır.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Sürüm kayması</p>
+<p>Ankara'da bir kamu kurumuna teslim edilen panelde, geliştirme makinesinde çalışan uygulama sunucuda beyaz ekran veriyordu. Hata günlüğünde “iki farklı React kopyası” uyarısı vardı.</p>
+<p>Ekip lideri <strong>Mert Doğan</strong>, kilit dosyasının depoya eklenmediğini fark etti. Bir geliştirici React 19.0, diğeri 19.1 kurmuş; araya giren bir bileşen kütüphanesi ise React 18'i eş bağımlılık olarak istiyordu. <code>npm ci</code> ile temiz kurulum yapıldı, <code>overrides</code> alanıyla tek sürüm sabitlendi.</p>
+<p><strong>Sonuç:</strong> Beyaz ekran sorunu tekrarlamadı; dağıtım süresi 40 dakikadan 9 dakikaya indi. Mert'in notu: “Kilit dosyası bir ayrıntı değil, sözleşmenin parçası.”</p>
+</div>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>Kilit dosyasını her commit'te göndermeli miyim?</strong> Evet. Uygulama projelerinde kilit dosyası sürüm kontrolüne girmelidir. Kütüphane yazıyorsanız kilit dosyasını yayımlamazsınız; ancak depoda tutmak, geliştirme ortamının tekrarlanabilirliğini sağlar.</p>
+
+<p><strong><code>npm audit fix --force</code> kullanmalı mıyım?</strong> Yalnızca değişiklik günlüğünü okuduktan ve testleri çalıştırdıktan sonra. Zorla düzeltme, ana sürüm atlaması yapabilir ve kırıcı değişiklikleri sessizce uygular. Üretim öncesi dalda denemek daha güvenlidir.</p>
+
+<p><strong>Paket sayısını nasıl azaltırım?</strong> Her yeni bağımlılık için “bunu kendim yazabilir miyim?” sorusunu sorun. Tarih biçimlendirme, debounce, kimlik üretimi gibi küçük ihtiyaçlar çoğu zaman kısa fonksiyonlarla çözülür. Büyük ve bakımlı paketleri ise yeniden yazmaya çalışmak riskli olabilir; dengeyi ihtiyacın karmaşıklığı belirler.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi bağımlılık kontrolü</p>
+<ul>
+<li>Kilit dosyası depoda ve güncel mi?</li>
+<li>CI <code>npm ci</code> kullanıyor mu?</li>
+<li><code>npm ls react</code> tek sürüm mü gösteriyor?</li>
+<li>Üretim bağımlılıklarında yüksek önem dereceli açık var mı?</li>
+<li>Yeni eklenen paketlerin lisansı ve bakım durumu incelendi mi?</li>
+<li>Kurulum betikleri gerekiyorsa hangi paketlerin çalıştırdığı belgelendi mi?</li>
+</ul>
+</div>
+
+</section>
+
+<section id="konu-10">
+<h2>10. Node.js Sürümü ve Çalışma Alanları</h2>
+
+<p>Node.js'in çift sürüm hattı vardır: çift numaralı sürümler uzun süreli destek (LTS), tek numaralı sürümler ise deneysel özellikleri taşıyan güncel hat olarak yayımlanır. Üretim projelerinde LTS hattı tercih edilir; çünkü güvenlik yamaları düzenli gelir ve ekosistem uyumluluğu daha geniştir. Bir React projesinde Node sürümü, yalnızca geliştirme sunucusunu değil, derleme araçlarının davranışını da etkiler. Aynı depoyu iki geliştiricinin farklı Node sürümleriyle açması, “bende çalışıyor” hatalarının klasik nedenidir.</p>
+
+<p>Sürümü belgelemek için depoya <code>.nvmrc</code> dosyası eklenir. İçine yalnızca sürüm numarası yazılır; <code>nvm use</code> komutu bu dosyayı okuyup doğru sürüme geçer. Windows'ta <code>nvm-windows</code>, macOS ve Linux'ta <code>nvm</code> yaygındır. Alternatif olarak Volta, proje dizinine girildiğinde sürümü otomatik değiştirir. Hangi araç seçilirse seçilsin, sürüm bilgisinin depoda yazılı olması, sözlü talimattan daha güvenilirdir.</p>
+
+<div class="kod-blok" id="nvmrc_ve_engines">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">.nvmrc</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1</div>
+<pre><code><span class="num">22</span></code></pre>
+</div>
+</div>
+
+<p><code>package.json</code> içindeki <code>engines</code> alanı ise beklenen Node ve npm aralığını bildirir. Ancak bu alan varsayılan olarak kurulumu durdurmaz; yalnızca uyarı üretir. Katı zorlama için depo kökünde <code>.npmrc</code> dosyasına <code>engine-strict=true</code> satırı eklenir. Bu ayar, uyumsuz sürümle kurulum yapılmasını engeller. Kurumsal ekipte, yeni katılan geliştiricinin ilk saatini sürüm sorunuyla geçirmesini önlemenin en ucuz yolu budur.</p>
+
+<p>Çalışma alanları (<em>workspaces</em>), tek depoda birden çok paketi yönetmeyi sağlar. Örneğin bir uygulama, bir bileşen kütüphanesi ve bir yapılandırma paketi aynı depoda yaşayabilir. Kök <code>package.json</code> içindeki <code>workspaces</code> dizisi, paket klasörlerini listeler. npm, bağımlılıkları ortak <code>node_modules</code> altında toplar; aynı paketin farklı sürümleri gerekiyorsa iç içe klasörler oluşturur. Bu düzen, kod paylaşımını kolaylaştırır ama bağımlılık sınırlarını bulanıklaştırma riski taşır.</p>
+
+<div class="kod-blok" id="workspace_package_json">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">package.json</span>
+<span class="ide-dil">JSON</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>{
+  <span class="str">"name"</span>: <span class="str">"panel-monorepo"</span>,
+  <span class="str">"private"</span>: <span class="kw">true</span>,
+  <span class="str">"workspaces"</span>: [<span class="str">"apps/*"</span>, <span class="str">"packages/*"</span>],
+  <span class="str">"scripts"</span>: {
+    <span class="str">"dev"</span>: <span class="str">"npm run dev -w @panel/web"</span>,
+    <span class="str">"build"</span>: <span class="str">"npm run build -w @panel/web"</span>,
+    <span class="str">"test"</span>: <span class="str">"npm run test --workspaces --if-present"</span>
+  }
+}</code></pre>
+</div>
+</div>
+
+<p><code>-w</code> bayrağı, betiği belirtilen çalışma alanında çalıştırır. <code>--workspaces</code> ise tüm paketlerde sırayla dener; <code>--if-present</code> betiği olmayan paketleri atlar. Kök betikler, geliştiricinin hangi klasörde olduğunu bilmesini gerektirmez. Ancak her betiği kökte toplamak, zamanla anlaşılmaz bir komut listesi üretir; yalnızca sık kullanılan giriş noktalarını kökte tutmak daha okunur olur.</p>
+
+<h3>Paket yöneticisi seçimi</h3>
+
+<p>npm, Node.js ile birlikte gelir ve ek kurulum gerektirmez. pnpm, disk alanını sert bağlantılarla paylaşır ve büyük depolarda kurulumu hızlandırır; ayrıca varsayılan olarak katı bir bağımlılık ağacı kurar, yani tanımlamadığınız bir paketi import edemezsiniz. Yarn ise eklenti tabanlı yapısı ve çalışma alanı deneyimiyle tercih edilir. Seçim, ekip alışkanlığı ve CI ortamına bağlıdır; önemli olan tek bir araçta karar kılmaktır.</p>
+
+<p>Araç seçimi depoda zorunlu kılınmalıdır. <code>packageManager</code> alanı, hangi paket yöneticisinin ve sürümünün beklendiğini bildirir. Corepack etkinleştirildiğinde bu alanı okuyup doğru sürümü indirir. Böylece bir geliştirici yanlışlıkla <code>npm install</code> çalıştırdığında kilit dosyası biçimi bozulmaz. Karışık paket yöneticisi kullanımı, kilit dosyalarının çatallanmasına ve sürüm tutarsızlığına yol açar.</p>
+
+<p>Çalışma alanlarının bir maliyeti, bağımlılık yükseltmelerinin etkisinin geniş olmasıdır. Kök seviyede yükseltilen bir araç, tüm paketleri etkiler; bu yüzden testlerin paket bazında çalışabilmesi gerekir. Ayrıca yayımlanacak bir kütüphane, uygulama bağımlılıklarına değil yalnızca kendi tanımladığı eş bağımlılıklara dayanmalıdır. Aksi hâlde tek depoda çalışan kod, dışarıda tüketici tarafından kurulamaz.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 2.4 — Sürüm ve paket araçları</caption>
+<thead><tr><th>Araç</th><th>Görev</th><th>Depoda iz bırakır mı?</th></tr></thead>
+<tbody>
+<tr><td>nvm</td><td>Node sürümünü değiştirir</td><td><code>.nvmrc</code></td></tr>
+<tr><td>Volta</td><td>Sürümü otomatik seçer</td><td><code>package.json</code> volta alanı</td></tr>
+<tr><td>Corepack</td><td>Paket yöneticisi sürümünü sabitler</td><td><code>packageManager</code></td></tr>
+<tr><td>npm workspaces</td><td>Tek depoda çok paket</td><td><code>workspaces</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata — <code>engines</code> alanına güvenmek</p>
+<p><code>engines</code> yalnızca bilgilendirir. Katı denetim için <code>engine-strict=true</code> gerekir. Ayrıca CI imajındaki Node sürümü ile yerel sürüm aynı olmalıdır; aksi hâlde <code>engines</code> uyarısı görünse bile derleme farklı davranabilir. Sürümü CI yapılandırmasında da açıkça belirtin.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Ortam kontrol listesi</p>
+<ul>
+<li>Node LTS sürümü seçildi ve depoda belgelendi mi?</li>
+<li><code>packageManager</code> alanı dolu mu?</li>
+<li>Kilit dosyası tek paket yöneticisine mi ait?</li>
+<li>CI, yerelle aynı Node sürümünü mü kullanıyor?</li>
+<li>Çalışma alanları arasında göreli import yerine paket adı mı kullanılıyor?</li>
+<li>Yayımlanacak paketlerin bağımlılık sınırları temiz mi?</li>
+</ul>
+</div>
+
+<h3>Sürüm sabitlemenin sınırı</h3>
+
+<p>Her şeyi tam sürüme sabitlemek güvenli görünür ama güvenlik yamalarını da engeller. Denge, uygulama ile kütüphane arasında değişir. Uygulamada kilit dosyası zaten tam sürümleri tutar; <code>package.json</code> aralıkları ise yalnızca bilinçli yükseltme yapıldığında değişir. Kütüphanede ise geniş aralık bırakmak, tüketicinin ekosistemle uyumlu kalmasını sağlar. Bu nedenle aynı kuralı her pakete uygulamak doğru değildir.</p>
+
+<p>Çalışma alanı kullanan ekiplerde sık görülen bir sorun, iç paketlerin sürüm numaralarının elle yönetilmesidir. Bir paket değiştiğinde bağımlı olduğu diğer paketin sürümünü güncellemek unutulur; yayımlanan sürüm yanlış bağımlılığı gösterir. Çözüm, sürüm ve yayımlama adımlarını bir araca devretmek veya iç paketleri yayımlamadan tek depo içinde referans vermektir. Hangi yol seçilirse seçilsin, sürüm numarası ile kodun gerçek durumu arasındaki bağ otomatikleşmelidir.</p>
+
+<p>Son olarak, Node sürümünü yükseltirken yalnızca uygulamanın açılmasına bakmak yetmez. Derleme süresi, test süresi ve bellek kullanımı da ölçülmelidir. Yeni bir Node sürümü, bazı paketlerin yerel eklentilerini yeniden derlemeyi gerektirebilir. Bu tür bağımlılıklar genellikle görsel işleme veya şifreleme kütüphanelerinde ortaya çıkar. Yükseltme, ayrı bir dalda denenip CI'da tam hat çalıştırıldıktan sonra birleştirilmelidir.</p>
+
+<p>Sürüm yükseltmesinin geri alınabilir olması da planlanmalıdır. Kilit dosyası ve Node sürümü birlikte değiştiğinde, sorun çıkarsa iki değişikliği ayrı ayrı geri almak gerekebilir. Bu yüzden Node yükseltmesi ile bağımlılık yükseltmesini aynı birleştirmede yapmamak, hata ayıklamayı kolaylaştırır. Küçük ve tek amaçlı değişiklikler, sorunun kaynağını daraltmanın en güvenilir yoludur.</p>
+
+<p>Bu disiplinin ölçülebilir faydası, dağıtım sırasında ortaya çıkar. Sürümü sabitlenmiş ve kilit dosyası denetlenen bir projede, geri alma işlemi önceki imaja dönmekten ibarettir. Sürümler serbest bırakıldığında ise aynı imajı yeniden kurmak farklı bir bağımlılık ağacı üretebilir; geri alma güvenilir olmaktan çıkar. Tekrarlanabilir derleme, yalnızca iyi mühendislik değil, aynı zamanda operasyonel bir güvencedir.</p>
+
+<p>Bu bölümdeki araç kararlarının hiçbiri tek başına uygulama davranışını değiştirmez; birlikte çalıştıklarında ise ekibin hızını belirler. Doğru kurulmuş bir araç zinciri, hataları erken yakalar, ortam farklarını ortadan kaldırır ve sürüm değişikliklerini güvenli kılar.</p>
+
+<p>Bu zinciri kurarken ölçüt, en yeni araç değil, ekibin sürdürebileceği en sade düzendir. Her araç bir bakım yükü getirir; yükü taşıyamayacağınız aracı eklemeyin.</p>
+
+</section>
+
+<section id="konu-11">
+<h2>11. Kanca Kurallarını ESLint ile Zorunlu Kılmak</h2>
+
+<p><code>eslint-plugin-react-hooks</code>, React kancalarının iki temel kuralını statik olarak denetler: kancalar yalnızca bileşen veya özel kanca gövdesinin en üstünde çağrılmalıdır ve bir effect'in bağımlılık dizisi, içeride okunan tüm tepkisel değerleri içermelidir. Bu kurallar üslup tercihi değildir; ihlal edildiğinde uygulama çalışma zamanında sessizce yanlış davranır.</p>
+
+<p>Kanca sırası bozulduğunda React, ikinci çizimde farklı bir kancaya aynı hafıza hücresini bağlar. Sonuç, "Rendered fewer hooks than expected" hatası ya da daha kötüsü, başka bir durumun değerinin okunmasıdır. Eksik bağımlılık ise eski kapanış (stale closure) üretir: effect, ilk çizimdeki değişkeni sonsuza kadar taşır. Lint kuralı bu iki hatayı derleme aşamasında yakalar. Kuralı kapatmak yerine kodu kurala uygun hâle getirmek gerekir.</p>
+
+<div class="kod-blok" id="eslint_flat_config_js">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">eslint.config.js</span>
+<span class="ide-dil">JavaScript</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kw">import</span> js <span class="kw">from</span> <span class="str">"@eslint/js"</span>;
+<span class="kw">import</span> tseslint <span class="kw">from</span> <span class="str">"typescript-eslint"</span>;
+<span class="kw">import</span> reactHooks <span class="kw">from</span> <span class="str">"eslint-plugin-react-hooks"</span>;
+<span class="kw">import</span> reactRefresh <span class="kw">from</span> <span class="str">"eslint-plugin-react-refresh"</span>;
+
+<span class="kw">export default</span> tseslint.<span class="fn">config</span>(
+  { ignores: [<span class="str">"dist"</span>, <span class="str">"coverage"</span>] },
+  {
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    files: [<span class="str">"**/*.{ts,tsx}"</span>],
+    languageOptions: {
+      ecmaVersion: <span class="num">2022</span>,
+      sourceType: <span class="str">"module"</span>,
+    },
+    plugins: {
+      <span class="str">"react-hooks"</span>: reactHooks,
+      <span class="str">"react-refresh"</span>: reactRefresh,
+    },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      <span class="str">"react-hooks/exhaustive-deps"</span>: <span class="str">"error"</span>,
+      <span class="str">"react-refresh/only-export-components"</span>: [
+        <span class="str">"warn"</span>,
+        { allowConstantExport: <span class="kw">true</span> },
+      ],
+    },
+  },
+);</code></pre>
+</div>
+</div>
+
+<p><code>recommended</code> hazır kümesi <code>rules-of-hooks</code> kuralını hata, <code>exhaustive-deps</code> kuralını uyarı düzeyinde açar. Bu projede ikincisi bilinçli olarak hataya yükseltilmiştir; çünkü uyarılar zamanla görmezden gelinir. <code>npm run lint</code> betiği <code>eslint . --max-warnings=0</code> çalıştırdığında, eksik bağımlılık içeren bir dosya süreci kırar ve birleştirme engellenir.</p>
+
+<p>Kuralın önerdiği düzeltme her zaman "diziyi doldur" değildir. Bazen asıl çözüm, effect'in içindeki hesaplamayı bileşen gövdesine taşımak ya da kancayı <code>useCallback</code> ile kararlı hâle getirmektir. Örneğin <code>urunler.filter(...)</code> sonucu effect içinde kullanılıyorsa, filtreyi <code>useMemo</code> ile türetmek hem bağımlılığı sadeleştirir hem gereksiz çalışmayı önler. Lint mesajı belirtiyi gösterir; nedeni geliştirici çözmelidir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: kuralı satır bazında susturmak</p>
+<p>Eksik bağımlılık uyarısını <code>// eslint-disable-next-line react-hooks/exhaustive-deps</code> ile kapatmak, hatayı görünmez kılar. Aynı etkiyi <code>useRef</code> ile "son değeri sakla" hilesiyle de elde etmek mümkündür; ancak bu, veri akışını gizler ve testte yakalanması zor hatalara yol açar. Doğrusu, effect'i küçültmek veya değeri bağımlılık olarak kabul etmektir. Susturma yalnızca üçüncü taraf bir API'nin kararlı olduğu kanıtlanmışsa ve gerekçesi yorumla yazılmışsa kabul edilmelidir.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Kanca kuralları <code>error</code> düzeyinde mi?</li>
+<li>Lint, CI hattında <code>--max-warnings=0</code> ile çalışıyor mu?</li>
+<li>Susturulan her kural için gerekçe yorumu var mı?</li>
+<li>Özel kancalar <code>use</code> ön ekiyle mi adlandırılmış?</li>
+<li>Hızlı yenileme uyarısı, bileşen dışına sabit dışa aktarımı engelliyor mu?</li>
+</ul>
+</div>
+
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. React projesinde Node.js neden gerekir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Derleme, paket yönetimi ve geliştirme sunucusu Node.js üzerinde çalışır. Tarayıcı JSX'i ve modülleri doğrudan çalıştıramaz.</p>
+</details></div></div>
+
+<div class="soru"><p>2. index.html neden proje kökünde durur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Vite HTML dosyasını giriş noktası kabul eder. Modül betiğini içerir ve React kök öğesini barındırır.</p>
+</details></div></div>
+
+<div class="soru"><p>3. dependencies ile devDependencies arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> dependencies çalışma anında gerekir (react, react-dom); devDependencies yalnızca geliştirme ve derleme araçlarıdır (vite, eslint, vitest).</p>
+</details></div></div>
+
+<div class="soru"><p>4. package-lock.json neden sürüm kontrolüne eklenir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bağımlılıkların tam sürümlerini sabitler. Böylece her ortamda aynı ağaç kurulur; 'bende çalışıyor' sorunu azalır.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Ortam değişkenlerinde gizli anahtar kullanmanın riski nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İstemci paketine giren her değer tarayıcıda okunabilir. Gizli anahtar pakete girerse herkese açık olur; yalnızca sunucu tarafında okunmalıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Kurulumdan sonra ilk yapılması gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Şablonu temizlemek: kullanılmayan dosyaları silmek ve App.jsx'i tek bir başlıkla değiştirip çalıştığını doğrulamak.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Node.js ve npm nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> React projesi, tarayıcıya gitmeden önce derlenir.</p>
+</details></div></div>
+<div class="soru"><p>8. Proje İskeleti neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Vite şablonu, çalışan en küçük React uygulamasını üretir.</p>
+</details></div></div>
+<div class="soru"><p>9. npm Betikleri hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Geliştirme, derleme ve önizleme komutları package.json içinde tanımlanır.</p>
+</details></div></div>
+<div class="soru"><p>10. Bağımlılık Yönetimi konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her paket doğru bölmeye yazılmalıdır. Yanlış bölme, üretim paketini şişirir veya çalışma anında modül bulunamamasına yol açar. [8] Şekil 2.3. Dört bağımlılık türü ve üretimde gereklilikleri..</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Önceki bölüm</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">React&#x27;e Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. React Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Bildirimsel Arayüz</a></li><li><a href="bolum_01.html#konu-3">3. Sanal DOM ve Uzlaştırma</a></li><li><a href="bolum_01.html#konu-4">4. Kurulum ve İlk Uygulama</a></li><li><a href="bolum_01.html#konu-5">5. Proje Yapısı</a></li><li><a href="bolum_01.html#konu-6">6. Ne Zaman React?</a></li><li><a href="bolum_01.html#konu-7">7. Bileşen Ağacını Tasarlamak</a></li><li><a href="bolum_01.html#konu-8">8. TypeScript ile Tip Güvenli Bileşenler</a></li><li><a href="bolum_01.html#konu-9">9. İlk Gerçek Bileşen: Görev Listesi</a></li><li><a href="bolum_01.html#konu-10">10. StrictMode ve Çift Render Uyarısı</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Kurulum ve Araçlar</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Node.js ve npm</a></li><li><a href="bolum_02.html#konu-2">2. Proje İskeleti</a></li><li><a href="bolum_02.html#konu-3">3. npm Betikleri</a></li><li><a href="bolum_02.html#konu-4">4. Bağımlılık Yönetimi</a></li><li><a href="bolum_02.html#konu-5">5. Ortam Değişkenleri</a></li><li><a href="bolum_02.html#konu-6">6. İlk Sayfa ve Yapılandırma</a></li><li><a href="bolum_02.html#konu-7">7. Vite 6 Yapılandırması ve Derleme Hattı</a></li><li><a href="bolum_02.html#konu-8">8. TypeScript ve Kod Kalitesi Araçları</a></li><li><a href="bolum_02.html#konu-9">9. Paket Yönetimi ve Tedarik Zinciri Güvenliği</a></li><li><a href="bolum_02.html#konu-10">10. Node.js Sürümü ve Çalışma Alanları</a></li><li><a href="bolum_02.html#konu-11">11. Kanca Kurallarını ESLint ile Zorunlu Kılmak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">JSX ve Bileşenler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. JSX Sözdizimi</a></li><li><a href="#" data-kilit="1">2. Bileşen Tanımı</a></li><li><a href="#" data-kilit="1">3. Bileşen Ağacı ve Kompozisyon</a></li><li><a href="#" data-kilit="1">4. Props</a></li><li><a href="#" data-kilit="1">5. Koşullu ve Liste Render</a></li><li><a href="#" data-kilit="1">6. Dosya Düzeni ve Adlandırma</a></li><li><a href="#" data-kilit="1">7. JSX&#x27;in Kuralları ve Tuzakları</a></li><li><a href="#" data-kilit="1">8. Bileşen Kimliği, key ve Durumun Korunması</a></li><li><a href="#" data-kilit="1">9. Yeniden Kullanılabilir Bileşen API&#x27;leri</a></li><li><a href="#" data-kilit="1">10. Bileşen Kütüphanesi Seçimi ve Sarmalama</a></li><li><a href="#" data-kilit="1">11. JSX Yayma Operatörü ve DOM&#x27;a Sızan Props</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Props ve Kompozisyon</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tek Yönlü Veri Akışı</a></li><li><a href="#" data-kilit="1">2. children ile Kompozisyon</a></li><li><a href="#" data-kilit="1">3. Prop Doğrulama</a></li><li><a href="#" data-kilit="1">4. Props Drilling ve Çözümü</a></li><li><a href="#" data-kilit="1">5. Bileşen API Tasarımı</a></li><li><a href="#" data-kilit="1">6. Bileşen Sınırları</a></li><li><a href="#" data-kilit="1">7. Props&#x27;un Anatomisi ve Varsayılan Değerler</a></li><li><a href="#" data-kilit="1">8. Kompozisyon Desenleri ve Sınırları</a></li><li><a href="#" data-kilit="1">9. Çalışma Zamanı Sözleşmeleri ve Ayırt Edici Props</a></li><li><a href="#" data-kilit="1">10. Bileşen Sözleşmesini Evrimleştirmek</a></li><li><a href="#" data-kilit="1">11. React 19&#x27;da ref Prop&#x27;u ve forwardRef&#x27;in Emekliliği</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Durum ve Olaylar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. useState</a></li><li><a href="#" data-kilit="1">2. Olay Yönetimi</a></li><li><a href="#" data-kilit="1">3. Güncelleme Kuyruğu</a></li><li><a href="#" data-kilit="1">4. Durum Türleri</a></li><li><a href="#" data-kilit="1">5. Durum ve Çizim İlişkisi</a></li><li><a href="#" data-kilit="1">6. Durum Tasarımı</a></li><li><a href="#" data-kilit="1">7. useState mi, useReducer mi?</a></li><li><a href="#" data-kilit="1">8. Durum Güncellemelerinin Zamanlaması</a></li><li><a href="#" data-kilit="1">9. Olay Sistemi Derinlemesine</a></li><li><a href="#" data-kilit="1">10. Durum Modelleme Hataları ve Düzeltmeleri</a></li><li><a href="#" data-kilit="1">11. useReducer ile Durum Makinesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Koşullu ve Listeli Render</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Koşullu Render</a></li><li><a href="#" data-kilit="1">2. Liste ve Anahtar</a></li><li><a href="#" data-kilit="1">3. Fragment</a></li><li><a href="#" data-kilit="1">4. Render Kalıpları</a></li><li><a href="#" data-kilit="1">5. Boş Durumlar</a></li><li><a href="#" data-kilit="1">6. Render Performansı</a></li><li><a href="#" data-kilit="1">7. Koşullu Render&#x27;ın İleri Kalıpları</a></li><li><a href="#" data-kilit="1">8. Liste İşlemleri: Sıralama, Filtreleme, Gruplama</a></li><li><a href="#" data-kilit="1">9. Boş, Hata ve Kısmi Veri Durumları</a></li><li><a href="#" data-kilit="1">10. Sunucu Verisiyle Liste Render</a></li><li><a href="#" data-kilit="1">11. Sonsuz Kaydırma ve Görünürlük Gözlemi</a></li><li><a href="#" data-kilit="1">12. useDeferredValue ile Listenin Geride Kalması</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Formlar ve Girdi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kontrollü Bileşen</a></li><li><a href="#" data-kilit="1">2. Form Gönderimi</a></li><li><a href="#" data-kilit="1">3. Çok Alanlı Durum</a></li><li><a href="#" data-kilit="1">4. Doğrulama</a></li><li><a href="#" data-kilit="1">5. Kontrolsüz Bileşen</a></li><li><a href="#" data-kilit="1">6. Erişilebilir Form</a></li><li><a href="#" data-kilit="1">7. React 19 Form Eylemleri ve useActionState</a></li><li><a href="#" data-kilit="1">8. react-hook-form ve Zod ile Büyük Formlar</a></li><li><a href="#" data-kilit="1">9. Girdi Bileşenleri ve Değer Dönüşümü</a></li><li><a href="#" data-kilit="1">10. Form Durumu, Kirli Veri ve Kayıp Uyarısı</a></li><li><a href="#" data-kilit="1">11. Form Erişilebilirliği ve Hata Duyurusu</a></li><li><a href="#" data-kilit="1">12. useId ile Erişilebilir ve Tekil Form Alanları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yan Etkiler ve useEffect</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yan Etki Nedir?</a></li><li><a href="#" data-kilit="1">2. Bağımlılık Dizisi</a></li><li><a href="#" data-kilit="1">3. Sonsuz Döngü</a></li><li><a href="#" data-kilit="1">4. Effect Kalıpları</a></li><li><a href="#" data-kilit="1">5. Sunucu ve İstemci Farkı</a></li><li><a href="#" data-kilit="1">6. Kendi Effect&#x27;inizi Yazmadan Önce</a></li><li><a href="#" data-kilit="1">7. Effect&#x27;in Yaşam Döngüsü ve Temizleme</a></li><li><a href="#" data-kilit="1">8. Yarış Koşulları ve İstek İptali</a></li><li><a href="#" data-kilit="1">9. Bağımlılık Dizisi ve Gizli Bağımlılıklar</a></li><li><a href="#" data-kilit="1">10. Effect Yerine Kullanılabilecek Araçlar</a></li><li><a href="#" data-kilit="1">11. Effect&#x27;leri Test Etmek ve Sızıntı Bulmak</a></li><li><a href="#" data-kilit="1">12. useSyncExternalStore ile Sekmeler Arası Sepet</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ref&#x27;ler ve Hook&#x27;lar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. useRef</a></li><li><a href="#" data-kilit="1">2. useMemo</a></li><li><a href="#" data-kilit="1">3. useCallback</a></li><li><a href="#" data-kilit="1">4. Özel Hook</a></li><li><a href="#" data-kilit="1">5. Hook Kuralları</a></li><li><a href="#" data-kilit="1">6. Kendi Hook&#x27;unuzu Ne Zaman Yazmalı?</a></li><li><a href="#" data-kilit="1">7. useRef&#x27;in İki Yüzü: DOM ve Kalıcı Değer</a></li><li><a href="#" data-kilit="1">8. useMemo ve useCallback Ne Zaman Gereksiz?</a></li><li><a href="#" data-kilit="1">9. Özel Hook Tasarımı ve Testi</a></li><li><a href="#" data-kilit="1">10. Hook Kuralları ve Neden Sıra Önemli?</a></li><li><a href="#" data-kilit="1">11. React 19&#x27;un Yeni Kancaları</a></li><li><a href="#" data-kilit="1">12. ref ile DOM Ölçümü ve Taşma Denetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Context ve Durum Yönetimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Context Nedir?</a></li><li><a href="#" data-kilit="1">2. Sağlayıcı ve Varsayılan</a></li><li><a href="#" data-kilit="1">3. useReducer</a></li><li><a href="#" data-kilit="1">4. Durum Yerleşimi</a></li><li><a href="#" data-kilit="1">5. Context Performansı</a></li><li><a href="#" data-kilit="1">6. Durum Kütüphanesi Seçimi</a></li><li><a href="#" data-kilit="1">7. Reducer Tabanlı Context Mimarisi</a></li><li><a href="#" data-kilit="1">8. Context&#x27;te Gereksiz Yeniden Çizimi Önlemek</a></li><li><a href="#" data-kilit="1">9. Dış Durum Kütüphaneleri ve Seçim Ölçütleri</a></li><li><a href="#" data-kilit="1">10. Sunucu Durumu ile İstemci Durumunu Ayırmak</a></li><li><a href="#" data-kilit="1">11. Context&#x27;i Test Etmek ve Hata Ayıklamak</a></li><li><a href="#" data-kilit="1">12. Geri Al / İleri Al: Geçmişi Durumda Tutmak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Çekme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Veri Çekmenin Durumları</a></li><li><a href="#" data-kilit="1">2. Yarış Koşulu</a></li><li><a href="#" data-kilit="1">3. Önbellek ve Yeniden Doğrulama</a></li><li><a href="#" data-kilit="1">4. Yükleme ve İskelet</a></li><li><a href="#" data-kilit="1">5. Mutasyon ve İyimser Güncelleme</a></li><li><a href="#" data-kilit="1">6. Veri Çekme Kontrol Listesi</a></li><li><a href="#" data-kilit="1">7. TanStack Query ile Sorgu Yönetimi</a></li><li><a href="#" data-kilit="1">8. Mutasyonlar, İyimser Güncelleme ve Geçersizleştirme</a></li><li><a href="#" data-kilit="1">9. Sayfalama ve Sonsuz Sorgular</a></li><li><a href="#" data-kilit="1">10. Hata Yönetimi, Yeniden Deneme ve Çevrimdışı Durum</a></li><li><a href="#" data-kilit="1">11. Veri Çekmeyi Test Etmek: MSW ile Ağ Taklidi</a></li><li><a href="#" data-kilit="1">12. Sunucudan Gelen Olaylar ile Canlı Stok</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Performans</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Önce Ölç</a></li><li><a href="#" data-kilit="1">2. Gereksiz Yeniden Çizim</a></li><li><a href="#" data-kilit="1">3. Kod Bölme</a></li><li><a href="#" data-kilit="1">4. Liste Sanallaştırma</a></li><li><a href="#" data-kilit="1">5. Görsel ve Varlık Optimizasyonu</a></li><li><a href="#" data-kilit="1">6. Performans Bütçesi</a></li><li><a href="#" data-kilit="1">7. React Profiler ile Ölçüm</a></li><li><a href="#" data-kilit="1">8. Gereksiz Çizimi Azaltmanın Doğru Yolları</a></li><li><a href="#" data-kilit="1">9. Kod Bölme ve Yükleme Stratejisi</a></li><li><a href="#" data-kilit="1">10. Büyük Listeler ve Sanallaştırma</a></li><li><a href="#" data-kilit="1">11. Performans Bütçesi ve Sürekli İzleme</a></li><li><a href="#" data-kilit="1">12. React Compiler ve Otomatik Bellekleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yönlendirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yönlendirme Nedir?</a></li><li><a href="#" data-kilit="1">2. Rota Parametreleri</a></li><li><a href="#" data-kilit="1">3. İç İçe Rotalar</a></li><li><a href="#" data-kilit="1">4. Rota Koruma</a></li><li><a href="#" data-kilit="1">5. Sunucu ve İstemci Durumu</a></li><li><a href="#" data-kilit="1">6. Yönlendirme Kontrol Listesi</a></li><li><a href="#" data-kilit="1">7. React Router&#x27;ın Veri API&#x27;leri</a></li><li><a href="#" data-kilit="1">8. Korumalı Rotalar ve Yetkilendirme</a></li><li><a href="#" data-kilit="1">9. URL Durumu, Geçmiş ve Kaydırma</a></li><li><a href="#" data-kilit="1">10. Rota Bazlı Kod Bölme ve Bekleme Durumu</a></li><li><a href="#" data-kilit="1">11. Yönlendirme Testi ve Erişilebilirlik</a></li><li><a href="#" data-kilit="1">12. Next.js App Router Klasör Yapısı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Kalite</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Piramidi</a></li><li><a href="#" data-kilit="1">2. Bileşen Testi</a></li><li><a href="#" data-kilit="1">3. Reducer ve Saf Fonksiyon Testi</a></li><li><a href="#" data-kilit="1">4. Ağ İsteğini Taklit Etme</a></li><li><a href="#" data-kilit="1">5. Uçtan Uca Test</a></li><li><a href="#" data-kilit="1">6. Test Stratejisi</a></li><li><a href="#" data-kilit="1">7. Vitest Yapılandırması ve Test Ortamı</a></li><li><a href="#" data-kilit="1">8. Testing Library Sorguları ve Kullanıcı Olayları</a></li><li><a href="#" data-kilit="1">9. Playwright ile Uçtan Uca Test</a></li><li><a href="#" data-kilit="1">10. Görsel Regresyon ve Erişilebilirlik Testi</a></li><li><a href="#" data-kilit="1">11. Kırılgan Testleri Onarmak ve Test Bakımı</a></li><li><a href="#" data-kilit="1">12. Kapsam Eşiği ve Anlamlı Test Ölçümü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Stil ve Tasarım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Stil Yöntemleri</a></li><li><a href="#" data-kilit="1">2. Tasarım Belirteçleri</a></li><li><a href="#" data-kilit="1">3. Responsive Tasarım</a></li><li><a href="#" data-kilit="1">4. Erişilebilirlik Temelleri</a></li><li><a href="#" data-kilit="1">5. Animasyon ve Geçiş</a></li><li><a href="#" data-kilit="1">6. Tema ve Karanlık Mod</a></li><li><a href="#" data-kilit="1">7. CSS Modules ile Kapsüllenmiş Stiller</a></li><li><a href="#" data-kilit="1">8. Yardımcı Sınıf (Utility-First) Yaklaşımı</a></li><li><a href="#" data-kilit="1">9. Çalışma Zamanı ve Sıfır Çalışma Zamanı Stilleri</a></li><li><a href="#" data-kilit="1">10. Duyarlı Tasarım ve Konteyner Sorguları</a></li><li><a href="#" data-kilit="1">11. Animasyon, Geçiş ve Hareket Azaltma</a></li><li><a href="#" data-kilit="1">12. Tailwind&#x27;in Üretim CSS&#x27;ini Denetlemek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sunucu Bileşenleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sunucu Bileşenleri</a></li><li><a href="#" data-kilit="1">2. İstemci Sınırı</a></li><li><a href="#" data-kilit="1">3. Hidrasyon</a></li><li><a href="#" data-kilit="1">4. Veri Çekme Desenleri</a></li><li><a href="#" data-kilit="1">5. Önbellek ve Yeniden Doğrulama</a></li><li><a href="#" data-kilit="1">6. Ne Zaman Sunucu Bileşeni?</a></li><li><a href="#" data-kilit="1">7. Sunucu Bileşenlerinde Veri Akışı ve Serileştirme</a></li><li><a href="#" data-kilit="1">8. İstemci Sınırını Doğru Çizmek</a></li><li><a href="#" data-kilit="1">9. Sunucu Eylemleri ve Form Akışı</a></li><li><a href="#" data-kilit="1">10. Sunucu Tarafı Önbellek ve Yeniden Doğrulama</a></li><li><a href="#" data-kilit="1">11. Sunucu Bileşenlerini Anlamak, Test Etmek ve Ayıklamak</a></li><li><a href="#" data-kilit="1">12. Sunucu Eyleminin Güvenlik Sınırı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yayına Alma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Derleme ve Yayın</a></li><li><a href="#" data-kilit="1">2. Ortam Değişkenleri</a></li><li><a href="#" data-kilit="1">3. Hata İzleme</a></li><li><a href="#" data-kilit="1">4. Ortam ve Sürüm</a></li><li><a href="#" data-kilit="1">5. CI/CD Hattı</a></li><li><a href="#" data-kilit="1">6. Geri Alma</a></li><li><a href="#" data-kilit="1">7. Derleme Çıktısı ve Statik Sunum</a></li><li><a href="#" data-kilit="1">8. Konteynerleştirme ve Sunucu Yapılandırması</a></li><li><a href="#" data-kilit="1">9. Sürekli Tümleştirme ve Dağıtım Hattı</a></li><li><a href="#" data-kilit="1">10. Hata İzleme ve Gerçek Kullanıcı Ölçümü</a></li><li><a href="#" data-kilit="1">11. Yayın Stratejileri, Özellik Bayrakları ve Geri Alma</a></li><li><a href="#" data-kilit="1">12. Paket Boyutu Analizi ve Bütçe</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Erişilebilirlik</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Erişilebilirlik?</a></li><li><a href="#" data-kilit="1">2. Anlamsal HTML</a></li><li><a href="#" data-kilit="1">3. ARIA Doğru Kullanımı</a></li><li><a href="#" data-kilit="1">4. Form Erişilebilirliği</a></li><li><a href="#" data-kilit="1">5. Renk ve Kontrast</a></li><li><a href="#" data-kilit="1">6. Erişilebilirlik Testi</a></li><li><a href="#" data-kilit="1">7. Odak Yönetimi ve Odak Tuzağı</a></li><li><a href="#" data-kilit="1">8. Klavye Etkileşim Desenleri</a></li><li><a href="#" data-kilit="1">9. Canlı Bölgeler ve Dinamik İçerik Duyurusu</a></li><li><a href="#" data-kilit="1">10. Anlamlı Metin, Görsel Alternatifleri ve Tablolar</a></li><li><a href="#" data-kilit="1">11. Erişilebilirlik Denetimi ve Ekip Süreci</a></li><li><a href="#" data-kilit="1">12. Erişilebilir Otomatik Tamamlama (Combobox) Deseni</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Mimari ve Ekip</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Klasör Düzeni</a></li><li><a href="#" data-kilit="1">2. Bileşen API&#x27;si</a></li><li><a href="#" data-kilit="1">3. Adlandırma Kuralları</a></li><li><a href="#" data-kilit="1">4. Belgeleme</a></li><li><a href="#" data-kilit="1">5. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">6. Teslim Kontrol Listesi</a></li><li><a href="#" data-kilit="1">7. Modül Sınırları ve Özellik Tabanlı Mimari</a></li><li><a href="#" data-kilit="1">8. Tek Depo, Çok Paket ve Sürüm Yönetimi</a></li><li><a href="#" data-kilit="1">9. Teknik Borç ve Kademeli Yeniden Yazım</a></li><li><a href="#" data-kilit="1">10. Ekip İş Akışı ve Kod İncelemesi</a></li><li><a href="#" data-kilit="1">11. Ölçeklenme, Belgeleme ve Mimari Kararlar</a></li><li><a href="#" data-kilit="1">12. Teknik Liderlik ve Karar Verme</a></li><li><a href="#" data-kilit="1">13. Bağımlılık Güncellemelerini Otomatikleştirmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Uçtan Uca Proje</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Tanımı</a></li><li><a href="#" data-kilit="1">2. Durum Mimarisi</a></li><li><a href="#" data-kilit="1">3. Sepet Reducer&#x27;ı</a></li><li><a href="#" data-kilit="1">4. Kalıcılık</a></li><li><a href="#" data-kilit="1">5. Ödeme Formu</a></li><li><a href="#" data-kilit="1">6. Uçtan Uca Akış</a></li><li><a href="#" data-kilit="1">7. Ürün Kataloğu ve Filtreleme</a></li><li><a href="#" data-kilit="1">8. Sepet Kuralları ve Stok Tutarlılığı</a></li><li><a href="#" data-kilit="1">9. Kupon, İndirim ve Fiyat Hesabı</a></li><li><a href="#" data-kilit="1">10. Ödeme Adımı ve Sipariş Oluşturma</a></li><li><a href="#" data-kilit="1">11. Uçtan Uca Test Senaryoları</a></li><li><a href="#" data-kilit="1">12. Yayına Alma, İzleme ve Geri Alma</a></li><li><a href="#" data-kilit="1">13. Teslim Sonrası: Geri Bildirim ve Yol Haritası</a></li><li><a href="#" data-kilit="1">14. Devir Teslim ve Sürdürülebilirlik</a></li><li><a href="#" data-kilit="1">15. Projeyi İleri Taşımak</a></li><li><a href="#" data-kilit="1">16. Çok Dilli Fiyat, Tarih ve Adet Biçimlendirme</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>React ile Web Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

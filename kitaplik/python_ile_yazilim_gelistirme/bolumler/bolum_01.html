@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 1 — Python'a Giriş | Python ile Yazılım Geliştirme</title>
+<meta name="description" content="Python'un çalışma modelini, sanal ortamı, proje iskeletini ve geliştirme döngüsünü inceliyoruz."/>
+<meta name="author" content="Python ile Yazılım Geliştirme"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
+</head>
+<body data-epub="../indir/python_ile_yazilim_gelistirme.epub" data-pdf="../indir/python_ile_yazilim_gelistirme.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../index.html"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../index.html">Ana Kütüphane</a></li>
+<li><a href="../index.html">Python ile Yazılım Geliştirme</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 1</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 1 / 20</p>
+<h1>Python'a Giriş</h1>
+<p class="bolum-baslik__ozet">Python'un çalışma modelini, sanal ortamı, proje iskeletini ve geliştirme döngüsünü inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Python'un yorumlanan çalışma modelini açıklayabilecek,</li>
+<li>Sanal ortam kurup bağımlılıkları sabitleyebilecek,</li>
+<li>Tutarlı bir proje iskeleti oluşturabilecek,</li>
+<li>Kodu dosya, modül ve kabuktan çalıştırabilecek,</li>
+<li>Küçük adımlarla geliştirme döngüsü uygulayabilecek,</li>
+<li>Öğrenme sırasını çalışan çıktılar üzerine kurabilecek.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Python Nedir?</h2>
+
+<p>Python, okunabilirliği öne alan, yorumlanan ve dinamik tipli bir dildir. Veri biliminden web
+servisine, otomasyondan oyun prototipine kadar geniş bir alanda kullanılır. <a href="../dipnotlar.html#dn-01" class="footnote-ref" id="ref-dn-01">[1]</a></p>
+<figure id="sekil-1-1">
+<img src="../gorseller/sekil_1_1.svg" alt="Python çalışma modeli." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.1.</strong> Kaynak koddan bayt koduna, oradan sanal makineye.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">selam.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code><span class="kontrol">def</span> selam(ad):
+    <span class="kontrol">return</span> f<span class="str">"Merhaba, {ad}!"</span>
+
+<span class="fn">print</span>(<span class="fn">selam</span>(<span class="str">"Dünya"</span>))</code></pre>
+</div>
+</div>
+<h3>Yorumlanan dil</h3>
+<p>Kaynak kod önce bayt koduna derlenir, sonra sanal makinede çalışır. Bu yüzden hızlı yazılır ama
+saf Python kodu C kadar hızlı değildir.</p>
+
+</section>
+
+<section id="konu-2">
+<h2>2. Ortam ve Bağımlılık</h2>
+
+<p>Her proje kendi sanal ortamında çalışır. Bu, projeler arası sürüm çakışmasını önler. <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+<figure id="sekil-1-2">
+<img src="../gorseller/sekil_1_2.svg" alt="Sanal ortam akışı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.2.</strong> Oluşturma, etkinleştirme ve bağımlılık sabitleme.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ortam.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="kw">python</span> -m venv .venv
+.venv\Scripts\<span class="kw">activate</span>        <span class="com"># Windows</span>
+source .venv/bin/<span class="kw">activate</span>      <span class="com"># macOS / Linux</span>
+
+<span class="kw">pip</span> <span class="kw">install</span> requests
+<span class="kw">pip</span> freeze &gt; requirements.txt</code></pre>
+</div>
+</div>
+<h3>requirements dosyası</h3>
+<p>Tam sürümleri sabitler. Aynı dosya ile başka makinede aynı paket ağacı kurulur.</p>
+
+</section>
+
+<section id="konu-3">
+<h2>3. Proje İskeleti</h2>
+
+<p>Tutarlı bir klasör düzeni, kodun bulunmasını ve test edilmesini kolaylaştırır. <a href="../dipnotlar.html#dn-03" class="footnote-ref" id="ref-dn-03">[3]</a></p>
+<figure id="sekil-1-3">
+<img src="../gorseller/sekil_1_3.svg" alt="Python proje iskeleti." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 1.3.</strong> Kaynak, test, belge ve yapılandırma klasörleri.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">duzen.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>proje/
+  src/uygulama/
+    __init__.py
+    cli.py
+    servis.py
+  tests/
+    test_servis.py
+  pyproject.toml
+  <span class="num">README</span>.md</code></pre>
+</div>
+</div>
+<h3>pyproject.toml</h3>
+<p>Bağımlılıkları, betikleri ve paket bilgisini tek dosyada toplar. setup.py'nin modern
+karşılığıdır.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Projeyi ana klasörde tek dosya olarak başlatıp büyütmek, sonradan paket yapısına geçişte tüm
+import yollarını kırar. İlk günden <code>src/</code> düzeni kurmak bu acıyı önler.</p>
+</div>
+
+</section>
+
+<section id="konu-4">
+<h2>4. Kod Çalıştırma</h2>
+
+<p>Python kodu üç yolla çalıştırılır: dosya, modül veya etkileşimli kabuk. <a href="../dipnotlar.html#dn-04" class="footnote-ref" id="ref-dn-04">[4]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">calistir.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">python</span> betik.py
+<span class="kw">python</span> -m paket.modul
+<span class="kw">python</span> -i betik.py      <span class="com"># bitince kabuğa düş</span>
+
+<span class="com"># etkileşimli</span>
+<span class="kw">python</span>
+&gt;&gt;&gt; <span class="num">2</span> + <span class="num">2</span>
+<span class="num">4</span></code></pre>
+</div>
+</div>
+<h3>__main__ kontrolü</h3>
+<p>Bir dosya hem içe aktarılabilir hem çalıştırılabilir olsun isteniyorsa giriş noktası korunur.</p>
+
+</section>
+
+<section id="konu-5">
+<h2>5. Geliştirme Döngüsü</h2>
+
+<p>Küçük adımlarla ilerlemek, hatanın kaynağını daraltır. Yaz, çalıştır, doğrula, commit et.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dongu.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="num">1.</span> Küçük bir davranış ekle
+<span class="num">2.</span> Çalıştır ve gözle
+<span class="num">3.</span> Test yaz
+<span class="num">4.</span> Commit et
+<span class="num">5.</span> Tekrarla
+
+Hata çıkarsa: son çalışan hâle dön (git diff).</code></pre>
+</div>
+</div>
+<h3>Sık commit</h3>
+<p>Büyük ve seyrek commit, hatanın hangi değişiklikte girdiğini gizler. Küçük commit, geri almayı
+kolaylaştırır.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Bir hatayı düzeltmeden önce onu yeniden üreten en küçük kodu yazın. Bu kod, düzeltmenin doğru
+olduğunu kanıtlar ve gelecekteki geri dönüşü engeller.</p>
+</div>
+
+</section>
+
+<section id="konu-6">
+<h2>6. Nereden Başlamalı?</h2>
+
+<p>Dil öğrenirken en sık yapılan hata, tüm sözdizimini bitirmeden proje yazmaya çalışmaktır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sira.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="num">1.</span> Değişken, koşul, döngü, fonksiyon
+<span class="num">2.</span> Liste, sözlük, dosya okuma
+<span class="num">3.</span> Modül, sınıf, hata yönetimi
+<span class="num">4.</span> Test, paketleme, sürüm kontrolü
+<span class="num">5.</span> Küçük bir araç yaz (<span class="num">CLI</span>)
+
+Her adımda çalışan bir şey üret.</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Rapor aracı</p>
+<p>Bir muhasebe ekibi, aylık raporu Excel'de elle hazırlıyordu. Her ay 6 saat süren, hataya açık
+bir işti.</p>
+<p>Yeni mezun <strong>Elif Demir</strong> küçük bir Python aracı yazdı: CSV oku, toplamları
+hesapla, biçimlendirilmiş metin üret. İlk sürüm 120 satırdı.</p>
+<p>Altı ay içinde araç; e-posta gönderme, arşivleme ve hata bildirimi kazandı. Testler eklendi,
+paketlendi, zamanlanmış göreve bağlandı.</p>
+<p><strong>Sonuç:</strong> Aylık iş 6 saatten 4 dakikaya indi; hesaplama hataları sıfırlandı.
+Elif'in notu: “Küçük başladım, her ay biraz büyüttüm.”</p>
+</div>
+
+</section>
+
+<section id="konu-7">
+<h2>7. CPython'un İçinde: Bayt Kodu ve Yorumlayıcı</h2>
+
+<p>“Python yorumlanan bir dildir” cümlesi doğru ama eksiktir. CPython, kaynak dosyayı doğrudan
+satır satır okumaz; önce onu bir ara dile çevirir, sonra bu ara dili sanal bir makinede çalıştırır.
+Aradaki bu katman, dilin taşınabilirliğini ve hata mesajlarının okunabilirliğini sağlar. Bu bölümde
+aracın kendisini açıp içine bakacağız; çünkü bir performans sorununu çözerken ya da tuhaf bir
+`ImportError` ile uğraşırken bu bilgi doğrudan işe yarar.</p>
+
+<h3>Derleme adımları</h3>
+
+<p>Bir `.py` dosyası çalıştırıldığında CPython sırasıyla şu işleri yapar: kaynak metni token'lara
+böler, token'lardan soyut sözdizimi ağacı (AST) üretir, ağacı bayt kodu adı verilen komut
+listesine indirger ve bu listeyi değerlendirme döngüsünde (evaluation loop) yürütür. Değerlendirme
+döngüsü C ile yazılmıştır ve her komutu bir `switch` benzeri yapıda ele alır. Python'un “yavaş”
+olmasının asıl nedeni dilin sözdizimi değil, her komutun bu döngüde ayrı ayrı ele alınmasıdır.</p>
+
+<p>AST aşaması yalnızca bir ara adım değildir; `ast` modülü sayesinde kodunuzu programatik olarak
+inceleyebilir, dönüştürebilir ve yeniden üretebilirsiniz. Biçimlendiriciler, statik analiz araçları
+ve kod üreteçleri bu aşamayı kullanır. Bayt kodu ise `dis` modülüyle okunabilir; bu, “bu fonksiyon
+neden bu kadar yavaş” sorusunun cevabını tahmin etmek yerine görmenizi sağlar.</p>
+
+<div class="kod-blok" id="b01_bayt_kodu_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bayt_kodu.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code><span class="kw">import</span> dis
+
+<span class="kw">def</span> <span class="fn">kdv_dahil</span>(tutar, oran=<span class="num">0.20</span>):
+    ara = tutar * (<span class="num">1</span> + oran)
+    <span class="kontrol">return</span> <span class="fn">round</span>(ara, <span class="num">2</span>)
+
+<span class="fn">print</span>(<span class="fn">kdv_dahil</span>(<span class="num">250</span>))
+<span class="fn">print</span>(kdv_dahil.__code__.co_varnames)
+<span class="fn">print</span>(kdv_dahil.__code__.co_consts)
+<span class="fn">print</span>(kdv_dahil.__code__.co_stacksize)
+
+dis.<span class="fn">dis</span>(kdv_dahil)</code></pre>
+</div>
+</div>
+
+<p>Çıktının ilk satırı `300.0` olur: 250 ile 1.20 çarpılır, sonuç iki basamağa yuvarlanır.
+`co_varnames` demeti `('tutar', 'oran', 'ara')` verir; yani yerel değişkenlerin adları bayt koduna
+gömülüdür, çalışma anında sözlük araması yapılmaz. `co_consts` içinde `0.20`, `1`, `2` ve `None`
+gibi sabitler bulunur. `co_stacksize` ise bu fonksiyonun değer yığınında en fazla kaç nesne
+tutacağını söyler; derleyici bunu önceden hesapladığı için yığın büyütme maliyeti yoktur.</p>
+
+<p>`dis.dis` çıktısında `LOAD_FAST`, `BINARY_OP`, `CALL`, `RETURN_VALUE` gibi komutlar görürsünüz.
+`LOAD_FAST`, yerel değişkeni sabit indeksle yığına iter; sözlük aramasından belirgin biçimde hızlıdır.
+`BINARY_OP` son sürümlerde çarpma, toplama gibi işlemleri tek komutta toplar; Python 3.11 öncesinde
+her işlem ayrı bir `BINARY_MULTIPLY` komutuydu. Python 3.12'de uyarlamalı yorumlayıcı, sık çalışan
+komut çiftlerini “süper komut” hâline getirir; bu yüzden aynı kod 3.10'a göre ölçülebilir biçimde
+daha hızlı çalışır.</p>
+
+<h3>Kod nesnesi ve çerçeve</h3>
+
+<p>Bir fonksiyon tanımlandığında CPython onun için bir kod nesnesi (`code` nesnesi) üretir. Bu
+nesne bayt kodu listesini, sabitleri, değişken adlarını ve yığın boyutunu taşır; fonksiyonun
+kendisi ise bu kod nesnesine başvuran bir çağrılabilir nesnedir. Fonksiyon her çağrıldığında
+yeni bir çerçeve (frame) oluşur. Çerçeve, o çağrıya özgü yerel değişkenleri ve yürütmenin hangi
+komutta olduğunu tutar. Bir istisna yükseldiğinde gördüğünüz iz sürme (traceback) aslında bu
+çerçevelerin zinciridir.</p>
+
+<div class="kod-blok" id="b01_cerceve_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cerceve.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kw">import</span> sys
+
+<span class="kontrol">def</span> <span class="fn">sayac</span>(n):
+    toplam = <span class="num">0</span>
+    <span class="kontrol">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n):
+        toplam += i
+    <span class="kontrol">return</span> toplam
+
+<span class="fn">print</span>(<span class="fn">sayac</span>(<span class="num">5</span>))
+<span class="fn">print</span>(sys.<span class="fn">_getframe</span>().f_code.co_name)</code></pre>
+</div>
+</div>
+
+<p>Çıktı `10` ve `&lt;module&gt;` olur. `_getframe()` çağrısı, o anda çalışan çerçeveyi döndürür;
+bu bir hata ayıklama aracıdır, üretim kodunda kullanılmaz. Çerçevenin `f_lineno` özelliği yürütülen
+satırı, `f_locals` ise o anki yerel sözlüğü verir. Hata ayıklayıcıların “değişkenleri göster”
+özelliği tam olarak bu sözlüğü okur.</p>
+
+<p>Kod nesnesi değişmezdir (immutable). Bu yüzden bir fonksiyonu çalışma anında yeniden tanımlamak,
+eski kod nesnesini değiştirmez; yeni bir nesne üretir. Dekoratörlerin ve `functools.wraps` çağrısının
+önemi buradadır: sarmalayıcı yeni bir fonksiyon nesnesi oluşturur, `wraps` ise ad, belge ve imza
+bilgisini aslından kopyalar. Kopyalanmasaydı yardım ekranları ve hata mesajları `wrapper` adını
+gösterirdi.</p>
+
+<h3>Döngü maliyeti ve hazır fonksiyonlar</h3>
+
+<p>Bayt kodu seviyesinde bir `for` döngüsü her turda karşılaştırma, artırma ve atlama komutları
+çalıştırır. Aynı işi yapan `sum(range(n))` ise `range` nesnesini C tarafında gezer; döngü Python
+değerlendirme döngüsüne hiç girmez. Bu yüzden “döngüyü hazır fonksiyonla değiştir” önerisi
+stilistik değil, ölçülebilir bir performans kuralıdır.</p>
+
+<div class="kod-blok" id="b01_timeit_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">karsilastir.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">import</span> timeit
+
+elle = <span class="str">"t = 0\nfor i in range(1000): t += i"</span>
+hazir = <span class="str">"sum(range(1000))"</span>
+
+<span class="fn">print</span>(<span class="fn">round</span>(timeit.<span class="fn">timeit</span>(elle, number=<span class="num">10000</span>), <span class="num">3</span>))
+<span class="fn">print</span>(<span class="fn">round</span>(timeit.<span class="fn">timeit</span>(hazir, number=<span class="num">10000</span>), <span class="num">3</span>))
+<span class="com"># ornek olcum: 0.412 ve 0.058</span></code></pre>
+</div>
+</div>
+
+<p>Bu ölçümde hazır fonksiyon yaklaşık yedi kat hızlıdır. Kesin oran makineye ve sürüme göre
+değişir; önemli olan yöntemdir: tahmin etmek yerine `timeit` ile ölçmek, ölçümü de aynı koşullarda
+tekrarlamak. `timeit` varsayılan olarak kodu bir milyon kez çalıştırır; `number` parametresiyle
+bu sayıyı küçültmek uzun süren işlerde beklemeyi önler.</p>
+
+<h3>.pyc dosyaları ve önbellek</h3>
+
+<p>Bir modül ilk kez içe aktarıldığında CPython, derlenmiş bayt kodunu `__pycache__` klasörüne
+yazar. Dosya adı `modul.cpython-312.pyc` biçimindedir; `312` yorumlayıcı sürümünü ve uygulama
+baytlarını kodlar. Sonraki çalıştırmada kaynak dosyanın değişiklik zamanı ve boyutu karşılaştırılır;
+ikisi de aynıysa derleme atlanır. Bu mekanizma, büyük projelerde açılış süresini belirgin biçimde
+kısaltır.</p>
+
+<div class="kod-blok" id="b01_pycache_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pycache.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>python -c <span class="str">"import kdv"</span>          <span class="com"># __pycache__/kdv.cpython-312.pyc</span>
+python -X importtime kdv.py       <span class="com"># her modulun ice aktarma suresi</span>
+
+python -m compileall src          <span class="com"># toplu derleme</span>
+
+<span class="com"># onbellek konumunu degistir</span>
+python -X pycache_prefix=.cache kdv.py
+ls .cache</code></pre>
+</div>
+</div>
+
+<p>`-X importtime` çıktısı, hangi modülün ne kadar sürede yüklendiğini gösterir. Bir CLI aracının
+açılışı 400 ms sürüyorsa ve bunun 250 ms'si `pandas` içe aktarmasına gidiyorsa, çözüm algoritmayı
+hızlandırmak değil, ağır bağımlılığı yalnızca gerektiğinde yüklemektir. Bu ölçüm, “hangi optimizasyon
+işe yarar” sorusunu tahminden çıkarır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>`__pycache__` klasörünü sürüm kontrolüne eklemek. Bu dosyalar makineye ve yorumlayıcı sürümüne
+bağlıdır; başka bir ortamda yanlış bayt kodunun çalışmasına ve nedeni anlaşılmayan hatalara yol
+açar. `.gitignore` dosyasına `__pycache__/` ve `*.pyc` satırlarını ekleyin.</p>
+</div>
+
+<h3>CPython mu, başka bir yorumlayıcı mı?</h3>
+
+<p>Aynı dili çalıştıran birden fazla uygulama vardır. CPython referans uygulamadır ve eklenti
+uyumluluğu en geniştir. PyPy, JIT (just-in-time) derleyicisiyle uzun süre çalışan saf Python
+kodunu önemli ölçüde hızlandırır; ancak C uzantılarıyla uyumu sınırlıdır ve ısınma süresi vardır.
+Jython ve IronPython tarihsel önem taşır, güncel projelerde nadiren tercih edilir. MikroPython ve
+CircuitPython ise gömülü cihazlar içindir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Yorumlayıcı seçimi</caption>
+<thead><tr><th>Ortam</th><th>Güçlü yönü</th><th>Zayıf yönü</th><th>Ne zaman</th></tr></thead>
+<tbody>
+<tr><td>CPython</td><td>Eklenti uyumu, hata mesajları, güncellik</td><td>Saf Python'da görece yavaş</td><td>Varsayılan seçim</td></tr>
+<tr><td>PyPy</td><td>Uzun ömürlü döngülerde JIT kazancı</td><td>C uzantı uyumu, bellek kullanımı</td><td>CPU yoğun saf Python</td></tr>
+<tr><td>Numba</td><td>Sayısal fonksiyonları makine koduna çevirir</td><td>Yalnızca sayısal kod</td><td>Dizi hesapları</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Karar ölçütü basittir: önce `timeit` veya `cProfile` ile darboğazı ölçün. Darboğaz G/Ç
+beklemesindeyse yorumlayıcı değiştirmek hiçbir şey kazandırmaz; `asyncio` veya iş parçacığı
+gerekir. Darboğaz saf Python döngüsündeyse önce veri yapısını ve algoritmayı düzeltin, sonra
+vektörleştirmeyi, en son yorumlayıcı değişikliğini düşünün.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Bir fonksiyonun bayt kodunu okumak, “bu satır neden bu kadar pahalı” sorusunu cevaplar.
+`dis.dis` çıktısında `LOAD_GLOBAL` görüyorsanız her çağrıda modül sözlüğünde arama yapılıyor
+demektir; sıcak döngüde bu adı yerel değişkene almak ölçülebilir kazanç sağlar.</p>
+</div>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>Python derleniyor mu?</strong> Evet, ama makine koduna değil bayt koduna. Bu yüzden
+“derlenmiş Python” ifadesi genellikle C uzantısı veya PyInstaller gibi paketleyiciler için kullanılır.</p>
+
+<p><strong>Bayt kodunu elle yazabilir miyim?</strong> Teknik olarak mümkündür, pratikte önerilmez.
+Okunabilirlik kaybolur ve sürümler arası uyum garanti edilmez.</p>
+
+<p><strong>Neden ilk çalıştırma daha yavaş?</strong> Çünkü bayt kodu henüz önbellekte yoktur ve
+modül içe aktarma zinciri ilk kez yürür. Sonraki çalıştırmalar `.pyc` sayesinde daha hızlı açılır.</p>
+
+</section>
+
+<section id="konu-8">
+<h2>8. Bağımlılık Çözümü ve Kilit Dosyaları</h2>
+
+<p>Bir projeye üçüncü parti paket eklemek tek satırlık bir komut gibi görünür, oysa arka planda
+bir kısıt çözme problemi çalışır. Her paket kendi bağımlılıklarını, her bağımlılık da sürüm aralıkları
+bildirir. Bu aralıkların kesişimi boş küme olduğunda kurulum başarısız olur. Bu bölümde bu sürecin
+nasıl işlediğini, neden kilit dosyası gerektiğini ve hangi aracın hangi durumda uygun olduğunu
+inceliyoruz.</p>
+
+<h3>Doğrudan ve geçişli bağımlılıklar</h3>
+
+<p>`pyproject.toml` dosyasına yazdığınız paketler doğrudan bağımlılıktır. Onların getirdiği paketler
+geçişli bağımlılıktır ve siz onları adıyla istemeseniz de ortamda bulunur. Örneğin bir HTTP istemcisi
+`certifi` ve `idna` paketlerini kendisi getirir. Geçişli bağımlılıkların sürümü, doğrudan
+bağımlılıklarınızın izin verdiği aralığa göre çözücü tarafından seçilir.</p>
+
+<p>Bu yapının riski şudur: yarın yeni bir sürüm yayımlandığında çözücü farklı bir kombinasyon
+seçebilir. Dün çalışan kod bugün `AttributeError` verebilir. Kilit dosyası tam bu belirsizliği
+ortadan kaldırır; seçilen tüm sürümleri ve genellikle dosya özetlerini (hash) kaydeder.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Sürüm belirteçleri</caption>
+<thead><tr><th>Belirteç</th><th>Anlamı</th><th>Örnek</th></tr></thead>
+<tbody>
+<tr><td>`==`</td><td>Tam sürüm</td><td>`httpx==0.27.2`</td></tr>
+<tr><td>`&gt;=`, `&lt;`</td><td>Aralık</td><td>`requests&gt;=2.31,&lt;3`</td></tr>
+<tr><td>`~=`</td><td>Uyumlu sürüm</td><td>`~=1.4.2` → `&gt;=1.4.2,&lt;1.5`</td></tr>
+<tr><td>`!=`</td><td>Hariç tut</td><td>`!=1.2.0`</td></tr>
+<tr><td>`*`</td><td>Sınırsız</td><td>`anyio`</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>`~=` belirteci, son sürüm bileşenini sabitler. Kütüphane yazarları için uygundur: yama sürümleri
+kabul edilir, küçük sürüm atlaması engellenir. Uygulama yazıyorsanız kilit dosyası zaten tam sürümü
+tuttuğu için `pyproject.toml` içinde geniş aralık, kilit dosyasında kesin sürüm kullanmak dengeli
+bir yaklaşımdır.</p>
+
+<h3>Çözücü nasıl çalışır?</h3>
+
+<p>Modern pip, geri izlemeli (backtracking) bir çözücü kullanır. Önce en yeni sürümü dener; bir
+kısıt ihlal edilirse geri döner ve daha eski bir sürümü dener. Bu yaklaşım doğru sonucu bulur ama
+kısıtlar sıkıysa veya paket sayısı fazlaysa yavaşlayabilir. “pip çok yavaş” şikâyetlerinin önemli
+bir kısmı, çözücünün yüzlerce kombinasyonu denemesinden kaynaklanır.</p>
+
+<p>Çözüm hızını artırmanın yolu kısıtları erken vermektir: üst düzey paketlerin sürüm aralıklarını
+daraltmak, çakışan iki paketten birini kaldırmak, önceden derlenmiş tekerlek (wheel) kullanmak.
+Kaynak dağıtımı (sdist) derleme gerektirdiği için kurulum süresini ve hata olasılığını artırır.</p>
+
+<div class="kod-blok" id="b01_bagimlilik_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bagimlilik.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code>python -m venv .venv
+.venv\Scripts\activate
+python -m pip install --upgrade pip
+
+pip install <span class="str">"requests&gt;=2.31,&lt;3"</span>
+pip install <span class="str">"httpx==0.27.2"</span>
+
+pip download --no-deps --dest tekerlek requests
+
+pip install pip-tools
+pip-compile pyproject.toml -o requirements.lock
+pip-sync requirements.lock</code></pre>
+</div>
+</div>
+
+<p>`pip-compile`, `pyproject.toml` içindeki aralıkları okuyup tüm geçişli bağımlılıklarla birlikte
+kesin sürümleri `requirements.lock` dosyasına yazar. Dosyanın başına genellikle “bu dosya elle
+düzenlenmez” notu düşülür. `pip-sync` ise ortamı bu dosyayla birebir eşitler; fazladan kurulmuş
+paketleri kaldırır. Bu, “benim makinemde çalışıyor” sorununun en etkili çözümlerinden biridir.</p>
+
+<h3>Modern araçlar</h3>
+
+<p>`uv`, Rust ile yazılmış bir paket yöneticisidir ve çözme/kurma işlemlerini pip'e göre belirgin
+biçimde hızlandırır. `uv venv`, `uv pip install`, `uv lock` komutları pip ve venv ile uyumlu
+çalışır. Poetry ve PDM ise bağımlılık yönetimini proje dosyasıyla bütünleştirir; kilit dosyasını
+kendiliğinden günceller. Hangi aracı seçerseniz seçin, ekipte tek araç kullanın; iki araç aynı
+ortamı farklı biçimde yönetirse kilit dosyaları birbirini ezer.</p>
+
+<p>Python sürümünün kendisi de bir bağımlılıktır. `requires-python = "&gt;=3.12"` satırı, paketin
+hangi yorumlayıcılarda kurulabileceğini bildirir. `.python-version` dosyası ise geliştirme
+ortamında hangi sürümün etkinleştirileceğini söyler; pyenv ve uv bu dosyayı okur. Bu iki bilgi
+aynı projede tutarlı olmalıdır, yoksa CI ile yerel ortam farklı davranır.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Bozulan derleme</p>
+<p>Ankara'daki bir e-ticaret ekibi, sabah derlemesinin aniden başarısız olduğunu gördü. Hata,
+`pandas` ile `numpy` arasındaki ABI uyumsuzluğunu işaret ediyordu. Oysa kod değişmemişti.</p>
+<p>İnceleme şunu gösterdi: `requirements.txt` dosyasında yalnızca üst düzey paketler vardı ve
+`numpy` sürümsüz bırakılmıştı. Gece yayımlanan yeni sürüm, eski `pandas` tekerleğiyle uyumsuzdu.</p>
+<p><strong>Çözüm:</strong> Bağımlılıklar kilit dosyasına alındı, hash doğrulaması açıldı ve CI
+önbelleği bu dosyaya bağlandı. Sonraki altı ayda aynı sınıf hata bir daha görülmedi; ortalama
+derleme süresi de önbellek sayesinde 4 dakikadan 90 saniyeye indi.</p>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Sistem Python'una `pip install` çalıştırmak. Bu, işletim sisteminin kendi araçlarını bozabilir
+ve sanal ortamın korumasını ortadan kaldırır. Her zaman `.venv` etkinleştirildikten sonra kurulum
+yapın; komut isteminde parantez içinde ortam adı görünmüyorsa durun.</p>
+</div>
+
+<h3>Çakışmayı teşhis etmek</h3>
+
+<p>Kurulum başarısız olduğunda pip uzun bir rapor basar. Raporun ilk satırı çakışmanın adını
+söyler: “Cannot install A and B because these package versions have conflicting dependencies.”
+Altındaki “The conflict is caused by:” bölümü, hangi paketin hangi sürümü istediğini listeler.
+Son bölümde ise çözüm önerileri bulunur: bir paketi sabitlemek, sürüm aralığını gevşetmek veya
+çakışan paketi kaldırmak.</p>
+
+<p>Raporun tamamını okumak yerine ilk üç satıra odaklanmak zaman kazandırır. Genellikle sorun,
+iki üst düzey paketin aynı geçişli bağımlılığın farklı ana sürümlerini istemesidir. Örneğin bir
+paket `pydantic&lt;2`, diğeri `pydantic&gt;=2` istiyorsa çözüm yoktur; paketlerden birini güncellemek
+veya alternatifini seçmek gerekir.</p>
+
+<div class="kod-blok" id="b01_teshis_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">teshis.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>pip check
+pip install pipdeptree
+pipdeptree --reverse --packages pydantic
+
+<span class="com"># kim hangi paketi istiyor, tek ekranda</span></code></pre>
+</div>
+</div>
+
+<p>`pip check`, kurulu ortamda kırık bağımlılık var mı diye bakar; çıktı “No broken requirements
+found” ise ortam tutarlıdır. `pipdeptree` ise bağımlılık ağacını gösterir. `--reverse` seçeneği
+soruyu tersine çevirir: “bu paketi kim istiyor?” Bu, gereksiz görünen bir bağımlılığı hangi üst
+paketin getirdiğini bulmanın en hızlı yoludur.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Bağımlılık araçları</caption>
+<thead><tr><th>Araç</th><th>Görevi</th><th>Kilit dosyası</th></tr></thead>
+<tbody>
+<tr><td>pip</td><td>Kurulum ve çözme</td><td>Yok (elle freeze)</td></tr>
+<tr><td>pip-tools</td><td>pyproject'ten kilit üretimi</td><td>requirements.lock</td></tr>
+<tr><td>uv</td><td>Hızlı çözme, venv, kilit</td><td>uv.lock</td></tr>
+<tr><td>Poetry</td><td>Proje ve yayın yönetimi</td><td>poetry.lock</td></tr>
+<tr><td>conda</td><td>İkili paketler, sistem kütüphaneleri</td><td>environment.yml</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Kontrol listesi</h3>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi</p>
+<p>Kilit dosyası sürüm kontrolünde mi? · `requires-python` ile CI sürümü aynı mı? · Doğrudan
+bağımlılıkların hepsi `pyproject.toml` içinde mi? · Kullanılmayan paketler kaldırıldı mı? ·
+Kurulum temiz bir sanal ortamda bir kez daha denendi mi? · Hash doğrulaması açık mı?</p>
+</div>
+
+</section>
+
+<section id="konu-9">
+<h2>9. İlk Profesyonel Araç: argparse ile Komut Satırı</h2>
+
+<p>Bir betiği başkasına verdiğiniz anda ilk soru şu olur: “hangi dosyayı, hangi ayarla çalıştıracağım?”
+Sabit kodlanmış yollar ve `sys.argv` ile elle ayrıştırılan argümanlar bu soruyu cevaplamaz.
+`argparse` standart kütüphanededir, `--help` ekranını kendisi üretir, hatalı girdide anlamlı mesaj
+verir ve süreç kodunu doğru ayarlar. Bu bölümde eksiksiz, çalışır bir CSV özet aracı yazıyoruz.</p>
+
+<h3>Ayrıştırıcının kuruluşu</h3>
+
+<p>Ayrıştırıcı bir nesnedir; ona konumsal argümanlar ve isteğe bağlı seçenekler eklenir. Konumsal
+argüman zorunludur ve sırayla eşleşir. `--` ile başlayan seçenekler isteğe bağlıdır, varsayılan
+değer alabilir. `type=` parametresi dönüşümü yapar; `Path` verirseniz argüman doğrudan yol nesnesi
+olur ve `exists()` gibi metotları çağırabilirsiniz.</p>
+
+<p>`argparse` hatalı kullanımda `SystemExit` yükseltir ve çıkış kodunu 2 yapar. Bu davranış
+kasıtlıdır: kabuk betikleri ve CI araçları çıkış koduna bakarak başarıyı ayırt eder. Başarıda 0,
+kullanım hatasında 2, beklenmeyen çalışma hatasında 1 döndürmek yerleşik bir gelenektir.</p>
+
+<div class="kod-blok" id="b01_fatura_ozet_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">fatura_ozet.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29</div>
+<pre><code><span class="kw">import</span> argparse
+<span class="kw">import</span> csv
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+<span class="kontrol">def</span> <span class="fn">oku</span>(yol: Path) -&gt; <span class="type">list</span>[<span class="type">dict</span>[<span class="type">str</span>, <span class="type">str</span>]]:
+    <span class="kw">with</span> yol.<span class="fn">open</span>(encoding=<span class="str">"utf-8"</span>, newline=<span class="str">""</span>) <span class="kw">as</span> f:
+        <span class="kontrol">return</span> <span class="fn">list</span>(csv.<span class="fn">DictReader</span>(f))
+
+<span class="kontrol">def</span> <span class="fn">ozetle</span>(satirlar: <span class="type">list</span>[<span class="type">dict</span>[<span class="type">str</span>, <span class="type">str</span>]]) -&gt; <span class="type">dict</span>[<span class="type">str</span>, <span class="type">float</span>]:
+    toplam = <span class="num">0.0</span>
+    <span class="kontrol">for</span> s <span class="kw">in</span> satirlar:
+        toplam += <span class="fn">float</span>(s[<span class="str">"tutar"</span>])
+    <span class="kontrol">return</span> {<span class="str">"adet"</span>: <span class="fn">len</span>(satirlar), <span class="str">"toplam"</span>: <span class="fn">round</span>(toplam, <span class="num">2</span>)}
+
+<span class="kontrol">def</span> <span class="fn">main</span>() -&gt; <span class="type">int</span>:
+    p = argparse.<span class="fn">ArgumentParser</span>(description=<span class="str">"Fatura CSV ozeti"</span>)
+    p.<span class="fn">add_argument</span>(<span class="str">"dosya"</span>, type=Path, help=<span class="str">"fatura CSV yolu"</span>)
+    p.<span class="fn">add_argument</span>(<span class="str">"--kdv"</span>, type=<span class="type">float</span>, default=<span class="num">0.20</span>)
+    args = p.<span class="fn">parse_args</span>()
+    <span class="kontrol">if</span> <span class="kw">not</span> args.dosya.<span class="fn">exists</span>():
+        p.<span class="fn">error</span>(f<span class="str">"dosya yok: {args.dosya}"</span>)
+    sonuc = <span class="fn">ozetle</span>(<span class="fn">oku</span>(args.dosya))
+    brut = sonuc[<span class="str">"toplam"</span>] * (<span class="num">1</span> + args.kdv)
+    <span class="fn">print</span>(f<span class="str">"{sonuc['adet']} fatura, net {sonuc['toplam']:.2f} TL"</span>)
+    <span class="fn">print</span>(f<span class="str">"KDV dahil: {brut:.2f} TL"</span>)
+    <span class="kontrol">return</span> <span class="num">0</span>
+
+<span class="kontrol">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="kw">raise</span> <span class="type">SystemExit</span>(<span class="fn">main</span>())</code></pre>
+</div>
+</div>
+
+<p>Girdi dosyası `fatura.csv` şu içerikte olsun:</p>
+
+<div class="kod-blok" id="b01_fatura_csv">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">fatura.csv</span>
+<span class="ide-dil">CSV</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code>no,tutar
+F-1001,1250.50
+F-1002,980.00
+F-1003,430.25</code></pre>
+</div>
+</div>
+
+<p>`python fatura_ozet.py fatura.csv` komutu iki satır yazar: “3 fatura, net 2660.75 TL” ve
+“KDV dahil: 3192.90 TL”. Hesap doğrudur: 1250.50 + 980.00 + 430.25 = 2660.75; bunun yüzde yirmi
+fazlası 3192.90. `--kdv 0.10` verilirse ikinci satır 2926.83 olur.</p>
+
+<h3>Terminal durumu ve yardım</h3>
+
+<div class="kod-blok" id="b01_calistir_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">calistir.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>python fatura_ozet.py --help
+python fatura_ozet.py fatura.csv
+python fatura_ozet.py fatura.csv --kdv 0.10
+python fatura_ozet.py yok.csv
+
+echo $?        <span class="com"># son cikis kodu</span>
+<span class="com"># 0 basarili, 2 kullanim hatasi, 1 calisma hatasi</span></code></pre>
+</div>
+</div>
+
+<p>`--help` çıktısı seçenekleri, varsayılan değerleri ve konumsal argümanın adını içerir; bunu
+elle yazmanız gerekmez. `yok.csv` verildiğinde araç kendi `error()` çağrısıyla anlaşılır bir mesaj
+basıp 2 koduyla çıkar. Bu davranış, aracı bir kabuk betiğine bağladığınızda hatayı sessizce
+yutmanızı engeller.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Argümanları kütüphane kodunun içinde `sys.argv` üzerinden okumak. Böyle bir fonksiyon test
+edilemez ve başka bir programdan çağrılamaz. Kural: argüman ayrıştırma yalnızca `main()` içinde
+olsun; iş mantığı `Path`, `float` gibi sade parametreler alsın. Bu ayrım, aynı fonksiyonu hem
+CLI'dan hem testten çağırmayı mümkün kılar.</p>
+</div>
+
+<h3>Paketlenmiş komut hâline getirmek</h3>
+
+<p>`pyproject.toml` dosyasına `[project.scripts]` bölümü eklendiğinde, paket kurulduktan sonra
+terminalde doğrudan `fatura-ozet` komutu çalışır. Python yolu, sanal ortam ve giriş noktası
+otomatik çözülür; kullanıcı `python dosya.py` yazmak zorunda kalmaz.</p>
+
+<div class="kod-blok" id="b01_pyproject_toml">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pyproject.toml</span>
+<span class="ide-dil">TOML</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code>[project]
+name = <span class="str">"fatura-araci"</span>
+version = <span class="str">"0.1.0"</span>
+requires-python = <span class="str">"&gt;=3.12"</span>
+dependencies = []
+
+[project.scripts]
+fatura-ozet = <span class="str">"fatura_ozet:main"</span>
+
+[build-system]
+requires = [<span class="str">"hatchling"</span>]
+build-backend = <span class="str">"hatchling.build"</span></code></pre>
+</div>
+</div>
+
+<p>Bu dosyada `fatura-ozet = "fatura_ozet:main"` satırı, komut çağrıldığında `fatura_ozet`
+modülündeki `main` fonksiyonunun çalıştırılacağını söyler. `main` bir tamsayı döndürdüğü için
+kabuk çıkış kodu da doğru olur. `pip install -e .` ile düzenlenebilir kurulum yapıldığında kod
+değişiklikleri yeniden kurulum gerektirmeden yansır.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Muhasebe aracı</p>
+<p>İzmir'de bir muhasebe bürosunda üç kişi, aylık fatura özetini hazırlıyordu. Dosyalar farklı
+kişilerden geldiği için sütun adları ve ondalık ayırıcı değişiyordu.</p>
+<p><strong>Merve Kaya</strong> aracı iki adımda genişletti: önce `--ayrac` seçeneği ekledi, sonra
+sütun adlarını `--tutar-kolon` ile belirtilebilir yaptı. Her genişletmede aynı `main()` akışını
+korudu ve iş mantığını ayrı fonksiyonlarda tuttu.</p>
+<p><strong>Sonuç:</strong> Aylık hazırlık süresi 3 saatten 8 dakikaya indi; yanlış toplam nedeniyle
+yapılan düzeltme sayısı sıfırlandı. Araç, `fatura-ozet` komutu olarak tüm ekibin makinesine kuruldu.</p>
+</div>
+
+<h3>İş mantığını test etmek</h3>
+
+<p>Ayrıştırma ile iş mantığını ayırmanın ödülü, test yazarken ortaya çıkar. `oku` ve `ozetle`
+fonksiyonları `argparse` hakkında hiçbir şey bilmez; bu yüzden onları doğrudan çağırabiliriz.
+`tmp_path` fixture'ı her test için geçici bir klasör üretir, böylece test gerçek dosya sistemine
+iz bırakmaz ve paralel çalışan testler birbirini etkilemez.</p>
+
+<div class="kod-blok" id="b01_test_fatura_ozet_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">test_fatura_ozet.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="kw">from</span> fatura_ozet <span class="kw">import</span> oku, ozetle
+
+<span class="kontrol">def</span> <span class="fn">test_ozetle_toplam</span>():
+    satirlar = [{<span class="str">"tutar"</span>: <span class="str">"10.5"</span>}, {<span class="str">"tutar"</span>: <span class="str">"4.5"</span>}]
+    <span class="kontrol">assert</span> <span class="fn">ozetle</span>(satirlar) == {<span class="str">"adet"</span>: <span class="num">2</span>, <span class="str">"toplam"</span>: <span class="num">15.0</span>}
+
+<span class="kontrol">def</span> <span class="fn">test_oku_sutunlari</span>(tmp_path):
+    yol = tmp_path / <span class="str">"fatura.csv"</span>
+    yol.<span class="fn">write_text</span>(<span class="str">"no,tutar\nF-1,10\n"</span>, encoding=<span class="str">"utf-8"</span>)
+    satirlar = <span class="fn">oku</span>(yol)
+    <span class="kontrol">assert</span> <span class="fn">len</span>(satirlar) == <span class="num">1</span>
+    <span class="kontrol">assert</span> satirlar[<span class="num">0</span>][<span class="str">"no"</span>] == <span class="str">"F-1"</span>
+
+<span class="kontrol">def</span> <span class="fn">test_bos_dosya</span>(tmp_path):
+    yol = tmp_path / <span class="str">"bos.csv"</span>
+    yol.<span class="fn">write_text</span>(<span class="str">"no,tutar\n"</span>, encoding=<span class="str">"utf-8"</span>)
+    <span class="kontrol">assert</span> <span class="fn">ozetle</span>(<span class="fn">oku</span>(yol)) == {<span class="str">"adet"</span>: <span class="num">0</span>, <span class="str">"toplam"</span>: <span class="num">0.0</span>}</code></pre>
+</div>
+</div>
+
+<p>`pytest` bu üç testi çalıştırır; hepsi geçerse araç “yeşil”dir. Üçüncü test önemlidir çünkü boş
+dosya gerçek hayatta sık görülür ve `ozetle` boş listede sıfır döndürerek bunu doğru ele alır.
+Testler, aracın `--help` metnini değil davranışını korur; çıktı biçimini değiştirmek testleri
+kırmaz, hesabı bozmak kırar.</p>
+
+<p>Testleri `python -m pytest -q` ile çalıştırın. Projede `tests/` klasörü varsa `pytest`
+onu kendisi bulur; dosya adlarının `test_` ile başlaması yeterlidir. `-q` seçeneği çıktıyı
+kısaltır, `-v` ise her testin adını gösterir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>CLI aracınızı yazarken `main()` fonksiyonunu ince tutun: argümanları oku, doğrula, iş
+fonksiyonunu çağır, sonucu yazdır. Bu dört adımın her biri tek ekranda görünüyorsa, araca yeni
+bir seçenek eklemek dakikalar alır; aksi hâlde her ekleme önceki davranışı bozma riski taşır.</p>
+</div>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>Neden `sys.exit` değil de `SystemExit`?</strong> `raise SystemExit(main())` aynı işi
+yapar ama `main()` fonksiyonunun dönüş değerini doğrudan çıkış koduna bağlar. Test ederken
+`main()`'i çağırıp dönüş değerini kontrol edebilirsiniz; süreç sonlanmaz.</p>
+
+<p><strong>Alt komutlar ne zaman gerekir?</strong> Araç birden fazla iş yapıyorsa (`ekle`, `listele`,
+`sil`) `add_subparsers()` kullanın. Tek iş yapan araçta alt komut gereksiz karmaşıklıktır.</p>
+
+<p><strong>Renkli çıktı eklemeli miyim?</strong> Terminal bir boruya bağlıysa renk kodları
+günlük dosyasını kirletir. `sys.stdout.isatty()` kontrolü yapın veya renk kütüphanesinin otomatik
+algılamasına güvenin.</p>
+
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Python'un çalışma modeli nasıldır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kaynak kod önce bayt koduna derlenir, sonra CPython sanal makinesinde çalışır. Bu yüzden hızlı yazılır ama saf Python kodu C kadar hızlı değildir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Sanal ortam neden gereklidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Projeler arası paket sürüm çakışmasını önler. Her proje kendi bağımlılık kümesine sahip olur; bir projeyi güncellemek diğerini bozmaz.</p>
+</details></div></div>
+
+<div class="soru"><p>3. pyproject.toml ne işe yarar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bağımlılıkları, paket bilgisini ve komut betiklerini tek dosyada toplar. setup.py'nin modern karşılığıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Kod hangi yollarla çalıştırılabilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Dosya olarak (python betik.py), modül olarak (python -m paket.modul) veya etkileşimli kabukta.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Küçük adımlarla geliştirme döngüsü nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Küçük bir davranış ekle, çalıştır, test yaz, commit et, tekrarla. Hata çıkarsa son çalışan hâle dönülür.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Neden küçük commit önerilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Büyük ve seyrek commit, hatanın hangi değişiklikte girdiğini gizler. Küçük commit geri almayı ve incelemeyi kolaylaştırır.</p>
+</details></div></div>
+
+
+
+<div class="soru"><p>7. Python Nedir? nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Python, okunabilirliği öne alan, yorumlanan ve dinamik tipli bir dildir.</p>
+</details></div></div>
+<div class="soru"><p>8. Ortam ve Bağımlılık neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her proje kendi sanal ortamında çalışır. Bu, projeler arası sürüm çakışmasını önler. [2] Şekil 1.2. Oluşturma, etkinleştirme ve bağımlılık sabitleme. ortam.sh Terminal 1 2 3 4 5 6 python -m venv.</p>
+</details></div></div>
+<div class="soru"><p>9. Proje İskeleti hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Tutarlı bir klasör düzeni, kodun bulunmasını ve test edilmesini kolaylaştırır.</p>
+</details></div></div>
+<div class="soru"><p>10. Kod Çalıştırma konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Python kodu üç yolla çalıştırılır: dosya, modül veya etkileşimli kabuk.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="../icindekiler.html"><span>← Geri</span><strong>İçindekiler</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 2</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Python&#x27;a Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Python Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Ortam ve Bağımlılık</a></li><li><a href="bolum_01.html#konu-3">3. Proje İskeleti</a></li><li><a href="bolum_01.html#konu-4">4. Kod Çalıştırma</a></li><li><a href="bolum_01.html#konu-5">5. Geliştirme Döngüsü</a></li><li><a href="bolum_01.html#konu-6">6. Nereden Başlamalı?</a></li><li><a href="bolum_01.html#konu-7">7. CPython&#x27;un İçinde: Bayt Kodu ve Yorumlayıcı</a></li><li><a href="bolum_01.html#konu-8">8. Bağımlılık Çözümü ve Kilit Dosyaları</a></li><li><a href="bolum_01.html#konu-9">9. İlk Profesyonel Araç: argparse ile Komut Satırı</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Dil Temelleri</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Değişken ve Tip</a></li><li><a href="bolum_02.html#konu-2">2. Değiştirilebilirlik</a></li><li><a href="bolum_02.html#konu-3">3. Kontrol Akışı</a></li><li><a href="bolum_02.html#konu-4">4. Metin İşlemleri</a></li><li><a href="bolum_02.html#konu-5">5. Girdi ve Çıktı</a></li><li><a href="bolum_02.html#konu-6">6. Küçük Araç</a></li><li><a href="bolum_02.html#konu-7">7. Sayılar, Kesinlik ve Ondalık Aritmetiği</a></li><li><a href="bolum_02.html#konu-8">8. Kısa Devre, Öncelik ve Doğruluk Değeri</a></li><li><a href="bolum_02.html#konu-9">9. f-string ve Biçimlendirme Ustalığı</a></li><li><a href="bolum_02.html#konu-10">10. math ve statistics: Sayısal Araç Kutusu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Fonksiyonlar ve Modüller</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Fonksiyon Tanımı</a></li><li><a href="#" data-kilit="1">2. Kapsam</a></li><li><a href="#" data-kilit="1">3. Modül ve Paket</a></li><li><a href="#" data-kilit="1">4. Docstring ve Belge</a></li><li><a href="#" data-kilit="1">5. Saf Fonksiyon</a></li><li><a href="#" data-kilit="1">6. Fonksiyon Uzunluğu</a></li><li><a href="#" data-kilit="1">7. Parametre Mekaniği: Konumsal, Anahtar Sözcüklü ve Esnek</a></li><li><a href="#" data-kilit="1">8. Kapanışlar, Kapsam ve Geç Bağlanma</a></li><li><a href="#" data-kilit="1">9. İçe Aktarma Sistemi ve Paket Tasarımı</a></li><li><a href="#" data-kilit="1">10. Atölye: Modül, Kapanış ve Parametreyi Birleştirmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Yapıları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Liste, Demet, Küme</a></li><li><a href="#" data-kilit="1">2. Sözlük</a></li><li><a href="#" data-kilit="1">3. Koleksiyon Araçları</a></li><li><a href="#" data-kilit="1">4. Kavrama (comprehension)</a></li><li><a href="#" data-kilit="1">5. Kopyalama</a></li><li><a href="#" data-kilit="1">6. Veri Modelleme</a></li><li><a href="#" data-kilit="1">7. Karma Tablosu: Sözlük ve Kümenin Arkasındaki Mekanizma</a></li><li><a href="#" data-kilit="1">8. collections: Sözlük ve Dizilerin Uzmanlaşmış Araçları</a></li><li><a href="#" data-kilit="1">9. Sıralama: Anahtar Fonksiyonu, Kararlılık ve Çok Ölçüt</a></li><li><a href="#" data-kilit="1">10. Atölye: Günlük Analiz Aracı</a></li><li><a href="#" data-kilit="1">11. Bellek, __slots__ ve Kopyalama Maliyeti</a></li><li><a href="#" data-kilit="1">12. zip ve enumerate: Paralel Dolaşma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Nesne Yönelimli Python</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sınıf ve Nesne</a></li><li><a href="#" data-kilit="1">2. Kalıtım ve Bileşim</a></li><li><a href="#" data-kilit="1">3. dataclass</a></li><li><a href="#" data-kilit="1">4. Özel Metotlar</a></li><li><a href="#" data-kilit="1">5. Property</a></li><li><a href="#" data-kilit="1">6. Sınıf mı, Fonksiyon mu?</a></li><li><a href="#" data-kilit="1">7. Kompozisyon Örneği</a></li><li><a href="#" data-kilit="1">8. dataclass Derinlemesine: field, __post_init__ ve Doğrulama</a></li><li><a href="#" data-kilit="1">9. Descriptor&#x27;lar: property&#x27;nin Arkasındaki Mekanizma</a></li><li><a href="#" data-kilit="1">10. MRO ve super(): Çoklu Kalıtımın Kuralları</a></li><li><a href="#" data-kilit="1">11. Metot Türleri: instance, class, static ve __new__</a></li><li><a href="#" data-kilit="1">12. Atölye: Sipariş Modeli</a></li><li><a href="#" data-kilit="1">13. Dinamik Nitelikler: __getattr__ ve __setattr__</a></li><li><a href="#" data-kilit="1">14. Nesne Yaşam Döngüsü ve Zayıf Referanslar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Dosya</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İstisna Akışı</a></li><li><a href="#" data-kilit="1">2. Dosya ve Kaynak</a></li><li><a href="#" data-kilit="1">3. Günlük (logging)</a></li><li><a href="#" data-kilit="1">4. Hata Mesajı Yazmak</a></li><li><a href="#" data-kilit="1">5. Kaynak Temizliği</a></li><li><a href="#" data-kilit="1">6. Hata Ayıklama</a></li><li><a href="#" data-kilit="1">7. İstisna Zincirleme: raise from ve Kök Nedeni Koruma</a></li><li><a href="#" data-kilit="1">8. ExceptionGroup ve except*: Toplu Hatalar</a></li><li><a href="#" data-kilit="1">9. contextlib: with Bloğunun Uzman Araçları</a></li><li><a href="#" data-kilit="1">10. pathlib ile Dosya Yolları</a></li><li><a href="#" data-kilit="1">11. Kodlama, Yeni Satır ve İkili Veri</a></li><li><a href="#" data-kilit="1">12. Atölye: Atomik ve Dayanıklı Dosya Yazma</a></li><li><a href="#" data-kilit="1">13. csv ve json ile Yapılandırılmış Veri</a></li><li><a href="#" data-kilit="1">14. sqlite3 ile Kalıcı Veri</a></li><li><a href="#" data-kilit="1">15. datetime: Tarih, Saat ve Biçimlendirme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Hata Ayıklama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Piramidi</a></li><li><a href="#" data-kilit="1">2. pytest</a></li><li><a href="#" data-kilit="1">3. Hata Ayıklama Araçları</a></li><li><a href="#" data-kilit="1">4. Kapsam (coverage)</a></li><li><a href="#" data-kilit="1">5. Mock ve Sahte Nesne</a></li><li><a href="#" data-kilit="1">6. Test Stratejisi</a></li><li><a href="#" data-kilit="1">7. pytest Fixture&#x27;ları: Kurulum, Kapsam ve conftest</a></li><li><a href="#" data-kilit="1">8. parametrize, mark ve Atlama</a></li><li><a href="#" data-kilit="1">9. pdb ve Sonradan İnceleme</a></li><li><a href="#" data-kilit="1">10. pytest.raises, approx ve Anlamlı Assert</a></li><li><a href="#" data-kilit="1">11. monkeypatch ve tmp_path ile İzolasyon</a></li><li><a href="#" data-kilit="1">12. Özellik Tabanlı Test: hypothesis</a></li><li><a href="#" data-kilit="1">13. Kırılgan Testler, Süre ve Bakım</a></li><li><a href="#" data-kilit="1">14. Atölye: Sipariş Servisi Testleri</a></li><li><a href="#" data-kilit="1">15. Test Dosyalarını Düzenlemek</a></li><li><a href="#" data-kilit="1">16. CI&#x27;da Test: Paralellik, Önbellek ve Rapor</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Üreticiler ve Eşzamanlılık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Üretici Fonksiyon</a></li><li><a href="#" data-kilit="1">2. Dekoratör</a></li><li><a href="#" data-kilit="1">3. Eşzamanlılık</a></li><li><a href="#" data-kilit="1">4. asyncio</a></li><li><a href="#" data-kilit="1">5. Ölçme ve Optimizasyon</a></li><li><a href="#" data-kilit="1">6. Kaynak Yönetimi</a></li><li><a href="#" data-kilit="1">7. yield from, send ve Üretici Zincirleri</a></li><li><a href="#" data-kilit="1">8. itertools ile Akış Tarifleri</a></li><li><a href="#" data-kilit="1">9. asyncio TaskGroup ve Zaman Aşımı</a></li><li><a href="#" data-kilit="1">10. GIL: Neden İş Parçacıkları Her Zaman Hızlandırmaz</a></li><li><a href="#" data-kilit="1">11. concurrent.futures: Havuzlar ve Sonuç Toplama</a></li><li><a href="#" data-kilit="1">12. queue ile Üretici-Tüketici</a></li><li><a href="#" data-kilit="1">13. asyncio Senkronizasyonu: Semaphore, Lock, Queue</a></li><li><a href="#" data-kilit="1">14. Zaman Uyumsuz Üreticiler ve Bağlam Yöneticileri</a></li><li><a href="#" data-kilit="1">15. Atölye: Eşzamanlı İndirici</a></li><li><a href="#" data-kilit="1">16. Periyodik Görevler ve Zamanlayıcı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje Mimarisi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Kurulumu</a></li><li><a href="#" data-kilit="1">2. Katmanlı Mimari</a></li><li><a href="#" data-kilit="1">3. Yapılandırma</a></li><li><a href="#" data-kilit="1">4. Günlük ve İzleme</a></li><li><a href="#" data-kilit="1">5. Kod Kalitesi Araçları</a></li><li><a href="#" data-kilit="1">6. İlk Sürüm</a></li><li><a href="#" data-kilit="1">7. Bakım ve Sürümleme</a></li><li><a href="#" data-kilit="1">8. Yapılandırma: On İki Faktör ve pydantic-settings</a></li><li><a href="#" data-kilit="1">9. logging Yapılandırması ve Yapılandırılmış Günlük</a></li><li><a href="#" data-kilit="1">10. Araç Zinciri: ruff, mypy ve pre-commit</a></li><li><a href="#" data-kilit="1">11. Katmanlar Arası Veri: DTO ve Dönüşüm</a></li><li><a href="#" data-kilit="1">12. Servis Sınırında Hata Sözleşmesi</a></li><li><a href="#" data-kilit="1">13. Ortam Ayrımı ve Gizli Bilgi Yönetimi</a></li><li><a href="#" data-kilit="1">14. Başlatma Sırası ve Uygulama Fabrikası</a></li><li><a href="#" data-kilit="1">15. Atölye: Yapılandırılmış Servis İskeleti</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Tip Sistemi ve Kod Kalitesi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tip İpuçları</a></li><li><a href="#" data-kilit="1">2. PEP 8 ve Biçim</a></li><li><a href="#" data-kilit="1">3. Lint ve Statik Analiz</a></li><li><a href="#" data-kilit="1">4. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">5. Refactor</a></li><li><a href="#" data-kilit="1">6. Kod Okuma Alışkanlığı</a></li><li><a href="#" data-kilit="1">7. Generic&#x27;ler, TypeVar ve Protocol</a></li><li><a href="#" data-kilit="1">8. mypy: Strict Mod, cast ve reveal_type</a></li><li><a href="#" data-kilit="1">9. Literal, TypedDict, Final ve overload</a></li><li><a href="#" data-kilit="1">10. PEP 695: Yeni Tip Sözdizimi</a></li><li><a href="#" data-kilit="1">11. Çalışma Zamanı Tip Bilgisi ve Doğrulama</a></li><li><a href="#" data-kilit="1">12. Atölye: Uçtan Uca Tiplendirilmiş Modül</a></li><li><a href="#" data-kilit="1">13. Optional ve None Daraltma</a></li><li><a href="#" data-kilit="1">14. Variance: Covariant, Contravariant, Invariant</a></li><li><a href="#" data-kilit="1">15. TypedDict, dataclass ve pydantic: Hangisi Ne Zaman</a></li><li><a href="#" data-kilit="1">16. Tip Denetiminde Yaygın Hatalar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">HTTP ve API İstemcileri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. HTTP Temelleri</a></li><li><a href="#" data-kilit="1">2. requests ile Çağrı</a></li><li><a href="#" data-kilit="1">3. API Tasarımı</a></li><li><a href="#" data-kilit="1">4. Yeniden Deneme ve Zaman Aşımı</a></li><li><a href="#" data-kilit="1">5. API İstemcisi Yazmak</a></li><li><a href="#" data-kilit="1">6. Test ve Taklit</a></li><li><a href="#" data-kilit="1">7. httpx ile Modern HTTP İstemcisi</a></li><li><a href="#" data-kilit="1">8. Yeniden Deneme, Geri Çekilme ve Devre Kesici</a></li><li><a href="#" data-kilit="1">9. Kimlik Doğrulama: Bearer, API Anahtarı ve OAuth2</a></li><li><a href="#" data-kilit="1">10. Sayfalama, Akış ve Büyük Yanıtlar</a></li><li><a href="#" data-kilit="1">11. Durum Kodları, Idempotency ve Hız Sınırı</a></li><li><a href="#" data-kilit="1">12. İstemci Tasarımı: Sınıf, Taşıyıcı ve Enjeksiyon</a></li><li><a href="#" data-kilit="1">13. Atölye: Dayanıklı API İstemcisi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Web Servisi Geliştirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. FastAPI</a></li><li><a href="#" data-kilit="1">2. Veritabanı ve ORM</a></li><li><a href="#" data-kilit="1">3. Algoritma Karmaşıklığı</a></li><li><a href="#" data-kilit="1">4. Servis Katmanı</a></li><li><a href="#" data-kilit="1">5. Kimlik ve Yetki</a></li><li><a href="#" data-kilit="1">6. Servis Testi</a></li><li><a href="#" data-kilit="1">7. FastAPI: Depends ve Yaşam Döngüsü</a></li><li><a href="#" data-kilit="1">8. Pydantic Şemaları ve Hata Yanıtları</a></li><li><a href="#" data-kilit="1">9. SQLAlchemy 2.0: select ve İlişkiler</a></li><li><a href="#" data-kilit="1">10. Alembic ile Şema Göçü</a></li><li><a href="#" data-kilit="1">11. Sayfalama, Filtreleme ve Sıralama Uçları</a></li><li><a href="#" data-kilit="1">12. Kimlik Doğrulama: Parola Özeti ve Token</a></li><li><a href="#" data-kilit="1">13. Servis Testi: TestClient ve Bağımlılık Değiştirme</a></li><li><a href="#" data-kilit="1">14. Atölye: Uçtan Uca Sipariş Ucu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürüm Kontrolü ve CI</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Git Temelleri</a></li><li><a href="#" data-kilit="1">2. Dal ve Birleştirme</a></li><li><a href="#" data-kilit="1">3. CI Hattı</a></li><li><a href="#" data-kilit="1">4. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">5. Sürüm ve Etiket</a></li><li><a href="#" data-kilit="1">6. Ekip Akışı</a></li><li><a href="#" data-kilit="1">7. Rebase: Geçmişi Düzenlemek</a></li><li><a href="#" data-kilit="1">8. Cherry-pick, Stash ve Çakışma Çözümü</a></li><li><a href="#" data-kilit="1">9. GitHub Actions: Matris, Önbellek ve Artefakt</a></li><li><a href="#" data-kilit="1">10. Sürümleme: Semver, Etiket ve Değişiklik Günlüğü</a></li><li><a href="#" data-kilit="1">11. Dal Stratejisi: Trunk-Based ve Sürüm Dalları</a></li><li><a href="#" data-kilit="1">12. Yayın Hattı ve Geri Alma</a></li><li><a href="#" data-kilit="1">13. Atölye: İnceleme ve Yayın Akışı</a></li><li><a href="#" data-kilit="1">14. Commit Mesajı ve Pull Request Açıklaması</a></li><li><a href="#" data-kilit="1">15. Sürüm Doğrulama Otomasyonu</a></li><li><a href="#" data-kilit="1">16. Git Kurtarma Rehberi</a></li><li><a href="#" data-kilit="1">17. Depo Hijyeni: .gitignore ve Satır Sonları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Paketleme ve Dağıtım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Paketleme</a></li><li><a href="#" data-kilit="1">2. Dağıtım Seçenekleri</a></li><li><a href="#" data-kilit="1">3. İzleme ve Günlük</a></li><li><a href="#" data-kilit="1">4. Geri Alma</a></li><li><a href="#" data-kilit="1">5. Ölçekleme</a></li><li><a href="#" data-kilit="1">6. Üretim Kontrol Listesi</a></li><li><a href="#" data-kilit="1">7. pyproject, wheel ve sdist</a></li><li><a href="#" data-kilit="1">8. Çok Aşamalı Docker İmajı</a></li><li><a href="#" data-kilit="1">9. İmaj Boyutu ve .dockerignore</a></li><li><a href="#" data-kilit="1">10. Sinyaller ve Temiz Kapanış</a></li><li><a href="#" data-kilit="1">11. Süreç Yönetimi ve Yeniden Başlatma</a></li><li><a href="#" data-kilit="1">12. Bağımlılık Güvenliği ve SBOM</a></li><li><a href="#" data-kilit="1">13. Kaynak Limitleri ve Bellek Davranışı</a></li><li><a href="#" data-kilit="1">14. Atölye: Konteyner Yayın Paketi</a></li><li><a href="#" data-kilit="1">15. Paket İmzalama ve Güvenilir Tedarik</a></li><li><a href="#" data-kilit="1">16. Sürüm Sonrası İzleme ve Geri Alma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Nesne Yönelimli Tasarım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dört İlke</a></li><li><a href="#" data-kilit="1">2. Soyut Taban Sınıf</a></li><li><a href="#" data-kilit="1">3. Kompozisyon</a></li><li><a href="#" data-kilit="1">4. Sözleşme (Protocol)</a></li><li><a href="#" data-kilit="1">5. Miras mı Bileşim mi?</a></li><li><a href="#" data-kilit="1">6. Gerçek Tasarım</a></li><li><a href="#" data-kilit="1">7. Tek Sorumluluk: Sınıfın Tek Değişme Nedeni</a></li><li><a href="#" data-kilit="1">8. Açık-Kapalı İlke: Davranışı Genişletmek</a></li><li><a href="#" data-kilit="1">9. Liskov: Alt Sınıf Sözleşmeyi Bozmamalı</a></li><li><a href="#" data-kilit="1">10. Arayüz Ayrımı: Küçük ve Odaklı Sözleşmeler</a></li><li><a href="#" data-kilit="1">11. Bağımlılık Tersine Çevirme: Yön Önemlidir</a></li><li><a href="#" data-kilit="1">12. Değer Nesnesi ve Varlık Ayrımı</a></li><li><a href="#" data-kilit="1">13. Zengin Model ve Anemik Model</a></li><li><a href="#" data-kilit="1">14. Atölye: Fiyatlandırma Domain Modeli</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bağımlılık Yönetimi ve Desenler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Bağımlılık Enjeksiyonu</a></li><li><a href="#" data-kilit="1">2. Arayüz ve Uygulama</a></li><li><a href="#" data-kilit="1">3. Tasarım Desenleri</a></li><li><a href="#" data-kilit="1">4. Katman Sınırları</a></li><li><a href="#" data-kilit="1">5. Uygulama Fabrikası</a></li><li><a href="#" data-kilit="1">6. Test Edilebilir Tasarım</a></li><li><a href="#" data-kilit="1">7. Repository: Kalıcılığı Sınırın Arkasına Almak</a></li><li><a href="#" data-kilit="1">8. Unit of Work: İşlem Sınırını Yönetmek</a></li><li><a href="#" data-kilit="1">9. Adapter: Uyumsuz Arayüzleri Bağlamak</a></li><li><a href="#" data-kilit="1">10. Zincir ve Dekoratör: Davranışı Katmanlamak</a></li><li><a href="#" data-kilit="1">11. Olay Yayını: Observer ve Event Bus</a></li><li><a href="#" data-kilit="1">12. Komut Deseni ve İşlem Kaydı</a></li><li><a href="#" data-kilit="1">13. Composition Root: Nesne Grafiğini Tek Yerde Kurmak</a></li><li><a href="#" data-kilit="1">14. Atölye: Sipariş Akışında Desenler</a></li><li><a href="#" data-kilit="1">15. CQRS: Yazma ve Okumayı Ayırmak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İleri Mimari ve Kararlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Komut Satırı Arayüzü</a></li><li><a href="#" data-kilit="1">2. Mimari Kararlar</a></li><li><a href="#" data-kilit="1">3. Teknik Borç</a></li><li><a href="#" data-kilit="1">4. Kod Kokusu</a></li><li><a href="#" data-kilit="1">5. Ölçekleme Kararı</a></li><li><a href="#" data-kilit="1">6. Mimariyi Anlatmak</a></li><li><a href="#" data-kilit="1">7. Karar Günlüğü</a></li><li><a href="#" data-kilit="1">8. argparse ile Alt Komutlar ve Çıkış Kodları</a></li><li><a href="#" data-kilit="1">9. ADR: Mimari Kararları Yazıya Dökmek</a></li><li><a href="#" data-kilit="1">10. Karar Matrisi ve Ödünleşim Analizi</a></li><li><a href="#" data-kilit="1">11. Modüler Monolit: Dağıtık Sistemden Önce</a></li><li><a href="#" data-kilit="1">12. Outbox Deseni ve Güvenilir Olay Yayını</a></li><li><a href="#" data-kilit="1">13. Teknik Borç Kaydı ve Önceliklendirme</a></li><li><a href="#" data-kilit="1">14. Kod Kokusu Kataloğu ve Refactor Kararı</a></li><li><a href="#" data-kilit="1">15. Ölçekleme Kararı: Dikey, Yatay ve Önbellek</a></li><li><a href="#" data-kilit="1">16. Atölye: ADR ve CLI Kararı</a></li><li><a href="#" data-kilit="1">17. Mimariyi Anlatmak: C4 ve Diyagram</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Güvenlik ve Üretim</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dağıtım Akışı</a></li><li><a href="#" data-kilit="1">2. Güvenlik</a></li><li><a href="#" data-kilit="1">3. Performans</a></li><li><a href="#" data-kilit="1">4. Yük Testi</a></li><li><a href="#" data-kilit="1">5. Günlük ve İz</a></li><li><a href="#" data-kilit="1">6. Olay Müdahalesi</a></li><li><a href="#" data-kilit="1">7. Üretim Kontrolü</a></li><li><a href="#" data-kilit="1">8. Girdi Doğrulama ve Enjeksiyon Savunması</a></li><li><a href="#" data-kilit="1">9. Yetkilendirme Modelleri: RBAC ve ABAC</a></li><li><a href="#" data-kilit="1">10. Tarayıcı Güvenliği: CORS, CSRF ve Başlıklar</a></li><li><a href="#" data-kilit="1">11. Hız Sınırı ve Kötüye Kullanım Savunması</a></li><li><a href="#" data-kilit="1">12. cProfile ve timeit ile Profil Çıkarma</a></li><li><a href="#" data-kilit="1">13. Bellek Profili ve Sızıntı Avı</a></li><li><a href="#" data-kilit="1">14. Yük Testi ve Kapasite Planı</a></li><li><a href="#" data-kilit="1">15. Gözlemlenebilirlik: Günlük, Metrik ve İz</a></li><li><a href="#" data-kilit="1">16. Olay Müdahalesi ve Runbook</a></li><li><a href="#" data-kilit="1">17. Atölye: Güvenlik Başlıkları ve İstek Kimliği</a></li><li><a href="#" data-kilit="1">18. Üretim Kontrol Listesi ve Yayın Onayı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ekip Pratikleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ekip Döngüsü</a></li><li><a href="#" data-kilit="1">2. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">3. Belgeleme</a></li><li><a href="#" data-kilit="1">4. Kod Sahipliği</a></li><li><a href="#" data-kilit="1">5. Eşleşmeli Programlama</a></li><li><a href="#" data-kilit="1">6. Sürekli Öğrenme</a></li><li><a href="#" data-kilit="1">7. Kod İncelemesinde Boyut ve Geri Bildirim Dili</a></li><li><a href="#" data-kilit="1">8. Dokümantasyon Türleri ve Doğru Yer</a></li><li><a href="#" data-kilit="1">9. mkdocs ile Yaşayan Belge Sitesi</a></li><li><a href="#" data-kilit="1">10. Docstring Stilleri ve Otomatik Belge</a></li><li><a href="#" data-kilit="1">11. Onboarding: İlk Hafta Planı</a></li><li><a href="#" data-kilit="1">12. Mentörlük ve Geri Bildirim Kültürü</a></li><li><a href="#" data-kilit="1">13. Bilgi Paylaşımı ve İç Yazı</a></li><li><a href="#" data-kilit="1">14. Dağınık Ekip ve Asenkron Çalışma</a></li><li><a href="#" data-kilit="1">15. Atölye: Ekip El Kitabı</a></li><li><a href="#" data-kilit="1">16. Toplantı ve Karar Yönetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Uçtan Uca Proje</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Kapsamı</a></li><li><a href="#" data-kilit="1">2. Katmanlar ve Dosyalar</a></li><li><a href="#" data-kilit="1">3. Uçtan Uca Akış</a></li><li><a href="#" data-kilit="1">4. Kalite Kapıları</a></li><li><a href="#" data-kilit="1">5. Teslim ve Sonrası</a></li><li><a href="#" data-kilit="1">6. Sürdürülebilirlik</a></li><li><a href="#" data-kilit="1">7. Gereksinimler ve Kullanıcı Hikâyeleri</a></li><li><a href="#" data-kilit="1">8. Mimari ve Dizin Yapısı</a></li><li><a href="#" data-kilit="1">9. Veri Modeli ve SQLite Şeması</a></li><li><a href="#" data-kilit="1">10. Depo Katmanı: SQLite ile Kalıcılık</a></li><li><a href="#" data-kilit="1">11. Servis Katmanı: İş Kuralları</a></li><li><a href="#" data-kilit="1">12. CLI: Kullanıcı Arayüzü</a></li><li><a href="#" data-kilit="1">13. Testler: Model ve Depo</a></li><li><a href="#" data-kilit="1">14. Testler: Servis ve CLI</a></li><li><a href="#" data-kilit="1">15. Kalite Kapıları ve CI</a></li><li><a href="#" data-kilit="1">16. Dağıtım ve Yapılandırma</a></li><li><a href="#" data-kilit="1">17. Gözlemleme ve Hata Ayıklama</a></li><li><a href="#" data-kilit="1">18. Teslim ve Sürdürülebilirlik</a></li><li><a href="#" data-kilit="1">19. Uçtan Uca Çalıştırma</a></li><li><a href="#" data-kilit="1">20. Sık Sorulan Sorular ve Kapanış</a></li><li><a href="#" data-kilit="1">21. Yol Haritası ve Sonraki Adımlar</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Python ile Yazılım Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../index.html">Ana Kütüphane</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>
