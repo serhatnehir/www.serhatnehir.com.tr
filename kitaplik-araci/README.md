@@ -30,6 +30,8 @@ node kitaplik-araci/kontrol.js
 
 ## Notlar
 
+- `kitaplik/index.html` portalı artık üretilmez. Kitapların listesi ana sayfadaki `#kitaplarim` bölümüdür; kitap sayfalarındaki "Kitaplarım" bağlantıları oraya gider. Eski `/kitaplik/` adresi `.htaccess` ile `/#kitaplarim` adresine yönlendirilir.
+- Ana sayfanın sitesi ikonu (`images/favicon.ico`) üretim sırasında bütün HTML sayfalarına eklenir.
 - Panel değişiklikleri önce tarayıcının `localStorage`'ında tutulur. `veri.json` oluşturmadan yayına bir şey yansımaz.
 - `veri.json` içinde bir kitap varsa, o kitabın bağlantıları **tamamen** bu dosyadan okunur (temizlediğin bağlantı geri gelmez). Dosyada olmayan kitaplar `C:\book\kitaplik\ortak\magaza.json` ve `uret.js` içindeki yerleşik listeyi kullanır.
 - `uret.js` her çalıştığında `kitaplik/` klasörünü sıfırdan üretir; `index.html` kart ızgarasını da baştan yazar. Bu yüzden tekrar çalıştırmak mükerrer kart oluşturmaz.

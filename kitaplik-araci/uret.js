@@ -202,7 +202,7 @@ function temizle() {
 
 function kopyala() {
   fs.cpSync(path.join(SRC, "ortak"), path.join(DEST, "ortak"), { recursive: true });
-  fs.copyFileSync(path.join(SRC, "index.html"), path.join(DEST, "index.html"));
+  // Kitaplık portalı artık üretilmez: kitapların listesi ana sayfadaki #kitaplarim bölümüdür.
 
   for (const k of kitaplar) {
     const kaynak = path.join(SRC, k.slug);
@@ -955,7 +955,7 @@ function adminUret(liste) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin — Kitap Yönetimi | Serhat Nehir</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="../kitaplik/ortak/sn.png" type="image/png">
+<link rel="icon" href="../images/favicon.ico" type="image/x-icon">
 <style>
 :root{
   --vurgu:#2f6fed;--vurgu-koyu:#1d4ed8;--metin:#101828;--soluk:#5b6472;
@@ -1385,28 +1385,127 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem 1.1rem 4rem}
   fs.writeFileSync(path.join(klasor, "index.html"), sayfa, "utf8");
 }
 
+// ---------------- Kitaplık portalı bağlantıları ----------------
+// Eski kitaplık portalı kaldırıldı. Kaynak bölüm dosyalarındaki "Ana Kütüphane"
+// bağlantıları ana sayfanın #kitaplarim bölümüne yönlendirilir.
+function portalBaglantilariDuzelt() {
+  const portal = path.resolve(DEST, "index.html");
+  const portalKlasor = path.resolve(DEST);
+  const anaSayfa = path.join(SITE, "index.html");
+  const dosyalar = [];
+
+  (function gez(dir) {
+    for (const g of fs.readdirSync(dir, { withFileTypes: true })) {
+      const tam = path.join(dir, g.name);
+      if (g.isDirectory()) {
+        gez(tam);
+      } else if (/\.html$/i.test(g.name)) {
+        dosyalar.push(tam);
+      }
+    }
+  })(DEST);
+
+  for (const dosya of dosyalar) {
+    let html = fs.readFileSync(dosya, "utf8");
+    const once = html;
+
+    html = html.replace(/\bhref=(["'])([^"']+)\1/gi, function (tam, tirnak, adres) {
+      if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(adres)) {
+        return tam;
+      }
+      const yol = adres.split("#")[0].split("?")[0];
+      if (!yol) {
+        return tam;
+      }
+      let cozulen;
+      try {
+        cozulen = path.resolve(path.dirname(dosya), decodeURI(yol));
+      } catch (e) {
+        return tam;
+      }
+      if (cozulen === portal || cozulen === portalKlasor) {
+        const yeni = path.relative(path.dirname(dosya), anaSayfa).replace(/\\/g, "/");
+        return "href=" + tirnak + yeni + "#kitaplarim" + tirnak;
+      }
+      return tam;
+    });
+
+    html = html.replace(/>Ana Kütüphane<\/a>/g, ">Kitaplarım</a>")
+      .replace(/>Kitaplık<\/a>/g, ">Kitaplarım</a>");
+
+    if (html !== once) {
+      fs.writeFileSync(dosya, html, "utf8");
+    }
+  }
+}
+
+// ---------------- Site ikonu ----------------
+// Ana sayfadaki favicon tüm alt sayfalara eklenir.
+function ikonlariEkle() {
+  const ikon = path.join(SITE, "images", "favicon.ico");
+  if (!fs.existsSync(ikon)) {
+    return;
+  }
+  const dosyalar = [path.join(SITE, "index.html")];
+
+  for (const klasor of ["admin", "kitaplik", "makalelerim"]) {
+    const kok = path.join(SITE, klasor);
+    if (!fs.existsSync(kok)) {
+      continue;
+    }
+    (function gez(dir) {
+      for (const g of fs.readdirSync(dir, { withFileTypes: true })) {
+        const tam = path.join(dir, g.name);
+        if (g.isDirectory()) {
+          gez(tam);
+        } else if (/\.html$/i.test(g.name)) {
+          dosyalar.push(tam);
+        }
+      }
+    })(kok);
+  }
+
+  for (const dosya of dosyalar) {
+    if (!fs.existsSync(dosya)) {
+      continue;
+    }
+    let html = fs.readFileSync(dosya, "utf8");
+    if (!/<\/head>/i.test(html)) {
+      continue;
+    }
+    const href = path.relative(path.dirname(dosya), ikon).replace(/\\/g, "/");
+    const etiket = '<link rel="icon" href="' + href + '" type="image/x-icon">';
+    const eski = /<link[^>]*\brel=["'](?:shortcut\s+)?icon["'][^>]*>/i;
+    const yeni = eski.test(html)
+      ? html.replace(eski, etiket)
+      : html.replace(/<\/head>/i, etiket + "\n</head>");
+    if (yeni !== html) {
+      fs.writeFileSync(dosya, yeni, "utf8");
+    }
+  }
+}
+
 // ---------------- Sitemap ----------------
 function sitemapGuncelle() {
   const yol = path.join(SITE, "sitemap.xml");
   let x = fs.readFileSync(yol, "utf8");
+
+  // Kaldırılan kitaplık portalı kaydını temizle.
+  x = x.replace(/[ \t]*<url>\s*<loc>https:\/\/www\.serhatnehir\.com\.tr\/kitaplik\/<\/loc>[\s\S]*?<\/url>\s*/g, "");
+
   const tarih = "2026-11-30";
-  const girisler = [
-    { yer: "https://www.serhatnehir.com.tr/kitaplik/", oncelik: "0.9" }
-  ].concat(
-    veriListe.map(function (v) {
-      return { yer: "https://www.serhatnehir.com.tr/kitaplik/" + v.slug + "/", oncelik: "0.7" };
-    })
-  );
+  const girisler = veriListe.map(function (v) {
+    return { yer: "https://www.serhatnehir.com.tr/kitaplik/" + v.slug + "/", oncelik: "0.7" };
+  });
   const eksik = girisler.filter(function (g) { return !x.includes("<loc>" + g.yer + "</loc>"); });
-  if (!eksik.length) {
-    return;
+  if (eksik.length) {
+    const blok = eksik.map(function (g) {
+      return "  <url>\n    <loc>" + g.yer + "</loc>\n    <lastmod>" + tarih +
+        "</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>" + g.oncelik +
+        "</priority>\n  </url>\n";
+    }).join("");
+    x = x.replace("</urlset>", blok + "</urlset>");
   }
-  const blok = eksik.map(function (g) {
-    return "  <url>\n    <loc>" + g.yer + "</loc>\n    <lastmod>" + tarih +
-      "</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>" + g.oncelik +
-      "</priority>\n  </url>\n";
-  }).join("");
-  x = x.replace("</urlset>", blok + "</urlset>");
   fs.writeFileSync(yol, x, "utf8");
 }
 
@@ -1431,6 +1530,8 @@ erisimEkle(veriMap);
 satinAlSayfasi(veriListe);
 anaIndexGuncelle();
 adminUret(veriListe);
+portalBaglantilariDuzelt();
+ikonlariEkle();
 sitemapGuncelle();
 
 console.log("Bitti. Hedef:", DEST);
