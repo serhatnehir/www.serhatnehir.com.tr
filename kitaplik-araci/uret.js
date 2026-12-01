@@ -177,8 +177,8 @@ function etiketTemizle(s) {
 }
 
 function ucretsizSayisi(bolum) {
-  // Ücretsiz önizleme kitabın yaklaşık %20'si kadardır (en az 1 bölüm).
-  return Math.max(1, Math.ceil((Number(bolum) || 1) * 0.2));
+  // Ücretsiz önizleme kitabın yaklaşık %10'u kadardır (en az 1 bölüm).
+  return Math.max(1, Math.ceil((Number(bolum) || 1) * 0.1));
 }
 
 function googleAra(ad) {

@@ -6,7 +6,7 @@ Bu klasör, sitedeki kitap vitrinini üreten araçları içerir. **Web'e kapalı
 
 | Dosya | Görev |
 | --- | --- |
-| `uret.js` | Kitapları kopyalar, yaklaşık %20 ücretsiz önizleme sayfalarını ve ana sayfa kartlarını üretir. |
+| `uret.js` | Kitapları kopyalar, yaklaşık %10 ücretsiz önizleme sayfalarını ve ana sayfa kartlarını üretir. |
 | `veri.json` | Panelden indirilen ayarlar: kitap sırası ve satın alma bağlantıları. Yoksa varsayılanlar kullanılır. |
 | `kontrol.js` | Üretim sonrası hızlı doğrulama (kart sayısı, mükerrer kontrolü, sayaçlar). |
 
@@ -31,7 +31,7 @@ node kitaplik-araci/kontrol.js
 ## Notlar
 
 - `kitaplik/index.html` portalı artık üretilmez. Kitapların listesi ana sayfadaki `#kitaplarim` bölümüdür; kitap sayfalarındaki "Kitaplarım" bağlantıları oraya gider. Eski `/kitaplik/` adresi `.htaccess` ile `/#kitaplarim` adresine yönlendirilir.
-- Ücretsiz önizleme her kitabın yaklaşık %20'sidir (en az 1 bölüm). Satın alma düğmeleri ayrı bir sayfaya değil, doğrudan doldurulmuş ilk mağaza bağlantısına gider; `satin-al.html` üretilmez.
+- Ücretsiz önizleme her kitabın yaklaşık %10'udur (en az 1 bölüm). Satın alma düğmeleri ayrı bir sayfaya değil, doğrudan doldurulmuş ilk mağaza bağlantısına gider; `satin-al.html` üretilmez.
 - Ana sayfa kartlarında **Kitabı Aç** doğrudan `onizleme.html` sayfasını, **Satın Al** ise kitabın kendi `index.html` sayfasını açar. Satın Al yalnızca en az bir mağaza bağlantısı doluysa görünür.
 - Ana sayfanın sitesi ikonu (`images/favicon.ico`) üretim sırasında bütün HTML sayfalarına eklenir.
 - Panel değişiklikleri önce tarayıcının `localStorage`'ında tutulur. `veri.json` oluşturmadan yayına bir şey yansımaz.
