@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bölüm 3 — PHP &amp; MySQL ile Web Geliştirme | Serhat Nehir</title>
-<meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../../ortak/style.css?v=20261130">
-<script src="../../ortak/tema.js?v=20261130" defer></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 3 — Karar ve Döngüler | PHP &amp; MySQL ile Web Geliştirme</title>
+<meta name="description" content="Koşullarla akışı yönlendirmeyi ve yinelemeleri güvenli biçimde kurmayı öğretir."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
 <link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
 </head>
-<body>
+<body data-epub="../indir/php_ve_mysql_ile_web_gelistirme.epub" data-pdf="../indir/php_ve_mysql_ile_web_gelistirme.pdf">
 <header class="site-header">
 <div class="site-header__ic">
-<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><span class="rozet">SN</span> Serhat Nehir Kitapları</a>
 </div>
 </header>
+
 <nav class="ekmek" aria-label="Ekmek kırıntısı">
 <ol>
 <li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
@@ -23,8 +26,1094 @@
 <li aria-current="page">Bölüm 3</li>
 </ol>
 </nav>
+
 <div class="duzen">
-<main class="icerik" id="icerik"></main>
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 3 / 20</p>
+<h1>Karar ve Döngüler</h1>
+<p class="bolum-baslik__ozet">Koşullarla akışı yönlendirmeyi ve yinelemeleri güvenli biçimde kurmayı öğretir.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>if/else zinciri kurmak.</li>
+<li>switch ve match seçmek.</li>
+<li>for ve foreach ayırmak.</li>
+<li>while döngüsünü sonlandırmak.</li>
+<li>Dizi işlevleriyle döngüyü azaltmak.</li>
+<li>Sonsuz döngüden korunmak.</li>
+</ul>
 </div>
+
+<section id="konu-1">
+<h2>1. Koşullar</h2>
+
+<p><code>if</code> bir koşul doğruysa bloğu çalıştırır. <code>elseif</code> sıralı seçenekleri,
+<code>else</code> hiçbiri tutmadığında çalışacak bloğu belirtir.</p>
+<p>Koşul sade ve okunur olmalıdır. İç içe üç <code>if</code> yerine erken çıkış (<code>return</code>)
+kullanmak, girintiyi azaltır. <a href="../dipnotlar.html#dn-09" class="footnote-ref" id="ref-dn-09">[9]</a></p>
+<figure id="sekil-3-1">
+<img src="../gorseller/sekil_3_1.svg" alt="Karar yapıları." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.1.</strong> Beş karar yapısı ve kullanımı.</figcaption>
+</figure>
+<div class="kod-blok" id="karar_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">karar.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code>&lt;?php
+$puan = <span class="num">78</span>;
+
+<span class="kw">if</span> ($puan &gt;= <span class="num">90</span>) {
+    $not = <span class="str">"AA"</span>;
+} <span class="kw">elseif</span> ($puan &gt;= <span class="num">80</span>) {
+    $not = <span class="str">"BA"</span>;
+} <span class="kw">elseif</span> ($puan &gt;= <span class="num">70</span>) {
+    $not = <span class="str">"BB"</span>;
+} <span class="kw">else</span> {
+    $not = <span class="str">"FF"</span>;
+}
+
+<span class="kw">echo</span> <span class="str">"Not: "</span> . $not;</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-2">
+<h2>2. switch ve match</h2>
+
+<p><code>switch</code> tek değerin çok sayıda sabit seçenekle karşılaştırılmasında kullanılır.
+<code>break</code> unutulursa sonraki durumlar da çalışır; bu klasik hatadır.</p>
+<p><code>match</code> (PHP 8) bir ifade döndürür, sıkı karşılaştırma yapar ve <code>break</code>
+gerektirmez. Yeni kodda tercih edilir. <a href="../dipnotlar.html#dn-10" class="footnote-ref" id="ref-dn-10">[10]</a></p>
+<div class="kod-blok" id="match_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">match.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code>&lt;?php
+$rol = <span class="str">"editor"</span>;
+
+$yetki = <span class="kw">match</span> ($rol) {
+    <span class="str">"admin"</span> =&gt; <span class="str">"tümü"</span>,
+    <span class="str">"editor"</span> =&gt; <span class="str">"yazma"</span>,
+    <span class="str">"uye"</span> =&gt; <span class="str">"okuma"</span>,
+    <span class="kw">default</span> =&gt; <span class="str">"yok"</span>,
+};
+
+<span class="kw">echo</span> $yetki;</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-3">
+<h2>3. Döngüler</h2>
+
+<p><code>for</code> sayısı bilinen yinelemelerde, <code>foreach</code> dizilerde, <code>while</code>
+koşula bağlı yinelemelerde kullanılır. <code>do-while</code> en az bir kez çalışır.</p>
+<p>Döngü içinde diziye eleman eklemek dikkat ister; sonsuz döngü riski doğar. Sayaç veya koşul
+mutlaka ilerlemelidir. <a href="../dipnotlar.html#dn-11" class="footnote-ref" id="ref-dn-11">[11]</a></p>
+<figure id="sekil-3-2">
+<img src="../gorseller/sekil_3_2.svg" alt="Döngüler." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.2.</strong> Beş döngü yapısı ve dikkat noktası.</figcaption>
+</figure>
+
+</section>
+<section id="konu-4">
+<h2>4. foreach</h2>
+
+<p><code>foreach</code>, dizinin her elemanını sırayla verir. Anahtar gerekirse
+<code>foreach ($dizi as $anahtar =&gt; $deger)</code> yazılır.</p>
+<p>Değeri değiştirmek için referans kullanılır (<code>as &amp;$deger</code>) ama döngü sonunda
+<code>unset($deger)</code> çağrılmalıdır; aksi hâlde son eleman yanlışlıkla değişir.</p>
+<div class="kod-blok" id="sepet_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sepet.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code>&lt;?php
+$sepet = [
+    [<span class="str">"ad"</span> =&gt; <span class="str">"Kalem"</span>, <span class="str">"adet"</span> =&gt; <span class="num">3</span>, <span class="str">"fiyat"</span> =&gt; <span class="num">12.5</span>],
+    [<span class="str">"ad"</span> =&gt; <span class="str">"Defter"</span>, <span class="str">"adet"</span> =&gt; <span class="num">1</span>, <span class="str">"fiyat"</span> =&gt; <span class="num">45.0</span>],
+];
+
+$toplam = <span class="num">0.0</span>;
+<span class="kw">foreach</span> ($sepet <span class="kw">as</span> $urun) {
+    $satir = $urun[<span class="str">"adet"</span>] * $urun[<span class="str">"fiyat"</span>];
+    $toplam += $satir;
+    <span class="fn">printf</span>(<span class="str">"%s: %.2f TL&lt;br&gt;"</span>, $urun[<span class="str">"ad"</span>], $satir);
+}
+<span class="fn">printf</span>(<span class="str">"&lt;strong&gt;Toplam: %.2f TL&lt;/strong&gt;"</span>, $toplam);</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-5">
+<h2>5. Döngüyü Azaltmak</h2>
+
+<p>Çoğu döngü, bir dizi işleviyle kısalır: <code>array_map</code> dönüştürür, <code>array_filter</code>
+süzer, <code>array_reduce</code> tek değere indirger.</p>
+<p>Bu işlevler niyeti açıkça yazar. “Her elemanı çarp” demek, sayaç kurmaktan daha okunurdur.
+<a href="../dipnotlar.html#dn-12" class="footnote-ref" id="ref-dn-12">[12]</a></p>
+<figure id="sekil-3-3">
+<img src="../gorseller/sekil_3_3.svg" alt="Döngü yerine dizi işlevleri." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.3.</strong> Beş dizi işlemi ve sonucu.</figcaption>
+</figure>
+
+</section>
+<section id="konu-6">
+<h2>6. Sonsuz Döngü</h2>
+
+<p>Koşulu hiç yanlış olmayan döngü sonsuzdur ve isteği kilitler. Geliştirmede bu, tarayıcının
+dönmesiyle anlaşılır; canlıda sunucu kaynağı tükenir.</p>
+<p>Önlem: döngüye en fazla tur sayısı koymak ve <code>max_execution_time</code> değerini bilmek.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p><code>switch</code> içinde <code>break</code> unutmak. İlk durum çalıştıktan sonra aşağıdaki tüm
+durumlar da çalışır; sonuç yanlış olur.</p>
+
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Derin girinti yerine erken <code>return</code> kullanın. Fonksiyonun ana yolu düz kalır; kenar
+durumlar yukarıda elenir.</p>
+
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Takılan sayfa</p>
+
+<p>Bir rapor sayfası açılmıyor, tarayıcı sonsuz dönüyor. Döngüde sayaç artırılmamış.</p>
+<p>Sayaç düzeltiliyor, ayrıca döngüye üst sınır ekleniyor. Sayfa 200 ms içinde açılıyor.</p>
+
+</div>
+<p>Akış denetimi, programın omurgasıdır. Basit koşullar ve sınırlı döngüler, öngörülebilir davranış
+üretir.</p>
+
+</section>
+<section id="konu-7">
+<h2>7. Döngüde Erken Çıkış</h2>
+
+<p>Derin iç içe döngüler yerine erken çıkış kullanmak, kodu düzleştirir. <code>continue</code> ve
+<code>break</code> bu işi yapar.</p>
+<p><code>break 2</code> iki döngüyü birden sonlandırır. Okunabilirlik için nadiren kullanılır;
+genellikle fonksiyona ayırmak daha temizdir.</p>
+<p>Filtreleme döngüyle değil <code>array_filter</code> ile yapılabilir. Niyet daha açık olur.</p>
+<p>Döngü içinde sorgu çalıştırmak, N+1 problemidir. Tek sorguyla toplu veri çekmek çoğu zaman
+mümkündür.</p>
+
+</section>
+<section id="konu-8">
+<h2>8. Match ile Eşleme</h2>
+
+<p><code>match</code>, değer eşlemede <code>switch</code>'ten daha güvenlidir: sıkı karşılaştırma
+yapar ve <code>break</code> gerektirmez.</p>
+<p>Eşleşme yoksa <code>UnhandledMatchError</code> fırlatır. Bu, sessiz hatayı önler.</p>
+<div class="kod-blok" id="match_php-2">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">match.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>$rol = <span class="str">'editor'</span>;
+
+$yetki = <span class="kw">match</span> ($rol) {
+    <span class="str">'admin'</span>  =&gt; <span class="str">'tum'</span>,
+    <span class="str">'editor'</span> =&gt; <span class="str">'yaz'</span>,
+    <span class="str">'uye'</span>    =&gt; <span class="str">'oku'</span>,
+    <span class="kw">default</span>  =&gt; <span class="str">'yok'</span>,
+};</code></pre>
+</div>
+</div>
+<p><code>default</code> dalını yazmak, beklenmedik değerde çökmeyi önler. Yine de hata fırlatmak
+bazen daha doğrudur.</p>
+
+</section>
+<section id="konu-9">
+<h2>9. Sayfalama Mantığı</h2>
+
+<p>Liste sayfalaması üç değere bağlıdır: sayfa numarası, sayfa başına kayıt, toplam kayıt.</p>
+<p>Sayfa numarası doğrulanır: negatif veya sıfır gelirse 1 kabul edilir. Üst sınır da kontrol
+edilir.</p>
+<p><code>LIMIT</code> ve <code>OFFSET</code> tam sayı olarak bağlanır. Dize olarak bağlamak, bazı
+sürücülerde hataya yol açar.</p>
+<p>Toplam sayfa sayısı <code>ceil(toplam / adet)</code> ile bulunur. Son sayfa eksik kayıt
+içerebilir.</p>
+
+</section>
+
+<section id="konu-10">
+<h2>10. Üreteçler ve Bellek Dostu Yineleme</h2>
+
+<p>Bir döngü, büyük bir veri kümesini işlerken tüm sonucu bellekte tutmak zorunda değildir. Üreteç
+(generator), değerleri sırayla üreten ve her adımda duran bir fonksiyondur. <code>yield</code>
+anahtar kelimesiyle tanımlanır; çağrıldığında sonucun tamamı değil, bir yineleyici döner.</p>
+<p>Klasik fonksiyon tüm diziyi kurup döndürür. Üreteç ise değeri ürettiği anda durur, çağıran onu
+işledikten sonra kaldığı yerden devam eder. Bu "tembel" üretim, milyonlarca satırlık bir dosyayı
+belleğe sığdırmadan işlemeyi mümkün kılar.</p>
+
+<h3>yield nasıl çalışır?</h3>
+<p>Üreteç fonksiyonu çağrıldığında gövde çalışmaya başlamaz. Fonksiyon bir <code>Generator</code>
+nesnesi döndürür. <code>foreach</code> bu nesne üzerinde döndüğünde gövde ilk <code>yield</code>
+ifadesine kadar çalışır, değeri verir ve bekler. Bir sonraki adımda kaldığı satırdan devam eder.</p>
+<p>Bu davranış, üreteci bir "kayıt oynatıcı" gibi düşünmeyi kolaylaştırır. Her <code>yield</code>
+bir sonraki kaydı verir; kayıtlar arasında durum korunur. Fonksiyonun yerel değişkenleri adımlar
+arasında yaşamaya devam eder.</p>
+<p>Üreteçler yalnızca ileri gider. Aynı yineleyiciyi baştan başlatmak için yeni bir üreteç
+oluşturmanız gerekir. <code>rewind()</code> çağrısı, üreteç zaten ilerlemişse istisna fırlatır. Bu
+sınır, üretecin bellekte iz tutmamasının bedelidir.</p>
+
+<h3>Dosyayı satır satır okumak</h3>
+<p>Büyük CSV dosyalarını <code>file()</code> ile okumak, dosyanın tamamını diziye alır. Yüz megabaytlık
+bir dosya, her satırı ayrı bir dizi elemanı olarak belleğe yerleşir. Üreteçle aynı dosya, tek satırlık
+bellek ayak iziyle işlenir.</p>
+<p>Aşağıdaki örnek, dosyayı açar, satırları üretir ve iş bitince tutamağı kapatır.
+<code>finally</code> bloğu, döngü içinde istisna fırlasa bile dosyanın kapanmasını garanti eder. Bu
+güvence, uzun süre çalışan işlerde dosya tanıtıcısı sızıntısını önler.</p>
+
+<div class="kod-blok" id="b03_generator_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">satir_okuyucu.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">function</span> <span class="fn">satirlar</span>(<span class="kw">string</span> $dosya): <span class="type">Generator</span>
+{
+    $tutamak = <span class="fn">fopen</span>($dosya, <span class="str">'rb'</span>);
+
+    <span class="kontrol">if</span> ($tutamak === <span class="kw">false</span>) {
+        <span class="kontrol">throw new</span> <span class="type">RuntimeException</span>(<span class="str">'Dosya açılamadı'</span>);
+    }
+
+    <span class="kontrol">try</span> {
+        <span class="kontrol">while</span> (($satir = <span class="fn">fgets</span>($tutamak)) !== <span class="kw">false</span>) {
+            <span class="kontrol">yield</span> <span class="fn">rtrim</span>($satir, <span class="str">"\r\n"</span>);
+        }
+    } <span class="kontrol">finally</span> {
+        <span class="fn">fclose</span>($tutamak);
+    }
+}
+
+$sayac = <span class="num">0</span>;
+
+<span class="kontrol">foreach</span> (<span class="fn">satirlar</span>(__DIR__ . <span class="str">'/urunler.csv'</span>) <span class="kontrol">as</span> $satir) {
+    <span class="kontrol">if</span> ($satir === <span class="str">''</span>) {
+        <span class="kontrol">continue</span>;
+    }
+
+    $sayac++;
+}
+
+<span class="kw">echo</span> <span class="str">"Okunan satır: {$sayac}"</span>, PHP_EOL;</code></pre>
+</div>
+</div>
+<p>Çıktı, dosyadaki boş olmayan satır sayısıdır: <code>Okunan satır: 240</code> gibi. Dosyanın
+tamamı belleğe alınmadı; yalnızca o anki satır tutuldu. Aynı fonksiyon on gigabaytlık bir dosyada da
+aynı bellek davranışını gösterir.</p>
+<p>Üreteç anahtar da üretebilir: <code>yield $satirNo =&gt; $satir</code>. Böylece satır numarası ile
+içerik birlikte taşınır. Hata mesajlarında satır numarası göstermek, bozuk CSV dosyasını bulmayı
+kolaylaştırır.</p>
+
+<h3>Üreteci dönüştürmek</h3>
+<p><code>yield from</code> ifadesi, başka bir üretecin değerlerini devreder. Bir dosyayı parçalara
+bölen, her parçayı ayrı üreteçle okuyan ve sonuçları tek akışta birleştiren yapılar bu ifadeyle
+kurulur. Kod, iç içe döngülerden kurtulur.</p>
+<p>Üreteçler tek geçişlidir; bu yüzden sıralama veya tekrar dolaşma gerekiyorsa diziyi kullanmak
+gerekir. Sıralama tüm veriyi görmeyi zorunlu kılar; üreteç bu ihtiyacı karşılayamaz. Hangi işin akış,
+hangi işin toplu olduğunu ayırmak, doğru aracı seçmenin temelidir.</p>
+<p>Bellek ölçümü için <code>memory_get_peak_usage(true)</code> kullanılır. Aynı dosyayı
+<code>file()</code> ile ve üreteçle okuyup iki değeri karşılaştırmak, farkı somut olarak gösterir.
+Ölçüm yapmadan "daha verimli" demek, çoğu zaman yanıltıcıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Dizi döndüren fonksiyon ile üreteç</caption>
+<thead><tr><th>Ölçüt</th><th>Dizi döndüren</th><th>Üreteç</th></tr></thead>
+<tbody>
+<tr><td>Bellek</td><td>Tüm veri</td><td>Tek eleman</td></tr>
+<tr><td>İlk sonuç süresi</td><td>Tüm iş bitince</td><td>Hemen</td></tr>
+<tr><td>Tekrar dolaşma</td><td>Serbest</td><td>Yeniden oluşturma gerekir</td></tr>
+<tr><td>Sıralama</td><td>Mümkün</td><td>Mümkün değil</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Üreteci <code>count()</code> ile saymaya çalışmak. <code>Generator</code> sayılabilir değildir;
+<code>count()</code> istisna fırlatır. Sayım gerekiyorsa döngü içinde sayaç tutun veya
+<code>iterator_count()</code> kullanın; ikincisi üreteci tüketir.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Gece aktarımı</p>
+<p>Konya'da bir market zinciri, tedarikçiden gelen 1,8 milyon satırlık fiyat dosyasını her gece
+yüklüyordu. Betik dosyayı <code>file()</code> ile okuyor, bellek sınırına takılıp yarıda kalıyordu.</p>
+<p>Ekip okumayı üretece çeviriyor, her satırı doğrulayıp veritabanına toplu ekliyor. Bellek kullanımı
+sabitleniyor, aktarım süresi kısalıyor ve yarıda kalan işler için "kaldığı yerden devam" kaydı
+tutulabiliyor. Ders: büyük veri, tamamı bellekte değil, akış hâlinde işlenir.</p>
+</div>
+
+<h3>Üreteçlerde hata ve toplu işlem</h3>
+<p>Üreteç içinde fırlatılan istisna, <code>foreach</code> döngüsünün çalıştığı yere kadar yükselir.
+Çağıran taraf istisnayı yakalayabilir; üreteçteki <code>finally</code> bloğu yine çalışır. Dosya
+tutamağı, veritabanı imleci gibi kaynaklar bu sayede kapanır.</p>
+<p>Satırları tek tek veritabanına yazmak, her satır için bir gidiş dönüş demektir. Bunun yerine
+üreteçten gelen satırlar beş yüzerli gruplar hâlinde toplanıp toplu eklenir. Grup boyutu, sorgu
+uzunluğu ve bellek arasında denge kurar.</p>
+<p>Gruplama için döngü içinde bir tampon dizi tutulur. Tampon dolunca <code>INSERT</code> çalıştırılır
+ve dizi boşaltılır. Döngü bittikten sonra kalan tampon da yazılmalıdır; bu son adım unutulursa son
+birkaç yüz satır sessizce kaybolur.</p>
+<p>Üreteç anahtarları, hata mesajlarında kaynağı göstermek için kullanılır. Dosya satır numarasını
+anahtar olarak üretmek, bozuk satırın hangi satırda olduğunu söyler. Numarayı sıfırdan başlatıp
+kullanıcıya bir tabanlı göstermek, dosya düzenleyicilerle uyum sağlar.</p>
+<p>Toplu yazma sırasında bir satır hatalıysa tüm grubun mu yoksa yalnızca o satırın mı reddedileceğine
+karar verilmelidir. İş kuralı "hepsi ya da hiçbiri" diyorsa işlem kullanılır; rapor amaçlı aktarımda
+hatalı satır ayrı dosyaya yazılıp devam edilir.</p>
+
+<h3>Sık sorulan sorular</h3>
+<p><strong>Üreteci iki kez foreach ile dolaşabilir miyim?</strong> Hayır. İkinci döngü boş döner veya
+istisna verir. Aynı veriyi yeniden işlemek için üreteci yeniden oluşturun.</p>
+<p><strong>Üreteç bir dizi döndürebilir mi?</strong> <code>yield</code> ile dizi değerleri
+üretebilirsiniz; çağıran her adımda bir dizi alır. Üretecin kendisi dizi değil, yineleyicidir.</p>
+<p><strong>Üreteç içinde <code>return</code> kullanılır mı?</strong> Kullanılır; değer,
+<code>getReturn()</code> ile alınır ve döngü sonlanır. Değer <code>foreach</code> çıktısına dahil
+olmaz.</p>
+<p><strong>Üreteçler veritabanı sonuçlarıyla kullanılır mı?</strong> Kullanılır. PDO imleci satır
+satır çeker; üreteç bu satırları dönüştürüp üst katmana aktarabilir. Yine de sürücünün tamponlama
+ayarını bilmek gerekir.</p>
+<p><strong>Üreteçte bellek gerçekten sabit kalır mı?</strong> Yalnızca üretecin kendi verisi için.
+Çağıran taraf her satırı bir dizide biriktirirse bellek yine büyür; akışı uçtan uca korumak gerekir.</p>
+<p><strong>Üreteci diziye çevirmek ne zaman gerekir?</strong> Sıralama, sayma veya aynı veriyi birden
+çok kez dolaşma gerekiyorsa <code>iterator_to_array()</code> kullanılır. Bu çağrı tüm veriyi belleğe
+alır ve üretecin kazancını ortadan kaldırır; yalnızca veri küçükse tercih edilmelidir.</p>
+
+</section>
+<section id="konu-11">
+<h2>11. İç İçe Döngüler ve Kartezyen Çarpım Tuzakları</h2>
+
+<p>İç içe döngü, iki listenin tüm eşleşmelerini üretmek için kullanılır. Ürün varyantları, ders
+programı, fiyat matrisi bu yapıyla kurulur. Ancak döngü sayısı arttıkça işlem sayısı çarpılarak
+büyür; bu büyüme, gözden kaçan performans sorunlarının başlıca kaynağıdır.</p>
+<p>Üç beden ve üç renk için dokuz eşleşme üretilir. On bin ürün ve yirmi kategori için iki yüz bin
+eşleşme oluşur. Döngünün içinde bir veritabanı sorgusu varsa, iki yüz bin sorgu çalışır. Sorun döngü
+değil, döngünün içine gömülen tekrarlı iştir.</p>
+
+<h3>Çarpımın maliyetini hesaplamak</h3>
+<p>İç içe iki döngünün maliyeti, dış döngü sayısı ile iç döngü sayısının çarpımıdır. Buna zaman
+karmaşıklığında O(n×m) denir. Listelerden biri sabit ve küçükse maliyet kabul edilebilir; ikisi de
+büyüyorsa çarpım hızla kontrolden çıkar.</p>
+<p>Üçüncü bir döngü eklendiğinde maliyet O(n×m×k) olur. Katalog, depo ve fiyat listesi birleştirildiğinde
+bu durum ortaya çıkar. Çözüm, döngüleri azaltmak değil, arama işlemini karma tabloya taşımaktır.
+Dizi anahtarıyla erişim sabit zamanda çalışır; iç döngüde tekrar tekrar arama yapmak yerine bir kez
+indeks kurulur.</p>
+<p>Örneğin her ürün için stok kaydını baştan aramak yerine, stok listesini ürün kimliğine göre
+anahtarlanmış bir diziye dönüştürün. İç döngü kaybolur, yerine tek bir <code>isset()</code> kontrolü
+gelir. Aynı sonuç, çok daha az işlemle üretilir.</p>
+
+<h3>Erken eleme ve döngüden çıkma</h3>
+<p>Gereksiz eşleşmeleri üretmeden elemek, çarpımı küçültür. Stokta olmayan varyantı döngüye almadan
+filtrelemek, hem işlem hem bellek kazandırır. Filtre koşulu dış döngüde uygulanabiliyorsa iç döngüye
+hiç girilmez.</p>
+<p>Bir eşleşme bulunduğunda tüm aramayı bitirmek için <code>break 2</code> kullanılır; bu, iki döngüyü
+birlikte sonlandırır. Ancak <code>break</code> sayısını artırmak kodu okunmaz kılar. Üçten fazla düzey
+gerekiyorsa mantığı ayrı bir fonksiyona taşıyıp erken <code>return</code> kullanmak daha temizdir.</p>
+<p><code>continue 2</code> de benzer biçimde dış döngünün sonraki adımına geçer. Bu ifadeler yalnızca
+döngü sayısı sabit ve küçükken anlaşılırdır. Etiketli döngü PHP'de yoktur; bu yüzden derin iç içe
+yapılarda fonksiyon ayırmak tek okunur çözümdür.</p>
+
+<div class="kod-blok" id="b03_ic_ice_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">varyantlar.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+$bedenler = [<span class="str">'S'</span>, <span class="str">'M'</span>, <span class="str">'L'</span>];
+$renkler = [<span class="str">'siyah'</span>, <span class="str">'beyaz'</span>, <span class="str">'lacivert'</span>];
+$stok = [
+    <span class="str">'S-siyah'</span> =&gt; <span class="num">4</span>,
+    <span class="str">'M-beyaz'</span> =&gt; <span class="num">0</span>,
+    <span class="str">'L-lacivert'</span> =&gt; <span class="num">7</span>,
+];
+
+$varyantlar = [];
+
+<span class="kontrol">foreach</span> ($bedenler <span class="kontrol">as</span> $beden) {
+    <span class="kontrol">foreach</span> ($renkler <span class="kontrol">as</span> $renk) {
+        $anahtar = $beden . <span class="str">'-'</span> . $renk;
+        $adet = $stok[$anahtar] ?? <span class="num">0</span>;
+
+        <span class="kontrol">if</span> ($adet === <span class="num">0</span>) {
+            <span class="kontrol">continue</span>;
+        }
+
+        $varyantlar[] = [
+            <span class="str">'etiket'</span> =&gt; <span class="str">"{$beden} / {$renk}"</span>,
+            <span class="str">'adet'</span> =&gt; $adet,
+        ];
+    }
+}
+
+<span class="kw">echo</span> <span class="fn">count</span>($varyantlar), <span class="str">" satılabilir varyant"</span>, PHP_EOL;</code></pre>
+</div>
+</div>
+<p>Dokuz eşleşme denenir, stokta olan ikisi listeye girer. Çıktı <code>2 satılabilir varyant</code>
+olur. <code>continue</code> yalnızca iç döngüyü atlar; dış döngü sıradaki bedene geçer. Bu davranış
+burada istenen sonucu verir.</p>
+<p>Buna karşılık stok bilgisi veritabanından geliyorsa, her varyant için ayrı sorgu atmak dokuz sorgu
+demektir. Tek sorguda tüm stokları çekip diziye almak, döngü içindeki G/Ç yükünü ortadan kaldırır.</p>
+
+<h3>Çıktı boyutunu sınırlamak</h3>
+<p>Kartezyen çarpım çoğu zaman ekranda gösterilir. Binlerce satırı tek sayfada basmak, tarayıcıyı
+kilitler ve kullanıcıya bilgi sunmaz. Üretim sırasında bir üst sınır koymak, hem sunucuyu hem
+tarayıcıyı korur.</p>
+<p>Sınır, iş kuralına bağlıdır. Filtre seçenekleri kullanıcıya sunulacaksa, yalnızca stokta olan
+kombinasyonlar listelenir. Rapor üretiliyorsa sayfalama veya CSV indirme yeğlenir. Aynı veri, farklı
+sunum biçimlerinde farklı sınırlar gerektirir.</p>
+<p>Bellekte biriken sonuç dizisi de büyür. Çıktı doğrudan akışa yazılabiliyorsa dizi hiç
+oluşturulmaz; her eşleşme üretildiği anda yazılır. Bu, üreteçlerle iç içe döngünün birleştiği yerdir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — İç içe döngüde maliyet azaltma yolları</caption>
+<thead><tr><th>Yol</th><th>Etkisi</th><th>Ne zaman uygun</th></tr></thead>
+<tbody>
+<tr><td>Dış döngüde filtre</td><td>İç döngü hiç çalışmaz</td><td>Koşul dış anahtara bağlıysa</td></tr>
+<tr><td>Anahtarlı dizi indeksi</td><td>Arama O(1)</td><td>Tekrarlı arama varsa</td></tr>
+<tr><td>Tek toplu sorgu</td><td>G/Ç sayısı düşer</td><td>Veri veritabanındaysa</td></tr>
+<tr><td>Üst sınır</td><td>Çıktı ve bellek sınırlanır</td><td>Ekran veya rapor üretiminde</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>İç döngüde <code>break</code> kullanıp yalnızca iç döngüyü bitirdiğini sanmak. Dış döngü devam
+eder ve aynı iş yeniden yapılır. Tüm aramayı bitirmek için <code>break 2</code> gerekir; daha okunur
+çözüm, aramayı ayrı fonksiyona taşıyıp <code>return</code> kullanmaktır.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Teslim öncesi kontrol listesi</p>
+<ul>
+<li>Döngü sayısı ile liste boyutları çarpımı hesaplandı mı?</li>
+<li>Döngü içinde veritabanı sorgusu veya dosya erişimi var mı?</li>
+<li>Tekrarlı arama yerine anahtarlı dizi kullanıldı mı?</li>
+<li>Çıktıya makul bir üst sınır kondu mu?</li>
+<li><code>break</code> ve <code>continue</code> düzeyleri yorumla açıklandı mı?</li>
+</ul>
+</div>
+
+<h3>Çarpımı SQL'e taşımak</h3>
+<p>Ürün, beden ve renk listeleri veritabanındaysa kartezyen çarpımı PHP'de kurmak yerine SQL'de
+üretmek daha verimlidir. <code>CROSS JOIN</code>, iki tablonun tüm eşleşmelerini üretir; koşullu
+<code>LEFT JOIN</code> ise stok bilgisini bu eşleşmelere bağlar.</p>
+<p>Bu yaklaşımın avantajı, verinin sunucudan tek seferde ve yalnızca gerekli satırlar için gelmesidir.
+PHP tarafında üç ayrı liste çekip iç içe döngü kurmak, aynı sonucu daha fazla ağ trafiği ve bellekle
+üretir.</p>
+<p>Filtre koşulunu <code>WHERE</code> içine koymak, boş stoklu kombinasyonların sonuç kümesine hiç
+girmemesini sağlar. <code>LIMIT</code> ise ekran için üst sınır koyar. Sıralama, kullanıcıya anlamlı
+bir düzen sunacak biçimde seçilir.</p>
+<p>Çarpım tabloları büyüdükçe sorgu da büyür. Ürün sayısı binlere çıktığında tüm kombinasyonları
+üretmek yerine, kullanıcıdan beden veya renk seçmesini istemek daha doğru bir arayüz kararıdır.
+Teknik çözüm, ürün kararının yerini tutmaz.</p>
+<p>Sonuç kümesini sayfalarken <code>LIMIT/OFFSET</code> kullanılır, ancak büyük <code>OFFSET</code>
+değerleri yavaşlar. Anahtar tabanlı sayfalama, son görülen kimliği hatırlayarak bu maliyeti azaltır.</p>
+
+<div class="kod-blok" id="b03_cross_sql">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">varyant_sorgusu.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code><span class="kw">SELECT</span> u.ad <span class="kw">AS</span> urun, b.ad <span class="kw">AS</span> beden, r.ad <span class="kw">AS</span> renk
+<span class="kw">FROM</span> urunler u
+<span class="kw">CROSS JOIN</span> bedenler b
+<span class="kw">CROSS JOIN</span> renkler r
+<span class="kw">LEFT JOIN</span> stok s
+    <span class="kw">ON</span> s.urun_id = u.id
+   <span class="kw">AND</span> s.beden_id = b.id
+   <span class="kw">AND</span> s.renk_id = r.id
+<span class="kw">WHERE</span> u.aktif = <span class="num">1</span>
+  <span class="kw">AND</span> <span class="fn">COALESCE</span>(s.adet, <span class="num">0</span>) &gt; <span class="num">0</span>
+<span class="kw">ORDER BY</span> u.ad, b.sira, r.sira
+<span class="kw">LIMIT</span> <span class="num">200</span>;</code></pre>
+</div>
+</div>
+<p>Sorgu, yalnızca stoğu sıfırdan büyük kombinasyonları döndürür. <code>COALESCE</code>, stok kaydı
+olmayan satırlarda <code>NULL</code> yerine sıfır kullanır; böylece karşılaştırma doğru çalışır.
+<code>LEFT JOIN</code> kullanılmasaydı, stoğu hiç kaydedilmemiş ürünler sonuçtan tamamen düşerdi.</p>
+<p>Bu sorgunun planı <code>EXPLAIN</code> ile incelenmelidir. Küçük tablolarda çarpım zararsızdır;
+milyonlarca satırda ise geçici tablo ve dosya sıralaması görülebilir. Plan okumak, sorgunun gerçekten
+indeks kullanıp kullanmadığını söyler.</p>
+
+<h3>Sık sorulan sorular</h3>
+<p><strong>İç içe döngü her zaman kötü müdür?</strong> Hayır. Küçük ve sabit listelerde en okunur
+çözümdür. Sorun, liste boyutları büyürken maliyetin fark edilmemesidir.</p>
+<p><strong>Kartezyen çarpımı SQL'de üretmek daha mı iyi?</strong> Veri veritabanındaysa
+<code>CROSS JOIN</code> veya koşullu <code>JOIN</code> ile tek sorguda üretmek, satırları PHP'ye
+taşımaktan genellikle daha verimlidir.</p>
+<p><strong>Döngüyü paralelleştirebilir miyim?</strong> Klasik PHP isteğinde hayır. Paralel iş
+gerekiyorsa kuyruk ve birden çok işçi süreç kullanılır; bu, tek istek içinde döngüyü hızlandırmaz.</p>
+
+</section>
+<section id="konu-12">
+<h2>12. Durum Makinesi: Döngü Yerine Geçiş Tablosu</h2>
+
+<p>Bir belgenin taslak, incelemede, yayında ve arşivde olmak üzere dört durumu olsun. Hangi durumdan
+hangisine geçilebileceği iş kurallarıyla bellidir. Bu kuralları dağınık <code>if</code> bloklarına
+yazmak, zamanla çelişkili kontroller üretir.</p>
+<p>Durum makinesi, durumları ve izinli geçişleri tek bir tabloda toplar. Kod, "şu an neredeyim, nereye
+gidebilirim" sorusunu tabloya sorar. Yeni bir kural eklendiğinde tek satır değişir; denetleyicilere
+dokunulmaz.</p>
+
+<h3>Geçiş tablosunun yapısı</h3>
+<p>Tabloda anahtar mevcut durum, değer ise izinli hedef durumların listesidir. Bu yapı, komşuluk
+listesi olarak da bilinir. Kontrol, hedefin listede olup olmadığına bakar; liste boşsa durum son
+durumdur.</p>
+<p>Tablo saf veri olduğu için test edilmesi kolaydır. Her durum için izinli ve yasak geçişleri ayrı
+testlerle doğrularsınız. İş kuralı değiştiğinde testler kırılır ve kararın bilinçli olduğunu gösterir.</p>
+<p>Geçişlerin yanında yan etkiler de tanımlanabilir: yayına alınınca arama indeksini güncellemek,
+arşive alınınca bildirim göndermek. Yan etkileri tabloya fonksiyon olarak koymak, akışı tek yerde
+okunur kılar. Ancak bu fonksiyonların kısa ve hatasız olması gerekir.</p>
+
+<h3>Enum ile durumları sabitlemek</h3>
+<p>Durumları enum olarak tanımlamak, tablo anahtarlarının yazım hatasıyla bozulmasını önler. Tablo
+<code>string</code> anahtarlarla kuruluyorsa, enum değerinden <code>-&gt;value</code> ile üretilir.
+Böylece hem tip güvenliği hem okunurluk korunur.</p>
+<p>Geçersiz geçiş denemesi bir iş kuralı ihlalidir; <code>DomainException</code> uygun düşer. Bu
+istisnayı yakalayan katman, kullanıcıya "bu işlem bu durumda yapılamaz" mesajı gösterir. Teknik
+ayrıntı günlüğe yazılır.</p>
+<p>Durum değişikliği veritabanına yazılacaksa, okuma ve yazma aynı işlem içinde yapılmalıdır. Aksi
+hâlde iki kullanıcı aynı anda geçiş yapabilir ve biri diğerinin değişikliğini ezer. <code>SELECT ...
+FOR UPDATE</code> veya iyimser kilitleme bu yarışı çözer.</p>
+
+<div class="kod-blok" id="b03_durum_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">durum_makinesi.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">enum</span> <span class="type">Durum</span>: <span class="kw">string</span>
+{
+    <span class="kontrol">case</span> Taslak = <span class="str">'taslak'</span>;
+    <span class="kontrol">case</span> Incelemede = <span class="str">'incelemede'</span>;
+    <span class="kontrol">case</span> Yayinda = <span class="str">'yayinda'</span>;
+    <span class="kontrol">case</span> Arsiv = <span class="str">'arsiv'</span>;
+}
+
+$gecisler = [
+    <span class="str">'taslak'</span> =&gt; [<span class="str">'incelemede'</span>],
+    <span class="str">'incelemede'</span> =&gt; [<span class="str">'yayinda'</span>, <span class="str">'taslak'</span>],
+    <span class="str">'yayinda'</span> =&gt; [<span class="str">'arsiv'</span>],
+    <span class="str">'arsiv'</span> =&gt; [],
+];
+
+<span class="kw">function</span> <span class="fn">gecisYap</span>(<span class="type">Durum</span> $mevcut, <span class="type">Durum</span> $hedef, <span class="kw">array</span> $gecisler): <span class="type">Durum</span>
+{
+    $izinli = $gecisler[$mevcut-&gt;value] ?? [];
+
+    <span class="kontrol">if</span> (!<span class="fn">in_array</span>($hedef-&gt;value, $izinli, <span class="kw">true</span>)) {
+        <span class="kontrol">throw new</span> <span class="type">DomainException</span>(<span class="str">"{$mevcut-&gt;value} -&gt; {$hedef-&gt;value} geçişi yok"</span>);
+    }
+
+    <span class="kontrol">return</span> $hedef;
+}
+
+$durum = <span class="type">Durum</span>::Taslak;
+$durum = <span class="fn">gecisYap</span>($durum, <span class="type">Durum</span>::Incelemede, $gecisler);
+<span class="kw">echo</span> $durum-&gt;value, PHP_EOL;
+
+<span class="kontrol">try</span> {
+    <span class="fn">gecisYap</span>($durum, <span class="type">Durum</span>::Arsiv, $gecisler);
+} <span class="kontrol">catch</span> (<span class="type">DomainException</span> $e) {
+    <span class="kw">echo</span> $e-&gt;<span class="fn">getMessage</span>(), PHP_EOL;
+}</code></pre>
+</div>
+</div>
+<p>Çıktı iki satırdır: <code>incelemede</code> ve <code>incelemede -&gt; arsiv geçişi yok</code>.
+İkinci satır, iş kuralının çalıştığını gösterir. İncelemedeki bir belge doğrudan arşive alınamaz;
+önce yayına alınmalı veya taslağa döndürülmelidir.</p>
+<p>Fonksiyon tabloyu parametre olarak alıyor; bu, testte küçük bir tablo geçirmeyi kolaylaştırır.
+Üretimde tablo bir yapılandırma sınıfından gelir. Fonksiyonun içinde sabit tablo kullanmak, testleri
+zorlaştırır ve kuralı gizler.</p>
+
+<h3>Durum geçmişini kaydetmek</h3>
+<p>Her geçiş, kim tarafından ve ne zaman yapıldığıyla birlikte kaydedilmelidir. Bu kayıt, sonradan
+"bu belge neden arşivde" sorusunu yanıtlar. Denetim günlüğü, yalnızca hata ayıklama değil, hesap
+verebilirlik için de gereklidir.</p>
+<p>Geçmiş tablosu, belge kimliği, eski durum, yeni durum, kullanıcı kimliği ve zaman damgası taşır.
+Zaman damgası sunucu saatinden değil, veritabanının <code>CURRENT_TIMESTAMP</code> değerinden gelirse
+tutarlı olur. Kullanıcı kimliği oturumdan alınır, formdan gelen değere güvenilmez.</p>
+
+<div class="kod-blok" id="b03_gecmis_sql">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">durum_gecmisi.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kw">CREATE TABLE</span> durum_gecmisi (
+    id <span class="type">BIGINT UNSIGNED</span> <span class="kw">NOT NULL AUTO_INCREMENT</span>,
+    belge_id <span class="type">BIGINT UNSIGNED</span> <span class="kw">NOT NULL</span>,
+    eski_durum <span class="type">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>,
+    yeni_durum <span class="type">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL</span>,
+    kullanici_id <span class="type">BIGINT UNSIGNED</span> <span class="kw">NOT NULL</span>,
+    zaman <span class="type">DATETIME</span> <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP,
+    <span class="kw">PRIMARY KEY</span> (id),
+    <span class="kw">KEY</span> idx_belge (belge_id, zaman)
+) <span class="kw">ENGINE</span>=InnoDB <span class="kw">DEFAULT CHARSET</span>=utf8mb4;</code></pre>
+</div>
+</div>
+<p><code>idx_belge</code> indeksi, bir belgenin geçmişini zaman sırasıyla okumayı hızlandırır.
+Sorgu <code>WHERE belge_id = ? ORDER BY zaman DESC LIMIT 50</code> biçimindedir. İndeksin ilk sütunu
+filtre, ikincisi sıralama olduğu için veritabanı ek sıralama yapmaz.</p>
+
+<h3>Durum makinesini genişletmek</h3>
+<p>Yeni bir durum eklendiğinde tabloya bir satır eklenir ve enum'a bir case yazılır. Mevcut
+<code>match</code> ifadeleri varsa eksik durum için hata verir; bu, gözden kaçan ekranları gösterir.
+Değişiklik bu yüzden sessiz kalmaz.</p>
+<p>Bazı geçişler rol bazlıdır: editör taslağı incelemeye gönderebilir, yalnızca yönetici yayına
+alabilir. Rol kontrolü geçiş tablosuna eklenebilir veya ayrı bir yetki katmanında yapılabilir.
+Kural sayısı arttıkça ayrı katman daha okunur olur.</p>
+<p>Durum makinesi, iş akışının haritasıdır. Çizildiğinde çıkmaz sokaklar, eksik geçişler ve
+gereksiz durumlar hemen görünür. Kodu yazmadan önce bu haritayı kâğıda çizmek, tasarım hatalarını
+ucuz yoldan yakalar.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Geçiş kontrolünü yalnızca arayüzde yapmak. Düğmeyi gizlemek, isteğin elle gönderilmesini engellemez.
+Kural sunucuda, durum makinesi içinde uygulanmalıdır; arayüz yalnızca kullanılabilir seçenekleri
+gösterir.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Haber sitesinde yayın akışı</p>
+<p>Trabzon'da bir haber sitesinde editörler haberi doğrudan yayına alabiliyor, yayındaki bir haber
+onaysız arşive taşınabiliyordu. İki kez yanlışlıkla yayından düşen dosya, reklam gelir kaybına yol
+açtı.</p>
+<p>Ekip dört durumlu bir makine kuruyor: taslak, incelemede, yayında, arşiv. Yayına alma yalnızca
+yönetici rolüne, arşive taşıma ise yayından sonra izinli hâle geliyor. Her geçiş geçmiş tablosuna
+yazılıyor. Sonuç: onaysız yayın kalmıyor, "kim düşürdü" sorusu kayıttan yanıtlanıyor. Ders: iş
+kuralı, düğme değil sunucu kuralı olmalı.</p>
+</div>
+
+<h3>Geçişi işlem içinde uygulamak</h3>
+<p>Durum değişikliği iki tabloyu ilgilendirir: belgenin kendi satırı ve geçmiş kaydı. İkisi ayrı
+işlemlerde yazılırsa, biri başarılı olup diğeri başarısız olabilir. Belge yayına alınmış ama geçmiş
+kaydı düşmemiş bir durum, denetimde açıklanamaz.</p>
+<p>Çözüm, okuma, güncelleme ve geçmiş ekleme adımlarını tek bir veritabanı işleminde toplamaktır.
+<code>beginTransaction()</code> ile başlanır, üç adım başarılıysa <code>commit()</code> çağrılır. Herhangi
+bir adım hata verirse <code>rollBack()</code> ile tüm değişiklik geri alınır.</p>
+<p>Aynı belgeyi iki kullanıcı aynı anda ilerletmeye çalışabilir. Okuma sırasında
+<code>FOR UPDATE</code> kullanmak, satırı işlem bitene kadar kilitler. İkinci istek bekler ve güncel
+durumu okur; böylece geçersiz geçiş denemesi veritabanı düzeyinde yakalanır.</p>
+<p>Kilit süresi kısa tutulmalıdır. İşlem içinde e-posta göndermek veya harici servis çağırmak, kilidi
+saniyelerce tutar ve diğer istekleri bekletir. Yan etkiler işlem dışına, commit sonrasına taşınır.</p>
+
+<div class="kod-blok" id="b03_islem_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">durum_islem.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">function</span> <span class="fn">durumuIlerlet</span>(<span class="type">PDO</span> $pdo, <span class="kw">int</span> $belgeId, <span class="type">Durum</span> $hedef, <span class="kw">int</span> $kullaniciId): <span class="type">Durum</span>
+{
+    $pdo-&gt;<span class="fn">beginTransaction</span>();
+
+    <span class="kontrol">try</span> {
+        $sorgu = $pdo-&gt;<span class="fn">prepare</span>(
+            <span class="str">'SELECT durum FROM belgeler WHERE id = ? FOR UPDATE'</span>
+        );
+        $sorgu-&gt;<span class="fn">execute</span>([$belgeId]);
+        $mevcut = <span class="type">Durum</span>::<span class="fn">from</span>((<span class="kw">string</span>) $sorgu-&gt;<span class="fn">fetchColumn</span>());
+
+        $yeni = <span class="fn">gecisYap</span>($mevcut, $hedef, $GLOBALS[<span class="str">'gecisler'</span>]);
+
+        $guncelle = $pdo-&gt;<span class="fn">prepare</span>(
+            <span class="str">'UPDATE belgeler SET durum = ? WHERE id = ?'</span>
+        );
+        $guncelle-&gt;<span class="fn">execute</span>([$yeni-&gt;value, $belgeId]);
+
+        $kayit = $pdo-&gt;<span class="fn">prepare</span>(
+            <span class="str">'INSERT INTO durum_gecmisi (belge_id, eski_durum, yeni_durum, kullanici_id)
+             VALUES (?, ?, ?, ?)'</span>
+        );
+        $kayit-&gt;<span class="fn">execute</span>([$belgeId, $mevcut-&gt;value, $yeni-&gt;value, $kullaniciId]);
+
+        $pdo-&gt;<span class="fn">commit</span>();
+
+        <span class="kontrol">return</span> $yeni;
+    } <span class="kontrol">catch</span> (<span class="type">Throwable</span> $e) {
+        $pdo-&gt;<span class="fn">rollBack</span>();
+        <span class="kontrol">throw</span> $e;
+    }
+}</code></pre>
+</div>
+</div>
+<p><code>$GLOBALS['gecisler']</code> kullanımı örnekte tabloyu fonksiyona taşımamak için tercih edildi.
+Gerçek projede geçiş tablosunu bir yapılandırma nesnesinden almak veya fonksiyona parametre olarak
+geçirmek daha temizdir. Global değişken, bağımlılığı gizler ve testi zorlaştırır.</p>
+<p>Hata durumunda <code>rollBack()</code> çağrısı, kilitlenen satırı serbest bırakır ve yarım kalan
+güncellemeyi geri alır. Yakalanan istisna yeniden fırlatılır; böylece çağıran katman hatayı bilir.
+Hatayı yutup "başarısız" mesajı göstermek, günlükte iz bırakmaz.</p>
+<p>İşlem içinde <code>fetchColumn()</code> sonucu boş dönerse belge bulunamamıştır. Bu durumda
+<code>DomainException</code> fırlatmak, <code>Durum::from('')</code> çağrısının ürettiği belirsiz
+hatadan daha anlaşılırdır. Her dış varsayımı açıkça kontrol edin.</p>
+<p>Commit sonrası bildirim göndermek için bir kuyruk kullanın. Bildirim başarısız olsa bile durum
+değişikliği geri alınmamalıdır; kuyruk yeniden deneme mantığını taşır. Bu ayrım, işlemin süresini
+kısaltır ve tutarlılığı korur.</p>
+
+<h3>Geçişleri test etmek</h3>
+<p>Geçiş tablosu saf veri olduğu için testleri hızlıdır. Her durum çifti için izinli veya yasak
+olduğunu doğrulayan bir test yazılır. Yeni bir kural eklendiğinde test kırılır ve kararın bilinçli
+olduğu görülür.</p>
+<p>Testlerde yalnızca mutlu yolu değil, son durumdan çıkış denemesini de kontrol edin. Arşivden
+taslağa dönüş yoksa bu kural test edilmelidir. Aksi hâlde tabloya yanlışlıkla eklenen bir satır,
+aylar sonra fark edilir.</p>
+<p>Üretimde durumlarda kalma süresini ölçmek, tıkanıklığı gösterir. İncelemede günlerce bekleyen
+belgeler, süreçte darboğaz olduğunu söyler. Bu ölçüm, geçiş tablosunun iş tarafındaki karşılığıdır.</p>
+
+<h3>Sık sorulan sorular</h3>
+<p><strong>Durum makinesi için kütüphane gerekir mi?</strong> Küçük akışlarda tablo ve tek fonksiyon
+yeterlidir. Dallanma, rol ve yan etki arttığında olgun bir kütüphane zaman kazandırır.</p>
+<p><strong>Durumları veritabanında mı tutmalıyım?</strong> Durum kümesi kodla sabitleniyorsa enum
+yeterlidir; yönetici panelinden düzenlenecekse ayrı tablo gerekir. İkincisi, kodda <code>match</code>
+ile işlenen durumlarla çelişki üretebilir.</p>
+<p><strong>Aynı anda iki geçiş olursa ne olur?</strong> İşlem ve satır kilidi kullanılmazsa ikincisi
+birincinin üzerine yazar. <code>SELECT durum FROM belgeler WHERE id = ? FOR UPDATE</code> ile mevcut
+durumu kilitleyip kontrol etmek gerekir. Bu kontrol, yarış koşulunu tamamen ortadan kaldırır.</p>
+
+</section>
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. İç içe if yerine ne kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Erken return veya erken çıkış; girinti azalır.</p>
+</details></div></div>
+
+<div class="soru"><p>2. switch'te break unutulursa ne olur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sonraki durumlar da çalışır; sonuç yanlış olur.</p>
+</details></div></div>
+
+<div class="soru"><p>3. match'in switch'e üstünlükleri nelerdir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İfade döndürür, sıkı karşılaştırır, break gerektirmez.</p>
+</details></div></div>
+
+<div class="soru"><p>4. foreach'te referans kullanınca ne yapılmalıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Döngü sonunda unset($deger) çağrılmalıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>5. array_filter ne yapar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Diziyi koşula göre süzer, alt küme döndürür.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Sonsuz döngü nasıl önlenir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Koşul ilerletilir, tur üst sınırı konur, süre sınırı bilinir.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Koşullar nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> if bir koşul doğruysa bloğu çalıştırır. elseif sıralı seçenekleri, else hiçbiri tutmadığında çalışacak bloğu belirtir. Koşul sade ve okunur olmalıdır. İç içe üç if yerine erken çıkış ( return ).</p>
+</details></div></div>
+<div class="soru"><p>8. switch ve match neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> switch tek değerin çok sayıda sabit seçenekle karşılaştırılmasında kullanılır.</p>
+</details></div></div>
+<div class="soru"><p>9. Döngüler hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> for sayısı bilinen yinelemelerde, foreach dizilerde, while koşula bağlı yinelemelerde kullanılır.</p>
+</details></div></div>
+<div class="soru"><p>10. foreach konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> foreach , dizinin her elemanını sırayla verir.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_02.html"><span>← Önceki bölüm</span><strong>Bölüm 2</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolum_04.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 4</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">PHP&#x27;ye Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. PHP Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Sunucu ve Yorumlayıcı</a></li><li><a href="bolum_01.html#konu-3">3. Kurulum ve İlk Betik</a></li><li><a href="bolum_01.html#konu-4">4. Sözdizimi Kuralları</a></li><li><a href="bolum_01.html#konu-5">5. Hataları Görmek</a></li><li><a href="bolum_01.html#konu-6">6. Sağlam Başlangıç</a></li><li><a href="bolum_01.html#konu-7">7. PHP&#x27;nin Çalışma Modeli</a></li><li><a href="bolum_01.html#konu-8">8. Dosya ve Dizin Yapısı</a></li><li><a href="bolum_01.html#konu-9">9. Geliştirme Ayarları</a></li><li><a href="bolum_01.html#konu-10">10. PHP 8.3&#x27;ün Getirdikleri ve Sürüm Yönetimi</a></li><li><a href="bolum_01.html#konu-11">11. Katı Tür Denetimi: declare(strict_types=1)</a></li><li><a href="bolum_01.html#konu-12">12. Composer, PSR-4 ve Otomatik Yükleme</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Değişkenler ve Veri Türleri</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Değişkenler</a></li><li><a href="bolum_02.html#konu-2">2. Türler</a></li><li><a href="bolum_02.html#konu-3">3. Tür Dönüşümü</a></li><li><a href="bolum_02.html#konu-4">4. Karşılaştırma</a></li><li><a href="bolum_02.html#konu-5">5. Sabitler</a></li><li><a href="bolum_02.html#konu-6">6. Kapsam</a></li><li><a href="bolum_02.html#konu-7">7. Tür Bildirimi</a></li><li><a href="bolum_02.html#konu-8">8. Dizi Fonksiyonları</a></li><li><a href="bolum_02.html#konu-9">9. Null ve Boş</a></li><li><a href="bolum_02.html#konu-10">10. Enum&#x27;lar: Anlam Taşıyan Sabit Kümeleri</a></li><li><a href="bolum_02.html#konu-11">11. readonly Özellikler ve Değişmez Değer Nesneleri</a></li><li><a href="bolum_02.html#konu-12">12. Nullsafe Operatör ve null Yönetimi</a></li></ul></li>
+<li class="katli"><a href="bolum_03.html">Karar ve Döngüler</a><ul class="alt-liste"><li><a href="bolum_03.html#konu-1">1. Koşullar</a></li><li><a href="bolum_03.html#konu-2">2. switch ve match</a></li><li><a href="bolum_03.html#konu-3">3. Döngüler</a></li><li><a href="bolum_03.html#konu-4">4. foreach</a></li><li><a href="bolum_03.html#konu-5">5. Döngüyü Azaltmak</a></li><li><a href="bolum_03.html#konu-6">6. Sonsuz Döngü</a></li><li><a href="bolum_03.html#konu-7">7. Döngüde Erken Çıkış</a></li><li><a href="bolum_03.html#konu-8">8. Match ile Eşleme</a></li><li><a href="bolum_03.html#konu-9">9. Sayfalama Mantığı</a></li><li><a href="bolum_03.html#konu-10">10. Üreteçler ve Bellek Dostu Yineleme</a></li><li><a href="bolum_03.html#konu-11">11. İç İçe Döngüler ve Kartezyen Çarpım Tuzakları</a></li><li><a href="bolum_03.html#konu-12">12. Durum Makinesi: Döngü Yerine Geçiş Tablosu</a></li></ul></li>
+<li class="katli"><a href="bolum_04.html">Fonksiyonlar</a><ul class="alt-liste"><li><a href="bolum_04.html#konu-1">1. Tanım ve Çağrı</a></li><li><a href="bolum_04.html#konu-2">2. Parametreler</a></li><li><a href="bolum_04.html#konu-3">3. Ok Fonksiyonları</a></li><li><a href="bolum_04.html#konu-4">4. Yan Etki</a></li><li><a href="bolum_04.html#konu-5">5. Belgeleme</a></li><li><a href="bolum_04.html#konu-6">6. Test Edilebilirlik</a></li><li><a href="bolum_04.html#konu-7">7. Saf Fonksiyon</a></li><li><a href="bolum_04.html#konu-8">8. Değer ve Referans</a></li><li><a href="bolum_04.html#konu-9">9. Adlandırılmış Argüman</a></li><li><a href="bolum_04.html#konu-10">10. Birinci Sınıf Çağrılabilirler ve Closure Bağlama</a></li><li><a href="bolum_04.html#konu-11">11. Dönüş Tipi Sözleşmeleri: void, never ve static</a></li><li><a href="bolum_04.html#konu-12">12. Fonksiyon Kompozisyonu ve Boru Hattı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Metin ve Dizi İşlevleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Metin İşlevleri</a></li><li><a href="#" data-kilit="1">2. Çok Baytlı Metin</a></li><li><a href="#" data-kilit="1">3. Dizi İşlevleri</a></li><li><a href="#" data-kilit="1">4. Çok Boyutlu Diziler</a></li><li><a href="#" data-kilit="1">5. Biçimlendirme</a></li><li><a href="#" data-kilit="1">6. Çıktıyı Kaçırmak</a></li><li><a href="#" data-kilit="1">7. Türkçe Metin İşlemleri</a></li><li><a href="#" data-kilit="1">8. Metin Temizleme</a></li><li><a href="#" data-kilit="1">9. Dizi Sıralama</a></li><li><a href="#" data-kilit="1">10. Düzenli İfadelerle Doğrulama ve Metin Ayrıştırma</a></li><li><a href="#" data-kilit="1">11. JSON ile Veri Alışverişi</a></li><li><a href="#" data-kilit="1">12. Türkçe Metin Normalizasyonu ve Arama Anahtarı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Form Verisi ve Süper Küreseller</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. GET ve POST</a></li><li><a href="#" data-kilit="1">2. Süper Küreseller</a></li><li><a href="#" data-kilit="1">3. Girdiyi Okumak</a></li><li><a href="#" data-kilit="1">4. Doğrulama</a></li><li><a href="#" data-kilit="1">5. Kaçış</a></li><li><a href="#" data-kilit="1">6. Form Riskleri</a></li><li><a href="#" data-kilit="1">7. Süper Küresel Doğrulama</a></li><li><a href="#" data-kilit="1">8. Çoklu Seçim</a></li><li><a href="#" data-kilit="1">9. Dosya Yükleme Alanı</a></li><li><a href="#" data-kilit="1">10. E-posta ve URL Doğrulaması</a></li><li><a href="#" data-kilit="1">11. CSRF Belirteci: Formu Sahibinden Ayırmak</a></li><li><a href="#" data-kilit="1">12. Çok Adımlı Form ve Oturumda Taslak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Oturum ve Çerezler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Durum Nedir?</a></li><li><a href="#" data-kilit="1">2. Çerezler</a></li><li><a href="#" data-kilit="1">3. Oturum</a></li><li><a href="#" data-kilit="1">4. Oturum Güvenliği</a></li><li><a href="#" data-kilit="1">5. Çerez Ayarları</a></li><li><a href="#" data-kilit="1">6. Flash Mesaj</a></li><li><a href="#" data-kilit="1">7. Oturum Başlatma</a></li><li><a href="#" data-kilit="1">8. Flash Mesaj Deseni</a></li><li><a href="#" data-kilit="1">9. Çerez Ayarları</a></li><li><a href="#" data-kilit="1">10. Oturum Sabitleme ve Kimlik Yenileme</a></li><li><a href="#" data-kilit="1">11. Çerez Ayarları: HttpOnly, Secure ve SameSite</a></li><li><a href="#" data-kilit="1">12. Oturum Verisini Veritabanında Saklamak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dosya İşlemleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dosya Okuma</a></li><li><a href="#" data-kilit="1">2. Dosya Yazma</a></li><li><a href="#" data-kilit="1">3. Dosya Yükleme</a></li><li><a href="#" data-kilit="1">4. Yükleme Güvenliği</a></li><li><a href="#" data-kilit="1">5. İzinler</a></li><li><a href="#" data-kilit="1">6. Günlük Dosyası</a></li><li><a href="#" data-kilit="1">7. Dosya Yolu Güvenliği</a></li><li><a href="#" data-kilit="1">8. Kilitli Yazma</a></li><li><a href="#" data-kilit="1">9. Yükleme Klasörü</a></li><li><a href="#" data-kilit="1">10. MIME Doğrulaması ve Güvenli Dosya Yükleme</a></li><li><a href="#" data-kilit="1">11. CSV Okuma ve Yazma</a></li><li><a href="#" data-kilit="1">12. SplFileObject ve Büyük Dosyalar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">MySQL&#x27;e Giriş</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Temel Kavramlar</a></li><li><a href="#" data-kilit="1">2. Bağlantı</a></li><li><a href="#" data-kilit="1">3. Veritabanı ve Tablo</a></li><li><a href="#" data-kilit="1">4. Sütun Türleri</a></li><li><a href="#" data-kilit="1">5. Anahtar ve İlişki</a></li><li><a href="#" data-kilit="1">6. Normalizasyon</a></li><li><a href="#" data-kilit="1">7. Şema Tasarımı</a></li><li><a href="#" data-kilit="1">8. İndeks Seçimi</a></li><li><a href="#" data-kilit="1">9. Karakter Kümesi</a></li><li><a href="#" data-kilit="1">10. Depolama Motorları: InnoDB ve MyISAM</a></li><li><a href="#" data-kilit="1">11. Yabancı Anahtar ve ON DELETE Davranışları</a></li><li><a href="#" data-kilit="1">12. Kullanıcı Yetkileri: En Az Yetki İlkesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">SQL Sorguları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. SELECT</a></li><li><a href="#" data-kilit="1">2. WHERE</a></li><li><a href="#" data-kilit="1">3. Sıralama ve Sayfalama</a></li><li><a href="#" data-kilit="1">4. Toplama ve Gruplama</a></li><li><a href="#" data-kilit="1">5. JOIN</a></li><li><a href="#" data-kilit="1">6. Sorguyu Açıklamak</a></li><li><a href="#" data-kilit="1">7. Sorgu Planı Okumak</a></li><li><a href="#" data-kilit="1">8. Toplu İşlem</a></li><li><a href="#" data-kilit="1">9. Güvenli Sorgu Kalıbı</a></li><li><a href="#" data-kilit="1">10. N+1 Sorgu Sorunu ve JOIN Çözümü</a></li><li><a href="#" data-kilit="1">11. Tam Metin Arama: FULLTEXT</a></li><li><a href="#" data-kilit="1">12. Pencere Fonksiyonları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">PDO ile Veritabanı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden PDO?</a></li><li><a href="#" data-kilit="1">2. Bağlantı</a></li><li><a href="#" data-kilit="1">3. Sorgu Çalıştırma</a></li><li><a href="#" data-kilit="1">4. Parametre Bağlama</a></li><li><a href="#" data-kilit="1">5. Sonuç Okuma</a></li><li><a href="#" data-kilit="1">6. İşlem</a></li><li><a href="#" data-kilit="1">7. Bağlantı Yönetimi</a></li><li><a href="#" data-kilit="1">8. İşlem Yönetimi</a></li><li><a href="#" data-kilit="1">9. Toplu Sorgu</a></li><li><a href="#" data-kilit="1">10. Savepoint&#x27;ler ve İç İçe İşlemler</a></li><li><a href="#" data-kilit="1">11. PDO Hata Yönetimi: ERRMODE ve SQLSTATE</a></li><li><a href="#" data-kilit="1">12. Hazır Sorgu Motoru ve Emulate Prepares</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">CRUD Uygulaması</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. CRUD Akışı</a></li><li><a href="#" data-kilit="1">2. Listeleme</a></li><li><a href="#" data-kilit="1">3. Ekleme</a></li><li><a href="#" data-kilit="1">4. Güncelleme</a></li><li><a href="#" data-kilit="1">5. Silme</a></li><li><a href="#" data-kilit="1">6. Dosya Düzeni</a></li><li><a href="#" data-kilit="1">7. Liste Sayfası</a></li><li><a href="#" data-kilit="1">8. Form ve İşleme Ayrımı</a></li><li><a href="#" data-kilit="1">9. Güvenli Silme</a></li><li><a href="#" data-kilit="1">10. Depo Sınıfıyla CRUD Katmanı</a></li><li><a href="#" data-kilit="1">11. İşlemlerle Çok Tablolu Kayıt</a></li><li><a href="#" data-kilit="1">12. Uçtan Uca CRUD Kontrolü</a></li><li><a href="#" data-kilit="1">13. Sayfalama, Arama ve Kararlı Sıralama</a></li><li><a href="#" data-kilit="1">14. CSV Dışa Aktarma ve Bellek Sınırı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">SQL Enjeksiyonu ve Güvenli Sorgu</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Enjeksiyon</a></li><li><a href="#" data-kilit="1">2. Hazır Sorgu</a></li><li><a href="#" data-kilit="1">3. Ad Güvenliği</a></li><li><a href="#" data-kilit="1">4. En Az Yetki</a></li><li><a href="#" data-kilit="1">5. Hata Mesajı</a></li><li><a href="#" data-kilit="1">6. Katmanlı Savunma</a></li><li><a href="#" data-kilit="1">7. Enjeksiyonun Anatomisi</a></li><li><a href="#" data-kilit="1">8. Beyaz Liste</a></li><li><a href="#" data-kilit="1">9. Hata Mesajı Sızıntısı</a></li><li><a href="#" data-kilit="1">10. PDO Bağlantısı, DSN ve Hata Modu</a></li><li><a href="#" data-kilit="1">11. Dinamik IN Listesi ve Toplu Parametreler</a></li><li><a href="#" data-kilit="1">12. Enjeksiyon Denetimi ve Savunma Testi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kimlik Doğrulama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Giriş Akışı</a></li><li><a href="#" data-kilit="1">2. Parola Saklama</a></li><li><a href="#" data-kilit="1">3. Doğrulama</a></li><li><a href="#" data-kilit="1">4. Oturum Yenileme</a></li><li><a href="#" data-kilit="1">5. Deneme Sınırı</a></li><li><a href="#" data-kilit="1">6. Çıkış</a></li><li><a href="#" data-kilit="1">7. Parola Saklama</a></li><li><a href="#" data-kilit="1">8. Giriş Akışı</a></li><li><a href="#" data-kilit="1">9. Yetki Kontrolü</a></li><li><a href="#" data-kilit="1">10. Kayıt Akışı ve E-posta Doğrulama Belirteci</a></li><li><a href="#" data-kilit="1">11. Beni Hatırla Çerezi ve Belirteç Döndürme</a></li><li><a href="#" data-kilit="1">12. CSRF Belirteci ve Form Bütünlüğü</a></li><li><a href="#" data-kilit="1">13. Giriş Denemelerini Sınırlamak</a></li><li><a href="#" data-kilit="1">14. Parola Sıfırlama Akışı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yetkilendirme ve Roller</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Rol ve İzin</a></li><li><a href="#" data-kilit="1">2. Rol Matrisi</a></li><li><a href="#" data-kilit="1">3. Sunucu Kontrolü</a></li><li><a href="#" data-kilit="1">4. Sahiplik</a></li><li><a href="#" data-kilit="1">5. Arayüz</a></li><li><a href="#" data-kilit="1">6. Denetim Günlüğü</a></li><li><a href="#" data-kilit="1">7. Rol Matrisi</a></li><li><a href="#" data-kilit="1">8. Sahiplik Kontrolü</a></li><li><a href="#" data-kilit="1">9. Denetim Günlüğü</a></li><li><a href="#" data-kilit="1">10. Enum ile Roller ve İzin Modeli</a></li><li><a href="#" data-kilit="1">11. Politika Sınıfı ve Merkezî Yetki Kontrolü</a></li><li><a href="#" data-kilit="1">12. Sahiplik Kontrolü ve Kayıt Düzeyi Yetki</a></li><li><a href="#" data-kilit="1">13. Yetki Matrisini Test Etmek</a></li><li><a href="#" data-kilit="1">14. Denetim Günlüğü ve Yetki Değişiklikleri</a></li><li><a href="#" data-kilit="1">15. Çoklu Kiracı İzolasyonu</a></li><li><a href="#" data-kilit="1">16. Yetkilendirme Teslim Kontrolü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Şablonlama ve Yapı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Şablon Nedir?</a></li><li><a href="#" data-kilit="1">2. include ve require</a></li><li><a href="#" data-kilit="1">3. Layout</a></li><li><a href="#" data-kilit="1">4. Şablonda Kaçış</a></li><li><a href="#" data-kilit="1">5. Bileşen Parçası</a></li><li><a href="#" data-kilit="1">6. Klasör Yapısı</a></li><li><a href="#" data-kilit="1">7. Layout ve Parça</a></li><li><a href="#" data-kilit="1">8. Şablonda Kaçırma</a></li><li><a href="#" data-kilit="1">9. Alternatif Sözdizimi</a></li><li><a href="#" data-kilit="1">10. İsim Alanları ve PSR-4 Autoload</a></li><li><a href="#" data-kilit="1">11. Composer ve Kilit Dosyası</a></li><li><a href="#" data-kilit="1">12. Basit Yönlendirici ve Ön Denetleyici</a></li><li><a href="#" data-kilit="1">13. MVC Klasör Düzeni ve Önyükleme</a></li><li><a href="#" data-kilit="1">14. Şablon Katmanı ve Layout</a></li><li><a href="#" data-kilit="1">15. Hata Sayfaları ve Tutarlı Durum Kodları</a></li><li><a href="#" data-kilit="1">16. Statik Varlıkları Sürümlemek</a></li><li><a href="#" data-kilit="1">17. Parçalarla Tekrarlanan Arayüzü Toplamak</a></li><li><a href="#" data-kilit="1">18. Varlık ve Şablon Kontrol Listesi</a></li><li><a href="#" data-kilit="1">19. Yapı ve Şablon Teslim Kontrolü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Günlük</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hata Düzeyleri</a></li><li><a href="#" data-kilit="1">2. Gösterim ve Günlük</a></li><li><a href="#" data-kilit="1">3. İstisna Yakalama</a></li><li><a href="#" data-kilit="1">4. Özel İşleyici</a></li><li><a href="#" data-kilit="1">5. Günlük Satırı</a></li><li><a href="#" data-kilit="1">6. Kullanıcı Mesajı</a></li><li><a href="#" data-kilit="1">7. Hata Düzeyleri</a></li><li><a href="#" data-kilit="1">8. İstisna Yakalama</a></li><li><a href="#" data-kilit="1">9. Günlük Satırı</a></li><li><a href="#" data-kilit="1">10. .env Dosyası ve Ortam Ayrımı</a></li><li><a href="#" data-kilit="1">11. Yapılandırma Sınıfı ve Doğrulama</a></li><li><a href="#" data-kilit="1">12. Yapılandırılmış Günlük ve Korelasyon Kimliği</a></li><li><a href="#" data-kilit="1">13. Günlük Döndürme ve Saklama</a></li><li><a href="#" data-kilit="1">14. Ölümcül Hatalar ve 500 Sayfası</a></li><li><a href="#" data-kilit="1">15. İzleme, Sağlık Ucu ve Uyarı Eşikleri</a></li><li><a href="#" data-kilit="1">16. Hata Yönetimi Kontrol Listesi</a></li><li><a href="#" data-kilit="1">17. Üretim Hata Ayıklama Provası</a></li><li><a href="#" data-kilit="1">18. Yapılandırma ve Günlük Denetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Kalite</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Türleri</a></li><li><a href="#" data-kilit="1">2. PHPUnit Kurulumu</a></li><li><a href="#" data-kilit="1">3. Birim Testi</a></li><li><a href="#" data-kilit="1">4. Entegrasyon Testi</a></li><li><a href="#" data-kilit="1">5. Statik Analiz</a></li><li><a href="#" data-kilit="1">6. Sürekli Tümleştirme</a></li><li><a href="#" data-kilit="1">7. Birim Testi</a></li><li><a href="#" data-kilit="1">8. Entegrasyon Testi</a></li><li><a href="#" data-kilit="1">9. Statik Analiz</a></li><li><a href="#" data-kilit="1">10. Test Veritabanı ve İşlem Geri Alma</a></li><li><a href="#" data-kilit="1">11. Veri Sağlayıcı ve Sınır Durumları</a></li><li><a href="#" data-kilit="1">12. Kapsam Ölçümü ve Anlamlı Eşik</a></li><li><a href="#" data-kilit="1">13. Sürekli Tümleştirme Kapısı</a></li><li><a href="#" data-kilit="1">14. Statik Analiz ve Kod Standardı</a></li><li><a href="#" data-kilit="1">15. Test Verisi ve Gizlilik</a></li><li><a href="#" data-kilit="1">16. Kırılgan Testler ve Karantina</a></li><li><a href="#" data-kilit="1">17. Test ve Kalite Kontrol Listesi</a></li><li><a href="#" data-kilit="1">18. Test Ortamını Korumak</a></li><li><a href="#" data-kilit="1">19. Kalite Raporu ve Eğilim</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yayınlama ve Bakım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yayın Öncesi</a></li><li><a href="#" data-kilit="1">2. Ayar Dosyası</a></li><li><a href="#" data-kilit="1">3. Dosya İzinleri</a></li><li><a href="#" data-kilit="1">4. Yedekleme</a></li><li><a href="#" data-kilit="1">5. İzleme</a></li><li><a href="#" data-kilit="1">6. Bakım Takvimi</a></li><li><a href="#" data-kilit="1">7. Yayın Kontrolü</a></li><li><a href="#" data-kilit="1">8. Dosya İzinleri</a></li><li><a href="#" data-kilit="1">9. Yedek ve Geri Yükleme</a></li><li><a href="#" data-kilit="1">10. mysqldump ile Mantıksal Yedek</a></li><li><a href="#" data-kilit="1">11. Geri Yükleme Provası ve Kurtarma Süresi</a></li><li><a href="#" data-kilit="1">12. Sıfır Kesintili Dağıtım</a></li><li><a href="#" data-kilit="1">13. Şema Geçişlerini Sürümlemek</a></li><li><a href="#" data-kilit="1">14. Yavaş Sorgu Günlüğü ve Sorgu Analizi</a></li><li><a href="#" data-kilit="1">15. İndeks Bakımı ve Şişkinlik</a></li><li><a href="#" data-kilit="1">16. Yedeklerin Uzak Kopyası ve Saklama</a></li><li><a href="#" data-kilit="1">17. Olay Müdahalesi ve Yayın Kontrol Listesi</a></li><li><a href="#" data-kilit="1">18. Kapasite Planlaması</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Blog Uygulaması</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam</a></li><li><a href="#" data-kilit="1">2. Şema</a></li><li><a href="#" data-kilit="1">3. Çekirdek CRUD</a></li><li><a href="#" data-kilit="1">4. Kimlik ve Yetki</a></li><li><a href="#" data-kilit="1">5. Teslim</a></li><li><a href="#" data-kilit="1">6. Değerlendirme</a></li><li><a href="#" data-kilit="1">7. Proje Şeması</a></li><li><a href="#" data-kilit="1">8. Yazar Paneli</a></li><li><a href="#" data-kilit="1">9. Teslim Kontrolü</a></li><li><a href="#" data-kilit="1">10. Tam Metin Arama</a></li><li><a href="#" data-kilit="1">11. N+1 Sorgu Sorunu ve JOIN Çözümü</a></li><li><a href="#" data-kilit="1">12. EXPLAIN ile Sorgu Planını Okumak</a></li><li><a href="#" data-kilit="1">13. HTTP Önbellek Başlıkları</a></li><li><a href="#" data-kilit="1">14. Arama Sayfası ve Sonuç Sıralaması</a></li><li><a href="#" data-kilit="1">15. Yayın Öncesi Güvenlik Son Kontrolü</a></li><li><a href="#" data-kilit="1">16. Devir Teslim Notu</a></li><li><a href="#" data-kilit="1">17. Kapanış: Ölçülebilir Bir Sonraki Adım</a></li><li><a href="#" data-kilit="1">18. Uçtan Uca Yayın Provası</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>PHP &amp; MySQL ile Web Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

@@ -140,6 +140,15 @@ function satisVarMi(magaza) {
   return Boolean(magaza && (magaza.google || magaza.kobo || magaza.apple));
 }
 
+function ilkMagazaUrl(magaza) {
+  // Satın alma eylemi doğrudan ilk dolu mağaza bağlantısına gider.
+  for (const anahtar of ["google", "kobo", "apple"]) {
+    const adres = magaza && magaza[anahtar] ? String(magaza[anahtar]).trim() : "";
+    if (adres) return adres;
+  }
+  return "";
+}
+
 function guvenli(s) {
   return String(s == null ? "" : s);
 }
@@ -168,7 +177,8 @@ function etiketTemizle(s) {
 }
 
 function ucretsizSayisi(bolum) {
-  return Math.max(1, Math.ceil((Number(bolum) || 1) * 0.1));
+  // Ücretsiz önizleme kitabın yaklaşık %20'si kadardır (en az 1 bölüm).
+  return Math.max(1, Math.ceil((Number(bolum) || 1) * 0.2));
 }
 
 function googleAra(ad) {
@@ -326,20 +336,24 @@ window.__SN_KITAPLAR = ${json};
   var dosya = (P[P.length - 1] || "").split("?")[0];
   var bolumKlasoru = P[P.length - 2] === "bolumler";
   var seviye = bolumKlasoru ? 2 : 1;
-  var onek = seviye === 2 ? "../../" : "../";
-  var satin = onek + "satin-al.html?kitap=" + encodeURIComponent(slug);
   var onizleme = (seviye === 2 ? "../" : "") + "onizleme.html";
 
   var MAGAZA_ADI = { google: "Google Play Kitap", kobo: "Kobo", apple: "Apple Books" };
   var MAGAZA_SIRASI = ["google", "kobo", "apple"];
+  var satin = "";
+  for (var mi = 0; mi < MAGAZA_SIRASI.length; mi += 1) {
+    var mk = MAGAZA_SIRASI[mi];
+    if (magaza[mk] && String(magaza[mk]).trim()) { satin = String(magaza[mk]).trim(); break; }
+  }
 
   function magazaVar(anahtar) {
     return !!(magaza[anahtar] && String(magaza[anahtar]).trim());
   }
 
   function satinDugme(ekSinif) {
-    if (satis) {
-      return '<a class="buton buton--birincil' + (ekSinif || "") + '" href="' + satin + '">Kitabı Satın Al</a>';
+    if (satis && satin) {
+      return '<a class="buton buton--birincil' + (ekSinif || "") + '" href="' + satin +
+        '" target="_blank" rel="noopener noreferrer">Kitabı Satın Al</a>';
     }
     return '<span class="satin-yok" role="note">Satın alma bağlantısı henüz eklenmedi</span>';
   }
@@ -398,7 +412,7 @@ window.__SN_KITAPLAR = ${json};
     }
     a.addEventListener("click", function (e) {
       e.preventDefault();
-      location.href = satin;
+      if (satin) { window.open(satin, "_blank", "noopener"); }
     });
   }
 
@@ -414,7 +428,7 @@ window.__SN_KITAPLAR = ${json};
       gezinme.querySelectorAll('a[data-kilit="1"]').forEach(function (a) {
         if (a.getAttribute("data-kilit-islenmis") !== "1") { kilitle(a); }
         a.classList.remove("kilitli-baglanti");
-        a.setAttribute("href", satin);
+        a.setAttribute("href", satin || "#");
         a.removeAttribute("aria-disabled");
         a.removeAttribute("title");
         a.innerHTML = "<span>Devamını oku</span><strong>Kitabı satın al →</strong>";
@@ -482,11 +496,13 @@ window.__SN_KITAPLAR = ${json};
         if (!satis && eski) {
           eski.remove();
         }
-        if (satis && !grup.querySelector("[data-satin-al]")) {
+        if (satis && satin && !grup.querySelector("[data-satin-al]")) {
           var b = document.createElement("a");
           b.className = "buton";
           b.setAttribute("data-satin-al", "1");
           b.href = satin;
+          b.target = "_blank";
+          b.rel = "noopener noreferrer";
           b.textContent = "Kitabı Satın Al";
           grup.appendChild(b);
         }
@@ -529,7 +545,7 @@ window.__SN_KITAPLAR = ${json};
         son.className = "onizleme-son";
         son.innerHTML = "<h2>Önizleme burada bitiyor</h2><p>Kitabın geri kalan " +
           (kitap.bolum - kitap.ucretsiz) + " bölümünü okumak için satın alın.</p>" +
-          '<a class="buton buton--birincil" href="' + satin + '">Kitabı Satın Al</a>';
+          satinDugme("");
         makale.appendChild(son);
       }
     }
@@ -571,6 +587,10 @@ function kilitliLinkTemizle(slug, ucretsiz) {
 // ---------------- Önizleme sayfası ----------------
 function onizlemeUret(k, veri, toc) {
   const ucretsiz = veri.ucretsiz;
+  const satinUrl = ilkMagazaUrl(veri.magaza);
+  const dipnotScript = fs.existsSync(path.join(SRC, k.slug, "dipnot-veri.js"))
+    ? '<script src="dipnot-veri.js?v=20261130" defer></script>'
+    : "";
   const bolumler = [];
   for (let i = 1; i <= ucretsiz; i += 1) {
     const dosya = path.join(SRC, k.slug, "bolumler", "bolum_" + String(i).padStart(2, "0") + ".html");
@@ -586,6 +606,7 @@ function onizlemeUret(k, veri, toc) {
       .replace(/src="\.\.\/\.\.\/ortak\//g, 'src="../ortak/')
       .replace(/href="\.\.\/\.\.\/ortak\//g, 'href="../ortak/')
       .replace(/href="(bolum_\d+\.html(?:#[^"]*)?)"/g, 'href="bolumler/$1"')
+      .replace(/href="\.\.\/(dipnotlar|icindekiler|kaynakca|sozluk)\.html/g, 'href="$1.html')
       .replace(/id="konu-/g, 'id="b' + i + '-konu-')
       .replace(/href="#konu-/g, 'href="#b' + i + '-konu-');
     bolumler.push(
@@ -633,7 +654,7 @@ function onizlemeUret(k, veri, toc) {
 .onizleme-son p{margin:0 0 .9rem}
 .satin-yok{display:inline-block;font-size:.86rem;color:var(--renk-metin-soluk,#5b6472);background:var(--renk-yuzey-2,#f3f5f9);border:1px dashed var(--renk-cizgi,#dfe3ea);border-radius:8px;padding:.55rem .85rem}
 </style>
-<script src="dipnot-veri.js?v=20261130" defer></script>
+${dipnotScript}
 <script src="../ortak/tema.js?v=20261130" defer></script>
 </head>
 <body>
@@ -659,8 +680,8 @@ function onizlemeUret(k, veri, toc) {
 <p>${htmlKacis(veri.alt)}</p>
 <p><span class="onizleme-rozet">Ücretsiz önizleme · İlk %${veri.yuzde}</span></p>
 <p>Bu sayfada kitabın ilk <strong>${ucretsiz} bölümü</strong> açıktır. Kitabın geri kalan <strong>${veri.bolum - ucretsiz} bölümü</strong> aşağıdaki içindekiler listesinde görünür; okumak için kitabı satın almanız gerekir.</p>
-<p>${veri.satisVar
-  ? `<a class="buton buton--birincil" href="../satin-al.html?kitap=${encodeURIComponent(veri.slug)}">Kitabı Satın Al</a>`
+<p>${satinUrl
+  ? `<a class="buton buton--birincil" href="${htmlKacis(satinUrl)}" target="_blank" rel="noopener noreferrer">Kitabı Satın Al</a>`
   : `<span class="satin-yok">Satın alma bağlantısı henüz eklenmedi</span>`}
 <a class="buton" href="index.html">Kitap Ana Sayfası</a>
 <a class="buton" href="icindekiler.html">İçindekiler</a></p>
@@ -677,8 +698,8 @@ ${tocSatirlari}
 <div class="onizleme-son">
 <h2>Devamını okumak ister misiniz?</h2>
 <p>“${htmlKacis(veri.ad)}” kitabının tamamına sahip olmak için aşağıdaki düğmeyi kullanın.</p>
-${veri.satisVar
-  ? `<a class="buton buton--birincil" href="../satin-al.html?kitap=${encodeURIComponent(veri.slug)}">Kitabı Satın Al</a>`
+${satinUrl
+  ? `<a class="buton buton--birincil" href="${htmlKacis(satinUrl)}" target="_blank" rel="noopener noreferrer">Kitabı Satın Al</a>`
   : `<span class="satin-yok">Satın alma bağlantısı henüz eklenmedi</span>`}
 </div>
 </main>
@@ -690,140 +711,13 @@ ${veri.satisVar
 <a href="../index.html">Ana Kütüphane</a>
 <a href="index.html">Kitap Ana Sayfası</a>
 <a href="icindekiler.html">İçindekiler</a>
-${veri.satisVar ? `<a href="../satin-al.html?kitap=${encodeURIComponent(veri.slug)}">Satın Al</a>` : ""}
+${satinUrl ? `<a href="${htmlKacis(satinUrl)}" target="_blank" rel="noopener noreferrer">Satın Al</a>` : ""}
 </nav>
 </div>
 </footer>
 </body>
 </html>`;
   fs.writeFileSync(path.join(DEST, k.slug, "onizleme.html"), sayfa, "utf8");
-}
-
-// ---------------- Satın alma sayfası ----------------
-function satinAlSayfasi(veriListesi) {
-  const sayfa =
-`<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kitabı Satın Al | Serhat Nehir</title>
-<meta name="description" content="Serhat Nehir kitaplarını Google Play Kitap, Kobo ve Apple Books üzerinden satın alın.">
-<link rel="stylesheet" href="ortak/style.css?v=20261130">
-<style>
-.satin-kapak{display:flex;gap:1.8rem;flex-wrap:wrap;align-items:flex-start;margin:1.2rem 0 2rem}
-.satin-kapak img{width:240px;max-width:100%;border-radius:14px;box-shadow:0 18px 44px rgba(15,23,42,.2)}
-.satin-bilgi{flex:1;min-width:280px}
-.satin-bilgi h1{margin:.15rem 0 .45rem}
-.satin-bilgi p{color:var(--renk-metin-soluk,#5b6472)}
-.magaza-butonlari{display:flex;gap:.7rem;flex-wrap:wrap;margin:1.2rem 0}
-.magaza-sec{display:inline-flex;align-items:center;gap:.5rem;padding:.78rem 1.15rem;border-radius:10px;color:#fff;text-decoration:none;font-weight:600;transition:transform .18s ease,box-shadow .18s ease}
-.magaza-sec:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(15,23,42,.18);color:#fff}
-.magaza-sec--google{background:#1a73e8}
-.magaza-sec--kobo{background:#bf2c2c}
-.magaza-sec--apple{background:#1c1c1e}
-.satin-not{font-size:.86rem;color:var(--renk-metin-soluk,#5b6472);border-top:1px solid var(--renk-cizgi,#dfe3ea);padding-top:1rem;margin-top:1.4rem}
-.satin-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.2rem;margin-top:1.5rem}
-.satin-kart{display:block;border:1px solid var(--renk-cizgi,#dfe3ea);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;background:var(--renk-yuzey,#fff);transition:transform .18s ease,box-shadow .18s ease}
-.satin-kart:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(15,23,42,.14)}
-.satin-kart img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
-.satin-kart span{display:block;padding:.8rem .9rem;font-weight:600}
-.satin-kart__yok{display:block;font-style:normal;font-weight:400;font-size:.76rem;color:#9aa3b2;margin-top:.15rem}
-</style>
-<script src="ortak/tema.js?v=20261130" defer></script>
-</head>
-<body>
-<header class="site-header">
-<div class="site-header__ic">
-<a class="site-header__marka" href="../index.html"><img class="marka-logo" src="ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
-</div>
-</header>
-<nav class="ekmek" aria-label="Ekmek kırıntısı">
-<ol>
-<li><a href="../index.html">Ana Sayfa</a></li>
-<li><a href="index.html">Kitaplık</a></li>
-<li aria-current="page">Satın Al</li>
-</ol>
-</nav>
-<div class="duzen" style="grid-template-columns:minmax(0,1fr)">
-<main class="icerik icerik--genis" id="satin-al-icerik"></main>
-</div>
-<footer class="site-footer">
-<div class="site-footer__ic">
-<p>© 2026 Serhat Nehir Kitapları</p>
-<nav aria-label="Alt gezinme">
-<a href="../index.html">Ana Sayfa</a>
-<a href="index.html">Kitaplık</a>
-</nav>
-</div>
-</footer>
-<script>
-(function () {
-  "use strict";
-  function basla() {
-  var K = window.__SN_KITAPLAR || {};
-  var kok = document.getElementById("satin-al-icerik");
-  if (!kok) { return; }
-  var slug = new URLSearchParams(location.search).get("kitap");
-  function kacis(s) {
-    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-  if (slug && K[slug]) {
-    var k = K[slug];
-    var magaza = k.magaza || {};
-    var magazalar = [
-      ["google", "Google Play Kitap", "google"],
-      ["kobo", "Kobo", "kobo"],
-      ["apple", "Apple Books", "apple"]
-    ].filter(function (x) {
-      return magaza[x[0]] && String(magaza[x[0]]).trim();
-    });
-    var butonlar = magazalar.length
-      ? '<div class="magaza-butonlari">' + magazalar.map(function (x) {
-          return '<a class="magaza-sec magaza-sec--' + x[2] + '" href="' + kacis(magaza[x[0]]) +
-            '" target="_blank" rel="noopener noreferrer">' + x[1] + '</a>';
-        }).join("") + '</div>' +
-        '<p class="satin-not">Satın alma işlemi seçtiğiniz mağazanın güvenli ödeme sayfasında tamamlanır.</p>'
-      : '<p class="satin-not"><strong>Satın alma bağlantısı henüz eklenmedi.</strong> Bu kitap için mağaza bağlantıları eklendiğinde burada görünecektir.</p>';
-
-    kok.innerHTML =
-      '<p><a class="buton buton--kucuk" href="' + k.slug + '/onizleme.html">← Ücretsiz önizlemeye dön</a></p>' +
-      '<div class="satin-kapak">' +
-        '<img src="' + k.slug + '/gorseller/kapak.jpg" alt="' + kacis(k.ad) + ' kapak görseli">' +
-        '<div class="satin-bilgi">' +
-          '<p class="bolum-baslik__ust">' + kacis(k.kategori) + '</p>' +
-          '<h1>' + kacis(k.ad) + '</h1>' +
-          '<p><strong>' + kacis(k.alt) + '</strong></p>' +
-          '<p>' + kacis(k.aciklamaUzun || k.aciklama) + '</p>' +
-          '<p><span class="onizleme-rozet">' + k.bolum + ' bölüm · ' + k.dil + ' · 2026</span></p>' +
-          butonlar +
-          '<p><a class="buton" href="' + k.slug + '/index.html">Kitap ana sayfası</a> ' +
-          '<a class="buton" href="' + k.slug + '/icindekiler.html">İçindekiler</a></p>' +
-        '</div>' +
-      '</div>';
-    document.title = "Satın Al — " + k.ad + " | Serhat Nehir";
-    return;
-  }
-  var kartlar = Object.keys(K).map(function (s) {
-    var k = K[s];
-    var varMi = k.satisVar;
-    return '<a class="satin-kart" href="satin-al.html?kitap=' + encodeURIComponent(s) + '">' +
-      '<img src="' + s + '/gorseller/kapak.jpg" alt="' + kacis(k.ad) + ' kapak görseli" loading="lazy">' +
-      '<span>' + kacis(k.ad) + (varMi ? "" : ' <em class="satin-kart__yok">bağlantı yok</em>') + '</span></a>';
-  }).join("");
-  kok.innerHTML = '<h1>Kitabınızı seçin</h1><p>Satın almak istediğiniz kitabın kapağına dokunun. Yalnızca satış bağlantısı olan mağazalar gösterilir.</p><div class="satin-liste">' + kartlar + '</div>';
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", basla);
-  } else {
-    basla();
-  }
-})();
-</script>
-</body>
-</html>`;
-  fs.writeFileSync(path.join(DEST, "satin-al.html"), sayfa, "utf8");
 }
 
 // ---------------- Ana index.html kartları ----------------
@@ -865,9 +759,10 @@ function kartHtml(v) {
   const ad = htmlKacis(v.ad);
   const slug = v.slug;
   const tip = FILTRE[slug] || "Type 5";
-  const satin = v.satisVar
+  const magazaUrl = ilkMagazaUrl(v.magaza);
+  const satin = magazaUrl
     ? `<br/><br/>
-                      <a href="kitaplik/satin-al.html?kitap=${slug}">Satın Al</a>`
+                      <a href="${htmlKacis(magazaUrl)}" target="_blank" rel="noopener noreferrer">Satın Al</a>`
     : "";
   return `
             <div class="col-6 col-sm-4 col-md-3 col-lg-2 isotope-item" data-filter="${tip}">
@@ -879,9 +774,6 @@ function kartHtml(v) {
                 </div>
                 <div class="thumbnail-classic-caption">
                   <div class="thumbnail-classic-title-wrap">
-                    <a class="icon fl-bigmug-line-zoom60" href="kitaplik/${slug}/gorseller/kapak.jpg" data-lightgallery="item" aria-label="${ad} kapağını büyüt">
-                      <img src="kitaplik/${slug}/gorseller/kapak.jpg" alt="${ad}" loading="lazy"/>
-                    </a>
                     <h5 class="thumbnail-classic-title">
                       <a href="kitaplik/${slug}/index.html">Kitabı Aç</a>${satin}
                     </h5>
@@ -1527,7 +1419,6 @@ for (const k of kitaplar) {
 }
 
 erisimEkle(veriMap);
-satinAlSayfasi(veriListe);
 anaIndexGuncelle();
 adminUret(veriListe);
 portalBaglantilariDuzelt();

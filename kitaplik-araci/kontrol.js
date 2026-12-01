@@ -7,13 +7,27 @@ const s = fs.readFileSync(yol, "utf8");
 console.log("CRLF:", s.includes("\r\n"));
 console.log("isotope-item:", (s.match(/isotope-item/g) || []).length);
 console.log("Kitabı Aç:", (s.match(/>Kitabı Aç</g) || []).length);
-console.log("Satın Al:", (s.match(/satin-al\.html\?kitap=/g) || []).length);
+console.log("Satın Al:", (s.match(/>Satın Al<\/a>/g) || []).length);
+console.log("satin-al kalıntısı:", (s.match(/satin-al\.html/g) || []).length);
 console.log("marker:", (s.match(/KITAPLIK-BASLANGIC/g) || []).length);
 console.log("sayaçlar:", (s.match(/<span class="counter">(\d+)<\/span>/g) || []).join(" "));
 const grid = s.slice(s.indexOf("KITAPLIK-BASLANGIC"), s.indexOf("KITAPLIK-BITIS"));
 const sluglar = [...grid.matchAll(/kitaplik\/([a-z0-9_]+)\/index\.html/g)].map((m) => m[1]);
 console.log("ızgara kitap linki:", sluglar.length, "tekil:", new Set(sluglar).size);
 console.log("ilk 5:", sluglar.slice(0, 5).join(", "));
+
+// --- Önizleme yüzdeleri ---
+const onizlemeler = fs.readdirSync(path.join(kok, "kitaplik"), { withFileTypes: true })
+  .filter((g) => g.isDirectory())
+  .map((g) => path.join(kok, "kitaplik", g.name, "onizleme.html"))
+  .filter((f) => fs.existsSync(f));
+const yuzdeler = onizlemeler.map((f) => {
+  const m = fs.readFileSync(f, "utf8").match(/Ücretsiz önizleme · İlk %(\d+)/);
+  return m ? Number(m[1]) : null;
+}).filter((n) => n !== null);
+console.log("önizleme sayfası:", onizlemeler.length,
+  "yüzde aralığı:", yuzdeler.length ? Math.min(...yuzdeler) + "-" + Math.max(...yuzdeler) : "yok");
+console.log("satin-al.html var mı:", fs.existsSync(path.join(kok, "kitaplik", "satin-al.html")));
 
 // --- Alt sayfa kontrolleri ---
 const files = [];

@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bölüm 4 — Yazılım Testi | Serhat Nehir</title>
-<meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../../ortak/style.css?v=20261130">
-<script src="../../ortak/tema.js?v=20261130" defer></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 4 — Kara Kutu Testi ve Girdi Seçimi | Yazılım Testi</title>
+<meta name="description" content="Denklik sınıfları ve sınır değerlerle sınırsız girdiyi sınırlı teste indirger."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
 <link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
 </head>
-<body>
+<body data-epub="../indir/yazilim_testi.epub" data-pdf="../indir/yazilim_testi.pdf">
 <header class="site-header">
 <div class="site-header__ic">
-<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><span class="rozet">SN</span> Serhat Nehir Kitapları</a>
 </div>
 </header>
+
 <nav class="ekmek" aria-label="Ekmek kırıntısı">
 <ol>
 <li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
@@ -23,8 +26,866 @@
 <li aria-current="page">Bölüm 4</li>
 </ol>
 </nav>
+
 <div class="duzen">
-<main class="icerik" id="icerik"></main>
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 4 / 20</p>
+<h1>Kara Kutu Testi ve Girdi Seçimi</h1>
+<p class="bolum-baslik__ozet">Denklik sınıfları ve sınır değerlerle sınırsız girdiyi sınırlı teste indirger.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Kara kutu yaklaşımını tanımlamak.</li>
+<li>Denklik sınıflarını çıkarmak.</li>
+<li>Sınır değerleri seçmek.</li>
+<li>Karar tablosunu girdiye uygulamak.</li>
+<li>Girdi kombinasyonlarını azaltmak.</li>
+<li>Test kümesini gerekçelendirmek.</li>
+</ul>
 </div>
+
+<section id="konu-1">
+<h2>1. Kara Kutu Yaklaşımı</h2>
+
+<p>Kara kutu testinde iç yapı bilinmez; yalnızca girdi ve çıktı ilişkisi sınanır. Avantajı kullanıcı
+bakış açısını koruması ve teknolojiye bağlı olmamasıdır. Dezavantajı, kapsamın ölçülememesidir.</p>
+<p>İç yapı görülmediği için “hangi yol denenmedi?” sorusu yanıtsız kalır. Bu boşluğu denklik ve sınır
+teknikleri kapatır. <a href="../dipnotlar.html#dn-13" class="footnote-ref" id="ref-dn-13">[13]</a></p>
+<figure id="sekil-4-1">
+<img src="../gorseller/sekil_4_1.svg" alt="Kara kutu." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.1.</strong> Girdi ve çıktı arasındaki davranışın sınanması.</figcaption>
+</figure>
+<p>Kara kutu testi davranış sözleşmesini sınar; kodun nasıl yazıldığıyla ilgilenmez.</p>
+
+</section>
+<section id="konu-2">
+<h2>2. Denklik Sınıfları</h2>
+
+<p>Denklik sınıfı, aynı davranışı üreten değerler kümesidir. “18–65 arası geçerli” kuralında üç sınıf
+vardır: 18'den küçük (geçersiz), 18–65 (geçerli), 65'ten büyük (geçersiz).</p>
+<p>Sınıf başına bir değer seçmek, sayısız girdiyi sınırlı sayıda teste indirger. Bu, testin
+ekonomisidir: aynı bilgiyi daha az denemeyle elde etmek. <a href="../dipnotlar.html#dn-14" class="footnote-ref" id="ref-dn-14">[14]</a></p>
+<figure id="sekil-4-2">
+<img src="../gorseller/sekil_4_2.svg" alt="Denklik sınıfları." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.2.</strong> Geçerli ve geçersiz aralıkların sınıflara ayrılması.</figcaption>
+</figure>
+<div class="kod-blok" id="denklik_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">denklik.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>Kural: yaş <span class="num">18</span>-<span class="num">65</span> arası geçerli
+
+Sınıf        Aralık      Seçilen değer   Beklenen
+geçersiz     &lt; <span class="num">18</span>        <span class="num">17</span>              red
+geçerli      <span class="num">18</span>-<span class="num">65</span>       <span class="num">40</span>              kabul
+geçersiz     &gt; <span class="num">65</span>        <span class="num">66</span>              red
+
+Sınıf başına bir değer yeter; sınırlar ayrıca sınanır.</code></pre>
+</div>
+</div>
+<p>Değer seçimi sınıfın ortasından yapılır; sınırlar bir sonraki tekniğin konusudur.</p>
+
+</section>
+<section id="konu-3">
+<h2>3. Sınır Değer Analizi</h2>
+
+<p>Hataların çoğu sınırlarda çıkar: “küçüktür” yerine “küçük veya eşittir” yazmak, bir günlük kayma,
+bir kuruşluk fark. Bu yüzden sınır ve sınır komşusu ayrıca sınanır.</p>
+<p>Kural: alt sınır, alt sınır − 1, üst sınır, üst sınır + 1. Dört değer, aralığın doğru
+uygulandığını gösterir. <a href="../dipnotlar.html#dn-15" class="footnote-ref" id="ref-dn-15">[15]</a></p>
+<figure id="sekil-4-3">
+<img src="../gorseller/sekil_4_3.svg" alt="Sınır değer." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.3.</strong> Aralık sınırlarında seçilen test değerleri.</figcaption>
+</figure>
+<div class="kod-blok" id="sinir_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sinir.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>Sınır testi — <span class="num">18</span> ve <span class="num">65</span> dahil
+
+Değer   Beklenen   Neyi sınar
+<span class="num">17</span>      red        alt sınırın bir altı
+<span class="num">18</span>      kabul      alt sınır (dahil)
+<span class="num">65</span>      kabul      üst sınır (dahil)
+<span class="num">66</span>      red        üst sınırın bir üstü
+
+Tarih ve tutar alanlarında aynı mantık geçerlidir.</code></pre>
+</div>
+</div>
+<p>Sınır değerleri, denklik sınıflarının tamamlayıcısıdır; ikisi birlikte kullanılır.</p>
+
+</section>
+<section id="konu-4">
+<h2>4. Karar Tablosundan Girdiye</h2>
+
+<p>İş kuralları çoğu zaman birden çok koşula bağlıdır. Karar tablosu, koşul birleşimlerini kurallara
+ve eylemlere bağlar. Her kural, en az bir test üretir.</p>
+<p>Bu yöntem, “hangi kombinasyonu denemedim?” sorusunu ortadan kaldırır: tablo eksiksizse test de
+eksiksizdir. <a href="../dipnotlar.html#dn-16" class="footnote-ref" id="ref-dn-16">[16]</a></p>
+<div class="kod-blok" id="karar_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">karar.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>Karar tablosu — indirim
+
+Koşul                <span class="num">R1</span>   <span class="num">R2</span>   <span class="num">R3</span>   <span class="num">R4</span>
+üye mi?              E    E    H    H
+tutar &gt;= <span class="num">100</span> mü?     E    H    E    H
+eylem                %<span class="num">10</span>  %<span class="num">0</span>   %<span class="num">5</span>   %<span class="num">0</span>
+
+Dört kural → dört test. Boş kural bırakılmaz.</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-5">
+<h2>5. Kombinasyonları Azaltmak</h2>
+
+<p>Beş iki değerli koşul, 32 kombinasyon demektir. Hepsini denemek çoğu zaman gereksizdir. İkili
+kombinasyon (pairwise) tekniği, her koşul çiftinin en az bir kez denenmesini sağlar; sayı genellikle
+5–10'a iner.</p>
+<p>Bu, kapsamı “yeterince iyi” düzeyde tutarken test sayısını yönetilebilir kılar. Kritik alanlarda
+tam kombinasyon tercih edilir. </p><div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>Yalnızca “mutlu yol” değerlerini denemek. Geçerli değerler hatayı göstermez; hata genellikle
+geçersiz, sınır veya boş değerlerde çıkar.</p>
+
+</div>
+
+</section>
+<section id="konu-6">
+<h2>6. Test Kümesini Gerekçelendirmek</h2>
+
+<p>Her test değerinin bir gerekçesi olmalıdır: hangi sınıfı, hangi sınırı, hangi kuralı temsil ediyor.
+Gerekçesiz değer, kapsamı belirsiz bir alışkanlıktır.</p>
+<p>Test listesi bu gerekçelerle birlikte yazıldığında, inceleme sırasında “neden bu değer?” sorusu
+yanıtlanır. Kapsam tartışması, tercih tartışması olmaktan çıkar.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Test verisini tablo hâlinde tutun: değer, beklenen sonuç, gerekçe. Tek satırlık gerekçe, altı ay
+sonra testin neden var olduğunu açıklar.</p>
+
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Bir günlük kayma</p>
+
+<p>Bir üyelik sistemi 18 yaşını doldurmuş kullanıcıyı kabul etmesi gerekirken, doğum gününde
+reddediyor. Testler yalnızca 20 ve 30 yaşlarını denemiş.</p>
+<p>Ekip sınır testi ekliyor: 17, 18, 19 ve doğum günü tarihi. Hata 18 değerinde ortaya çıkıyor;
+karşılaştırma “küçüktür” yerine “küçük veya eşittir” olarak düzeltiliyor.</p>
+
+</div>
+<p>Kara kutu testinin gücü, sınırsız girdiyi sınırlı ve gerekçeli bir kümeye indirmesidir.</p>
+
+</section>
+<section id="konu-7">
+<h2>7. Eşdeğerlik Sınıfları</h2>
+
+<p>Girdi uzayı sonsuzdur; sınıflara bölünerek küçültülür. Aynı davranışı üreten değerler aynı
+sınıftadır.</p>
+<p>Yaş alanı 18–65 ise üç sınıf vardır: altı, aralık, üstü. Her sınıftan bir değer seçilir.</p>
+<p>Sınıflar geçerli ve geçersiz olarak ayrılır. Geçersiz sınıflar en çok atlananlardır.</p>
+<p>Sınıf sayısı, test sayısını belirgin azaltır. Aynı hatayı yakalayan iki değerden biri
+yeterlidir.</p>
+
+</section>
+<section id="konu-8">
+<h2>8. Sınır Değer Analizi</h2>
+
+<p>Hatalar sınırlarda yaşar. 18–65 aralığında en riskli değerler 17, 18, 65 ve 66'dır.</p>
+<p>Sınırın her iki tarafı denenir. Yalnızca geçerli tarafı denemek, kapalı kapıyı açık sanmaya
+benzer.</p>
+<p>Tarih ve para alanlarında sınır daha da önemlidir: ay sonu, yıl sonu, sıfır tutar.</p>
+<p>Sınır analizi, eşdeğerlik sınıflarıyla birlikte kullanılır. İkisi birbirini tamamlar.</p>
+
+</section>
+<section id="konu-9">
+<h2>9. Karar Tablosu</h2>
+
+<p>İş kuralları çok koşulluysa karar tablosu kullanılır. Satırlar koşul, sütunlar kuraldır.</p>
+<p>Tablo, eksik ve çelişkili kuralı görünür kılar. İki kural aynı koşulda farklı sonuç veriyorsa
+çelişki vardır.</p>
+<p>Her sütun bir test durumudur. Tablo tamamsa test seti de tamamdır.</p>
+<p>Tablo iş analistiyle birlikte doldurulur. Geliştirici tek başına doldurursa kural eksik kalır.</p>
+
+</section>
+
+<section id="konu-10">
+<h2>10. Denklik Sınıflarının Ayrıntısı</h2>
+
+<p>Denklik sınıfı bölümleme, sonsuz sayıdaki girdiyi sonlu sayıda gruba indirir. Mantığı şudur:
+bir grup içindeki tüm değerler aynı davranışı tetikliyorsa, gruptan bir değer seçmek yeterlidir.
+Yaş alanı 18–65 ise 25, 34 ve 51 aynı sınıftadır; üçünü de denemek yeni bilgi üretmez. Bu basit
+fikir, test sayısını yüzlerden onlara indirirken kapsamı korur.</p>
+
+<p>Sınıflar iki türe ayrılır: geçerli ve geçersiz. Geçerli sınıf, sistemin kabul etmesi gereken
+değerleri; geçersiz sınıf reddetmesi gereken değerleri temsil eder. Testçilerin en sık yaptığı
+hata, geçerli sınıflara yoğunlaşıp geçersiz sınıfları bir iki örnekle geçiştirmektir. Oysa
+üretimdeki hataların önemli bölümü, geçersiz girdinin yanlış işlenmesinden doğar.</p>
+
+<h3>Sınıf çıkarma yöntemi</h3>
+
+<p>Sınıflar tahminle değil, girdinin tanımından çıkarılır. Her girdi alanı için üç soru sorulur:
+hangi değerler kabul edilir, hangi değerler reddedilir, hangi değerler özel anlam taşır? Özel
+anlam taşıyan değerler genellikle sınırlardır ve ayrı bir teknikle ele alınır. Kalan değerler
+geçerli ve geçersiz sınıflara ayrılır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Bir sipariş formu için denklik sınıfları</caption>
+<thead><tr><th>Alan</th><th>Kural</th><th>Geçerli sınıf</th><th>Geçersiz sınıf</th></tr></thead>
+<tbody>
+<tr><td>Adet</td><td>1–99 tam sayı</td><td>1–99</td><td>0, negatif, 100+, ondalık, boş, metin</td></tr>
+<tr><td>E-posta</td><td>Tek @, alan adı nokta içerir</td><td>geçerli biçim</td><td>@ yok, iki @, boşluk, alan adı yok</td></tr>
+<tr><td>Kupon</td><td>8 karakter, büyük harf</td><td>8 büyük harf</td><td>7, 9, küçük harf, özel karakter</td></tr>
+<tr><td>Teslimat</td><td>İl listesinden seçim</td><td>Listedeki il</td><td>Liste dışı, boş</td></tr>
+<tr><td>Tarih</td><td>Bugün ile +30 gün arası</td><td>Aralık içi</td><td>Geçmiş, +31 gün, geçersiz tarih (31 Şubat)</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Bu tabloda “metin” ve “boş” ayrı geçersiz sınıflardır; çünkü sistemin bunlara tepkisi farklı
+olabilir. Boş alan “zorunlu alan” hatası verirken metin “sayı giriniz” hatası verebilir. İkisini
+tek sınıfta birleştirmek, iki farklı hata mesajından birini test etmemek demektir.</p>
+
+<h3>Sınıfları birleştirmek: zayıf ve güçlü</h3>
+
+<p>Birden çok alan olduğunda her alandan bir değer seçmek gerekir. Zayıf denklik birleştirmede
+her geçersiz sınıf en az bir kez, her geçerli sınıf en az bir kez denenir; test sayısı, en
+kalabalık sınıf kümesinin eleman sayısı kadardır. Güçlü birleştirmede ise geçerli sınıfların tüm
+kombinasyonları denenir; test sayısı hızla büyür.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Zayıf ve güçlü denklik birleştirme</caption>
+<thead><tr><th>Yaklaşım</th><th>Kural</th><th>3 alan × 3 sınıf için test sayısı</th></tr></thead>
+<tbody>
+<tr><td>Zayıf (tek geçersiz)</td><td>Her sınıf bir kez, aynı anda tek geçersiz</td><td>3 + 6 = 9</td></tr>
+<tr><td>Zayıf (çoklu geçersiz)</td><td>Geçersizler birlikte de denenir</td><td>9–12</td></tr>
+<tr><td>Güçlü</td><td>Geçerli sınıfların tüm kombinasyonları</td><td>27</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Çoğu projede zayıf birleştirme yeterlidir; güçlü birleştirme yalnızca alanlar arasında
+etkileşim varsa gerekir. Etkileşim olup olmadığını anlamak için tek soru yeterlidir: bir alanın
+değeri, diğer alanın kabul edilebilirliğini değiştiriyor mu? “Kupon” alanı “ödeme türü” na bağlı
+ise etkileşim vardır ve karar tablosu gerekir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Geçersiz sınıfları birleştirerek tek testte denemek. “Boş adet + geçersiz e-posta + geçmiş
+tarih” aynı testte gönderildiğinde sistem ilk hatada durabilir ve diğer iki doğrulama hiç
+çalışmaz. Geçersiz sınıflar, aynı anda tek hata üretecek biçimde ayrı test edilir.</p>
+</div>
+
+</section>
+<section id="konu-11">
+<h2>11. Sınır Değer Analizi: İki ve Üç Değerli Yaklaşım</h2>
+
+<p>Sınır değer analizi, denklik sınıflarının kenarlarına odaklanır. Deneyim şunu gösterir:
+hatalar sınıfın ortasında değil, kenarında birikir. “1–99 arası” kuralı kodlanırken <code>&gt;=</code>
+ile <code>&gt;</code> karıştırılır, döngü bir eksik veya bir fazla döner, yuvarlama sınırda
+değişir. Bu nedenle sınırın kendisi ve komşuları ayrı test değerleri hak eder.</p>
+
+<p>İki yaklaşım vardır: iki değerli ve üç değerli sınır analizi. İki değerli yaklaşım, her sınır
+için sınırın kendisini ve sınıfın içinden en yakın değeri alır. Üç değerli yaklaşım buna sınıfın
+dışından en yakın değeri de ekler. Üçüncü değer, “sınırın dışı yanlışlıkla kabul ediliyor mu”
+sorusunu cevaplar.</p>
+
+<h3>Üçlü kural: min−1, min, min+1</h3>
+
+<p>1–99 aralığı için üç değerli analiz alt sınırda 0, 1, 2; üst sınırda 98, 99, 100 değerlerini
+verir. Altı test, aralığın dört kenar hatasını da yakalar: küçük değerin kabulü, büyük değerin
+kabulü, sınırın reddi ve sınırın bir fazla kabulü. Aşağıdaki tablo, beklenen sonuçlarla birlikte
+bu altı değeri gösterir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — 1–99 aralığı için üç değerli sınır testi</caption>
+<thead><tr><th>Girdi</th><th>Konum</th><th>Beklenen</th><th>Gerçek</th><th>Sonuç</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>min−1</td><td>Ret: “1 ile 99 arası”</td><td>Ret</td><td>Geçti</td></tr>
+<tr><td>1</td><td>min</td><td>Kabul</td><td>Kabul</td><td>Geçti</td></tr>
+<tr><td>2</td><td>min+1</td><td>Kabul</td><td>Kabul</td><td>Geçti</td></tr>
+<tr><td>98</td><td>max−1</td><td>Kabul</td><td>Kabul</td><td>Geçti</td></tr>
+<tr><td>99</td><td>max</td><td>Kabul</td><td>Kabul</td><td>Geçti</td></tr>
+<tr><td>100</td><td>max+1</td><td>Ret: “1 ile 99 arası”</td><td>Kabul</td><td>Kaldı</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Bu tabloda son satırın kalması, kodda <code>adet &lt;= 100</code> yazıldığını gösterir. İki
+değerli analiz (1, 99) bu hatayı yakalamaz; çünkü 100 denenmemiştir. Üçüncü değerin maliyeti
+bir test, getirisi üretimde bir fazla siparişin kabul edilmesini önlemektir.</p>
+
+<h3>Açık ve kapalı aralıklar</h3>
+
+<p>Her kural kapalı aralık değildir. “Tutar 150 TL'den büyükse kargo bedava” kuralında 150
+değeri aralığın dışındadır. Bu durumda üçlü küme 149,99 / 150,00 / 150,01 olur ve 150,00'ın
+kargo ücretli olması beklenir. Ondalık para birimlerinde sınırın bir kuruş komşuluğu, hatanın
+en sık görüldüğü yerdir.</p>
+
+<p>Tarih ve saat sınırları daha zordur. “Son ödeme tarihi 30 Kasım” kuralında 30 Kasım saat
+23:59:59 kabul, 1 Aralık 00:00:00 ret olmalıdır. Test verisi saat dilimi içeriyorsa, aynı an
+farklı saat dilimlerinde farklı günlere düşebilir. Bu yüzden tarih sınırları saat dilimi ve yaz
+saati geçişleriyle birlikte test edilir.</p>
+
+<div class="kod-blok" id="sinir_testi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">test_sinir.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="kw">import</span> pytest
+<span class="kw">from</span> siparis <span class="kw">import</span> adet_dogrula
+
+
+<span class="op">@</span>pytest.mark.parametrize(
+    <span class="str">"adet, gecerli"</span>,
+    [
+        (<span class="num">0</span>, <span class="kw">False</span>),    <span class="com"># min-1</span>
+        (<span class="num">1</span>, <span class="kw">True</span>),     <span class="com"># min</span>
+        (<span class="num">2</span>, <span class="kw">True</span>),     <span class="com"># min+1</span>
+        (<span class="num">98</span>, <span class="kw">True</span>),    <span class="com"># max-1</span>
+        (<span class="num">99</span>, <span class="kw">True</span>),    <span class="com"># max</span>
+        (<span class="num">100</span>, <span class="kw">False</span>),   <span class="com"># max+1</span>
+    ],
+)
+<span class="kw">def</span> <span class="fn">test_adet_sinirlari</span>(adet, gecerli):
+    <span class="kontrol">assert</span> adet_dogrula(adet) <span class="kw">is</span> gecerli</code></pre>
+</div>
+</div>
+
+<p>Parametreleştirilmiş test, altı değeri tek bir test fonksiyonunda toplar ve rapor çıktısında
+her değeri ayrı satır olarak gösterir. Kalan bir değer olduğunda hangi sınırın bozuk olduğu
+doğrudan görülür. Bu, sınır testinin en pratik faydasıdır: hata mesajı “100 kabul edildi”
+biçiminde gelir, “test kaldı” biçiminde değil.</p>
+
+<h3>Sınır analizini nereye uygulamamalı</h3>
+
+<p>Her alan sınır analizi gerektirmez. Serbest metin alanlarında (açıklama, adres satırı) sınır
+genellikle karakter sayısıdır; bu sınır veritabanı kolon uzunluğuyla ilgilidir ve tek bir test
+yeterlidir. Sınır analizinin asıl getirisi sayısal aralıklarda, tarihlerde, para tutarlarında ve
+dizi indekslerinde ortaya çıkar.</p>
+
+<p>Bir başka yanlış kullanım, sınırı yalnızca üst tarafta denemektir. Alt sınır, özellikle
+“sıfır veya negatif” durumlarında daha çok hata üretir. Stok adedi, iade tutarı, bakiye gibi
+alanlarda sıfır ve eksi değerler, iş kurallarının en çok zorlandığı yerlerdir.</p>
+
+</section>
+<section id="konu-12">
+<h2>12. Karar Tablosu ve Neden-Sonuç Grafiği</h2>
+
+<p>Karar tablosu, birden çok koşulun birleşerek bir eylemi tetiklediği kuralları sistematik
+biçimde listeler. Denklik ve sınır analizi tek alanın değerlerine bakar; karar tablosu alanlar
+arasındaki mantığa bakar. İndirim, kargo, yetki, vergi gibi iş kuralları tipik karar tablosu
+konularıdır.</p>
+
+<p>Tablonun yapısı dört bölümden oluşur: koşullar, koşul durumları (E/H), eylemler ve eylem
+durumları (X/–). Her sütun bir kuraldır. İki koşul varsa dört kural, üç koşul varsa sekiz kural
+oluşur. Kuralların tamamını yazmak, “bu kombinasyonda ne olacak” sorusunun cevapsız kalmasını
+engeller.</p>
+
+<h3>Örnek: kargo kuralı</h3>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Kargo ücreti karar tablosu</caption>
+<thead><tr><th>Koşul / Eylem</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th><th>K5</th><th>K6</th></tr></thead>
+<tbody>
+<tr><td>Üyelik var mı?</td><td>E</td><td>E</td><td>E</td><td>H</td><td>H</td><td>H</td></tr>
+<tr><td>Tutar ≥ 150 TL mi?</td><td>E</td><td>H</td><td>H</td><td>E</td><td>H</td><td>H</td></tr>
+<tr><td>Kupon “bedava kargo” mu?</td><td>—</td><td>E</td><td>H</td><td>—</td><td>E</td><td>H</td></tr>
+<tr><td>Kargo ücreti 0 TL</td><td>X</td><td>X</td><td></td><td>X</td><td>X</td><td></td></tr>
+<tr><td>Kargo ücreti 29,90 TL</td><td></td><td></td><td>X</td><td></td><td></td><td>X</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Bu tabloda “—” işareti, o koşulun sonucu değiştirmediğini gösterir. Üyelik varsa ve tutar
+150 TL'nin üzerindeyse kuponun ne olduğu önemli değildir; kargo zaten bedavadır. Bu “ilgisiz”
+durumlar, tabloyu indirgemenin anahtarıdır. Altı kural, aslında üç bağımsız kurala indirgenebilir:
+tutar yeterliyse bedava, üyelik varsa bedava, kupon varsa bedava.</p>
+
+<h3>İndirgeme ve tutarlılık denetimi</h3>
+
+<p>Karar tablosunu indirgemek, aynı eylemi üreten kuralları birleştirmektir. İndirgeme test
+sayısını azaltır ama kapsamı azaltmaz; çünkü birleştirilen kurallar aynı davranışı üretir.
+İndirgeme sırasında iki hata yapılır: farklı eylem üreten kuralları birleştirmek ve hiçbir
+kuralın kapsamadığı bir kombinasyon bırakmak.</p>
+
+<p>Tutarlılık denetimi üç soruyla yapılır: her kural bir eylem üretiyor mu, aynı koşul
+kombinasyonu iki farklı eylem üretiyor mu, hiçbir kuralın kapsamadığı kombinasyon var mı? İkinci
+soru çelişkiyi, üçüncü soru boşluğu bulur. İkisi de üretimde “bazen” diye tarif edilen hataların
+kaynağıdır.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Çelişkili kural</p>
+<p>Konya'da bir eğitim kurumunun erken kayıt indirimi modülünde iki kural çakışıyor: “kardeş
+indirimi %10” ve “erken kayıt indirimi %15”. Karar tablosu yazılmadığı için kodda iki indirim
+sırayla uygulanıyor ve toplam %26,5 yerine %25 çıkıyor. 300 öğrencide 1.500 TL fark oluşuyor.</p>
+<p>Ekip karar tablosunu kuruyor ve “indirimler toplanmaz, en yüksek olan uygulanır” kuralını
+tabloya yazıyor. Aynı tablo, iki indirimin birlikte kullanılamayacağını da gösteriyor. Düzeltme
+sonrası fark kapanıyor ve kural, tabloda tek satır olarak yaşıyor.</p>
+</div>
+
+<h3>Neden-sonuç grafiği</h3>
+
+<p>Neden-sonuç grafiği, karar tablosunun görsel ön adımıdır. Nedenler (girdiler) ile sonuçlar
+(çıktılar) düğüm olarak çizilir; aralarındaki ilişki <em>ve</em>, <em>veya</em>, <em>değil</em>
+bağlaçlarıyla gösterilir. Karmaşık iş kurallarında tabloyu doğrudan yazmak zor olduğu için önce
+grafik çizilir, sonra tabloya çevrilir.</p>
+
+<p>Grafiğin pratik faydası, eksik ilişkiyi görünür kılmasıdır. “Kullanıcı hem kayıtlı hem
+doğrulanmışsa” gibi bir cümlede “ve” bağlacının yanlış yerde olduğu, grafik çizilince ortaya
+çıkar. Grafik ayrıca, iş biriminin kuralı görsel olarak onaylamasını kolaylaştırır; metin
+okumayan paydaş, oku çizer.</p>
+
+<p>Grafikten tabloya geçiş mekaniktir: her neden için E/H satırı açılır, sonuçlar sütunlara
+yazılır, imkânsız kombinasyonlar işaretlenir. İmkânsız kombinasyonlar (örneğin “hem kayıtlı hem
+kayıtsız”) tabloda “—” ile geçilir. Bu işaretleme, test sırasında “bu durum olamaz” savunmasını
+da ortadan kaldırır; çünkü imkânsızlık tabloda yazılıdır.</p>
+
+</section>
+<section id="konu-13">
+<h2>13. İkili (Pairwise) Test Üretimi</h2>
+
+<p>Üç parametre ve her birinde üç değer olduğunda tüm kombinasyon 27'dir. Parametre sayısı
+altıya çıktığında kombinasyon sayısı 729'a, ona çıktığında 59.049'a ulaşır. Tüm kombinasyonları
+denemek ne bütçeye ne takvime sığar. İkili test, bu patlamayı kontrol altına alır: her parametre
+çiftinin en az bir kez birlikte denenmesini garanti eder.</p>
+
+<p>İkili testin arkasındaki varsayım, hataların çoğunun tek parametreden veya iki parametrenin
+etkileşiminden kaynaklandığıdır. Üç ve daha fazla parametrenin aynı anda etkileştiği hatalar
+nadirdir. Bu varsayım her üründe doğru değildir; bu yüzden ikili test, riskli alanlarda üçlü
+test ile desteklenir.</p>
+
+<h3>Kombinasyon patlaması</h3>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Parametre sayısına göre kombinasyon sayısı</caption>
+<thead><tr><th>Parametre</th><th>Değer</th><th>Tam kombinasyon</th><th>İkili test (yaklaşık)</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>3</td><td>27</td><td>9</td></tr>
+<tr><td>4</td><td>3</td><td>81</td><td>9</td></tr>
+<tr><td>5</td><td>3</td><td>243</td><td>11</td></tr>
+<tr><td>6</td><td>3</td><td>729</td><td>12</td></tr>
+<tr><td>10</td><td>3</td><td>59.049</td><td>15–18</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Tablodaki ikili test sayıları, değer sayısı en yüksek parametrenin karesiyle başlar ve
+genellikle onun iki katını geçmez. On parametre için 59 binden 18'e inmek, kapsamın bir kısmından
+bilinçli olarak vazgeçmek demektir; bu vazgeçiş yazılı olmalıdır. “İkili test yaptık” cümlesi,
+hangi çiftlerin kapsandığını söylemiyorsa eksiktir.</p>
+
+<h3>Örnek: tarayıcı, işletim sistemi, dil</h3>
+
+<p>Dört tarayıcı, üç işletim sistemi ve üç dil için tam kombinasyon 36'dır. İkili test ile dokuz
+senaryo yeterlidir. Aşağıdaki tablo böyle bir kümeyi gösterir; her satır bir test durumudur ve
+her parametre çifti en az bir satırda birlikte görünür.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — İkili test kümesi (4 tarayıcı × 3 OS × 3 dil)</caption>
+<thead><tr><th>#</th><th>Tarayıcı</th><th>İşletim sistemi</th><th>Dil</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Chrome</td><td>Windows</td><td>Türkçe</td></tr>
+<tr><td>2</td><td>Chrome</td><td>macOS</td><td>İngilizce</td></tr>
+<tr><td>3</td><td>Chrome</td><td>Linux</td><td>Almanca</td></tr>
+<tr><td>4</td><td>Firefox</td><td>Windows</td><td>İngilizce</td></tr>
+<tr><td>5</td><td>Firefox</td><td>macOS</td><td>Almanca</td></tr>
+<tr><td>6</td><td>Firefox</td><td>Linux</td><td>Türkçe</td></tr>
+<tr><td>7</td><td>Safari</td><td>macOS</td><td>Türkçe</td></tr>
+<tr><td>8</td><td>Safari</td><td>Windows</td><td>Almanca</td></tr>
+<tr><td>9</td><td>Edge</td><td>Windows</td><td>Almanca</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Bu kümede Safari–Linux çifti hiç görünmez; çünkü Safari Linux'ta çalışmaz. Bu tür imkânsız
+çiftler, üretici araca kısıt olarak verilir. Kısıt verilmezse araç, çalışmayan bir kombinasyon
+üretir ve test ortamında anlamsız bir hata kaydedilir.</p>
+
+<h3>Araçla üretmek ve doğrulamak</h3>
+
+<p>İkili test kümeleri elle üretilebilir ama parametre sayısı arttıkça hata yapma olasılığı
+yükselir. PICT, AllPairs ve çevrim içi üreticiler bu işi otomatikleştirir. Üretilen küme, iki
+kontrolden geçirilmelidir: her parametre çifti kapsanıyor mu, kısıtlı kombinasyon var mı?
+Kontrol edilmeyen küme, “ikili test” adını taşıyan rastgele bir listedir.</p>
+
+<p>Kümenin küçüklüğü tek başına başarı değildir. Dokuz test, kapsanan çiftlerin tamamını
+içeriyorsa iyidir; yedi test, bir çifti atlıyorsa eksiktir. Üretici aracın çıktısına körü körüne
+güvenmek yerine kapsam matrisini bir kez elle doğrulamak, ileride “bu kombinasyonu hiç
+denemedik” sürprizini önler.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>İkili kümeyi üretmeden önce parametreleri iki gruba ayırın: davranışı değiştirenler ve
+yalnızca görünümü değiştirenler. Görünüm parametreleri (tema, yazı tipi) ikili kümeye
+girmez; onlar için birkaç örnek yeterlidir. Bu ayrım, kümeyi gereksiz yere büyütmeyi önler.</p>
+</div>
+
+</section>
+<section id="konu-14">
+<h2>14. Test Kümesinin Ölçülmesi ve Gerekçelendirilmesi</h2>
+
+<p>Bir test kümesinin yeterli olup olmadığı, “iyi görünüyor” ile değil ölçüyle anlaşılır. Üç ölçü
+temel alınabilir: gereksinim kapsamı, teknik kapsam ve hata bulma geçmişi. İlk ikisi kümenin neyi
+hedeflediğini, üçüncüsü gerçekte ne bulduğunu gösterir. Üçü birlikte okunduğunda kümenin güçlü
+ve zayıf yanları görünür.</p>
+
+<p>Gereksinim kapsamı, test edilen gereksinim sayısının toplam gereksinim sayısına oranıdır.
+Basit ama yanıltıcıdır: bir gereksinim için tek bir test varsa kapsam %100 görünür, oysa
+gereksinimin alt kuralları hiç denenmemiş olabilir. Bu yüzden kapsam, gereksinim yerine test
+koşulu düzeyinde ölçülür.</p>
+
+<h3>Teknik kapsam ölçüleri</h3>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Test kümesi ölçüleri</caption>
+<thead><tr><th>Ölçü</th><th>Formül</th><th>Ne söyler</th><th>Sınırı</th></tr></thead>
+<tbody>
+<tr><td>Gereksinim kapsamı</td><td>Test edilen REQ / toplam REQ</td><td>İzlenebilirlik boşluğu</td><td>Derinliği göstermez</td></tr>
+<tr><td>Denklik kapsamı</td><td>Denenen sınıf / tanımlı sınıf</td><td>Girdi çeşitliliği</td><td>Sınıf tanımına bağlı</td></tr>
+<tr><td>Sınır kapsamı</td><td>Denenen sınır / tanımlı sınır</td><td>Kenar hataları</td><td>Çoklu alan etkileşimi</td></tr>
+<tr><td>Kural kapsamı</td><td>Denenen kural / karar tablosu kuralı</td><td>İş mantığı</td><td>İndirgeme hatası riski</td></tr>
+<tr><td>Hata bulma oranı</td><td>Bulunan kusur / test saati</td><td>Verimlilik</td><td>Olgun kodda düşer</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Bu ölçülerin her biri tek başına yanıltıcıdır. Denklik kapsamı %100 iken sınır kapsamı %40
+olabilir; bu, girdi çeşitliliğinin tamamının denendiği ama kenarların atlandığı anlamına gelir.
+Ölçüleri bir tabloda birlikte göstermek, hangi boyutun zayıf olduğunu görünür kılar.</p>
+
+<h3>Kümeyi gerekçelendirmek</h3>
+
+<p>Her testin bir gerekçesi olmalıdır: hangi riski, hangi kuralı veya hangi geçmiş hatayı
+hedefliyor? Gerekçesi yazılamayan test, silinmeye adaydır. Bu kural, test setinin zamanla
+şişmesini engeller. Gerekçe, testin başlığında veya bir açıklama alanında kısa bir cümleyle
+durur.</p>
+
+<p>Gerekçelendirme aynı zamanda testin ömrünü belirler. Bir kampanya için yazılmış test,
+kampanya bittikten sonra gerekçesini kaybeder ve sette kalırsa bakım yükü olur. Testi silmek
+için “kampanya sona erdi” gerekçesi yeterlidir; ancak bu karar kayda geçmelidir, aksi halde
+sonraki sürümde “neden bu test yok” sorusu doğar.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+<p>Test sayısı bir kalite göstergesi değildir. Aynı davranışı doğrulayan on test, bir testten
+daha fazla güvence vermez; yalnızca bakım maliyetini artırır. Ölçü, test sayısı değil kapsanan
+koşul ve kural sayısıdır.</p>
+</div>
+
+<h3>Hata bulma geçmişiyle doğrulamak</h3>
+
+<p>Kümenin etkinliği, geçmiş verilerle ölçülebilir. Son 12 ayda üretime kaçan her hata için soru
+şudur: bu hatayı yakalayabilecek bir test var mıydı, yoksa test hiç yazılmamış mıydı? Cevap
+“test vardı ama yakalamadı” ise testin girdisi veya beklentisi eksiktir. Cevap “test yoktu” ise
+kapsam boşluğu vardır.</p>
+
+<p>Bu analiz, kaçan hata oranını doğrudan besler. On kaçan hatadan altısı test boşluğu, dördü
+zayıf test ise iki farklı iyileştirme gerekir: yeni testler ve mevcut testlerin güçlendirilmesi.
+İkisini ayırmadan yapılan iyileştirme, genellikle yalnızca test sayısını artırır.</p>
+
+<p>Ölçümün son adımı, sonucu bir eşiğe bağlamaktır. Örneğin “kritik gereksinimlerde kural kapsamı
+%100, genel kapsam %85, kaçan hata oranı %5'in altında”. Eşikler ulaşılabilir ve ölçülebilir
+olmalıdır. Ulaşılamaz eşik, ilk sürümde görmezden gelinir ve bir daha ciddiye alınmaz.</p>
+
+</section>
+<section id="konu-15">
+<h2>15. Tarih, Para ve Yuvarlama Sınırları</h2>
+
+<p>Kara kutu testinde en çok hata üreten üç veri türü tarih, para ve yuvarlamadır. Bu üçü, sınır
+analizinin soyut örneklerinden farklı olarak gerçek iş kurallarıyla iç içe geçer. Aynı tutar,
+farklı yuvarlama kurallarıyla bir kuruş farklı sonuç verir; aynı tarih, farklı saat diliminde
+farklı güne düşer. Bu farklar küçük görünür ama fatura, taksit ve faiz hesaplarında birikir.</p>
+
+<p>Yuvarlama, test edilmesi en çok atlanan konudur. Türk lirası için iki ondalık basamak
+kullanılırken ara hesaplarda kaç basamak tutulduğu sonucu değiştirir. %18 KDV'li 149,99 TL'lik
+bir tutar, ara hesaplarda yuvarlanırsa 27,00 TL, yuvarlanmazsa 26,9982 TL vergi üretir. İkisi
+arasındaki fark, binlerce satırda toplandığında muhasebe mutabakatını bozar.</p>
+
+<h3>Yuvarlama testi tablosu</h3>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Yuvarlama sınırı test değerleri</caption>
+<thead><tr><th>Tutar</th><th>Oran</th><th>Ham sonuç</th><th>Beklenen (yarı yukarı)</th><th>Beklenen (banker)</th></tr></thead>
+<tbody>
+<tr><td>0,01</td><td>%18</td><td>0,0018</td><td>0,00</td><td>0,00</td></tr>
+<tr><td>0,25</td><td>%18</td><td>0,045</td><td>0,05</td><td>0,04</td></tr>
+<tr><td>0,75</td><td>%18</td><td>0,135</td><td>0,14</td><td>0,14</td></tr>
+<tr><td>1,25</td><td>%18</td><td>0,225</td><td>0,23</td><td>0,22</td></tr>
+<tr><td>149,99</td><td>%18</td><td>26,9982</td><td>27,00</td><td>27,00</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Tablodaki 0,25 ve 1,25 satırları, iki yuvarlama kuralının ayrıştığı noktalardır. “Yarı yukarı”
+kuralı 0,045'i 0,05'e, “banker yuvarlaması” ise çift sayıya yaklaştırarak 0,04'e çeker. Hangi
+kuralın kullanıldığı iş gereksiniminde yazılı olmalıdır; yazılı değilse test, geliştiricinin
+seçimini doğrular ve yanlış kuralı meşrulaştırır.</p>
+
+<h3>Tarih sınırları</h3>
+
+<p>Tarih testinde üç sınır birlikte düşünülür: gün, ay ve yıl. Ay sonu (28, 29, 30, 31), artık
+yıl (29 Şubat), yıl sonu (31 Aralık) ve saat dilimi geçişleri ayrı senaryolardır. “30 gün sonra”
+kuralı, 31 Ocak'tan hesaplandığında 2 Mart'a, 1 Şubat'tan hesaplandığında 3 Mart'a çıkabilir;
+çünkü Şubat'ın gün sayısı değişkendir.</p>
+
+<p>Saat dilimi, tarih sınırlarının görünmez katmanıdır. Sunucu UTC'de, kullanıcı Türkiye
+saatinde çalışıyorsa, gece 01:00'de yapılan bir işlem UTC'de önceki güne düşer. Rapor “dün”
+olarak etiketlenen işlemi, kullanıcı “bugün” olarak görür. Bu tür hatalar, yalnızca gün
+sınırında çalışan testlerle yakalanır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Tarih testini yalnızca “bugün” ve “gelecek tarih” ile yapmak. Ay sonu, artık yıl ve saat
+dilimi geçişi test edilmezse, yılda bir kez ortaya çıkan hatalar üretimde kalır. Bu hatalar
+düşük sıklıkta ama yüksek etkide olduğu için risk matrisinde yüksek puan alır.</p>
+</div>
+
+</section>
+<section id="konu-16">
+<h2>16. Test Durumunu Kayda Geçirmek ve Önceliklendirmek</h2>
+
+<p>Kara kutu teknikleriyle üretilen testler, kayda geçmediğinde kişisel bilgi olarak kalır.
+Kayıt, testin tekrar edilebilirliğini sağlar: başka bir kişi aynı girdiyi, aynı ön koşulla
+çalıştırabilir ve aynı sonucu gözlemleyebilir. Bu nedenle test durumu şablonu, tekniğin
+ayrılmaz parçasıdır.</p>
+
+<p>İyi bir test durumu altı alan içerir: kimlik, amaç, ön koşul, adımlar, girdi ve beklenen
+sonuç. Bu altı alan, testin hem çalıştırılmasını hem denetlenmesini sağlar. Alanlardan biri
+eksikse test, yazan kişinin belleğine bağımlı hale gelir.</p>
+
+<h3>Test durumu şablonu</h3>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Test durumu şablonu ve örnek doldurma</caption>
+<thead><tr><th>Alan</th><th>İçerik</th><th>Örnek</th></tr></thead>
+<tbody>
+<tr><td>Kimlik</td><td>Tekil numara</td><td>TD-142</td></tr>
+<tr><td>Amaç</td><td>Hangi kural sınanıyor</td><td>Kargo eşiği 150 TL</td></tr>
+<tr><td>Ön koşul</td><td>Başlamadan önce gereken durum</td><td>Sepette 1 ürün, üyelik yok</td></tr>
+<tr><td>Adımlar</td><td>Sıralı işlemler</td><td>Sepet → tutar gir → ödemeye geç</td></tr>
+<tr><td>Girdi</td><td>Somut değerler</td><td>Tutar 150,00 TL</td></tr>
+<tr><td>Beklenen</td><td>Gözlenebilir sonuç</td><td>Kargo satırı 0,00 TL</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Şablondaki “beklenen” alanı, en çok belirsiz bırakılan alandır. “Kargo bedava görünmeli”
+cümlesi, testi yorumlamaya açar. “Ödeme özetinde kargo satırı 0,00 TL ve toplam 150,00 TL”
+cümlesi ise tek anlamlıdır. Beklenen sonuç, ekranda görülebilecek veya yanıt gövdesinde
+okunabilecek biçimde yazılır.</p>
+
+<h3>Önceliklendirme</h3>
+
+<p>Üretilen testlerin tamamı aynı anda çalıştırılamaz. Öncelik, risk ve iş etkisine göre
+verilir. Basit bir üç kademeli ölçek yeterlidir: P1 kritik iş yolu ve yüksek risk, P2 önemli
+kural ve orta risk, P3 kenar durum ve düşük risk. Öncelik, testin çalıştırılma sırasını ve
+otomasyon kapsamına alınıp alınmayacağını belirler.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Öncelik ölçütleri</caption>
+<thead><tr><th>Öncelik</th><th>Ölçüt</th><th>Otomasyon</th><th>Her sürümde</th></tr></thead>
+<tbody>
+<tr><td>P1</td><td>Gelir/güvenlik/yasal etki, yüksek olasılık</td><td>Zorunlu</td><td>Evet</td></tr>
+<tr><td>P2</td><td>İş kuralı, orta etki</td><td>Tercih edilir</td><td>Evet</td></tr>
+<tr><td>P3</td><td>Kozmetik, düşük olasılık</td><td>Seçmeli</td><td>Hayır</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Öncelik verirken “her test P1” demek yaygın bir hatadır. Her şey kritikse hiçbir şey kritik
+değildir; sıkışan takvimde ekip hangi testi keseceğini bilemez ve genellikle yanlış olanı keser.
+P1 sayısı, toplam testlerin %20'sini geçmiyorsa ölçek işe yarıyor demektir.</p>
+
+<p>Son adım, test durumlarını izlenebilirlik matrisine bağlamaktır. Her test durumu en az bir
+gereksinime veya iş kuralına bağlanır. Bağlantı kurulmadığında, gereksinim değiştiğinde hangi
+testlerin güncelleneceği bilinemez. Bu, bakım maliyetinin sessiz kaynağıdır.</p>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>Test durumu ile test betiği aynı şey mi?</strong> Değil. Test durumu, neyin
+doğrulanacağını anlatan belgedir; betik ise bu durumu otomatik çalıştıran koddur. Bir durum
+birden çok betikle, bir betik birden çok durumu çalıştırabilir. İkisini eşitlemek, otomasyonu
+olmayan testleri “yok” saymaya yol açar.</p>
+
+<p><strong>Beklenen sonucu kim yazar?</strong> Kuralı tanımlayan taraf onaylar, testçi yazar.
+Testçi beklentiyi tek başına belirlerse, ürünün mevcut davranışını meşrulaştırma riski doğar.
+Şüpheli durumda gereksinim belgesine veya iş birimine başvurulur.</p>
+
+<p><strong>Öncelik kim tarafından verilir?</strong> Risk puanı test ekibinden, iş etkisi ürün
+tarafından gelir. İkisinin birleşimi önceliği verir. Yalnızca test ekibinin verdiği öncelik iş
+etkisini, yalnızca ürünün verdiği öncelik teknik olasılığı kaçırır.</p>
+
+</section>
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Kara kutu testinin avantajı ve sınırı nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kullanıcı bakış açısını korur, teknolojiye bağlı değildir; ancak kapsamı ölçülemez.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Denklik sınıfı nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Aynı davranışı üreten değerler kümesi. Sınıf başına bir değer seçilir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Sınır testinde hangi dört değer seçilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Alt sınır, alt sınır − 1, üst sınır, üst sınır + 1.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Karar tablosu neyi garanti eder?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Koşul birleşimlerinin eksiksiz kurallara bağlanmasını; her kural bir test üretir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. İkili kombinasyon tekniği ne yapar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her koşul çiftinin en az bir kez denenmesini sağlar; test sayısını 5–10'a indirir.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Test değerinin gerekçesi neden yazılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Hangi sınıfı veya sınırı temsil ettiğini gösterir; kapsam tartışmasını netleştirir.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Kara Kutu Yaklaşımı nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kara kutu testinde iç yapı bilinmez; yalnızca girdi ve çıktı ilişkisi sınanır.</p>
+</details></div></div>
+<div class="soru"><p>8. Denklik Sınıfları neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Denklik sınıfı, aynı davranışı üreten değerler kümesidir.</p>
+</details></div></div>
+<div class="soru"><p>9. Sınır Değer Analizi hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Hataların çoğu sınırlarda çıkar: “küçüktür” yerine “küçük veya eşittir” yazmak, bir günlük kayma, bir kuruşluk fark.</p>
+</details></div></div>
+<div class="soru"><p>10. Karar Tablosundan Girdiye konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İş kuralları çoğu zaman birden çok koşula bağlıdır.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_03.html"><span>← Önceki bölüm</span><strong>Bölüm 3</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 5</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Teste Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Neden Test Ederiz?</a></li><li><a href="bolum_01.html#konu-2">2. Testin Sınırı</a></li><li><a href="bolum_01.html#konu-3">3. Hata Maliyeti</a></li><li><a href="bolum_01.html#konu-4">4. Kalite Boyutları</a></li><li><a href="bolum_01.html#konu-5">5. Doğrulama ve Geçerleme</a></li><li><a href="bolum_01.html#konu-6">6. Test Amacını Yazmak</a></li><li><a href="bolum_01.html#konu-7">7. Testin Maliyeti</a></li><li><a href="bolum_01.html#konu-8">8. Testin Yedi İlkesi</a></li><li><a href="bolum_01.html#konu-9">9. Test ile Kalite Güvencesi</a></li><li><a href="bolum_01.html#konu-10">10. Test Görev Tanımı ve ISTQB Sözlüğü</a></li><li><a href="bolum_01.html#konu-11">11. Test Seviyeleri ve V Modeli</a></li><li><a href="bolum_01.html#konu-12">12. Test Türleri Haritası ve Risk Matrisi</a></li><li><a href="bolum_01.html#konu-13">13. Test Süreci, İş Ürünleri ve İzlenebilirlik</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Test Türleri ve Seviyeleri</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Dört Seviye</a></li><li><a href="bolum_02.html#konu-2">2. İşlevsel ve İşlevsel Olmayan</a></li><li><a href="bolum_02.html#konu-3">3. Birim Testi</a></li><li><a href="bolum_02.html#konu-4">4. Entegrasyon Testi</a></li><li><a href="bolum_02.html#konu-5">5. Sistem ve Kabul</a></li><li><a href="bolum_02.html#konu-6">6. Seviyeleri Planlamak</a></li><li><a href="bolum_02.html#konu-7">7. İşlevsel ve İşlevsel Olmayan</a></li><li><a href="bolum_02.html#konu-8">8. Doğrulama ve Geçerleme</a></li><li><a href="bolum_02.html#konu-9">9. Test Seviyeleri</a></li><li><a href="bolum_02.html#konu-10">10. Duman ve Regresyon Testini Ayırmak</a></li><li><a href="bolum_02.html#konu-11">11. Alfa, Beta ve Kabul Testi Sözleşmesi</a></li><li><a href="bolum_02.html#konu-12">12. Test Türü Seçim Matrisi ve Ölçülebilir Planlama</a></li><li><a href="bolum_02.html#konu-13">13. Dayanıklılık, Kurtarma ve Kaos Testi</a></li></ul></li>
+<li class="katli"><a href="bolum_03.html">Test Stratejisi ve Piramit</a><ul class="alt-liste"><li><a href="bolum_03.html#konu-1">1. Test Piramidi</a></li><li><a href="bolum_03.html#konu-2">2. Piramidin Eğimi</a></li><li><a href="bolum_03.html#konu-3">3. Strateji Seçimi</a></li><li><a href="bolum_03.html#konu-4">4. Otomasyon Kararı</a></li><li><a href="bolum_03.html#konu-5">5. Test Borcu</a></li><li><a href="bolum_03.html#konu-6">6. Stratejiyi Yazmak</a></li><li><a href="bolum_03.html#konu-7">7. Piramit ve Ters Piramit</a></li><li><a href="bolum_03.html#konu-8">8. Risk Tabanlı Test</a></li><li><a href="bolum_03.html#konu-9">9. Test Planı</a></li><li><a href="bolum_03.html#konu-10">10. Otomasyon Piramidi ve Test Konisi</a></li><li><a href="bolum_03.html#konu-11">11. Strateji Belgesi Şablonu ve Onay Süreci</a></li><li><a href="bolum_03.html#konu-12">12. Risk Tabanlı Test Bütçesinin Dağıtımı</a></li><li><a href="bolum_03.html#konu-13">13. Test Borcunun Faizi ve Ödeme Planı</a></li><li><a href="bolum_03.html#konu-14">14. Test Aracı Seçimi ve Toplam Maliyet</a></li></ul></li>
+<li class="katli"><a href="bolum_04.html">Kara Kutu Testi ve Girdi Seçimi</a><ul class="alt-liste"><li><a href="bolum_04.html#konu-1">1. Kara Kutu Yaklaşımı</a></li><li><a href="bolum_04.html#konu-2">2. Denklik Sınıfları</a></li><li><a href="bolum_04.html#konu-3">3. Sınır Değer Analizi</a></li><li><a href="bolum_04.html#konu-4">4. Karar Tablosundan Girdiye</a></li><li><a href="bolum_04.html#konu-5">5. Kombinasyonları Azaltmak</a></li><li><a href="bolum_04.html#konu-6">6. Test Kümesini Gerekçelendirmek</a></li><li><a href="bolum_04.html#konu-7">7. Eşdeğerlik Sınıfları</a></li><li><a href="bolum_04.html#konu-8">8. Sınır Değer Analizi</a></li><li><a href="bolum_04.html#konu-9">9. Karar Tablosu</a></li><li><a href="bolum_04.html#konu-10">10. Denklik Sınıflarının Ayrıntısı</a></li><li><a href="bolum_04.html#konu-11">11. Sınır Değer Analizi: İki ve Üç Değerli Yaklaşım</a></li><li><a href="bolum_04.html#konu-12">12. Karar Tablosu ve Neden-Sonuç Grafiği</a></li><li><a href="bolum_04.html#konu-13">13. İkili (Pairwise) Test Üretimi</a></li><li><a href="bolum_04.html#konu-14">14. Test Kümesinin Ölçülmesi ve Gerekçelendirilmesi</a></li><li><a href="bolum_04.html#konu-15">15. Tarih, Para ve Yuvarlama Sınırları</a></li><li><a href="bolum_04.html#konu-16">16. Test Durumunu Kayda Geçirmek ve Önceliklendirmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Beyaz Kutu Testi ve Kapsam</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Beyaz Kutu Yaklaşımı</a></li><li><a href="#" data-kilit="1">2. Satır Kapsamı</a></li><li><a href="#" data-kilit="1">3. Dallanma Kapsamı</a></li><li><a href="#" data-kilit="1">4. Koşul ve Yol Kapsamı</a></li><li><a href="#" data-kilit="1">5. Kapsam Yanılsaması</a></li><li><a href="#" data-kilit="1">6. Kapsamı Araçla Ölçmek</a></li><li><a href="#" data-kilit="1">7. Kapsam Hedefini Gerekçelendirmek</a></li><li><a href="#" data-kilit="1">8. Kapsam Ölçütleri</a></li><li><a href="#" data-kilit="1">9. Kapsam Dışı Kod</a></li><li><a href="#" data-kilit="1">10. Kapsam Raporu Okumak</a></li><li><a href="#" data-kilit="1">11. Koşul Kapsamı ve MC/DC</a></li><li><a href="#" data-kilit="1">12. Mutasyon Testi</a></li><li><a href="#" data-kilit="1">13. Yol Kapsamı ve Çevrimsel Karmaşıklık</a></li><li><a href="#" data-kilit="1">14. Kapsam Araçlarını Kullanmak ve Raporu Okumak</a></li><li><a href="#" data-kilit="1">15. Kapsam Eşiği Politikası</a></li><li><a href="#" data-kilit="1">16. Kapsam Yanılsaması ve Testin Gücü</a></li><li><a href="#" data-kilit="1">17. İstisna Yollarını Kapsamak</a></li><li><a href="#" data-kilit="1">18. Kapsamı Yönetime Anlatmak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sınır Değer, Karar Tablosu ve Durum Geçişi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sınır Komşuluğu</a></li><li><a href="#" data-kilit="1">2. Karar Tablosu</a></li><li><a href="#" data-kilit="1">3. Durum Geçiş Diyagramı</a></li><li><a href="#" data-kilit="1">4. Test Üretmek</a></li><li><a href="#" data-kilit="1">5. Teknikleri Birleştirmek</a></li><li><a href="#" data-kilit="1">6. Eksik Kapsamı Fark Etmek</a></li><li><a href="#" data-kilit="1">7. Durum Geçişi</a></li><li><a href="#" data-kilit="1">8. Karar Tablosu ve Sınır</a></li><li><a href="#" data-kilit="1">9. İkili Kombinasyon</a></li><li><a href="#" data-kilit="1">10. Durum Geçiş Testi: Geçiş Matrisi ve Kapsam Düzeyleri</a></li><li><a href="#" data-kilit="1">11. Geçersiz Geçişler ve Hata Durumları</a></li><li><a href="#" data-kilit="1">12. Karar Tablosu İndirgeme ve Tutarlılık Denetimi</a></li><li><a href="#" data-kilit="1">13. Neden-Sonuç Grafiğinden Karar Tablosuna Geçiş</a></li><li><a href="#" data-kilit="1">14. Birleşik Teknik: İptal ve İade Vakası</a></li><li><a href="#" data-kilit="1">15. Test Tasarımının Kapsamını Ölçmek</a></li><li><a href="#" data-kilit="1">16. Durum Modelini Kodla Doğrulamak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Senaryo ve Kullanım Durumu Testi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kullanım Durumu</a></li><li><a href="#" data-kilit="1">2. Ana Akış ve Alternatifler</a></li><li><a href="#" data-kilit="1">3. Test Adımlarına Çevirmek</a></li><li><a href="#" data-kilit="1">4. Ön Koşul ve Son Koşul</a></li><li><a href="#" data-kilit="1">5. Önceliklendirme</a></li><li><a href="#" data-kilit="1">6. Uçtan Uca Test ile İlişki</a></li><li><a href="#" data-kilit="1">7. Kullanım Durumu</a></li><li><a href="#" data-kilit="1">8. Senaryo Yazmak</a></li><li><a href="#" data-kilit="1">9. Kullanıcı Yolculuğu</a></li><li><a href="#" data-kilit="1">10. Kullanım Durumu Diyagramı ve Aktör Sınırı</a></li><li><a href="#" data-kilit="1">11. Alternatif ve İstisna Akışlarını Türetmek</a></li><li><a href="#" data-kilit="1">12. Senaryo Şablonu ve İzlenebilirlik</a></li><li><a href="#" data-kilit="1">13. Kullanıcı Yolculuğu ve Duygu Ölçümü</a></li><li><a href="#" data-kilit="1">14. Senaryo Önceliklendirme ve Seçim</a></li><li><a href="#" data-kilit="1">15. Senaryo Verisini Hazırlamak</a></li><li><a href="#" data-kilit="1">16. Senaryoyu Playwright ile Otomatikleştirmek</a></li><li><a href="#" data-kilit="1">17. Senaryo Kapsamını İzlemek</a></li><li><a href="#" data-kilit="1">18. Senaryo ile Keşif Testini Birleştirmek</a></li><li><a href="#" data-kilit="1">19. Senaryo Bakımı ve Emeklilik</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Birim Testi ve Test Çiftleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Testin Üç Bölümü</a></li><li><a href="#" data-kilit="1">2. Test Çiftleri</a></li><li><a href="#" data-kilit="1">3. Taklit ve Sahte Farkı</a></li><li><a href="#" data-kilit="1">4. Test Edilebilir Tasarım</a></li><li><a href="#" data-kilit="1">5. Adlandırma ve Düzen</a></li><li><a href="#" data-kilit="1">6. Birim Testinin Sınırı</a></li><li><a href="#" data-kilit="1">7. Test Çifti</a></li><li><a href="#" data-kilit="1">8. Test Adlandırma</a></li><li><a href="#" data-kilit="1">9. Test Verisi</a></li><li><a href="#" data-kilit="1">10. Test Çifti Taksonomisi</a></li><li><a href="#" data-kilit="1">11. Bağımlılık Enjeksiyonu ve Test Edilebilirlik</a></li><li><a href="#" data-kilit="1">12. Parametreleştirme ve Veri Odaklı Birim Testi</a></li><li><a href="#" data-kilit="1">13. Birim Testinde İzolasyon: Zaman, Rastgelelik ve Kaynaklar</a></li><li><a href="#" data-kilit="1">14. İddia Tasarımı ve Hata Mesajı Kalitesi</a></li><li><a href="#" data-kilit="1">15. Birim Testinde Bakım ve Kırılganlık</a></li><li><a href="#" data-kilit="1">16. Aşırı Taklit ve Direnç Testi</a></li><li><a href="#" data-kilit="1">17. Birim Testinin Hız Bütçesi</a></li><li><a href="#" data-kilit="1">18. Adlandırma, Yapı ve Okunabilirlik</a></li><li><a href="#" data-kilit="1">19. Legacy Kodda Birim Testi Başlatmak</a></li><li><a href="#" data-kilit="1">20. Birim Testinde Kapsam Hedefi ve Anlamlılık</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Entegrasyon Testi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Entegrasyon?</a></li><li><a href="#" data-kilit="1">2. Sözleşme Testi</a></li><li><a href="#" data-kilit="1">3. Veritabanı Testi</a></li><li><a href="#" data-kilit="1">4. Servis Taklitleri</a></li><li><a href="#" data-kilit="1">5. Test Ortamı</a></li><li><a href="#" data-kilit="1">6. Hatayı Ayırmak</a></li><li><a href="#" data-kilit="1">7. Entegrasyon Stratejileri</a></li><li><a href="#" data-kilit="1">8. Sözleşme Testi</a></li><li><a href="#" data-kilit="1">9. Test Ortamı</a></li><li><a href="#" data-kilit="1">10. Entegrasyon Stratejileri</a></li><li><a href="#" data-kilit="1">11. Sözleşme Testi: OpenAPI Şema Doğrulama</a></li><li><a href="#" data-kilit="1">12. Veritabanı Göçü Testi</a></li><li><a href="#" data-kilit="1">13. Asenkron Entegrasyon: Kuyruk ve Olaylar</a></li><li><a href="#" data-kilit="1">14. Testcontainers ile Gerçek Bağımlılık</a></li><li><a href="#" data-kilit="1">15. Entegrasyon Testinde Veri Kurulumu ve İzolasyon</a></li><li><a href="#" data-kilit="1">16. Katmanlar Arası Hatayı Ayırmak</a></li><li><a href="#" data-kilit="1">17. Entegrasyon Kapsamını Ölçmek</a></li><li><a href="#" data-kilit="1">18. Tüketici Odaklı Sözleşme Testi</a></li><li><a href="#" data-kilit="1">19. Ortam Sürüm Uyumu ve Matris</a></li><li><a href="#" data-kilit="1">20. Entegrasyon Testinin Sınırı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test Otomasyonu</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Katmanlar</a></li><li><a href="#" data-kilit="1">2. Dayanıklı Seçici</a></li><li><a href="#" data-kilit="1">3. Sayfa Nesnesi</a></li><li><a href="#" data-kilit="1">4. Kararlı Test</a></li><li><a href="#" data-kilit="1">5. Raporlama</a></li><li><a href="#" data-kilit="1">6. Sürdürme ve Başlangıç</a></li><li><a href="#" data-kilit="1">7. Otomasyonun Getirisi</a></li><li><a href="#" data-kilit="1">8. Kırılgan Test</a></li><li><a href="#" data-kilit="1">9. Otomasyon Katmanları</a></li><li><a href="#" data-kilit="1">10. Otomasyonun Getirisi ve Maliyet Hesabı</a></li><li><a href="#" data-kilit="1">11. Dayanıklı Seçici Stratejisi</a></li><li><a href="#" data-kilit="1">12. Sayfa ve Bileşen Nesnesi Deseni</a></li><li><a href="#" data-kilit="1">13. Düzensiz Testlerin Kök Nedenleri</a></li><li><a href="#" data-kilit="1">14. CI&#x27;da Paralelleştirme ve Parçalama</a></li><li><a href="#" data-kilit="1">15. Raporlama ve Hata Ayıklama Artefaktları</a></li><li><a href="#" data-kilit="1">16. Neyi Otomatikleştirmemeli</a></li><li><a href="#" data-kilit="1">17. Otomasyon Setinin Bakımı ve Sahipliği</a></li><li><a href="#" data-kilit="1">18. Otomasyon Kodunun İncelenmesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hata Yaşam Döngüsü</a></li><li><a href="#" data-kilit="1">2. Önem ve Öncelik</a></li><li><a href="#" data-kilit="1">3. Hata Kaydı Alanları</a></li><li><a href="#" data-kilit="1">4. Yeniden Üretim</a></li><li><a href="#" data-kilit="1">5. Kaçan Hata Analizi</a></li><li><a href="#" data-kilit="1">6. Hata Takibi</a></li><li><a href="#" data-kilit="1">7. Hata Yaşam Döngüsü</a></li><li><a href="#" data-kilit="1">8. Önem ve Öncelik</a></li><li><a href="#" data-kilit="1">9. Yinelenen Kayıt</a></li><li><a href="#" data-kilit="1">10. Hata Yaşam Döngüsü ve Durum Geçişleri</a></li><li><a href="#" data-kilit="1">11. Önem ve Öncelik Matrisi</a></li><li><a href="#" data-kilit="1">12. Hata Raporu Şablonu</a></li><li><a href="#" data-kilit="1">13. Yeniden Üretim ve Minimal Tekrar</a></li><li><a href="#" data-kilit="1">14. Hata Sınıflandırma Taksonomisi</a></li><li><a href="#" data-kilit="1">15. Kaçan Hata Oranı ve Hata Bulma Etkinliği</a></li><li><a href="#" data-kilit="1">16. Yinelenen Kayıtlar ve Birleştirme</a></li><li><a href="#" data-kilit="1">17. Hata Takibi Metrikleri</a></li><li><a href="#" data-kilit="1">18. Hata Önleme ve Tekrar Eden Kalıplar</a></li><li><a href="#" data-kilit="1">19. Kayıt Önceliği: Hangi Hata Önce Yazılır</a></li><li><a href="#" data-kilit="1">20. Hata Kaydında Kişisel Veri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Regresyon ve Kapsam Ölçümü</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Regresyon Nedir?</a></li><li><a href="#" data-kilit="1">2. Etki Analizi</a></li><li><a href="#" data-kilit="1">3. Kapsam Türleri</a></li><li><a href="#" data-kilit="1">4. Kapsamı CI&#x27;ya Bağlamak</a></li><li><a href="#" data-kilit="1">5. Kapsamı Yorumlamak</a></li><li><a href="#" data-kilit="1">6. Süreyi Yönetmek</a></li><li><a href="#" data-kilit="1">7. Regresyon Seti</a></li><li><a href="#" data-kilit="1">8. Kaçan Hata Analizi</a></li><li><a href="#" data-kilit="1">9. Kapsam ve Risk</a></li><li><a href="#" data-kilit="1">10. Regresyon Test Seçim Teknikleri</a></li><li><a href="#" data-kilit="1">11. Etki Analizi ve Bağımlılık Grafiği</a></li><li><a href="#" data-kilit="1">12. Regresyon Setinin Yaşlanması ve Budanması</a></li><li><a href="#" data-kilit="1">13. Regresyon Koşum Bütçesi</a></li><li><a href="#" data-kilit="1">14. Kapsam Türleri ve Regresyonda Kullanımı</a></li><li><a href="#" data-kilit="1">15. Kırılma Triyajı</a></li><li><a href="#" data-kilit="1">16. Regresyonda Veri ve Ortam Etkisi</a></li><li><a href="#" data-kilit="1">17. Regresyonda Otomasyon Oranı</a></li><li><a href="#" data-kilit="1">18. Regresyon Baseline&#x27;ı ve Sürüm Karşılaştırması</a></li><li><a href="#" data-kilit="1">19. Kod Sahipliği ve Etki Analizi</a></li><li><a href="#" data-kilit="1">20. Regresyon Sonuçlarını Raporlamak</a></li><li><a href="#" data-kilit="1">21. Regresyon Setini Sürüm Takvimine Bağlamak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Başarım, Güvenlik ve Erişilebilirlik</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Başarım Testi Türleri</a></li><li><a href="#" data-kilit="1">2. Yüzdelikleri Yorumlamak</a></li><li><a href="#" data-kilit="1">3. Güvenlik Katmanları</a></li><li><a href="#" data-kilit="1">4. Erişilebilirlik</a></li><li><a href="#" data-kilit="1">5. Ölçüm Ortamı</a></li><li><a href="#" data-kilit="1">6. Sonuçları Raporlamak</a></li><li><a href="#" data-kilit="1">7. Başarım Testi</a></li><li><a href="#" data-kilit="1">8. Güvenlik Testi</a></li><li><a href="#" data-kilit="1">9. Erişilebilirlik Testi</a></li><li><a href="#" data-kilit="1">10. Yük Profili Tasarlamak</a></li><li><a href="#" data-kilit="1">11. Yüzdelik Gecikme ve Ortalamanın Yanıltıcılığı</a></li><li><a href="#" data-kilit="1">12. OWASP Temel Güvenlik Kontrol Listesi</a></li><li><a href="#" data-kilit="1">13. Erişilebilirlik: WCAG İlkeleri ve Test</a></li><li><a href="#" data-kilit="1">14. Klavye ve Ekran Okuyucu Testi</a></li><li><a href="#" data-kilit="1">15. Mobil Test Özellikleri</a></li><li><a href="#" data-kilit="1">16. Başarım Darboğazını Bulmak</a></li><li><a href="#" data-kilit="1">17. Oturum ve Kimlik Doğrulama Testi</a></li><li><a href="#" data-kilit="1">18. Başarım Testinde Ortam ve Veri Hacmi</a></li><li><a href="#" data-kilit="1">19. Güvenlik Bulgularını Derecelendirmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test Verisi ve Ortam</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Verisi Kaynakları</a></li><li><a href="#" data-kilit="1">2. Maskeleme</a></li><li><a href="#" data-kilit="1">3. Veri Üreticisi</a></li><li><a href="#" data-kilit="1">4. Ortam Zinciri</a></li><li><a href="#" data-kilit="1">5. Ortam Farklarını Denetlemek</a></li><li><a href="#" data-kilit="1">6. Veriyi Temizlemek</a></li><li><a href="#" data-kilit="1">7. Test Verisi Üretimi</a></li><li><a href="#" data-kilit="1">8. Ortam Tutarlılığı</a></li><li><a href="#" data-kilit="1">9. Veri Sızıntısı</a></li><li><a href="#" data-kilit="1">10. Kişisel Veri ve Test Verisi</a></li><li><a href="#" data-kilit="1">11. Maskeleme Teknikleri</a></li><li><a href="#" data-kilit="1">12. Test Verisi Fabrikası</a></li><li><a href="#" data-kilit="1">13. Ortam Zinciri ve Yapılandırma Yönetimi</a></li><li><a href="#" data-kilit="1">14. Ortam Sapmasını Ölçmek</a></li><li><a href="#" data-kilit="1">15. Test Verisi Kapsamı ve Çeşitlilik</a></li><li><a href="#" data-kilit="1">16. Veri Temizleme ve Sıfırlama</a></li><li><a href="#" data-kilit="1">17. Test Verisi Kataloğu ve Sürümleme</a></li><li><a href="#" data-kilit="1">18. Ortam Erişimi ve Yetkilendirme</a></li><li><a href="#" data-kilit="1">19. Veri Sızıntısını Önlemek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Keşif Testi ve Hata Tahmini</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Keşif Testi Nedir?</a></li><li><a href="#" data-kilit="1">2. Seans Planlamak</a></li><li><a href="#" data-kilit="1">3. Seans Notu</a></li><li><a href="#" data-kilit="1">4. Hata Tahmini</a></li><li><a href="#" data-kilit="1">5. Otomasyonla Denge</a></li><li><a href="#" data-kilit="1">6. Bulunanları İzlemek</a></li><li><a href="#" data-kilit="1">7. Keşif Testi</a></li><li><a href="#" data-kilit="1">8. Hata Tahmini</a></li><li><a href="#" data-kilit="1">9. Seans Notları</a></li><li><a href="#" data-kilit="1">10. Seans Tabanlı Keşif Yönetimi</a></li><li><a href="#" data-kilit="1">11. Keşif Tüzüğü Yazmak</a></li><li><a href="#" data-kilit="1">12. Hata Tahmini ve Risk Verisi</a></li><li><a href="#" data-kilit="1">13. Keşif Notlarını Test Durumuna Dönüştürmek</a></li><li><a href="#" data-kilit="1">14. Keşifte Tur ve Heuristik Teknikleri</a></li><li><a href="#" data-kilit="1">15. Keşif Seansını Ölçmek</a></li><li><a href="#" data-kilit="1">16. Keşifte Otomasyon Desteği</a></li><li><a href="#" data-kilit="1">17. Keşif ve Kullanıcı Araştırması</a></li><li><a href="#" data-kilit="1">18. Keşif Kültürünü Kurmak</a></li><li><a href="#" data-kilit="1">19. Uçtan Uca Bir Keşif Seansı</a></li><li><a href="#" data-kilit="1">20. Keşifte Etik ve Sınırlar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürekli Test ve CI</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ardışık Düzen</a></li><li><a href="#" data-kilit="1">2. İki Küme</a></li><li><a href="#" data-kilit="1">3. Kalite Kapısı</a></li><li><a href="#" data-kilit="1">4. Test Borcu</a></li><li><a href="#" data-kilit="1">5. Kırık Dalı Yönetmek</a></li><li><a href="#" data-kilit="1">6. Raporu Ekibe Taşımak</a></li><li><a href="#" data-kilit="1">7. Sürekli Tümleştirme</a></li><li><a href="#" data-kilit="1">8. Test Piramidi ve Hat</a></li><li><a href="#" data-kilit="1">9. Rapor ve Görünürlük</a></li><li><a href="#" data-kilit="1">10. CI İş Akışı ve Aşama Bütçesi</a></li><li><a href="#" data-kilit="1">11. CI&#x27;da Önbellek ve Hızlandırma</a></li><li><a href="#" data-kilit="1">12. Kalite Kapısı Eşikleri</a></li><li><a href="#" data-kilit="1">13. Kırık Ana Dal Yönetimi</a></li><li><a href="#" data-kilit="1">14. Test Sonuçlarının Görünürlüğü ve Uyarı Yorgunluğu</a></li><li><a href="#" data-kilit="1">15. Sürekli Test Olgunluk Aşamaları</a></li><li><a href="#" data-kilit="1">16. Gecelik Koşum ve Sürüm Adayı Hattı</a></li><li><a href="#" data-kilit="1">17. CI&#x27;da Sır Yönetimi ve Güvenlik</a></li><li><a href="#" data-kilit="1">18. CI Maliyeti ve Kaynak Yönetimi</a></li><li><a href="#" data-kilit="1">19. Sürekli Teslimat ve Testin Rolü</a></li><li><a href="#" data-kilit="1">20. CI&#x27;da Servis Bağımlılıkları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test Organizasyonu ve Metrikler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kalite Güvencesi ve Test</a></li><li><a href="#" data-kilit="1">2. Roller</a></li><li><a href="#" data-kilit="1">3. Metrik Seçimi</a></li><li><a href="#" data-kilit="1">4. Metrik Yanılsamaları</a></li><li><a href="#" data-kilit="1">5. Kalite Kapısı</a></li><li><a href="#" data-kilit="1">6. Raporu Karara Çevirmek</a></li><li><a href="#" data-kilit="1">7. Test Ekibi Yapısı</a></li><li><a href="#" data-kilit="1">8. Test Metrikleri</a></li><li><a href="#" data-kilit="1">9. Raporlama</a></li><li><a href="#" data-kilit="1">10. Temel Test Metrikleri ve Hesabı</a></li><li><a href="#" data-kilit="1">11. Test Kapanış Raporu</a></li><li><a href="#" data-kilit="1">12. RACI Matrisi ve Rol Tanımları</a></li><li><a href="#" data-kilit="1">13. Test Bütçesi ve Kaynak Planlama</a></li><li><a href="#" data-kilit="1">14. Metrik Yanılsamaları ve Ölçüm Oyunları</a></li><li><a href="#" data-kilit="1">15. Test Ekibi Yapısı</a></li><li><a href="#" data-kilit="1">16. Kalite Maliyeti</a></li><li><a href="#" data-kilit="1">17. Yetkinlik Matrisi ve Eğitim Planı</a></li><li><a href="#" data-kilit="1">18. Bilgi Paylaşımı ve Test Topluluğu</a></li><li><a href="#" data-kilit="1">19. Dış Kaynak Test ve Yönetimi</a></li><li><a href="#" data-kilit="1">20. Test Organizasyonunda Değişim</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Test Stratejisi ve Kaçan Hata</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam ve Risk</a></li><li><a href="#" data-kilit="1">2. Test Paketini Dağıtmak</a></li><li><a href="#" data-kilit="1">3. Kaçan Hatayı Analiz Etmek</a></li><li><a href="#" data-kilit="1">4. Test Planı</a></li><li><a href="#" data-kilit="1">5. Teslim</a></li><li><a href="#" data-kilit="1">6. Öğrenmeyi Sürece Bağlamak</a></li><li><a href="#" data-kilit="1">7. Strateji Belgesi</a></li><li><a href="#" data-kilit="1">8. Kaçan Hata İncelemesi</a></li><li><a href="#" data-kilit="1">9. Proje Kapanışı</a></li><li><a href="#" data-kilit="1">10. Proje Başlangıcı: Test Stratejisi Belgesi</a></li><li><a href="#" data-kilit="1">11. Risk Matrisinin Projeye Uygulanması</a></li><li><a href="#" data-kilit="1">12. Test Planı ve Çizelge</a></li><li><a href="#" data-kilit="1">13. Kaçan Hata Kök Neden Analizi</a></li><li><a href="#" data-kilit="1">14. Kapanış: Dersler ve Aksiyon Planı</a></li><li><a href="#" data-kilit="1">15. Paydaş İletişimi ve Raporlama Ritmi</a></li><li><a href="#" data-kilit="1">16. Teslim Sonrası İzleme</a></li><li><a href="#" data-kilit="1">17. Proje Test Bütçesini Savunmak</a></li><li><a href="#" data-kilit="1">18. Teslim Kapısı ve Proje Kapanış Kontrol Listesi</a></li><li><a href="#" data-kilit="1">19. Proje Riskini Test Setine Çevirmek</a></li><li><a href="#" data-kilit="1">20. Sürüm Sonrası Öğrenme Döngüsü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Uygulamalı Test Atölyesi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Senaryo</a></li><li><a href="#" data-kilit="1">2. Denklik ve Sınır</a></li><li><a href="#" data-kilit="1">3. Karar Tablosu</a></li><li><a href="#" data-kilit="1">4. Otomasyon İskeleti</a></li><li><a href="#" data-kilit="1">5. Veri ve Ortam</a></li><li><a href="#" data-kilit="1">6. Rapor</a></li><li><a href="#" data-kilit="1">7. Atölye Kurgusu</a></li><li><a href="#" data-kilit="1">8. Uygulama Seçimi</a></li><li><a href="#" data-kilit="1">9. Bulguları Sınıflamak</a></li><li><a href="#" data-kilit="1">10. Atölye Malzemesi ve Zaman Çizelgesi</a></li><li><a href="#" data-kilit="1">11. Vaka: Kupon ve İade Akışı</a></li><li><a href="#" data-kilit="1">12. Otomasyon İskeletini Tamamlamak</a></li><li><a href="#" data-kilit="1">13. Atölye Çıktısını Değerlendirmek</a></li><li><a href="#" data-kilit="1">14. Atölye Uzantısı: Performans ve Erişilebilirlik</a></li><li><a href="#" data-kilit="1">15. Atölye Sonrası: Test Setini Teslim Etmek</a></li><li><a href="#" data-kilit="1">16. Atölye Katılımcı Profili ve Grup Dinamiği</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test Kültürü ve Kapanış</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Kültürü</a></li><li><a href="#" data-kilit="1">2. Olgunluk Düzeyleri</a></li><li><a href="#" data-kilit="1">3. Öğrenme Döngüsü</a></li><li><a href="#" data-kilit="1">4. Maliyet Dengesi</a></li><li><a href="#" data-kilit="1">5. Alışkanlığa Dönüştürmek</a></li><li><a href="#" data-kilit="1">6. Kapanış</a></li><li><a href="#" data-kilit="1">7. Test Kültürü</a></li><li><a href="#" data-kilit="1">8. Öğrenme Döngüsü</a></li><li><a href="#" data-kilit="1">9. Kapanış</a></li><li><a href="#" data-kilit="1">10. Test Kültürünü Ölçmek</a></li><li><a href="#" data-kilit="1">11. Suçlamasız Hata İncelemesi</a></li><li><a href="#" data-kilit="1">12. Kalite Şampiyonları ve Topluluk</a></li><li><a href="#" data-kilit="1">13. Doksan Günlük Test İyileştirme Planı</a></li><li><a href="#" data-kilit="1">14. Kitabın Dört Kalıcı Alışkanlığı</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Yazılım Testi</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

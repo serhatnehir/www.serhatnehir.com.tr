@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bölüm 3 — Veri Ambarı ve Veri Madenciliği | Serhat Nehir</title>
-<meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../../ortak/style.css?v=20261130">
-<script src="../../ortak/tema.js?v=20261130" defer></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 3 — Boyut Modelleme | Veri Ambarı ve Veri Madenciliği</title>
+<meta name="description" content="Gerçek ve boyut tablolarını, yıldız ve kar tanesi şemayı ve tahıl (grain) kararını kurar."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
 <link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
 </head>
-<body>
+<body data-epub="../indir/veri_ambari_ve_veri_madenciligi.epub" data-pdf="../indir/veri_ambari_ve_veri_madenciligi.pdf">
 <header class="site-header">
 <div class="site-header__ic">
-<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
 </div>
 </header>
+
 <nav class="ekmek" aria-label="Ekmek kırıntısı">
 <ol>
 <li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
@@ -23,8 +26,836 @@
 <li aria-current="page">Bölüm 3</li>
 </ol>
 </nav>
+
 <div class="duzen">
-<main class="icerik" id="icerik"></main>
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 3 / 20</p>
+<h1>Boyut Modelleme</h1>
+<p class="bolum-baslik__ozet">Gerçek ve boyut tablolarını, yıldız ve kar tanesi şemayı ve tahıl (grain) kararını kurar.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Gerçek ve boyut tablosu ayrımını yapmak.</li>
+<li>Yıldız şema tasarlamak.</li>
+<li>Kar tanesi şemayı yıldızla karşılaştırmak.</li>
+<li>Tahıl (grain) kararını doğru vermek.</li>
+<li>Ölçü türlerini (toplanabilir, yarı toplanabilir, toplanamaz) ayırt etmek.</li>
+<li>Bir satış modelini uçtan uca tasarlamak.</li>
+</ul>
 </div>
+
+<section id="konu-1">
+<h2>1. Gerçek ve Boyut</h2>
+
+<p>Boyut modellemede iki tablo türü vardır. <strong>Gerçek tablo</strong>, ölçülen olayı temsil eder:
+bir satış, bir ziyaret, bir üretim partisi. Satırları hızlı büyür, sayısal ölçüler ve yabancı
+anahtarlar taşır. <strong>Boyut tablosu</strong>, olayı açıklayan bağlamı taşır: kim, ne, nerede,
+ne zaman.</p>
+<p>Bu ayrım, sorguların doğal biçimini yansıtır: “bölgeye göre aylık ciro” sorusunda bölge ve ay
+boyuttur, ciro ölçüdür. Model bu soruyu hızlı yanıtlayacak biçimde kurulur.
+<a href="../dipnotlar.html#dn-09" class="footnote-ref" id="ref-dn-09">[9]</a></p>
+<figure id="sekil-3-1">
+<img src="../gorseller/sekil_3_1.svg" alt="Yıldız şema." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.1.</strong> Merkezde gerçek tablo, çevresinde dört boyut tablosu.</figcaption>
+</figure>
+<p>Boyut tablosunun satır sayısı görece küçüktür (binler, milyonlar), gerçek tablonun satır sayısı
+büyüktür (milyonlar, milyarlar). Bu oran, indeksleme ve bölümleme kararlarını belirler.</p>
+
+</section>
+<section id="konu-2">
+<h2>2. Yıldız Şema</h2>
+
+<p>Yıldız şemada tek gerçek tablo ve doğrudan ona bağlı boyutlar bulunur. Boyutlar normalleştirilmez;
+açıklayıcı alanlar tek tabloda durur. Bu denormalizasyon, birleştirme sayısını azaltır ve sorguyu
+hızlandırır.</p>
+<p>Bedeli tekrardır: aynı kategori adı binlerce satırda tekrarlanır. Analitik sistemlerde bu takas
+neredeyse her zaman kazançlıdır; çünkü depolama ucuz, sorgu süresi pahalıdır. <a href="../dipnotlar.html#dn-10" class="footnote-ref" id="ref-dn-10">[10]</a></p>
+<div class="kod-blok" id="yildiz">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yildiz.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34</div>
+<pre><code><span class="kw">create</span> <span class="kw">table</span> mart.dim_tarih (
+    tarih_sk    <span class="type">integer</span> <span class="kw">primary</span> <span class="kw">key</span>,      <span class="com">-- 20261120</span>
+    tarih       <span class="type">date</span>        <span class="kw">not</span> null,
+    yil         <span class="type">smallint</span>    <span class="kw">not</span> null,
+    ceyrek      <span class="type">smallint</span>    <span class="kw">not</span> null,
+    ay          <span class="type">smallint</span>    <span class="kw">not</span> null,
+    hafta       <span class="type">smallint</span>    <span class="kw">not</span> null,
+    gun_adi     <span class="type">varchar</span>(<span class="num">12</span>) <span class="kw">not</span> null,
+    tatil_mi    <span class="type">boolean</span>     <span class="kw">not</span> null <span class="kw">default</span> false
+);
+
+<span class="kw">create</span> <span class="kw">table</span> mart.dim_urun (
+    urun_sk     <span class="type">bigserial</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    urun_no     <span class="type">varchar</span>(<span class="num">24</span>) <span class="kw">not</span> null,
+    urun_adi    <span class="type">varchar</span>(<span class="num">160</span>) <span class="kw">not</span> null,
+    kategori    <span class="type">varchar</span>(<span class="num">80</span>) <span class="kw">not</span> null,
+    alt_kategori <span class="type">varchar</span>(<span class="num">80</span>),
+    marka       <span class="type">varchar</span>(<span class="num">80</span>),
+    gecerli_bas <span class="type">date</span> <span class="kw">not</span> null,
+    gecerli_bit <span class="type">date</span> <span class="kw">not</span> null <span class="kw">default</span> <span class="type">date</span> <span class="str">'9999-12-31'</span>,
+    guncel      <span class="type">boolean</span> <span class="kw">not</span> null <span class="kw">default</span> true
+);
+
+<span class="kw">create</span> <span class="kw">table</span> mart.fact_satis (
+    satis_sk    <span class="type">bigint</span> generated always <span class="kw">as</span> identity <span class="kw">primary</span> <span class="kw">key</span>,
+    tarih_sk    <span class="type">integer</span> <span class="kw">not</span> null <span class="kw">references</span> mart.<span class="fn">dim_tarih</span>(tarih_sk),
+    urun_sk     <span class="type">bigint</span>  <span class="kw">not</span> null <span class="kw">references</span> mart.<span class="fn">dim_urun</span>(urun_sk),
+    musteri_sk  <span class="type">bigint</span>  <span class="kw">not</span> null,
+    magaza_sk   <span class="type">bigint</span>  <span class="kw">not</span> null,
+    adet        <span class="type">integer</span> <span class="kw">not</span> null,
+    birim_fiyat <span class="type">numeric</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">not</span> null,
+    brut_tutar  <span class="type">numeric</span>(<span class="num">14</span>,<span class="num">2</span>) <span class="kw">not</span> null,
+    iade_tutar  <span class="type">numeric</span>(<span class="num">14</span>,<span class="num">2</span>) <span class="kw">not</span> null <span class="kw">default</span> <span class="num">0</span>
+);</code></pre>
+</div>
+</div>
+<p><code>dim_tarih</code> tablosu neden vardır? Tarih hesaplamaları sorguda yapılabilir; ancak
+tatil, mali dönem, hafta numarası gibi kuruma özgü tanımlar her raporda yeniden hesaplanmamalıdır.
+Boyut tablosu bu tanımı bir kez taşır.</p>
+
+</section>
+<section id="konu-3">
+<h2>3. Kar Tanesi Şema</h2>
+
+<p>Kar tanesi şemada boyutlar alt boyutlara ayrılır: ürün → kategori → ana kategori. Daha az tekrar,
+daha çok birleştirme. Depolama kazancı, sorgu maliyetiyle dengelenir.</p>
+<figure id="sekil-3-2">
+<img src="../gorseller/sekil_3_2.svg" alt="Kar tanesi şema." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.2.</strong> Ürün boyutunun kategori ve marka alt boyutlarına ayrılması.</figcaption>
+</figure>
+<p>Kar tanesi ne zaman mantıklıdır? Kategori hiyerarşisi çok büyükse (yüz binlerce düğüm), kategori
+öznitelikleri sık değişiyorsa veya başka boyutlarla paylaşılıyorsa. Aksi hâlde yıldız şema daha
+basit ve hızlıdır.</p>
+<div class="kod-blok" id="kartanesi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kartanesi.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code><span class="com">-- Kar tanesi: kategori ayrı tabloda</span>
+<span class="kw">create</span> <span class="kw">table</span> mart.dim_kategori (
+    kategori_sk   <span class="type">bigserial</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    kategori_adi  <span class="type">varchar</span>(<span class="num">80</span>) <span class="kw">not</span> null,
+    ana_kategori  <span class="type">varchar</span>(<span class="num">80</span>) <span class="kw">not</span> null
+);
+
+<span class="kw">create</span> <span class="kw">table</span> mart.dim_urun (
+    urun_sk       <span class="type">bigserial</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    urun_no       <span class="type">varchar</span>(<span class="num">24</span>) <span class="kw">not</span> null,
+    urun_adi      <span class="type">varchar</span>(<span class="num">160</span>) <span class="kw">not</span> null,
+    kategori_sk   <span class="type">bigint</span> <span class="kw">not</span> null <span class="kw">references</span> mart.<span class="fn">dim_kategori</span>(kategori_sk),
+    marka         <span class="type">varchar</span>(<span class="num">80</span>)
+);
+
+<span class="com">-- Sorgu iki birleştirme gerektirir</span>
+<span class="kw">select</span> k.ana_kategori, <span class="fn">sum</span>(f.brut_tutar) <span class="kw">as</span> ciro
+<span class="kontrol">from</span>   mart.fact_satis f
+<span class="kw">join</span>   mart.dim_urun u <span class="kw">on</span> u.urun_sk = f.urun_sk
+<span class="kw">join</span>   mart.dim_kategori k <span class="kw">on</span> k.kategori_sk = u.kategori_sk
+<span class="kw">group</span>  <span class="kw">by</span> k.ana_kategori;</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-4">
+<h2>4. Tahıl Kararı</h2>
+
+<p>Modelin en kritik kararı <strong>tahıl</strong>dır: gerçek tablonun bir satırı neyi temsil eder?
+Fiş mi, fiş satırı mı, gün × ürün mü? Bu karar, hangi soruların yanıtlanabileceğini belirler.</p>
+<figure id="sekil-3-3">
+<img src="../gorseller/sekil_3_3.svg" alt="Tahıl kararı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.3.</strong> Üç tahıl seçeneği: fiş, fiş satırı ve günlük özet.</figcaption>
+</figure>
+<p>Kural: tahılı en ayrıntılı düzeyde seçin; özet sonradan hesaplanır. Fiş satırı tahılıyla
+başlarsanız fiş toplamını da ürün bazında da görebilirsiniz. Günlük özetle başlarsanız ürün
+ayrıntısı sonsuza kadar kaybolur. <a href="../dipnotlar.html#dn-11" class="footnote-ref" id="ref-dn-11">[11]</a></p>
+<div class="kod-blok" id="tahil">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tahil.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code><span class="com">-- Yanlış: günlük özet tahılı, ayrıntı kaybı</span>
+<span class="com">-- fact_satis_gunluk (tarih_sk, urun_sk, adet, tutar)</span>
+<span class="com">-- "bu fişte kaç kalem vardı?" sorusu artık yanıtlanamaz</span>
+
+<span class="com">-- Doğru: fiş satırı tahılı</span>
+<span class="kw">create</span> <span class="kw">table</span> mart.fact_satis (
+    satis_sk     <span class="type">bigint</span> generated always <span class="kw">as</span> identity <span class="kw">primary</span> <span class="kw">key</span>,
+    fis_no       <span class="type">varchar</span>(<span class="num">32</span>) <span class="kw">not</span> null,
+    fis_sira     <span class="type">smallint</span>    <span class="kw">not</span> null,
+    tarih_sk     <span class="type">integer</span> <span class="kw">not</span> null,
+    urun_sk      <span class="type">bigint</span>  <span class="kw">not</span> null,
+    musteri_sk   <span class="type">bigint</span>  <span class="kw">not</span> null,
+    magaza_sk    <span class="type">bigint</span>  <span class="kw">not</span> null,
+    adet         <span class="type">integer</span> <span class="kw">not</span> null,
+    birim_fiyat  <span class="type">numeric</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">not</span> null,
+    brut_tutar   <span class="type">numeric</span>(<span class="num">14</span>,<span class="num">2</span>) <span class="kw">not</span> null,
+    <span class="kw">unique</span> (fis_no, fis_sira)
+);</code></pre>
+</div>
+</div>
+<p><code>unique (fis_no, fis_sira)</code> kısıtı, tahılı kodda da belgeler. Aynı fişin aynı satırı
+iki kez yüklenemez; bu, çift sayımın yapısal önlemidir.</p>
+
+</section>
+<section id="konu-5">
+<h2>5. Ölçü Türleri</h2>
+
+<p>Her ölçü aynı biçimde toplanmaz. <strong>Toplanabilir</strong> ölçüler her boyutta toplanır:
+adet, tutar. <strong>Yarı toplanabilir</strong> ölçüler bazı boyutlarda toplanır, bazılarında
+toplanmaz: gün sonu stok bakiyesi aylık toplanamaz, ortalama alınır. <strong>Toplanamaz</strong>
+ölçüler hiç toplanmaz: birim fiyat, oran, sıcaklık.</p>
+<p>Yanlış toplama, doğru görünen yanlış sayı üretir. Birim fiyatı toplamak, raporu sessizce bozar.
+Bu yüzden ölçü türü modelde ve rapor tanımında yazılmalıdır. <a href="../dipnotlar.html#dn-12" class="footnote-ref" id="ref-dn-12">[12]</a></p>
+<div class="kod-blok" id="olcu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">olcu.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="com">-- Birim fiyat toplanamaz; ağırlıklı ortalama gerekir</span>
+<span class="kw">select</span> urun_sk,
+       <span class="fn">sum</span>(adet)                                   <span class="kw">as</span> toplam_adet,
+       <span class="fn">sum</span>(brut_tutar)                             <span class="kw">as</span> toplam_tutar,
+       <span class="fn">sum</span>(brut_tutar) / <span class="fn">nullif</span>(<span class="fn">sum</span>(adet), <span class="num">0</span>)      <span class="kw">as</span> ortalama_birim_fiyat
+<span class="kontrol">from</span>   mart.fact_satis
+<span class="kw">where</span>  <span class="num">20260101</span> &lt;= tarih_sk <span class="kw">and</span> <span class="num">20261231</span> &gt;= tarih_sk
+<span class="kw">group</span>  <span class="kw">by</span> urun_sk;
+
+<span class="com">-- Yanlış: sum(birim_fiyat) — anlamsız ve yanıltıcı</span></code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Her ölçünün türünü model belgesine yazın: toplanabilir, yarı toplanabilir, toplanamaz. Raporu
+yazan kişi bu etiketi görürse yanlış toplama yapmaz; etiket yoksa herkes kendi varsayımını uygular.</p>
+
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>Stok bakiyesini aylık toplamak. Bakiye bir durumdur, akış değil; ay sonu bakiyesi için son günün
+satırı seçilir. Akış (giriş/çıkış) toplanır, bakiye toplanmaz.</p>
+
+</div>
+
+</section>
+<section id="konu-6">
+<h2>6. Uçtan Uca Bir Model</h2>
+
+<p>Bir satış modelini baştan sona kuralım. Boyutlar: tarih, ürün, müşteri, mağaza, kasa. Gerçek:
+fiş satırı. Ölçüler: adet, birim fiyat, brüt tutar, indirim, iade tutarı. Türetilmiş: net tutar.
+Tahıl: fiş satırı.</p>
+<p>Modelin doğruluğu iki testle sınanır: boyut anahtarlarının tamamı dolu mu, gerçek satır sayısı
+kaynakla eşleşiyor mu? Bu iki test, ilk yüklemede hataların çoğunu yakalar.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Eczane zinciri</p>
+
+<p>Bir eczane zinciri, reçete bazında analiz yapmak istiyor. İlk modelde gerçek tablo günlük özet
+olarak kuruluyor: tarih × ürün × şube. Altı ay sonra “hangi hekim hangi ilacı yazıyor?” sorusu
+geliyor; model yanıtlayamıyor.</p>
+<p>Ekip modeli reçete satırı tahılına çeviriyor. Satır sayısı yüz kat artıyor ama tüm sorular
+yanıtlanabilir hâle geliyor. Ders: tahıl kararı geri alınamaz.</p>
+
+</div>
+<p>Boyut modelleme, basit kurallarla karmaşık soruları yanıtlanabilir kılan bir disiplindir. Kurallar
+azdır; uygulaması dikkat ister.</p>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Tahıl Seçimi: En Küçük Anlamlı Satır</h2>
+
+<p>Boyut modellemenin ilk ve en kalıcı kararı tahıldır: bir gerçek tablodaki tek satır neyi
+temsil eder? Bu soru yanlış yanıtlandığında sonraki tüm kararlar, ölçüler ve hatta raporlar
+yanlış kurulur. Tahıl, iş sürecinin en küçük ölçülebilir olayıdır. Sipariş satırı, tek bir
+ürünün tek bir siparişteki miktarıdır; fatura satırı, tek bir hizmet kaleminin tutarıdır.</p>
+
+<p>Tahılı belirlemek için “bir satırı ne tanımlar” sorusu sorulur. Cevap, anahtar kümesidir.
+Sipariş satırında sipariş numarası ve ürün numarası birlikte satırı tanımlar. Eğer aynı ürün
+aynı siparişte iki kez geçebiliyorsa satır numarası da anahtara eklenir. Bu küme yazılmadan
+model kurulmaz; çünkü tekillik testi bu kümeye dayanır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — İş süreci, tahıl ve anahtar örnekleri</caption>
+<thead><tr><th>Süreç</th><th>Tahıl</th><th>Anahtar</th><th>Sık hata</th></tr></thead>
+<tbody>
+<tr><td>Sipariş</td><td>Sipariş satırı</td><td>siparis_no + urun_no</td><td>Sipariş başlığında tutmak</td></tr>
+<tr><td>Sevkiyat</td><td>Sevkiyat kalemi</td><td>sevk_no + urun_no</td><td>Paket bazında toplamak</td></tr>
+<tr><td>Stok</td><td>Ürün-gün</td><td>urun_no + tarih</td><td>Ay sonu anlık görüntü</td></tr>
+<tr><td>Ziyaret</td><td>Oturum</td><td>oturum_id</td><td>Sayfa görüntüleme</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Tahıl ile ölçü birbirine karıştırılmamalıdır. Tahıl “satır nedir”, ölçü “satırda ne
+toplanır” sorusudur. Sipariş satırı tahılında miktar, birim fiyat, indirim ve tutar ölçüleri
+bulunur. Tahıl değişmeden yeni ölçü eklenebilir; ama yeni ölçü eklemek için tahıl değiştirilmez.
+Bu ayrım, modelin yıllar içinde genişlemesini sağlar.</p>
+
+<p>En sık yapılan hata, tahılı gereğinden kaba seçmektir. “Sipariş başlığı” tahılında ürün
+kırılımı kaybolur; “hangi ürün daha çok satıyor” sorusu yanıtsız kalır. Diğer uçta, tahılı
+gereğinden ince seçmek de maliyetlidir: her tıklamayı satır yapmak, rapor sorgularını
+milyarlarca satıra çıkarır. Denge, iş sorularının en küçük ortak paydasıdır.</p>
+
+<div class="kod-blok" id="tahil_tekillik_testi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tahil_tekillik_testi.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="com">-- Tahıl sözleşmesi: sipariş satırı anahtarı tekil olmalı</span>
+<span class="kw">select</span> siparis_no, urun_no, <span class="fn">count</span>(*) <span class="kw">as</span> adet
+<span class="kontrol">from</span>   ambar.f_satis
+<span class="kw">where</span>  tarih_sk &gt;= <span class="num">20250101</span>
+<span class="kw">group</span>  <span class="kw">by</span> siparis_no, urun_no
+<span class="kw">having</span> <span class="fn">count</span>(*) &gt; <span class="num">1</span>;
+
+<span class="com">-- Boş dönmelidir. Dolu dönerse tahıl tanımı eksik ya da yükleme yinelenmiştir.</span></code></pre>
+</div>
+</div>
+
+<p>Bu test her yüklemeden sonra çalışır ve iki farklı hatayı ayırt eder. Aynı anahtarın birden
+fazla satırı varsa ya gerçek iş sürecinde satır numarası gibi ek bir ayırt edici vardır ya da
+hat yinelenen veri yüklemiştir. İlk durumda tahıl tanımı güncellenir, ikincisinde yükleme
+idempotent hâle getirilir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>“Sonradan ayarlarız” diyerek tahıl yazmamak, modelin temelini boş bırakmaktır. Tahıl
+değişikliği geriye dönük tüm ölçüleri ve raporları etkiler; altı ay sonra yapılan düzeltme
+genellikle yeni bir gerçek tablo ve iki model paralel çalıştırma anlamına gelir.</p>
+</div>
+
+<p>Ölçülebilir kural: her gerçek tablo için tahıl cümlesi tek satırda yazılır ve tablo
+dokümantasyonuna eklenir. “f_satis: bir satır, bir siparişteki bir ürünün bir kez faturalanmasıdır”
+gibi. Bu cümle yoksa tablo üretime alınmaz. Kabul testi de bu cümleden türetilir: anahtar
+tekilliği, tarih aralığı ve ölçü işaretleri.</p>
+
+<p>Tahıl kararı verilirken gelecekteki sorular da düşünülür, ama spekülasyonla değil. Bilinen
+yol haritasındaki analizler listelenir ve her birinin hangi kırılımı gerektirdiği yazılır.
+Yol haritasında ürün kırılımı varsa sipariş başlığı tahılı yeterli değildir. Bu liste, tahıl
+kararının en sağlam gerekçesidir.</p>
+
+</section>
+<section id="konu-8">
+<h2>8. Ölçü Türleri ve Yarı Toplamsallık</h2>
+
+<p>Gerçek tablodaki sayıların hepsi aynı biçimde toplanmaz. <strong>Toplamsal</strong> ölçüler
+her boyutta toplanabilir: satış tutarı, miktar, iade tutarı. <strong>Yarı toplamsal</strong>
+ölçüler bazı boyutlarda toplanır, bazılarında toplanmaz: stok miktarı ürünler arasında
+toplanır, ama günler arasında toplanmaz. <strong>Toplamsal olmayan</strong> ölçüler hiçbir
+boyutta anlamlı toplanmaz: oran, yüzde, birim fiyat, sıcaklık.</p>
+
+<p>Yarı toplamsallık, ambar tasarımının en çok yanlış anlaşılan konusudur. Bir mağazanın
+pazartesi 100, salı 120 ürün stoğu varsa, iki günün stoğu 220 değildir; haftalık stok için
+ya gün sonu değeri ya ortalama ya da en düşük değer kullanılır. Bu seçim iş sorusuna bağlıdır:
+“hafta boyunca kaç adet stokta tutuldu” sorusu ortalama ister, “haftanın sonunda elimizde ne
+kaldı” sorusu son günü ister.</p>
+
+<p>Toplamsal olmayan ölçülerde en yaygın tuzak, oranların ortalamasını almaktır. İki mağazanın
+dönüşüm oranı yüzde 2 ve yüzde 10 ise ortalama yüzde 6 değildir; gerçek oran, toplam dönüşümün
+toplam ziyarete bölünmesiyle bulunur. Oranların aritmetik ortalaması, küçük hacimli birimlere
+gereğinden fazla ağırlık verir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Ölçü türleri ve doğru toplama</caption>
+<thead><tr><th>Ölçü</th><th>Tür</th><th>Doğru işlem</th><th>Yanlış işlem</th></tr></thead>
+<tbody>
+<tr><td>Satış tutarı</td><td>Toplamsal</td><td>Sum</td><td>Ortalama</td></tr>
+<tr><td>Stok adedi</td><td>Yarı toplamsal</td><td>Gün sonu veya ortalama</td><td>Günler toplamı</td></tr>
+<tr><td>Dönüşüm oranı</td><td>Toplamsal değil</td><td>Pay / payda</td><td>Oranların ortalaması</td></tr>
+<tr><td>Birim fiyat</td><td>Toplamsal değil</td><td>Ağırlıklı ortalama</td><td>Basit ortalama</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Doğru çözüm, oranı ambarda saklamak yerine pay ve paydayı ayrı ölçü olarak tutmaktır.
+Dönüşüm oranı için ziyaret sayısı ve dönüşüm sayısı iki toplamsal ölçüdür; oran, sorgu anında
+bölünerek hesaplanır. Böylece hem toplam hem kırılım doğru çıkar. Oranı doğrudan saklayan
+tablolar, her yeni kırılımda yanlış sonuç üretir.</p>
+
+<p>Aynı kural ortalama için de geçerlidir. Ortalama sepet tutarı, toplam tutarın sipariş
+sayısına bölünmesidir. İki ölçü de saklanır, ortalama türetilir. “Ortalama” adlı bir sütun
+saklandığında, farklı boyut kırılımlarında bu sütunun ortalaması alınır ve sonuç bozulur.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu</p>
+<p>Bir market zinciri, mağaza panosunda “ortalama sepet” göstergesini doğrudan saklanan
+ortalama sütunundan hesaplıyordu. Bölge kırılımına geçildiğinde üç büyük mağazanın ortalaması
+ile küçük mağazaların ortalaması eşit ağırlıkla karıştı; bölge ortalaması 214 TL yerine 268 TL
+göründü. Pay ve payda ayrıldıktan sonra bölge ortalaması 219 TL çıktı ve kampanya bütçesi
+buna göre yeniden dağıtıldı.</p>
+</div>
+
+<p>Ölçülebilir kural: her ölçünün türü veri sözlüğünde yazılır ve toplama kuralı tanımlanır.
+Oran ve ortalama türündeki ölçüler fiziksel tabloda saklanmaz; pay ve payda saklanır. Model
+denetiminde “saklanan oran sayısı” raporlanır; bu sayı sıfıra yaklaştıkça model olgunlaşır.</p>
+
+<p>Son olarak, yarı toplamsal ölçülerde zaman boyutu ayrı ele alınır. Stok, bakiye ve açık
+hesap sayısı gibi ölçüler için “hangi günün değeri” sorusu her raporda yanıtlanmalıdır.
+Panoda “dönem sonu”, “dönem ortalaması” ve “dönem içi en düşük” seçenekleri ayrı gösterilir;
+tek bir “stok” rakamı yayınlanmaz.</p>
+
+</section>
+<section id="konu-9">
+<h2>9. Köprü Tablolar ve Çok Değerli Boyutlar</h2>
+
+<p>Gerçek dünyada bir olay birden fazla değere bağlanabilir. Bir ürünün birden fazla tedarikçisi,
+bir hastanın birden fazla tanısı, bir poliçenin birden fazla teminatı olabilir. Klasik yıldız
+şemada gerçek tablo tek bir boyut anahtarı taşır; bu durumda çoklu değerler ya kaybolur ya da
+tekrarlanan satırlarla şişirilir.</p>
+
+<p>Çözüm <strong>köprü tablosu</strong>dur. Köprü, çok değerli ilişkiyi ayrı bir tabloda tutar
+ve her kombinasyon için tek bir anahtar üretir. Gerçek tablo bu anahtarı taşır. Örneğin ürün
+ile tedarikçi arasındaki çoklu ilişki için “urun_tedarikci_kopru” tablosu, her ürün-tedarikçi
+kombinasyonuna bir grup anahtarı verir; gerçek tablo bu grup anahtarını kullanır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Köprü tablosu kullanım durumları</caption>
+<thead><tr><th>Durum</th><th>Köprü içeriği</th><th>Dikkat</th></tr></thead>
+<tbody>
+<tr><td>Çoklu tedarikçi</td><td>Ürün-tedarikçi ağırlığı</td><td>Ağırlık toplamı 1 olmalı</td></tr>
+<tr><td>Çoklu tanı</td><td>Hasta-tanı-öncelik</td><td>Birincil tanı ayrı tutulur</td></tr>
+<tr><td>Çoklu teminat</td><td>Poliçe-teminat tutarı</td><td>Çift sayım riski</td></tr>
+<tr><td>Kampanya hedef kitlesi</td><td>Kampanya-müşteri</td><td>Hedef ve gerçekleşen ayrılır</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Köprünün en kritik özelliği ağırlıktır. Bir ürünün üç tedarikçisi varsa ve satış tutarı
+köprü üzerinden dağıtılacaksa, her tedarikçiye düşen pay yazılmalıdır. Ağırlık yoksa aynı
+satış üç kez sayılır ve toplam, gerçek satışın üç katı çıkar. Ağırlıkların toplamı her grup
+için 1 olmalıdır; bu, test edilebilir bir kuraldır.</p>
+
+<p>Çok değerli boyutun alternatifi, gerçek tabloyu çoğaltmaktır. Bu yaklaşım basit görünür ama
+ölçüleri şişirir. 100 TL'lik bir satır üç tedarikçiye bölündüğünde üç satır 33,33 TL olur;
+toplam korunur, ama “satır sayısı” ve “ortalama sepet” gibi ölçüler bozulur. Köprü, ölçüyü
+bölmeden ilişkiyi taşıdığı için bu bozulmayı önler.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Köprü tablosunu yalnızca “çoklu değer” için değil, her birleştirme için kullanmak modeli
+gereksiz karmaşıklaştırır. Tek değerli ilişkiler doğrudan boyut anahtarıyla kurulur. Köprü,
+yalnızca bir olayın aynı boyutta birden fazla üyesi olduğunda ve bu üyelerin ağırlığı
+hesaplanabiliyorsa kullanılır.</p>
+</div>
+
+<p>Bir diğer özel yapı <strong>ölçüsüz gerçek tablo</strong>dur. Bazen olayın sayısal ölçüsü
+yoktur, yalnızca gerçekleştiği bilgisi vardır: çalışanın izin günü, müşterinin kampanyaya
+katılımı, ürünün rafta bulunma durumu. Bu durumda gerçek tablo yalnızca boyut anahtarlarından
+oluşur ve “kaç gün”, “kaç kez” soruları satır sayısıyla yanıtlanır. Ölçüsüz gerçek tablo,
+kapsama ve uygunluk analizlerinde güçlü bir araçtır.</p>
+
+<p>Ölçülebilir kural: her köprü tablosunda grup anahtarı ve ağırlık sütunu bulunur; ağırlık
+toplamı grup başına 1'den farklıysa hat uyarı verir. Her ölçüsüz gerçek tabloda ise tahıl
+cümlesi “bir satır, bir X'in bir Y'ye katılımıdır” biçiminde yazılır. Bu iki kural, çoklu
+değerli modelin sessizce ölçü şişirmesini engeller.</p>
+
+<p>Sonuç olarak köprü ve ölçüsüz gerçek tablolar, yıldız şemanın sınırlarını genişletir ama
+bedava değildir. Her biri ek bir birleştirme ve ek bir test getirir. Kullanım kararı, iş
+sorusunun gerçekten çoklu değer gerektirip gerektirmediğine bakılarak verilir.</p>
+
+</section>
+<section id="konu-10">
+<h2>10. Rol Oynayan Boyutlar ve Junk Boyut</h2>
+
+<p>Aynı boyut, bir gerçek tabloda farklı rollerde birden fazla kez görünebilir. Bir siparişin
+sipariş tarihi, sevk tarihi ve teslim tarihi vardır; üçü de tarih boyutudur ama farklı
+anlamlar taşır. Tarih boyutunu üç kez kopyalamak yerine tek tablo kullanılır ve gerçek
+tabloda üç ayrı yabancı anahtar bulunur. Bu yapıya <strong>rol oynayan boyut</strong> denir.</p>
+
+<p>Rol oynayan boyutun anahtarı, sorgu yazımını belirler. Aynı tarih tablosu “siparis_tarihi_sk”,
+“sevk_tarihi_sk” ve “teslim_tarihi_sk” adlarıyla üç kez birleştirilir. Her birleştirme için
+takma ad kullanılır. Takma ad kullanılmazsa sorgu belirsizleşir ve yanlış sütun seçilir.
+Bu, teknik bir ayrıntı gibi görünse de raporlarda en sık yapılan hatalardan biridir.</p>
+
+<p>Rol oynayan boyutlar yalnızca tarihle sınırlı değildir. Bir transfer işleminde “gönderen
+şube” ve “alan şube” aynı organizasyon boyutunun iki rolüdür. Bir insan kaynakları modelinde
+“yönetici” ve “çalışan” aynı personel boyutunun iki rolüdür. Kural aynıdır: tek fiziksel
+boyut, çoklu yabancı anahtar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Rol oynayan boyut örnekleri</caption>
+<thead><tr><th>Gerçek tablo</th><th>Boyut</th><th>Roller</th></tr></thead>
+<tbody>
+<tr><td>Sipariş</td><td>Tarih</td><td>Sipariş, sevk, teslim</td></tr>
+<tr><td>Transfer</td><td>Şube</td><td>Gönderen, alan</td></tr>
+<tr><td>İnsan kaynakları</td><td>Personel</td><td>Çalışan, yönetici</td></tr>
+<tr><td>Uçuş</td><td>Havalimanı</td><td>Kalkış, varış</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>Junk boyut</strong> ise farklı ve ilgisiz görünen küçük kodların tek bir boyutta
+toplanmasıdır. Sipariş kaydında kargo tipi, ödeme tipi, kampanya kodu ve iade nedeni gibi
+alanlar vardır. Her biri için ayrı boyut açmak, gerçek tabloyu anahtar kalabalığına boğar.
+Junk boyut, bu kodların kombinasyonlarını tek bir anahtara indirger.</p>
+
+<p>Junk boyutun maliyeti, kombinasyon patlamasıdır. Dört kod alanının her biri on değer
+alıyorsa teorik olarak on bin kombinasyon oluşur; pratikte bunun küçük bir kısmı görülür.
+Bu nedenle junk boyut yalnızca gerçekten gözlenen kombinasyonları içerir ve yeni kombinasyon
+geldiğinde eklenir. Boyutun satır sayısı izlenir; ani artış yeni bir kod değerinin devreye
+girdiğini gösterir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Junk boyut kontrolü</p>
+<ul>
+<li>Alanlar gerçekten ilgisiz mi, yoksa aynı kavramın parçaları mı?</li>
+<li>Kombinasyon sayısı binlerle sınırlı mı?</li>
+<li>Her kod alanının iş anlamı sözlükte yazılı mı?</li>
+<li>Bilinmeyen kod için “tanımsız” satırı var mı?</li>
+<li>Yeni kod eklendiğinde raporlar kırılmıyor mu?</li>
+</ul>
+</div>
+
+<p>Ölçülebilir kural: rol oynayan her boyut için sorgu şablonu ve takma ad standardı yazılır;
+junk boyut için ise kombinasyon sayısı üst sınırı belirlenir. Sınır aşılırsa alanlardan biri
+ayrı boyuta çıkarılır. Örneğin iade nedeni, kendi başına analiz edilen bir kavram hâline
+geldiyse junk boyuttan çıkarılıp bağımsız boyut olur.</p>
+
+<p>Bu iki yapı, modelin okunabilirliğini korurken esnekliğini artırır. Rol oynayan boyut
+tekrarı önler, junk boyut anahtar kalabalığını azaltır. İkisi de “her kavram için ayrı tablo”
+refleksinin panzehiridir; ama aşırı kullanıldığında modeli anlaşılmaz kılar. Karar, her
+zaman sorgu sadeliği ve bakım maliyeti dengesiyle verilir.</p>
+
+</section>
+<section id="konu-11">
+<h2>11. Yıldız mı Kar Tanesi mi: Karar Ölçütleri</h2>
+
+<p>Yıldız şema, gerçek tablonun boyutlara doğrudan bağlandığı sade yapıdır. Kar tanesi şema
+ise boyutları normalize eder: ürün boyutu kategori boyutuna, kategori alt kategori boyutuna
+bağlanır. Kar tanesi daha az tekrar saklar, ama daha çok birleştirme gerektirir. Seçim,
+teorik zarafet değil sorgu performansı ve bakım kolaylığı meselesidir.</p>
+
+<p>Yıldız şemanın en büyük avantajı, sorgu yazımının basitliğidir. Analist gerçek tabloyu
+birkaç boyutla birleştirir ve sonucu alır. Kar tanesinde aynı soru üç-dört ek birleştirme
+gerektirir; her birleştirme hata riski ve gecikme ekler. Özellikle iş zekâsı araçlarında
+kullanıcı, birleştirme yolunu kendisi kurmak zorunda kalır.</p>
+
+<p>Kar tanesinin avantajı, boyut hiyerarşisinin büyük olduğu durumlarda ortaya çıkar. Yüz
+binlerce ürün, binlerce kategori ve yüzlerce marka varsa, tüm öznitelikleri tek boyutta
+tutmak tekrar ve tutarsızlık üretir. Kategori adı değiştiğinde milyonlarca ürün satırının
+güncellenmesi gerekir. Normalize yapıda tek satır güncellenir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Yıldız ve kar tanesi karşılaştırması</caption>
+<thead><tr><th>Ölçüt</th><th>Yıldız</th><th>Kar tanesi</th></tr></thead>
+<tbody>
+<tr><td>Sorgu sadeliği</td><td>Yüksek</td><td>Düşük</td></tr>
+<tr><td>Birleştirme sayısı</td><td>Az</td><td>Çok</td></tr>
+<tr><td>Tekrar</td><td>Fazla</td><td>Az</td></tr>
+<tr><td>Bakım</td><td>Basit</td><td>Hiyerarşi yönetimi gerekir</td></tr>
+<tr><td>Performans</td><td>Genellikle iyi</td><td>İyi tasarımla iyi</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Pratikte en yaygın çözüm melezdir: boyutlar denormalize tutulur, yalnızca çok büyük ve sık
+değişen hiyerarşiler ayrı boyutlara çıkarılır. Ürün boyutunda marka ve kategori adı taşınır;
+ama kategori yönetimi ayrı bir referans tablosundan beslenir. Bu, sorgu sadeliğini korurken
+güncelleme tutarlılığını da sağlar.</p>
+
+<p>Karar verirken üç soru sorulur. Boyut kaç satır? Yüz binin altındaysa tek tablo genellikle
+yeterlidir. Hiyerarşi kaç düzey? İki düzeyi geçiyorsa ayrı boyut düşünülür. Öznitelikler ne
+sıklıkla değişiyor? Sık değişen ve çok satıra yayılan öznitelikler ayrı tutulur. Bu üç yanıt,
+kararı büyük ölçüde belirler.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+<p>Kar tanesi şema, “daha normal” olduğu için otomatik olarak daha doğru değildir. Normalizasyon
+veri tekrarını azaltır, ama analitik sorgularda birleştirme maliyetini artırır. Ambarın amacı
+işlem verimliliği değil, analitik okunabilirliktir.</p>
+</div>
+
+<p>Ölçülebilir kural: her boyut için satır sayısı, hiyerarşi düzeyi ve günlük değişim oranı
+katalogda tutulur. Satır sayısı bir milyonu, hiyerarşi üç düzeyi, günlük değişim yüzde 5'i
+aşıyorsa kar tanesi değerlendirilir. Aksi hâlde yıldız şema varsayılan seçimdir.</p>
+
+<p>Sonuç olarak model seçimi, rapor kullanıcısının sabrıyla veri mühendisinin bakım yükü
+arasında bir dengedir. Doğru cevap çoğu zaman “yıldız, ama büyük hiyerarşiler ayrı” olur.
+Bu melez yaklaşım, iki ucun da zayıflıklarını sınırlar.</p>
+
+</section>
+<section id="konu-12">
+<h2>12. Ölçü Boyutu ve Hesaplanmış Üyeler</h2>
+
+<p>Bazı ölçüler, bir boyutun üyesi gibi davranır. Bütçe, hedef ve kota bunlara örnektir: satış gerçeğiyle aynı tahılda yaşar ama bir “ölçü” değil, karşılaştırma hedefidir. Ölçü boyutu, bu hedefleri ayrı bir boyut olarak modelleyerek gerçekleşen ile hedefi aynı tabloda birleştirmeyi sağlar.</p>
+
+<p>Örneğin aylık satış hedefi, bölge ve ürün grubu kırılımında tutulur. Ayrı bir “hedef” gerçek tablosu kurmak yerine, satış gerçeğine “ölçü tipi” boyutu eklenir: gerçekleşen, hedef, bütçe. Böylece tek tabloda karşılaştırma yapılır. Ancak bu yaklaşım, gerçek ve hedefin tahılları farklıysa sorun çıkarır.</p>
+
+<p>Hesaplanmış üye, bir boyut hiyerarşisinde türetilmiş bir değerdir: “tüm ürünler”, “diğer”, “toplam”. Kullanıcı kırılımda bu üyeyi seçtiğinde, alt üyelerin toplamı gösterilir. Hesaplanmış üye, rapor tanımını basitleştirir ama toplamların çift sayılmasına yol açabilir. Bu nedenle ayrı bir üye olarak işaretlenmeli, filtrelerde dikkatli kullanılmalıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Ölçü boyutu kullanımı</caption>
+<thead><tr><th>Yaklaşım</th><th>Avantaj</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>Ayrı hedef tablosu</td><td>Temiz tahıl</td><td>İki tablo birleştirme</td></tr>
+<tr><td>Ölçü tipi boyutu</td><td>Tek tablo</td><td>Tahıl uyumsuzluğu</td></tr>
+<tr><td>Hesaplanmış üye</td><td>Basit rapor</td><td>Çift sayım</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Ölçü boyutunun doğru çalışması için tahılların uyumlu olması gerekir. Hedef aylık, gerçek günlükse, aynı tabloda tutmak için hedef günlere dağıtılmalı veya gerçek aya toplanmalıdır. Dağıtım yöntemi (eşit, mevsimsel, geçmiş oran) yazılmalıdır; aksi hâlde hedef karşılaştırması yanıltıcı olur.</p>
+
+<p>Hedef ile gerçekleşen arasındaki fark, “sapma” ölçüsü olarak türetilir. Sapma oranı, hedefin sıfır olduğu durumlarda tanımsızdır; bu durum ayrıca ele alınmalıdır. Rapor, sıfıra bölme hatası vermemeli, “hedef yok” etiketi göstermelidir.</p>
+
+<p>Bütçe ve hedef verisi, genellikle manuel yüklenir ve sürümleri vardır. Hangi sürümün geçerli olduğu (ilk bütçe, revize bütçe, gerçekleşme tahmini) boyut olarak tutulur. Sürüm karışırsa, aynı ay için üç farklı hedef görünür. Sürüm alanı zorunludur.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Hedefi gerçekleşenle aynı tabloda tutarken “hedef” satırlarını toplam filtresine dahil etmek. Ciro toplamı, hedef tutarını da içerir ve iki kat görünür. Ölçü tipi filtresi, her raporda açıkça uygulanmalıdır.</p>
+</div>
+
+<p>Sık sorulan sorular. <strong>Hangi yaklaşım?</strong> Tahıllar uyumluysa ölçü tipi; değilse ayrı tablo. <strong>Hesaplanmış üye?</strong> Yalnızca sunumda, toplam filtresiyle. <strong>Sürüm?</strong> Her zaman boyut olarak.</p>
+
+<p>Ölçülebilir kural: ölçü tipi boyutu kullanan her gerçek tabloda, rapor sorguları tip filtresi içerir. Hedef ve gerçekleşen toplamları ayrı ayrı raporlanır; birleşik toplam yalnızca sapma için hesaplanır.</p>
+
+<p>Sonuç olarak ölçü boyutu, hedef-gerçek karşılaştırmasını tek modelde toplar. Doğru filtre ve tahıl disipliniyle güçlü, ihmal edildiğinde yanıltıcıdır.</p>
+
+</section>
+<section id="konu-13">
+<h2>13. Boyut Modellemede Adlandırma ve Sözlük Disiplini</h2>
+
+<p>Modelin okunabilirliği, adlandırma disiplinine bağlıdır. Aynı kavram, bir tabloda “musteri_no”, diğerinde “musteri_id”, üçüncüsünde “cari_kod” olarak geçiyorsa, her birleştirme bir tahmin oyununa dönüşür. Adlandırma, teknik estetik değil, hata önleyici bir kuraldır.</p>
+
+<p>Standart, üç düzeyde tanımlanır: nesne öneki (f_, d_, v_), iş kavramı ve son ek (_sk, _no, _tarih). Vekil anahtar daima _sk, iş anahtarı _no ile biter. Böylece bir sütunun türü, adından anlaşılır. Karışık son ekler, yanlış birleştirmenin en yaygın nedenidir.</p>
+
+<p>Türkçe karakter ve büyük harf kullanımı da standartlaştırılır. Teknik adlar ASCII ve küçük harf olur; görünen etiketler Türkçe olabilir. Veritabanı nesne adlarında boşluk ve özel karakter kullanılmaz. Bu, taşınabilirliği ve otomasyonu kolaylaştırır.</p>
+
+<p>Adlandırma sözlüğü, her yeni alan için güncellenir. Alanın iş tanımı, tipi, örneği ve sahibi yazılır. Sözlükte olmayan alan, modele eklenmez. Bu kural, “geçici” alanların kalıcı borca dönüşmesini engeller.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Adlandırma kontrolü</p>
+<ul>
+<li>Vekil anahtar _sk ile mi bitiyor?</li>
+<li>İş anahtarı _no ile mi bitiyor?</li>
+<li>Nesne öneki doğru mu?</li>
+<li>Alan sözlükte tanımlı mı?</li>
+<li>Özel karakter ve boşluk yok mu?</li>
+</ul>
+</div>
+
+<p>Ölçülebilir kural: standart dışı ad taşıyan nesne oranı yüzde 5'i geçemez. Yeni alanların yüzde 100'ü sözlükte tanımlıdır. Denetim, otomatik ad kontrolüyle yapılır; toplantıyla değil.</p>
+
+<p>Adlandırma disiplini, yeni ekip üyesinin öğrenme süresini de kısaltır. Tutarlı adlar, modelin haritasını oluşturur; kişi, sütun adından içeriğini tahmin edebilir. Bu, dokümantasyonun yerini almaz ama onu destekler. Sonuçta adlandırma, modelin sessiz dokümantasyonudur.</p>
+
+<p>Bu disiplin, otomasyon için de gereklidir. Testler, lineage araçları ve katalog tarayıcıları, ad kalıplarına dayanarak çalışır. Kalıp bozulduğunda otomasyon yanlış eşleşir ve raporlar sessizce eksilir. Ad, bu nedenle makinenin de okuduğu bir sözleşmedir.</p>
+
+<p>Ad denetimi, model değişiklikleriyle birlikte çalıştırılır; yeni bir nesne eklenmeden önce standart kontrolü yapılır. Denetim sonucu, değişiklik kaydına eklenir ve gözden geçiren kişi tarafından onaylanır.</p>
+
+</section>
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Gerçek ve boyut tablosu arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Gerçek tablo ölçülen olayı temsil eder: yabancı anahtarlar ve sayısal ölçüler taşır, hızlı büyür. Boyut tablosu bağlamı taşır: kim, ne, nerede, ne zaman.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Yıldız şemada boyutlar neden normalleştirilmez?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Birleştirme sayısını azaltmak ve sorguyu hızlandırmak için. Tekrar artar ama depolama ucuz, sorgu süresi pahalıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Kar tanesi şema ne zaman tercih edilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kategori hiyerarşisi çok büyükse, kategori öznitelikleri sık değişiyorsa veya başka boyutlarla paylaşılıyorsa.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Tahıl (grain) kararı neden geri alınamaz?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Tahıl, hangi soruların yanıtlanabileceğini belirler. Günlük özetle başlanırsa ürün veya fiş ayrıntısı sonsuza kadar kaybolur.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Yarı toplanabilir ölçü nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bazı boyutlarda toplanan, bazılarında toplanamayan ölçü. Gün sonu stok bakiyesi aylık toplanmaz; ay sonu değeri alınır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Birim fiyat neden toplanamaz?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Toplanamaz ölçüdür; toplamı anlamsızdır. Doğru yaklaşım ağırlıklı ortalamadır: toplam tutar / toplam adet.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Gerçek ve Boyut nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Boyut modellemede iki tablo türü vardır. Gerçek tablo , ölçülen olayı temsil eder:</p>
+</details></div></div>
+<div class="soru"><p>8. Yıldız Şema neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Yıldız şemada tek gerçek tablo ve doğrudan ona bağlı boyutlar bulunur.</p>
+</details></div></div>
+<div class="soru"><p>9. Kar Tanesi Şema hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kar tanesi şemada boyutlar alt boyutlara ayrılır: ürün → kategori → ana kategori.</p>
+</details></div></div>
+<div class="soru"><p>10. Tahıl Kararı konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Modelin en kritik kararı tahıl dır: gerçek tablonun bir satırı neyi temsil eder? Fiş mi, fiş satırı mı, gün × ürün mü? Bu karar, hangi soruların yanıtlanabileceğini belirler.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_02.html"><span>← Önceki bölüm</span><strong>Bölüm 2</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolum_04.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 4</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Veri Ambarına Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Neden Ayrı Bir Sistem?</a></li><li><a href="bolum_01.html#konu-2">2. Ambarın Çözdüğü Sorunlar</a></li><li><a href="bolum_01.html#konu-3">3. Katmanlı Mimari</a></li><li><a href="bolum_01.html#konu-4">4. Ambar Neyi Çözmez?</a></li><li><a href="bolum_01.html#konu-5">5. İlk Adım</a></li><li><a href="bolum_01.html#konu-6">6. Başarıyı Ölçmek</a></li><li><a href="bolum_01.html#konu-7">7. Veriden Bilgeliğe: DIKW Zinciri</a></li><li><a href="bolum_01.html#konu-8">8. Büyük Verinin Bileşenleri ve Ambarın Sınırı</a></li><li><a href="bolum_01.html#konu-9">9. Ambarın Ekonomisi: Maliyet ve Fayda</a></li><li><a href="bolum_01.html#konu-10">10. Tek Doğruluk Kaynağı ve KPI Sözleşmesi</a></li><li><a href="bolum_01.html#konu-11">11. Ambar Projesinde İlk 90 Gün</a></li><li><a href="bolum_01.html#konu-12">12. Ambar, İş Zekâsı ve Analitik Arasındaki Fark</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Ambar Mimarisi ve Yaklaşımlar</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. İki Okul</a></li><li><a href="bolum_02.html#konu-2">2. Katman Sözleşmeleri</a></li><li><a href="bolum_02.html#konu-3">3. Göl, Ambar ve Göl Evi</a></li><li><a href="bolum_02.html#konu-4">4. Mimariyi Belgelemek</a></li><li><a href="bolum_02.html#konu-5">5. Melez Yol</a></li><li><a href="bolum_02.html#konu-6">6. Ekip ve Sahiplik</a></li><li><a href="bolum_02.html#konu-7">7. NoSQL ve Çoklu Yapı Mimarisi</a></li><li><a href="bolum_02.html#konu-8">8. Semantik Katman, Ontoloji ve Veri Kataloğu</a></li><li><a href="bolum_02.html#konu-9">9. Bulut Ambarı: Depolama ve Hesaplamanın Ayrılması</a></li><li><a href="bolum_02.html#konu-10">10. Veri Martı ve Konu Alanı Sınırı</a></li><li><a href="bolum_02.html#konu-11">11. Mimari Karar Kaydı ve Teknoloji Seçimi</a></li><li><a href="bolum_02.html#konu-12">12. Katman Sayısını Dengelemek</a></li><li><a href="bolum_02.html#konu-13">13. Veri Mesh ve Merkezî Ambar</a></li></ul></li>
+<li class="katli"><a href="bolum_03.html">Boyut Modelleme</a><ul class="alt-liste"><li><a href="bolum_03.html#konu-1">1. Gerçek ve Boyut</a></li><li><a href="bolum_03.html#konu-2">2. Yıldız Şema</a></li><li><a href="bolum_03.html#konu-3">3. Kar Tanesi Şema</a></li><li><a href="bolum_03.html#konu-4">4. Tahıl Kararı</a></li><li><a href="bolum_03.html#konu-5">5. Ölçü Türleri</a></li><li><a href="bolum_03.html#konu-6">6. Uçtan Uca Bir Model</a></li><li><a href="bolum_03.html#konu-7">7. Tahıl Seçimi: En Küçük Anlamlı Satır</a></li><li><a href="bolum_03.html#konu-8">8. Ölçü Türleri ve Yarı Toplamsallık</a></li><li><a href="bolum_03.html#konu-9">9. Köprü Tablolar ve Çok Değerli Boyutlar</a></li><li><a href="bolum_03.html#konu-10">10. Rol Oynayan Boyutlar ve Junk Boyut</a></li><li><a href="bolum_03.html#konu-11">11. Yıldız mı Kar Tanesi mi: Karar Ölçütleri</a></li><li><a href="bolum_03.html#konu-12">12. Ölçü Boyutu ve Hesaplanmış Üyeler</a></li><li><a href="bolum_03.html#konu-13">13. Boyut Modellemede Adlandırma ve Sözlük Disiplini</a></li></ul></li>
+<li class="katli"><a href="bolum_04.html">Boyutlar ve Anahtarlar</a><ul class="alt-liste"><li><a href="bolum_04.html#konu-1">1. Anahtar Türleri</a></li><li><a href="bolum_04.html#konu-2">2. Yavaş Değişen Boyut</a></li><li><a href="bolum_04.html#konu-3">3. Geçerlilik Aralığı</a></li><li><a href="bolum_04.html#konu-4">4. Gerçek Tabloyu Korumak</a></li><li><a href="bolum_04.html#konu-5">5. Küçük Boyutlar ve Özel Durumlar</a></li><li><a href="bolum_04.html#konu-6">6. Boyut Bakımı</a></li><li><a href="bolum_04.html#konu-7">7. SCD Tip 0, 3 ve 6: Uç Durumlar</a></li><li><a href="bolum_04.html#konu-8">8. Vekil Anahtar Üretimi ve Anahtar Havuzu</a></li><li><a href="bolum_04.html#konu-9">9. Geç Gelen Boyut ve Çıkarımsal Üye</a></li><li><a href="bolum_04.html#konu-10">10. Boyut Kalitesi: Tekillik, Tutarlılık, Tamlık</a></li><li><a href="bolum_04.html#konu-11">11. Anahtar Operasyonları ve Yeniden Eşleme</a></li><li><a href="bolum_04.html#konu-12">12. Segmentasyon Tablosu Tasarımı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yavaş Değişen Boyutlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Beş Tip</a></li><li><a href="#" data-kilit="1">2. Tip 2 Yükleme Akışı</a></li><li><a href="#" data-kilit="1">3. Geçerlilik Aralığı Sorgusu</a></li><li><a href="#" data-kilit="1">4. Silme ve Birleştirme</a></li><li><a href="#" data-kilit="1">5. Hangi Özniteliğe Hangi Tip?</a></li><li><a href="#" data-kilit="1">6. Bakım ve Arşiv</a></li><li><a href="#" data-kilit="1">7. Tip 4 Mini Boyut ve Tip 7 Çift Boyut</a></li><li><a href="#" data-kilit="1">8. SCD Yüklemesinde Testler ve Mutabakat</a></li><li><a href="#" data-kilit="1">9. Çok Kaynaklı Boyut Birleştirme</a></li><li><a href="#" data-kilit="1">10. As-Of Sorgu: Geçmişteki Hâliyle Birleştirme</a></li><li><a href="#" data-kilit="1">11. SCD Performansı ve Arşivleme</a></li><li><a href="#" data-kilit="1">12. SCD, Silme Hakkı ve Geçmişin Korunması</a></li><li><a href="#" data-kilit="1">13. SCD Operasyonları: Tatil, Kesinti ve Yoğun Dönem</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Çıkarma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tam ve Artımlı</a></li><li><a href="#" data-kilit="1">2. Değişiklik Verisi Yakalama</a></li><li><a href="#" data-kilit="1">3. Yüksek İşaret</a></li><li><a href="#" data-kilit="1">4. Geç Gelen ve Silinen</a></li><li><a href="#" data-kilit="1">5. Çıkarma Hataları</a></li><li><a href="#" data-kilit="1">6. Hattı Test Etmek</a></li><li><a href="#" data-kilit="1">7. Log Tabanlı Değişiklik Yakalama</a></li><li><a href="#" data-kilit="1">8. Saat Dilimi, Geç Gelen Veri ve Düzeltme</a></li><li><a href="#" data-kilit="1">9. Kaynak Sözleşmesi ve Şema Evrimi</a></li><li><a href="#" data-kilit="1">10. Paralel ve Artımlı Çıkarma Performansı</a></li><li><a href="#" data-kilit="1">11. Çıkarma Kalite Kontrolleri</a></li><li><a href="#" data-kilit="1">12. Kaynak Yükü ve Çıkarma Maliyeti</a></li><li><a href="#" data-kilit="1">13. Çıkarma Sözleşmesinin Kontrol Listesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dönüştürme ve Yükleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dönüştürme Sırası</a></li><li><a href="#" data-kilit="1">2. Boyut Eşleme</a></li><li><a href="#" data-kilit="1">3. Türetilmiş Ölçüler</a></li><li><a href="#" data-kilit="1">4. Bilinmeyen Satır</a></li><li><a href="#" data-kilit="1">5. Kural Sürümleme</a></li><li><a href="#" data-kilit="1">6. Yükleme Stratejisi</a></li><li><a href="#" data-kilit="1">7. Dönüşüm Kural Kataloğu</a></li><li><a href="#" data-kilit="1">8. Maskeleme ve Tokenizasyon</a></li><li><a href="#" data-kilit="1">9. MERGE, Sil-Ekle ve Bölüm Üzerine Yazma</a></li><li><a href="#" data-kilit="1">10. Birim, Para Birimi ve Yuvarlama</a></li><li><a href="#" data-kilit="1">11. Veri Tipi ve Karakter Seti Dönüşümü</a></li><li><a href="#" data-kilit="1">12. Dönüşümde Test Stratejisi</a></li><li><a href="#" data-kilit="1">13. Dönüşümde Hata Yönetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">ETL/ELT Hatları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. ETL mi, ELT mi?</a></li><li><a href="#" data-kilit="1">2. Artımlı Yükleme</a></li><li><a href="#" data-kilit="1">3. İdempotentlik</a></li><li><a href="#" data-kilit="1">4. Parti ve Zamanlama</a></li><li><a href="#" data-kilit="1">5. Hata ve Yeniden Deneme</a></li><li><a href="#" data-kilit="1">6. İzlenebilirlik</a></li><li><a href="#" data-kilit="1">7. Orkestrasyon ve Yönlendirilmiş Çevrimsiz Grafik</a></li><li><a href="#" data-kilit="1">8. Idempotent Yükleme Kalıpları</a></li><li><a href="#" data-kilit="1">9. Gözlemlenebilirlik ve Veri SLA&#x27;sı</a></li><li><a href="#" data-kilit="1">10. Bağımlılık Yönetimi ve Yeniden Çalıştırma</a></li><li><a href="#" data-kilit="1">11. Gizli Anahtar ve Yapılandırma Yönetimi</a></li><li><a href="#" data-kilit="1">12. Hat Kapasitesi ve Maliyet Planı</a></li><li><a href="#" data-kilit="1">13. Hat Dokümantasyonu ve Sahiplik</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Kalitesi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dört Boyut</a></li><li><a href="#" data-kilit="1">2. Karantina</a></li><li><a href="#" data-kilit="1">3. Eşik ve Alarm</a></li><li><a href="#" data-kilit="1">4. Testleri Otomatikleştirmek</a></li><li><a href="#" data-kilit="1">5. Kök Neden</a></li><li><a href="#" data-kilit="1">6. Pano</a></li><li><a href="#" data-kilit="1">7. Veri Kalitesi Boyutları Kataloğu</a></li><li><a href="#" data-kilit="1">8. Kural Kataloğu ve Karantina Tasarımı</a></li><li><a href="#" data-kilit="1">9. Aykırı Değer Tespiti</a></li><li><a href="#" data-kilit="1">10. Veri Kalitesi Maliyeti: 1-10-100 Kuralı</a></li><li><a href="#" data-kilit="1">11. Kök Neden Analizi ve Düzeltici Eylem</a></li><li><a href="#" data-kilit="1">12. Kalite Panosu ve Olgunluk Düzeyleri</a></li><li><a href="#" data-kilit="1">13. Kalite Kurallarını Önceliklendirmek</a></li><li><a href="#" data-kilit="1">14. Veri Kalitesi ve Müşteri Güveni</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Başarım ve Sorgu Eniyileme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Toplama Tabloları</a></li><li><a href="#" data-kilit="1">2. Sorgu Yönlendirme</a></li><li><a href="#" data-kilit="1">3. Bölümleme</a></li><li><a href="#" data-kilit="1">4. Kümeleme</a></li><li><a href="#" data-kilit="1">5. Plan Okumak</a></li><li><a href="#" data-kilit="1">6. Ölçüme Dayalı İyileştirme</a></li><li><a href="#" data-kilit="1">7. Bölümleme Türleri ve Budama</a></li><li><a href="#" data-kilit="1">8. İstatistik, İndeks ve Plan Okuma</a></li><li><a href="#" data-kilit="1">9. Toplama Tablosu Bakımı ve Artımlı Yenileme</a></li><li><a href="#" data-kilit="1">10. Kümeleme ve Sıralama Anahtarları</a></li><li><a href="#" data-kilit="1">11. Eşzamanlılık ve Kaynak Yönetimi</a></li><li><a href="#" data-kilit="1">12. Önbellek, Görünüm ve Sonuç Yeniden Kullanımı</a></li><li><a href="#" data-kilit="1">13. Sorgu Anti-Kalıpları</a></li><li><a href="#" data-kilit="1">14. Sorgu Maliyeti Farkındalığı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">OLAP ve Küp Mantığı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Küp Nedir?</a></li><li><a href="#" data-kilit="1">2. Dilimleme ve İnceleme</a></li><li><a href="#" data-kilit="1">3. Gruplama Kümeleri</a></li><li><a href="#" data-kilit="1">4. Toplam Satırını Ayırt Etmek</a></li><li><a href="#" data-kilit="1">5. Küp mü, Özet mi?</a></li><li><a href="#" data-kilit="1">6. Küpün Sınırı</a></li><li><a href="#" data-kilit="1">7. KPI Ağacı ve Ölçü Sözlüğü</a></li><li><a href="#" data-kilit="1">8. Yarı Toplamsal Ölçüler ve Ortalama Tuzağı</a></li><li><a href="#" data-kilit="1">9. Küp Güvenliği ve Satır Düzeyi Erişim</a></li><li><a href="#" data-kilit="1">10. MOLAP, ROLAP ve HOLAP</a></li><li><a href="#" data-kilit="1">11. Drill-Through ve Detay Erişimi</a></li><li><a href="#" data-kilit="1">12. Metrik Katmanı (Semantic Layer)</a></li><li><a href="#" data-kilit="1">13. OLAP Performansı ve Anti-Kalıplar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İleri SQL ve Analitik Sorgular</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Pencere Fonksiyonları</a></li><li><a href="#" data-kilit="1">2. CTE ile Okunabilirlik</a></li><li><a href="#" data-kilit="1">3. SCD ile Birleştirme</a></li><li><a href="#" data-kilit="1">4. Kalıpları Türetmek</a></li><li><a href="#" data-kilit="1">5. Sorguyu Test Etmek</a></li><li><a href="#" data-kilit="1">6. Gerçek Bir Rapor</a></li><li><a href="#" data-kilit="1">7. Pencere Fonksiyonu Kalıpları: Kümülatif Toplam ve Boşluklar</a></li><li><a href="#" data-kilit="1">8. Tarih Tablosu ve Zaman Serisi Tamamlama</a></li><li><a href="#" data-kilit="1">9. Pencere Çerçeveleri ve Performans</a></li><li><a href="#" data-kilit="1">10. Pivot, Unpivot ve Koşullu Toplama</a></li><li><a href="#" data-kilit="1">11. Sorguyu Test Etmek ve Maliyeti Ölçmek</a></li><li><a href="#" data-kilit="1">12. SQL Kod İncelemesi ve Sorgu Sözleşmesi</a></li><li><a href="#" data-kilit="1">13. Tarih, Saat Dilimi ve Dönem Sınırları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Madenciliğine Giriş</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Alanın Yeri</a></li><li><a href="#" data-kilit="1">2. Beş Adımlı Hat</a></li><li><a href="#" data-kilit="1">3. CRISP-DM</a></li><li><a href="#" data-kilit="1">4. Keşifsel Analiz</a></li><li><a href="#" data-kilit="1">5. Veri Sızıntısı</a></li><li><a href="#" data-kilit="1">6. Problemi Çevirmek</a></li><li><a href="#" data-kilit="1">7. Veri Tipleri ve Ölçek Düzeyleri</a></li><li><a href="#" data-kilit="1">8. Veri Ön İşleme: Birleştirme ve Örnekleme</a></li><li><a href="#" data-kilit="1">9. Boyut Azaltma ve Özellik Seçimi</a></li><li><a href="#" data-kilit="1">10. Ayrıklaştırma, Normalizasyon ve Standardizasyon</a></li><li><a href="#" data-kilit="1">11. Metin Madenciliği ve TF-IDF</a></li><li><a href="#" data-kilit="1">12. CRISP-DM Aşamalarının Çıktıları</a></li><li><a href="#" data-kilit="1">13. Veri Sızıntısı ve Deneysel Tasarım</a></li><li><a href="#" data-kilit="1">14. Keşifsel Analiz Kontrol Listesi</a></li><li><a href="#" data-kilit="1">15. İstatistiksel Testler ve p-Değeri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Birliktelik Kuralları ve Kümeleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sepet Analizi</a></li><li><a href="#" data-kilit="1">2. Apriori</a></li><li><a href="#" data-kilit="1">3. k-ortalama</a></li><li><a href="#" data-kilit="1">4. Hiyerarşik Kümeleme</a></li><li><a href="#" data-kilit="1">5. Sonucu İş Diline Çevirmek</a></li><li><a href="#" data-kilit="1">6. Hangi Yöntem?</a></li><li><a href="#" data-kilit="1">7. Support, Confidence ve Lift Hesabı</a></li><li><a href="#" data-kilit="1">8. Apriori Adımları ve Aday Üretimi</a></li><li><a href="#" data-kilit="1">9. Birliktelikte Sınırlar: Nadir Ürün ve Mevsimsellik</a></li><li><a href="#" data-kilit="1">10. k-Ortalama: Adımlar ve Başlangıç Seçimi</a></li><li><a href="#" data-kilit="1">11. Küme Sayısı: Dirsek ve Silhouette</a></li><li><a href="#" data-kilit="1">12. Hiyerarşik Kümeleme ve Dendrogram</a></li><li><a href="#" data-kilit="1">13. Segment Yorumu ve İş Aksiyonu</a></li><li><a href="#" data-kilit="1">14. Kümeleme Sonuçlarının İzlenmesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sınıflandırma ve Regresyon</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İki Görev</a></li><li><a href="#" data-kilit="1">2. Karışıklık Matrisi</a></li><li><a href="#" data-kilit="1">3. Dengesiz Sınıf</a></li><li><a href="#" data-kilit="1">4. Regresyon Ölçütleri</a></li><li><a href="#" data-kilit="1">5. Çapraz Doğrulama</a></li><li><a href="#" data-kilit="1">6. Eşik Seçimi</a></li><li><a href="#" data-kilit="1">7. Karar Ağacı: Entropi ve Gini Hesabı</a></li><li><a href="#" data-kilit="1">8. Ağaç Budama ve Aşırı Öğrenme</a></li><li><a href="#" data-kilit="1">9. Naive Bayes ile Olasılık Hesabı</a></li><li><a href="#" data-kilit="1">10. Lojistik Regresyon: Logit ve Odds</a></li><li><a href="#" data-kilit="1">11. k-En Yakın Komşu ve Ölçekleme</a></li><li><a href="#" data-kilit="1">12. Destek Vektör Makineleri ve Sınır Kavramı</a></li><li><a href="#" data-kilit="1">13. Dengesiz Sınıf ve Maliyet Duyarlı Eşik</a></li><li><a href="#" data-kilit="1">14. Sınıflandırma Raporu ve Yorum</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Değerlendirme ve Yorumlama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Üç Küme</a></li><li><a href="#" data-kilit="1">2. Aşırı Öğrenme</a></li><li><a href="#" data-kilit="1">3. Özellik Önemi</a></li><li><a href="#" data-kilit="1">4. Açıklanabilirlik</a></li><li><a href="#" data-kilit="1">5. Model Kartı</a></li><li><a href="#" data-kilit="1">6. Kayma İzleme</a></li><li><a href="#" data-kilit="1">7. ROC Eğrisi ve AUC</a></li><li><a href="#" data-kilit="1">8. Kesinlik-Duyarlılık Eğrisi ve PR-AUC</a></li><li><a href="#" data-kilit="1">9. Modeli İş Değerine Çevirmek</a></li><li><a href="#" data-kilit="1">10. SHAP ve Permütasyon Özellik Önemi</a></li><li><a href="#" data-kilit="1">11. Kısmi Bağımlılık ve Karşıolgu Analizi</a></li><li><a href="#" data-kilit="1">12. Adalet ve Bias Denetimi</a></li><li><a href="#" data-kilit="1">13. Olasılık Kalibrasyonu</a></li><li><a href="#" data-kilit="1">14. Model Kartı ve Yönetişim</a></li><li><a href="#" data-kilit="1">15. İzleme, Kayma ve Yeniden Eğitim</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Ambar Kurulumu</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsamı Daraltmak</a></li><li><a href="#" data-kilit="1">2. Beş Aşama</a></li><li><a href="#" data-kilit="1">3. Kabul Ölçütleri</a></li><li><a href="#" data-kilit="1">4. Risk Defteri</a></li><li><a href="#" data-kilit="1">5. Paydaş İletişimi</a></li><li><a href="#" data-kilit="1">6. Teslim Sonrası</a></li><li><a href="#" data-kilit="1">7. Gereksinim Toplama ve Paydaş Matrisi</a></li><li><a href="#" data-kilit="1">8. KPI Ağacı ve Kapsam Sözleşmesi</a></li><li><a href="#" data-kilit="1">9. MVP ve Fazlama</a></li><li><a href="#" data-kilit="1">10. İş Planı ve Kaynak Tahmini</a></li><li><a href="#" data-kilit="1">11. Risk Defteri ve Azaltma Planı</a></li><li><a href="#" data-kilit="1">12. Veri Sahipliği ve RACI</a></li><li><a href="#" data-kilit="1">13. Kabul Testi Tasarımı</a></li><li><a href="#" data-kilit="1">14. Devir ve İşletim El Kitabı</a></li><li><a href="#" data-kilit="1">15. Teslim Sonrası Ölçüm</a></li><li><a href="#" data-kilit="1">16. Proje Kapanışı ve Dersler</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Gerçek Zamanlı ve Akış</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Akış Hattı</a></li><li><a href="#" data-kilit="1">2. Olay Zamanı ve İşlem Zamanı</a></li><li><a href="#" data-kilit="1">3. Pencere Türleri</a></li><li><a href="#" data-kilit="1">4. Lambda ve Kappa</a></li><li><a href="#" data-kilit="1">5. Tam Olarak Bir Kez</a></li><li><a href="#" data-kilit="1">6. Hattı Test Etmek</a></li><li><a href="#" data-kilit="1">7. Watermark ve Geç Gelen Olaylar</a></li><li><a href="#" data-kilit="1">8. Pencere Türleri ve Tetikleme</a></li><li><a href="#" data-kilit="1">9. Akışta Tekilleştirme</a></li><li><a href="#" data-kilit="1">10. Tam Olarak Bir Kez İşleme</a></li><li><a href="#" data-kilit="1">11. Şema Kaydı ve Şema Evrimi</a></li><li><a href="#" data-kilit="1">12. Akışta Gecikme ve Kalite Ölçümü</a></li><li><a href="#" data-kilit="1">13. Lambda ve Kappa Mimarileri</a></li><li><a href="#" data-kilit="1">14. Akış ve Ambarı Birleştirmek</a></li><li><a href="#" data-kilit="1">15. Geri Basınç ve Kaynak Yönetimi</a></li><li><a href="#" data-kilit="1">16. Akış Hattını Test Etmek</a></li><li><a href="#" data-kilit="1">17. Durum Yönetimi ve Dayanıklılık</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yönetişim ve Veri Sözlüğü</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Üç Rol</a></li><li><a href="#" data-kilit="1">2. Veri Sözlüğü</a></li><li><a href="#" data-kilit="1">3. Erişim Matrisi</a></li><li><a href="#" data-kilit="1">4. Kişisel Veri</a></li><li><a href="#" data-kilit="1">5. Sözlüğü Sürdürmek</a></li><li><a href="#" data-kilit="1">6. Olgunluk Düzeyleri</a></li><li><a href="#" data-kilit="1">7. Lineage ve Etki Analizi</a></li><li><a href="#" data-kilit="1">8. Veri Sözleşmeleri</a></li><li><a href="#" data-kilit="1">9. Maskeleme Teknikleri</a></li><li><a href="#" data-kilit="1">10. k-Anonimlik</a></li><li><a href="#" data-kilit="1">11. l-Çeşitlilik ve t-Yakınlık</a></li><li><a href="#" data-kilit="1">12. Diferansiyel Mahremiyet</a></li><li><a href="#" data-kilit="1">13. KVKK Temel İlkeleri ve Ambar</a></li><li><a href="#" data-kilit="1">14. Veri İhlali Müdahalesi</a></li><li><a href="#" data-kilit="1">15. Erişim Gözden Geçirme</a></li><li><a href="#" data-kilit="1">16. Saklama ve İmha Politikası</a></li><li><a href="#" data-kilit="1">17. Açık Veri ve Lisanslama</a></li><li><a href="#" data-kilit="1">18. Yönetişim Metrikleri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürdürülebilir Ambar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Göstergeler</a></li><li><a href="#" data-kilit="1">2. Test Piramidi</a></li><li><a href="#" data-kilit="1">3. Dokümantasyon Rutini</a></li><li><a href="#" data-kilit="1">4. Maliyet ve Kullanım</a></li><li><a href="#" data-kilit="1">5. Teknoloji Geçişi</a></li><li><a href="#" data-kilit="1">6. Bilgiyi Kuruma Taşımak</a></li><li><a href="#" data-kilit="1">7. Maliyet Modeli ve Etiketleme</a></li><li><a href="#" data-kilit="1">8. Kullanım Analitiği ve Değer Ölçümü</a></li><li><a href="#" data-kilit="1">9. RPO, RTO ve Felaket Kurtarma</a></li><li><a href="#" data-kilit="1">10. Yedekleme ve Geri Yükleme Testi</a></li><li><a href="#" data-kilit="1">11. Teknoloji Borcu ve Yenileme</a></li><li><a href="#" data-kilit="1">12. CI/CD ve Sürüm Yönetimi</a></li><li><a href="#" data-kilit="1">13. Test Piramidi ve Veri Testleri</a></li><li><a href="#" data-kilit="1">14. Ekip Olgunluğu ve Yetkinlik</a></li><li><a href="#" data-kilit="1">15. Bilgi Transferi ve Dokümantasyon</a></li><li><a href="#" data-kilit="1">16. Tedarikçi ve Platform Yönetimi</a></li><li><a href="#" data-kilit="1">17. Yol Haritası ve Yatırım Önceliği</a></li><li><a href="#" data-kilit="1">18. Sürdürülebilirlik Kontrol Listesi</a></li><li><a href="#" data-kilit="1">19. Veri Hikâyeleştirme</a></li><li><a href="#" data-kilit="1">20. Sağlıkta Büyük Veri ve Ambar</a></li><li><a href="#" data-kilit="1">21. Semantik Web ve Bilgi Grafiği</a></li><li><a href="#" data-kilit="1">22. Yapay Zekâ Destekli Analitik</a></li><li><a href="#" data-kilit="1">23. Kapanış: Sekiz Soruda Ambar Olgunluğu</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Veri Ambarı ve Veri Madenciliği</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bölüm 4 — Veri Yapıları | Serhat Nehir</title>
-<meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../../ortak/style.css?v=20261130">
-<script src="../../ortak/tema.js?v=20261130" defer></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 4 — Çift Yönlü ve Dairesel Listeler | Veri Yapıları</title>
+<meta name="description" content="İki yönlü bağlantı, dairesel dolaşım ve bu yapıların gerçek kullanım alanlarını kurar."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
 <link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
 </head>
-<body>
+<body data-epub="../indir/veri_yapilari.epub" data-pdf="../indir/veri_yapilari.pdf">
 <header class="site-header">
 <div class="site-header__ic">
-<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
 </div>
 </header>
+
 <nav class="ekmek" aria-label="Ekmek kırıntısı">
 <ol>
 <li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
@@ -23,8 +26,1411 @@
 <li aria-current="page">Bölüm 4</li>
 </ol>
 </nav>
+
 <div class="duzen">
-<main class="icerik" id="icerik"></main>
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 4 / 20</p>
+<h1>Çift Yönlü ve Dairesel Listeler</h1>
+<p class="bolum-baslik__ozet">İki yönlü bağlantı, dairesel dolaşım ve bu yapıların gerçek kullanım alanlarını kurar.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Çift yönlü düğüm yapısını tanımlamak.</li>
+<li>Ekleme ve silmede dört bağlantının güncellenmesini sıralamak.</li>
+<li>Dairesel listenin sonlandırma koşulunu doğru kurmak.</li>
+<li>Çift yönlü listenin bellek ve hata maliyetini değerlendirmek.</li>
+<li>Baş ve son işaretçileriyle O(1) kuyruk gerçeklemesi yazmak.</li>
+<li>Hangi uygulamada hangi liste türünün uygun olduğunu seçmek.</li>
+</ul>
 </div>
+
+<section id="konu-1">
+<h2>1. Çift Yönlü Düğüm</h2>
+
+<p>Çift yönlü listede her düğüm iki bağlantı taşır: önceki ve sonraki. Bu, geriye doğru yürümeyi ve
+önceki düğümü aramadan silmeyi mümkün kılar. Karşılığında düğüm başına bir işaretçi daha harcanır
+ve her ekleme/silmede iki bağlantı güncellenir.</p>
+<figure id="sekil-4-1">
+<img src="../gorseller/sekil_4_1.svg" alt="Çift yönlü düğüm." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.1.</strong> Önceki ve sonraki işaretçileriyle iki yönlü yürüme.</figcaption>
+</figure>
+<p>Bağlantıların tutarlılığı bu yapının en kritik noktasıdır: <code>a-&gt;sonraki == b</code> ise
+<code>b-&gt;onceki == a</code> olmalıdır. Bu değişmez (invariant) bozulduğunda liste sessizce
+bozulur; bazı düğümler erişilemez hâle gelir. <a href="../dipnotlar.html#dn-13" class="footnote-ref" id="ref-dn-13">[13]</a></p>
+<div class="kod-blok" id="cift">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cift.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38</div>
+<pre><code><span class="kw">#include &lt;stdio.h&gt;</span>
+<span class="kw">#include &lt;stdlib.h&gt;</span>
+
+<span class="kontrol">typedef</span> <span class="kontrol">struct</span> Dugum {
+    <span class="type">int</span> veri;
+    <span class="kontrol">struct</span> Dugum *onceki;
+    <span class="kontrol">struct</span> Dugum *sonraki;
+} Dugum;
+
+<span class="kontrol">typedef</span> <span class="kontrol">struct</span> {
+    Dugum *bas;
+    Dugum *son;
+    <span class="type">size_t</span> boyut;
+} Liste;
+
+<span class="type">void</span> liste_baslat(Liste *l) {
+    l-&gt;bas = <span class="kw">NULL</span>;
+    l-&gt;son = <span class="kw">NULL</span>;
+    l-&gt;boyut = <span class="num">0</span>;
+}
+
+<span class="type">void</span> basa_ekle(Liste *l, <span class="type">int</span> veri) {
+    Dugum *yeni = <span class="fn">malloc</span>(<span class="kontrol">sizeof</span> *yeni);
+    <span class="kontrol">if</span> (yeni == <span class="kw">NULL</span>) {
+        <span class="kontrol">return</span>;
+    }
+    yeni-&gt;veri = veri;
+    yeni-&gt;onceki = <span class="kw">NULL</span>;
+    yeni-&gt;sonraki = l-&gt;bas;
+
+    <span class="kontrol">if</span> (l-&gt;bas != <span class="kw">NULL</span>) {
+        l-&gt;bas-&gt;onceki = yeni;
+    } <span class="kontrol">else</span> {
+        l-&gt;son = yeni;
+    }
+    l-&gt;bas = yeni;
+    l-&gt;boyut++;
+}</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-2">
+<h2>2. Ekleme ve Silme</h2>
+
+<p>Araya eklemede dört bağlantı güncellenir: yeni düğümün önceki ve sonraki alanları, komşuların
+yeni düğüme bakan alanları. Sıra, geçici işaretçiler kullanılarak güvenli hâle getirilir.</p>
+<p>Silmede düğümün önceki ve sonraki komşuları birbirine bağlanır. Baş veya son düğüm siliniyorsa
+liste işaretçileri de güncellenir. Bu özel durumlar, sahte düğümlerle azaltılabilir.</p>
+<div class="kod-blok" id="cift_islem">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cift_islem.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42</div>
+<pre><code><span class="kw">#include &lt;stdlib.h&gt;</span>
+
+<span class="kontrol">typedef</span> <span class="kontrol">struct</span> Dugum {
+    <span class="type">int</span> veri;
+    <span class="kontrol">struct</span> Dugum *onceki;
+    <span class="kontrol">struct</span> Dugum *sonraki;
+} Dugum;
+
+<span class="type">void</span> dugumun_onune_ekle(Dugum *hedef, <span class="type">int</span> veri) {
+    <span class="kontrol">if</span> (hedef == <span class="kw">NULL</span>) {
+        <span class="kontrol">return</span>;
+    }
+    Dugum *yeni = <span class="fn">malloc</span>(<span class="kontrol">sizeof</span> *yeni);
+    <span class="kontrol">if</span> (yeni == <span class="kw">NULL</span>) {
+        <span class="kontrol">return</span>;
+    }
+    yeni-&gt;veri = veri;
+    yeni-&gt;onceki = hedef-&gt;onceki;
+    yeni-&gt;sonraki = hedef;
+
+    <span class="kontrol">if</span> (hedef-&gt;onceki != <span class="kw">NULL</span>) {
+        hedef-&gt;onceki-&gt;sonraki = yeni;
+    }
+    hedef-&gt;onceki = yeni;
+}
+
+<span class="type">void</span> dugum_sil(Dugum **bas, Dugum **son, Dugum *hedef) {
+    <span class="kontrol">if</span> (hedef == <span class="kw">NULL</span>) {
+        <span class="kontrol">return</span>;
+    }
+    <span class="kontrol">if</span> (hedef-&gt;onceki != <span class="kw">NULL</span>) {
+        hedef-&gt;onceki-&gt;sonraki = hedef-&gt;sonraki;
+    } <span class="kontrol">else</span> {
+        *bas = hedef-&gt;sonraki;
+    }
+    <span class="kontrol">if</span> (hedef-&gt;sonraki != <span class="kw">NULL</span>) {
+        hedef-&gt;sonraki-&gt;onceki = hedef-&gt;onceki;
+    } <span class="kontrol">else</span> {
+        *son = hedef-&gt;onceki;
+    }
+    <span class="fn">free</span>(hedef);
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p>Silmede yalnızca ileri bağlantıyı güncellemek. Geri bağlantı güncellenmezse geriye yürüme
+bozulur; belirti, silinen düğümün hâlâ listede görünmesidir. Her silmede iki bağlantıyı da
+denetleyin.</p>
+
+</div>
+
+</section>
+<section id="konu-3">
+<h2>3. Dairesel Liste</h2>
+
+<p>Dairesel listede son düğüm <code>NULL</code> yerine başı gösterir. Bu, dönüşümlü işler için
+doğal bir yapıdır: oyun sırası, yuvarlak masa, döngüsel tampon. Ancak sonlandırma koşulu
+<code>NULL</code> denetimi olamaz; tur sayısı veya baş işaretçisine dönüş denetlenir.</p>
+<figure id="sekil-4-2">
+<img src="../gorseller/sekil_4_2.svg" alt="Dairesel bağlı liste." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.2.</strong> Son düğümün başa bağlanması ve tur sayısıyla sonlandırma.</figcaption>
+</figure>
+<p>Dairesel listede sonsuz döngü riski yüksektir. Gezinme işlevleri, başlangıç düğümünü ve tur
+sayısını parametre olarak almalıdır. Aksi hâlde boş olmayan her liste potansiyel bir kilitlenmedir.
+<a href="../dipnotlar.html#dn-14" class="footnote-ref" id="ref-dn-14">[14]</a></p>
+<div class="kod-blok" id="dairesel">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dairesel.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29</div>
+<pre><code><span class="kw">#include &lt;stdio.h&gt;</span>
+
+<span class="kontrol">typedef</span> <span class="kontrol">struct</span> Dugum {
+    <span class="type">int</span> veri;
+    <span class="kontrol">struct</span> Dugum *sonraki;
+} Dugum;
+
+<span class="com">/* Her dugumu tam bir tur dolasir */</span>
+<span class="type">void</span> tur_yaz(<span class="kontrol">const</span> Dugum *bas) {
+    <span class="kontrol">if</span> (bas == <span class="kw">NULL</span>) {
+        <span class="fn">printf</span>(<span class="str">"(bos)\n"</span>);
+        <span class="kontrol">return</span>;
+    }
+    <span class="kontrol">const</span> Dugum *p = bas;
+    <span class="kontrol">do</span> {
+        <span class="fn">printf</span>(<span class="str">"%d "</span>, p-&gt;veri);
+        p = p-&gt;sonraki;
+    } <span class="kontrol">while</span> (p != bas);
+    <span class="fn">printf</span>(<span class="str">"\n"</span>);
+}
+
+<span class="com">/* n dugum ilerler; her adimda sinir denetimi */</span>
+<span class="kontrol">const</span> Dugum *<span class="fn">n_adim</span>(<span class="kontrol">const</span> Dugum *bas, <span class="type">size_t</span> n) {
+    <span class="kontrol">const</span> Dugum *p = bas;
+    <span class="kontrol">for</span> (<span class="type">size_t</span> i = <span class="num">0</span>; i &lt; n &amp;&amp; p != <span class="kw">NULL</span>; i++) {
+        p = p-&gt;sonraki;
+    }
+    <span class="kontrol">return</span> p;
+}</code></pre>
+</div>
+</div>
+<p><code>do-while</code> kullanımı burada bilinçlidir: ilk düğüm de yazılmalıdır. Koşul, başa
+dönüldüğünde sonlanır. Boş liste ayrıca denetlenir; aksi hâlde ilk erişim geçersiz olur.</p>
+
+</section>
+<section id="konu-4">
+<h2>4. Kuyruk Gerçeklemesi</h2>
+
+<p>Baş ve son işaretçileri birlikte tutulduğunda, çift yönlü liste O(1) kuyruk gerçeklemesi sunar:
+sondan ekle, baştan çıkar. Tek yönlü listede sondan ekleme O(n) olurdu; bu yüzden kuyruk için çift
+yönlü liste tercih edilir. <a href="../dipnotlar.html#dn-15" class="footnote-ref" id="ref-dn-15">[15]</a></p>
+<figure id="sekil-4-3">
+<img src="../gorseller/sekil_4_3.svg" alt="Çift yönlü kuyruk." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.3.</strong> Baş ve son işaretçileriyle sondan ekleme ve baştan çıkarma.</figcaption>
+</figure>
+<div class="kod-blok" id="kuyruk">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kuyruk.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57</div>
+<pre><code><span class="kw">#include &lt;stdio.h&gt;</span>
+<span class="kw">#include &lt;stdlib.h&gt;</span>
+
+<span class="kontrol">typedef</span> <span class="kontrol">struct</span> Dugum {
+    <span class="type">int</span> veri;
+    <span class="kontrol">struct</span> Dugum *onceki;
+    <span class="kontrol">struct</span> Dugum *sonraki;
+} Dugum;
+
+<span class="kontrol">typedef</span> <span class="kontrol">struct</span> {
+    Dugum *bas;
+    Dugum *son;
+    <span class="type">size_t</span> boyut;
+} Kuyruk;
+
+<span class="type">void</span> kuyruk_baslat(Kuyruk *k) {
+    k-&gt;bas = <span class="kw">NULL</span>;
+    k-&gt;son = <span class="kw">NULL</span>;
+    k-&gt;boyut = <span class="num">0</span>;
+}
+
+<span class="type">int</span> kuyruk_ekle(Kuyruk *k, <span class="type">int</span> veri) {
+    Dugum *yeni = <span class="fn">malloc</span>(<span class="kontrol">sizeof</span> *yeni);
+    <span class="kontrol">if</span> (yeni == <span class="kw">NULL</span>) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    yeni-&gt;veri = veri;
+    yeni-&gt;sonraki = <span class="kw">NULL</span>;
+    yeni-&gt;onceki = k-&gt;son;
+
+    <span class="kontrol">if</span> (k-&gt;son != <span class="kw">NULL</span>) {
+        k-&gt;son-&gt;sonraki = yeni;
+    } <span class="kontrol">else</span> {
+        k-&gt;bas = yeni;
+    }
+    k-&gt;son = yeni;
+    k-&gt;boyut++;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="type">int</span> kuyruk_cikar(Kuyruk *k, <span class="type">int</span> *cikti) {
+    <span class="kontrol">if</span> (k-&gt;bas == <span class="kw">NULL</span>) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    Dugum *hedef = k-&gt;bas;
+    *cikti = hedef-&gt;veri;
+    k-&gt;bas = hedef-&gt;sonraki;
+
+    <span class="kontrol">if</span> (k-&gt;bas != <span class="kw">NULL</span>) {
+        k-&gt;bas-&gt;onceki = <span class="kw">NULL</span>;
+    } <span class="kontrol">else</span> {
+        k-&gt;son = <span class="kw">NULL</span>;
+    }
+    <span class="fn">free</span>(hedef);
+    k-&gt;boyut--;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-5">
+<h2>5. Bellek ve Hata Maliyeti</h2>
+
+<p>Çift yönlü düğüm, tek yönlüye göre bir işaretçi fazla bellek kullanır. 64 bit sistemde bu,
+düğüm başına 8 bayt demektir; milyonlarca düğümde ciddi bir fark oluşturur. Buna karşılık geriye
+yürüme ve O(1) silme kazancı, çoğu uygulamada bu maliyeti karşılar.</p>
+<p>Hata yüzeyi de büyür: her ekleme ve silmede iki bağlantı güncellenir. Bu yüzden testlerde
+değişmez denetimi yapan bir doğrulama işlevi bulundurmak faydalıdır: ileri ve geri yürüyüşün aynı
+diziyi vermesi, listenin tutarlı olduğunu gösterir.</p>
+<div class="kod-blok" id="tutarlilik">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tutarlilik.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27</div>
+<pre><code><span class="kw">#include &lt;stddef.h&gt;</span>
+
+<span class="kontrol">typedef</span> <span class="kontrol">struct</span> Dugum {
+    <span class="type">int</span> veri;
+    <span class="kontrol">struct</span> Dugum *onceki;
+    <span class="kontrol">struct</span> Dugum *sonraki;
+} Dugum;
+
+<span class="com">/* Degismez denetimi: ileri ve geri yuruyus ayni olmali */</span>
+<span class="type">int</span> liste_tutarli(<span class="kontrol">const</span> Dugum *bas, <span class="kontrol">const</span> Dugum *son) {
+    <span class="type">size_t</span> ileri = <span class="num">0</span>;
+    <span class="kontrol">for</span> (<span class="kontrol">const</span> Dugum *p = bas; p != <span class="kw">NULL</span>; p = p-&gt;sonraki) {
+        <span class="kontrol">if</span> (p-&gt;sonraki != <span class="kw">NULL</span> &amp;&amp; p-&gt;sonraki-&gt;onceki != p) {
+            <span class="kontrol">return</span> <span class="num">0</span>;
+        }
+        ileri++;
+    }
+
+    <span class="type">size_t</span> geri = <span class="num">0</span>;
+    <span class="kontrol">for</span> (<span class="kontrol">const</span> Dugum *p = son; p != <span class="kw">NULL</span>; p = p-&gt;onceki) {
+        <span class="kontrol">if</span> (p-&gt;onceki != <span class="kw">NULL</span> &amp;&amp; p-&gt;onceki-&gt;sonraki != p) {
+            <span class="kontrol">return</span> <span class="num">0</span>;
+        }
+        geri++;
+    }
+    <span class="kontrol">return</span> ileri == geri;
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Bağlantı güncellemelerini her zaman “önce yeni düğümün alanları, sonra komşuların alanları”
+sırasıyla yazın. Bu sıra, geçici işaretçi gereksinimini azaltır ve hata ayıklamayı kolaylaştırır.</p>
+
+</div>
+
+</section>
+<section id="konu-6">
+<h2>6. Ne Zaman Hangisi?</h2>
+
+<p>Tek yönlü liste: yalnızca ileri yürüme gerekiyorsa, bellek önemliyse ve silme seyrekse. Çift
+yönlü liste: geriye yürüme, O(1) silme veya kuyruk gerçeklemesi gerekiyorsa. Dairesel liste:
+dönüşümlü işler, tamponlar ve oyun sıraları için.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Müzik çalar sırası</p>
+
+<p>Bir müzik çalarda “sonraki” ve “önceki” düğmeleri, çalma listesinin iki yönlü olmasını gerektirir.
+Ayrıca liste sonuna gelindiğinde başa dönmelidir. Ekip tek yönlü listeyle başlar; “önceki” düğmesi
+için listeyi baştan taramak zorunda kalır.</p>
+<p>Çift yönlü dairesel listeye geçiş, iki düğmeyi de O(1) yapar ve sona gelince başa dönüşü doğal
+kılar. Bellek maliyeti artar ama kullanıcı deneyimi belirgin biçimde iyileşir.
+<a href="../dipnotlar.html#dn-16" class="footnote-ref" id="ref-dn-16">[16]</a></p>
+
+</div>
+<p>Liste türleri, aynı fikrin farklı dengeleridir. Hangi bağlantıların tutulacağı, hangi işlemlerin
+hızlı olacağını belirler.</p>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Josephus Problemi ve Dairesel Yürüyüş</h2>
+
+<p>Dairesel listenin klasik uygulaması Josephus problemidir. n kişi bir çemberde durur; bir kişiden
+başlanır ve her k adımda bir kişi çemberden çıkarılır. Sayım, çıkarılan kişinin bir sonrasından devam
+eder. Son kalan kişi belirlenir. Problem, MS 1. yüzyılda Flavius Josephus'un anlattığı tarihî olaydan
+adını alır; 41 kişi ve 3'lük sayımla son kalan 31. kişidir. Dairesel bağlı liste, bu problemi doğrudan
+modeller: son düğümün <code>sonraki</code> işaretçisi ilk düğümü gösterir, yani çember kapanır.</p>
+
+<p>Dizi ile çözmek de mümkündür ama her çıkarma sonrası elemanları kaydırmak gerekir; n kişi için
+toplam maliyet O(n²) olur. Dairesel listede çıkarma, işaretçi atlamasıyla O(1) sürer; toplam maliyet
+O(n·k) olur ve k sabitse O(n)'e iner. Bu, dairesel listenin neden hâlâ öğretildiğinin somut yanıtıdır:
+silmenin ortada O(1) olması, sayım döngüsüyle birleştiğinde kareli maliyeti doğrusala indirir.</p>
+
+<h3>7.1 Çemberi kurmak ve saymak</h3>
+
+<p>Aşağıdaki program, çemberi dairesel bir liste olarak kurar ve eliminasyon sırasını yazar. Basitlik
+için Python'un <code>deque</code> yapısı kullanılır; <code>rotate(-(k-1))</code> çağrısı, sayımı k-1
+adım ilerletip çıkarılacak kişiyi başa getirir. Aynı işlem, elle yazılmış dairesel listede işaretçi
+atlamasıyla yapılır; <code>deque</code> sürümü davranışı birebir korur.</p>
+
+<div class="kod-blok" id="josephus_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">josephus.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="com"># josephus.py - dairesel sayimla eliminasyon</span>
+<span class="kontrol">from</span> collections <span class="kontrol">import</span> deque
+
+<span class="kontrol">def</span> <span class="fn">josephus</span>(isimler, k):
+    cember = deque(isimler)
+    sira = []
+    <span class="kontrol">while</span> <span class="fn">len</span>(cember) &gt; <span class="num">1</span>:
+        cember.<span class="fn">rotate</span>(-(k - <span class="num">1</span>))
+        sira.<span class="fn">append</span>(cember.<span class="fn">popleft</span>())
+    <span class="kontrol">return</span> sira, cember[<span class="num">0</span>]
+
+kisiler = [<span class="str">"Ali"</span>, <span class="str">"Ayşe"</span>, <span class="str">"Burak"</span>, <span class="str">"Ceren"</span>, <span class="str">"Deniz"</span>,
+           <span class="str">"Emre"</span>, <span class="str">"Fatma"</span>, <span class="str">"Gökhan"</span>, <span class="str">"Hale"</span>]
+sira, kalan = <span class="fn">josephus</span>(kisiler, <span class="num">3</span>)
+print(<span class="str">"çıkış sırası:"</span>, <span class="str">" -&gt; "</span>.<span class="fn">join</span>(sira))
+print(<span class="str">"kalan:"</span>, kalan)
+
+sayilar = <span class="fn">list</span>(<span class="fn">range</span>(<span class="num">1</span>, <span class="num">42</span>))
+_, son = <span class="fn">josephus</span>(sayilar, <span class="num">3</span>)
+print(<span class="str">"41 kişi, k=3 -&gt; hayatta kalan:"</span>, son)</code></pre>
+</div>
+</div>
+
+<div class="kod-blok" id="josephus_cikti">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">çıktı</span>
+<span class="ide-dil">Konsol</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code>çıkış sırası: Ceren -&gt; Fatma -&gt; Ali -&gt; Gökhan -&gt; Deniz -&gt; Burak -&gt; Hale -&gt; Emre
+kalan: Ayşe
+41 kişi, k=3 -&gt; hayatta kalan: 31</code></pre>
+</div>
+</div>
+
+<p>Dokuz kişilik çemberde ilk çıkan Ceren'dir: Ali'den başlanıp üç sayılır (Ali, Ayşe, Burak), sonra
+Ceren'e gelinir. Çıktı, bu sayımın doğru ilerlediğini gösterir. Tarihî problemde 41 kişi ve k=3 için
+kalan 31'dir; kod bu değeri üretiyorsa sayım mantığı doğrudur. Bu tür bilinen bir test değeri, dairesel
+liste uygulamasını doğrulamanın en hızlı yoludur.</p>
+
+<p>Dikkat edilmesi gereken nokta, sayımın nereden başladığıdır. "Her k adımda bir kişi çıkar"
+ifadesi iki farklı yorumu barındırır: çıkarılan kişi de sayıma dâhil edilir mi? Josephus'un tarihî
+anlatımında edilir ve ilk çıkan k. kişidir. Uygulamada <code>rotate(-(k-1))</code> bu yorumu verir.
+<code>rotate(-k)</code> yazmak bir kişi kaydırır ve tüm sonuç değişir. Bu yüzden sözleşmeyi test
+değeriyle sabitlemek şarttır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: boş çemberde döngü</p>
+<p><code>while len(cember) &gt; 1</code> koşulu doğrudur; <code>while cember</code> yazarsanız son kişi
+de çıkarılır ve dönüş değeri boş kalır. Ayrıca k = 0 veya negatifse <code>rotate</code> anlamsız
+davranır; k'nın 1'den büyük olduğunu doğrulayın. Dairesel bağlı listede ise tek düğümlü çemberde
+<code>sonraki</code> işaretçisi kendini gösterir; silme sırasında bu işaretçiyi güncellemeyi unutmak
+sonsuz döngüye yol açar.</p>
+</div>
+</section>
+
+<section id="konu-8">
+<h2>8. LRU Önbelleği: Karma Tablo ve Çift Yönlü Liste</h2>
+
+<p>En son kullanılan (LRU, least recently used) önbellek, sabit kapasiteli bir depodur. Kapasite
+dolduğunda en uzun süredir erişilmeyen kayıt atılır. İki işlem gerekir: anahtarla kayda O(1) erişim
+ve kaydı "en yeni" konumuna taşıma. Tek bir veri yapısıyla ikisini birden sağlamak zordur; çözüm
+iki yapıyı birleştirmektir.</p>
+
+<p>Karma tablo, anahtardan düğüme O(1) erişim verir. Çift yönlü liste, düğümleri kullanım sırasına
+göre tutar: baş en yeni, son en eski. Bir kayda erişildiğinde düğüm listeden koparılıp başa taşınır;
+bu, işaretçi güncellemesiyle O(1) sürer. Kapasite aşıldığında sondaki düğüm hem listeden hem karma
+tablodan silinir. İki yapı aynı düğüm nesnelerini paylaşır; bu yüzden bellek iki katına çıkmaz.</p>
+
+<h3>8.1 Python'da gerçekleme</h3>
+
+<p>Python'un <code>OrderedDict</code> sınıfı tam olarak bu birleşimi sunar: anahtar araması karma
+tablo hızındadır ve <code>move_to_end</code> çağrısı çift yönlü liste bağlarını O(1) günceller.
+Aşağıdaki sınıf, dört kayıtlık bir önbellekte plaka sorgularını izler.</p>
+
+<div class="kod-blok" id="lru_onbellek_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">lru_onbellek.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</div>
+<pre><code><span class="com"># lru_onbellek.py - sabit kapasiteli LRU onbellegi</span>
+<span class="kontrol">from</span> collections <span class="kontrol">import</span> OrderedDict
+
+<span class="kontrol">class</span> <span class="type">LRU</span>:
+    <span class="kontrol">def</span> <span class="fn">__init__</span>(self, kapasite):
+        self.kapasite = kapasite
+        self.veri = <span class="type">OrderedDict</span>()
+
+    <span class="kontrol">def</span> <span class="fn">al</span>(self, anahtar):
+        <span class="kontrol">if</span> anahtar <span class="kontrol">not</span> <span class="kontrol">in</span> self.veri:
+            <span class="kontrol">return</span> <span class="kw">None</span>
+        self.veri.<span class="fn">move_to_end</span>(anahtar)
+        <span class="kontrol">return</span> self.veri[anahtar]
+
+    <span class="kontrol">def</span> <span class="fn">koy</span>(self, anahtar, deger):
+        <span class="kontrol">if</span> anahtar <span class="kontrol">in</span> self.veri:
+            self.veri.<span class="fn">move_to_end</span>(anahtar)
+        self.veri[anahtar] = deger
+        <span class="kontrol">if</span> <span class="fn">len</span>(self.veri) &gt; self.kapasite:
+            atilan, _ = self.veri.<span class="fn">popitem</span>(last=<span class="kw">False</span>)
+            print(<span class="str">f"  atıldı: {atilan}"</span>)
+
+    <span class="kontrol">def</span> <span class="fn">durum</span>(self):
+        <span class="kontrol">return</span> <span class="str">" &lt;- "</span>.<span class="fn">join</span>(self.veri.<span class="fn">keys</span>())
+
+onbellek = <span class="type">LRU</span>(<span class="num">4</span>)
+<span class="kontrol">for</span> plaka, sehir <span class="kontrol">in</span> [(<span class="str">"34 ABC"</span>, <span class="str">"İstanbul"</span>), (<span class="str">"06 DEF"</span>, <span class="str">"Ankara"</span>),
+                       (<span class="str">"35 GHI"</span>, <span class="str">"İzmir"</span>), (<span class="str">"16 JKL"</span>, <span class="str">"Bursa"</span>)]:
+    onbellek.<span class="fn">koy</span>(plaka, sehir)
+print(<span class="str">"başlangıç:"</span>, onbellek.<span class="fn">durum</span>())
+
+print(<span class="str">"34 ABC -&gt;"</span>, onbellek.<span class="fn">al</span>(<span class="str">"34 ABC"</span>))
+print(<span class="str">"erişim sonrası:"</span>, onbellek.<span class="fn">durum</span>())
+onbellek.<span class="fn">koy</span>(<span class="str">"41 MNO"</span>, <span class="str">"Kocaeli"</span>)
+print(<span class="str">"yeni kayıt sonrası:"</span>, onbellek.<span class="fn">durum</span>())</code></pre>
+</div>
+</div>
+
+<div class="kod-blok" id="lru_cikti">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">çıktı</span>
+<span class="ide-dil">Konsol</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>başlangıç: 16 JKL &lt;- 35 GHI &lt;- 06 DEF &lt;- 34 ABC
+34 ABC -&gt; İstanbul
+erişim sonrası: 34 ABC &lt;- 16 JKL &lt;- 35 GHI &lt;- 06 DEF
+  atıldı: 06 DEF
+yeni kayıt sonrası: 41 MNO &lt;- 34 ABC &lt;- 16 JKL &lt;- 35 GHI</code></pre>
+</div>
+</div>
+
+<p>Başlangıçta en yeni kayıt Bursa'dır ve listenin başındadır. "34 ABC" sorgusu onu başa taşır; artık
+en eski kayıt "06 DEF" olur. Beşinci kayıt eklendiğinde kapasite aşıldığı için "06 DEF" atılır. Çıktı,
+LRU politikasının tam olarak uygulandığını gösterir: erişim sırası, atma kararını belirler.</p>
+
+<p>Gerçek sistemlerde bu yapı iki ek sorunla karşılaşır. Birincisi, eşzamanlı erişim: iki iş parçacığı
+aynı anda taşıma yaparsa liste bağları bozulur, kilit gerekir. İkincisi, önbellek kirlenmesi: tek
+seferlik büyük bir tarama, tüm sıcak kayıtları atar. Çözüm, tarama kayıtlarını ayrı bir bölüme koymak
+veya sıklık bilgisi ekleyerek LRU'yu LFU ile harmanlamaktır.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kapasite seçimi</p>
+<p>Kapasiteyi bellek bütçesinden hesaplayın: kayıt başına yaklaşık bayt × kapasite, ayrılan bütçeyi
+aşmamalı. Çok küçük kapasite isabetsizliği artırır, çok büyük kapasite boşa bellek tutar. Erişim
+günlüğünden isabet oranını ölçün; yüzde 90 isabet için gereken kapasite, çoğu uygulamada toplam
+çalışma kümesinin iki-üç katıdır. Ölçmeden kapasite seçmek, ya yavaş ya israf bir sistem üretir.</p>
+</div>
+</section>
+
+<section id="konu-9">
+<h2>9. İki Listeyi Birleştirme ve Kararlı Bölümleme</h2>
+
+<p>Çift yönlü listelerin pratikte en sık kullanıldığı yer, iki listeyi O(1) ek bellek ile birleştirmektir.
+Aynı iş diziyle yapıldığında yeni bir dizi ayırıp tüm elemanları kopyalamak gerekir; maliyet O(n+m).
+Bağlı listede ise son düğümün <code>sonraki</code> işaretçisi diğer listenin başına bağlanır ve
+işlem biter. Bu, "birleştirme" işleminin neden bağlı listede bedava olduğunun en net örneğidir.</p>
+
+<p>Birleştirme sırasında dikkat edilmesi gereken üç ayrıntı vardır. Birincisi, listelerden biri boşsa
+diğeri olduğu gibi döndürülmelidir. İkincisi, çift yönlü listede yalnızca <code>sonraki</code>
+bağını kurmak yetmez; ikinci listenin baş düğümünün <code>onceki</code> işaretçisi de birinci listenin
+sonuna bağlanmalıdır. Üçüncüsü, sentinel (sahte düğüm) kullanılıyorsa sentinel bağları güncellenmelidir.
+Bu üçünden biri atlanırsa liste ileri yönde doğru, geri yönde bozuk olur; hata yalnızca geriye
+gezinmede ortaya çıkar.</p>
+
+<h3>9.1 Kararlı bölümleme</h3>
+
+<p>Kararlı bölümleme, bir listeyi bir ölçüte göre ikiye ayırırken elemanların göreli sırasını korur.
+Örneğin bir görev listesini "süresi dolmuş" ve "devam eden" olarak ayırırken her grupta özgün sıra
+korunmalıdır. Dizi üzerinde bu iş iki işaretçiyle O(n) sürer ama yerinde yapıldığında kararlılık
+bozulabilir. Bağlı listede ise iki ayrı kuyruk kurup düğümleri sırayla sonlarına eklemek hem O(n)
+hem kararlıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.1 Liste birleştirme ve bölümleme maliyetleri</caption>
+<thead><tr><th>İşlem</th><th>Dizi</th><th>Bağlı liste</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td>Birleştirme</td><td>O(n + m)</td><td>O(1)</td><td>Yalnızca işaretçi bağlama</td></tr>
+<tr><td>Kararlı bölümleme</td><td>O(n), ek O(n)</td><td>O(n), ek O(1)</td><td>Düğüm taşımadan</td></tr>
+<tr><td>Ortadan bölme</td><td>O(n)</td><td>O(n)</td><td>Yavaş/hızlı işaretçi</td></tr>
+<tr><td>Ters çevirme</td><td>O(n)</td><td>O(n)</td><td>Listede ek bellek yok</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Kararlı bölümlemenin tipik kullanımı, bir iş kuyruğunu öncelik ve geliş sırasına göre ikiye
+ayırmaktır. İki baş ve iki son işaretçisi tutulur; her düğüm ölçüte göre uygun kuyruğun sonuna
+eklenir. Sonunda iki kuyruk birleştirilir. Toplam iş tek geçiştir; her düğüm bir kez ziyaret edilir
+ve bir kez bağlanır. Ek bellek yalnızca dört işaretçidir, yani O(1).</p>
+
+<p>Bu teknik, hızlı sıralamanın bağlı liste sürümünde de kullanılır: pivot seçilir, liste üç parçaya
+(küçük, eşit, büyük) kararlı biçimde bölünür ve parçalar özyinelemeli sıralanır. Dizi sürümünde
+bölümleme yerinde ve kararsızdır; bağlı listede kararlı ve ek bellek gerektirmeyen bir bölümleme
+mümkündür. Bu, aynı algoritmanın veri yapısına göre nasıl farklı özellikler kazandığının iyi bir
+örneğidir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: birleştirmede kuyruk işaretçisini güncellememek</p>
+<p>İki listeyi birleştirdikten sonra birleşik listenin <code>son</code> işaretçisi ikinci listenin
+sonunu göstermelidir. Birinci listenin eski sonunu göstermeye devam ederse sona ekleme yanlış yere
+yazılır ve liste kopar. Ayrıca aynı listeyi kendisiyle birleştirmeye çalışmak (<code>a + a</code>)
+sonsuz döngü üretir; birleştirme fonksiyonunun başında <code>if a is b: return</code> koruması
+koyun. Bu iki hata da birim testlerde kolayca yakalanır: birleştirme sonrası liste uzunluğu n+m
+olmalı ve geriye gezinme baştan sona kesintisiz çalışmalıdır.</p>
+</div>
+</section>
+
+<section id="konu-10">
+<h2>10. XOR Bağlı Liste: Tek Alanda İki Yön</h2>
+<p>Çift yönlü bağlı listenin bedeli, düğüm başına iki işaretçidir. 64 bitlik bir sistemde
+<code>prev</code> ve <code>next</code> toplam 16 bayt, dört baytlık bir tamsayı yüküyle birlikte
+düğüm 24 bayta yuvarlanır. Bir milyon düğümde bu 24 MB eder; bunun 16 MB'ı yalnızca yön
+bilgisidir. Yön bilgisini tek sözcüğe sığdırmak mümkündür: her düğümde
+<code>npx = prev XOR next</code> saklanır. Bir düğümün adresini ve bir komşusunun adresini
+biliyorsanız diğerini tek XOR ile bulursunuz: <code>next = npx XOR prev</code>. Bu yapıya
+<em>XOR bağlı liste</em> denir.</p>
+<p>Fikir, aynı sözcükte iki adresi birbirine karıştırmaktır. XOR'un kendi kendini tersine
+çevirme özelliği sayesinde bilgi kaybolmaz: <code>(a XOR b) XOR a = b</code>. Gezinme bu yüzden
+her zaman bir çift gerektirir: "nereden geldim" ve "neredeyim". İleri gitmek için
+<code>npx</code> ile önceki adres XOR'lanır; geri gitmek için aynı <code>npx</code> sonraki
+adresle XOR'lanır. Tek başına bir düğüm işaretçisi, hangi yöne gidileceğini söylemez; yön
+bilgisi gezinme durumunun, yani çağıranın belleğindedir.</p>
+
+<h3>Bellek kazancı ve önbellek etkisi</h3>
+<p>Düğüm 16 bayta iner: 8 bayt <code>npx</code>, 4 bayt yük, 4 bayt dolgu. Bir milyon düğümde
+tasarruf 8 MB, yani yüzde 33'tür. Kazanç yalnızca toplam bellekle sınırlı değildir: 64 baytlık
+bir önbellek satırına 24 baytlık düğümden iki, 16 baytlık düğümden dört tane sığar. Sıralı
+gezinmede bu, bellek gecikmesini yarıya indirir. Buna karşılık her adımda bir XOR işlemi ve
+iki adres karşılaştırması gerekir; işlemci bunları bir saat çevriminde yapar, dolayısıyla
+aritmetik maliyet bellek kazancının yanında görünmez.</p>
+<p>Yöntemin bedeli, işaretçi aritmetiğine bağımlılıktır. XOR, adreslerin tamsayı değerleri
+üzerinde tanımlıdır; C'de <code>uintptr_t</code> dönüşümü gerekir ve standart, dönüşümün
+değer koruyacağını garanti etmez. Daha önemlisi, adresi değişen düğümlerde <code>npx</code>
+geçersizleşir. Çöp toplayıcı düğümleri taşıyorsa (compacting GC), taşınan her düğümün
+<code>npx</code> alanı yeniden hesaplanmalıdır; bu yüzden yöntem çöp toplayıcılı dillerde
+pratik değildir. Python ve Java gibi dillerde işaretçi adresi alınamadığı için yapı yalnızca
+benzetimle gösterilebilir; aşağıdaki örnek bunu yapar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.2 — Çift yönlü ve XOR bağlı liste</caption>
+<thead><tr><th>Ölçüt</th><th>Çift yönlü</th><th>XOR bağlı</th></tr></thead>
+<tbody>
+<tr><td>Düğüm boyu (64 bit)</td><td>24 bayt</td><td>16 bayt</td></tr>
+<tr><td>1 milyon düğüm</td><td>24 MB</td><td>16 MB</td></tr>
+<tr><td>İleri gezinme</td><td>O(n), tek işaretçi</td><td>O(n), çift adres</td></tr>
+<tr><td>Geri gezinme</td><td>O(n), tek işaretçi</td><td>O(n), çift adres</td></tr>
+<tr><td>Bilinen düğümün ardına ekleme</td><td>O(1), 4 işaretçi</td><td>O(1), 3 işaretçi</td></tr>
+<tr><td>Hata ayıklama</td><td>Kolay</td><td>Zor; adres çifti gerekir</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Aşağıdaki benzetim, adresleri 1000'den başlayıp 16'şar artan tamsayılar olarak modeller.
+Gerçek uygulamada bu adresler <code>malloc</code> veya arena ayırıcısından gelir; algoritma
+aynıdır. Kurulum iki geçişte yapılır: önce adresler ayrılır, sonra her düğümün
+<code>npx</code> değeri komşularının adresleri XOR'lanarak yazılır. İleri ve geri gezinme,
+aynı düğüm dizisini farklı başlangıç çiftleriyle okur.</p>
+
+<div class="kod-blok" id="xor_liste_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">xor_liste.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39</div>
+<pre><code><span class="com"># xor_liste.py — tek alanda iki yön: npx = onceki ^ sonraki</span>
+dugumler = {}
+
+
+<span class="kw">def</span> <span class="fn">kur</span>(veriler):
+    adresler = [<span class="num">1000</span> + <span class="num">16</span> * i <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(veriler))]
+    <span class="kw">for</span> i, veri <span class="kw">in</span> <span class="fn">enumerate</span>(veriler):
+        onceki = adresler[i - <span class="num">1</span>] <span class="kw">if</span> i &gt; <span class="num">0</span> <span class="kw">else</span> <span class="num">0</span>
+        sonraki = adresler[i + <span class="num">1</span>] <span class="kw">if</span> i + <span class="num">1</span> &lt; <span class="fn">len</span>(veriler) <span class="kw">else</span> <span class="num">0</span>
+        dugumler[adresler[i]] = (veri, onceki ^ sonraki)
+    <span class="kontrol">return</span> adresler[<span class="num">0</span>], adresler[-<span class="num">1</span>]
+
+
+<span class="kw">def</span> <span class="fn">ileri</span>(bas):
+    onceki, simdi = <span class="num">0</span>, bas
+    <span class="kw">while</span> simdi:
+        veri, npx = dugumler[simdi]
+        <span class="kw">yield</span> veri
+        onceki, simdi = simdi, npx ^ onceki
+
+
+<span class="kw">def</span> <span class="fn">geri</span>(son):
+    sonraki, simdi = <span class="num">0</span>, son
+    <span class="kw">while</span> simdi:
+        veri, npx = dugumler[simdi]
+        <span class="kw">yield</span> veri
+        sonraki, simdi = simdi, npx ^ sonraki
+
+
+duraklar = [<span class="str">"Kızılay"</span>, <span class="str">"Sıhhiye"</span>, <span class="str">"Ulus"</span>, <span class="str">"Gar"</span>, <span class="str">"Tandoğan"</span>, <span class="str">"Eryaman"</span>]
+bas, son = kur(duraklar)
+<span class="fn">print</span>(<span class="str">"ileri :"</span>, <span class="str">" -&gt; "</span>.<span class="fn">join</span>(ileri(bas)))
+<span class="fn">print</span>(<span class="str">"geri  :"</span>, <span class="str">" -&gt; "</span>.<span class="fn">join</span>(geri(son)))
+<span class="fn">print</span>(<span class="str">"düğüm sayısı:"</span>, <span class="fn">len</span>(dugumler))
+
+n = <span class="num">1</span>_000_000
+<span class="fn">print</span>(<span class="str">"çift yönlü düğüm: %d MB"</span> % (n * <span class="num">24</span> // <span class="num">1</span>_000_000))
+<span class="fn">print</span>(<span class="str">"XOR düğüm       : %d MB"</span> % (n * <span class="num">16</span> // <span class="num">1</span>_000_000))
+<span class="fn">print</span>(<span class="str">"tasarruf        : %d MB"</span> % (n * <span class="num">8</span> // <span class="num">1</span>_000_000))</code></pre>
+</div>
+</div>
+
+<p>Çıktıda ileri gezinme Kızılay'dan Eryaman'a, geri gezinme aynı durakları ters sırada
+listeler. İki yön de aynı altı düğümü okur; fark yalnızca başlangıç adresi ve "önceki" kabul
+edilen değerdir. Bellek satırları, bir milyon düğüm için 24 MB ile 16 MB arasındaki farkı
+gösterir. Son üç satır, tasarrufun 8 MB olduğunu ve bunun yüzde 33'e karşılık geldiğini
+doğrular.</p>
+<p>Dikkat edilmesi gereken nokta, geri gezinmenin son düğümden başlamasıdır. XOR listesinde
+"son" işaretçisi ayrıca tutulmuyorsa geri gitmek için önce ileri gezinip sona ulaşmak gerekir;
+bu da <code>O(n)</code> ek maliyet demektir. Çoğu uygulama bu yüzden baş ve son işaretçilerini
+birlikte saklar; iki işaretçi yalnızca 16 bayt ekler, bir milyon düğümde tasarruf yine 8 MB'a
+yakın kalır. Tasarruf, düğüm sayısı arttıkça anlamlı hâle gelir; on bin düğümlük
+bir listede 80 KB için karmaşıklığı artırmak genellikle akıllıca değildir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Gezinme sırasında "önceki" adresi güncellemeyi unutmak, aynı düğümün sonsuza kadar
+okunmasına yol açar; her adımda <code>onceki, simdi = simdi, npx ^ onceki</code> ataması
+birlikte yapılmalıdır. İkinci hata, ekleme sırasında komşuların <code>npx</code> alanlarını
+güncellememektir: yeni düğümün adresi iki komşunun da XOR değerine girmelidir, yoksa gezinme
+o noktada kopar. Üçüncü hata, yöntemi çöp toplayıcılı bir dilde gerçek işaretçilerle
+uygulamaya çalışmaktır; nesneler taşındığında XOR değerleri bozulur. Dördüncü hata, boş
+listeyi tek düğümlü listeden ayırmamaktır: tek düğümde <code>npx</code> sıfırdır ve hem ileri
+hem geri gezinme aynı anda sonlanmalıdır.</p>
+</div>
+
+<h3>Sık sorulan sorular</h3>
+<p><strong>XOR listesi gerçekten daha hızlı mı?</strong> Yalnızca bellek taşıyan iş yüklerinde.
+Düğüm küçüldüğü için önbellek satırına daha çok düğüm sığar; büyük listelerde gezinme yüzde
+10-25 hızlanabilir. Küçük listelerde XOR aritmetiği ve adres çifti yönetimi kazancı yer.
+Ölçüm yapmadan bu takası kabul etmeyin.</p>
+<p><strong>Tek yönlü listeden ne zaman üstündür?</strong> Hem ileri hem geri gezinme
+gerekiyorsa ve bellek sıkıysa. Gömülü bir cihazda 200.000 kayıtlık günlük tamponu, çift yönlü
+listede 4,8 MB, XOR listesinde 3,2 MB tutar. Geri gezinme seyrek kullanılıyorsa tek yönlü liste
+artı bir yığın daha basit bir çözümdür.</p>
+<p><strong>Python veya Java'da kullanılabilir mi?</strong> Doğrudan hayır; bu diller adres
+değeri vermez, nesneleri taşıyabilir. Bu dillerde çift yönlü liste veya <code>deque</code>
+tercih edilir, XOR yapısı yalnızca öğretim amacıyla benzetilir. C, C++ ve Rust'ta ise arena
+ayırıcısıyla birlikte kullanıldığında kararlı adresler elde edilir.</p>
+</section>
+
+
+<section id="konu-11">
+<h2>11. Toplu (Unrolled) Bağlı Liste: Düğüm İçinde Dizi</h2>
+<p>Bağlı listenin zayıf noktası, düğümlerin bellekte dağınık durmasıdır. Bir milyon düğümlü
+listeyi baştan sona gezmek, her düğümde yeni bir önbellek satırı yüklemek demektir. Önbellek
+hatası ortalama 100 nanosaniye sürerse, gezinme yalnızca bellek gecikmesi yüzünden 0,1 saniye
+alır; oysa aynı milyon tamsayı bitişik bir dizide 62.500 önbellek satırına sığar ve donanım
+öngörüsü sayesinde bu satırlar peşin yüklenir. <em>Toplu bağlı liste</em> (unrolled linked list)
+bu iki uç arasında bir denge kurar: her düğüm tek bir kayıt değil, küçük bir dizi tutar.</p>
+<p>Bir blok, <code>B</code> elemana kadar yer, bir sayaç ve sonraki bloğun işaretçisini taşır.
+<code>B = 64</code> seçildiğinde bir milyon eleman 15.625 blok eder; yani işaretçi takibi
+15.625'e iner, geri kalan iş bitişik dizilerde yapılır. Arama, bloklar arasında ilerler ve her
+bloğun içinde ikili arama yapar. Bloklar sıralı tutuluyorsa maliyet
+<code>O(n/B + log B)</code> olur: blok sayısı kadar önbellek hatası, blok içinde ise birkaç
+karşılaştırma.</p>
+
+<h3>Ekleme, bölme ve birleştirme</h3>
+<p>Ekleme önce doğru bloğu bulur, sonra elemanı blok içinde kaydırır. Kaydırma maliyeti
+<code>O(B)</code>'dir; <code>B</code> küçük olduğu için bu, birkaç düzine bellek taşıması
+demektir. Blok kapasiteyi aşarsa ikiye bölünür: elemanların yarısı yeni bloğa taşınır, bağlantı
+güncellenir. Bölme, blokları yarı dolu bırakır; bu yüzden ortalama doluluk yüzde 69 civarında
+oturur. Silme sonrası blok çok seyrekleşirse komşusuyla birleştirilir. Birleştirme ve bölme
+eşiklerini aynı değere koymak, sınırda salınım (thrashing) üretir; bölme eşiği kapasite,
+birleştirme eşiği kapasitenin dörtte biri olmalıdır.</p>
+<p>Toplu liste, sıralı arama dışında akış (stream) işlemede de iyidir. Bir dosyadan okunan
+kayıtlar bloklara doldurulur, dolan blok zincire eklenir; tüketici blokları sırayla işler.
+Böylece hem dinamik büyüme korunur hem de bellek erişimi büyük ölçüde sıralı kalır. Aynı
+tasarım, veritabanı sayfa tamponlarında ve günlük (log) yapılarında karşımıza çıkar: sayfa,
+aslında bir toplu liste bloğudur.</p>
+
+<h3>Bellek hesabı</h3>
+<p>64 tamsayılık bir blok şu alanları taşır: 8 bayt sonraki işaretçisi, 4 bayt sayaç, 4 bayt
+dolgu ve 64 × 4 = 256 bayt veri; toplam 272 bayt. Eleman başına maliyet 4,25 bayttır. Klasik
+bağlı listede düğüm 24 bayt olduğu için aynı 64 eleman 1.536 bayt tutar; toplu liste 5,6 kat
+daha az yer kaplar. Üstelik 272 baytlık blok dört önbellek satırına sığar ve ikili arama bu
+satırların içinde kalır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.3 — Dizi, bağlı liste ve toplu liste</caption>
+<thead><tr><th>Ölçüt</th><th>Dizi</th><th>Bağlı liste</th><th>Toplu liste</th></tr></thead>
+<tbody>
+<tr><td>Arama (sıralı)</td><td>O(log n)</td><td>O(n)</td><td>O(n/B + log B)</td></tr>
+<tr><td>Araya ekleme</td><td>O(n) kaydırma</td><td>O(1) + arama</td><td>O(B) + arama</td></tr>
+<tr><td>Gezinme</td><td>O(n), sıralı</td><td>O(n), dağınık</td><td>O(n), blok blok</td></tr>
+<tr><td>Eleman başına bellek</td><td>4 bayt</td><td>24 bayt</td><td>4,25 bayt</td></tr>
+<tr><td>Büyüme</td><td>Kopyalama</td><td>Düğüm ekleme</td><td>Blok ekleme</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Aşağıdaki uygulama, 32 kapasiteli bloklarla 2.000 eleman ekler ve blok doluluklarını,
+arama sırasında ziyaret edilen blok sayısını ölçer. Küçük kapasite, bölme davranışını
+gözlemlenebilir kılmak için seçilmiştir; üretimde 64-256 arası değerler yaygındır.</p>
+
+<div class="kod-blok" id="toplu_liste_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">toplu_liste.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64</div>
+<pre><code><span class="com"># toplu_liste.py — düğüm başına dizi tutan bağlı liste</span>
+<span class="kw">import</span> bisect
+
+VARSAYILAN_KAPASITE = <span class="num">32</span>
+
+
+<span class="kw">class</span> <span class="fn">TopluListe</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, kapasite=VARSAYILAN_KAPASITE):
+        self.kapasite = kapasite
+        self.bloklar = [[[], <span class="kw">None</span>]]      <span class="com"># [elemanlar, sonraki_blok]</span>
+        self.bas = <span class="num">0</span>
+
+    <span class="kw">def</span> <span class="fn">_blok_bul</span>(self, deger):
+        i, ziyaret = self.bas, <span class="num">0</span>
+        <span class="kw">while</span> <span class="kw">True</span>:
+            ziyaret += <span class="num">1</span>
+            elemanlar, sonraki = self.bloklar[i]
+            <span class="kw">if</span> sonraki <span class="kw">is</span> <span class="kw">None</span> <span class="kw">or</span> (elemanlar <span class="kw">and</span> deger &lt;= elemanlar[-<span class="num">1</span>]):
+                <span class="kontrol">return</span> i, ziyaret
+            i = sonraki
+
+    <span class="kw">def</span> <span class="fn">ekle</span>(self, deger):
+        i, _ = self._blok_bul(deger)
+        elemanlar, sonraki = self.bloklar[i]
+        bisect.<span class="fn">insort</span>(elemanlar, deger)
+        <span class="kw">if</span> <span class="fn">len</span>(elemanlar) &gt; self.kapasite:
+            orta = <span class="fn">len</span>(elemanlar) // <span class="num">2</span>
+            yeni = [elemanlar[orta:], sonraki]
+            self.bloklar[i][<span class="num">0</span>] = elemanlar[:orta]
+            self.bloklar[i][<span class="num">1</span>] = <span class="fn">len</span>(self.bloklar)
+            self.bloklar.<span class="fn">append</span>(yeni)
+
+    <span class="kw">def</span> <span class="fn">ara</span>(self, deger):
+        i, ziyaret = self._blok_bul(deger)
+        elemanlar = self.bloklar[i][<span class="num">0</span>]
+        j = bisect.<span class="fn">bisect_left</span>(elemanlar, deger)
+        bulundu = j &lt; <span class="fn">len</span>(elemanlar) <span class="kw">and</span> elemanlar[j] == deger
+        <span class="kontrol">return</span> bulundu, ziyaret
+
+    <span class="kw">def</span> <span class="fn">dola</span>ş(self):
+        i = self.bas
+        <span class="kw">while</span> i <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>:
+            elemanlar, i = self.bloklar[i]
+            <span class="kw">yield</span> <span class="kw">from</span> elemanlar
+
+    <span class="kw">def</span> <span class="fn">doluluk</span>(self):
+        dolu = [<span class="fn">len</span>(b[<span class="num">0</span>]) <span class="kw">for</span> b <span class="kw">in</span> self.bloklar]
+        <span class="kontrol">return</span> <span class="fn">len</span>(dolu), <span class="fn">sum</span>(dolu) / <span class="fn">len</span>(dolu), <span class="fn">max</span>(dolu)
+
+
+liste = TopluListe(<span class="num">32</span>)
+x = <span class="num">7</span>
+<span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="num">2000</span>):
+    x = (x * <span class="num">1103515245</span> + <span class="num">12345</span>) % <span class="num">2147483648</span>
+    liste.ekle(x % <span class="num">100000</span>)
+
+blok, ortalama, en_buyuk = liste.doluluk()
+<span class="fn">print</span>(<span class="str">"blok sayısı:"</span>, blok, <span class="str">"| ortalama doluluk: %.1f"</span> % ortalama,
+      <span class="str">"| en dolu blok:"</span>, en_buyuk)
+<span class="fn">print</span>(<span class="str">"eleman sayısı:"</span>, <span class="fn">sum</span>(<span class="num">1</span> <span class="kw">for</span> _ <span class="kw">in</span> liste.dolaş()))
+
+<span class="kw">for</span> hedef <span class="kw">in</span> (liste.bloklar[<span class="num">0</span>][<span class="num">0</span>][<span class="num">0</span>], <span class="num">99999</span>, <span class="num">54321</span>):
+    bulundu, ziyaret = liste.ara(hedef)
+    <span class="fn">print</span>(f<span class="str">"ara({hedef:5d}) -&gt; {bulundu} | ziyaret edilen blok: {ziyaret}"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktı 91 blok ve ortalama 22 elemanlık doluluk gösterir. 2.000 eleman, 32 kapasiteli
+bloklara tam dolu yerleşseydi 63 blok yeterdi; bölmelerin yarı dolu bloklar bırakması blok
+sayısını 91'e çıkarır. Ortalama doluluk 22/32 = yüzde 69'dur ve bu, bölme politikasının
+beklenen sonucudur. En dolu blok 32'dir; yani kapasite hiç aşılmamıştır.</p>
+<p>Arama satırları, maliyetin blok konumuna bağlı olduğunu gösterir: ilk bloktaki değer tek
+blok ziyaretiyle bulunur, en büyük değere yakın bir arama 91 bloğun tamamını gezer. Bu,
+<code>n/B</code> terimidir; <code>B</code> büyüdükçe blok sayısı düşer, ama blok içi kaydırma
+maliyeti artar. Denge noktası, önbellek satırı boyuna (64 bayt) ve eleman boyuna göre seçilir:
+4 baytlık tamsayıda 64-128, 32 baytlık kayıtta 8-16 iyi bir aralıktır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Bloğu böldükten sonra <code>sonraki</code> işaretçisini güncellememek, yeni bloğu zincirden
+koparır; elemanlar bellekte durur ama gezinme onları görmez. İkinci hata, bölme ve birleştirme
+eşiklerini aynı yapmaktır; blok sınırında ekle-sil tekrarı sürekli bölünme ve birleşmeye yol
+açar. Üçüncü hata, <code>B</code>'yi çok küçük seçmektir: 4 elemanlı blokta işaretçi ve sayaç
+maliyeti verinin önüne geçer, yapı klasik bağlı listeye döner. Dördüncü hata, blokların her
+zaman dolu olduğunu varsaymaktır; bölme sonrası yarı dolu bloklar normaldir ve kapasite
+planlaması buna göre yapılmalıdır. Beşinci hata, sıralı bloklarda ikili arama yerine doğrusal
+arama kullanmaktır; blok içi 32 eleman için fark küçük görünse de milyonlarca sorguda ölçülebilir
+hale gelir.</p>
+</div>
+</section>
+
+
+<section id="konu-12">
+<h2>12. Atlama Listesi: Olasılıksal Denge</h2>
+
+<p>Atlama listesi (skip list), sıralı bir bağlı listenin üzerine seviyeli “hızlı yollar”
+ekler. Her düğüm, rastgele seçilen bir yüksekliğe kadar yukarı seviyelerde de yer alır.
+Arama, en üst seviyeden başlar; ileri gitmek hedefi aşacaksa bir alt seviyeye inilir.
+Böylece dengeli ağaçların O(log n) arama maliyeti, döndürme ve yeniden dengeleme
+mantığı olmadan elde edilir. Denge, rastgelelikle olasılıksal olarak sağlanır.</p>
+
+<p>Terfi olasılığı tipik olarak 1/2'dir. Bir düğümün k seviyeye çıkma olasılığı 2⁻ᵏ,
+beklenen toplam işaretçi sayısı ise düğüm başına 2'dir. Bu yüzden bellek maliyeti
+bağlı listenin yaklaşık iki katıdır; buna karşılık ekleme ve silme yalnızca yerel
+işaretçi güncellemesi gerektirir ve kilitsiz eşzamanlı uygulamalara elverişlidir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.4 16 düğümlü bir atlama listesinde beklenen seviye dağılımı</caption>
+<thead><tr><th>Seviye</th><th>Bu seviyede beklenen düğüm</th><th>Olasılık</th></tr></thead>
+<tbody>
+<tr><td>1 (taban)</td><td>16</td><td>1</td></tr>
+<tr><td>2</td><td>8</td><td>1/2</td></tr>
+<tr><td>3</td><td>4</td><td>1/4</td></tr>
+<tr><td>4</td><td>2</td><td>1/8</td></tr>
+<tr><td>5</td><td>1</td><td>1/16</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Arama adımlarını izleyelim: 100 düğümlü listede hedef 73 olsun. En üst seviyede
+10, 30, 50, 70 ilerlenir; 90 hedefi aştığı için bir alt seviyeye inilir, 70'ten
+80'e geçilir, yine aşılır ve alt seviyede 71, 72, 73 bulunur. Her seviyede en fazla
+iki adım atıldığı için toplam adım sayısı seviye sayısıyla, yani log n ile sınırlıdır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Silme sırasında yalnızca taban seviyedeki işaretçiyi güncellemek. Düğüm üst
+seviyelerde de görünüyorsa, o seviyelerdeki öncülün işaretçisi hâlâ silinen düğümü
+gösterir; sonraki arama serbest bırakılmış belleğe erişir. Silme, tüm seviyelerde
+baştan sona yürütülmelidir.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Maksimum seviye sınırı tanımlı (ör. 32).</li>
+<li>Rastgele yükseklik üreteci tohumlanabilir.</li>
+<li>Arama, ekleme ve silme tüm seviyeleri geziyor.</li>
+<li>Bellek bütçesi bağlı listenin iki katı olarak hesaplandı.</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Çift yönlü düğümde hangi ek alan bulunur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Önceki düğümün adresi. Böylece geriye yürüme ve önceki düğümü aramadan silme mümkün olur; karşılığında düğüm başına bir işaretçi fazla bellek harcanır.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Çift yönlü listede değişmez (invariant) nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> a düğümünün sonrakisi b ise b düğümünün öncekisi a olmalıdır. Bu tutarlılık bozulursa bazı düğümler erişilemez hâle gelir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Dairesel listede sonlandırma koşulu neden NULL denetimi olamaz?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Son düğüm NULL yerine başı gösterdiği için hiçbir zaman NULL'a ulaşılmaz. Tur sayısı veya başa dönüş denetlenmelidir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Kuyruk için neden çift yönlü liste tercih edilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Baş ve son işaretçileriyle sondan ekleme ve baştan çıkarma O(1) olur. Tek yönlü listede sondan ekleme sona yürümeyi gerektirir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Çift yönlü listenin bellek maliyeti nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Düğüm başına bir işaretçi fazladır (64 bit sistemde 8 bayt). Milyonlarca düğümde bu fark önemli olabilir.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Tutarlılık denetimi nasıl yapılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İleri yürüyüşte her düğümün sonrakisinin öncekisinin kendisi olduğu, geri yürüyüşte de tersinin doğrulanması ve iki yürüyüşteki düğüm sayılarının eşit olması.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Çift Yönlü Düğüm nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Çift yönlü listede her düğüm iki bağlantı taşır: önceki ve sonraki.</p>
+</details></div></div>
+<div class="soru"><p>8. Ekleme ve Silme neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Araya eklemede dört bağlantı güncellenir: yeni düğümün önceki ve sonraki alanları, komşuların yeni düğüme bakan alanları.</p>
+</details></div></div>
+<div class="soru"><p>9. Dairesel Liste hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Dairesel listede son düğüm NULL yerine başı gösterir.</p>
+</details></div></div>
+<div class="soru"><p>10. Kuyruk Gerçeklemesi konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Baş ve son işaretçileri birlikte tutulduğunda, çift yönlü liste O(1) kuyruk gerçeklemesi sunar: sondan ekle, baştan çıkar.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_03.html"><span>← Önceki bölüm</span><strong>Bölüm 3</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 5</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Veri Yapılarına Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Veri Yapısı Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Soyut Veri Tipi</a></li><li><a href="bolum_01.html#konu-3">3. Karmaşıklık Analizi</a></li><li><a href="bolum_01.html#konu-4">4. Bellek Düzeni</a></li><li><a href="bolum_01.html#konu-5">5. Ortalama ve En Kötü Durum</a></li><li><a href="bolum_01.html#konu-6">6. Yapı Seçimi İçin Sorular</a></li><li><a href="bolum_01.html#konu-7">7. Büyüme Merdiveni ve Baskın Terim</a></li><li><a href="bolum_01.html#konu-8">8. Özyineleme Bağıntıları ve Ana Teorem</a></li><li><a href="bolum_01.html#konu-9">9. Küçük Girdilerde Asimptotik Yanılgı ve Sabit Etken</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Diziler ve Dinamik Diziler</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Dizi Nedir?</a></li><li><a href="bolum_02.html#konu-2">2. Araya Ekleme ve Silme</a></li><li><a href="bolum_02.html#konu-3">3. Kapasite ve Boyut</a></li><li><a href="bolum_02.html#konu-4">4. Amortize Maliyet</a></li><li><a href="bolum_02.html#konu-5">5. Çok Boyutlu Diziler</a></li><li><a href="bolum_02.html#konu-6">6. Güvenli Bir Tampon</a></li><li><a href="bolum_02.html#konu-7">7. Dinamik Dizi Büyütme ve Amortize O(1) Kanıtı</a></li><li><a href="bolum_02.html#konu-8">8. Küçültme, Seyreltme ve Bellek Geri Kazanımı</a></li><li><a href="bolum_02.html#konu-9">9. Dil Kütüphanelerinde Dinamik Dizi</a></li><li><a href="bolum_02.html#konu-10">10. Sık Sorulan Sorular</a></li><li><a href="bolum_02.html#konu-11">11. Dilimleme: Görünüm mü Kopya mı?</a></li></ul></li>
+<li class="katli"><a href="bolum_03.html">Bağlı Listeler</a><ul class="alt-liste"><li><a href="bolum_03.html#konu-1">1. Düğüm ve Baş</a></li><li><a href="bolum_03.html#konu-2">2. Başa Ekleme</a></li><li><a href="bolum_03.html#konu-3">3. Sona ve Araya Ekleme</a></li><li><a href="bolum_03.html#konu-4">4. Arama ve Silme</a></li><li><a href="bolum_03.html#konu-5">5. Sahte Düğüm (Sentinel)</a></li><li><a href="bolum_03.html#konu-6">6. Listenin Sınırları</a></li><li><a href="bolum_03.html#konu-7">7. Bellek Yönetimi</a></li><li><a href="bolum_03.html#konu-8">8. Ters Çevirme, Çevrim Tespiti ve Palindrom Denetimi</a></li><li><a href="bolum_03.html#konu-9">9. Bağlı Listede Birleştirmeli Sıralama</a></li><li><a href="bolum_03.html#konu-10">10. Rastgele İşaretçili Listenin Kopyalanması</a></li></ul></li>
+<li class="katli"><a href="bolum_04.html">Çift Yönlü ve Dairesel Listeler</a><ul class="alt-liste"><li><a href="bolum_04.html#konu-1">1. Çift Yönlü Düğüm</a></li><li><a href="bolum_04.html#konu-2">2. Ekleme ve Silme</a></li><li><a href="bolum_04.html#konu-3">3. Dairesel Liste</a></li><li><a href="bolum_04.html#konu-4">4. Kuyruk Gerçeklemesi</a></li><li><a href="bolum_04.html#konu-5">5. Bellek ve Hata Maliyeti</a></li><li><a href="bolum_04.html#konu-6">6. Ne Zaman Hangisi?</a></li><li><a href="bolum_04.html#konu-7">7. Josephus Problemi ve Dairesel Yürüyüş</a></li><li><a href="bolum_04.html#konu-8">8. LRU Önbelleği: Karma Tablo ve Çift Yönlü Liste</a></li><li><a href="bolum_04.html#konu-9">9. İki Listeyi Birleştirme ve Kararlı Bölümleme</a></li><li><a href="bolum_04.html#konu-10">10. XOR Bağlı Liste: Tek Alanda İki Yön</a></li><li><a href="bolum_04.html#konu-11">11. Toplu (Unrolled) Bağlı Liste: Düğüm İçinde Dizi</a></li><li><a href="bolum_04.html#konu-12">12. Atlama Listesi: Olasılıksal Denge</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yığın</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yığın ADT&#x27;si</a></li><li><a href="#" data-kilit="1">2. Dizi Gerçeklemesi</a></li><li><a href="#" data-kilit="1">3. Özyineleme ve Çağrı Yığını</a></li><li><a href="#" data-kilit="1">4. Parantez Denetimi</a></li><li><a href="#" data-kilit="1">5. Bağlı Liste ile Yığın</a></li><li><a href="#" data-kilit="1">6. Nerede Kullanılır?</a></li><li><a href="#" data-kilit="1">7. Sonek İfade Değerlendirme</a></li><li><a href="#" data-kilit="1">8. Geri Al Yığını ve İşlem Günlüğü</a></li><li><a href="#" data-kilit="1">9. Özyineleme Derinliği ve Yığın Taşması</a></li><li><a href="#" data-kilit="1">10. Yığınla Labirent Çözümü ve Geri İzleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kuyruklar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kuyruk ADT&#x27;si</a></li><li><a href="#" data-kilit="1">2. Dairesel Tampon</a></li><li><a href="#" data-kilit="1">3. Bağlı Liste ile Kuyruk</a></li><li><a href="#" data-kilit="1">4. Öncelikli Kuyruk</a></li><li><a href="#" data-kilit="1">5. Geri Basınç</a></li><li><a href="#" data-kilit="1">6. Görev Zamanlayıcı Tasarımı</a></li><li><a href="#" data-kilit="1">7. Deque: İki Uçlu Kuyruk ve Kaydırmalı Pencere</a></li><li><a href="#" data-kilit="1">8. Öncelikli Kuyrukta Kararlılık ve Zamanlayıcı</a></li><li><a href="#" data-kilit="1">9. Üretici-Tüketici ve Tampon Boyu</a></li><li><a href="#" data-kilit="1">10. Tek Üretici Tek Tüketici Halka Tampon</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Karma Tablolar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Karma Fonksiyonu</a></li><li><a href="#" data-kilit="1">2. Çakışma ve Zincirleme</a></li><li><a href="#" data-kilit="1">3. Açık Adresleme</a></li><li><a href="#" data-kilit="1">4. Yük Faktörü</a></li><li><a href="#" data-kilit="1">5. Gerçek Bir Karma Tablo</a></li><li><a href="#" data-kilit="1">6. Ne Zaman Karma, Ne Zaman Ağaç?</a></li><li><a href="#" data-kilit="1">7. Karma Fonksiyonu Tasarımı: FNV, MurmurHash ve Dağılım Kalitesi</a></li><li><a href="#" data-kilit="1">8. Karma Tablo Saldırıları ve Savunma: Hash Flooding</a></li><li><a href="#" data-kilit="1">9. Açık Adreslemede Silme: Mezar Taşı Sorunu ve Geri Kaydırma</a></li><li><a href="#" data-kilit="1">10. Guguk Kuşu Karması: İki Tablo, En Kötü Durumda Sabit Arama</a></li><li><a href="#" data-kilit="1">11. Tutarlı Karma ve Halka Yerleşimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ağaçlar ve İkili Arama Ağaçları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ağaç Terminolojisi</a></li><li><a href="#" data-kilit="1">2. İkili Arama Ağacı</a></li><li><a href="#" data-kilit="1">3. Ekleme ve Silme</a></li><li><a href="#" data-kilit="1">4. Dolaşma Sıraları</a></li><li><a href="#" data-kilit="1">5. Çarpık Ağaç</a></li><li><a href="#" data-kilit="1">6. Doğrulama ve Serbest Bırakma</a></li><li><a href="#" data-kilit="1">7. Sıra İstatistiği, Aralık Sorguları ve Ardıl-Öncül</a></li><li><a href="#" data-kilit="1">8. Yinelemeli Dolaşma ve Morris Dolaşması</a></li><li><a href="#" data-kilit="1">9. En Düşük Ortak Ata ve Euler Turu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dengeli Ağaçlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Denge Sorunu</a></li><li><a href="#" data-kilit="1">2. Döndürmeler</a></li><li><a href="#" data-kilit="1">3. AVL Ekleme</a></li><li><a href="#" data-kilit="1">4. Kırmızı-Siyah Ağaç</a></li><li><a href="#" data-kilit="1">5. Hangisi Ne Zaman?</a></li><li><a href="#" data-kilit="1">6. B-Ağaçları</a></li><li><a href="#" data-kilit="1">7. AVL Ağacında Silme ve Denge Onarımı</a></li><li><a href="#" data-kilit="1">8. Kırmızı-Siyah Ağaçta Ekleme Vakaları</a></li><li><a href="#" data-kilit="1">9. B-Ağacında Ekleme ve Bölünme</a></li><li><a href="#" data-kilit="1">10. B-Ağacında Silme: Ödünç Alma ve Birleştirme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yığınlar (Heap)</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yığın Özelliği</a></li><li><a href="#" data-kilit="1">2. Dizi Gösterimi</a></li><li><a href="#" data-kilit="1">3. Ekleme ve Çıkarma</a></li><li><a href="#" data-kilit="1">4. Yığın Kurma</a></li><li><a href="#" data-kilit="1">5. Yığın Sıralaması</a></li><li><a href="#" data-kilit="1">6. Öncelikli Kuyruk</a></li><li><a href="#" data-kilit="1">7. Yığın Kurma: Aşağıdan Yukarı Heapify ve O(n) Kanıtı</a></li><li><a href="#" data-kilit="1">8. K-Yollu Birleştirme: Yığınla Sıralı Listeleri Birleştirmek</a></li><li><a href="#" data-kilit="1">9. D-Ary Yığın ve Önbellek Dostu Yerleşim</a></li><li><a href="#" data-kilit="1">10. Yığında Anahtar Güncelleme ve Konum Dizisi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Grafikler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Grafik Nedir?</a></li><li><a href="#" data-kilit="1">2. Komşuluk Listesi</a></li><li><a href="#" data-kilit="1">3. Komşuluk Matrisi</a></li><li><a href="#" data-kilit="1">4. Ağırlıklı ve Yönlü Grafikler</a></li><li><a href="#" data-kilit="1">5. Derece, Yol ve Döngü</a></li><li><a href="#" data-kilit="1">6. Gösterim Seçimi</a></li><li><a href="#" data-kilit="1">7. Bellek Yerleşimi: CSR ve COO</a></li><li><a href="#" data-kilit="1">8. Giriş ve Çıkış Derecesi, Kaynak ve Havza</a></li><li><a href="#" data-kilit="1">9. Kenar Listesi ve Olay Matrisi</a></li><li><a href="#" data-kilit="1">10. Yoğunluk Ölçümü ve Gösterim Kararı</a></li><li><a href="#" data-kilit="1">11. Bitset Komşuluk ve Küme İşlemleri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Grafik Dolaşması ve En Kısa Yol</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Genişlik Öncelikli Arama</a></li><li><a href="#" data-kilit="1">2. Derinlik Öncelikli Arama</a></li><li><a href="#" data-kilit="1">3. Topolojik Sıralama</a></li><li><a href="#" data-kilit="1">4. Dijkstra</a></li><li><a href="#" data-kilit="1">5. Algoritma Seçimi</a></li><li><a href="#" data-kilit="1">6. Dolaşma Kalıplarını Birleştirmek</a></li><li><a href="#" data-kilit="1">7. BFS&#x27;nin Gizli Gücü: Bileşen, İki Parçalılık ve Çok Kaynaklı Yayılım</a></li><li><a href="#" data-kilit="1">8. DFS&#x27;in Derin Uygulamaları: Köprü, Kesim Noktası ve Çevrim Tespiti</a></li><li><a href="#" data-kilit="1">9. Dijkstra&#x27;da Yol Geri İzleme: Ebeveyn Dizisi ve Rotanın Kurulması</a></li><li><a href="#" data-kilit="1">10. 0-1 BFS: İki Uçlu Kuyrukla Ağırlıkları Sıfır ve Bir Olan Grafikler</a></li><li><a href="#" data-kilit="1">11. Tarjan ile Güçlü Bağlı Bileşenler</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">En Kısa Yol Algoritmaları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Gevşetme</a></li><li><a href="#" data-kilit="1">2. Dijkstra</a></li><li><a href="#" data-kilit="1">3. Bellman-Ford</a></li><li><a href="#" data-kilit="1">4. Floyd-Warshall</a></li><li><a href="#" data-kilit="1">5. Algoritma Seçimi</a></li><li><a href="#" data-kilit="1">6. Gerçek Bir Uygulama</a></li><li><a href="#" data-kilit="1">7. Negatif Çevrim Tespiti: Döviz Arbitrajı</a></li><li><a href="#" data-kilit="1">8. A* Sezgisel Arama</a></li><li><a href="#" data-kilit="1">9. A*&#x27;da Kabul Edilebilirlik ve Tutarlılık</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sıralama Algoritmaları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sıralama Aileleri</a></li><li><a href="#" data-kilit="1">2. Birleştirmeli Sıralama</a></li><li><a href="#" data-kilit="1">3. Hızlı Sıralama</a></li><li><a href="#" data-kilit="1">4. Kararlılık ve Yerindelik</a></li><li><a href="#" data-kilit="1">5. Karşılaştırıcı Tasarımı</a></li><li><a href="#" data-kilit="1">6. Sıralama Seçimi</a></li><li><a href="#" data-kilit="1">7. Doğrusal Zamanda Sıralama: Sayma, Kova ve Taban Sıralaması</a></li><li><a href="#" data-kilit="1">8. Sıralama Algoritmalarının Karşılaştırması ve Kararlılık Ölçümü</a></li><li><a href="#" data-kilit="1">9. Önbellek Dostu Sıralama ve Bloklu Birleştirme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Arama ve Seçim</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İkili Arama</a></li><li><a href="#" data-kilit="1">2. Sınır Durumları</a></li><li><a href="#" data-kilit="1">3. Seçim Problemi</a></li><li><a href="#" data-kilit="1">4. Medyan ve Akış</a></li><li><a href="#" data-kilit="1">5. Arama Yapısı Seçimi</a></li><li><a href="#" data-kilit="1">6. Karşılaştırma ve Ölçüm</a></li><li><a href="#" data-kilit="1">7. Alt ve Üst Sınır: Aralık Sayımı</a></li><li><a href="#" data-kilit="1">8. Quickselect: Ortalama ve En Kötü Durum</a></li><li><a href="#" data-kilit="1">9. İkili Aramanın Dört Varyantı: Sınırlar ve Kapalı Aralık Tuzakları</a></li><li><a href="#" data-kilit="1">10. Akışta Medyan: İki Yığınla O(log n) Ekleme</a></li><li><a href="#" data-kilit="1">11. Aralık Güncellemesi ve Fark Dizisi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Trie ve Önek Ağaçları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Trie Nedir?</a></li><li><a href="#" data-kilit="1">2. Ekleme ve Arama</a></li><li><a href="#" data-kilit="1">3. Otomatik Tamamlama</a></li><li><a href="#" data-kilit="1">4. Sıkıştırılmış Trie</a></li><li><a href="#" data-kilit="1">5. Trie mi, Karma Tablo mu?</a></li><li><a href="#" data-kilit="1">6. Gerçek Kullanım</a></li><li><a href="#" data-kilit="1">7. Trie&#x27;de Silme ve Joker Karakterli Arama</a></li><li><a href="#" data-kilit="1">8. Aho-Corasick: Çoklu Desen Arama</a></li><li><a href="#" data-kilit="1">9. Trie&#x27;de Alfabe Boyutu ve Düğüm Belleği</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Birlik–Bulma ve Segment Ağacı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Küme Birleştirme Problemi</a></li><li><a href="#" data-kilit="1">2. İki İyileştirme</a></li><li><a href="#" data-kilit="1">3. Kruskal ve Çevrim</a></li><li><a href="#" data-kilit="1">4. Segment Ağacı</a></li><li><a href="#" data-kilit="1">5. Tembel Yayma</a></li><li><a href="#" data-kilit="1">6. Hangi Yapı, Hangi Problem?</a></li><li><a href="#" data-kilit="1">7. Fenwick Ağacı: Önek Toplamlarının Ucuz Yolu</a></li><li><a href="#" data-kilit="1">8. Fenwick ile Aralık Güncelleme ve Aralık Toplamı</a></li><li><a href="#" data-kilit="1">9. Segment Ağacında Maksimum Alt Dizi Toplamı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bellek, Önbellek ve Başarım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Bellek Bölgeleri</a></li><li><a href="#" data-kilit="1">2. Bellek Havuzu</a></li><li><a href="#" data-kilit="1">3. Önbellek ve Yerellik</a></li><li><a href="#" data-kilit="1">4. Sabit Katsayılar</a></li><li><a href="#" data-kilit="1">5. Bellek Hataları</a></li><li><a href="#" data-kilit="1">6. Ölçüme Dayalı İyileştirme</a></li><li><a href="#" data-kilit="1">7. Dizi Yerleşimi: AoS ve SoA</a></li><li><a href="#" data-kilit="1">8. Önbellek Satırı ve Erişim Deseni</a></li><li><a href="#" data-kilit="1">9. Bellek Hatalarını Araçlarla Bulmak</a></li><li><a href="#" data-kilit="1">10. Önbellek Dostu Döngü Sırası ve Bloklama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Katalog Sistemi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam ve Kabul Ölçütleri</a></li><li><a href="#" data-kilit="1">2. İndeks Seçimi</a></li><li><a href="#" data-kilit="1">3. Katmanlı Yapı</a></li><li><a href="#" data-kilit="1">4. Değişmezler ve Test</a></li><li><a href="#" data-kilit="1">5. Bellek Sahipliği</a></li><li><a href="#" data-kilit="1">6. Teslim</a></li><li><a href="#" data-kilit="1">7. Ölçek Testi: Küçük Veriden Büyük Veriye</a></li><li><a href="#" data-kilit="1">8. Gözlemlenebilirlik: Günlük, Ölçüm ve İz</a></li><li><a href="#" data-kilit="1">9. Teslim Öncesi Denetim ve Kod İncelemesi</a></li><li><a href="#" data-kilit="1">10. Katalogda Ters İndeks: Kelimeden Kayda Posting Listesi</a></li><li><a href="#" data-kilit="1">11. Sayfalama: OFFSET&#x27;in Gizli Maliyeti ve İmleç Tabanlı Gezinme</a></li><li><a href="#" data-kilit="1">12. Anlık Görüntü ve Yazma Öncesi Günlük</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürdürülebilir Veri Yapıları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sürdürülebilirlik Nedir?</a></li><li><a href="#" data-kilit="1">2. Karar Kaydı</a></li><li><a href="#" data-kilit="1">3. Test Piramidi</a></li><li><a href="#" data-kilit="1">4. Karmaşıklık ve Bellek Bütçesi</a></li><li><a href="#" data-kilit="1">5. API ve Geriye Uyumluluk</a></li><li><a href="#" data-kilit="1">6. Karmaşıklığı Denetlemek</a></li><li><a href="#" data-kilit="1">7. Öğrenme ve Topluluk</a></li><li><a href="#" data-kilit="1">8. Sürümleme ve Veri Yapısı Göçü</a></li><li><a href="#" data-kilit="1">9. Teknik Borç ve Yeniden Yazma Kararı</a></li><li><a href="#" data-kilit="1">10. Ekip Sözleşmesi ve Dokümantasyon</a></li><li><a href="#" data-kilit="1">11. Sık Sorulan Sorular</a></li><li><a href="#" data-kilit="1">12. Kıyaslama Disiplini: Isınma, Yineleme ve Ortanca</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Veri Yapıları</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

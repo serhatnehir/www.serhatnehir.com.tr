@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bölüm 3 — Yapay Zeka | Serhat Nehir</title>
-<meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../../ortak/style.css?v=20261130">
-<script src="../../ortak/tema.js?v=20261130" defer></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 3 — Sezgisel Arama ve A* | Yapay Zeka</title>
+<meta name="description" content="Sezgisel fonksiyon tasarımını, A* algoritmasını, kabul edilebilirlik koşullarını ve bellek sınırlarını inceliyoruz."/>
+<meta name="author" content="Yapay Zeka"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
 <link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
 </head>
-<body>
+<body data-epub="../indir/yapay_zeka.epub" data-pdf="../indir/yapay_zeka.pdf">
 <header class="site-header">
 <div class="site-header__ic">
-<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
 </div>
 </header>
+
 <nav class="ekmek" aria-label="Ekmek kırıntısı">
 <ol>
 <li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
@@ -23,8 +26,1009 @@
 <li aria-current="page">Bölüm 3</li>
 </ol>
 </nav>
+
 <div class="duzen">
-<main class="icerik" id="icerik"></main>
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 3 / 20</p>
+<h1>Sezgisel Arama ve A*</h1>
+<p class="bolum-baslik__ozet">Sezgisel fonksiyon tasarımını, A* algoritmasını, kabul edilebilirlik koşullarını ve bellek sınırlarını inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Sezgisel fonksiyonun aramaya etkisini açıklayabilecek,</li>
+<li>A* algoritmasını f = g + h ile uygulayabilecek,</li>
+<li>Kabul edilebilirlik ve tutarlılık koşullarını ayırt edebilecek,</li>
+<li>Probleme uygun sezgisel tasarlayabilecek,</li>
+<li>Ağırlıklı A*'ın garantiyi bozduğunu bilecek,</li>
+<li>Bellek sınırında IDA* veya SMA* seçebilecek.</li>
+</ul>
 </div>
+
+<section id="konu-1">
+<h2>1. Sezgisel Fonksiyon</h2>
+
+<p>Sezgisel, bir durumun hedefe ne kadar yakın olduğuna dair tahmindir. Arama sırasında hangi dalın
+önce açılacağını belirler; doğruluğu değiştirmez, hızı değiştirir. <a href="../dipnotlar.html#dn-09" class="footnote-ref" id="ref-dn-09">[9]</a></p>
+<figure id="sekil-3-1">
+<img src="../gorseller/sekil_3_1.svg" alt="Düğümlerde sezgisel değerler." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.1.</strong> Her düğümün hedefe tahmini uzaklığı.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sezgisel.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="com"># Izgara üzerinde Manhattan uzaklığı</span>
+<span class="kontrol">def</span> h(durum, hedef):
+    <span class="kontrol">return</span> <span class="fn">abs</span>(durum[<span class="num">0</span>] - hedef[<span class="num">0</span>]) + <span class="fn">abs</span>(durum[<span class="num">1</span>] - hedef[<span class="num">1</span>])
+
+<span class="com"># Örnek</span>
+<span class="fn">print</span>(<span class="fn">h</span>((<span class="num">0</span>, <span class="num">0</span>), (<span class="num">3</span>, <span class="num">4</span>)))    <span class="com"># 7</span></code></pre>
+</div>
+</div>
+<h3>Hangi sezgisel iyi?</h3>
+<p>Gerçek maliyete yakın ama onu aşmayan sezgisel idealdir. Çok küçük sezgisel aramayı
+hızlandırmaz; çok büyük sezgisel hızlandırır ama en kısa yolu bozabilir.</p>
+
+</section>
+
+<section id="konu-2">
+<h2>2. A* Algoritması</h2>
+
+<p>A*, her düğümü <code>f = g + h</code> ile puanlar: <code>g</code> kat edilen gerçek maliyet,
+<code>h</code> kalan tahmini maliyet. En küçük f değerli düğüm açılır. <a href="../dipnotlar.html#dn-10" class="footnote-ref" id="ref-dn-10">[10]</a></p>
+<figure id="sekil-3-2">
+<img src="../gorseller/sekil_3_2.svg" alt="A* aramasında açık küme değerlendirmesi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.2.</strong> Sekiz düğüm için g, h ve f değerleri tablosu.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">astar.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="kontrol">import</span> heapq
+
+<span class="kontrol">def</span> a_yildiz(problem, h):
+    yigin = [(<span class="fn">h</span>(problem.baslangic), <span class="num">0</span>, problem.baslangic, [])]
+    gorulen = <span class="type">set</span>()
+    <span class="kontrol">while</span> yigin:
+        f, g, durum, yol = heapq.<span class="fn">heappop</span>(yigin)
+        <span class="kontrol">if</span> problem.<span class="fn">hedef_mi</span>(durum):
+            <span class="kontrol">return</span> g, yol
+        <span class="kontrol">if</span> durum <span class="kw">in</span> gorulen:
+            <span class="kontrol">continue</span>
+        gorulen.<span class="fn">add</span>(durum)
+        <span class="kontrol">for</span> komsu, eylem <span class="kw">in</span> problem.<span class="fn">komsular</span>(durum):
+            yeni_g = g + problem.<span class="fn">maliyet</span>(durum, eylem)
+            heapq.<span class="fn">heappush</span>(yigin, (yeni_g + <span class="fn">h</span>(komsu), yeni_g, komsu, yol + [eylem]))</code></pre>
+</div>
+</div>
+<h3>Neden en kısa yol?</h3>
+<p>Sezgisel hiçbir zaman gerçek kalan maliyeti aşmıyorsa (kabul edilebilirlik), A* hedefi açtığında
+elindeki yol en kısa yoldur. Bu, algoritmanın tek garantisi ve tek zayıf noktasıdır.</p>
+
+</section>
+
+<section id="konu-3">
+<h2>3. Kabul Edilebilirlik ve Tutarlılık</h2>
+
+<p>İki koşul, sezgiselin güvenilirliğini tanımlar. Tutarlılık daha güçlüdür ve kabul
+edilebilirliği beraberinde getirir. <a href="../dipnotlar.html#dn-11" class="footnote-ref" id="ref-dn-11">[11]</a></p>
+<figure id="sekil-3-3">
+<img src="../gorseller/sekil_3_3.svg" alt="Sezgiselin kabul edilebilirliği." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.3.</strong> Tutarlı ve şişirilmiş sezgiselin sonuca etkisi.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kosullar.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>Kabul edilebilir : <span class="fn">h</span>(n) ≤ gerçek kalan maliyet
+Tutarlı          : <span class="fn">h</span>(n) ≤ <span class="fn">maliyet</span>(n, n<span class="str">') + h(n'</span>)
+
+Tutarlı ise kabul edilebilir.
+Şişirilmiş h (h &gt; gerçek) → hız artar, en kısa yol garantisi düşer.</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Hız kazanmak için sezgiseli bir katsayıyla çarpmak (ağırlıklı A*) yaygın bir kısayoldur. Sonuç
+“iyi ama en kısa olmayan” yoldur. Bunu bilerek yapın ve raporlayın; sessizce yapmak, garanti
+verdiğinizi sanmak demektir.</p>
+</div>
+
+</section>
+
+<section id="konu-4">
+<h2>4. Sezgisel Tasarımı</h2>
+
+<p>Sezgisel, problemden bağımsız değildir. Aynı ızgarada farklı hareket kuralları farklı sezgisel
+gerektirir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tasarim.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>Hareket <span class="num">4</span> yönlü   → Manhattan
+Hareket <span class="num">8</span> yönlü   → Chebyshev
+Serbest hareket   → Öklid
+Kısıt varsa       → kısıtı gevşetip çöz (relaxation)
+
+Örnek: <span class="num">15</span>-bulmaca
+  h1 = yanlış konumdaki taş sayısı      (zayıf)
+  h2 = Manhattan uzaklıkları toplamı    (güçlü, hâlâ kabul edilebilir)</code></pre>
+</div>
+</div>
+<h3>Gevşetme yöntemi</h3>
+<p>Problemin bir kısıtını kaldırıp çözmek, kalan maliyet için geçerli bir alt sınır verir. Bu,
+sezgisel üretmenin en sistematik yoludur.</p>
+
+</section>
+
+<section id="konu-5">
+<h2>5. A*'ın Sınırları</h2>
+
+<p>A* optimaldir ama belleği de beraberinde büyütür. Açık küme, üstel büyüyebilir. <a href="../dipnotlar.html#dn-12" class="footnote-ref" id="ref-dn-12">[12]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bellek.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>Bellek sorunu:
+  açık küme ve kapalı küme tüm ziyaret edilen düğümleri tutar
+  <span class="num">10</span>^<span class="num">7</span> düğüm → gigabaytlar
+
+Çözümler:
+  <span class="num">IDA</span>*      : yinelemeli derinleştirme, doğrusal bellek
+  <span class="num">SMA</span>*      : sınırlı bellek, en umut verici dalı tutar
+  Beam      : yalnızca en iyi k dalı tutar (optimal değil)</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>A*'ı gerçek problemde çalıştırmadan önce sezgiselin kabul edilebilirliğini küçük bir örnekte
+sayısal olarak doğrulayın: her düğüm için h değerini, gerçek en kısa kalan maliyetle
+karşılaştırın. Tek bir ihlal, garantiyi bozar.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Hastane içi taşıma</p>
+<p>Bir hastanede hasta taşıma robotları koridor ağında yol buluyordu. Koridorlar tek yönlü
+olabiliyor, asansörler bekleme maliyeti ekliyordu. Saf Öklid sezgiseli asansör kuyruğunu
+görmediği için yanlış rotaya sokuyordu.</p>
+<p>Mühendis <strong>Selin Aydın</strong> asansör beklemesini sezgiselden çıkardı ve ayrı bir
+maliyet olarak modele ekledi. Sezgisel artık yalnızca koridor mesafesini tahmin ediyordu; kabul
+edilebilir kaldı.</p>
+<p><strong>Sonuç:</strong> Ortalama taşıma süresi %19 kısaldı, yanlış asansör tercihi ortadan
+kalktı. Selin'in notu: “Sezgisel, modelin gizli varsayımıdır.”</p>
+</div>
+
+</section>
+
+<section id="konu-6">
+<h2>6. Sezgisel Kalibrasyonu</h2>
+
+<p>Sezgisel bir kez yazılıp bırakılmaz. Ölçülmedikçe ne kadar iyi olduğu bilinmez; ölçüt, açılan
+düğüm sayısı ve çözüm kalitesidir.</p>
+<p>Karşılaştırma için üç sayı yeterlidir: açılan düğüm sayısı, en kısa yolun maliyeti ve toplam
+süre. Sezgisel değiştiğinde bu üçü birlikte izlenir; yalnızca süreye bakmak, kalite kaybını
+gizler.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 3.1 — Sezgisel karşılaştırma tablosu</caption>
+<thead><tr><th>Sezgisel</th><th>Açılan düğüm</th><th>Yol maliyeti</th><th>Karar</th></tr></thead>
+<tbody>
+<tr><td>Yok (UCS)</td><td>1.480</td><td>En kısa</td><td>Referans</td></tr>
+<tr><td>Manhattan</td><td>312</td><td>En kısa</td><td>Kabul edilebilir</td></tr>
+<tr><td>Öklid</td><td>268</td><td>En kısa</td><td>Kabul edilebilir</td></tr>
+<tr><td>Ağırlıklı Öklid</td><td>94</td><td>+%4</td><td>Garanti bozuldu</td></tr>
+</tbody>
+</table>
+</div>
+
+</section>
+
+<section id="konu-7">
+<h2>7. IDA*: Bellek Sınırlı Sezgisel Arama</h2>
+
+<p>A* algoritması optimal çözümü bulur ama açık ve kapalı kümeleri bellekte tutar. Derinlik
+arttıkça bu kümeler milyonlarca kayda ulaşır; 15 taşlı bulmacada gigabaytlarca bellek gerekir.
+Bellek yetmediğinde süreç ölür, dolayısıyla “optimal ama çalışmıyor” bir algoritma pratikte
+kullanılamaz. Yinelemeli derinleşen A* (IDA*), bu sorunu DFS'in bellek disipliniyle A*'ın sezgisel
+yönlendirmesini birleştirerek çözer.</p>
+
+<p>IDA*'ın temel fikri, derinlik sınırı yerine <em>f-sınırı</em> kullanmaktır. Her turda yalnızca
+f = g + h değeri sınırı aşmayan düğümler açılır. Sınır aşılırsa arama o dalda kesilir ve bir sonraki
+tur için “bu turda görülen en küçük aşan f değeri” yeni sınır olarak seçilir. Böylece her tur, bir
+önceki turda neredeyse kabul edilecek eşiğe kadar ilerler. Yığın derinliği dışında hiçbir şey
+saklanmaz; bellek kullanımı yol uzunluğuyla doğrusaldır.</p>
+
+<h3>Adım adım işleyiş</h3>
+<p>Aşağıdaki tablo, beş düğümlü küçük bir grafikte ilk iki turu gösterir. Sezgisel değerler sabittir:
+A=4, B=2, C=3, D=1, hedef E=0. Kenar maliyetleri birimdir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 3.2 — IDA* turları: f-sınırı ve kesilme kararları</caption>
+<thead><tr><th>Tur</th><th>Sınır</th><th>Açılan düğüm (g, h, f)</th><th>Karar</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>3</td><td>A (0, 3, 3)</td><td>Genişlet</td></tr>
+<tr><td>1</td><td>3</td><td>B (2, 2, 4)</td><td>f &gt; sınır: kes, 4 kaydet</td></tr>
+<tr><td>1</td><td>3</td><td>C (1, 1, 2)</td><td>Genişlet</td></tr>
+<tr><td>1</td><td>3</td><td>D üzerinden (4, 1, 5)</td><td>f &gt; sınır: kes, 5 kaydet</td></tr>
+<tr><td>2</td><td>4</td><td>A → B (2, 2, 4)</td><td>Sınırda: genişlet</td></tr>
+<tr><td>2</td><td>4</td><td>D (3, 1, 4)</td><td>Sınırda: genişlet</td></tr>
+<tr><td>2</td><td>4</td><td>E (4, 0, 4)</td><td>Hedef: maliyet 4 ile dön</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Tabloyu okurken dikkat edilmesi gereken nokta şudur: IDA* sınırı aştığında dalı tamamen atmaz,
+yalnızca o an için keser ve aşan değerin en küçüğünü kaydeder. Birinci turda kesilen iki değer 4
+ve 5'tir; küçüğü seçilir ve ikinci turun sınırı 4 olur. Böylece hiçbir düğüm kalıcı olarak
+kaybolmaz ve ilk turda pahalı görünen B dalı ikinci turda yeniden değerlendirilir. Bu özellik,
+IDA*'ın tamlığını garanti eder: sonlu bir uzayda çözüm varsa sınır sonunda çözüm maliyetine ulaşır.</p>
+
+<div class="kod-blok" id="ida_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ida_yildiz.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43</div>
+<pre><code><span class="kontrol">import</span> math
+
+<span class="kontrol">def</span> <span class="fn">ida_yildiz</span>(komsular, maliyet, sezgisel, baslangic, hedef):
+    sinir = sezgisel(baslangic, hedef)
+    <span class="kontrol">while</span> <span class="kw">True</span>:
+        sonuc, yeni_sinir = <span class="fn">ara</span>(komsular, maliyet, sezgisel,
+                                    baslangic, hedef, <span class="num">0</span>, sinir, [baslangic])
+        <span class="kontrol">if</span> sonuc <span class="kw">is not None</span>:
+            <span class="kontrol">return</span> sonuc
+        <span class="kontrol">if</span> yeni_sinir == math.inf:
+            <span class="kontrol">return</span> <span class="kw">None</span>
+        sinir = yeni_sinir
+
+<span class="kontrol">def</span> <span class="fn">ara</span>(komsular, maliyet, sezgisel, durum, hedef, g, sinir, yol):
+    f = g + sezgisel(durum, hedef)
+    <span class="kontrol">if</span> f &gt; sinir:
+        <span class="kontrol">return</span> <span class="kw">None</span>, f
+    <span class="kontrol">if</span> durum == hedef:
+        <span class="kontrol">return</span> (g, list(yol)), <span class="kw">None</span>
+    en_kucuk = math.inf
+    <span class="kontrol">for</span> komsu <span class="kw">in</span> komsular.<span class="fn">get</span>(durum, []):
+        <span class="kontrol">if</span> komsu <span class="kw">in</span> yol:
+            <span class="kontrol">continue</span>
+        sonuc, asan = <span class="fn">ara</span>(komsular, maliyet, sezgisel, komsu, hedef,
+                          g + maliyet(durum, komsu), sinir, yol + [komsu])
+        <span class="kontrol">if</span> sonuc <span class="kw">is not None</span>:
+            <span class="kontrol">return</span> sonuc, <span class="kw">None</span>
+        en_kucuk = <span class="fn">min</span>(en_kucuk, asan)
+    <span class="kontrol">return</span> <span class="kw">None</span>, en_kucuk
+
+kenarlar = {<span class="str">"A"</span>: [<span class="str">"B"</span>, <span class="str">"C"</span>], <span class="str">"B"</span>: [<span class="str">"D"</span>], <span class="str">"C"</span>: [<span class="str">"D"</span>],
+           <span class="str">"D"</span>: [<span class="str">"E"</span>], <span class="str">"E"</span>: []}
+agirlik = {(<span class="str">"A"</span>, <span class="str">"B"</span>): <span class="num">2</span>, (<span class="str">"A"</span>, <span class="str">"C"</span>): <span class="num">1</span>, (<span class="str">"B"</span>, <span class="str">"D"</span>): <span class="num">1</span>,
+          (<span class="str">"C"</span>, <span class="str">"D"</span>): <span class="num">3</span>, (<span class="str">"D"</span>, <span class="str">"E"</span>): <span class="num">1</span>}
+h = {<span class="str">"A"</span>: <span class="num">3</span>, <span class="str">"B"</span>: <span class="num">2</span>, <span class="str">"C"</span>: <span class="num">1</span>, <span class="str">"D"</span>: <span class="num">1</span>, <span class="str">"E"</span>: <span class="num">0</span>}
+
+<span class="kontrol">def</span> <span class="fn">maliyet</span>(a, b):
+    <span class="kontrol">return</span> agirlik[(a, b)]
+
+<span class="kontrol">def</span> <span class="fn">sezgisel</span>(durum, hedef):
+    <span class="kontrol">return</span> h[durum]
+
+<span class="fn">print</span>(<span class="fn">ida_yildiz</span>(kenarlar, maliyet, sezgisel, <span class="str">"A"</span>, <span class="str">"E"</span>))</code></pre>
+</div>
+</div>
+
+<p>Çıktı <code>(4, ['A', 'B', 'D', 'E'])</code> olur. Birinci turda B dalı 4, C dalı 5 ile kesildiği
+için sınır 4'e yükselir; ikinci turda B üzerinden D'ye ulaşılır ve D'den E'ye geçişle toplam 4
+maliyetli çözüm bulunur. A→C→D→E yolu 1 + 3 + 1 = 5 maliyetli olduğundan optimal değildir. Bu
+küçük örnek iki şeyi gösterir: IDA* sınırı aşan dalı atmaz, sadece erteler; ve düğüm sırası,
+optimal çözümün hangi yoldan bulunacağını değiştirse de maliyeti değiştirmez.</p>
+
+<p>Sezgisel değerlerin tutarlı olması burada belirleyicidir. h(C) = 1 iken C→D geçişinin maliyeti
+3'tür; h(C) ≤ 3 + h(D) koşulu (1 ≤ 4) sağlanır. h(D) = 1 ve D→E maliyeti 1 olduğundan h(D) ≤ 1
+de sağlanır. Tutarlılık bozulsaydı aynı düğüm farklı sınırlarda tekrar tekrar açılır, tur sayısı
+ve toplam iş artardı. IDA*'ın verimliliği, sezgiselin yalnızca kabul edilebilir değil tutarlı
+olmasına da bağlıdır.</p>
+
+<h3>Karmaşıklık ve sınırlar</h3>
+<p>IDA*'ın zaman karmaşıklığı, A* ile aynı büyüme sınıfındadır: O(b^d). Bellek ise O(d)'dir,
+yani yol uzunluğu kadar. Bu iki satır, IDA*'ı büyük problemlerde tek uygulanabilir optimal yöntem
+yapar. Bedeli, tekrarlı açılışlardır: her yeni sınırda ağacın üst kısımları yeniden taranır.
+Dallanma 10 ve çözüm derinliği 10 iken bu tekrar maliyeti toplamın yaklaşık %11'idir; dallanma 2
+iken %100'e yaklaşır, çünkü ağaç dardır ve tekrar oransal olarak büyür.</p>
+
+<p>IDA*'ın zayıf noktası, sezgisel fonksiyonun zayıf olduğu durumlardır. h sıfıra yakınsa sınır her
+turda çok az artar ve tur sayısı patlar; bu durumda IDA* pratikte kullanılamaz. İkinci zayıflık,
+f değerlerinin çok farklı olduğu grafiklerde ortaya çıkar: her tur yalnızca bir-iki düğüm ekler.
+Bu iki durumda ya daha güçlü bir sezgisel gerekir ya da ağırlıklı bir varyant kullanılır.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Neden IDA* kapalı küme tutmaz?</p>
+<p>Kapalı küme, aynı durumun tekrar açılmasını engeller ama bellekte O(N) yer kaplar. IDA* bunu
+yol tabanlı döngü kontrolüyle değiştirir: yalnızca o anki yol üzerinde bulunan durumlar atlanır.
+Bu kontrol daha zayıftır (farklı yollardan gelen tekrarları kesmez) ama bellek maliyeti yoktur.
+Zayıf kontrolün bedeli, tekrar açılan düğümlerdir; kazancı ise sabit bellek kullanımıdır.</p>
+</div>
+
+<p>IDA*'ın bir akrabası olan RBFS (recursive best-first search), her düğümde en iyi iki çocuğun
+f değerini saklayarak yığını daha akıllı yönetir. Bellek yine doğrusaldır, ancak tekrar sayısı
+IDA*'a göre azalır. Her iki yöntem de aynı ödünleşimi paylaşır: bellek sabitlenir, zaman artar.
+Bellek sınırı olan gömülü sistemlerde bu takas genellikle doğru yöndedir.</p>
+
+<p>Bellek hesabını somutlaştıralım. 15 taşlı bulmacada her durum 16 baytlık bir diziyle temsil
+edilir. A*'ta 100 milyon düğüm açıldığında yalnızca durumlar 1,6 GB eder; ebeveyn bağlantısı,
+maliyet ve sözlük ek yüküyle bu rakam 20 GB'ı aşar. IDA*'ta aynı problemde yığın derinliği en
+fazla 80'dir; 80 durum ve 80 kenar maliyeti, toplamda birkaç kilobayt. Aradaki fark, aynı
+donanımda “çalışıyor” ile “bellek yetersiz” arasındaki farktır.</p>
+
+<p>Buna karşılık IDA* aynı problemi daha uzun sürede çözer. 15 taşlı bulmacanın zor örneklerinde
+A* dakikalar mertebesinde çalışırken IDA* saatler alabilir. Bu nedenle seçim, “hangi kaynak daha
+kıt?” sorusuna verilen cevapla yapılır. Bulut ortamında bellek kiralanabilir bir kaynaktır; gömülü
+bir cihazda ise sabittir ve pazarlık konusu değildir.</p>
+
+</section>
+
+<section id="konu-8">
+<h2>8. Ağırlıklı A* ve Her Zamanlı Arama</h2>
+
+<p>Her uygulama en kısa yolu istemez. Bir harita uygulamasında 3 saniyede %5 daha uzun bir yol
+önermek, 30 saniyede en kısa yolu önermekten çok daha değerlidir. Bu tür durumlarda optimalite
+garantisinden bilinçli olarak feragat edilir ve karşılığında hız kazanılır. Ağırlıklı A*, bu
+ödünleşimi tek bir parametreyle kontrol edilebilir hâle getirir.</p>
+
+<p>Yöntem basittir: değerlendirme fonksiyonu f = g + h yerine f = g + w·h kullanılır. w = 1 klasik
+A*'tır; w &gt; 1 sezgisele daha fazla güvenip daha agresif budama yapar. Bu değişiklik bir garantiyi
+korur: bulunan çözümün maliyeti en iyi çözümün en fazla w katıdır. Kanıt, kabul edilebilirliğin
+genelleştirilmesine dayanır: h, gerçek maliyeti asla aşmıyorsa w·h de gerçek maliyetin w katını
+aşmaz, dolayısıyla aşım sınırlıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 3.3 — Ağırlık seçiminin etkisi (tipik ızgara problemlerinde)</caption>
+<thead><tr><th>w</th><th>Çözüm kalitesi</th><th>Açılan düğüm (görece)</th><th>Uygun kullanım</th></tr></thead>
+<tbody>
+<tr><td>1,0</td><td>Optimal</td><td>1,00</td><td>Maliyet kritik, süre esnek</td></tr>
+<tr><td>1,2</td><td>En fazla %20 uzun</td><td>~0,45</td><td>Sunucu tarafı rota</td></tr>
+<tr><td>1,5</td><td>En fazla %50 uzun</td><td>~0,25</td><td>Etkileşimli harita</td></tr>
+<tr><td>2,5</td><td>En fazla 2,5 kat</td><td>~0,08</td><td>Gerçek zamanlı oyun</td></tr>
+<tr><td>∞ (açgözlü)</td><td>Garanti yok</td><td>~0,03</td><td>Yalnızca ön izleme</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Tablodaki düğüm sayıları probleme göre değişir; sabit sayı olarak okunmamalıdır. Yine de eğilim
+her zaman aynıdır: ağırlık arttıkça açılan düğüm sayısı hızla düşer, çözüm kalitesi yavaşça
+bozulur. Bu asimetri, ağırlıklı A*'ı pratikte bu kadar çekici kılar. Doğru w değeri, “kabul
+edilebilir en kötü çözüm ne kadar kötü olabilir?” sorusunun cevabıyla seçilir.</p>
+
+<h3>Her zamanlı arama: önce cevap, sonra iyileştirme</h3>
+<p>Her zamanlı (anytime) algoritmalar, süre dolmadan önce ellerindeki en iyi çözümü döndürür ve
+zaman kaldıkça bu çözümü iyileştirir. Arama süresi öngörülemiyorsa bu davranış zorunludur: sabit
+süreli bir bütçeyle çalışan bir dronun rota planlayıcısı, “ya optimal ya hiç” mantığıyla
+çalışamaz.</p>
+
+<p>Uygulama deseni üç parçadan oluşur. Birincisi, hızlı bir başlangıç çözümü üretilir; bu genellikle
+açgözlü arama veya ağırlıklı A* ile w = 3 alınarak yapılır. İkincisi, bu çözüm “en iyi bilinen”
+olarak saklanır. Üçüncüsü, arama w değeri düşürülerek yeniden başlatılır ve daha iyi bir çözüm
+bulunursa saklanan güncellenir. Süre dolduğunda saklanan çözüm döndürülür.</p>
+
+<div class="kod-blok" id="agirlikli_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">agirlikli.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32</div>
+<pre><code><span class="kontrol">import</span> heapq
+
+<span class="kontrol">def</span> <span class="fn">agirlikli_a</span>(komsular, maliyet, h, baslangic, hedef, w):
+    yigin = [(w * h(baslangic), <span class="num">0</span>, baslangic, [baslangic])]
+    en_iyi = {baslangic: <span class="num">0</span>}
+    <span class="kontrol">while</span> yigin:
+        _, g, durum, yol = heapq.<span class="fn">heappop</span>(yigin)
+        <span class="kontrol">if</span> durum == hedef:
+            <span class="kontrol">return</span> g, yol
+        <span class="kontrol">if</span> g &gt; en_iyi.<span class="fn">get</span>(durum, <span class="type">float</span>(<span class="str">"inf"</span>)):
+            <span class="kontrol">continue</span>
+        <span class="kontrol">for</span> komsu <span class="kw">in</span> komsular.<span class="fn">get</span>(durum, []):
+            yeni_g = g + maliyet(durum, komsu)
+            <span class="kontrol">if</span> yeni_g &lt; en_iyi.<span class="fn">get</span>(komsu, <span class="type">float</span>(<span class="str">"inf"</span>)):
+                en_iyi[komsu] = yeni_g
+                oncelik = yeni_g + w * h(komsu)
+                heapq.<span class="fn">heappush</span>(yigin, (oncelik, yeni_g, komsu, yol + [komsu]))
+    <span class="kontrol">return</span> <span class="kw">None</span>
+
+izgara = {(<span class="num">0</span>, <span class="num">0</span>): [(<span class="num">0</span>, <span class="num">1</span>), (<span class="num">1</span>, <span class="num">0</span>)],
+         (<span class="num">0</span>, <span class="num">1</span>): [(<span class="num">1</span>, <span class="num">1</span>)], (<span class="num">1</span>, <span class="num">0</span>): [(<span class="num">1</span>, <span class="num">1</span>)],
+         (<span class="num">1</span>, <span class="num">1</span>): []}
+
+<span class="kontrol">def</span> <span class="fn">m</span>(a, b):
+    <span class="kontrol">return</span> abs(a[<span class="num">0</span>] - b[<span class="num">0</span>]) + abs(a[<span class="num">1</span>] - b[<span class="num">1</span>])
+
+hedef = (<span class="num">1</span>, <span class="num">1</span>)
+<span class="kontrol">def</span> <span class="fn">hh</span>(d):
+    <span class="kontrol">return</span> m(d, hedef)
+
+<span class="kontrol">for</span> w <span class="kw">in</span> (<span class="num">1.0</span>, <span class="num">2.0</span>, <span class="num">5.0</span>):
+    <span class="fn">print</span>(w, <span class="fn">agirlikli_a</span>(izgara, m, hh, (<span class="num">0</span>, <span class="num">0</span>), hedef, w))</code></pre>
+</div>
+</div>
+
+<p>Çıktı her üç ağırlıkta da aynı maliyeti verir (2), çünkü bu kadar küçük bir problemde tüm yollar
+aynı uzunluktadır. Gerçek bir ızgarada w = 5 ile bulunan yol, çapraz geçişlerin daha pahalı olduğu
+durumlarda optimalden sapar. Bu örnek, ağırlıklı A*'ın garantisinin “w katına kadar sapma”
+olduğunu hatırlatır: w büyükse sapma da büyüktür, ama sınırsız değildir.</p>
+
+<h3>Ne zaman hangisi?</h3>
+<p>Karar, üç soruyla verilir. Sonuç kullanıcıya anında mı gösterilecek? Öyleyse ağırlıklı veya
+her zamanlı varyant. Maliyet farkı iş açısından ölçülebilir mi? Yakıt, kargo süresi gibi doğrudan
+para maliyeti varsa w = 1'e yaklaşılır. Arama süresi öngörülebilir mi? Değilse her zamanlı yaklaşım
+tek güvenli seçenektir.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Kurye dağıtımı</p>
+<p><strong>İzmir</strong>'de 380 kuryeyle çalışan bir yemek dağıtım şirketinde rota servisi, her
+sipariş için ortalama 620 milisaniye harcıyordu. Yoğun saatlerde bu süre 2,4 saniyeye çıkıyor ve
+siparişler sıraya giriyordu.</p>
+<p>Ekip iki değişiklik yaptı: A* ağırlığı 1,0'dan 1,4'e çıkarıldı ve 300 milisaniye bütçesi
+dolan isteklerde o anki en iyi çözüm döndürüldü. Ortalama rota uzunluğu %6,3 arttı; buna karşılık
+p95 gecikme 2,4 saniyeden 290 milisaniyeye indi.</p>
+<p><strong>Sonuç:</strong> Kurye başına günlük teslimat 14'ten 17'ye çıktı; %6 daha uzun yol,
+%21 daha fazla teslimatla fazlasıyla telafi edildi. Operasyon müdürü <strong>Hakan Öz</strong>'ün
+notu: “Optimal rota, müşterinin beklemeye razı olduğu süreden uzun sürüyorsa optimal değildir.”</p>
+</div>
+
+<p>Son bir uyarı: w değeri sabit tutulmamalıdır. Sipariş yoğunluğu düşükken w = 1, yoğun saatte
+w = 1,5 kullanmak, tek bir değere saplanmaktan daha iyi sonuç verir. Bu uyarlama, sistemin yük
+durumunu izleyen basit bir geri besleme döngüsüyle yapılabilir; ölçüm olmadan yapılan sabit seçim
+ise ya gereksiz kalite kaybı ya da gereksiz gecikme üretir.</p>
+
+<p>Uyarlamanın nasıl kurulacağı da önemlidir. En basit yöntem, son 60 saniyedeki p95 gecikmeyi
+izlemek ve eşik aşıldığında w değerini kademeli artırmaktır. Aşım bitince değer yavaşça geri
+çekilir; böylece sistem salınım yapmaz. Kademeli artış ve yavaş azalma asimetrisi bilinçlidir:
+hızlanmak acil, kaliteye dönmek ertelenebilir bir ihtiyaçtır. Bu küçük asimetri, gerçek trafikte
+gözle görülür bir kararlılık farkı yaratır.</p>
+
+</section>
+
+<section id="konu-9">
+<h2>9. Izgara Dünyasında Sezgisel Fonksiyonlar</h2>
+
+<p>Sezgisel fonksiyonun kalitesi, problem geometrisine bağlıdır. Aynı problem için farklı mesafe
+ölçüleri farklı sonuç verir ve yanlış ölçü, kabul edilebilirliği bozarak optimaliteyi yok eder.
+Bu bölümde dört yaygın ölçüyü, hangi hareket kümesine uyduklarını ve neden uyduklarını inceliyoruz.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 3.4 — Izgara mesafeleri ve geçerli oldukları hareket kümeleri</caption>
+<thead><tr><th>Ölçü</th><th>Formül</th><th>Geçerli hareket</th><th>Kabul edilebilir mi?</th></tr></thead>
+<tbody>
+<tr><td>Manhattan</td><td>|Δx| + |Δy|</td><td>Yalnızca 4 yön</td><td>Evet (4 yön için)</td></tr>
+<tr><td>Öklid</td><td>√(Δx² + Δy²)</td><td>Her yön, düz hareket</td><td>Evet</td></tr>
+<tr><td>Chebyshev</td><td>max(|Δx|, |Δy|)</td><td>8 yön, eşit maliyet</td><td>Evet (8 yön için)</td></tr>
+<tr><td>Octile</td><td>max + (√2−1)·min</td><td>8 yön, çapraz √2</td><td>Evet (8 yön için)</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Kabul edilebilirliğin gerekçesi tek cümlede özetlenir: sezgisel, hiçbir engel olmasaydı kat
+edilmesi gereken en kısa mesafeyi verir. Engeller yolu yalnızca uzatır, kısaltmaz; dolayısıyla
+engelsiz mesafe her zaman gerçek maliyetin alt sınırıdır. Bu argüman, sezgiselin neden “gevşetilmiş
+problem” çözümü olduğunu da açıklar: engelleri kaldırılmış problem, orijinalin bir gevşetmesidir.</p>
+
+<h3>Yanlış eşleştirme: en sık yapılan hata</h3>
+<p>Manhattan mesafesini 8 yönlü harekette kullanmak klasik hatadır. Çapraz hareket bir adımda hem
+x hem y yönünde ilerler; Manhattan bu adımı 2 sayar. Sonuç, sezgiselin gerçek maliyeti aşması ve
+A*'ın optimal yolu bulamamasıdır. Örneğin (0,0)'dan (1,1)'e çapraz adım maliyeti 1,414 iken
+Manhattan 2 verir; bu 0,586'lık fazlalık, aramayı daha pahalı yolu seçmeye iter.</p>
+
+<p>Benzer hata, çapraz hareketin yasak olduğu bir ızgarada Öklid kullanmaktır. Öklid, 4 yönlü
+harekette alt sınır değildir mi? Aslında alt sınırdır: kuş uçuşu mesafe her zaman daha uzundur.
+Bu durumda Öklid kabul edilebilir ama zayıftır; Manhattan'a göre çok daha az budama yapar. Yani
+hata değil, verimsizliktir. Kabul edilebilirlik ile güç arasındaki farkı ayırmak gerekir.</p>
+
+<div class="kod-blok" id="izgara_sezgisel_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">izgara_sezgisel.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code><span class="kontrol">import</span> math
+
+<span class="kontrol">def</span> <span class="fn">manhattan</span>(a, b):
+    <span class="kontrol">return</span> abs(a[<span class="num">0</span>] - b[<span class="num">0</span>]) + abs(a[<span class="num">1</span>] - b[<span class="num">1</span>])
+
+<span class="kontrol">def</span> <span class="fn">oklid</span>(a, b):
+    <span class="kontrol">return</span> math.<span class="fn">hypot</span>(a[<span class="num">0</span>] - b[<span class="num">0</span>], a[<span class="num">1</span>] - b[<span class="num">1</span>])
+
+<span class="kontrol">def</span> <span class="fn">chebyshev</span>(a, b):
+    <span class="kontrol">return</span> <span class="fn">max</span>(abs(a[<span class="num">0</span>] - b[<span class="num">0</span>]), abs(a[<span class="num">1</span>] - b[<span class="num">1</span>]))
+
+<span class="kontrol">def</span> <span class="fn">octile</span>(a, b):
+    dx = abs(a[<span class="num">0</span>] - b[<span class="num">0</span>])
+    dy = abs(a[<span class="num">1</span>] - b[<span class="num">1</span>])
+    <span class="kontrol">return</span> <span class="fn">max</span>(dx, dy) + (math.<span class="fn">sqrt</span>(<span class="num">2</span>) - <span class="num">1</span>) * <span class="fn">min</span>(dx, dy)
+
+bas, son = (<span class="num">0</span>, <span class="num">0</span>), (<span class="num">3</span>, <span class="num">4</span>)
+<span class="fn">print</span>(<span class="str">"manhattan"</span>, <span class="fn">manhattan</span>(bas, son))
+<span class="fn">print</span>(<span class="str">"oklid    "</span>, <span class="fn">round</span>(<span class="fn">oklid</span>(bas, son), <span class="num">4</span>))
+<span class="fn">print</span>(<span class="str">"chebyshev"</span>, <span class="fn">chebyshev</span>(bas, son))
+<span class="fn">print</span>(<span class="str">"octile   "</span>, <span class="fn">round</span>(<span class="fn">octile</span>(bas, son), <span class="num">4</span>))</code></pre>
+</div>
+</div>
+
+<p>Çıktı: Manhattan 7, Öklid 5,0, Chebyshev 4, Octile 4 + 0,414 = 4,414. Dört sayının dördü de
+farklı; hangisinin doğru olduğu hareket kümesine bağlı. 8 yönlü serbest harekette gerçek en kısa
+yol (3,4) için 3 çapraz + 1 düz adım = 3·1,414 + 1 = 5,243'tür. Octile 4,414 ile en yakın alt
+sınırı verir; Öklid 5,0 daha zayıf, Chebyshev 4 daha da zayıftır. Manhattan ise 7 ile gerçek
+maliyetin üzerinde kalır: kabul edilemez.</p>
+
+<h3>Sezgiseli güçlendirmek</h3>
+<p>Izgarada engel bilgisini sezgisele katmak mümkündür. Örneğin “duvarın diğer tarafına geçmek için
+en az bir kapıdan geçilmeli” gibi bir kural, mesafeye sabit bir ceza ekler. Bu tür sezgiseller
+genellikle elle yazılır ve bakımı zordur; daha sistematik yol, ızgarayı alt bölgelere ayırıp her
+bölge için hazırlanmış mesafe tabloları kullanmaktır. Bölge tabloları, desen veritabanının ızgara
+versiyonudur.</p>
+
+<p>İkinci güçlendirme yolu, birden çok sezgisel değerin maksimumunu almaktır. h₁ ve h₂ ayrı ayrı
+kabul edilebilirse max(h₁, h₂) de kabul edilebilir ve genellikle ikisinden de güçlüdür. Toplamak
+ise güçlü görünür ama kabul edilebilirliği bozar: iki alt sınırı toplamak, gerçek maliyeti aşabilir.
+Bu ayrım, “daha büyük sezgisel daha iyi” sezgisinin neden yanlış olduğunu gösterir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Izgara sezgiseli kontrol listesi</p>
+<ul>
+<li>Hareket kümesi (4/8 yön) ve çapraz maliyet açıkça tanımlandı mı?</li>
+<li>Seçilen ölçü bu hareket kümesinde alt sınır mı, örnekle doğrulandı mı?</li>
+<li>Birden çok sezgisel varsa max ile mi birleştirildi?</li>
+<li>Köşe kesme (corner cutting) kuralı tanımlandı mı?</li>
+<li>Ölçü, harita ölçeğinden bağımsız mı (birim tutarlılığı)?</li>
+<li>Sezgisel, arama süresinin ne kadarını harcıyor, ölçüldü mü?</li>
+</ul>
+</div>
+
+<p>Son nokta sık atlanır: sezgisel fonksiyonun kendisi bedavaya çalışmaz. Karmaşık bir sezgisel
+düğüm başına 20 mikrosaniye harcıyorsa ve arama 5 milyon düğüm açıyorsa, yalnızca sezgisel için
+100 saniye ödenir. Basit Manhattan 0,3 mikrosaniyede hesaplanır. Bu yüzden “daha güçlü sezgisel
+her zaman daha hızlı arama” demek yanlıştır; toplam süre, düğüm sayısı ile düğüm başına maliyetin
+çarpımıdır.</p>
+
+<h3>Sık sorulan sorular</h3>
+<p><strong>A* her zaman en kısa yolu bulur mu?</strong> Yalnızca sezgisel kabul edilebilirse.
+Kabul edilebilirlik, h'nin gerçek maliyeti hiçbir durumda aşmamasıdır. Aşarsa algoritma daha
+umut verici görünen pahalı yolu seçer ve optimalite kaybolur. Ağırlıklı A*'ta bu garanti bilinçli
+olarak gevşetilir; bulunan çözüm en iyinin en fazla w katıdır.</p>
+
+<p><strong>Sezgisel ne kadar büyük olmalı?</strong> Kabul edilebilirlik sınırı içinde kaldığı
+sürece büyük olan daha iyidir; çünkü daha çok dalı erken keser. Sınırı aşan sezgisel hızlı
+görünür ama yanlış cevap verir. Doğru ifade şudur: sezgisel, gerçek maliyete “mümkün olduğunca
+yakın ama asla üstünde olmayan” bir alt sınır olmalıdır.</p>
+
+<p><strong>Neden iki farklı h değerini toplamıyoruz?</strong> İki alt sınırın toplamı, gerçek
+maliyetin alt sınırı olmak zorunda değildir. Örneğin aynı engeli iki ayrı sezgisel sayıyorsa
+toplam, gerçeği aşar. Maksimum almak güvenlidir: iki değer de alt sınır olduğuna göre büyüğü de
+alt sınırdır.</p>
+
+<p><strong>IDA* mı A* mı?</strong> Bellek yeterliyse A* daha az düğüm açar, çünkü tekrarlı
+taramalar yapmaz. Bellek sınırlıysa veya çözüm derinliği büyükse IDA* tek seçenektir. Karar
+ölçütü, tahmini düğüm sayısının düğüm başına bellek maliyetiyle çarpımının mevcut belleğe
+sığmasıdır.</p>
+
+<p><strong>Tutarlılık kabul edilebilirlikten neden daha güçlü?</strong> Tutarlılık, ardışık iki
+durum arasındaki farkı sınırlar: h(s) ≤ maliyet(s,a) + h(s'). Bu koşul sağlanırsa her düğüm ilk
+açılışında optimal maliyetle açılır ve kapalı kümeye yeniden dönmek gerekmez. Kabul edilebilirlik
+bu garantiyi vermez; yalnızca kökte optimaliteyi garanti eder.</p>
+
+<p>Bu beş soru, sezgisel arama tartışmalarının neredeyse tamamını kapsar. Yeni bir sezgisel
+tasarlarken önce “hangi gevşetilmiş problemi çözüyor?” sorusunu cevaplamak, sonra kabul
+edilebilirliği örnekle doğrulamak, en son da düğüm başına maliyeti ölçmek gerekir. Bu sıra
+izlenmezse ortaya çıkan şey genellikle hızlı ama yanlış bir arama olur.</p>
+
+<p>Son bir not: sezgisel arama, problem çözmenin tek yoludur demek yanıltıcıdır. Bazı problemlerde
+sezgisel fonksiyon yazmak, problemi doğrudan çözmekten daha zordur. Böyle durumlarda doğru karar,
+aramayı terk edip problemi yeniden formüle etmektir.</p>
+
+<p>Bunu somutlaştıralım: bir metin düzeltme sisteminde “hatalı cümleyi düzelt” problemi, arama
+uzayı olarak modellenebilir. Her düzeltme bir eylem, her ara cümle bir durumdur. Ama sezgisel
+fonksiyon yazmak için “doğru cümleye yakınlık” ölçüsü gerekir ve bu ölçü tam olarak çözmeye
+çalıştığımız problemi içerir. Bu kısır döngü, arama yerine öğrenmeye yönelmeyi gerektirir.
+Sezgisel yazılamıyorsa problem, arama sınıfına ait değildir.</p>
+
+</section>
+
+<section id="konu-10">
+<h2>10. Eşit f Değerlerinde Kırılma: Bağ Çözme Stratejileri</h2>
+
+<p>A*'ın açık kümesi f değerine göre sıralanır; ancak ızgara problemlerinde f çoğu zaman eşittir.
+Boş bir n×n ızgarada başlangıç (0,0), hedef (n−1,n−1) olsun. Her hücre için g = x+y, h = (n−1−x) +
+(n−1−y) olduğundan f = 2n−2 çıkar: bütün hücreler aynı f değerine sahiptir. Yani sezgisel hiçbir
+düğümü öne çıkarmaz ve sıralamayı tamamen bağ çözme kuralı belirler.</p>
+
+<p>Bu yüzden yığın anahtarı tek başına f olmamalıdır. İki yaygın kural vardır: eşitlikte küçük g'yi
+(az derin) ya da büyük g'yi (çok derin) öne almak. Küçük g, aramayı genişlik öncelikli hâle getirir ve
+neredeyse tüm ızgarayı açar. Büyük g, hedefe yakın dalı önce açar; aynı f değeri korunduğu için
+optimalite bozulmaz, yalnızca açılan düğüm sayısı düşer.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 3.5 Bağ çözme anahtarının 40×40 boş ızgaradaki etkisi</caption>
+<thead><tr><th>Yığın anahtarı</th><th>Açılan düğüm</th><th>Bulunan maliyet</th><th>Davranış</th></tr></thead>
+<tbody>
+<tr><td>(f, g, sayaç)</td><td>1.599 / 1.600</td><td>78</td><td>Genişlik öncelikli gibi gezer</td></tr>
+<tr><td>(f, −g, sayaç)</td><td>78 / 1.600</td><td>78</td><td>Hedefe yönelir, aynı maliyet</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Aşağıdaki kod iki kuralı aynı problemde yarıştırır. Anahtar demetinin ikinci bileşeni, eşit f
+durumunda hangi düğümün önce açılacağını belirler; üçüncü bileşen sayaçtır ve durumların
+karşılaştırılmasını gereksiz kılar.</p>
+
+<div class="kod-blok" id="b10_bag_cozme_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bag_cozme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37</div>
+<pre><code><span class="kontrol">import</span> heapq
+
+
+<span class="kontrol">def</span> <span class="fn">a_yildiz</span>(n, derin_once):
+    bas, hedef = (<span class="num">0</span>, <span class="num">0</span>), (n - <span class="num">1</span>, n - <span class="num">1</span>)
+
+    <span class="kontrol">def</span> <span class="fn">h</span>(d):
+        <span class="kontrol">return</span> <span class="fn">abs</span>(d[<span class="num">0</span>] - hedef[<span class="num">0</span>]) + <span class="fn">abs</span>(d[<span class="num">1</span>] - hedef[<span class="num">1</span>])
+
+    sayac = <span class="num">0</span>
+    yigin = [((<span class="fn">h</span>(bas), <span class="num">0</span>), sayac, <span class="num">0</span>, bas)]
+    ggor = {bas: <span class="num">0</span>}
+    acilan = <span class="num">0</span>
+    <span class="kontrol">while</span> yigin:
+        _, _, g, d = heapq.<span class="fn">heappop</span>(yigin)
+        <span class="kontrol">if</span> d == hedef:
+            <span class="kontrol">return</span> acilan, g
+        <span class="kontrol">if</span> g &gt; ggor.<span class="fn">get</span>(d, <span class="num">10</span> ** <span class="num">9</span>):
+            <span class="kontrol">continue</span>
+        acilan += <span class="num">1</span>
+        <span class="kontrol">for</span> dr, ds <span class="kw">in</span> ((<span class="num">1</span>, <span class="num">0</span>), (-<span class="num">1</span>, <span class="num">0</span>), (<span class="num">0</span>, <span class="num">1</span>), (<span class="num">0</span>, -<span class="num">1</span>)):
+            y = (d[<span class="num">0</span>] + dr, d[<span class="num">1</span>] + ds)
+            <span class="kontrol">if</span> <span class="kontrol">not</span> (<span class="num">0</span> &lt;= y[<span class="num">0</span>] &lt; n <span class="kw">and</span> <span class="num">0</span> &lt;= y[<span class="num">1</span>] &lt; n):
+                <span class="kontrol">continue</span>
+            yg = g + <span class="num">1</span>
+            <span class="kontrol">if</span> yg &lt; ggor.<span class="fn">get</span>(y, <span class="num">10</span> ** <span class="num">9</span>):
+                ggor[y] = yg
+                sayac += <span class="num">1</span>
+                ikinci = -yg <span class="kontrol">if</span> derin_once <span class="kontrol">else</span> yg
+                heapq.<span class="fn">heappush</span>(yigin, ((yg + <span class="fn">h</span>(y), ikinci), sayac, yg, y))
+    <span class="kontrol">return</span> acilan, <span class="kontrol">None</span>
+
+
+<span class="kontrol">for</span> ad, derin <span class="kw">in</span> ((<span class="str">"kucuk g once"</span>, <span class="kontrol">False</span>), (<span class="str">"buyuk g once"</span>, <span class="kontrol">True</span>)):
+    <span class="kontrol">for</span> n <span class="kw">in</span> (<span class="num">20</span>, <span class="num">40</span>):
+        acilan, maliyet = <span class="fn">a_yildiz</span>(n, derin)
+        <span class="fn">print</span>(<span class="str">f"</span>{ad:<span class="num">13</span>s}<span class="str"> </span>{n}x{n}<span class="str">: acilan=</span>{acilan:<span class="num">4</span>d}<span class="str">/</span>{n * n:<span class="num">5</span>d}<span class="str"> maliyet=</span>{maliyet}<span class="str">"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktı: 20×20 ızgarada küçük g kuralı 399, büyük g kuralı 38 düğüm açar; 40×40'ta fark 1.599'a
+karşı 78 olur. Yirmi kat fark, aynı algoritmanın aynı sezgiselle çalıştığı hâlde tamamen farklı
+davranması demektir. Bulunan maliyet her iki durumda da 78'dir; yani kazanç hızda, doğrulukta değil.
+Satranç motorlarının “önce taş alan hamleler” kuralı da aynı mantığın oyun ağacındaki karşılığıdır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Yığına <code>(f, g, durum)</code> demeti atmak. f ve g eşit olduğunda Python üçüncü bileşeni
+karşılaştırır; durum bir sözlükse program <code>TypeError: '&lt;' not supported between instances of
+'dict' and 'dict'</code> ile çöker, demetse sıralama sessizce anlamsız bir düzene döner. Çözüm
+her zaman bir sayaç eklemektir: <code>(f, ikinci, sayac, durum)</code>. Sayaç tekildir, karşılaştırma
+duruma hiç inmez.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Bağ çözme kontrol listesi</p>
+<ul>
+<li>Yığın anahtarında f'den sonra mutlaka bir bağ çözücü var mı?</li>
+<li>Bağ çözücü optimaliteyi bozmuyor mu (yalnızca eşit f içinde sıralama yapıyor mu)?</li>
+<li>Durum nesnesi karşılaştırılabilir mi, yoksa sayaçla korunuyor mu?</li>
+<li>Açılan düğüm sayısı iki kural için de ölçüldü mü?</li>
+<li>Kural, gerçek engelli haritada da aynı kazancı veriyor mu (boş ızgara yanıltıcı olabilir)?</li>
+</ul>
+</div>
+
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Sezgisel fonksiyon ne işe yarar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bir durumun hedefe ne kadar yakın olduğuna dair tahmin verir. Arama sırasında hangi dalın önce açılacağını belirler; doğruluğu değiştirmez, hızı değiştirir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. A* algoritmasında f değeri nasıl hesaplanır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> f = g + h. g kat edilen gerçek maliyet, h kalan tahmini maliyettir. En küçük f değerli düğüm açılır.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Kabul edilebilirlik koşulu nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sezgiselin hiçbir düğümde gerçek kalan maliyeti aşmamasıdır: h(n) ≤ gerçek kalan maliyet. Bu koşul sağlanırsa A* en kısa yolu bulur.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Tutarlılık kabul edilebilirlikten nasıl farklıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Tutarlılık üçgen eşitsizliğini ister: h(n) ≤ maliyet(n, n') + h(n'). Tutarlı her sezgisel kabul edilebilirdir; tersi doğru değildir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Ağırlıklı A* neyi feda eder?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sezgiseli bir katsayıyla çarpmak aramayı hızlandırır ama en kısa yol garantisini bozar. Sonuç “iyi ama en kısa olmayan” bir yoldur.</p>
+</details></div></div>
+
+<div class="soru"><p>6. A* bellekte sorun çıkarırsa hangi alternatifler var?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> IDA* (yinelemeli derinleştirme, doğrusal bellek), SMA* (sınırlı bellek, en umut verici dal) veya Beam arama (yalnızca en iyi k dal, optimal değil).</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Sezgisel Fonksiyon nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sezgisel, bir durumun hedefe ne kadar yakın olduğuna dair tahmindir.</p>
+</details></div></div>
+<div class="soru"><p>8. A* Algoritması neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> A*, her düğümü f = g + h ile puanlar: g kat edilen gerçek maliyet, h kalan tahmini maliyet.</p>
+</details></div></div>
+<div class="soru"><p>9. Kabul Edilebilirlik ve Tutarlılık hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İki koşul, sezgiselin güvenilirliğini tanımlar.</p>
+</details></div></div>
+<div class="soru"><p>10. Sezgisel Tasarımı konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sezgisel, problemden bağımsız değildir. Aynı ızgarada farklı hareket kuralları farklı sezgisel gerektirir. tasarim.txt Metin 1 2 3 4 5 6 7 8 Hareket 4 yönlü → Manhattan Hareket 8 yönlü → Chebyshev.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_02.html"><span>← Önceki bölüm</span><strong>Bölüm 2</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolum_04.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 4</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Yapay Zekaya Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Yapay Zeka Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Tarihsel Gelişim</a></li><li><a href="bolum_01.html#konu-3">3. Dört Temel Yetenek</a></li><li><a href="bolum_01.html#konu-4">4. Nerede İşe Yarar?</a></li><li><a href="bolum_01.html#konu-5">5. Alanın Haritası</a></li><li><a href="bolum_01.html#konu-6">6. Kavramları Ayırt Etmek</a></li><li><a href="bolum_01.html#konu-7">7. Bir Yapay Zeka Sisteminin Anatomisi</a></li><li><a href="bolum_01.html#konu-8">8. Ölçüt, Temel Çizgi ve Deney Disiplini</a></li><li><a href="bolum_01.html#konu-9">9. Yapay Zekanın Matematiksel Ön Koşulları</a></li><li><a href="bolum_01.html#konu-10">10. Hesap Altyapısı ve Maliyet Muhasebesi</a></li><li><a href="bolum_01.html#konu-11">11. Robotik ve Fiziksel Yapay Zeka</a></li><li><a href="bolum_01.html#konu-12">12. Otomasyon Düzeyleri: İnsan Nerede Devrede?</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Arama Algoritmaları</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Arama Problemi</a></li><li><a href="bolum_02.html#konu-2">2. Kör Arama: BFS ve DFS</a></li><li><a href="bolum_02.html#konu-3">3. Maliyetli Arama: UCS</a></li><li><a href="bolum_02.html#konu-4">4. Arama Ağacı ve Grafik</a></li><li><a href="bolum_02.html#konu-5">5. Arama Ne Zaman Yetersiz?</a></li><li><a href="bolum_02.html#konu-6">6. Arama Problemini Kurmak</a></li><li><a href="bolum_02.html#konu-7">7. Derinlik Sınırlı ve Yinelemeli Derinleşen Arama</a></li><li><a href="bolum_02.html#konu-8">8. Çift Yönlü Arama ve Yön Değiştirme</a></li><li><a href="bolum_02.html#konu-9">9. Arama Maliyetini Ölçmek: Dallanma, Derinlik ve Bellek</a></li><li><a href="bolum_02.html#konu-10">10. Arama Uzayını Yeniden Yazmak: Simetri, Soyutlama ve Makro Eylemler</a></li><li><a href="bolum_02.html#konu-11">11. Durum Uzayının Gösterimi: Açık ve Örtük Grafik</a></li></ul></li>
+<li class="katli"><a href="bolum_03.html">Sezgisel Arama ve A*</a><ul class="alt-liste"><li><a href="bolum_03.html#konu-1">1. Sezgisel Fonksiyon</a></li><li><a href="bolum_03.html#konu-2">2. A* Algoritması</a></li><li><a href="bolum_03.html#konu-3">3. Kabul Edilebilirlik ve Tutarlılık</a></li><li><a href="bolum_03.html#konu-4">4. Sezgisel Tasarımı</a></li><li><a href="bolum_03.html#konu-5">5. A*&#x27;ın Sınırları</a></li><li><a href="bolum_03.html#konu-6">6. Sezgisel Kalibrasyonu</a></li><li><a href="bolum_03.html#konu-7">7. IDA*: Bellek Sınırlı Sezgisel Arama</a></li><li><a href="bolum_03.html#konu-8">8. Ağırlıklı A* ve Her Zamanlı Arama</a></li><li><a href="bolum_03.html#konu-9">9. Izgara Dünyasında Sezgisel Fonksiyonlar</a></li><li><a href="bolum_03.html#konu-10">10. Eşit f Değerlerinde Kırılma: Bağ Çözme Stratejileri</a></li></ul></li>
+<li class="katli"><a href="bolum_04.html">Oyun Oynama ve Minimax</a><ul class="alt-liste"><li><a href="bolum_04.html#konu-1">1. Oyun Ağacı</a></li><li><a href="bolum_04.html#konu-2">2. Minimax</a></li><li><a href="bolum_04.html#konu-3">3. Alfa–Beta Budaması</a></li><li><a href="bolum_04.html#konu-4">4. Değerlendirme Fonksiyonu</a></li><li><a href="bolum_04.html#konu-5">5. Pratik Motor</a></li><li><a href="bolum_04.html#konu-6">6. Oyun Ağacını Budamak</a></li><li><a href="bolum_04.html#konu-7">7. Şans Faktörü: Beklenti Minimax</a></li><li><a href="bolum_04.html#konu-8">8. Monte Carlo Ağaç Araması</a></li><li><a href="bolum_04.html#konu-9">9. Oyun Kuramı: Baskın Strateji ve Nash Dengesi</a></li><li><a href="bolum_04.html#konu-10">10. Transpozisyon Tablosu ve Zobrist Anahtarlama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kısıt Sağlama Problemleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kısıt Sağlama Problemi</a></li><li><a href="#" data-kilit="1">2. Geri İzleme</a></li><li><a href="#" data-kilit="1">3. Yay Tutarlılığı</a></li><li><a href="#" data-kilit="1">4. İleriye Bakış</a></li><li><a href="#" data-kilit="1">5. Gerçek Uygulama: Çizelgeleme</a></li><li><a href="#" data-kilit="1">6. Çizelgeleme Kontrol Listesi</a></li><li><a href="#" data-kilit="1">7. AC-3 ve Kısıt Yayılımı</a></li><li><a href="#" data-kilit="1">8. Değişken ve Değer Sıralaması</a></li><li><a href="#" data-kilit="1">9. Yerel Arama ile Kısıt Çözme</a></li><li><a href="#" data-kilit="1">10. Kısıtlarla Optimizasyon: Dal-Sınır ve Amaç Fonksiyonu</a></li><li><a href="#" data-kilit="1">11. Kısıt Grafiğini Ayrıştırmak: Bağlı Bileşenler</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Mantık ve Bilgi Gösterimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Mantık?</a></li><li><a href="#" data-kilit="1">2. Çıkarım Kuralları</a></li><li><a href="#" data-kilit="1">3. Birinci Derece Mantık</a></li><li><a href="#" data-kilit="1">4. Bilgi Gösterimi Seçimi</a></li><li><a href="#" data-kilit="1">5. Mantık ve Öğrenme</a></li><li><a href="#" data-kilit="1">6. Mantıkta Yaygın Tuzaklar</a></li><li><a href="#" data-kilit="1">7. Çözülme Yöntemi ve Normal Biçim</a></li><li><a href="#" data-kilit="1">8. Birleştirme: Birinci Dereceden Mantığın Motoru</a></li><li><a href="#" data-kilit="1">9. DPLL, SAT ve Endüstriyel Kullanım</a></li><li><a href="#" data-kilit="1">10. Bilgi Grafiği ve Ontoloji: Mantıktan Veriye</a></li><li><a href="#" data-kilit="1">11. Varsayımlarla Akıl Yürütme: Varsayılan Mantık</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kural Tabanlı Uzman Sistemler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Uzman Sistem Mimarisi</a></li><li><a href="#" data-kilit="1">2. İleri ve Geri Zincirleme</a></li><li><a href="#" data-kilit="1">3. Kural Çakışması</a></li><li><a href="#" data-kilit="1">4. Belirsizlik ve Güven</a></li><li><a href="#" data-kilit="1">5. Bakım ve Sınırlar</a></li><li><a href="#" data-kilit="1">6. Uzman Sistem Teslimi</a></li><li><a href="#" data-kilit="1">7. Bilgi Mühendisliği ve Kural Çıkarımı</a></li><li><a href="#" data-kilit="1">8. Çalışan Bir Kural Motoru</a></li><li><a href="#" data-kilit="1">9. Tarihteki Uzman Sistemler ve Bugünkü Yeri</a></li><li><a href="#" data-kilit="1">10. Kural Tabanını Doğrulamak</a></li><li><a href="#" data-kilit="1">11. Açıklama Alt Sistemi: Neden ve Nasıl Soruları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Olasılık ve Bayes Ağları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Belirsizlik ve Olasılık</a></li><li><a href="#" data-kilit="1">2. Bayes Kuralı</a></li><li><a href="#" data-kilit="1">3. Bayes Ağları</a></li><li><a href="#" data-kilit="1">4. Ağdan Çıkarım</a></li><li><a href="#" data-kilit="1">5. Gerçek Uygulama: Teşhis</a></li><li><a href="#" data-kilit="1">6. Bayes Modelinde Duyarlılık</a></li><li><a href="#" data-kilit="1">7. Naive Bayes Sınıflandırıcı</a></li><li><a href="#" data-kilit="1">8. Gizli Markov Modeli ve Viterbi</a></li><li><a href="#" data-kilit="1">9. Olasılıksal Çıkarımda Örnekleme</a></li><li><a href="#" data-kilit="1">10. Bayes Ağı Yapısını Öğrenmek ve Nedensellik</a></li><li><a href="#" data-kilit="1">11. d-Ayrışma: Hangi Değişken Gözlenmeli?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bulanık Mantık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Keskin Sınırın Sorunu</a></li><li><a href="#" data-kilit="1">2. Bulanık Çıkarım Hattı</a></li><li><a href="#" data-kilit="1">3. Durulaştırma</a></li><li><a href="#" data-kilit="1">4. Bulanık Kontrol</a></li><li><a href="#" data-kilit="1">5. Bulanık Mantığın Sınırları</a></li><li><a href="#" data-kilit="1">6. Bulanık Sistem Ayarı</a></li><li><a href="#" data-kilit="1">7. Üyelik Fonksiyonları ve Bulanıklaştırma</a></li><li><a href="#" data-kilit="1">8. Bulanık Çıkarım: Mamdani ve Sugeno</a></li><li><a href="#" data-kilit="1">9. Sinirsel Bulanık Mantık: ANFIS ve NEFCLASS</a></li><li><a href="#" data-kilit="1">10. Bulanık Mantık, Olasılık ve Tip-2 Kümeler</a></li><li><a href="#" data-kilit="1">11. Bulanık Kümeleme: c-Ortalamalar ve Üyelik Dereceleri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Doğal Dil İşleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dil Neden Zor?</a></li><li><a href="#" data-kilit="1">2. Gövdeleme ve Kök Bulma</a></li><li><a href="#" data-kilit="1">3. Belirsizlik Düzeyleri</a></li><li><a href="#" data-kilit="1">4. Metin Temsili</a></li><li><a href="#" data-kilit="1">5. Uygulama ve Ölçüt</a></li><li><a href="#" data-kilit="1">6. Dil Projesinde Veri Hazırlığı</a></li><li><a href="#" data-kilit="1">7. Türkçe için Belirteçleme ve Normalizasyon</a></li><li><a href="#" data-kilit="1">8. Metin Madenciliği ve Duygu Analizi</a></li><li><a href="#" data-kilit="1">9. Konu Modelleme: LSA ve LDA</a></li><li><a href="#" data-kilit="1">10. Varlık Tanıma ve Bağımlılık Ayrıştırma</a></li><li><a href="#" data-kilit="1">11. Sözdizimsel Ayrıştırma: CYK Algoritması</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kelime Temsilleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kelime Çantası ve TF-IDF</a></li><li><a href="#" data-kilit="1">2. Gömme Vektörleri</a></li><li><a href="#" data-kilit="1">3. Kosinüs Benzerliği</a></li><li><a href="#" data-kilit="1">4. Vektör Veritabanı</a></li><li><a href="#" data-kilit="1">5. Temsil Karşılaştırması</a></li><li><a href="#" data-kilit="1">6. Arama Kalitesini Ölçmek</a></li><li><a href="#" data-kilit="1">7. Word2Vec&#x27;in İç İşleyişi</a></li><li><a href="#" data-kilit="1">8. Bağlamsal Gömmeler</a></li><li><a href="#" data-kilit="1">9. Belirteçleme: BPE, WordPiece ve SentencePiece</a></li><li><a href="#" data-kilit="1">10. Metin Benzerlik Algoritmaları</a></li><li><a href="#" data-kilit="1">11. Gömme Değerlendirme ve Yanlılık</a></li><li><a href="#" data-kilit="1">12. fastText ve Alt Kelime Gömmeleri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Derin Öğrenme ve Dönüştürücüler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dönüştürücü Mimarisi</a></li><li><a href="#" data-kilit="1">2. Öz-Dikkat</a></li><li><a href="#" data-kilit="1">3. Dil Modeli ve Belirteç</a></li><li><a href="#" data-kilit="1">4. Eğitim ve İnce Ayar</a></li><li><a href="#" data-kilit="1">5. Hesap Maliyeti</a></li><li><a href="#" data-kilit="1">6. Model Seçimi</a></li><li><a href="#" data-kilit="1">7. Yapay Sinir Ağı Temelleri: Nöron, Ağırlık, Sapma ve Aktivasyon</a></li><li><a href="#" data-kilit="1">8. İleri Yayılım, Maliyet ve Eğimli İniş</a></li><li><a href="#" data-kilit="1">9. Geri Yayılım ve Gradyan Akışı</a></li><li><a href="#" data-kilit="1">10. Aşırı Öğrenme ve Düzenlileştirme</a></li><li><a href="#" data-kilit="1">11. Derin Öğrenme Çatıları ve Donanım</a></li><li><a href="#" data-kilit="1">12. Karışım Uzmanları ve Seyrek Etkinleştirme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Üretken Yapay Zeka</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Üretken Model Aileleri</a></li><li><a href="#" data-kilit="1">2. İstem Mühendisliği</a></li><li><a href="#" data-kilit="1">3. Belgeye Dayalı Üretim</a></li><li><a href="#" data-kilit="1">4. Halüsinasyon ve Denetim</a></li><li><a href="#" data-kilit="1">5. Değerlendirme</a></li><li><a href="#" data-kilit="1">6. Üretken Sistemde Kontrol</a></li><li><a href="#" data-kilit="1">7. Üretici Rakip Ağlar</a></li><li><a href="#" data-kilit="1">8. VAE ve Difüzyon Modelleri</a></li><li><a href="#" data-kilit="1">9. Belgeye Dayalı Üretim: RAG Mimarisi</a></li><li><a href="#" data-kilit="1">10. İnce Ayar ve Parametre Verimli Yöntemler</a></li><li><a href="#" data-kilit="1">11. Görsel Üretimde Koşullama ve ControlNet</a></li><li><a href="#" data-kilit="1">12. Difüzyonda Gürültü Programı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bilgisayarlı Görü</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Görüntü Nedir?</a></li><li><a href="#" data-kilit="1">2. Üç Temel Görev</a></li><li><a href="#" data-kilit="1">3. Klasik ve Derin Öznitelik</a></li><li><a href="#" data-kilit="1">4. Veri Çoğaltma</a></li><li><a href="#" data-kilit="1">5. Değerlendirme Ölçütleri</a></li><li><a href="#" data-kilit="1">6. Görü Projesinde Veri</a></li><li><a href="#" data-kilit="1">7. Görüntü İşleme Temelleri</a></li><li><a href="#" data-kilit="1">8. Nesne Tanıma: R-CNN&#x27;den YOLO&#x27;ya</a></li><li><a href="#" data-kilit="1">9. OpenCV ile Görüntü ve Video Hattı</a></li><li><a href="#" data-kilit="1">10. Görüntü Segmentasyonu</a></li><li><a href="#" data-kilit="1">11. Ölçek Uzayı ve Görüntü Piramidi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Evrişimli Sinir Ağları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Evrişim İşlemi</a></li><li><a href="#" data-kilit="1">2. Katman Yığını</a></li><li><a href="#" data-kilit="1">3. Aşırı Öğrenme ve Çoğaltma</a></li><li><a href="#" data-kilit="1">4. Transfer Öğrenme</a></li><li><a href="#" data-kilit="1">5. Üretimde Görü Modeli</a></li><li><a href="#" data-kilit="1">6. Ağ Tasarımı Kararları</a></li><li><a href="#" data-kilit="1">7. Evrişim Katmanı Hesabı</a></li><li><a href="#" data-kilit="1">8. Dolgu, Adım, Havuzlama ve Ayrılabilir Evrişim</a></li><li><a href="#" data-kilit="1">9. CNN Mimarilerinin Evrimi</a></li><li><a href="#" data-kilit="1">10. Derin Oto-Kodlayıcılar, RBM ve Derin İnanç Ağları</a></li><li><a href="#" data-kilit="1">11. Genişletilmiş Evrişim: Boşluklu Çekirdek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ses İşleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sesin Temsili</a></li><li><a href="#" data-kilit="1">2. Konuşma Tanıma</a></li><li><a href="#" data-kilit="1">3. Metinden Sese</a></li><li><a href="#" data-kilit="1">4. Ses Verisinde Zorluklar</a></li><li><a href="#" data-kilit="1">5. Gerçek Uygulama</a></li><li><a href="#" data-kilit="1">6. Ses Projesinde Ölçüm</a></li><li><a href="#" data-kilit="1">7. MFCC ve Ses Öznitelikleri</a></li><li><a href="#" data-kilit="1">8. Yinelemeli Ağlar, LSTM ve CTC</a></li><li><a href="#" data-kilit="1">9. Konuşma Tanıma Değerlendirmesi</a></li><li><a href="#" data-kilit="1">10. Konuşmacı Tanıma ve Konuşmacı Ayrıştırma</a></li><li><a href="#" data-kilit="1">11. Işın Arama ve Dil Modeli Füzyonu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Öneri Sistemleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İki Yaklaşım</a></li><li><a href="#" data-kilit="1">2. Etkileşim Matrisi</a></li><li><a href="#" data-kilit="1">3. Matris Ayrıştırma</a></li><li><a href="#" data-kilit="1">4. Sıralama ve Çeşitlilik</a></li><li><a href="#" data-kilit="1">5. Üretimde Öneri</a></li><li><a href="#" data-kilit="1">6. İş Değeri</a></li><li><a href="#" data-kilit="1">7. İçerik Tabanlı Öneri</a></li><li><a href="#" data-kilit="1">8. Soğuk Başlangıç ve Keşif</a></li><li><a href="#" data-kilit="1">9. Sıralama Ölçütleri: Precision@k, MAP ve NDCG</a></li><li><a href="#" data-kilit="1">10. Birliktelik Kuralları ve Sepet Analizi</a></li><li><a href="#" data-kilit="1">11. Popülerlik Yanlılığı ve Ters Eğilim Puanlaması</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Pekiştirmeli Öğrenme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ajan–Ortam Döngüsü</a></li><li><a href="#" data-kilit="1">2. Keşif ve Sömürü</a></li><li><a href="#" data-kilit="1">3. Ödül Tasarımı</a></li><li><a href="#" data-kilit="1">4. Değer Fonksiyonu</a></li><li><a href="#" data-kilit="1">5. Derin Pekiştirmeli Öğrenme</a></li><li><a href="#" data-kilit="1">6. Gerçek Uygulama ve Riskler</a></li><li><a href="#" data-kilit="1">7. Q-Öğrenme ve Bellman Denklemi</a></li><li><a href="#" data-kilit="1">8. Politika Gradyanı ve Actor-Critic</a></li><li><a href="#" data-kilit="1">9. Genetik Algoritmalar ve Evrimsel Arama</a></li><li><a href="#" data-kilit="1">10. Çok Ajanlı Pekiştirmeli Öğrenme</a></li><li><a href="#" data-kilit="1">11. Belirsizlikle Keşif: UCB1 ve Thompson Örneklemesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yapay Zeka Ajanları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ajan Nedir?</a></li><li><a href="#" data-kilit="1">2. Araç Çağrısı</a></li><li><a href="#" data-kilit="1">3. Güvenlik Katmanları</a></li><li><a href="#" data-kilit="1">4. Planlama Stratejileri</a></li><li><a href="#" data-kilit="1">5. Değerlendirme</a></li><li><a href="#" data-kilit="1">6. Ajan Testi</a></li><li><a href="#" data-kilit="1">7. ReAct Döngüsü ve Araç Çağrısı</a></li><li><a href="#" data-kilit="1">8. Çoklu Ajan Mimarileri ve Model Bağlam Protokolü</a></li><li><a href="#" data-kilit="1">9. Ajan Gözlemlenebilirliği ve Maliyet Denetimi</a></li><li><a href="#" data-kilit="1">10. Ajan Belleği ve Bağlam Yönetimi</a></li><li><a href="#" data-kilit="1">11. İnsan-Döngüde Ajan: Onay Kapıları ve Yetki Devri</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Etik, Güvenlik ve Üretim</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yanlılık Nereden Gelir?</a></li><li><a href="#" data-kilit="1">2. Gizlilik ve Veri</a></li><li><a href="#" data-kilit="1">3. Risk Değerlendirmesi</a></li><li><a href="#" data-kilit="1">4. Açıklanabilirlik</a></li><li><a href="#" data-kilit="1">5. Yayına Alma</a></li><li><a href="#" data-kilit="1">6. Üretim Sonrası İzleme</a></li><li><a href="#" data-kilit="1">7. KVKK ve AB Yapay Zeka Yasası Uyumu</a></li><li><a href="#" data-kilit="1">8. Model Kartı, Veri Sayfası ve Belgelendirme</a></li><li><a href="#" data-kilit="1">9. Kırmızı Takım ve Olay Müdahalesi</a></li><li><a href="#" data-kilit="1">10. Üretken Yapay Zekanın Akademik Kullanımı</a></li><li><a href="#" data-kilit="1">11. Önyargı Ölçümü: Parite, Eşitlenmiş Fırsat ve %80 Kuralı</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Yapay Zeka</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

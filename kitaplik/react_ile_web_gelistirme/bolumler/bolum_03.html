@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bölüm 3 — React ile Web Geliştirme | Serhat Nehir</title>
-<meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../../ortak/style.css?v=20261130">
-<script src="../../ortak/tema.js?v=20261130" defer></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 3 — JSX ve Bileşenler | React ile Web Geliştirme</title>
+<meta name="description" content="JSX sözdizimini, bileşen tanımını, kompozisyonu, props'u ve koşullu/liste render'ı inceliyoruz."/>
+<meta name="author" content="React ile Web Geliştirme"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
 <link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
 </head>
-<body>
+<body data-epub="../indir/react_ile_web_gelistirme.epub" data-pdf="../indir/react_ile_web_gelistirme.pdf">
 <header class="site-header">
 <div class="site-header__ic">
-<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
 </div>
 </header>
+
 <nav class="ekmek" aria-label="Ekmek kırıntısı">
 <ol>
 <li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
@@ -23,8 +26,1165 @@
 <li aria-current="page">Bölüm 3</li>
 </ol>
 </nav>
+
 <div class="duzen">
-<main class="icerik" id="icerik"></main>
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 3 / 20</p>
+<h1>JSX ve Bileşenler</h1>
+<p class="bolum-baslik__ozet">JSX sözdizimini, bileşen tanımını, kompozisyonu, props'u ve koşullu/liste render'ı inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>JSX'in derlenmiş karşılığını açıklayabilecek,</li>
+<li>Adlandırma kurallarına uygun bileşen yazabilecek,</li>
+<li>Bileşenleri kompozisyonla birleştirebilecek,</li>
+<li>Props'u salt okunur biçimde kullanabilecek,</li>
+<li>Koşullu ve listeli render'ı doğru anahtarla kurabilecek,</li>
+<li>Tutarlı dosya adlandırması uygulayabilecek.</li>
+</ul>
 </div>
+
+<section id="konu-1">
+<h2>1. JSX Sözdizimi</h2>
+
+<p>JSX, JavaScript içinde işaretleme yazmayı sağlayan bir sözdizimi uzantısıdır. Derleyici onu
+<code>React.createElement</code> çağrılarına çevirir. <a href="../dipnotlar.html#dn-09" class="footnote-ref" id="ref-dn-09">[9]</a></p>
+<figure id="sekil-3-1">
+<img src="../gorseller/sekil_3_1.svg" alt="JSX ve derlenmiş karşılığı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.1.</strong> Bir JSX ifadesinin React.createElement çağrısına dönüşmesi.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">jsx.jsx</span>
+<span class="ide-dil">JSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code><span class="kw">const</span> el = &lt;h1 className=<span class="str">"baslik"</span>&gt;Merhaba&lt;/h1&gt;;
+
+<span class="com">// derlenmiş hâli</span>
+<span class="kw">const</span> el2 = React.<span class="fn">createElement</span>(<span class="str">"h1"</span>, { className: <span class="str">"baslik"</span> }, <span class="str">"Merhaba"</span>);</code></pre>
+</div>
+</div>
+<h3>Üç kural</h3>
+<p>Tek kök öğe döndürülür. Öznitelikler camelCase yazılır (<code>className</code>,
+<code>onClick</code>). JavaScript ifadesi süslü parantez içine alınır.</p>
+
+</section>
+
+<section id="konu-2">
+<h2>2. Bileşen Tanımı</h2>
+
+<p>Bileşen, JSX döndüren bir fonksiyondur. Adı büyük harfle başlar; küçük harfli adlar HTML etiketi
+sayılır. <a href="../dipnotlar.html#dn-10" class="footnote-ref" id="ref-dn-10">[10]</a></p>
+<figure id="sekil-3-2">
+<img src="../gorseller/sekil_3_2.svg" alt="Bileşenin girdisi ve çıktısı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.2.</strong> Props alan, JSX döndüren saf fonksiyon.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Kart.jsx</span>
+<span class="ide-dil">JSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kw">function</span> Kart({ baslik, fiyat }) {
+  <span class="kontrol">return</span> (
+    &lt;article className=<span class="str">"kart"</span>&gt;
+      &lt;h2&gt;{baslik}&lt;/h2&gt;
+      &lt;p&gt;{fiyat} <span class="num">TL</span>&lt;/p&gt;
+    &lt;/article&gt;
+  );
+}
+
+<span class="kw">export</span> <span class="kw">default</span> Kart;</code></pre>
+</div>
+</div>
+<h3>Saf olmak</h3>
+<p>Bileşen, aynı props için aynı JSX'i üretmelidir. Ağ isteği veya DOM erişimi gibi yan etkiler ayrı
+tutulur; bu, test edilebilirliği artırır.</p>
+
+</section>
+
+<section id="konu-3">
+<h2>3. Bileşen Ağacı ve Kompozisyon</h2>
+
+<p>Arayüz, iç içe bileşenlerden oluşan bir ağaçtır. Veri yukarıdan aşağı akar; her bileşen yalnızca
+kendi alt ağacını etkiler. <a href="../dipnotlar.html#dn-11" class="footnote-ref" id="ref-dn-11">[11]</a></p>
+<figure id="sekil-3-3">
+<img src="../gorseller/sekil_3_3.svg" alt="Bileşen ağacı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 3.3.</strong> App kökünden Header, Liste ve Footer'a inen yapı.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">App.jsx</span>
+<span class="ide-dil">JSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code><span class="kw">function</span> App() {
+  <span class="kontrol">return</span> (
+    &lt;&gt;
+      &lt;Header /&gt;
+      &lt;Liste&gt;
+        &lt;Kart baslik=<span class="str">"Kalem"</span> fiyat={<span class="num">12</span>} /&gt;
+        &lt;Kart baslik=<span class="str">"Defter"</span> fiyat={<span class="num">35</span>} /&gt;
+      &lt;/Liste&gt;
+      &lt;Footer /&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+</div>
+</div>
+<h3>Küçük parçalar</h3>
+<p>Bir bileşen 200 satırı geçtiğinde bölme zamanı gelmiştir. Kural: tek sorumluluk, tek dosya.</p>
+
+</section>
+
+<section id="konu-4">
+<h2>4. Props</h2>
+
+<p>Props, üst bileşenden alt bileşene geçen salt okunur değerlerdir. Alt bileşen props'u
+değiştirmez. <a href="../dipnotlar.html#dn-12" class="footnote-ref" id="ref-dn-12">[12]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Kart.jsx</span>
+<span class="ide-dil">JSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code>&lt;Kart baslik=<span class="str">"Kalem"</span> fiyat={<span class="num">12</span>} stokta /&gt;
+
+<span class="kw">function</span> Kart({ baslik, fiyat, stokta }) {
+  <span class="kontrol">return</span> (
+    &lt;article&gt;
+      &lt;h2&gt;{baslik}&lt;/h2&gt;
+      &lt;p&gt;{fiyat} <span class="num">TL</span>&lt;/p&gt;
+      {stokta &amp;&amp; &lt;span className=<span class="str">"etiket"</span>&gt;Stokta&lt;/span&gt;}
+    &lt;/article&gt;
+  );
+}</code></pre>
+</div>
+</div>
+<h3>Varsayılan değer</h3>
+<p>Eksik props için varsayılan yazılır: <code>function Kart({ fiyat = 0 })</code>. Böylece
+<code>undefined</code> ekrana yazılmaz.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Props'a <code>children</code> ekleyerek esnek kapsayıcılar kurun. Liste, kart ve modal bileşenleri
+içeriği dışarıdan alırsa, aynı bileşen farklı içeriklerle yeniden kullanılabilir.</p>
+</div>
+
+</section>
+
+<section id="konu-5">
+<h2>5. Koşullu ve Liste Render</h2>
+
+<p>JSX içinde koşul ve döngü için özel sözdizimi yoktur; sıradan JavaScript kullanılır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">render.jsx</span>
+<span class="ide-dil">JSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code>{stokta ? &lt;span&gt;Stokta&lt;/span&gt; : &lt;span&gt;Tükendi&lt;/span&gt;}
+{hata &amp;&amp; &lt;p className=<span class="str">"hata"</span>&gt;{hata}&lt;/p&gt;}
+{urunler.<span class="fn">map</span>((u) =&gt; &lt;Satir key={u.id} urun={u} /&gt;)}</code></pre>
+</div>
+</div>
+<h3>0 tuzağı</h3>
+<p><code>sayi &amp;&amp; &lt;A /&gt;</code> yazıp <code>sayi</code> sıfır olduğunda ekrana <code>0</code>
+yazılır. <code>sayi &gt; 0 &amp;&amp;</code> biçimini kullanın.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Liste anahtarı olarak dizi indeksi kullanmak, silme ve sıralama sonrası durumu yanlış öğeye
+bağlar. Veriyle gelen benzersiz kimliği (<code>id</code>) kullanın.</p>
+</div>
+
+</section>
+
+<section id="konu-6">
+<h2>6. Dosya Düzeni ve Adlandırma</h2>
+
+<p>Tutarlı adlandırma, ekipte arama maliyetini düşürür. Bileşen dosyası, bileşen adıyla aynı olur.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">adlandirma.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>Kart.jsx           → Kart bileşeni
+Kart.test.jsx      → test dosyası
+Kart.module.css    → kapsamlı stil
+useSepet.js        → özel hook
+sepetServisi.js    → <span class="num">API</span> çağrıları</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Ortak bileşen kütüphanesi</p>
+<p>Bir şirketin üç ürün ekibi vardı; her biri kendi düğmesini, kendi form alanını yazmıştı. Aynı
+hatalar üç kez düzeltiliyordu.</p>
+<p>Geliştirici <strong>Selin Aydın</strong> ortak bir bileşen klasörü kurdu: Düğme, Alan, Uyarı,
+Modal. Her bileşenin props'u ve erişilebilirlik davranışı belgelendi.</p>
+<p>Geçiş sırasında en çok zaman, farklı prop adlarını birleştirmeye gitti. Bundan sonrası için
+kural kondu: yeni bileşen önce ortak kütüphaneye eklenir.</p>
+<p><strong>Sonuç:</strong> Arayüz hataları %45 azaldı; yeni ekran kurma süresi yarıya indi.
+Selin'in notu: “Ortak dil, ortak bileşenle başlar.”</p>
+</div>
+
+</section>
+
+<section id="konu-7">
+<h2>7. JSX'in Kuralları ve Tuzakları</h2>
+
+<p>JSX, HTML'e benzeyen bir sözdizimidir ama tarayıcıya gitmeden önce fonksiyon çağrılarına dönüşür. Bu dönüşüm sırasında birkaç kural devreye girer: etiketler kapanmalı, attribute adları JavaScript adlandırma kurallarına uymalı ve süslü parantez içine yalnızca ifade yazılmalıdır. Bu kuralları bilmemek, ilk bakışta anlamsız görünen derleme hatalarına yol açar. Örneğin <code>class</code> yerine <code>className</code> yazılması, JSX'in HTML değil JavaScript olduğunun en bilinen göstergesidir.</p>
+
+<p>Süslü parantezler bir ifade bekler; <code>if</code>, <code>for</code> veya <code>return</code> gibi deyimler doğrudan yazılamaz. Koşullu içerik için üçlü operatör veya mantıksal ve operatörü kullanılır. Bir değer <code>null</code>, <code>undefined</code> veya <code>false</code> ise React hiçbir şey çizmez; bu davranış koşullu çizimin temelidir. Ancak sayı <code>0</code> çizilir, çünkü JavaScript'te <code>0</code> yanlış değerdedir ama React için geçerli bir düğümdür. Bu ayrım, acemilerin en sık düştüğü tuzaktır.</p>
+
+<div class="kod-blok" id="jsx_kosullar_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">SepetOzeti.tsx</span>
+<span class="ide-dil">TSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</div>
+<pre><code><span class="kw">interface</span> <span class="type">SepetOzetiProps</span> {
+  urunSayisi: <span class="type">number</span>;
+  toplam: <span class="type">number</span>;
+  indirim: <span class="type">number</span>;
+}
+
+<span class="kw">export function</span> <span class="fn">SepetOzeti</span>({ urunSayisi, toplam, indirim }: <span class="type">SepetOzetiProps</span>) {
+  <span class="kontrol">return</span> (
+    &lt;aside aria-label=<span class="str">"Sepet özeti"</span>&gt;
+      {urunSayisi &gt; <span class="num">0</span> ? (
+        &lt;p&gt;{urunSayisi} ürün&lt;/p&gt;
+      ) : (
+        &lt;p&gt;Sepetiniz boş.&lt;/p&gt;
+      )}
+
+      {indirim &gt; <span class="num">0</span> &amp;&amp; (
+        &lt;p className=<span class="str">"indirim"</span>&gt;{indirim} TL indirim uygulandı&lt;/p&gt;
+      )}
+
+      &lt;p&gt;Toplam: {toplam.<span class="fn">toLocaleString</span>(<span class="str">"tr-TR"</span>)} TL&lt;/p&gt;
+    &lt;/aside&gt;
+  );
+}</code></pre>
+</div>
+</div>
+
+<p>Örnekte <code>indirim &gt; 0 &amp;&amp; (...)</code> kalıbı kullanılıyor. Eğer koşul yalnızca <code>indirim</code> olsaydı ve indirim sıfır olduğunda ekrana <code>0</code> yazılırdı. Mantıksal ve operatörü, sol taraf yanlış değerdeyse o değeri döndürür; React de sayıyı çizdiği için istenmeyen bir sıfır görünürdü. Karşılaştırma eklemek ya da üçlü operatörle <code>null</code> döndürmek bu tuzağı kapatır. Koşullu çizimde “yanlış değer ne döndürüyor?” sorusu her zaman sorulmalıdır.</p>
+
+<h3>Boşluklar, satır sonları ve metin</h3>
+
+<p>JSX'te satır sonları ve girintiler HTML'deki gibi birebir korunmaz. Ardışık satırlar arasındaki boşluklar tek bir boşluğa indirgenir; satır başı ve sonu boşlukları atılır. Bu davranış çoğu zaman sorun çıkarmaz, ancak iki kelimenin birleşmesine yol açabilir. Örneğin bir bağlantıdan sonra boşluk bırakmak istiyorsanız, açıkça <code>{" "}</code> yazmanız gerekir. Bu küçük ayrıntı, Türkçe metinlerde eklerin kelimeye bitişmesi gereken yerlerde daha da önemli hâle gelir.</p>
+
+<p>Metin içinde özel karakterler sorun oluşturmaz; React kullanıcıdan gelen metni otomatik olarak kaçırır. Bir kullanıcı adı olarak <code>&lt;script&gt;</code> yazıldığında ekranda bu metin görünür, kod çalışmaz. Bu, React'in XSS'e karşı sağladığı temel korumadır. Ancak bu koruma, HTML'i ham olarak enjekte eden <code>dangerouslySetInnerHTML</code> kullanıldığında devre dışı kalır. Bu özellik yalnızca güvenilir ve önceden temizlenmiş içerik için kullanılmalıdır.</p>
+
+<p>Attribute tarafında da kurallar nettir. HTML'deki <code>class</code>, <code>for</code>, <code>tabindex</code> gibi adlar sırasıyla <code>className</code>, <code>htmlFor</code>, <code>tabIndex</code> olur. <code>data-</code> ve <code>aria-</code> ile başlayan özel adlar tireli yazımını korur; çünkü bunlar HTML tarafından tanımlanmıştır. <code>style</code> attribute'u ise CSS metni değil, camelCase anahtarlı bir nesne alır: <code>{{ backgroundColor: "red" }}</code>. Dış süslü parantez ifadeyi, içteki nesneyi sarar.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 3.1 — HTML ve JSX karşılıkları</caption>
+<thead><tr><th>HTML</th><th>JSX</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td><code>class</code></td><td><code>className</code></td><td>SVG'de <code>className</code> de çalışır</td></tr>
+<tr><td><code>for</code></td><td><code>htmlFor</code></td><td>Etiket bağlantısı</td></tr>
+<tr><td><code>onclick</code></td><td><code>onClick</code></td><td>Fonksiyon bekler</td></tr>
+<tr><td><code>style="color:red"</code></td><td><code>style={{ color: "red" }}</code></td><td>Nesne bekler</td></tr>
+<tr><td><code>&lt;br&gt;</code></td><td><code>&lt;br /&gt;</code></td><td>Tüm etiketler kapanır</td></tr>
+<tr><td><code>tabindex</code></td><td><code>tabIndex</code></td><td>Sayı bekler</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Yorumlar ve parçalama</h3>
+
+<p>JSX içinde JavaScript yorumları doğrudan yazılamaz; süslü parantez içine alınmış blok yorumu kullanılır: <code>{/* açıklama */}</code>. Bir bileşenin JSX'i çok uzadığında, alt parçaları değişkenlere ayırmak okunabilirliği artırır. Ancak her parçayı değişkene almak yerine anlamlı birimleri bileşene çıkarmak daha kalıcı bir çözümdür. Değişkenler her çizimde yeniden oluşturulur; bu, çoğu durumda maliyet değildir ama büyük listelerde fark yaratabilir.</p>
+
+<p>JSX'te kök eleman zorunluluğu, React 16'dan beri parça (fragment) ile aşılabilir. <code>&lt;&gt;...&lt;/&gt;</code> yazımı, ek bir DOM düğümü üretmeden birden çok kardeş eleman döndürmeyi sağlar. Parçaya anahtar gerekiyorsa kısa yazım yetersizdir; <code>&lt;Fragment key={id}&gt;</code> biçiminde açık bileşen kullanılmalıdır. Liste içinde parça kullanırken anahtarın parçaya verilmesi, React'in hangi grubun değiştiğini anlamasını sağlar.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata — <code>dangerouslySetInnerHTML</code> ile kullanıcı içeriği basmak</p>
+<p>Zengin metin editöründen gelen HTML'i doğrudan basmak, depolanmış XSS açığına davetiye çıkarır. İçerik sunucuda veya istemcide bir temizleme kütüphanesiyle (örneğin DOMPurify) beyaz listeye göre temizlenmeden bu özellik kullanılmamalıdır. Temizleme yalnızca görüntüleme anında değil, veri kaydedilirken de yapılmalıdır.</p>
+</div>
+
+<p>Son olarak, JSX'in bir performans maliyeti olduğu unutulmamalıdır: her eleman bir nesne oluşturur. Bu maliyet normal uygulamalarda önemsizdir; ancak saniyede binlerce satır çizen tablolarda hissedilir. Böyle durumlarda önce ölçüm yapılmalı, ardından sanallaştırma veya parça bazlı çizim düşünülmelidir. JSX'i mikro optimize etmek, çoğu projede yanlış önceliktir.</p>
+
+</section>
+
+<section id="konu-8">
+<h2>8. Bileşen Kimliği, <code>key</code> ve Durumun Korunması</h2>
+
+<p>React, bir sonraki çizimi üretirken hangi elemanın hangi elemana karşılık geldiğini konum ve tür üzerinden belirler. Aynı konumda aynı türde bir bileşen varsa, React onu aynı bileşen sayar ve durumunu korur. Bu kural, koşullu çizimde beklenmedik davranışlara yol açabilir: iki farklı kullanıcı profili aynı konumda çiziliyorsa, ikinci profilde bir önceki profilim form durumu görünür. Kimlik kavramı, bu tür hataların merkezindedir.</p>
+
+<p>Listelerde <code>key</code>, React'e hangi öğenin hangi öğe olduğunu söyler. Anahtar yalnızca kardeşler arasında benzersiz olmalıdır; global benzersizlik gerekmez. Anahtarın kararlı olması, yani öğe yeniden sıralansa da aynı kalması gerekir. Veritabanı kimliği bu ölçütü karşılar; dizi indeksi karşılamaz. İndeks, öğenin konumunu tanımlar, kimliğini değil.</p>
+
+<div class="kod-blok" id="liste_anahtar_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">GorevListesi.tsx</span>
+<span class="ide-dil">TSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">interface</span> <span class="type">Gorev</span> {
+  id: <span class="type">string</span>;
+  metin: <span class="type">string</span>;
+}
+
+<span class="kw">export function</span> <span class="fn">GorevListesi</span>({ gorevler }: { gorevler: <span class="type">Gorev</span>[] }) {
+  <span class="kontrol">return</span> (
+    &lt;ul&gt;
+      {gorevler.<span class="fn">map</span>((gorev) =&gt; (
+        &lt;li key={gorev.id}&gt;
+          &lt;GorevSatiri gorev={gorev} /&gt;
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}
+
+<span class="kw">function</span> <span class="fn">GorevSatiri</span>({ gorev }: { gorev: <span class="type">Gorev</span> }) {
+  <span class="kw">return</span> &lt;span&gt;{gorev.metin}&lt;/span&gt;;
+}</code></pre>
+</div>
+</div>
+
+<p>Bu örnekte anahtar <code>li</code> üzerindedir, çünkü <code>map</code> doğrudan <code>li</code> üretir. Anahtarı içteki <code>GorevSatiri</code> bileşenine vermek işe yaramaz; React anahtarı yalnızca dizinin doğrudan çocuklarında okur. Bir liste öğesini parça ile sarıyorsanız anahtar parçaya verilmelidir. Anahtarın yanlış seviyeye konması, React'in tüm listeyi baştan çizmesine veya durumu yanlış eşleştirmesine yol açar.</p>
+
+<h3>İndeks anahtarı neden bozulur?</h3>
+
+<p>Dört satırlık bir listede her satırda bir metin kutusu olduğunu düşünün. Kullanıcı ikinci satıra bir şey yazdı, sonra ilk satırı sildi. İndeks anahtarı kullanılıyorsa, silinen satırdan sonraki her öğe bir önceki indekse kayar. React, aynı indeksteki bileşeni aynı sayar ve metin kutusunun değerini o konumda korur. Sonuç, kullanıcının yazdığı metnin bir üst satıra taşınmasıdır. Kararlı kimlik kullanıldığında ise her satır kendi durumuyla birlikte taşınır.</p>
+
+<p>İndeks anahtarının kabul edilebilir olduğu durumlar vardır: liste hiç değişmiyorsa, yalnızca sunum amaçlıysa ve öğelerin içinde durum yoksa. Örneğin sabit bir menüyü indeksle çizmek pratikte sorun çıkarmaz. Ancak liste ekleme, silme, sıralama veya filtreleme yapıyorsa indeks kullanılmamalıdır. Bu kural, “şimdilik çalışıyor” diyen kodun altı ay sonra açtığı hata biletlerinin önüne geçer.</p>
+
+<h3><code>key</code> ile durumu sıfırlamak</h3>
+
+<p>Anahtar yalnızca listelerde değil, bir bileşenin durumunu bilinçli olarak sıfırlamak için de kullanılır. Aynı form bileşeni farklı bir kayıt için çiziliyorsa, anahtara kaydın kimliği verilir. Kayıt değiştiğinde React eski bileşeni söker, yenisini kurar; form alanları varsayılan değerlerine döner. Bu, effect içinde elle alanları temizlemekten daha güvenilirdir; çünkü tüm iç durum tek hamlede atılır.</p>
+
+<div class="kod-blok" id="profil_formu_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ProfilDuzenle.tsx</span>
+<span class="ide-dil">TSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="kontrol">import</span> { useState } <span class="kontrol">from</span> <span class="str">"react"</span>;
+
+<span class="kw">interface</span> <span class="type">Kullanici</span> {
+  id: <span class="type">string</span>;
+  ad: <span class="type">string</span>;
+}
+
+<span class="kw">export function</span> <span class="fn">ProfilDuzenle</span>({ kullanici }: { kullanici: <span class="type">Kullanici</span> }) {
+  <span class="kontrol">return</span> &lt;ProfilFormu key={kullanici.id} kullanici={kullanici} /&gt;;
+}
+
+<span class="kw">function</span> <span class="fn">ProfilFormu</span>({ kullanici }: { kullanici: <span class="type">Kullanici</span> }) {
+  <span class="kw">const</span> [ad, setAd] = useState(kullanici.ad);
+
+  <span class="kontrol">return</span> (
+    &lt;form&gt;
+      &lt;label htmlFor=<span class="str">"ad"</span>&gt;Ad&lt;/label&gt;
+      &lt;input
+        id=<span class="str">"ad"</span>
+        value={ad}
+        onChange={(e) =&gt; <span class="fn">setAd</span>(e.target.value)}
+      /&gt;
+      &lt;button type=<span class="str">"submit"</span>&gt;Kaydet&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+</div>
+</div>
+
+<p><code>key={kullanici.id}</code> satırı kaldırıldığında, farklı bir kullanıcı seçilse bile form eski kullanıcının adını göstermeye devam eder. Çünkü bileşen aynı konumda, aynı türdedir; React durumu korur. Bu davranış bazen istenen bir özelliktir, bazen ciddi bir hatadır. Karar, “bu form yeni kayıt için sıfırdan mı kurulmalı?” sorusuyla verilir. Cevap evetse anahtar kullanılır; hayırsa props değişimine göre güncelleme yapılır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 3.2 — Anahtar seçimi</caption>
+<thead><tr><th>Durum</th><th>Uygun anahtar</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>Veritabanı kayıtları</td><td><code>kayit.id</code></td><td>Yok</td></tr>
+<tr><td>Yerelde üretilen satırlar</td><td><code>crypto.randomUUID()</code></td><td>Yok</td></tr>
+<tr><td>Sabit, değişmeyen liste</td><td>Metin veya indeks</td><td>Düşük</td></tr>
+<tr><td>Sıralanabilir liste</td><td>Kayıt kimliği</td><td>İndeks kullanılırsa durum kayar</td></tr>
+<tr><td>Bileşeni sıfırlamak</td><td>Kayıt kimliği</td><td>Bilinçli kullanılmalı</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Kayıp sipariş notları</p>
+<p>Bursa'da bir e-ticaret panelinde, müşteri temsilcileri siparişlere not ekliyordu. Notlar bazen yanlış siparişe kaydediliyor, bazen kayboluyordu.</p>
+<p>Geliştirici <strong>Ece Karaca</strong>, listeyi indeks anahtarıyla çizdiğini fark etti. Siparişler tutar sırasına göre sıralandığında indeksler kayıyor, React satır durumunu yanlış siparişe bağlıyordu. Anahtarı sipariş numarasına çevirdi ve sıralama değiştiğinde durum korundu.</p>
+<p><strong>Sonuç:</strong> Yanlış siparişe düşen not sayısı haftada 18'den 0'a indi. Ece'nin notu: “Sorun sıralama değildi; sıralamanın kimliği bozmasıydı.”</p>
+</div>
+
+</section>
+
+<section id="konu-9">
+<h2>9. Yeniden Kullanılabilir Bileşen API'leri</h2>
+
+<p>İyi bir bileşen, yalnızca bugünkü ekranı çizmez; yarın başka bir ekranda nasıl kullanılacağını da düşünür. Bunun ilk aracı <code>children</code> prop'udur. Bir kart bileşeni içeriğini kendisi üretmek yerine dışarıdan alırsa, aynı kart farklı içeriklerle kullanılabilir. Bu desen, props sayısını patlatmadan esneklik sağlar. Kartın yalnızca düzeni bilmesi, içeriği bilmemesi, sorumlulukların doğru dağılmasıdır.</p>
+
+<div class="kod-blok" id="kart_children_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Kart.tsx</span>
+<span class="ide-dil">TSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code><span class="kontrol">import</span> <span class="kw">type</span> { ReactNode } <span class="kontrol">from</span> <span class="str">"react"</span>;
+
+<span class="kw">interface</span> <span class="type">KartProps</span> {
+  baslik: <span class="type">string</span>;
+  eylem?: ReactNode;
+  children: ReactNode;
+  altBilgi?: ReactNode;
+}
+
+<span class="kw">export function</span> <span class="fn">Kart</span>({ baslik, eylem, children, altBilgi }: <span class="type">KartProps</span>) {
+  <span class="kontrol">return</span> (
+    &lt;article className=<span class="str">"kart"</span>&gt;
+      &lt;header className=<span class="str">"kart__ust"</span>&gt;
+        &lt;h3&gt;{baslik}&lt;/h3&gt;
+        {eylem}
+      &lt;/header&gt;
+      &lt;div className=<span class="str">"kart__govde"</span>&gt;{children}&lt;/div&gt;
+      {altBilgi &amp;&amp; &lt;footer className=<span class="str">"kart__alt"</span>&gt;{altBilgi}&lt;/footer&gt;}
+    &lt;/article&gt;
+  );
+}</code></pre>
+</div>
+</div>
+
+<p>Buradaki <code>eylem</code> ve <code>altBilgi</code> propları birer “yuva”dır. Kart, düğmenin ne yapacağını bilmez; yalnızca nereye yerleşeceğini bilir. Bu ayrım, kartı farklı ekranlarda yeniden kullanmayı kolaylaştırır. Alternatif olarak her şey <code>children</code> içinde verilebilirdi; ancak o zaman kartın başlık ve gövde düzeni garanti edilemezdi. Yuvalar, düzen garantisi ile içerik esnekliği arasındaki dengeyi kurar.</p>
+
+<h3>Bileşik bileşenler</h3>
+
+<p>Birbiriyle ilişkili birden çok parçadan oluşan arayüzlerde bileşik bileşen deseni kullanılır. Sekmeler bunun tipik örneğidir: sekme listesi, sekme düğmeleri ve paneller birlikte çalışır. Her parçayı ayrı ayrı props ile yönetmek yerine, üst bileşen durumu paylaşır; alt parçalar context üzerinden ona erişir. Kullanıcı açısından API okunur olur: <code>Sekmeler</code> içinde <code>Sekme</code> ve <code>SekmePaneli</code>.</p>
+
+<div class="kod-blok" id="sekmeler_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Sekmeler.tsx</span>
+<span class="ide-dil">TSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62</div>
+<pre><code><span class="kontrol">import</span> {
+  createContext,
+  useContext,
+  useState,
+  <span class="kw">type</span> ReactNode,
+} <span class="kontrol">from</span> <span class="str">"react"</span>;
+
+<span class="kw">interface</span> <span class="type">SekmeDurumu</span> {
+  aktif: <span class="type">string</span>;
+  sec: (id: <span class="type">string</span>) =&gt; <span class="type">void</span>;
+}
+
+<span class="kw">const</span> SekmeContext = createContext&lt;<span class="type">SekmeDurumu</span> | <span class="kw">null</span>&gt;(<span class="kw">null</span>);
+
+<span class="kw">function</span> <span class="fn">useSekme</span>() {
+  <span class="kw">const</span> ctx = useContext(SekmeContext);
+  <span class="kontrol">if</span> (!ctx) <span class="kontrol">throw new</span> <span class="type">Error</span>(<span class="str">"useSekme, Sekmeler içinde kullanılmalı"</span>);
+  <span class="kontrol">return</span> ctx;
+}
+
+<span class="kw">export function</span> <span class="fn">Sekmeler</span>({
+  varsayilan,
+  children,
+}: {
+  varsayilan: <span class="type">string</span>;
+  children: ReactNode;
+}) {
+  <span class="kw">const</span> [aktif, setAktif] = useState(varsayilan);
+  <span class="kontrol">return</span> (
+    &lt;SekmeContext.Provider value={{ aktif, sec: setAktif }}&gt;
+      &lt;div className=<span class="str">"sekmeler"</span>&gt;{children}&lt;/div&gt;
+    &lt;/SekmeContext.Provider&gt;
+  );
+}
+
+<span class="kw">export function</span> <span class="fn">SekmeListesi</span>({ children }: { children: ReactNode }) {
+  <span class="kontrol">return</span> (
+    &lt;div role=<span class="str">"tablist"</span> className=<span class="str">"sekmeler__liste"</span>&gt;
+      {children}
+    &lt;/div&gt;
+  );
+}
+
+<span class="kw">export function</span> <span class="fn">Sekme</span>({ id, children }: { id: <span class="type">string</span>; children: ReactNode }) {
+  <span class="kw">const</span> { aktif, sec } = <span class="fn">useSekme</span>();
+  <span class="kontrol">return</span> (
+    &lt;button
+      type=<span class="str">"button"</span>
+      role=<span class="str">"tab"</span>
+      aria-selected={aktif === id}
+      onClick={() =&gt; <span class="fn">sec</span>(id)}
+    &gt;
+      {children}
+    &lt;/button&gt;
+  );
+}
+
+<span class="kw">export function</span> <span class="fn">SekmePaneli</span>({ id, children }: { id: <span class="type">string</span>; children: ReactNode }) {
+  <span class="kw">const</span> { aktif } = <span class="fn">useSekme</span>();
+  <span class="kontrol">if</span> (aktif !== id) <span class="kontrol">return null</span>;
+  <span class="kontrol">return</span> &lt;div role=<span class="str">"tabpanel"</span>&gt;{children}&lt;/div&gt;;
+}</code></pre>
+</div>
+</div>
+
+<p>Kullanım tarafı oldukça okunurdur: <code>&lt;Sekmeler varsayilan="genel"&gt;</code> içine <code>SekmeListesi</code> ve paneller yerleştirilir. Üst bileşen hangi sekmenin açık olduğunu tutar; alt bileşenler bunu context'ten okur. Bu desenin maliyeti, context değerinin her çizimde yeni bir nesne olmasıdır. Bu yüzden <code>value</code> nesnesi <code>useMemo</code> ile sabitlenmediği sürece tüm sekmeler her durum değişiminde yeniden çizilir. Küçük bileşen ağaçlarında bu maliyet önemsizdir; büyük panellerde ölçüm yapılmalıdır.</p>
+
+<h3>Kontrollü ve kontrolsüz API</h3>
+
+<p>Yeniden kullanılabilir bir bileşen, hem kendi durumunu yöneten “kontrolsüz” hem de dışarıdan yönetilen “kontrollü” modda çalışabilir. Açılır menü, metin kutusu veya seçici gibi bileşenlerde bu ikili API yaygındır. Kural, iki modu aynı anda karıştırmamaktır: bir değer hem içeride hem dışarıda tutulursa, hangi tarafın kazandığı belirsizleşir. React, kontrollü bir girdide <code>value</code> verip <code>onChange</code> vermezseniz alanı salt okunur yapar; bu davranış, sessiz hataların önüne geçer.</p>
+
+<div class="kod-blok" id="kontrollu_secici_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Secici.tsx</span>
+<span class="ide-dil">TSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40</div>
+<pre><code><span class="kontrol">import</span> { useState } <span class="kontrol">from</span> <span class="str">"react"</span>;
+
+<span class="kw">interface</span> <span class="type">SeciciProps</span> {
+  secenekler: <span class="type">string</span>[];
+  deger?: <span class="type">string</span>;
+  varsayilanDeger?: <span class="type">string</span>;
+  degistir?: (yeni: <span class="type">string</span>) =&gt; <span class="type">void</span>;
+}
+
+<span class="kw">export function</span> <span class="fn">Secici</span>({
+  secenekler,
+  deger,
+  varsayilanDeger,
+  degistir,
+}: <span class="type">SeciciProps</span>) {
+  <span class="kw">const</span> [icDeger, setIcDeger] = useState(varsayilanDeger ?? secenekler[<span class="num">0</span>] ?? <span class="str">""</span>);
+  <span class="kw">const</span> kontrollu = deger !== <span class="kw">undefined</span>;
+  <span class="kw">const</span> guncel = kontrollu ? deger : icDeger;
+
+  <span class="kw">function</span> <span class="fn">sec</span>(yeni: <span class="type">string</span>) {
+    <span class="kontrol">if</span> (!kontrollu) <span class="fn">setIcDeger</span>(yeni);
+    <span class="fn">degistir</span>?.(yeni);
+  }
+
+  <span class="kontrol">return</span> (
+    &lt;div role=<span class="str">"radiogroup"</span> aria-label=<span class="str">"Seçim"</span>&gt;
+      {secenekler.<span class="fn">map</span>((s) =&gt; (
+        &lt;button
+          key={s}
+          type=<span class="str">"button"</span>
+          role=<span class="str">"radio"</span>
+          aria-checked={guncel === s}
+          onClick={() =&gt; <span class="fn">sec</span>(s)}
+        &gt;
+          {s}
+        &lt;/button&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}</code></pre>
+</div>
+</div>
+
+<p><code>kontrollu</code> bayrağı, <code>deger</code> prop'unun tanımlı olup olmamasına bakar. Tanımlıysa iç durum yok sayılır; değilse iç durum kullanılır. <code>degistir</code> her iki modda da çağrılır; böylece üst bileşen değişimi gözlemleyebilir. Bu API, tek bir bileşenin hem basit hem de ileri kullanım senaryolarını karşılamasını sağlar. Ancak iki modu belgelemek ve test etmek gerekir; yoksa kullanıcılar beklenmedik davranışlarla karşılaşır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata — Prop patlaması</p>
+<p>Her yeni ihtiyaç için bileşene bir prop eklemek, kısa sürede onlarca anlamsız alan üretir. <code>baslikGoster</code>, <code>baslikHizala</code>, <code>baslikRenk</code> gibi proplar yerine <code>baslik</code> yuvasına bir ReactNode almak, hem daha esnek hem daha az bakım gerektirir. Prop eklemeden önce “bu bir içerik mi, davranış mı?” sorusunu sorun.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Bileşen API kontrol listesi</p>
+<ul>
+<li><code>children</code> ile çözülebilecek bir prop mu ekliyorsunuz?</li>
+<li>Kontrollü ve kontrolsüz modlar belgelenmiş mi?</li>
+<li>Varsayılan değerler güvenli mi?</li>
+<li>Bileşen, kendi dışındaki bir durumu doğrudan değiştiriyor mu?</li>
+<li>Alt bileşenler context'i bileşen dışında kullanıldığında anlaşılır hata veriyor mu?</li>
+<li>API, bir testte yalnızca kullanıcı davranışıyla kullanılabiliyor mu?</li>
+</ul>
+</div>
+
+</section>
+
+<section id="konu-10">
+<h2>10. Bileşen Kütüphanesi Seçimi ve Sarmalama</h2>
+
+<p>Her proje kendi düğmesini, kendi modalını ve kendi açılır menüsünü yazmak zorunda değildir. Hazır bileşen kütüphanesi kullanmak, erişilebilirlik ve klavye davranışı gibi zor ayrıntıları hazır almak anlamına gelir. Ancak kütüphane seçimi, bir kez verildiğinde geri dönmesi pahalı bir karardır. Yanlış seçim; tasarım diliyle çatışan görünüm, şişen paket boyutu ve sürüm yükseltmelerinde kilitlenme olarak geri döner.</p>
+
+<p>Seçenekler kabaca üçe ayrılır. Birinci grup, görünümü de getiren tam kütüphanelerdir; hızlı başlangıç sağlar, ancak tasarım özelleştirmesi kütüphanenin kurallarıyla sınırlıdır. İkinci grup, yalnızca davranış ve erişilebilirlik sağlayan başsız (headless) kütüphanelerdir; görünüm tamamen size aittir. Üçüncü grup ise kaynak kodu projeye kopyalanan bileşenlerdir; en yüksek kontrolü verir, karşılığında güncellemeleri elle taşımayı gerektirir. Hangi grubun uygun olduğu, tasarım ekibinin olgunluğuna ve ürünün ömrüne bağlıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 3.3 — Bileşen kütüphanesi yaklaşımları</caption>
+<thead><tr><th>Yaklaşım</th><th>Kontrol</th><th>Hız</th><th>Bakım yükü</th></tr></thead>
+<tbody>
+<tr><td>Tam kütüphane</td><td>Düşük</td><td>Yüksek</td><td>Düşük</td></tr>
+<tr><td>Başsız kütüphane</td><td>Yüksek</td><td>Orta</td><td>Orta</td></tr>
+<tr><td>Kopyalanan bileşen</td><td>En yüksek</td><td>Orta</td><td>Yüksek</td></tr>
+<tr><td>Sıfırdan yazım</td><td>Tam</td><td>Düşük</td><td>En yüksek</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Kütüphane seçerken ilk ölçüt yıldız sayısı değil, erişilebilirlik davranışının doğruluğudur. Bir açılır menü; klavye ile gezinme, odak yönetimi, ekran okuyucu duyuruları ve dışarı tıklama davranışlarını birlikte ele almalıdır. Bu ayrıntıların her birini kendiniz yazmak aylar sürebilir. Bu nedenle seçim yaparken dokümantasyonda klavye etkileşimlerinin açıkça yazılıp yazılmadığına bakın. Erişilebilirlik sonradan eklenen bir katman değil, bileşenin davranışıdır.</p>
+
+<p>İkinci ölçüt, kütüphanenin stilleri nasıl uyguladığıdır. Satır içi stiller, CSS değişkenleri, tema nesnesi veya sınıf tabanlı yaklaşımlar farklı entegrasyon maliyetleri doğurur. Tasarım ekibiniz belirteç tabanlı bir sistem kullanıyorsa, kütüphanenin bu belirteçleri tüketebilmesi gerekir. Aksi hâlde iki paralel stil sistemi oluşur ve renk değişikliği iki yerde yapılır. Bu tür çift kaynak, ilk büyük tasarım revizyonunda kendini gösterir.</p>
+
+<h3>Üçüncü taraf bileşeni sarmalamak</h3>
+
+<p>Kütüphane bileşenlerini uygulama kodunda doğrudan kullanmak, kütüphaneyi her dosyaya sızdırır. Yarın kütüphane değiştiğinde onlarca dosya düzenlenir. Daha sağlıklı yol, kütüphaneyi kendi bileşeninizin içinde sarmalamaktır. Uygulama yalnızca sizin API'nizi tanır; kütüphane ayrıntısı tek dosyada kalır. Bu, sızıntıyı önleyen ince bir katmandır ve gereksiz soyutlama değildir.</p>
+
+<div class="kod-blok" id="buton_sarmalama_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Buton.tsx</span>
+<span class="ide-dil">TSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kontrol">import</span> <span class="kw">type</span> { ComponentPropsWithoutRef, ReactNode } <span class="kontrol">from</span> <span class="str">"react"</span>;
+<span class="kontrol">import</span> { Button <span class="kw">as</span> TemelButon } <span class="kontrol">from</span> <span class="str">"@acme/ui"</span>;
+
+<span class="kw">type</span> <span class="type">Boyut</span> = <span class="str">"kucuk"</span> | <span class="str">"orta"</span> | <span class="str">"buyuk"</span>;
+<span class="kw">type</span> <span class="type">Tur</span> = <span class="str">"birincil"</span> | <span class="str">"ikincil"</span> | <span class="str">"tehlike"</span>;
+
+<span class="kw">interface</span> <span class="type">ButonProps</span>
+  <span class="kw">extends</span> Omit&lt;ComponentPropsWithoutRef&lt;<span class="kw">typeof</span> TemelButon&gt;, <span class="str">"size"</span> | <span class="str">"variant"</span>&gt; {
+  boyut?: <span class="type">Boyut</span>;
+  tur?: <span class="type">Tur</span>;
+  children: ReactNode;
+}
+
+<span class="kw">const</span> boyutEsleme: <span class="type">Record</span>&lt;<span class="type">Boyut</span>, <span class="str">"sm"</span> | <span class="str">"md"</span> | <span class="str">"lg"</span>&gt; = {
+  kucuk: <span class="str">"sm"</span>,
+  orta: <span class="str">"md"</span>,
+  buyuk: <span class="str">"lg"</span>,
+};
+
+<span class="kw">export function</span> <span class="fn">Buton</span>({ boyut = <span class="str">"orta"</span>, tur = <span class="str">"birincil"</span>, ...kalan }: <span class="type">ButonProps</span>) {
+  <span class="kontrol">return</span> (
+    &lt;TemelButon
+      size={boyutEsleme[boyut]}
+      variant={tur}
+      {...kalan}
+    /&gt;
+  );
+}</code></pre>
+</div>
+</div>
+
+<p>Bu sarmalayıcı, uygulamanın sözlüğünü kütüphanenin sözlüğünden ayırır. Uygulama “küçük, orta, büyük” der; kütüphane “sm, md, lg” anlar. Eşleme tek yerde durur. <code>...kalan</code> ile tüm standart HTML özellikleri korunur; böylece <code>type</code>, <code>disabled</code>, <code>aria-*</code> gibi alanlar çalışmaya devam eder. Sarmalayıcı, kütüphanenin tüm prop'larını yeniden tanımlamaz; yalnızca kendi politikasını uygular.</p>
+
+<p>React 19'da <code>ref</code> artık normal bir prop olarak iletilebilir. Bir kütüphane bileşenini sarmalarken ref'i ayrıca iletmek gerekiyorsa, <code>forwardRef</code> yerine doğrudan <code>ref</code> prop'u kullanılabilir. Bu değişiklik, sarmalayıcıları sadeleştirir; ancak kütüphanenin React 19 ile uyumlu olması gerekir. Eski sürümlerle çalışırken <code>forwardRef</code> hâlâ geçerlidir ve kaldırılmamıştır.</p>
+
+<h3>Sürüm yükseltmeleri ve kilitlenme</h3>
+
+<p>Kütüphane seçimi yapılırken bakım taahhüdü de değerlendirilmelidir. Son sürümün ne zaman yayımlandığı, açık hata sayısı, ana sürüm geçişlerinde göç rehberi olup olmadığı somut göstergelerdir. Az bakım gören bir kütüphane, ilk React ana sürümünde uyumsuz kalabilir. Bu riski azaltmanın yolu, kütüphaneyi ince bir katmanla sarmalamak ve kritik bileşenler için geri dönüş planı bulundurmaktır.</p>
+
+<p>Yükseltme sırasında görsel regresyon testleri büyük fayda sağlar. Bir düğmenin rengi değişmese bile odak halkası veya dokunma alanı değişebilir. Ekran görüntüsü karşılaştırması, bu tür sessiz değişiklikleri yakalar. Ayrıca erişilebilirlik testleri, kütüphane yükseltmesinin klavye davranışını bozup bozmadığını gösterir. Sürüm notlarını okumak gerekli ama yeterli değildir; davranışı ölçmek gerekir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata — Kütüphane prop'larını uygulamaya sızdırmak</p>
+<p>Her dosyada <code>variant="contained"</code> gibi kütüphaneye özgü değerler kullanmak, kütüphaneyi değiştirmeyi imkânsızlaştırır. Kendi sözlüğünüzü tanımlayın ve eşlemeyi sarmalayıcıda yapın. Böylece tasarım dili değiştiğinde tek dosya güncellenir.</p>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — İki tasarım dili</p>
+<p>Konya'da bir lojistik firmasının paneli, iki farklı dönemde iki ayrı bileşen kütüphanesiyle geliştirilmişti. Eski ekranlar bir kütüphaneyi, yeni ekranlar diğerini kullanıyordu. Aynı “Kaydet” düğmesi iki ekranda farklı yükseklikte görünüyor, erişilebilirlik denetiminde iki ayrı odak stili çıkıyordu.</p>
+<p>Geliştirici <strong>Barış Şen</strong>, önce ortak bir sarmalama katmanı yazdı: düğme, girdi, modal ve bildirim bileşenleri tek API altında toplandı. Yeni ekranlar bu katmanı kullandı; eski ekranlar kademeli taşındı.</p>
+<p><strong>Sonuç:</strong> Tasarım tutarsızlığı biletleri iki ayda 47'den 6'ya indi; modal bileşenindeki odak tuzağı hatası tek düzeltmeyle tüm ekranlarda kapandı. Barış'ın notu: “İki kütüphane sorun değildi; iki sözlük sorundu.”</p>
+</div>
+
+<h3>Karar ölçütleri</h3>
+
+<p>Kütüphane seçimi bir kontrol listesiyle yapılmalıdır. Erişilebilirlik davranışı belgelenmiş mi? Paket boyutu tek tek bileşenler hâlinde alınabiliyor mu? Tema belirteçleriyle uyumlu mu? Ana sürüm geçişlerinde göç rehberi var mı? Lisans kurumsal kullanıma uygun mu? Bu soruların yanıtları yazılı olarak kaydedilmelidir; sözlü mutabakat, ekip değiştiğinde kaybolur.</p>
+
+<p>Son olarak, her bileşeni kütüphaneden almak zorunda değilsiniz. Basit bir etiket, ayırıcı veya yığın düzeni için kendi birkaç satırlık bileşeniniz yeterlidir. Kütüphaneyi karmaşık etkileşimler için kullanın; basit görsel parçaları kendi tasarım sisteminizde tutun. Bu ayrım, hem paket boyutunu hem de kütüphaneye bağımlılığı azaltır.</p>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>Sarmalayıcı her bileşen için gerekli mi?</strong> Hayır. Yalnızca uygulama genelinde yaygın kullanılan ve değişme olasılığı yüksek bileşenler için sarmalayıcı yazın. Tek bir ekranda kullanılan özel bir bileşeni sarmalamak, gereksiz dosya üretir.</p>
+
+<p><strong>Kütüphane erişilebilirliği garanti eder mi?</strong> Hayır. Kütüphane doğru temel davranışı sağlar; ancak etiketler, başlıklar ve açıklamalar uygulama tarafından doğru verilmelidir. Bir modal kütüphanesi odak tuzağını yönetir, fakat modala erişilebilir bir ad vermek sizin sorumluluğunuzdadır.</p>
+
+<p><strong>Kütüphane değiştirmek ne kadar sürer?</strong> Sarmalama katmanı varsa günler, yoksa haftalar sürebilir. Süreyi belirleyen şey bileşen sayısı değil, kütüphaneye özgü prop ve stillerin kod içine ne kadar yayıldığıdır. Bu yüzden sızıntıyı erken önlemek, ileride büyük bir taşıma maliyetini ortadan kaldırır.</p>
+
+<p><strong>Kendi bileşenimi ne zaman yazmalıyım?</strong> Kütüphane ihtiyacın yüzde sekseni karşılıyor ama kalan yüzde yirmi için sürekli hile gerekiyorsa, o bileşeni kendiniz yazmak daha ucuz olabilir. Ölçüt, hile sayısının ve kütüphane sürümüne bağımlılığın artıp artmadığıdır.</p>
+
+</section>
+
+<section id="konu-11">
+<h2>11. JSX Yayma Operatörü ve DOM'a Sızan Props</h2>
+
+<p>JSX'te <code>{...props}</code> yazımı, bir nesnenin tüm alanlarını bileşene tek tek geçirir. Kısa ve esnektir; fakat sınırı çizilmezse bileşenin iç props'ları da DOM'a taşınır. React, bilinmeyen ve camelCase biçimli bir özniteliği gördüğünde konsola uyarı yazar; daha kötüsü, olay işleyicisi gibi alanlar tarayıcıya özgü öznitelik sanılıp yanlış davranışa yol açabilir. Yayma, "her şeyi geçir" anlamına gelmemelidir.</p>
+
+<p>Sorunun kaynağı, props'un iki farklı tüketiciye ait olmasıdır: bileşenin kendi mantığı ve altındaki DOM öğesi. <code>onSepeteEkle</code> bileşene aittir, <code>id</code> veya <code>aria-label</code> ise gerçek öğeye aittir. İkisini aynı nesnede karıştırmak, sızıntıyı kaçınılmaz kılar. Çözüm, DOM'a gidecek alanları tipte ayırmak ve kalanı bilinçli bir <code>...kalan</code> nesnesiyle iletmektir.</p>
+
+<div class="kod-blok" id="jsx_yayma_urun_karti_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">UrunKarti.tsx</span>
+<span class="ide-dil">TSX</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kw">type</span> <span class="type">UrunKartiProps</span> = Omit&lt;React.ComponentPropsWithoutRef&lt;<span class="str">"article"</span>&gt;, <span class="str">"children"</span>&gt; &amp; {
+  ad: <span class="type">string</span>;
+  fiyat: <span class="type">number</span>;
+  stokta: <span class="type">boolean</span>;
+  onSepeteEkle: () =&gt; <span class="type">void</span>;
+  children?: React.ReactNode;
+};
+
+<span class="kw">export function</span> <span class="fn">UrunKarti</span>({
+  ad,
+  fiyat,
+  stokta,
+  onSepeteEkle,
+  children,
+  className,
+  ...kalan
+}: <span class="type">UrunKartiProps</span>) {
+  <span class="kontrol">return</span> (
+    &lt;article {...kalan} className={[<span class="str">"urun-karti"</span>, className].<span class="fn">filter</span>(Boolean).<span class="fn">join</span>(<span class="str">" "</span>)}&gt;
+      &lt;h3&gt;{ad}&lt;/h3&gt;
+      &lt;p&gt;{fiyat.<span class="fn">toLocaleString</span>(<span class="str">"tr-TR"</span>)} ₺&lt;/p&gt;
+      &lt;button type=<span class="str">"button"</span> disabled={!stokta} onClick={onSepeteEkle}&gt;
+        {stokta ? <span class="str">"Sepete ekle"</span> : <span class="str">"Stokta yok"</span>}
+      &lt;/button&gt;
+      {children}
+    &lt;/article&gt;
+  );
+}</code></pre>
+</div>
+</div>
+
+<p><code>Omit</code> ile <code>children</code> çıkarılır, çünkü alt bileşen kendi çocuklarını açıkça yerleştirir. <code>className</code> ayrıca alınır ve birleştirilir; böylece çağıran tarafın verdiği sınıf ezilmez. Geriye kalan tüm alanlar <code>article</code> öğesine gider; <code>id</code>, <code>aria-label</code>, <code>data-testid</code> ve <code>onMouseEnter</code> gibi gerçek DOM öznitelikleri sorunsuz çalışır. <code>onSepeteEkle</code> ise yayma nesnesinde bulunmadığı için DOM'a asla ulaşmaz.</p>
+
+<p>Çıktıda ürün adı, Türkçe para biçimi ve düğme durumu görünür; HTML denetiminde <code>stokta</code> veya <code>onSepeteEkle</code> adlı bir öznitelik bulunmaz. Bu kontrol, kod incelemesinde tek bakışta yapılabilecek somut bir ölçüttür: tarayıcı geliştirici araçlarında öğe sekmesini açın, bilinmeyen camelCase öznitelik arayın.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: sarmalayıcıda kör yayma</p>
+<p><code>function Kart(props) { return &lt;article {...props} /&gt;; }</code> yazıldığında <code>onSepeteEkle</code> ve <code>children</code> da DOM'a gider. React 19 bu durumda "React does not recognize the onSepeteEkle prop on a DOM element" uyarısı verir. Düzeltme, <code>const { onSepeteEkle, children, ...domProps } = props;</code> ile ayırmak ve yalnızca <code>domProps</code> yaymaktır. Ayrıca <code>key</code> ve <code>ref</code> yayma nesnesine dahil edilmemelidir; <code>key</code> React tarafından tüketilir, <code>ref</code> ise React 19'da ayrı bir prop olarak ele alınır.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Props tipi DOM özniteliklerini açıkça mı miras alıyor?</li>
+<li>İç olay işleyicileri yayma nesnesinden çıkarıldı mı?</li>
+<li><code>className</code> ezilmeden birleştiriliyor mu?</li>
+<li>DOM çıktısında bilinmeyen camelCase öznitelik yok mu?</li>
+<li><code>key</code> ve <code>ref</code> yayma ile geçirilmiyor mu?</li>
+</ul>
+</div>
+
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. JSX nedir ve neye derlenir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> JavaScript içinde işaretleme yazmayı sağlayan sözdizimi uzantısıdır. Derleyici onu React.createElement çağrılarına çevirir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Bileşen adı neden büyük harfle başlar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Küçük harfli adlar HTML etiketi olarak yorumlanır. Büyük harf, React'e bunun bir bileşen olduğunu söyler.</p>
+</details></div></div>
+
+<div class="soru"><p>3. props neden salt okunurdur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Tek yönlü veri akışı, verinin kaynağını izlenebilir kılar. Alt bileşen props'u değiştirirse veri akışı belirsizleşir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Koşullu render'da 0 tuzağı nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> sayi &amp;&amp; <a></a> yazıp sayi sıfır olduğunda ekrana 0 yazılır. Çözüm: sayi &gt; 0 &amp;&amp; <a></a> kullanmak.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Liste anahtarı neden gerekir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> React, anahtar sayesinde hangi öğenin aynı kaldığını anlar. Anahtar yanlışsa durum yanlış öğeye bağlanır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Bir bileşen ne zaman ayrı dosyaya taşınmalı?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kendi durumu varsa, tekrar kullanılıyorsa, ayrı test edilmesi gerekiyorsa veya farklı zamanlarda değişiyorsa. Ölçüt satır sayısı değil sorumluluktur.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. JSX Sözdizimi nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> JSX, JavaScript içinde işaretleme yazmayı sağlayan bir sözdizimi uzantısıdır.</p>
+</details></div></div>
+<div class="soru"><p>8. Bileşen Tanımı neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bileşen, JSX döndüren bir fonksiyondur. Adı büyük harfle başlar; küçük harfli adlar HTML etiketi sayılır. [10] Şekil 3.2. Props alan, JSX döndüren saf fonksiyon. Kart.jsx JSX 1 2 3 4 5 6 7 8 9 10.</p>
+</details></div></div>
+<div class="soru"><p>9. Bileşen Ağacı ve Kompozisyon hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Arayüz, iç içe bileşenlerden oluşan bir ağaçtır.</p>
+</details></div></div>
+<div class="soru"><p>10. Props konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Props, üst bileşenden alt bileşene geçen salt okunur değerlerdir.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_02.html"><span>← Önceki bölüm</span><strong>Bölüm 2</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolum_04.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 4</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">React&#x27;e Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. React Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Bildirimsel Arayüz</a></li><li><a href="bolum_01.html#konu-3">3. Sanal DOM ve Uzlaştırma</a></li><li><a href="bolum_01.html#konu-4">4. Kurulum ve İlk Uygulama</a></li><li><a href="bolum_01.html#konu-5">5. Proje Yapısı</a></li><li><a href="bolum_01.html#konu-6">6. Ne Zaman React?</a></li><li><a href="bolum_01.html#konu-7">7. Bileşen Ağacını Tasarlamak</a></li><li><a href="bolum_01.html#konu-8">8. TypeScript ile Tip Güvenli Bileşenler</a></li><li><a href="bolum_01.html#konu-9">9. İlk Gerçek Bileşen: Görev Listesi</a></li><li><a href="bolum_01.html#konu-10">10. StrictMode ve Çift Render Uyarısı</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Kurulum ve Araçlar</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Node.js ve npm</a></li><li><a href="bolum_02.html#konu-2">2. Proje İskeleti</a></li><li><a href="bolum_02.html#konu-3">3. npm Betikleri</a></li><li><a href="bolum_02.html#konu-4">4. Bağımlılık Yönetimi</a></li><li><a href="bolum_02.html#konu-5">5. Ortam Değişkenleri</a></li><li><a href="bolum_02.html#konu-6">6. İlk Sayfa ve Yapılandırma</a></li><li><a href="bolum_02.html#konu-7">7. Vite 6 Yapılandırması ve Derleme Hattı</a></li><li><a href="bolum_02.html#konu-8">8. TypeScript ve Kod Kalitesi Araçları</a></li><li><a href="bolum_02.html#konu-9">9. Paket Yönetimi ve Tedarik Zinciri Güvenliği</a></li><li><a href="bolum_02.html#konu-10">10. Node.js Sürümü ve Çalışma Alanları</a></li><li><a href="bolum_02.html#konu-11">11. Kanca Kurallarını ESLint ile Zorunlu Kılmak</a></li></ul></li>
+<li class="katli"><a href="bolum_03.html">JSX ve Bileşenler</a><ul class="alt-liste"><li><a href="bolum_03.html#konu-1">1. JSX Sözdizimi</a></li><li><a href="bolum_03.html#konu-2">2. Bileşen Tanımı</a></li><li><a href="bolum_03.html#konu-3">3. Bileşen Ağacı ve Kompozisyon</a></li><li><a href="bolum_03.html#konu-4">4. Props</a></li><li><a href="bolum_03.html#konu-5">5. Koşullu ve Liste Render</a></li><li><a href="bolum_03.html#konu-6">6. Dosya Düzeni ve Adlandırma</a></li><li><a href="bolum_03.html#konu-7">7. JSX&#x27;in Kuralları ve Tuzakları</a></li><li><a href="bolum_03.html#konu-8">8. Bileşen Kimliği, key ve Durumun Korunması</a></li><li><a href="bolum_03.html#konu-9">9. Yeniden Kullanılabilir Bileşen API&#x27;leri</a></li><li><a href="bolum_03.html#konu-10">10. Bileşen Kütüphanesi Seçimi ve Sarmalama</a></li><li><a href="bolum_03.html#konu-11">11. JSX Yayma Operatörü ve DOM&#x27;a Sızan Props</a></li></ul></li>
+<li class="katli"><a href="bolum_04.html">Props ve Kompozisyon</a><ul class="alt-liste"><li><a href="bolum_04.html#konu-1">1. Tek Yönlü Veri Akışı</a></li><li><a href="bolum_04.html#konu-2">2. children ile Kompozisyon</a></li><li><a href="bolum_04.html#konu-3">3. Prop Doğrulama</a></li><li><a href="bolum_04.html#konu-4">4. Props Drilling ve Çözümü</a></li><li><a href="bolum_04.html#konu-5">5. Bileşen API Tasarımı</a></li><li><a href="bolum_04.html#konu-6">6. Bileşen Sınırları</a></li><li><a href="bolum_04.html#konu-7">7. Props&#x27;un Anatomisi ve Varsayılan Değerler</a></li><li><a href="bolum_04.html#konu-8">8. Kompozisyon Desenleri ve Sınırları</a></li><li><a href="bolum_04.html#konu-9">9. Çalışma Zamanı Sözleşmeleri ve Ayırt Edici Props</a></li><li><a href="bolum_04.html#konu-10">10. Bileşen Sözleşmesini Evrimleştirmek</a></li><li><a href="bolum_04.html#konu-11">11. React 19&#x27;da ref Prop&#x27;u ve forwardRef&#x27;in Emekliliği</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Durum ve Olaylar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. useState</a></li><li><a href="#" data-kilit="1">2. Olay Yönetimi</a></li><li><a href="#" data-kilit="1">3. Güncelleme Kuyruğu</a></li><li><a href="#" data-kilit="1">4. Durum Türleri</a></li><li><a href="#" data-kilit="1">5. Durum ve Çizim İlişkisi</a></li><li><a href="#" data-kilit="1">6. Durum Tasarımı</a></li><li><a href="#" data-kilit="1">7. useState mi, useReducer mi?</a></li><li><a href="#" data-kilit="1">8. Durum Güncellemelerinin Zamanlaması</a></li><li><a href="#" data-kilit="1">9. Olay Sistemi Derinlemesine</a></li><li><a href="#" data-kilit="1">10. Durum Modelleme Hataları ve Düzeltmeleri</a></li><li><a href="#" data-kilit="1">11. useReducer ile Durum Makinesi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Koşullu ve Listeli Render</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Koşullu Render</a></li><li><a href="#" data-kilit="1">2. Liste ve Anahtar</a></li><li><a href="#" data-kilit="1">3. Fragment</a></li><li><a href="#" data-kilit="1">4. Render Kalıpları</a></li><li><a href="#" data-kilit="1">5. Boş Durumlar</a></li><li><a href="#" data-kilit="1">6. Render Performansı</a></li><li><a href="#" data-kilit="1">7. Koşullu Render&#x27;ın İleri Kalıpları</a></li><li><a href="#" data-kilit="1">8. Liste İşlemleri: Sıralama, Filtreleme, Gruplama</a></li><li><a href="#" data-kilit="1">9. Boş, Hata ve Kısmi Veri Durumları</a></li><li><a href="#" data-kilit="1">10. Sunucu Verisiyle Liste Render</a></li><li><a href="#" data-kilit="1">11. Sonsuz Kaydırma ve Görünürlük Gözlemi</a></li><li><a href="#" data-kilit="1">12. useDeferredValue ile Listenin Geride Kalması</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Formlar ve Girdi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kontrollü Bileşen</a></li><li><a href="#" data-kilit="1">2. Form Gönderimi</a></li><li><a href="#" data-kilit="1">3. Çok Alanlı Durum</a></li><li><a href="#" data-kilit="1">4. Doğrulama</a></li><li><a href="#" data-kilit="1">5. Kontrolsüz Bileşen</a></li><li><a href="#" data-kilit="1">6. Erişilebilir Form</a></li><li><a href="#" data-kilit="1">7. React 19 Form Eylemleri ve useActionState</a></li><li><a href="#" data-kilit="1">8. react-hook-form ve Zod ile Büyük Formlar</a></li><li><a href="#" data-kilit="1">9. Girdi Bileşenleri ve Değer Dönüşümü</a></li><li><a href="#" data-kilit="1">10. Form Durumu, Kirli Veri ve Kayıp Uyarısı</a></li><li><a href="#" data-kilit="1">11. Form Erişilebilirliği ve Hata Duyurusu</a></li><li><a href="#" data-kilit="1">12. useId ile Erişilebilir ve Tekil Form Alanları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yan Etkiler ve useEffect</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yan Etki Nedir?</a></li><li><a href="#" data-kilit="1">2. Bağımlılık Dizisi</a></li><li><a href="#" data-kilit="1">3. Sonsuz Döngü</a></li><li><a href="#" data-kilit="1">4. Effect Kalıpları</a></li><li><a href="#" data-kilit="1">5. Sunucu ve İstemci Farkı</a></li><li><a href="#" data-kilit="1">6. Kendi Effect&#x27;inizi Yazmadan Önce</a></li><li><a href="#" data-kilit="1">7. Effect&#x27;in Yaşam Döngüsü ve Temizleme</a></li><li><a href="#" data-kilit="1">8. Yarış Koşulları ve İstek İptali</a></li><li><a href="#" data-kilit="1">9. Bağımlılık Dizisi ve Gizli Bağımlılıklar</a></li><li><a href="#" data-kilit="1">10. Effect Yerine Kullanılabilecek Araçlar</a></li><li><a href="#" data-kilit="1">11. Effect&#x27;leri Test Etmek ve Sızıntı Bulmak</a></li><li><a href="#" data-kilit="1">12. useSyncExternalStore ile Sekmeler Arası Sepet</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ref&#x27;ler ve Hook&#x27;lar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. useRef</a></li><li><a href="#" data-kilit="1">2. useMemo</a></li><li><a href="#" data-kilit="1">3. useCallback</a></li><li><a href="#" data-kilit="1">4. Özel Hook</a></li><li><a href="#" data-kilit="1">5. Hook Kuralları</a></li><li><a href="#" data-kilit="1">6. Kendi Hook&#x27;unuzu Ne Zaman Yazmalı?</a></li><li><a href="#" data-kilit="1">7. useRef&#x27;in İki Yüzü: DOM ve Kalıcı Değer</a></li><li><a href="#" data-kilit="1">8. useMemo ve useCallback Ne Zaman Gereksiz?</a></li><li><a href="#" data-kilit="1">9. Özel Hook Tasarımı ve Testi</a></li><li><a href="#" data-kilit="1">10. Hook Kuralları ve Neden Sıra Önemli?</a></li><li><a href="#" data-kilit="1">11. React 19&#x27;un Yeni Kancaları</a></li><li><a href="#" data-kilit="1">12. ref ile DOM Ölçümü ve Taşma Denetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Context ve Durum Yönetimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Context Nedir?</a></li><li><a href="#" data-kilit="1">2. Sağlayıcı ve Varsayılan</a></li><li><a href="#" data-kilit="1">3. useReducer</a></li><li><a href="#" data-kilit="1">4. Durum Yerleşimi</a></li><li><a href="#" data-kilit="1">5. Context Performansı</a></li><li><a href="#" data-kilit="1">6. Durum Kütüphanesi Seçimi</a></li><li><a href="#" data-kilit="1">7. Reducer Tabanlı Context Mimarisi</a></li><li><a href="#" data-kilit="1">8. Context&#x27;te Gereksiz Yeniden Çizimi Önlemek</a></li><li><a href="#" data-kilit="1">9. Dış Durum Kütüphaneleri ve Seçim Ölçütleri</a></li><li><a href="#" data-kilit="1">10. Sunucu Durumu ile İstemci Durumunu Ayırmak</a></li><li><a href="#" data-kilit="1">11. Context&#x27;i Test Etmek ve Hata Ayıklamak</a></li><li><a href="#" data-kilit="1">12. Geri Al / İleri Al: Geçmişi Durumda Tutmak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Çekme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Veri Çekmenin Durumları</a></li><li><a href="#" data-kilit="1">2. Yarış Koşulu</a></li><li><a href="#" data-kilit="1">3. Önbellek ve Yeniden Doğrulama</a></li><li><a href="#" data-kilit="1">4. Yükleme ve İskelet</a></li><li><a href="#" data-kilit="1">5. Mutasyon ve İyimser Güncelleme</a></li><li><a href="#" data-kilit="1">6. Veri Çekme Kontrol Listesi</a></li><li><a href="#" data-kilit="1">7. TanStack Query ile Sorgu Yönetimi</a></li><li><a href="#" data-kilit="1">8. Mutasyonlar, İyimser Güncelleme ve Geçersizleştirme</a></li><li><a href="#" data-kilit="1">9. Sayfalama ve Sonsuz Sorgular</a></li><li><a href="#" data-kilit="1">10. Hata Yönetimi, Yeniden Deneme ve Çevrimdışı Durum</a></li><li><a href="#" data-kilit="1">11. Veri Çekmeyi Test Etmek: MSW ile Ağ Taklidi</a></li><li><a href="#" data-kilit="1">12. Sunucudan Gelen Olaylar ile Canlı Stok</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Performans</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Önce Ölç</a></li><li><a href="#" data-kilit="1">2. Gereksiz Yeniden Çizim</a></li><li><a href="#" data-kilit="1">3. Kod Bölme</a></li><li><a href="#" data-kilit="1">4. Liste Sanallaştırma</a></li><li><a href="#" data-kilit="1">5. Görsel ve Varlık Optimizasyonu</a></li><li><a href="#" data-kilit="1">6. Performans Bütçesi</a></li><li><a href="#" data-kilit="1">7. React Profiler ile Ölçüm</a></li><li><a href="#" data-kilit="1">8. Gereksiz Çizimi Azaltmanın Doğru Yolları</a></li><li><a href="#" data-kilit="1">9. Kod Bölme ve Yükleme Stratejisi</a></li><li><a href="#" data-kilit="1">10. Büyük Listeler ve Sanallaştırma</a></li><li><a href="#" data-kilit="1">11. Performans Bütçesi ve Sürekli İzleme</a></li><li><a href="#" data-kilit="1">12. React Compiler ve Otomatik Bellekleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yönlendirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yönlendirme Nedir?</a></li><li><a href="#" data-kilit="1">2. Rota Parametreleri</a></li><li><a href="#" data-kilit="1">3. İç İçe Rotalar</a></li><li><a href="#" data-kilit="1">4. Rota Koruma</a></li><li><a href="#" data-kilit="1">5. Sunucu ve İstemci Durumu</a></li><li><a href="#" data-kilit="1">6. Yönlendirme Kontrol Listesi</a></li><li><a href="#" data-kilit="1">7. React Router&#x27;ın Veri API&#x27;leri</a></li><li><a href="#" data-kilit="1">8. Korumalı Rotalar ve Yetkilendirme</a></li><li><a href="#" data-kilit="1">9. URL Durumu, Geçmiş ve Kaydırma</a></li><li><a href="#" data-kilit="1">10. Rota Bazlı Kod Bölme ve Bekleme Durumu</a></li><li><a href="#" data-kilit="1">11. Yönlendirme Testi ve Erişilebilirlik</a></li><li><a href="#" data-kilit="1">12. Next.js App Router Klasör Yapısı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Kalite</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Piramidi</a></li><li><a href="#" data-kilit="1">2. Bileşen Testi</a></li><li><a href="#" data-kilit="1">3. Reducer ve Saf Fonksiyon Testi</a></li><li><a href="#" data-kilit="1">4. Ağ İsteğini Taklit Etme</a></li><li><a href="#" data-kilit="1">5. Uçtan Uca Test</a></li><li><a href="#" data-kilit="1">6. Test Stratejisi</a></li><li><a href="#" data-kilit="1">7. Vitest Yapılandırması ve Test Ortamı</a></li><li><a href="#" data-kilit="1">8. Testing Library Sorguları ve Kullanıcı Olayları</a></li><li><a href="#" data-kilit="1">9. Playwright ile Uçtan Uca Test</a></li><li><a href="#" data-kilit="1">10. Görsel Regresyon ve Erişilebilirlik Testi</a></li><li><a href="#" data-kilit="1">11. Kırılgan Testleri Onarmak ve Test Bakımı</a></li><li><a href="#" data-kilit="1">12. Kapsam Eşiği ve Anlamlı Test Ölçümü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Stil ve Tasarım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Stil Yöntemleri</a></li><li><a href="#" data-kilit="1">2. Tasarım Belirteçleri</a></li><li><a href="#" data-kilit="1">3. Responsive Tasarım</a></li><li><a href="#" data-kilit="1">4. Erişilebilirlik Temelleri</a></li><li><a href="#" data-kilit="1">5. Animasyon ve Geçiş</a></li><li><a href="#" data-kilit="1">6. Tema ve Karanlık Mod</a></li><li><a href="#" data-kilit="1">7. CSS Modules ile Kapsüllenmiş Stiller</a></li><li><a href="#" data-kilit="1">8. Yardımcı Sınıf (Utility-First) Yaklaşımı</a></li><li><a href="#" data-kilit="1">9. Çalışma Zamanı ve Sıfır Çalışma Zamanı Stilleri</a></li><li><a href="#" data-kilit="1">10. Duyarlı Tasarım ve Konteyner Sorguları</a></li><li><a href="#" data-kilit="1">11. Animasyon, Geçiş ve Hareket Azaltma</a></li><li><a href="#" data-kilit="1">12. Tailwind&#x27;in Üretim CSS&#x27;ini Denetlemek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sunucu Bileşenleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sunucu Bileşenleri</a></li><li><a href="#" data-kilit="1">2. İstemci Sınırı</a></li><li><a href="#" data-kilit="1">3. Hidrasyon</a></li><li><a href="#" data-kilit="1">4. Veri Çekme Desenleri</a></li><li><a href="#" data-kilit="1">5. Önbellek ve Yeniden Doğrulama</a></li><li><a href="#" data-kilit="1">6. Ne Zaman Sunucu Bileşeni?</a></li><li><a href="#" data-kilit="1">7. Sunucu Bileşenlerinde Veri Akışı ve Serileştirme</a></li><li><a href="#" data-kilit="1">8. İstemci Sınırını Doğru Çizmek</a></li><li><a href="#" data-kilit="1">9. Sunucu Eylemleri ve Form Akışı</a></li><li><a href="#" data-kilit="1">10. Sunucu Tarafı Önbellek ve Yeniden Doğrulama</a></li><li><a href="#" data-kilit="1">11. Sunucu Bileşenlerini Anlamak, Test Etmek ve Ayıklamak</a></li><li><a href="#" data-kilit="1">12. Sunucu Eyleminin Güvenlik Sınırı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yayına Alma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Derleme ve Yayın</a></li><li><a href="#" data-kilit="1">2. Ortam Değişkenleri</a></li><li><a href="#" data-kilit="1">3. Hata İzleme</a></li><li><a href="#" data-kilit="1">4. Ortam ve Sürüm</a></li><li><a href="#" data-kilit="1">5. CI/CD Hattı</a></li><li><a href="#" data-kilit="1">6. Geri Alma</a></li><li><a href="#" data-kilit="1">7. Derleme Çıktısı ve Statik Sunum</a></li><li><a href="#" data-kilit="1">8. Konteynerleştirme ve Sunucu Yapılandırması</a></li><li><a href="#" data-kilit="1">9. Sürekli Tümleştirme ve Dağıtım Hattı</a></li><li><a href="#" data-kilit="1">10. Hata İzleme ve Gerçek Kullanıcı Ölçümü</a></li><li><a href="#" data-kilit="1">11. Yayın Stratejileri, Özellik Bayrakları ve Geri Alma</a></li><li><a href="#" data-kilit="1">12. Paket Boyutu Analizi ve Bütçe</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Erişilebilirlik</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Erişilebilirlik?</a></li><li><a href="#" data-kilit="1">2. Anlamsal HTML</a></li><li><a href="#" data-kilit="1">3. ARIA Doğru Kullanımı</a></li><li><a href="#" data-kilit="1">4. Form Erişilebilirliği</a></li><li><a href="#" data-kilit="1">5. Renk ve Kontrast</a></li><li><a href="#" data-kilit="1">6. Erişilebilirlik Testi</a></li><li><a href="#" data-kilit="1">7. Odak Yönetimi ve Odak Tuzağı</a></li><li><a href="#" data-kilit="1">8. Klavye Etkileşim Desenleri</a></li><li><a href="#" data-kilit="1">9. Canlı Bölgeler ve Dinamik İçerik Duyurusu</a></li><li><a href="#" data-kilit="1">10. Anlamlı Metin, Görsel Alternatifleri ve Tablolar</a></li><li><a href="#" data-kilit="1">11. Erişilebilirlik Denetimi ve Ekip Süreci</a></li><li><a href="#" data-kilit="1">12. Erişilebilir Otomatik Tamamlama (Combobox) Deseni</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Mimari ve Ekip</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Klasör Düzeni</a></li><li><a href="#" data-kilit="1">2. Bileşen API&#x27;si</a></li><li><a href="#" data-kilit="1">3. Adlandırma Kuralları</a></li><li><a href="#" data-kilit="1">4. Belgeleme</a></li><li><a href="#" data-kilit="1">5. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">6. Teslim Kontrol Listesi</a></li><li><a href="#" data-kilit="1">7. Modül Sınırları ve Özellik Tabanlı Mimari</a></li><li><a href="#" data-kilit="1">8. Tek Depo, Çok Paket ve Sürüm Yönetimi</a></li><li><a href="#" data-kilit="1">9. Teknik Borç ve Kademeli Yeniden Yazım</a></li><li><a href="#" data-kilit="1">10. Ekip İş Akışı ve Kod İncelemesi</a></li><li><a href="#" data-kilit="1">11. Ölçeklenme, Belgeleme ve Mimari Kararlar</a></li><li><a href="#" data-kilit="1">12. Teknik Liderlik ve Karar Verme</a></li><li><a href="#" data-kilit="1">13. Bağımlılık Güncellemelerini Otomatikleştirmek</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Uçtan Uca Proje</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Tanımı</a></li><li><a href="#" data-kilit="1">2. Durum Mimarisi</a></li><li><a href="#" data-kilit="1">3. Sepet Reducer&#x27;ı</a></li><li><a href="#" data-kilit="1">4. Kalıcılık</a></li><li><a href="#" data-kilit="1">5. Ödeme Formu</a></li><li><a href="#" data-kilit="1">6. Uçtan Uca Akış</a></li><li><a href="#" data-kilit="1">7. Ürün Kataloğu ve Filtreleme</a></li><li><a href="#" data-kilit="1">8. Sepet Kuralları ve Stok Tutarlılığı</a></li><li><a href="#" data-kilit="1">9. Kupon, İndirim ve Fiyat Hesabı</a></li><li><a href="#" data-kilit="1">10. Ödeme Adımı ve Sipariş Oluşturma</a></li><li><a href="#" data-kilit="1">11. Uçtan Uca Test Senaryoları</a></li><li><a href="#" data-kilit="1">12. Yayına Alma, İzleme ve Geri Alma</a></li><li><a href="#" data-kilit="1">13. Teslim Sonrası: Geri Bildirim ve Yol Haritası</a></li><li><a href="#" data-kilit="1">14. Devir Teslim ve Sürdürülebilirlik</a></li><li><a href="#" data-kilit="1">15. Projeyi İleri Taşımak</a></li><li><a href="#" data-kilit="1">16. Çok Dilli Fiyat, Tarih ve Adet Biçimlendirme</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>React ile Web Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

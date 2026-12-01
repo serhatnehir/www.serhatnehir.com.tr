@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bölüm 4 — Komut İstemi Kullanımı | Serhat Nehir</title>
-<meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../../ortak/style.css?v=20261130">
-<script src="../../ortak/tema.js?v=20261130" defer></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 4 — Dizin Gezinme | Komut İstemi Kullanımı</title>
+<meta name="description" content="cd, dir ve tree komutlarını; pushd/popd ile konum yığınını; sürücüler arası geçişi ve konum farkındalığını inceliyoruz."/>
+<meta name="author" content="Komut İstemi Kullanımı"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
 <link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
 </head>
-<body>
+<body data-epub="../indir/komut_istemi_kullanimi.epub" data-pdf="../indir/komut_istemi_kullanimi.pdf">
 <header class="site-header">
 <div class="site-header__ic">
-<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
 </div>
 </header>
+
 <nav class="ekmek" aria-label="Ekmek kırıntısı">
 <ol>
 <li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
@@ -23,8 +26,1419 @@
 <li aria-current="page">Bölüm 4</li>
 </ol>
 </nav>
+
 <div class="duzen">
-<main class="icerik" id="icerik"></main>
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 4 / 20</p>
+<h1>Dizin Gezinme</h1>
+<p class="bolum-baslik__ozet">cd, dir ve tree komutlarını; pushd/popd ile konum yığınını; sürücüler arası geçişi ve konum farkındalığını inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>cd ile dizin ve sürücü değiştirebilecek,</li>
+<li>dir anahtarlarıyla listeyi daraltabilecek,</li>
+<li>tree ile klasör yapısını çıkarabilecek,</li>
+<li>pushd/popd ile konumu güvenle geri alabilecek,</li>
+<li>Sürücü harfi ataması olmadan UNC yolu kullanabilecek,</li>
+<li>Betikte %~dp0 ile konumu sabitleyebilecek.</li>
+</ul>
 </div>
+
+<section id="konu-1">
+<h2>1. cd: Dizin Değiştirme</h2>
+
+<p><code>cd</code> (chdir), geçerli dizini değiştirir. Tek başına yazıldığında mevcut yolu gösterir.
+Sürücü değiştirmek için <code>/d</code> anahtarı gerekir. <a href="../dipnotlar.html#dn-13" class="footnote-ref" id="ref-dn-13">[13]</a></p>
+<figure id="sekil-4-1">
+<img src="../gorseller/sekil_4_1.svg" alt="Dizin ağacı ve cd komutu." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.1.</strong> Klasör hiyerarşisi üzerinde gezinme ve sürücü değiştirme kuralı.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cd_kullanimi.txt</span>
+<span class="ide-dil">cmd</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kontrol">cd</span>                        <span class="com">:: mevcut yolu göster</span>
+<span class="kontrol">cd</span> \Kuzey\Veri            <span class="com">:: mutlak yol</span>
+<span class="kontrol">cd</span> Veri                   <span class="com">:: alt klasör</span>
+<span class="kontrol">cd</span> ..                     <span class="com">:: bir üst</span>
+<span class="kontrol">cd</span> ..\..                  <span class="com">:: iki üst</span>
+<span class="kontrol">cd</span> <span class="num">/d</span> D:\Yedek            <span class="com">:: sürücü değiştir</span>
+<span class="kontrol">cd</span> <span class="num">/d</span> <span class="str">"D:\Yeni Klasör"</span>    <span class="com">:: boşluk varsa tırnak</span></code></pre>
+</div>
+</div>
+<h3>Sürücü tuzağı</h3>
+<p><code>cd D:\Yedek</code> yazarsanız Windows sürücüyü değiştirmez; yalnızca D sürücüsünün
+geçerli dizinini ayarlar. Ekranda hâlâ C sürücüsünde görünürsünüz. <code>/d</code> bunu çözer.</p>
+
+</section>
+
+<section id="konu-2">
+<h2>2. dir: Listeleme</h2>
+
+<p><code>dir</code>, geçerli klasörün içeriğini listeler. Tarih, saat, boyut ve ad sütunları
+döner; klasörler <code>&lt;DIR&gt;</code> ile işaretlenir. <a href="../dipnotlar.html#dn-14" class="footnote-ref" id="ref-dn-14">[14]</a></p>
+<figure id="sekil-4-2">
+<img src="../gorseller/sekil_4_2.svg" alt="dir komutunun çıktısı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.2.</strong> Tarih, saat, boyut ve ad sütunlarından oluşan klasör listesi.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dir_kullanimi.txt</span>
+<span class="ide-dil">cmd</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kontrol">dir</span>
+<span class="kontrol">dir</span> <span class="num">/b</span>                 <span class="com">:: yalnızca adlar</span>
+<span class="kontrol">dir</span> <span class="num">/s</span>                 <span class="com">:: alt klasörler dahil</span>
+<span class="kontrol">dir</span> <span class="num">/a</span>                 <span class="com">:: gizli ve sistem dosyaları dahil</span>
+<span class="kontrol">dir</span> <span class="num">/o</span>:s               <span class="com">:: boyuta göre küçükten büyüğe</span>
+<span class="kontrol">dir</span> <span class="num">/o</span>:-s              <span class="com">:: boyuta göre büyükten küçüğe</span>
+<span class="kontrol">dir</span> <span class="num">/t</span>:w               <span class="com">:: son değişiklik zamanına göre</span></code></pre>
+</div>
+</div>
+<h3>Çıktıyı daraltmak</h3>
+<p><code>dir /b /s *.log</code> yalnızca tam yolları verir; boru hattına vermek için idealdir.
+<code>dir /s | find /c ".csv"</code> ile CSV dosyalarının sayısını alabilirsiniz.</p>
+
+</section>
+
+<section id="konu-3">
+<h2>3. dir Anahtarları</h2>
+
+<p>Altı anahtar, günlük işlerin çoğunu çözer. Birleştirilebilirler; sıra önemli değildir. <a href="../dipnotlar.html#dn-15" class="footnote-ref" id="ref-dn-15">[15]</a></p>
+<figure id="sekil-4-3">
+<img src="../gorseller/sekil_4_3.svg" alt="dir anahtarları." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.3.</strong> Altı yaygın anahtar ve çıktıyı nasıl değiştirdiği.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dir_anahtar.txt</span>
+<span class="ide-dil">cmd</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="kontrol">dir</span> <span class="num">/s</span> <span class="num">/b</span> *.csv                 <span class="com">:: tüm CSV'ler, tam yol</span>
+<span class="kontrol">dir</span> <span class="num">/a</span>:h <span class="num">/b</span>                    <span class="com">:: gizli dosyalar</span>
+<span class="kontrol">dir</span> <span class="num">/o</span>:d <span class="num">/t</span>:w <span class="num">/b</span>               <span class="com">:: en eski önce</span>
+<span class="kontrol">dir</span> <span class="num">/s</span> <span class="num">/b</span> | <span class="kontrol">find</span> <span class="num">/c</span> <span class="num">/v</span> <span class="str">""</span>      <span class="com">:: toplam öğe sayısı</span>
+<span class="kontrol">dir</span> <span class="num">/</span>-c                        <span class="com">:: boyutları ayırıcısız göster</span></code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p><code>dir /s /b | find /c /v ""</code> kalıbı, bir klasör ağacındaki toplam öğe sayısını verir.
+Windows Gezgini'nde özellikler penceresini beklemekten çok daha hızlıdır.</p>
+</div>
+
+</section>
+
+<section id="konu-4">
+<h2>4. tree: Ağaç Görünümü</h2>
+
+<p><code>tree</code>, klasör yapısını görsel ağaç olarak basar. Dosyaları da göstermek için
+<code>/f</code> anahtarı eklenir. <a href="../dipnotlar.html#dn-16" class="footnote-ref" id="ref-dn-16">[16]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tree.txt</span>
+<span class="ide-dil">cmd</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code><span class="kontrol">tree</span>
+<span class="kontrol">tree</span> <span class="num">/a</span>              <span class="com">:: ASCII çizgi karakterleri (eski terminaller)</span>
+<span class="kontrol">tree</span> <span class="num">/f</span>              <span class="com">:: dosyalar dahil</span>
+<span class="kontrol">tree</span> <span class="num">/f</span> <span class="num">/a</span> &gt; yapi.txt</code></pre>
+</div>
+</div>
+<h3>Ne zaman kullanılır?</h3>
+<p>Bir projeyi devraldığınızda yapıyı hızla anlamak için. <code>tree /f</code> çıktısını bir
+dosyaya alıp belgeye eklemek, "bu klasörde ne var?" sorusunu kalıcı olarak cevaplar.</p>
+
+</section>
+
+<section id="konu-5">
+<h2>5. pushd ve popd: Konum Yığını</h2>
+
+<p><code>pushd</code> mevcut konumu yığına kaydeder ve yeni konuma geçer; <code>popd</code> geri
+döner. Betiklerde "gir, işle, çık" kalıbını güvenli kılar.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pushd_popd.txt</span>
+<span class="ide-dil">Batch</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kontrol">pushd</span> <span class="str">"D:\Veri\2026"</span>
+<span class="kontrol">dir</span> <span class="num">/b</span> *.csv &gt; liste.txt
+<span class="kontrol">popd</span>
+
+<span class="com">:: Ağ yolu da kabul eder ve sürücü harfi atar</span>
+<span class="kontrol">pushd</span> \\sunucu\paylasim
+<span class="kontrol">dir</span>
+<span class="kontrol">popd</span></code></pre>
+</div>
+</div>
+<h3>Hata durumunda</h3>
+<p>Betik ortada çökerse <code>popd</code> çağrılmaz ve konum değişmiş kalır. Kritik betiklerde
+<code>popd</code> çağrısını hata yolunda da yapın; veya <code>setlocal</code> ile birlikte
+kullanın.</p>
+
+</section>
+
+<section id="konu-6">
+<h2>6. Sürücüler Arası Geçiş</h2>
+
+<p>Windows'ta her sürücünün kendi geçerli dizini vardır. <code>D:</code> yazmak, o sürücünün
+hatırlanan dizinine geçer; <code>cd /d D:\Yedek</code> ise hem sürücüyü hem dizini değiştirir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">surucu_gecis.txt</span>
+<span class="ide-dil">cmd</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>C:\&gt; D:
+D:\&gt; <span class="kontrol">cd</span> \Yedek
+D:\Yedek&gt; C:
+C:\&gt; D:
+D:\Yedek&gt;            <span class="com">:: hatırlanan dizine döndü</span>
+
+Tek adımda:
+C:\&gt; <span class="kontrol">cd</span> <span class="num">/d</span> D:\Yedek
+D:\Yedek&gt;</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Betikte <code>cd D:\Yedek</code> yazıp sonra <code>dir</code> çağırmak, C sürücüsündeki klasörü
+listeler. Çünkü <code>cd</code> sürücüyü değiştirmez. <code>cd /d</code> kullanın.</p>
+</div>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Konum Farkındalığı</h2>
+
+<p>Her komut geçerli dizine göre çalışır. Betiğin başında konumu sabitlemek, "benim makinemde
+çalışıyordu" hatalarının önüne geçer.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">konum_sabitle.txt</span>
+<span class="ide-dil">Batch</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code>@echo off
+setlocal
+<span class="kontrol">cd</span> <span class="num">/d</span> <span class="str">"%~dp0"</span>
+<span class="kontrol">echo</span> Betik konumu: <span class="type">%CD%</span>
+<span class="com">:: buradan sonra tüm göreli yollar güvenli</span>
+endlocal</code></pre>
+</div>
+</div>
+<h3>%~dp0 nedir?</h3>
+<p><code>%0</code> betiğin kendisidir; <code>~dp</code> ise sürücü ve yolunu ayıklar. Böylece
+betik nereden çağrılırsa çağrılsın kendi klasöründe çalışır. Zamanlanmış görevlerde bu şarttır.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Ağ sürücüsünde kaybolmak</p>
+<p>Kent Perakende'nin mağaza bilgisayarlarında günlük fiyat listesi <code>Z:\fiyat\guncel.csv</code>
+yolundan okunuyordu. Bir sabah 40 mağazanın 12'sinde liste güncellenmedi.</p>
+<p>Teknik destek uzmanı <strong>Selin Aydın</strong> olayı inceledi: o 12 mağazada Z sürücüsü
+başka bir paylaşıma bağlıydı. Betik <code>cd Z:\fiyat</code> yapıyor, ama Z başka yeri gösterdiği
+için sessizce yanlış dosyayı okuyordu.</p>
+<p>Çözüm iki katmanlı oldu: betik önce <code>if exist "\\sunucu\fiyat\guncel.csv"</code> ile
+UNC yolunu doğruluyor, sonra sürücü harfine hiç güvenmeden doğrudan UNC yoluyla çalışıyordu.</p>
+<p><strong>Sonuç:</strong> Sürücü harfi bağımlılığı kalktı; ertesi hafta üç mağazada daha aynı
+sorun çıkmadan önlendi. Selin'in notu: “Sürücü harfi bir kısayoldur; adres değildir.”</p>
+</div>
+
+</section>
+
+<section id="konu-8">
+<h2>8. pushd, popd, subst: Sanal Sürücüler</h2>
+
+<p>Derin klasörlerde çalışırken yolu kısaltmak işi hızlandırır. <code>subst</code> bir klasörü
+sürücü harfine bağlar; <code>pushd</code>/<code>popd</code> ise konum yığını tutar.</p>
+<p><code>subst Z: C:\Projeler\Uzun\Yol</code> yazdığınızda <code>Z:\</code> o klasöre gider.
+Bağlantı oturumla sınırlıdır; yeniden başlatınca kaybolur.</p>
+<p><code>pushd</code> mevcut dizini yığına atar ve hedefe geçer. <code>popd</code> son kaydı geri
+yükler. Betiklerde "geldiğin yere dön" kalıbı budur.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sanal-surucu.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code>C:\&gt; <span class="kontrol">subst</span> Z: C:\Projeler\Kitaplik\<span class="num">2026</span>\Kasim
+C:\&gt; Z:
+Z:\&gt; <span class="kontrol">dir</span>
+
+C:\&gt; <span class="kontrol">subst</span>
+Z:\: =&gt; C:\Projeler\Kitaplik\<span class="num">2026</span>\Kasim
+
+C:\&gt; <span class="kontrol">subst</span> Z: <span class="num">/d</span>
+
+Yığın kullanımı
+
+C:\&gt; <span class="kontrol">pushd</span> D:\Yedek\Gunluk
+D:\Yedek\Gunluk&gt; ...işlem...
+D:\Yedek\Gunluk&gt; <span class="kontrol">popd</span>
+
+C:\&gt;
+
+Betikte güvenli kalıp
+
+<span class="kontrol">pushd</span> <span class="str">"%HEDEF%"</span>
+  ...işlem...
+<span class="kontrol">popd</span></code></pre>
+</div>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. tree, where, openfiles</h2>
+
+<p><code>tree</code> klasör yapısını ağaç olarak gösterir. <code>/f</code> dosyaları da listeler,
+<code>/a</code> çizgi karakterleri yerine ASCII kullanır (kaydetmeye uygundur).</p>
+<p><code>where</code> bir komutun hangi yollarda bulunduğunu söyler. Aynı ada sahip iki sürüm
+kuruluysa hangisinin çalıştığını bu komut gösterir.</p>
+<p><code>openfiles</code> uzak kullanıcıların açtığı dosyaları listeler; bir dosya silinemiyorsa
+nedeni burada görünür.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">agac.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code>C:\&gt; <span class="kontrol">tree</span> <span class="num">/a</span> <span class="num">/f</span> C:\Proje
+C:\PROJE
++---src
+|   +---app.js
+|   \---stil.css
++---test
+|   \---app.test.js
+\---README.md
+
+C:\&gt; <span class="kontrol">where</span> python
+C:\Python312\python.exe
+C:\Users\serhat\AppData\Local\Programs\Python\Launcher\python.exe
+
+C:\&gt; <span class="kontrol">where</span> <span class="num">/r</span> C:\ *.ps1 | <span class="fn">findstr</span> <span class="num">/i</span> yedek
+
+C:\&gt; openfiles <span class="num">/query</span> <span class="num">/fo</span> table
+Kimlik  Erişen        Açık Mod    Kilit Sayısı  Dosya
+<span class="num">1421</span>    SERHAT\ayse   Yazma       <span class="num">1</span>             D:\veri.xlsx
+
+C:\&gt; openfiles <span class="num">/disconnect</span> <span class="num">/id</span> <span class="num">1421</span></code></pre>
+</div>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. Dizin Kısayolları ve Ortam Yolları</h2>
+
+<p>Komut isteminde bazı yollar kısayolla yazılır. <code>%USERPROFILE%</code> kullanıcı klasörü,
+<code>%TEMP%</code> geçici klasör, <code>%APPDATA%</code> uygulama verisi.</p>
+<p><code>cd /d</code> sürücü değiştirerek geçer. Sade <code>cd D:\</code> sürücüyü değiştirmez;
+yalnızca o sürücünün geçerli dizinini ayarlar.</p>
+<p><code>cd ..</code> üst klasöre, <code>cd \</code> köke, <code>cd</code> tek başına mevcut yolu
+yazdırır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yollar.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</div>
+<pre><code>C:\&gt; <span class="kontrol">echo</span> <span class="type">%USERPROFILE%</span>
+C:\Users\serhat
+
+C:\&gt; <span class="kontrol">echo</span> <span class="type">%TEMP%</span>
+C:\Users\serhat\AppData\Local\Temp
+
+C:\&gt; <span class="kontrol">cd</span> <span class="num">/d</span> D:\Projeler\Kitaplik
+D:\Projeler\Kitaplik&gt;
+
+C:\&gt; <span class="kontrol">cd</span> ..\..\Yedek
+C:\Yedek&gt;
+
+C:\&gt; <span class="kontrol">cd</span> \
+C:\&gt;
+
+Sık kullanılan ortam yolları
+
+  <span class="type">%SystemRoot%</span>         C:\Windows
+  <span class="type">%ProgramFiles%</span>       C:\Program Files
+  <span class="type">%ProgramData%</span>        C:\ProgramData
+  <span class="type">%LOCALAPPDATA%</span>       C:\Users\&lt;ad&gt;\AppData\Local
+  <span class="type">%PUBLIC%</span>             C:\Users\Public
+  <span class="type">%HOMEDRIVE%</span><span class="type">%HOMEPATH%</span>  C:\Users\&lt;ad&gt;</code></pre>
+</div>
+</div>
+</section>
+
+<section id="konu-11">
+<h2>11. subst, vol, chdir genişletme</h2>
+
+<p>Yol yönetiminde üç komut daha vardır: <code>chdir</code> (<code>cd</code> ile aynı),
+<code>vol</code> birim bilgisi, <code>subst</code> sanal sürücü.</p>
+<p><code>vol</code> birimin etiketini ve seri numarasını verir; <code>dir</code> çıktısının başında
+da görünür.</p>
+<p><code>subst</code> ile uzun yolu tek harfe bağlamak, eski programların yol sınırını aşmasını da
+önler.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yol-genis.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kontrol">chdir</span> <span class="num">/</span> <span class="kontrol">cd</span>
+
+C:\&gt; <span class="kontrol">chdir</span>
+C:\Users\serhat
+C:\&gt; <span class="kontrol">chdir</span> D:\Projeler
+C:\&gt; <span class="kontrol">chdir</span> <span class="num">/d</span> D:\Projeler
+
+<span class="kontrol">vol</span>
+
+C:\&gt; <span class="kontrol">vol</span>
+ C sürücüsündeki birimin etiketi Windows
+ Birim Seri Numarası: <span class="num">8</span>C4A-1F2B
+
+<span class="kontrol">subst</span>
+
+C:\&gt; <span class="kontrol">subst</span>
+C:\&gt; <span class="kontrol">subst</span> X: D:\Cok\Uzun\Yol\Derinligi\Proje
+C:\&gt; <span class="kontrol">subst</span> X: <span class="num">/d</span>
+
+Yol uzunluğu sınırı
+
+  Eski API  : <span class="num">260</span> karakter (MAX_PATH)
+  Modern    : <span class="num">32</span>.<span class="num">000</span> karakter (\\?\ öneki)
+
+  \\?\C:\Cok\Uzun\Yol\dosya.txt
+
+  <span class="kontrol">subst</span> ile kısa yol bu sınırı dolanmanın
+  en hızlı yoludur.</code></pre>
+</div>
+</div>
+</section>
+
+<section id="konu-12">
+<h2>12. dir Anahtar Matrisi ve Çıktıyı Doğru Okumak</h2>
+
+<p><code>dir</code>, tek bir komut gibi görünür ama aslında dört ayrı kararın birleşimidir: hangi
+öğeler seçilecek, hangi sütunlar basılacak, hangi sıraya dizilecek ve hangi zaman damgası
+kullanılacak. Bu dört kararı anahtarlarla verirsiniz. Anahtarları rastgele birleştirmek yerine
+aileler hâlinde düşünmek, hem hatırlamayı hem de hata ayıklamayı kolaylaştırır.</p>
+
+<p>Seçim ailesi <code>/a</code> ile başlar. Yalın <code>dir</code> gizli ve sistem dosyalarını
+göstermez; çünkü varsayılan süzgeç <code>/a:-h-s</code> gibidir. <code>/a</code> tek başına
+yazıldığında bu süzgeci kaldırır ve her öznitelikteki öğeyi listeler. Belirli bir özniteliği
+seçmek için iki nokta üst üste ve harf kullanılır: <code>/a:h</code> yalnızca gizli,
+<code>/a:-h</code> gizli olmayan, <code>/a:d</code> yalnızca dizin, <code>/a:-d</code> yalnızca
+dosya anlamına gelir. Harfler birleştirilebilir; <code>/a:hs</code> hem gizli hem sistem
+özniteliği taşıyan öğeleri getirir. Burada kritik nokta şudur: <code>/a</code> seçim yapar,
+alt klasörlere inmez. Derinlik için ayrıca <code>/s</code> gerekir.</p>
+
+<p>Biçim ailesi üç anahtardan oluşur. <code>/b</code> yalın adları verir, sütun başlıklarını ve
+özet satırlarını kaldırır. <code>/w</code> geniş düzen kullanır ve ekrana daha çok ad sığdırır,
+ama boyut ve tarih sütunlarını feda eder. <code>/-c</code> ise boyutlardaki binlik ayırıcıyı
+kaldırır; bu, çıktıyı başka bir programa aktarırken sayıların tek parça kalmasını sağlar.
+Türkçe yerel ayarda binlik ayırıcı nokta olduğu için <code>1.939.456</code> yazımı bir CSV
+ayrıştırıcısını yanıltabilir; <code>/-c</code> bunu <code>1939456</code> yapar.</p>
+
+<p>Sıralama ailesi <code>/o</code> ile gelir. <code>/o:n</code> ada, <code>/o:e</code> uzantıya,
+<code>/o:s</code> boyuta, <code>/o:d</code> tarihe göre sıralar. Başına eksi koymak sırayı
+tersler: <code>/o:-s</code> en büyük dosyayı önce getirir. <code>/o:g</code> dizinleri dosyalardan
+önce toplar. Bu son anahtar, <code>/o:g-s</code> gibi birleşimlerde önce gruplama yapar, sonra
+grup içinde boyuta göre sıralar. Dizinlerin boyutu olmadığı için gruplama olmadan yapılan boyut
+sıralaması, klasörleri listenin rastgele yerlerine dağıtır.</p>
+
+<p>Zaman ailesi <code>/t</code> ile seçilir: <code>/t:w</code> son yazma, <code>/t:c</code>
+oluşturma, <code>/t:a</code> son erişim zamanı. Son erişim zamanı kulağa cazip gelir ama NTFS
+varsayılan olarak bu güncellemeyi kapatır; <code>fsutil behavior query disablelastaccess</code>
+çıktısı <code>1</code> ise <code>/t:a</code> anlamsız eski değerler gösterir. Bu yüzden "en son
+kim açtı" sorusunun cevabı dosya sisteminden değil, denetim günlüğünden alınmalıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.1 — dir anahtarlarının işlevi ve sık yapılan yanlış</caption>
+<thead><tr><th>Anahtar</th><th>Ne yapar?</th><th>Sık yapılan yanlış</th></tr></thead>
+<tbody>
+<tr><td><code>/a</code></td><td>Tüm öznitelikleri gösterir</td><td><code>/s</code> sanıp alt klasör beklemek</td></tr>
+<tr><td><code>/a:d</code></td><td>Yalnızca klasörler</td><td>Dosya sayımında kullanmak</td></tr>
+<tr><td><code>/b</code></td><td>Yalnızca ad, sütunsuz</td><td>Boyut gerektiğinde kullanmak</td></tr>
+<tr><td><code>/s</code></td><td>Alt klasörlere iner</td><td><code>/b</code> olmadan çıktıyı ayrıştırmak</td></tr>
+<tr><td><code>/-c</code></td><td>Binlik ayırıcıyı kaldırır</td><td>CSV'ye aktarırken unutmak</td></tr>
+<tr><td><code>/w</code></td><td>Geniş, çok sütunlu düzen</td><td>Tarih sütunu beklemek</td></tr>
+<tr><td><code>/x</code></td><td>8.3 kısa adları gösterir</td><td>Kısa adı kalıcı anahtar sanmak</td></tr>
+<tr><td><code>/r</code></td><td>Alternatif veri akışlarını gösterir</td><td>Normal dosya sanıp kopyalamak</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Aşağıdaki çıktı, <code>C:\Projeler\Raporlar</code> klasöründe <code>dir /a /-c</code>
+komutunun gerçek düzenini gösterir. Dikkat edilmesi gereken üç ayrıntı var: gizli dosya da
+listelenmiştir, boyutlar ayırıcısızdır ve özet satırındaki "bayt" değeri dosyaların toplamıdır,
+klasörlerin içeriği değildir.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dir_a_c.txt</span>
+<span class="ide-dil">cmd</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code>C:\Projeler\Raporlar&gt; <span class="kontrol">dir</span> <span class="num">/a</span> <span class="num">/-c</span>
+ C sürücüsündeki birimin etiketi Windows
+ Birim Seri Numarası: <span class="num">8</span>C4A-<span class="num">1</span>F2B
+
+ C:\Projeler\Raporlar dizini
+
+<span class="num">29</span>.<span class="num">11</span>.<span class="num">2026</span>  <span class="num">09</span>:<span class="num">14</span>    &lt;DIR&gt;          .
+<span class="num">29</span>.<span class="num">11</span>.<span class="num">2026</span>  <span class="num">09</span>:<span class="num">14</span>    &lt;DIR&gt;          ..
+<span class="num">28</span>.<span class="num">11</span>.<span class="num">2026</span>  <span class="num">17</span>:<span class="num">02</span>         <span class="num">1843200</span> kasim_ozet.xlsx
+<span class="num">29</span>.<span class="num">11</span>.<span class="num">2026</span>  <span class="num">08</span>:<span class="num">41</span>           <span class="num">94208</span> satis_<span class="num">2026</span>.csv
+<span class="num">27</span>.<span class="num">11</span>.<span class="num">2026</span>  <span class="num">16</span>:<span class="num">30</span>            <span class="num">2048</span> gizli_ayar.ini
+<span class="num">26</span>.<span class="num">11</span>.<span class="num">2026</span>  <span class="num">11</span>:<span class="num">05</span>    &lt;DIR&gt;          arsiv
+               <span class="num">3</span> Dosya      <span class="num">1939456</span> bayt
+               <span class="num">3</span> Dizin  <span class="num">412318744576</span> bayt boş</code></pre>
+</div>
+</div>
+
+<p>Çıktıyı okurken "3 Dizin" satırına aldanmayın: <code>.</code> ve <code>..</code> de sayıya
+dahildir. Yani gerçek alt klasör sayısı bir eksiğidir. Bir klasördeki gerçek alt klasörleri
+saymak için <code>dir /a:d /b | find /c /v ""</code> çalıştırıp sonuçtan iki çıkarmak gerekir.
+Ancak <code>/b</code> çıktısında <code>.</code> ve <code>..</code> genelde basılmaz; bu yüzden
+sayım öncesi çıktıyı bir kez gözle doğrulamak en güvenli yoldur.</p>
+
+<p>Bir başka tuzak joker davranışıdır. <code>dir *.txt</code> yalnızca uzantısı tam olarak
+<code>txt</code> olan dosyaları değil, 8.3 kısa adı bu kalıba uyan dosyaları da getirebilir.
+Örneğin <code>rapor.txtx</code> bazı durumlarda <code>*.txt</code> çıktısında görünür. Bu,
+DOS döneminden kalan kısa ad eşleştirmesinin bir sonucudur. Kesin eşleşme için
+<code>forfiles /m *.txt</code> veya PowerShell'de <code>Get-ChildItem -Filter *.txt</code>
+kullanmak daha öngörülebilirdir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>dir /b /s</code> çıktısını doğrudan bir dosyaya yazıp satır sayısını "dosya sayısı"
+sanmak. Klasör adları da ayrı satır olarak yazılır. Yalnızca dosya saymak için
+<code>dir /a:-d /b /s</code> kullanın; yalnızca klasör saymak için <code>/a:d</code> ekleyin.</p>
+</div>
+
+<p>Güvenli kullanım için şu sıra izlenebilir: önce <code>/b</code> ile hedef kümesini görün,
+sonra <code>/a</code> ile gizli öğeleri kontrol edin, ardından <code>/-c</code> ve
+<code>/o</code> ile rapor biçimine getirin. Son adımda çıktıyı dosyaya alın ve satır sayısını
+<code>find /c /v ""</code> ile doğrulayın. Bu dört adım, "listede eksik var mı?" sorusunu
+cevaplamadan hiçbir toplu işleme başlamamanızı sağlar.</p>
+
+<p>Aşağıdaki betik, bir rapor klasörünün envanterini üretir. Klasör varlığını denetler, klasör
+ve dosya sayılarını ayrı ayrı hesaplar, ardından boyuta göre sıralı listeyi basar. Betik
+nereden çağrılırsa çağrılsın sabit bir yola gittiği için zamanlanmış görevde de aynı sonucu
+verir.</p>
+
+<div class="kod-blok" id="rapor_envanteri_bat">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">rapor_envanteri.bat</span>
+<span class="ide-dil">Batch</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code><span class="com">@echo off</span>
+<span class="kw">setlocal</span> EnableExtensions
+<span class="kw">set</span> <span class="str">"KLASOR=C:\Projeler\Raporlar"</span>
+<span class="kw">if</span> <span class="kw">not</span> <span class="kw">exist</span> <span class="str">"%KLASOR%\"</span> (
+    <span class="kw">echo</span> [HATA] Klasor bulunamadi: <span class="var">%KLASOR%</span>
+    <span class="kw">exit</span> /b <span class="num">1</span>
+)
+<span class="kw">echo</span> === RAPOR ENVANTERI ===
+<span class="kw">echo</span> Klasor : <span class="var">%KLASOR%</span>
+<span class="kw">echo</span> Tarih  : <span class="var">%DATE%</span> <span class="var">%TIME%</span>
+<span class="kw">echo.</span>
+<span class="kw">for</span> /f %%S <span class="kw">in</span> (<span class="str">'dir /a:d /b "%KLASOR%" ^| find /c /v ""'</span>) <span class="kw">do</span> <span class="kw">set</span> <span class="var">"DIZIN=%%S"</span>
+<span class="kw">for</span> /f %%S <span class="kw">in</span> (<span class="str">'dir /a:-d /b "%KLASOR%" ^| find /c /v ""'</span>) <span class="kw">do</span> <span class="kw">set</span> <span class="var">"DOSYA=%%S"</span>
+<span class="kw">echo</span> Alt klasor sayisi : <span class="var">%DIZIN%</span>
+<span class="kw">echo</span> Dosya sayisi      : <span class="var">%DOSYA%</span>
+<span class="kw">echo.</span>
+<span class="kw">echo</span> --- Dosyalar (buyukten kucuge) ---
+<span class="kontrol">dir</span> <span class="num">/a:-d</span> <span class="num">/o:-s</span> <span class="num">/-c</span> <span class="str">"%KLASOR%"</span>
+<span class="kw">endlocal</span></code></pre>
+</div>
+</div>
+
+<p>Betiğin çıktısı şöyledir. "Alt klasor sayisi" satırında 3 görünmesi, <code>/b</code>
+çıktısında <code>.</code> ve <code>..</code> bulunmadığı için gerçek sayıdır. Dosya listesi
+<code>/-c</code> sayesinde ayırıcısız boyutlarla gelir; bu çıktı doğrudan bir e-tablo
+hücresine yapıştırıldığında sütunlar kaymaz.</p>
+
+<pre><code>=== RAPOR ENVANTERI ===
+Klasor : C:\Projeler\Raporlar
+Tarih  : 29.11.2026 09:21:07.44
+
+Alt klasor sayisi : 3
+Dosya sayisi      : 4
+
+--- Dosyalar (buyukten kucuge) ---
+28.11.2026  17:02         1843200 kasim_ozet.xlsx
+29.11.2026  08:41           94208 satis_2026.csv
+27.11.2026  16:30            2048 gizli_ayar.ini</code></pre>
+
+<p>Son satırdaki gizli dosyanın listede görünmesi bir hataydı: <code>/a:-d</code> yalnızca
+"dizin olmayan" anlamına gelir, gizli süzgeci kaldırmaz. Gizli dosyaları dışarıda bırakmak
+istiyorsanız <code>/a:-d-h-s</code> yazmalısınız. Bu ayrımı bir kez öğrendikten sonra
+<code>/a</code> ailesini ezberlemek gerekmez; her harfin bir öznitelik, eksi işaretinin ise
+"değil" anlamına geldiğini hatırlamak yeterlidir.</p>
+
+</section>
+
+<section id="konu-13">
+<h2>13. pushd ve popd Yığını: Derinlik, Sürücü ve Ağ Yolu</h2>
+
+<p><code>pushd</code> ve <code>popd</code>, konum yönetimini bir yığın (stack) üzerinden yapar.
+<code>pushd</code> o anki dizini yığına iter ve hedefe geçer; <code>popd</code> yığının en üstündeki
+kaydı çeker ve o konuma döner. Son giren ilk çıkar kuralı geçerlidir. Bu, iç içe geçmiş üç
+klasörde çalışırken "her çıkışta bir üst" demekten daha güvenlidir; çünkü her adım kendi
+dönüş adresini saklar.</p>
+
+<p>Yığın davranışını görmenin en kolay yolu, <code>pushd</code> komutunu argümansız
+çalıştırmaktır. Bu, yığının o anki içeriğini en üstten alta doğru listeler. Çıktıda en üstteki
+satır bir sonraki <code>popd</code> ile gidilecek yerdir. Bu özellik, uzun bir betiğin ortasında
+"hangi ara konumdayım?" sorusunu cevaplar ve hatalı bir <code>popd</code> çağrısını fark
+etmenizi sağlar.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pushd_yigin.txt</span>
+<span class="ide-dil">cmd</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code>C:\Projeler\Raporlar&gt; <span class="kontrol">pushd</span> D:\Arsiv\<span class="num">2025</span>
+D:\Arsiv\<span class="num">2025</span>&gt; <span class="kontrol">pushd</span> \\sunucu\paylasim\rapor
+Z:\sunucu\paylasim\rapor&gt; <span class="kontrol">pushd</span>
+  D:\Arsiv\<span class="num">2025</span>
+  C:\Projeler\Raporlar
+
+Z:\sunucu\paylasim\rapor&gt; <span class="kontrol">popd</span>
+D:\Arsiv\<span class="num">2025</span>&gt; <span class="kontrol">popd</span>
+C:\Projeler\Raporlar&gt; <span class="kontrol">popd</span>
+Yığın boş olduğu için işlem yapılamıyor.
+
+C:\Projeler\Raporlar&gt;</code></pre>
+</div>
+</div>
+
+<p>Çıktıdaki en dikkat çekici satır, ağ yoluna geçişte ortaya çıkan <code>Z:</code> sürücüsüdür.
+<code>pushd</code>, UNC yolunu doğrudan kullanamayan eski programlar için geçici bir sürücü harfi
+atar. Bu harf, <code>popd</code> çalıştığı anda serbest bırakılır. Yani <code>Z:</code> kalıcı
+bir bağlantı değildir; yalnızca yığın kaydının ömrü boyunca yaşar. Aynı betik içinde ikinci kez
+aynı paylaşıma gidilirse farklı bir harf atanabilir.</p>
+
+<p>Sürücü değişimi açısından <code>pushd</code>, <code>cd /d</code> gibi davranır: hem sürücüyü
+hem dizini değiştirir. Bu yüzden <code>cd D:\Arsiv</code> ile <code>pushd D:\Arsiv</code>
+arasındaki fark, ikincisinin dönüş adresini saklamasıdır. Aynı sürücü içinde kalıyorsanız
+<code>cd</code> daha hafiftir; sürücüler arasında gidip gelecekseniz <code>pushd</code> daha
+az hata üretir.</p>
+
+<p>Yığının en sinsi özelliği, kapsamla ilişkisidir. <code>setlocal</code> çağrısı ortam
+değişkenlerinin bir kopyasını açar ama konum yığınını kopyalamaz. Bir betikte
+<code>setlocal</code> içinde <code>pushd</code> yapıp <code>endlocal</code> sonrası
+<code>popd</code> çağırırsanız, yığın hâlâ durur ve konum değişir. Tersine, <code>endlocal</code>
+sonrası <code>popd</code> yapmazsanız yığın kaydı betik bittiğinde sessizce kaybolur. Bu yüzden
+kural şudur: <code>pushd</code> ve <code>popd</code> aynı kapsamda, aynı blokta eşleşmelidir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.2 — Konum değiştirme yöntemlerinin karşılaştırması</caption>
+<thead><tr><th>Yöntem</th><th>Sürücü değiştirir?</th><th>Geri dönüş saklar?</th><th>Ne zaman?</th></tr></thead>
+<tbody>
+<tr><td><code>cd ..</code></td><td>Hayır</td><td>Hayır</td><td>Tek seviye yukarı</td></tr>
+<tr><td><code>cd /d</code></td><td>Evet</td><td>Hayır</td><td>Tek yönlü geçiş</td></tr>
+<tr><td><code>pushd</code></td><td>Evet</td><td>Evet</td><td>Gir-işle-çık</td></tr>
+<tr><td><code>subst</code></td><td>Evet (sanal)</td><td>Hayır</td><td>Yolu kısaltmak</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Aşağıdaki betik iki farklı klasördeki dosya sayısını karşılaştırır. Kaynak klasöre girer,
+sayımı alır, hedef klasöre geçer, sayımı alır ve her iki <code>popd</code> ile başlangıç
+konumuna döner. Betiğin sonunda konumun gerçekten geri geldiğini <code>%CD%</code> ile
+yazdırması, yığın disiplininin kanıtıdır.</p>
+
+<div class="kod-blok" id="iki_klasor_say_bat">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">iki_klasor_say.bat</span>
+<span class="ide-dil">Batch</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="com">@echo off</span>
+<span class="kw">setlocal</span> EnableExtensions
+<span class="kw">set</span> <span class="str">"KAYNAK=C:\Projeler\Raporlar"</span>
+<span class="kw">set</span> <span class="str">"HEDEF=D:\Yedek\Raporlar"</span>
+<span class="kw">echo</span> Baslangic konumu: <span class="var">%CD%</span>
+
+<span class="kw">pushd</span> <span class="str">"%KAYNAK%"</span> <span class="kw">2&gt;nul</span>
+<span class="kw">if</span> <span class="kw">errorlevel</span> <span class="num">1</span> (
+    <span class="kw">echo</span> [HATA] Kaynak acilamadi: <span class="var">%KAYNAK%</span>
+    <span class="kw">exit</span> /b <span class="num">2</span>
+)
+<span class="kw">for</span> /f %%S <span class="kw">in</span> (<span class="str">'dir /a:-d /b ^| find /c /v ""'</span>) <span class="kw">do</span> <span class="kw">set</span> <span class="var">"K_SAYI=%%S"</span>
+<span class="kw">echo</span> Kaynak dosya sayisi: <span class="var">%K_SAYI%</span>
+<span class="kw">popd</span>
+
+<span class="kw">pushd</span> <span class="str">"%HEDEF%"</span> <span class="kw">2&gt;nul</span>
+<span class="kw">if</span> <span class="kw">errorlevel</span> <span class="num">1</span> (
+    <span class="kw">echo</span> [HATA] Hedef acilamadi: <span class="var">%HEDEF%</span>
+    <span class="kw">exit</span> /b <span class="num">3</span>
+)
+<span class="kw">for</span> /f %%S <span class="kw">in</span> (<span class="str">'dir /a:-d /b | find /c /v ""'</span>) <span class="kw">do</span> <span class="kw">set</span> <span class="var">"H_SAYI=%%S"</span>
+<span class="kw">echo</span> Hedef dosya sayisi : <span class="var">%H_SAYI%</span>
+<span class="kw">popd</span>
+
+<span class="kw">echo</span> Bitis konumu    : <span class="var">%CD%</span>
+<span class="kw">endlocal</span></code></pre>
+</div>
+</div>
+
+<p>Betiğin çıktısı, iki sayıyı ve konumun korunduğunu gösterir. Eğer hedef klasör yoksa betik
+üçüncü hata koduyla çıkar ve <code>%CD%</code> satırına hiç gelmez; bu, yarım kalmış bir
+karşılaştırmanın raporlanmasını engeller. Hata kodlarının farklı olması, hangi klasörün eksik
+olduğunu olay günlüğünden anlamayı sağlar.</p>
+
+<pre><code>Baslangic konumu: C:\Projeler
+Kaynak dosya sayisi: 4
+Hedef dosya sayisi : 4
+Bitis konumu    : C:\Projeler</code></pre>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Hata yolunda <code>popd</code> çağrısını atlamak. Betik <code>if ... exit /b</code> ile
+çıkıyorsa yığın temizlenmez ve aynı cmd oturumunda sonraki komutlar yanlış klasörde çalışır.
+Çözüm: çıkıştan önce <code>popd</code> çağırın veya betiği <code>cmd /c</code> ile ayrı bir
+süreçte çalıştırın.</p>
+</div>
+
+<p>Güvenli kullanım için üç kural yeterlidir. Birincisi, <code>pushd</code> hedefini her zaman
+tırnak içine alın; "Yeni Rapor" gibi boşluklu adlar aksi hâlde iki argüman sanılır. İkincisi,
+<code>pushd</code> sonrası <code>if errorlevel 1</code> ile hedefin açıldığını doğrulayın; ağ
+yolu erişilemezse <code>pushd</code> sessizce başarısız olabilir. Üçüncüsü, betiğin sonunda
+<code>%CD%</code> yazdırın; beklenen konumdan farklıysa yığın eşleşmesi bozulmuş demektir.</p>
+
+</section>
+
+<section id="konu-14">
+<h2>14. where, openfiles ve PATH Araması</h2>
+
+<p><code>where</code>, bir komutun veya dosya kalıbının hangi yollarda bulunduğunu söyler.
+Kabuk bir komutu çalıştırırken önce geçerli dizine, sonra <code>PATH</code> içindeki klasörlere
+bakar; <code>where</code> bu aramanın sonucunu görünür kılar. Aynı ada sahip iki sürüm
+kuruluysa hangisinin çalıştığını anlamanın en hızlı yolu <code>where</code> çıktısındaki
+sıradır: ilk satır kazanır.</p>
+
+<p>Temel sözdizimi <code>where [/r dizin] [/q] [/f] kalıp</code> biçimindedir. <code>/r</code>
+belirtilen dizinden başlayarak özyinelemeli arar; <code>/q</code> yalnızca çıkış kodu üretir ve
+hiçbir şey basmaz; <code>/f</code> sonuçları tırnak içinde gösterir. Kalıp olarak joker
+kullanılabilir: <code>where *.dll</code>, PATH içindeki tüm DLL'leri listeler. PATH dışındaki
+bir ağacı taramak için <code>/r</code> şarttır.</p>
+
+<p><code>where</code>'in az bilinen bir özelliği, <code>$PATH:</code> önekiyle yalnızca PATH
+klasörlerinde arama yapmasıdır. <code>where "$PATH:python.exe"</code> yazdığınızda geçerli
+dizin taranmaz; yalnızca PATH'teki klasörler taranır. Bu, "bu komut nereden geliyor?" sorusunu
+geçerli dizindeki tesadüfi bir dosyadan bağımsız olarak cevaplar. Özellikle virüs bulaşmış bir
+makinede, çalışma dizinine bırakılmış sahte bir <code>git.exe</code> aramayı yanıltabilir.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">where_openfiles.txt</span>
+<span class="ide-dil">cmd</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code>C:\&gt; <span class="kontrol">where</span> python
+C:\Users\serhat\AppData\Local\Programs\Python\Python312\python.exe
+C:\Program Files\Python311\python.exe
+
+C:\&gt; <span class="kontrol">where</span> <span class="num">/q</span> git &amp;&amp; <span class="kontrol">echo</span> Git bulundu
+Git bulundu
+
+C:\&gt; <span class="kontrol">where</span> <span class="str">"$PATH:*.exe"</span> | <span class="fn">findstr</span> <span class="num">/i</span> python
+C:\Users\serhat\AppData\Local\Programs\Python\Python312\python.exe
+
+C:\&gt; openfiles <span class="num">/query</span> <span class="num">/fo</span> csv
+"ID","Accessed By","Type","Open Mode","Lock Count","Open File (Path\executable)"
+"<span class="num">1421</span>","SERHAT\ayse","Windows","Write","<span class="num">1</span>","D:\Veri\kasim.xlsx"
+"<span class="num">1428</span>","SERHAT\mert","Windows","Read","<span class="num">0</span>","D:\Veri\arsiv.rar"</code></pre>
+</div>
+</div>
+
+<p>Çıktıdaki ilk iki satır, iki Python kurulumunun aynı anda var olduğunu gösterir. PATH'te
+önce gelen 3.12 sürümü çalışır; 3.11 ancak tam yoluyla çağrılabilir. Bu durum, "pip paketi
+kurdum ama çalışmıyor" şikâyetlerinin en yaygın nedenidir: paket 3.11'e kurulmuş, komut
+3.12'yi çalıştırmıştır. <code>where</code> bu tür bir uyumsuzluğu saniyeler içinde ortaya
+koyar.</p>
+
+<p><code>openfiles</code> ise farklı bir soruya cevap verir: "Bu dosyayı kim açık tutuyor?"
+Windows, uzak kullanıcıların açtığı dosyaları izlemek için bir nesne listesi tutar. Bu liste
+varsayılan olarak kapalıdır ve açmak için <code>openfiles /local on</code> çalıştırıp makineyi
+yeniden başlatmak gerekir. Liste açık değilken <code>/query</code> boş döner veya
+"maintain objects list" uyarısı verir. Bu ayrıntı bilinmediğinde, komutun bozuk olduğu sanılır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.3 — where ve openfiles anahtarları</caption>
+<thead><tr><th>Komut</th><th>Anahtar</th><th>Etki</th></tr></thead>
+<tbody>
+<tr><td>where</td><td><code>/r dizin</code></td><td>Dizinden aşağı özyinelemeli arar</td></tr>
+<tr><td>where</td><td><code>/q</code></td><td>Sessiz; yalnızca 0/1 çıkış kodu</td></tr>
+<tr><td>where</td><td><code>/f</code></td><td>Sonucu tırnak içinde basar</td></tr>
+<tr><td>where</td><td><code>$PATH:</code></td><td>Yalnızca PATH klasörlerinde arar</td></tr>
+<tr><td>openfiles</td><td><code>/query</code></td><td>Açık dosyaları listeler</td></tr>
+<tr><td>openfiles</td><td><code>/fo csv</code></td><td>CSV biçiminde raporlar</td></tr>
+<tr><td>openfiles</td><td><code>/disconnect /id</code></td><td>Oturumu zorla kapatır</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Bir dosya silinemiyor, taşınamıyor veya üzerine yazılamıyorsa üç olasılık vardır: dosya
+başka bir süreç tarafından açılmıştır, izinler yetersizdir ya da dosya bir ağ paylaşımında
+uzak bir kullanıcı tarafından tutuluyordur. <code>openfiles</code> üçüncü olasılığı aydınlatır;
+yerel süreçler için <code>handle.exe</code> veya Kaynak İzleyici gerekir. Bu ayrımı bilmek,
+yanlış aracı saatlerce çalıştırmayı önler.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>openfiles /disconnect /id 1421</code> komutunu, kullanıcıyı uyarmadan çalıştırmak.
+Bu, açık bir Excel dosyasının kilidini zorla koparır ve kullanıcının kaydedilmemiş verisi
+kaybolur. Önce <code>/query</code> ile kimin hangi dosyayı açtığını görün, kullanıcıyı arayın,
+ancak ondan sonra bağlantıyı kesin.</p>
+</div>
+
+<p>Aşağıdaki betik, bir makinede gerekli araçların kurulu olup olmadığını denetler.
+<code>where /q</code> kullanıldığı için ekrana gereksiz yol dökümü basmaz; yalnızca eksik
+araçları raporlar ve eksik varsa sıfır dışı kodla çıkar. Bu betik, yeni bir sunucuya kurulum
+sonrası kontrol listesinin otomatik hâlidir.</p>
+
+<div class="kod-blok" id="arac_kontrol_bat">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">arac_kontrol.bat</span>
+<span class="ide-dil">Batch</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</div>
+<pre><code><span class="com">@echo off</span>
+<span class="kw">setlocal</span> EnableExtensions EnableDelayedExpansion
+<span class="kw">set</span> <span class="str">"EKSIK=0"</span>
+<span class="kw">set</span> <span class="str">"RAPOR=C:\Projeler\Raporlar\arac_kontrol.txt"</span>
+<span class="kw">echo</span> Arac kontrolu - <span class="var">%DATE%</span> <span class="var">%TIME%</span> &gt; <span class="str">"%RAPOR%"</span>
+
+<span class="kw">for</span> %%A <span class="kw">in</span> (git python robocopy curl 7z) <span class="kw">do</span> (
+    <span class="kontrol">where</span> <span class="num">/q</span> %%A <span class="kw">2&gt;nul</span>
+    <span class="kw">if</span> <span class="kontrol">errorlevel</span> <span class="num">1</span> (
+        <span class="kw">echo</span> [EKSIK] %%A &gt;&gt; <span class="str">"%RAPOR%"</span>
+        <span class="kw">set</span> /a <span class="var">EKSIK</span>+=<span class="num">1</span>
+    ) <span class="kw">else</span> (
+        <span class="kontrol">for</span> /f <span class="str">"delims="</span> %%P <span class="kw">in</span> (<span class="str">'where %%A'</span>) <span class="kw">do</span> (
+            <span class="kw">echo</span> [VAR] %%A -^&gt; %%P &gt;&gt; <span class="str">"%RAPOR%"</span>
+            <span class="kw">goto</span> :devam_%%A
+        )
+        :devam_%%A
+    )
+)
+
+<span class="kw">echo</span> Eksik arac sayisi: !<span class="var">EKSIK</span> &gt;&gt; <span class="str">"%RAPOR%"</span>
+<span class="kw">type</span> <span class="str">"%RAPOR%"</span>
+<span class="kw">if</span> !<span class="var">EKSIK</span>! <span class="kw">GTR</span> <span class="num">0</span> <span class="kw">exit</span> /b <span class="num">1</span>
+<span class="kw">endlocal</span></code></pre>
+</div>
+</div>
+
+<p>Betiğin ürettiği rapor, her aracın bulunduğu ilk yolu ve eksiklerin listesini içerir.
+<code>goto</code> etiketi, aynı araç için birden fazla eşleşme olduğunda yalnızca ilkini
+yazdırmak için kullanılmıştır; etiket adı araç adına bağlandığı için döngü her turda farklı bir
+etiket arar. Etiket dinamik oluşturulamadığından bu kalıp yalnızca sabit araç listelerinde
+çalışır; değişken bir liste için <code>for /f</code> ve <code>call</code> gerekir.</p>
+
+<pre><code>Arac kontrolu - 29.11.2026 09:34:12.08
+[VAR] git -&gt; C:\Program Files\Git\cmd\git.exe
+[VAR] python -&gt; C:\Users\serhat\AppData\Local\Programs\Python\Python312\python.exe
+[VAR] robocopy -&gt; C:\Windows\System32\Robocopy.exe
+[EKSIK] curl
+[EKSIK] 7z
+Eksik arac sayisi: 2</code></pre>
+
+<p>Güvenli kullanım açısından <code>where</code>'in çıkış koduna güvenmek, ekran çıktısını
+ayrıştırmaktan daha sağlamdır. <code>where /q</code> bulursa 0, bulamazsa 1 döner; bu kod
+<code>if errorlevel 1</code> ile doğrudan kullanılabilir. <code>openfiles</code> için ise
+yönetici yetkisi ve etkinleştirilmiş nesne listesi gerekir; betiğe koymadan önce bu iki ön
+koşulu <code>net session</code> ve <code>openfiles /query</code> ile sınayın.</p>
+
+</section>
+
+<section id="konu-15">
+<h2>15. dir Çıktısını for /f ile Ayrıştırma ve Uzun Yol Sınırı</h2>
+
+<p><code>dir</code> çıktısını bir betikte kullanmak istediğinizde iki yol vardır: metni
+ayrıştırmak veya <code>dir /b</code> ile yalnızca adları alıp dosya meta verisini
+<code>%%~z</code> gibi değiştiricilerle okumak. İkinci yol neredeyse her zaman daha güvenlidir.
+Çünkü <code>dir</code>'in varsayılan çıktısı yerel ayara bağlıdır: tarih biçimi, binlik ayırıcı
+ve hatta sütun genişlikleri farklı makinelerde değişir.</p>
+
+<p>Yine de metin ayrıştırmak gerekiyorsa <code>for /f</code> kullanılır. Varsayılan ayırıcı
+boşluktur; <code>tokens=1-4</code> ilk dört alanı alır. Tarih <code>29.11.2026</code>, saat
+<code>09:14</code>, boyut veya <code>&lt;DIR&gt;</code> ve ad bu dört alana denk gelir. Ama
+Türkçe yerel ayarda tarih <code>29.11.2026</code> iken İngilizce'de <code>11/29/2026</code>
+olur; aynı betik iki makinede farklı sonuç verir. Bu yüzden ayrıştırma betiğinin başında
+<code>chcp</code> ve tarih biçimini sabitlemek ya da hiç metin ayrıştırmamak gerekir.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dir_ayristir.txt</span>
+<span class="ide-dil">cmd</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="com">:: Sadece dosya adlari, tam yol</span>
+<span class="kontrol">for</span> <span class="num">/f</span> <span class="str">"delims="</span> <span class="type">%%F</span> <span class="kw">in</span> (<span class="str">'dir /a:-d /b /s "C:\Projeler\Raporlar\*.csv"'</span>) <span class="kw">do</span> (
+    <span class="kontrol">echo</span> <span class="type">%%~nxF</span> ^| <span class="type">%%~zF</span> bayt ^| <span class="type">%%~tF</span>
+)
+
+<span class="com">:: Varsayilan ciktiyi ayristirma (locale bagimli)</span>
+<span class="kontrol">for</span> <span class="num">/f</span> <span class="str">"tokens=1-4"</span> <span class="type">%%A</span> <span class="kw">in</span> (<span class="str">'dir /a:-d /-c "C:\Projeler\Raporlar"'</span>) <span class="kw">do</span> (
+    <span class="kontrol">if</span> <span class="kontrol">not</span> <span class="str">"%%A"</span>==<span class="str">"C:"</span> <span class="kontrol">echo</span> <span class="type">%%A</span> <span class="type">%%B</span> <span class="type">%%C</span> <span class="type">%%D</span>
+)</code></pre>
+</div>
+</div>
+
+<p>Birinci blok, <code>dir /b /s</code> çıktısını satır satır alır ve her satırı bir dosya yolu
+olarak işler. <code>delims=</code> boş ayırıcıyı kapatır; böylece boşluk içeren yollar
+bölünmez. <code>%%~nxF</code> ad ve uzantıyı, <code>%%~zF</code> boyutu, <code>%%~tF</code>
+son değişiklik zamanını verir. Bu değiştiriciler dosya sisteminden okunur, ekran metninden
+değil; dolayısıyla yerel ayardan etkilenmez.</p>
+
+<p>İkinci blok ise kaçınılması gereken yolu gösterir. <code>tokens=1-4</code> tarih, saat, boyut
+ve adı alır ama <code>&lt;DIR&gt;</code> satırlarında boyut yerine bu belirteç gelir; ayrıca
+özet satırları ve birim başlığı da döngüye girer. <code>if not "%%A"=="C:"</code> gibi kırılgan
+süzgeçler yazmak zorunda kalırsınız. Yeni bir betikte bu yolu seçmeyin.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.4 — for /f değiştiricileri ve anlamları</caption>
+<thead><tr><th>Değiştirici</th><th>Değer</th><th>Örnek çıktı</th></tr></thead>
+<tbody>
+<tr><td><code>%%~fF</code></td><td>Tam yol</td><td>C:\Projeler\Raporlar\satis.csv</td></tr>
+<tr><td><code>%%~nF</code></td><td>Ad</td><td>satis</td></tr>
+<tr><td><code>%%~xF</code></td><td>Uzantı</td><td>.csv</td></tr>
+<tr><td><code>%%~zF</code></td><td>Boyut (bayt)</td><td>94208</td></tr>
+<tr><td><code>%%~tF</code></td><td>Değişiklik zamanı</td><td>29.11.2026 08:41</td></tr>
+<tr><td><code>%%~dF</code></td><td>Sürücü</td><td>C:</td></tr>
+<tr><td><code>%%~pF</code></td><td>Yol (sürücüsüz)</td><td>\Projeler\Raporlar\</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Uzun yol sorunu burada devreye girer. Klasik Win32 API'leri 260 karakterlik
+<code>MAX_PATH</code> sınırına tabidir. <code>dir</code>, <code>copy</code> ve <code>for</code>
+gibi araçlar bu sınırı aştığında "dosya bulunamadı" veya "yol çok uzun" hatası verir. Çözüm,
+yolun başına <code>\\?\</code> öneki koymaktır: <code>\\?\C:\Cok\Uzun\Yol\dosya.txt</code>.
+Bu önek, Windows'a yolu ayrıştırmadan doğrudan çekirdeğe iletmesini söyler ve 32.000 karaktere
+kadar izin verir.</p>
+
+<p>Önekin bedeli vardır. <code>\\?\</code> ile verilen yolda <code>.</code> ve <code>..</code>
+çözümlenmez, eğik çizgi <code>/</code> kabul edilmez ve yol mutlaka tam olmalıdır. Ayrıca
+<code>dir \\?\C:\...</code> her zaman beklendiği gibi çalışmaz; bazı kabuk içi komutlar öneki
+kendileri işler, bazıları işlemez. Bu yüzden uzun yollarda <code>robocopy</code> veya
+PowerShell'in <code>-LiteralPath</code> parametresi daha güvenilirdir.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">uzun_yol.txt</span>
+<span class="ide-dil">cmd</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>C:\&gt; <span class="kontrol">dir</span> <span class="str">"\\?\C:\Projeler\2026\Kasim\Cok Uzun Klasor Adi\Alt\Rapor.csv"</span>
+ Dosya Bulunamadi
+
+C:\&gt; <span class="fn">robocopy</span> <span class="str">"\\?\C:\Projeler\2026"</span> <span class="str">"D:\Yedek\2026"</span> <span class="num">/E</span> <span class="num">/R:1</span> <span class="num">/W:1</span>
+
+C:\&gt; <span class="kontrol">dir</span> <span class="num">/x</span> <span class="str">"C:\Projeler\2026"</span>
+<span class="num">29</span>.<span class="num">11</span>.<span class="num">2026</span>  <span class="num">09</span>:<span class="num">14</span>    &lt;DIR&gt;          PROJEK~<span class="num">1</span>     Cok Uzun Klasor Adi</code></pre>
+</div>
+</div>
+
+<p>Çıktı, iki farklı gerçeği gösterir: <code>dir</code> uzun yolda başarısız olurken
+<code>robocopy</code> aynı yolu kabul eder; <code>dir /x</code> ise 8.3 kısa adı üretir ve
+eski araçlara uzun adı dolaylı yoldan kullandırır. Kısa ad her zaman üretilmez; NTFS'te
+<code>fsutil 8dot3name query C:</code> çıktısı <code>2</code> ise kısa ad üretimi kapalıdır ve
+<code>/x</code> boş sütun gösterir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>for /f "delims=" %%F in ('dir /b /s *.csv')</code> yazıp <code>*.csv</code> kalıbını
+tırnağa almamak. Boşluk içeren klasör adlarında <code>dir</code> kalıbı ikiye böler ve döngü
+yanlış dosyaları işler. Kalıbı ve yolu her zaman tırnaklayın:
+<code>dir /b /s "C:\Projeler\Raporlar\*.csv"</code>.</p>
+</div>
+
+<p>Aşağıdaki betik, bir klasördeki tüm CSV dosyalarının boyut ve tarih envanterini CSV olarak
+üretir. Çıktı dosyasına başlık satırını kendisi yazar, her dosya için bir satır ekler ve
+sonunda toplam baytı raporlar. Bu, <code>dir</code> metnini ayrıştırmadan meta veri okumanın
+tam örneğidir.</p>
+
+<div class="kod-blok" id="csv_envanter_bat">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">csv_envanter.bat</span>
+<span class="ide-dil">Batch</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="com">@echo off</span>
+<span class="kw">setlocal</span> EnableExtensions EnableDelayedExpansion
+<span class="kw">set</span> <span class="str">"KOK=C:\Projeler\Raporlar"</span>
+<span class="kw">set</span> <span class="str">"CIKTI=%KOK%\envanter.csv"</span>
+<span class="kw">set</span> <span class="str">"TOPLAM=0"</span>
+
+<span class="kw">echo</span> dosya,boyut_bayt,degisim_tarihi &gt; <span class="str">"%CIKTI%"</span>
+<span class="kontrol">for</span> <span class="num">/f</span> <span class="str">"delims="</span> <span class="type">%%F</span> <span class="kw">in</span> (<span class="str">'dir /a:-d /b /s "%KOK%\*.csv" 2^&gt;nul'</span>) <span class="kw">do</span> (
+    <span class="kw">if</span> <span class="kontrol">not</span> <span class="str">"%%~fF"</span>==<span class="str">"%CIKTI%"</span> (
+        <span class="kw">set</span> <span class="str">"BOYUT=%%~zF"</span>
+        <span class="kw">set</span> /a <span class="var">TOPLAM</span>+=BOYUT
+        <span class="kw">echo</span> <span class="str">"%%~nxF",%%~zF,"%%~tF"</span> &gt;&gt; <span class="str">"%CIKTI%"</span>
+    )
+)
+
+<span class="kw">echo.</span>
+<span class="kw">echo</span> Envanter : <span class="var">%CIKTI%</span>
+<span class="kw">echo</span> Toplam   : !<span class="var">TOPLAM</span>! bayt
+<span class="kw">echo</span> Satir    : 
+<span class="kontrol">find</span> <span class="num">/c</span> <span class="num">/v</span> <span class="str">""</span> <span class="str">"%CIKTI%"</span>
+
+<span class="kw">if</span> !<span class="var">TOPLAM</span>! <span class="kw">EQU</span> <span class="num">0</span> (
+    <span class="kw">echo</span> [UYARI] Hic CSV bulunamadi.
+    <span class="kw">exit</span> /b <span class="num">1</span>
+)
+<span class="kw">endlocal</span></code></pre>
+</div>
+</div>
+
+<p>Betiğin çıktısı hem konsola hem CSV'ye yazılır. <code>!TOPLAM!</code> kullanımı zorunludur:
+<code>for</code> bloğu bir kez okunduğu için <code>%TOPLAM%</code> hep sıfır kalırdı.
+<code>if not "%%~fF"=="%CIKTI%"</code> satırı, betiğin kendi ürettiği dosyayı envantere
+eklemesini engeller; bu küçük kontrol olmadan her çalıştırmada CSV kendini de listeler ve
+boyut toplamı şişer.</p>
+
+<pre><code>Envanter : C:\Projeler\Raporlar\envanter.csv
+Toplam   : 94208 bayt
+Satir    : 2
+Dosya sayisi: 1</code></pre>
+
+<p>Güvenli kullanım için ölçüt şudur: dosya adı ve boyutu yeterliyse <code>dir /b</code> +
+<code>%%~z</code>; tarih ve saat gerekiyorsa <code>%%~t</code>; uzun yol varsa
+<code>robocopy</code> veya PowerShell. <code>dir</code>'in sütunlu çıktısını ayrıştırmak yalnızca
+tek seferlik, gözle okunacak işlerde kabul edilebilir. Bir betiğe girdi olacaksa metin değil,
+dosya sistemi meta verisi kullanılmalıdır.</p>
+
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. cd komutu sürücüyü neden değiştirmez?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> cd yalnızca geçerli dizini değiştirir; her sürücünün kendi geçerli dizini vardır. Sürücüyü de değiştirmek için /d anahtarı gerekir: cd /d D:\Yedek.</p>
+</details></div></div>
+
+<div class="soru"><p>2. dir /b ile dir arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> dir tarih, saat, boyut ve ad sütunlarını gösterir. dir /b yalnızca adları verir (bare); boru hattına ve betiklere vermek için uygundur.</p>
+</details></div></div>
+
+<div class="soru"><p>3. dir /s ne yapar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Alt klasörleri de listeler. /b ile birlikte kullanıldığında tüm dosyaların tam yollarını verir; sayım ve dosya işleme için idealdir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. pushd ve popd ne işe yarar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> pushd geçerli konumu yığına kaydedip yeni konuma geçer; popd geri döner. Betiklerde “gir, işle, çık” kalıbını güvenli kılar. Ağ yollarında sürücü harfi de atar.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Aynı klasör ağacındaki öğe sayısını nasıl sayarsınız?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> dir /s /b | find /c /v "" kalıbı boş olmayan tüm satırları sayar; yani toplam öğe sayısını verir. Windows Gezgini'ndeki özellik penceresinden çok daha hızlıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Betikte %~dp0 neden kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Betiğin kendi klasörünü verir. Zamanlanmış görevde veya başka bir klasörden çağrıldığında göreli yolların bozulmasını önler.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. cd: Dizin Değiştirme nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> cd (chdir), geçerli dizini değiştirir. Tek başına yazıldığında mevcut yolu gösterir. Sürücü değiştirmek için /d anahtarı gerekir. [13] Şekil 4.1. Klasör hiyerarşisi üzerinde gezinme ve sürücü.</p>
+</details></div></div>
+<div class="soru"><p>8. dir: Listeleme neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> dir , geçerli klasörün içeriğini listeler. Tarih, saat, boyut ve ad sütunları döner; klasörler &lt;DIR&gt; ile işaretlenir. [14] Şekil 4.2. Tarih, saat, boyut ve ad sütunlarından oluşan klasör listesi..</p>
+</details></div></div>
+<div class="soru"><p>9. dir Anahtarları hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Altı anahtar, günlük işlerin çoğunu çözer. Birleştirilebilirler; sıra önemli değildir. [15] Şekil 4.3. Altı yaygın anahtar ve çıktıyı nasıl değiştirdiği. dir_anahtar.txt cmd 1 2 3 4 5 dir /s /b *.csv.</p>
+</details></div></div>
+<div class="soru"><p>10. tree: Ağaç Görünümü konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> tree , klasör yapısını görsel ağaç olarak basar.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_03.html"><span>← Önceki bölüm</span><strong>Bölüm 3</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 5</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Komut Satırına Giriş ve Tarihçe</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Komut Satırı Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Tarihsel Gelişim</a></li><li><a href="bolum_01.html#konu-3">3. Kabuk, Terminal ve Konsol</a></li><li><a href="bolum_01.html#konu-4">4. Dahili ve Harici Komutlar</a></li><li><a href="bolum_01.html#konu-5">5. Neden Hâlâ Komut Satırı?</a></li><li><a href="bolum_01.html#konu-6">6. İlk Güvenlik Kuralları</a></li><li><a href="bolum_01.html#konu-7">7. Bu Kitapta Ne Öğreneceksiniz?</a></li><li><a href="bolum_01.html#konu-8">8. Kabuk Türleri ve Sürüm Farkları</a></li><li><a href="bolum_01.html#konu-9">9. Yardım Sistemi: help, /?, Get-Help</a></li><li><a href="bolum_01.html#konu-10">10. Komut Satırı Kısayolları ve Geçmiş</a></li><li><a href="bolum_01.html#konu-11">11. cmd.exe ile PowerShell Arasında Köprü</a></li><li><a href="bolum_01.html#konu-12">12. Terminoloji: Doğru Sözcüklerle Doğru Teşhis</a></li><li><a href="bolum_01.html#konu-13">13. İlk Oturum Hazırlığı: Windows Terminal, Profil ve Yönetici Modu</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Kabuk, Terminal ve İlk Komutlar</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Komut İstemi&#x27;ni Açmak</a></li><li><a href="bolum_02.html#konu-2">2. İlk Oturum ve İstem</a></li><li><a href="bolum_02.html#konu-3">3. Yardım Alma: help ve /?</a></li><li><a href="bolum_02.html#konu-4">4. Klavye Kısayolları</a></li><li><a href="bolum_02.html#konu-5">5. Pencereyi Yapılandırmak</a></li><li><a href="bolum_02.html#konu-6">6. İlk Komutlar: ver, echo, cls</a></li><li><a href="bolum_02.html#konu-7">7. Çalışma Dizini Kavramı</a></li><li><a href="bolum_02.html#konu-8">8. cls, color, title, prompt, mode</a></li><li><a href="bolum_02.html#konu-9">9. date, time, vol, label, verify</a></li><li><a href="bolum_02.html#konu-10">10. chcp ve Kod Sayfası Sorunu</a></li><li><a href="bolum_02.html#konu-11">11. echo&#x27;nun Ayrıntıları: Boş Satır, Kaçış ve Yankı</a></li><li><a href="bolum_02.html#konu-12">12. Kod Sayfası ve UTF-8: chcp 65001&#x27;ün Sınırları</a></li><li><a href="bolum_02.html#konu-13">13. Zaman Damgası: date, time ve Yerel Ayarların Tuzağı</a></li></ul></li>
+<li class="katli"><a href="bolum_03.html">Dosya Sistemi ve Yollar</a><ul class="alt-liste"><li><a href="bolum_03.html#konu-1">1. Sürücü, Klasör, Dosya</a></li><li><a href="bolum_03.html#konu-2">2. Mutlak ve Göreli Yol</a></li><li><a href="bolum_03.html#konu-3">3. Joker Karakterler</a></li><li><a href="bolum_03.html#konu-4">4. Özel Klasörler ve Ortam Değişkenleri</a></li><li><a href="bolum_03.html#konu-5">5. Yol Sınırı: 260 Karakter</a></li><li><a href="bolum_03.html#konu-6">6. Ağ Yolları</a></li><li><a href="bolum_03.html#konu-7">7. Yol Doğrulama Alışkanlığı</a></li><li><a href="bolum_03.html#konu-8">8. assoc ve ftype: Dosya İlişkileri</a></li><li><a href="bolum_03.html#konu-9">9. compact: NTFS Sıkıştırma</a></li><li><a href="bolum_03.html#konu-10">10. fsutil ve disk özellikleri</a></li><li><a href="bolum_03.html#konu-11">11. recover, chkntfs, diskcomp, diskcopy, graftabl</a></li><li><a href="bolum_03.html#konu-12">12. compress, expand, compact genişletme</a></li><li><a href="bolum_03.html#konu-13">13. Uzun Yol Pratiği: \\?\ Öneki ve LongPathsEnabled</a></li><li><a href="bolum_03.html#konu-14">14. UNC Yolları ve Kimlik Doğrulama: net use, cmdkey</a></li><li><a href="bolum_03.html#konu-15">15. Yol Ayrıştırma ve Adlandırma Disiplini</a></li></ul></li>
+<li class="katli"><a href="bolum_04.html">Dizin Gezinme</a><ul class="alt-liste"><li><a href="bolum_04.html#konu-1">1. cd: Dizin Değiştirme</a></li><li><a href="bolum_04.html#konu-2">2. dir: Listeleme</a></li><li><a href="bolum_04.html#konu-3">3. dir Anahtarları</a></li><li><a href="bolum_04.html#konu-4">4. tree: Ağaç Görünümü</a></li><li><a href="bolum_04.html#konu-5">5. pushd ve popd: Konum Yığını</a></li><li><a href="bolum_04.html#konu-6">6. Sürücüler Arası Geçiş</a></li><li><a href="bolum_04.html#konu-7">7. Konum Farkındalığı</a></li><li><a href="bolum_04.html#konu-8">8. pushd, popd, subst: Sanal Sürücüler</a></li><li><a href="bolum_04.html#konu-9">9. tree, where, openfiles</a></li><li><a href="bolum_04.html#konu-10">10. Dizin Kısayolları ve Ortam Yolları</a></li><li><a href="bolum_04.html#konu-11">11. subst, vol, chdir genişletme</a></li><li><a href="bolum_04.html#konu-12">12. dir Anahtar Matrisi ve Çıktıyı Doğru Okumak</a></li><li><a href="bolum_04.html#konu-13">13. pushd ve popd Yığını: Derinlik, Sürücü ve Ağ Yolu</a></li><li><a href="bolum_04.html#konu-14">14. where, openfiles ve PATH Araması</a></li><li><a href="bolum_04.html#konu-15">15. dir Çıktısını for /f ile Ayrıştırma ve Uzun Yol Sınırı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dosya İşlemleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. copy: Basit Kopyalama</a></li><li><a href="#" data-kilit="1">2. move: Taşıma</a></li><li><a href="#" data-kilit="1">3. Kopyalama Komutlarının Karşılaştırması</a></li><li><a href="#" data-kilit="1">4. del: Silme</a></li><li><a href="#" data-kilit="1">5. ren: Yeniden Adlandırma</a></li><li><a href="#" data-kilit="1">6. attrib: Öznitelikler</a></li><li><a href="#" data-kilit="1">7. type: İçerik Gösterme</a></li><li><a href="#" data-kilit="1">8. erase, replace, rename</a></li><li><a href="#" data-kilit="1">9. copy, xcopy, robocopy karşılaştırması</a></li><li><a href="#" data-kilit="1">10. attrib ve mklink</a></li><li><a href="#" data-kilit="1">11. cipher, takeown, icacls</a></li><li><a href="#" data-kilit="1">12. doskey, set, shift genişletme</a></li><li><a href="#" data-kilit="1">13. copy /y /v /b: Doğrulama ve İkili Kopya</a></li><li><a href="#" data-kilit="1">14. del /f /s /q /p: Dört Anahtar ve Güvenli Silme</a></li><li><a href="#" data-kilit="1">15. attrib Kombinasyonları ve ren Joker Tuzağı</a></li><li><a href="#" data-kilit="1">16. doskey Makroları ve Dosya Kilidi Teşhisi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Klasör İşlemleri ve Kopyalama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. md ve rd</a></li><li><a href="#" data-kilit="1">2. xcopy: Klasör Ağacı Kopyalama</a></li><li><a href="#" data-kilit="1">3. robocopy: Profesyonel Kopyalama</a></li><li><a href="#" data-kilit="1">4. robocopy Dönüş Kodları</a></li><li><a href="#" data-kilit="1">5. mklink: Bağlantılar</a></li><li><a href="#" data-kilit="1">6. Kopyalama Stratejisi Seçmek</a></li><li><a href="#" data-kilit="1">7. Kopyalama Sonrası Doğrulama</a></li><li><a href="#" data-kilit="1">8. robocopy Derinlemesine</a></li><li><a href="#" data-kilit="1">9. Planlı Yedekleme Betiği</a></li><li><a href="#" data-kilit="1">10. robocopy /MIR Tuzağı: Aynalama Neden Veri Siler?</a></li><li><a href="#" data-kilit="1">11. Kopyalama Sonrası Doğrulama: Hash ile Kanıtlamak</a></li><li><a href="#" data-kilit="1">12. xcopy Süzgeçleri: /D /K /O /H /EXCLUDE</a></li><li><a href="#" data-kilit="1">13. robocopy Süzgeç Ustalığı: /XD /XF /XX /XO /Z /TEE</a></li><li><a href="#" data-kilit="1">14. certutil -hashfile ile SHA-256 Manifestosu</a></li><li><a href="#" data-kilit="1">15. Planlı Yedekleme İskeleti: Saklama ve Raporlama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Metin ve Çıktı İşleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. type ve more</a></li><li><a href="#" data-kilit="1">2. find: Düz Metin Arama</a></li><li><a href="#" data-kilit="1">3. findstr: Desen Arama</a></li><li><a href="#" data-kilit="1">4. sort ve uniq</a></li><li><a href="#" data-kilit="1">5. clip: Panoya Kopyalama</a></li><li><a href="#" data-kilit="1">6. Günlük Dosyasında Hata Avı</a></li><li><a href="#" data-kilit="1">7. Metin İşleme Sınırları</a></li><li><a href="#" data-kilit="1">8. find ve findstr</a></li><li><a href="#" data-kilit="1">9. sort, more, fc</a></li><li><a href="#" data-kilit="1">10. forfiles: Tarihe Göre Toplu İş</a></li><li><a href="#" data-kilit="1">11. findstr /G /M /X ve Günlük Avında Kanıt Zinciri</a></li><li><a href="#" data-kilit="1">12. sort /+n, Türkçe Sıralama, fc /b /l ve comp</a></li><li><a href="#" data-kilit="1">13. Satır Sayma, CSV Sütun Çıkarma ve forfiles /d -7</a></li><li><a href="#" data-kilit="1">14. Kodlama Tuzakları: UTF-16, BOM ve Metin Araçlarının Sessiz Sınırları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yönlendirme ve Boru Hatları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Çıktı Yönlendirme</a></li><li><a href="#" data-kilit="1">2. Boru Hattı</a></li><li><a href="#" data-kilit="1">3. Standart Akışlar</a></li><li><a href="#" data-kilit="1">4. Araç Zinciri Kurmak</a></li><li><a href="#" data-kilit="1">5. Çıktı Biçimlendirme</a></li><li><a href="#" data-kilit="1">6. nul ve CON</a></li><li><a href="#" data-kilit="1">7. Rapor Üretim Hattı</a></li><li><a href="#" data-kilit="1">8. Yönlendirme Ayrıntıları</a></li><li><a href="#" data-kilit="1">9. Boru Hattı ve Süzgeçler</a></li><li><a href="#" data-kilit="1">10. Gelişmiş Çıktı Biçimlendirme</a></li><li><a href="#" data-kilit="1">11. tee Benzeri Çözüm: Aynı Anda Ekran ve Dosya</a></li><li><a href="#" data-kilit="1">12. Kod Sayfası, more ve Boru Bozulması</a></li><li><a href="#" data-kilit="1">13. Üç Araçlı Zincir, CSV/JSON Rapor ve Hata Yönetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ortam Değişkenleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ortam Değişkeni Nedir?</a></li><li><a href="#" data-kilit="1">2. set: Oturumluk Değişken</a></li><li><a href="#" data-kilit="1">3. setx: Kalıcı Değişken</a></li><li><a href="#" data-kilit="1">4. PATH: Komut Arama Yolu</a></li><li><a href="#" data-kilit="1">5. PATH&#x27;i Güvenle Düzenlemek</a></li><li><a href="#" data-kilit="1">6. Geçici Genişletme: setlocal</a></li><li><a href="#" data-kilit="1">7. Değişken Adlandırma Disiplini</a></li><li><a href="#" data-kilit="1">8. setlocal, endlocal, shift</a></li><li><a href="#" data-kilit="1">9. setx: Kalıcı Ortam Değişkeni</a></li><li><a href="#" data-kilit="1">10. Ortam Değişkenleriyle Yapılandırma</a></li><li><a href="#" data-kilit="1">11. PATH&#x27;i Bozmadan Düzenlemek: Kırpma ve Tekrar Ekleme</a></li><li><a href="#" data-kilit="1">12. Ortam Değişkeni Genişletme Sırası ve % ile ! Farkı</a></li><li><a href="#" data-kilit="1">13. set /a Aritmetiği: Bölme, Mod, Bit İşlemleri ve Taşma</a></li><li><a href="#" data-kilit="1">14. set /p ile Girdi Doğrulama ve Menü</a></li><li><a href="#" data-kilit="1">15. set Alt Dizgi ve Değiştirme; call ile Dolaylı Genişletme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Toplu İş Dosyalarına Giriş</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Toplu İş Dosyası Nedir?</a></li><li><a href="#" data-kilit="1">2. echo ve @</a></li><li><a href="#" data-kilit="1">3. Yorum Satırları</a></li><li><a href="#" data-kilit="1">4. Çalışma Sırası ve Genişletme</a></li><li><a href="#" data-kilit="1">5. pause, exit, title</a></li><li><a href="#" data-kilit="1">6. İlk Betik: Dosya Kopyalama</a></li><li><a href="#" data-kilit="1">7. Betiği Test Etmek</a></li><li><a href="#" data-kilit="1">8. call, goto, exit /b</a></li><li><a href="#" data-kilit="1">9. Parametre İşleme ve Doğrulama</a></li><li><a href="#" data-kilit="1">10. Hata Düzeyi ve Güvenli Betik</a></li><li><a href="#" data-kilit="1">11. cscript, wscript: VBScript</a></li><li><a href="#" data-kilit="1">12. Konsol Kimliği: title, color, mode ve prompt</a></li><li><a href="#" data-kilit="1">13. call :etiket, goto :eof ve Alt Yordam Disiplini</a></li><li><a href="#" data-kilit="1">14. Çalışma Dizini Tuzağı ve yedek.bat</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Batch: Koşul ve Döngü</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. if: Koşullu Çalıştırma</a></li><li><a href="#" data-kilit="1">2. Karşılaştırma İşleçleri</a></li><li><a href="#" data-kilit="1">3. for: Döngü</a></li><li><a href="#" data-kilit="1">4. for /f: Satır Ayrıştırma</a></li><li><a href="#" data-kilit="1">5. goto: Etiketli Atlama</a></li><li><a href="#" data-kilit="1">6. Döngüde Değişken Güncelleme</a></li><li><a href="#" data-kilit="1">7. Klasördeki Dosyaları İşlemek</a></li><li><a href="#" data-kilit="1">8. Döngü Kontrolü ve Sınırlar</a></li><li><a href="#" data-kilit="1">9. for /f: Metin Ayrıştırma</a></li><li><a href="#" data-kilit="1">10. for /d, for /l, for /r</a></li><li><a href="#" data-kilit="1">11. Koşullar: if, exist, defined, compare</a></li><li><a href="#" data-kilit="1">12. Sayısal ve Dizgesel Karşılaştırma Tuzağı</a></li><li><a href="#" data-kilit="1">13. for /f Seçenekleri: tokens, delims, skip ve eol</a></li><li><a href="#" data-kilit="1">14. choice ile Etkileşimli Menü ve Döngü Denetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Batch: Parametre ve Hata Düzeyi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Parametreler: %1 … %9</a></li><li><a href="#" data-kilit="1">2. %* ve shift</a></li><li><a href="#" data-kilit="1">3. errorlevel ve Çıkış Kodu</a></li><li><a href="#" data-kilit="1">4. call: Alt Yordam</a></li><li><a href="#" data-kilit="1">5. Zamanlanmış Görev</a></li><li><a href="#" data-kilit="1">6. Günlük ve Bildirim</a></li><li><a href="#" data-kilit="1">7. Görev Zinciri Tasarlamak</a></li><li><a href="#" data-kilit="1">8. Gecikmeli Genişletme</a></li><li><a href="#" data-kilit="1">9. Betik Kitaplığı ve Yeniden Kullanım</a></li><li><a href="#" data-kilit="1">10. Betik Performansı</a></li><li><a href="#" data-kilit="1">11. %~ Değiştiricileri ve Ondan Fazla Parametre</a></li><li><a href="#" data-kilit="1">12. Çıkış Kodları, call ile Hata Yayma ve lib.bat</a></li><li><a href="#" data-kilit="1">13. schtasks ile Zamanlama, Günlükleme ve Bildirim</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sistem Bilgisi Komutları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sistem Bilgisi Komutları</a></li><li><a href="#" data-kilit="1">2. Donanım ve Kaynak Bilgisi</a></li><li><a href="#" data-kilit="1">3. Yama ve Güncelleme Durumu</a></li><li><a href="#" data-kilit="1">4. Envanter Çıkarma</a></li><li><a href="#" data-kilit="1">5. Uzak Makine Sorgusu</a></li><li><a href="#" data-kilit="1">6. wmic&#x27;ten CIM&#x27;e Geçiş</a></li><li><a href="#" data-kilit="1">7. Envanter Raporu Tasarlamak</a></li><li><a href="#" data-kilit="1">8. msinfo32, systeminfo, driverquery</a></li><li><a href="#" data-kilit="1">9. wevtutil ve Olay Günlükleri</a></li><li><a href="#" data-kilit="1">10. logman, typeperf, relog: Başarım</a></li><li><a href="#" data-kilit="1">11. diskperf, winsat, powercfg</a></li><li><a href="#" data-kilit="1">12. get-disk, get-volume, get-localuser</a></li><li><a href="#" data-kilit="1">13. get-acl, set-acl, subinacl</a></li><li><a href="#" data-kilit="1">14. get-item, rename-item, test-path</a></li><li><a href="#" data-kilit="1">15. get-eventlog, eventcreate, wevtutil</a></li><li><a href="#" data-kilit="1">16. get-wmiobject, wmic, get-ciminstance</a></li><li><a href="#" data-kilit="1">17. net1, nltest, ntsd, repadmin, dnscmd</a></li><li><a href="#" data-kilit="1">18. eventquery, eventtriggers, unlodctr</a></li><li><a href="#" data-kilit="1">19. wmic&#x27;ten Get-CimInstance&#x27;a Geçiş Tablosu ve CSV Envanter</a></li><li><a href="#" data-kilit="1">20. wevtutil qe, logman ve typeperf ile Olay ve Başarım Sorgusu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Disk ve Dosya Sistemi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Disk Komutlarına Bakış</a></li><li><a href="#" data-kilit="1">2. vol ve Disk Bilgisi</a></li><li><a href="#" data-kilit="1">3. chkdsk: Bütünlük Denetimi</a></li><li><a href="#" data-kilit="1">4. diskpart: Bölüm Yönetimi</a></li><li><a href="#" data-kilit="1">5. format ve convert</a></li><li><a href="#" data-kilit="1">6. Disk Dolması Müdahalesi</a></li><li><a href="#" data-kilit="1">7. Disk Sağlığı ve İzleme</a></li><li><a href="#" data-kilit="1">8. diskpart: Bölümleme</a></li><li><a href="#" data-kilit="1">9. vssadmin ve Gölge Kopya</a></li><li><a href="#" data-kilit="1">10. sfc, chkdsk, DISM: Onarım</a></li><li><a href="#" data-kilit="1">11. chkdsk Anahtarları: /f, /r, /scan, /spotfix ve /perf</a></li><li><a href="#" data-kilit="1">12. diskpart Betik Dosyası, format ve convert</a></li><li><a href="#" data-kilit="1">13. Gölge Kopya, wbadmin ve Onarım Sırası: sfc → DISM</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ağ Komutları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. ipconfig: Yapılandırma</a></li><li><a href="#" data-kilit="1">2. ping: Erişilebilirlik</a></li><li><a href="#" data-kilit="1">3. tracert ve pathping</a></li><li><a href="#" data-kilit="1">4. netstat: Bağlantılar</a></li><li><a href="#" data-kilit="1">5. nslookup ve DNS</a></li><li><a href="#" data-kilit="1">6. arp ve net use</a></li><li><a href="#" data-kilit="1">7. Sıralı Teşhis</a></li><li><a href="#" data-kilit="1">8. arp, getmac, route, nslookup</a></li><li><a href="#" data-kilit="1">9. telnet, tftp, winrs, rpcping</a></li><li><a href="#" data-kilit="1">10. bitsadmin: Arka Plan İndirme</a></li><li><a href="#" data-kilit="1">11. rasdial, tlntadmn, tcmsetup, rdpsign</a></li><li><a href="#" data-kilit="1">12. ipconfig Anahtarları ve DHCP Kiralama Döngüsü</a></li><li><a href="#" data-kilit="1">13. ping Anahtarları, tracert ve pathping Karşılaştırması</a></li><li><a href="#" data-kilit="1">14. Katman Katman Teşhis: netstat, nslookup, arp, route, getmac</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Süreç ve Görev Yönetimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. tasklist: Süreç Listesi</a></li><li><a href="#" data-kilit="1">2. taskkill: Sonlandırma</a></li><li><a href="#" data-kilit="1">3. Süreç Durumları</a></li><li><a href="#" data-kilit="1">4. start: Program Başlatma</a></li><li><a href="#" data-kilit="1">5. shutdown ve timeout</a></li><li><a href="#" data-kilit="1">6. schtasks ile İlişki</a></li><li><a href="#" data-kilit="1">7. Kilitlenen Süreci İncelemek</a></li><li><a href="#" data-kilit="1">8. quser, qwinsta, tscon, logoff</a></li><li><a href="#" data-kilit="1">9. taskkill, tskill, psexec, start-process</a></li><li><a href="#" data-kilit="1">10. shutdown, timeout, sleep, wait-process</a></li><li><a href="#" data-kilit="1">11. tsdiscon, tsshutdn, tlntadmn genişletme</a></li><li><a href="#" data-kilit="1">12. tasklist Filtreleri, taskkill ve Süreç Ağacı</a></li><li><a href="#" data-kilit="1">13. start Anahtarları, shutdown ve Bekleme Yöntemleri</a></li><li><a href="#" data-kilit="1">14. Oturumlar, Kilitlenen Süreç ve Süreç İzleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hizmetler ve Kayıt Defteri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hizmet Nedir?</a></li><li><a href="#" data-kilit="1">2. sc: Ayrıntılı Yönetim</a></li><li><a href="#" data-kilit="1">3. net start / net stop</a></li><li><a href="#" data-kilit="1">4. Kayıt Defteri Kökleri</a></li><li><a href="#" data-kilit="1">5. reg: Kayıt Defteri Komutları</a></li><li><a href="#" data-kilit="1">6. Hizmet Başlamıyorsa</a></li><li><a href="#" data-kilit="1">7. Değişiklik Yaparken Güvenlik</a></li><li><a href="#" data-kilit="1">8. sc: Hizmet Yönetimi</a></li><li><a href="#" data-kilit="1">9. reg, regedit, regsvr32</a></li><li><a href="#" data-kilit="1">10. schtasks Derinlemesine</a></li><li><a href="#" data-kilit="1">11. lpksetup, sysocmgr, servermanagercmd, serverceip</a></li><li><a href="#" data-kilit="1">12. printbrm, prnjobs, sdbinst, sxstrace</a></li><li><a href="#" data-kilit="1">13. sc ve net ile Hizmetleri Yönetmek</a></li><li><a href="#" data-kilit="1">14. Kayıt Defteri: reg, Kökler ve regsvr32</a></li><li><a href="#" data-kilit="1">15. schtasks İleri Kullanım ve printbrm</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İzinler ve Güvenlik</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İzin Modelleri</a></li><li><a href="#" data-kilit="1">2. icacls İzin Harfleri</a></li><li><a href="#" data-kilit="1">3. Paylaşım ve NTFS Birlikte</a></li><li><a href="#" data-kilit="1">4. takeown: Sahiplik Alma</a></li><li><a href="#" data-kilit="1">5. cipher ve EFS</a></li><li><a href="#" data-kilit="1">6. runas: Başka Hesapla Çalıştırma</a></li><li><a href="#" data-kilit="1">7. İzin Sorununu Çözmek</a></li><li><a href="#" data-kilit="1">8. certutil, sigcheck, sdbinst</a></li><li><a href="#" data-kilit="1">9. secedit, gpresult, gpupdate</a></li><li><a href="#" data-kilit="1">10. runas, cmdkey, net use</a></li><li><a href="#" data-kilit="1">11. shdowcopy, subinacl, sigcheck genişletme</a></li><li><a href="#" data-kilit="1">12. icacls Harf Tablosu, Devralma ve takeown</a></li><li><a href="#" data-kilit="1">13. Paylaşım ve NTFS İzinlerinin Birleşimi, cipher ve runas</a></li><li><a href="#" data-kilit="1">14. secedit, gpresult, gpupdate ve certutil</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">PowerShell&#x27;e Geçiş</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden PowerShell?</a></li><li><a href="#" data-kilit="1">2. cmd Komutlarının Karşılığı</a></li><li><a href="#" data-kilit="1">3. Boru Hattı Farkı</a></li><li><a href="#" data-kilit="1">4. Değişken ve Döngü</a></li><li><a href="#" data-kilit="1">5. Hata Yönetimi</a></li><li><a href="#" data-kilit="1">6. Betik Politikası</a></li><li><a href="#" data-kilit="1">7. Geçiş Planı</a></li><li><a href="#" data-kilit="1">8. Get-ChildItem, Get-Content, Set-Content</a></li><li><a href="#" data-kilit="1">9. Get-Process, Get-Service, Stop-Process</a></li><li><a href="#" data-kilit="1">10. Invoke-WebRequest, Invoke-Command, Test-Connection</a></li><li><a href="#" data-kilit="1">11. powershell.exe, pwsh, ntsd genişletme</a></li><li><a href="#" data-kilit="1">12. Invoke-Command, New-PSSession, Remove-Item</a></li><li><a href="#" data-kilit="1">13. cmd&#x27;den PowerShell&#x27;e: Karşılıklar ve Nesne Boru Hattı</a></li><li><a href="#" data-kilit="1">14. Web İstekleri, Betik İmzalama ve powershell.exe–pwsh Farkı</a></li><li><a href="#" data-kilit="1">15. Uzak Oturumlar, Hata Yönetimi ve Geçiş Planı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Uçtan Uca Proje: Yedekleme Sistemi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Tanımı</a></li><li><a href="#" data-kilit="1">2. Betik: yedek.bat</a></li><li><a href="#" data-kilit="1">3. Zamanlama ve Bildirim</a></li><li><a href="#" data-kilit="1">4. Doğrulama ve Geri Yükleme Testi</a></li><li><a href="#" data-kilit="1">5. İzleme ve Uyarı</a></li><li><a href="#" data-kilit="1">6. Devir Belgesi</a></li><li><a href="#" data-kilit="1">7. Kapanış: Öğrendikleriniz</a></li><li><a href="#" data-kilit="1">8. JSON ve CSV ile Yapılandırma</a></li><li><a href="#" data-kilit="1">9. Günlük, Rapor ve Bildirim</a></li><li><a href="#" data-kilit="1">10. Uçtan Uca: Kurulum ve Doğrulama</a></li><li><a href="#" data-kilit="1">11. Yedekleme Projesi: Kapsam, Kabul Ölçütleri ve yedek.bat</a></li><li><a href="#" data-kilit="1">12. robocopy, Doğrulama, schtasks ve Bildirim</a></li><li><a href="#" data-kilit="1">13. Geri Yükleme Provası, İzleme ve Runbook</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Komut İstemi Kullanımı</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

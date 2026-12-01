@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bölüm 4 — Derin Öğrenme | Serhat Nehir</title>
-<meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../../ortak/style.css?v=20261130">
-<script src="../../ortak/tema.js?v=20261130" defer></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 4 — Çok Katmanlı Ağlar ve İleri Yayılım | Derin Öğrenme</title>
+<meta name="description" content="Katman matematiğini, tensör boyutlarını, ileri yayılımı, model kurmayı ve derinliğin maliyetini inceliyoruz."/>
+<meta name="author" content="Derin Öğrenme"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
 <link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
 </head>
-<body>
+<body data-epub="../indir/derin_ogrenme.epub" data-pdf="../indir/derin_ogrenme.pdf">
 <header class="site-header">
 <div class="site-header__ic">
-<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
 </div>
 </header>
+
 <nav class="ekmek" aria-label="Ekmek kırıntısı">
 <ol>
 <li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
@@ -23,8 +26,1022 @@
 <li aria-current="page">Bölüm 4</li>
 </ol>
 </nav>
+
 <div class="duzen">
-<main class="icerik" id="icerik"></main>
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 4 / 20</p>
+<h1>Çok Katmanlı Ağlar ve İleri Yayılım</h1>
+<p class="bolum-baslik__ozet">Katman matematiğini, tensör boyutlarını, ileri yayılımı, model kurmayı ve derinliğin maliyetini inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Bir katmanı matris dönüşümü olarak yazabilecek,</li>
+<li>Tensör boyutlarını adlandırıp izleyebilecek,</li>
+<li>İleri yayılımı elle ve PyTorch ile kurabilecek,</li>
+<li>Sequential ve Module arasında seçim yapabilecek,</li>
+<li>Derinliğin parametre ve gecikme maliyetini hesaplayabilecek,</li>
+<li>Boyut uyuşmazlığı hatalarını sistematik ayıklayabilecek.</li>
+</ul>
 </div>
+
+<section id="konu-1">
+<h2>1. Katman Kavramı</h2>
+
+<p>Katman, aynı girdiyi paylaşan nöronlar topluluğudur. Her nöron kendi ağırlık vektörünü taşır ama
+katmanın tamamı tek bir matris çarpımıyla hesaplanır. Bu yüzden katman, nöron listesi değil bir
+<strong>dönüşüm</strong> olarak düşünülmelidir. <a href="../dipnotlar.html#dn-13" class="footnote-ref" id="ref-dn-13">[13]</a></p>
+<figure id="sekil-4-1">
+<img src="../gorseller/sekil_4_1.svg" alt="Çok katmanlı algılayıcı mimarisini ve tam bağlı bağlantıları gösteren şema." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.1.</strong> Girdi, iki gizli ve çıktı katmanı; tam bağlı yapıda her nöron önceki katmanın tümüne bağlıdır.</figcaption>
+</figure>
+<p>Üç girdili, iki gizli katmanlı ve iki çıktılı bir ağda 36 ağırlık ve 10 sapma bulunur. Parametre
+sayısı, katman genişliklerinin çarpımıyla büyür; bu, hesaplama maliyetinin ilk kaynağıdır.</p>
+
+</section>
+
+<section id="konu-2">
+<h2>2. Tam Bağlı Katman Matematiği</h2>
+
+<p>Bir tam bağlı katman iki işlem yapar: doğrusal dönüşüm ve aktivasyon. Doğrusal kısım
+<code>z = X·W + b</code>, aktivasyon <code>a = f(z)</code> biçimindedir. <a href="../dipnotlar.html#dn-14" class="footnote-ref" id="ref-dn-14">[14]</a></p>
+<p><code>X</code> yığın boyutu <code>N</code> ve girdi özniteliği <code>D</code> olan bir matristir
+(<code>N×D</code>). <code>W</code> ise <code>D×H</code> boyutundadır; <code>H</code> çıktı
+özniteliği sayısıdır. Çarpım sonucu <code>N×H</code> olur.</p>
+<figure id="sekil-4-2">
+<img src="../gorseller/sekil_4_2.svg" alt="İleri yayılımda bir katmanın matris boyutlarını gösteren akış şeması." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.2.</strong> Girdi ile ağırlık matrisinin çarpımı, sapma eklenmesi ve aktivasyon uygulanması; her adımda tensör boyutları korunur.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">katman_matematigi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+N, D, H = <span class="num">32</span>, <span class="num">4</span>, <span class="num">5</span>
+
+X = <span class="type">np</span>.random.<span class="fn">randn</span>(N, D)
+W = <span class="type">np</span>.random.<span class="fn">randn</span>(D, H) * <span class="num">0.1</span>
+b = <span class="type">np</span>.<span class="fn">zeros</span>(H)
+
+Z = X @ W + b
+A = <span class="type">np</span>.<span class="fn">maximum</span>(<span class="num">0</span>, Z)
+
+<span class="fn">print</span>(<span class="str">"X :"</span>, X.shape)
+<span class="fn">print</span>(<span class="str">"W :"</span>, W.shape)
+<span class="fn">print</span>(<span class="str">"Z :"</span>, Z.shape)
+<span class="fn">print</span>(<span class="str">"A :"</span>, A.shape)
+<span class="fn">print</span>(<span class="str">"sıfır olan çıktı oranı:"</span>, <span class="type">float</span>((A == <span class="num">0</span>).<span class="fn">mean</span>()))</code></pre>
+</div>
+</div>
+<h3>Boyut kuralı</h3>
+<p>Tek kural yeterlidir: <strong>iç boyutlar eşleşmeli</strong>. <code>(N, D) · (D, H) → (N, H)</code>.
+Bu kuralı ezberleyen bir geliştirici, boyut hatalarının çoğunu kod çalışmadan görür.</p>
+
+</section>
+
+<section id="konu-3">
+<h2>3. Tensörler ve Boyut Disiplini</h2>
+
+<p>PyTorch'ta her şey tensördür. Boyutları adlandırmak, hata ayıklamayı kolaylaştırır: <code>N</code>
+yığın, <code>C</code> kanal, <code>H</code> yükseklik, <code>W</code> genişlik. <a href="../dipnotlar.html#dn-15" class="footnote-ref" id="ref-dn-15">[15]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tensor_boyut.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code><span class="kontrol">import</span> <span class="type">torch</span>
+
+x = <span class="type">torch</span>.<span class="fn">randn</span>(<span class="num">8</span>, <span class="num">3</span>, <span class="num">32</span>, <span class="num">32</span>)
+<span class="fn">print</span>(<span class="str">"görüntü yığını :"</span>, x.shape, <span class="str">"="</span>, x.shape[<span class="num">0</span>], <span class="str">"örnek,"</span>, x.shape[<span class="num">1</span>], <span class="str">"kanal"</span>)
+
+duz = x.<span class="fn">flatten</span>(start_dim=<span class="num">1</span>)
+<span class="fn">print</span>(<span class="str">"düzleştirilmiş :"</span>, duz.shape)
+
+katman = <span class="type">torch</span>.<span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">3</span> * <span class="num">32</span> * <span class="num">32</span>, <span class="num">10</span>)
+cikti = <span class="fn">katman</span>(duz)
+<span class="fn">print</span>(<span class="str">"sınıf çıktısı  :"</span>, cikti.shape)
+
+<span class="com"># Yaygın hata: kanal boyutunu unutmak</span>
+yanlis = <span class="type">torch</span>.<span class="fn">randn</span>(<span class="num">8</span>, <span class="num">32</span>, <span class="num">32</span>)
+<span class="kontrol">try</span>:
+    <span class="fn">katman</span>(yanlis)
+<span class="kontrol">except</span> RuntimeError <span class="kw">as</span> hata:
+    <span class="fn">print</span>(<span class="str">"beklenen hata :"</span>, <span class="type">str</span>(hata).<span class="fn">split</span>(<span class="str">"."</span>)[<span class="num">0</span>])
+
+<span class="com"># Doğru düzeltme</span>
+duzeltilmis = yanlis.<span class="fn">reshape</span>(<span class="num">8</span>, -<span class="num">1</span>)
+<span class="fn">print</span>(<span class="str">"düzeltilmiş    :"</span>, duzeltilmis.shape, <span class="str">"-&gt;"</span>, <span class="fn">katman</span>(duzeltilmis).shape)</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Hata ayıklarken her tensörün yanına şeklini yazın. <code>print(x.shape)</code> çağrısı bir satır
+tutar; saatlerce süren boyut avını bitirir. Üretim kodunda ise şekil denetimini
+<code>assert</code> ile kalıcı hâle getirin.</p>
+</div>
+
+</section>
+
+<section id="konu-4">
+<h2>4. İleri Yayılım Adım Adım</h2>
+
+<p>İleri yayılım, girdiden çıktıya doğru her katmanın çıktısını hesaplamaktır. Ara değerler
+saklanır; çünkü geri yayılımda türev için bunlara ihtiyaç duyulur.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ileri_yayilim.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kontrol">import</span> <span class="type">torch</span>
+<span class="kontrol">from</span> <span class="type">torch</span> <span class="kontrol">import</span> <span class="type">nn</span>
+
+<span class="type">torch</span>.<span class="fn">manual_seed</span>(<span class="num">1</span>)
+
+
+<span class="kontrol">class</span> IkiKatmanliAg(<span class="type">nn</span>.<span class="type">Module</span>):
+    <span class="kontrol">def</span> __init__(self, girdi=<span class="num">6</span>, gizli=<span class="num">12</span>, sinif=<span class="num">3</span>):
+        <span class="fn">super</span>().<span class="fn">__init__</span>()
+        self.g1 = <span class="type">nn</span>.<span class="type">Linear</span>(girdi, gizli)
+        self.aktivasyon = <span class="type">nn</span>.<span class="type">ReLU</span>()
+        self.g2 = <span class="type">nn</span>.<span class="type">Linear</span>(gizli, sinif)
+
+    <span class="kontrol">def</span> forward(self, x):
+        z1 = self.<span class="fn">g1</span>(x)
+        a1 = self.<span class="fn">aktivasyon</span>(z1)
+        z2 = self.<span class="fn">g2</span>(a1)
+        <span class="kontrol">return</span> z2
+
+
+model = <span class="fn">IkiKatmanliAg</span>()
+x = <span class="type">torch</span>.<span class="fn">randn</span>(<span class="num">16</span>, <span class="num">6</span>)
+logit = <span class="fn">model</span>(x)
+
+<span class="fn">print</span>(<span class="str">"girdi :"</span>, x.shape)
+<span class="fn">print</span>(<span class="str">"logit :"</span>, logit.shape)
+<span class="fn">print</span>(<span class="str">"olasılık:"</span>, <span class="type">torch</span>.<span class="fn">softmax</span>(logit, dim=<span class="num">1</span>)[<span class="num">0</span>].<span class="fn">detach</span>().<span class="fn">numpy</span>().<span class="fn">round</span>(<span class="num">3</span>))
+<span class="fn">print</span>(<span class="str">"toplam :"</span>, <span class="type">torch</span>.<span class="fn">softmax</span>(logit, dim=<span class="num">1</span>).<span class="fn">sum</span>(dim=<span class="num">1</span>)[:<span class="num">3</span>].<span class="fn">detach</span>().<span class="fn">numpy</span>())</code></pre>
+</div>
+</div>
+<h3>Ara değerleri saklamak</h3>
+<p>PyTorch, <code>requires_grad=True</code> olan tensörler için hesaplama grafiğini otomatik kurar.
+Siz yalnızca <code>forward</code> yazarsınız; geri yayılım için gereken ara değerler grafikte
+tutulur. Bu yüzden büyük modellerde bellek tüketimi, aktivasyonların boyutuyla doğru orantılıdır.</p>
+
+</section>
+
+<section id="konu-5">
+<h2>5. PyTorch'ta Model Kurma</h2>
+
+<p>Model tanımlamanın iki yolu vardır: <code>nn.Sequential</code> ile sıralı yığın, ya da
+<code>nn.Module</code> alt sınıfıyla esnek tanım. Küçük deneylerde birincisi, dallanan
+mimarilerde ikincisi tercih edilir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">model_kurma.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30</div>
+<pre><code><span class="kontrol">import</span> <span class="type">torch</span>
+<span class="kontrol">from</span> <span class="type">torch</span> <span class="kontrol">import</span> <span class="type">nn</span>
+
+<span class="com"># 1) Sequential: doğrusal akış</span>
+basit = <span class="type">nn</span>.<span class="type">Sequential</span>(
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">784</span>, <span class="num">128</span>),
+    <span class="type">nn</span>.<span class="type">ReLU</span>(),
+    <span class="type">nn</span>.<span class="type">Dropout</span>(<span class="num">0.2</span>),
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">128</span>, <span class="num">10</span>),
+)
+
+<span class="com"># 2) nn.Module: esnek akış</span>
+<span class="kontrol">class</span> EsnekAg(<span class="type">nn</span>.<span class="type">Module</span>):
+    <span class="kontrol">def</span> __init__(self):
+        <span class="fn">super</span>().<span class="fn">__init__</span>()
+        self.ortak = <span class="type">nn</span>.<span class="type">Sequential</span>(<span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">784</span>, <span class="num">256</span>), <span class="type">nn</span>.<span class="type">ReLU</span>())
+        self.siniflandirici = <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">256</span>, <span class="num">10</span>)
+        self.gomme = <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">256</span>, <span class="num">32</span>)
+
+    <span class="kontrol">def</span> forward(self, x):
+        h = self.<span class="fn">ortak</span>(x)
+        <span class="kontrol">return</span> self.<span class="fn">siniflandirici</span>(h), self.<span class="fn">gomme</span>(h)
+
+esnek = <span class="fn">EsnekAg</span>()
+x = <span class="type">torch</span>.<span class="fn">randn</span>(<span class="num">4</span>, <span class="num">784</span>)
+logit, vektor = <span class="fn">esnek</span>(x)
+
+<span class="fn">print</span>(<span class="str">"Sequential parametre:"</span>, <span class="fn">sum</span>(p.<span class="fn">numel</span>() <span class="kontrol">for</span> p <span class="kw">in</span> basit.<span class="fn">parameters</span>()))
+<span class="fn">print</span>(<span class="str">"Esnek parametre     :"</span>, <span class="fn">sum</span>(p.<span class="fn">numel</span>() <span class="kontrol">for</span> p <span class="kw">in</span> esnek.<span class="fn">parameters</span>()))
+<span class="fn">print</span>(<span class="str">"çıktılar            :"</span>, logit.shape, vektor.shape)</code></pre>
+</div>
+</div>
+
+</section>
+
+<section id="konu-6">
+<h2>6. Derinliğin Getirisi ve Maliyeti</h2>
+
+<p>Derinlik, ağın hiyerarşik temsil kurmasını sağlar. Ancak her ek katman hem parametre hem
+gecikme ekler; ayrıca gradyan akışını zorlaştırır. <a href="../dipnotlar.html#dn-16" class="footnote-ref" id="ref-dn-16">[16]</a></p>
+<figure id="sekil-4-3">
+<img src="../gorseller/sekil_4_3.svg" alt="Gizli katman sayısı ile hesaplama maliyeti arasındaki ilişkiyi gösteren çubuk grafik." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.3.</strong> Gizli katman sayısı arttıkça işlem ve parametre maliyeti doğrusal olarak artar; derinlik bedava değildir.</figcaption>
+</figure>
+<h3>Genişlik mi, derinlik mi?</h3>
+<p>Aynı parametre bütçesinde derin ağ genellikle daha iyi genelleme yapar; çünkü özellikleri
+hiyerarşik birleştirir. Ancak çok derin ağ, artık bağlantı ve normalizasyon olmadan eğitilemez.
+Bu yüzden modern mimariler derinliği bu iki araçla birlikte kullanır.</p>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Boyut Hatalarını Ayıklama</h2>
+
+<p>Derin öğrenmede hataların büyük kısmı boyut uyuşmazlığıdır. Sistematik yaklaşım: her adımda şekli
+yazdır, ilk uyuşmazlığı bul, tek başına yeniden üret.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">boyut_izleme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30</div>
+<pre><code><span class="kontrol">import</span> <span class="type">torch</span>
+<span class="kontrol">from</span> <span class="type">torch</span> <span class="kontrol">import</span> <span class="type">nn</span>
+
+
+<span class="kontrol">def</span> sekil_izi(model, x):
+    <span class="fn">print</span>(f<span class="str">"girdi: {tuple(x.shape)}"</span>)
+    h = x
+    <span class="kontrol">for</span> ad, katman <span class="kw">in</span> model.<span class="fn">named_children</span>():
+        h = <span class="fn">katman</span>(h)
+        <span class="fn">print</span>(f<span class="str">"{ad:12}: {tuple(h.shape)}"</span>)
+    <span class="kontrol">return</span> h
+
+
+model = <span class="type">nn</span>.<span class="type">Sequential</span>(
+    <span class="type">nn</span>.<span class="fn">Flatten</span>(),
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">3</span> * <span class="num">8</span> * <span class="num">8</span>, <span class="num">64</span>),
+    <span class="type">nn</span>.<span class="type">ReLU</span>(),
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">64</span>, <span class="num">5</span>),
+)
+
+x = <span class="type">torch</span>.<span class="fn">randn</span>(<span class="num">2</span>, <span class="num">3</span>, <span class="num">8</span>, <span class="num">8</span>)
+cikti = <span class="fn">sekil_izi</span>(model, x)
+<span class="fn">print</span>(<span class="str">"son:"</span>, cikti.shape)
+
+<span class="com"># Tek örnekle hızlı sınama: yığın boyutu 1</span>
+tek = <span class="type">torch</span>.<span class="fn">randn</span>(<span class="num">1</span>, <span class="num">3</span>, <span class="num">8</span>, <span class="num">8</span>)
+<span class="fn">print</span>(<span class="str">"tek örnek:"</span>, <span class="fn">model</span>(tek).shape)
+
+<span class="com"># NaN kontrolü</span>
+<span class="fn">print</span>(<span class="str">"NaN var mı:"</span>, <span class="type">torch</span>.<span class="fn">isnan</span>(cikti).<span class="fn">any</span>().<span class="fn">item</span>())</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Modeli eğitimde çalıştırıp çıkarımda farklı boyutta girdi vermek, en sık görülen üretim hatasıdır.
+Eğitimde <code>224×224</code>, çıkarımda <code>256×256</code> görüntü gelirse tam bağlı katman
+çöker. Girdi dönüşümü tek bir yerde tanımlanmalı ve iki tarafta da aynı kullanılmalıdır.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Boyut uyuşmazlığı</p>
+<p>Aras Lojistik'te hasar tespiti modeli, eğitimde %91 doğruluk veriyordu. Sahaya
+kurulduğunda ilk gün tüm istekler hata döndürdü.</p>
+<p>Geliştirici <strong>Elif Demir</strong> günlükleri inceledi: <code>mat1 and mat2 shapes cannot be
+multiplied (1x150528 and 784x256)</code>. Model 28×28 gri görüntülerle eğitilmişti; kamera ise
+224×224 renkli görüntü gönderiyordu.</p>
+<p>Düzeltme iki katmanlı oldu: dönüşüm hattı tek bir fonksiyonda toplandı; modele girişte şekil
+denetimi eklendi. Yanlış boyut gelirse model sessizce çalışmak yerine anlaşılır hata veriyordu.</p>
+<p><strong>Sonuç:</strong> Hata bir daha üretime çıkmadı; şekil denetimi tüm modellere şablon oldu.
+Elif'in notu: “Sessiz varsayım, en pahalı hatadır.”</p>
+</div>
+
+</section>
+
+<section id="konu-8">
+<h2>8. Tam Bağlı Katmanda FLOP ve Parametre Muhasebesi</h2>
+
+<p>Bir modelin eğitim maliyeti iki sayıyla başlar: kaç parametre var ve ileri geçiş kaç işlem
+gerektiriyor. Parametre sayısı belleği ve kayıt dosyasının boyutunu belirler; FLOP sayısı ise
+eğitim süresini ve donanım seçimini. Bu iki sayıyı elle hesaplayabilmek, "model neden bu kadar
+yavaş" sorusunun ilk adımıdır.</p>
+<p>Tam bağlı bir katmanda girdi boyutu <code>n</code>, çıktı boyutu <code>m</code> ise ağırlık
+matrisi <code>n × m</code>, sapma vektörü <code>m</code> elemanlıdır. Parametre sayısı
+<code>nm + m = m(n+1)</code> olur. İleri geçişte her çıktı elemanı için <code>n</code> çarpma ve
+<code>n−1</code> toplama yapılır; pratikte toplama da çarpma kadar sayılır ve bir "MAC" (multiply-
+accumulate) iki FLOP kabul edilir. Yani ileri geçiş maliyeti örnek başına <code>2nm</code> FLOP,
+yığın boyutu <code>B</code> için <code>2nmB</code> FLOP'tur.</p>
+<p>Elle bir örnek: <code>784 → 128 → 10</code> mimarisi. Birinci katman
+<code>784·128 + 128 = 100.480</code> parametre taşır. İkinci katman
+<code>128·10 + 10 = 1.290</code>. Toplam <code>101.770</code> parametre eder. İleri geçişte örnek
+başına <code>784·128 + 128·10 = 101.632</code> MAC, yani <code>203.264</code> FLOP vardır.
+<code>B = 64</code> için bu <code>13.008.896</code> FLOP'a çıkar. Geri geçiş kabaca ileri geçişin iki
+katıdır; toplam eğitim maliyeti üç kat olarak planlanır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">flop_parametre.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30</div>
+<pre><code><span class="kontrol">import</span> <span class="type">torch</span>
+<span class="kontrol">from</span> <span class="type">torch</span> <span class="kontrol">import</span> <span class="type">nn</span>
+
+model <span class="op">=</span> <span class="type">nn</span>.<span class="type">Sequential</span>(
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">784</span>, <span class="num">128</span>),
+    <span class="type">nn</span>.<span class="type">ReLU</span>(),
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">128</span>, <span class="num">10</span>),
+)
+
+toplam <span class="op">=</span> <span class="fn">sum</span>(p.<span class="fn">numel</span>() <span class="kontrol">for</span> p <span class="kw">in</span> model.<span class="fn">parameters</span>())
+egitilebilir <span class="op">=</span> <span class="fn">sum</span>(p.<span class="fn">numel</span>() <span class="kontrol">for</span> p <span class="kw">in</span> model.<span class="fn">parameters</span>() <span class="kontrol">if</span> p.requires_grad)
+<span class="fn">print</span>(f"toplam parametre: {toplam:,} | eğitilebilir: {egitilebilir:,}")
+
+<span class="kontrol">for</span> ad, p <span class="kw">in</span> model.<span class="fn">named_parameters</span>():
+    <span class="fn">print</span>(f"{ad:12} {<span class="fn">str</span>(<span class="fn">tuple</span>(p.shape)):12} {p.<span class="fn">numel</span>():&gt;8,}")
+
+<span class="type">B</span> <span class="op">=</span> <span class="num">64</span>
+mac <span class="op">=</span> <span class="num">784</span> <span class="op">*</span> <span class="num">128</span> <span class="op">+</span> <span class="num">128</span> <span class="op">*</span> <span class="num">10</span>
+flop <span class="op">=</span> <span class="num">2</span> <span class="op">*</span> mac <span class="op">*</span> <span class="type">B</span>
+<span class="fn">print</span>(f"ileri MAC (tek örnek): {mac:,}")
+<span class="fn">print</span>(f"ileri FLOP (yığın {<span class="type">B</span>}): {flop:,}")
+<span class="fn">print</span>(f"geri geçiş tahmini   : {<span class="num">2</span> <span class="op">*</span> flop:,}")
+
+x <span class="op">=</span> <span class="type">torch</span>.<span class="fn">randn</span>(<span class="type">B</span>, <span class="num">784</span>)
+<span class="kontrol">with</span> <span class="type">torch</span>.<span class="fn">no_grad</span>():
+    y <span class="op">=</span> <span class="fn">model</span>(x)
+<span class="fn">print</span>(<span class="str">"çıktı şekli:"</span>, <span class="fn">tuple</span>(y.shape))
+
+elle <span class="op">=</span> (<span class="num">784</span> <span class="op">*</span> <span class="num">128</span> <span class="op">+</span> <span class="num">128</span>) <span class="op">+</span> (<span class="num">128</span> <span class="op">*</span> <span class="num">10</span> <span class="op">+</span> <span class="num">10</span>)
+<span class="fn">print</span>(<span class="str">"elle parametre:"</span>, f"{elle:,}", <span class="str">"| eşit mi:"</span>, elle <span class="op">==</span> toplam)</code></pre>
+</div>
+</div>
+<p>Çıktı, elle bulunan <code>101.770</code> ile kütüphanenin saydığı değerin birebir aynı olduğunu
+gösterir. Parametre dökümünde <code>0.weight</code> satırı <code>(128, 784)</code> şeklindedir;
+PyTorch ağırlığı <code>çıktı × girdi</code> düzeninde saklar, çünkü ileri geçiş
+<code>y = xW<sup>T</sup> + b</code> biçiminde yapılır. Bu düzen, <code>784 × 128</code> yazma
+alışkanlığımızın transpozudur ve boyut hatalarının sık kaynağıdır.</p>
+<p>FLOP hesabı yığın boyutuyla doğrusal büyür; parametre sayısı ise yığından bağımsızdır. Bu ayrım
+önemlidir: belleği tüketen şey çoğu zaman parametreler değil, ara aktivasyonlardır. <code>64 × 128</code>
+float32 aktivasyon 32 KB tutarken, aynı katmanın ağırlıkları 401 KB tutar. Derin ağlarda ara
+aktivasyonlar toplam belleğin baskın kısmı hâline gelir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.1 — Katman bazında parametre ve işlem muhasebesi</caption>
+<thead><tr><th>Katman</th><th>Girdi → çıktı</th><th>Parametre</th><th>MAC / örnek</th></tr></thead>
+<tbody>
+<tr><td>linear1</td><td>784 → 128</td><td>100.480</td><td>100.352</td></tr>
+<tr><td>ReLU</td><td>128 → 128</td><td>0</td><td>128</td></tr>
+<tr><td>linear2</td><td>128 → 10</td><td>1.290</td><td>1.280</td></tr>
+<tr><td>Toplam</td><td>784 → 10</td><td>101.770</td><td>101.632</td></tr>
+<tr><td>Yığın (B=64)</td><td>64 × 784 → 64 × 10</td><td>değişmez</td><td>6.504.448</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Sapma terimini unutmak, parametre sayısını <code>nm</code> ile hesaplamak yaygın bir hatadır;
+<code>784·128 = 100.352</code> ile doğru değer <code>100.480</code> arasındaki 128 fark, küçük
+modellerde gözden kaçar ama katman sayısı arttıkça birikir. İkinci hata, MAC ile FLOP'u aynı saymaktır:
+bir MAC iki FLOP'tur, dolayısıyla maliyeti yarı yarıya eksik raporlamak donanım planlamasını yanıltır.
+Üçüncüsü, yığın boyutunu FLOP hesabına katmamaktır; tek örnek maliyeti ile epoch maliyeti karıştırılırsa
+eğitim süresi tahmini 64 kat sapabilir.</p>
+</div>
+
+</section>
+
+<section id="konu-9">
+<h2>9. Tek Katman İleri Geçişinin Elle Hesabı ve Doğrulanması</h2>
+
+<p>Boyutları ve parametreleri bilmek yetmez; bir katmanın gerçekten ne hesapladığını görmek için
+küçük bir örnek elle çözülmelidir. Aşağıda iki girdili, iki gizli nöronlu ve tek çıktılı bir ağ
+vardır. Amaç, her ara değeri kâğıt üzerinde bulup PyTorch'un aynı sonucu verdiğini kanıtlamaktır.</p>
+<p>Girdi <code>x = (1, 2)</code>. Birinci katman ağırlığı
+<code>W<sub>1</sub> = [[0,5, −0,5], [1,0, 0,0]]</code>, sapma <code>b<sub>1</sub> = (0,1, −0,2)</code>.
+PyTorch düzeninde bu, <code>Linear(2, 2)</code> katmanının ağırlığının transpozesidir. İlk nöron:
+<code>0,5·1 + 1,0·2 + 0,1 = 2,6</code>. İkinci nöron:
+<code>−0,5·1 + 0,0·2 − 0,2 = −0,7</code>. ReLU sonrası <code>h = (2,6, 0)</code>; ikinci nöron
+tamamen sıfırlanır ve bu örnek için gradyan taşımaz.</p>
+<p>Çıkış katmanı <code>W<sub>2</sub> = (1,5, −2,0)</code>, sapma <code>b<sub>2</sub> = 0,3</code>.
+Sonuç <code>1,5·2,6 + (−2,0)·0 + 0,3 = 4,2</code>. Dikkat: ölü nöronun ağırlığı ne olursa olsun
+çıktıya katkısı sıfırdır, çünkü aktivasyonu sıfırdır. Bu, "ölü ReLU"nun tek bir örnekte bile
+hesabı nasıl sadeleştirdiğini gösterir.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">elle_ileri.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33</div>
+<pre><code><span class="kontrol">import</span> <span class="type">torch</span>
+<span class="kontrol">from</span> <span class="type">torch</span> <span class="kontrol">import</span> <span class="type">nn</span>
+
+model <span class="op">=</span> <span class="type">nn</span>.<span class="type">Sequential</span>(
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">2</span>, <span class="num">2</span>),
+    <span class="type">nn</span>.<span class="type">ReLU</span>(),
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">2</span>, <span class="num">1</span>),
+)
+
+<span class="kontrol">with</span> <span class="type">torch</span>.<span class="fn">no_grad</span>():
+    <span class="fn">model</span>[<span class="num">0</span>].weight.<span class="fn">copy_</span>(<span class="type">torch</span>.<span class="fn">tensor</span>([[<span class="num">0.5</span>, <span class="num">1.0</span>], [<span class="op">-</span><span class="num">0.5</span>, <span class="num">0.0</span>]]))
+    <span class="fn">model</span>[<span class="num">0</span>].bias.<span class="fn">copy_</span>(<span class="type">torch</span>.<span class="fn">tensor</span>([<span class="num">0.1</span>, <span class="op">-</span><span class="num">0.2</span>]))
+    <span class="fn">model</span>[<span class="num">2</span>].weight.<span class="fn">copy_</span>(<span class="type">torch</span>.<span class="fn">tensor</span>([[<span class="num">1.5</span>, <span class="op">-</span><span class="num">2.0</span>]]))
+    <span class="fn">model</span>[<span class="num">2</span>].bias.<span class="fn">copy_</span>(<span class="type">torch</span>.<span class="fn">tensor</span>([<span class="num">0.3</span>]))
+
+x <span class="op">=</span> <span class="type">torch</span>.<span class="fn">tensor</span>([[<span class="num">1.0</span>, <span class="num">2.0</span>]])
+z1 <span class="op">=</span> x <span class="op">@</span> <span class="fn">model</span>[<span class="num">0</span>].weight.<span class="type">T</span> <span class="op">+</span> <span class="fn">model</span>[<span class="num">0</span>].bias
+h <span class="op">=</span> <span class="type">torch</span>.<span class="fn">relu</span>(z1)
+y <span class="op">=</span> h <span class="op">@</span> <span class="fn">model</span>[<span class="num">2</span>].weight.<span class="type">T</span> <span class="op">+</span> <span class="fn">model</span>[<span class="num">2</span>].bias
+
+<span class="fn">print</span>(<span class="str">"z1 :"</span>, z1.<span class="fn">numpy</span>().<span class="fn">round</span>(<span class="num">3</span>))
+<span class="fn">print</span>(<span class="str">"h  :"</span>, h.<span class="fn">numpy</span>().<span class="fn">round</span>(<span class="num">3</span>))
+<span class="fn">print</span>(<span class="str">"y  :"</span>, y.<span class="fn">numpy</span>().<span class="fn">round</span>(<span class="num">3</span>))
+<span class="fn">print</span>(<span class="str">"model:"</span>, <span class="fn">model</span>(x).<span class="fn">detach</span>().<span class="fn">numpy</span>().<span class="fn">round</span>(<span class="num">3</span>))
+
+<span class="com"># Tek adım geri geçiş: hedef 5.0, MSE kaybı</span>
+hedef <span class="op">=</span> <span class="type">torch</span>.<span class="fn">tensor</span>([[<span class="num">5.0</span>]])
+kayip <span class="op">=</span> ((<span class="fn">model</span>(x) <span class="op">-</span> hedef) <span class="op">**</span> <span class="num">2</span>).<span class="fn">mean</span>()
+kayip.<span class="fn">backward</span>()
+<span class="fn">print</span>(<span class="str">"kayıp:"</span>, <span class="fn">round</span>(kayip.<span class="fn">item</span>(), <span class="num">4</span>))
+<span class="fn">print</span>(<span class="str">"dL/dW2:"</span>, <span class="fn">model</span>[<span class="num">2</span>].weight.grad.<span class="fn">numpy</span>().<span class="fn">round</span>(<span class="num">4</span>))
+<span class="fn">print</span>(<span class="str">"dL/db2:"</span>, <span class="fn">model</span>[<span class="num">2</span>].bias.grad.<span class="fn">numpy</span>().<span class="fn">round</span>(<span class="num">4</span>))
+<span class="fn">print</span>(<span class="str">"dL/dW1:"</span>, <span class="fn">model</span>[<span class="num">0</span>].weight.grad.<span class="fn">numpy</span>().<span class="fn">round</span>(<span class="num">4</span>))</code></pre>
+</div>
+</div>
+<p>Çıktıda <code>z1 = (2,6, −0,7)</code>, <code>h = (2,6, 0)</code> ve <code>y = 4,2</code> görülür;
+elle hesap ile model çıktısı aynıdır. Kayıp <code>(4,2 − 5)² = 0,64</code> çıkar. Çıkış katmanının
+gradyanı <code>∂L/∂W<sub>2</sub> = 2(ŷ−y)h = 2(−0,8)(2,6, 0) = (−4,16, 0)</code> olur; ikinci
+bileşenin sıfır olması, ölü nöronun çıkış ağırlığına gradyan taşımadığını doğrular. Birinci katmanın
+ikinci nöronunun gradyanı da sıfırdır: ReLU türevi sıfır olduğu için zincir kesilir.</p>
+<p>Bu küçük deney, boyut hatalarının neden sessiz kaldığını da açıklar. <code>x @ W.T</code> işlemi
+<code>(1,2) @ (2,2)</code> ile <code>(1,2)</code> üretir; eğer ağırlık yanlışlıkla <code>(2,1)</code>
+olsaydı işlem yine çalışır ama iki nöron yerine tek nöron hesaplanırdı. Şekil denetimi, yalnızca
+matris çarpımının geçmesine bakmamalı; beklenen boyutun tam olarak ne olduğunu da kontrol etmelidir.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.2 — Elle ileri geçişin boyut zinciri</caption>
+<thead><tr><th>Aşama</th><th>İfade</th><th>Şekil</th><th>Değer</th></tr></thead>
+<tbody>
+<tr><td>Girdi</td><td>x</td><td>(1, 2)</td><td>[1, 2]</td></tr>
+<tr><td>Doğrusal 1</td><td>xW₁ᵀ + b₁</td><td>(1, 2)</td><td>[2,6, −0,7]</td></tr>
+<tr><td>ReLU</td><td>max(0, z₁)</td><td>(1, 2)</td><td>[2,6, 0]</td></tr>
+<tr><td>Doğrusal 2</td><td>hW₂ᵀ + b₂</td><td>(1, 1)</td><td>[4,2]</td></tr>
+<tr><td>Parametre</td><td>W₁, b₁, W₂, b₂</td><td>—</td><td>6 + 2 + 2 + 1 = 11</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Elle hesapta <code>W</code> ile <code>W<sup>T</sup></code> karıştırılır. <code>nn.Linear</code>
+ağırlığı <code>(çıktı, girdi)</code> sakladığı için <code>y = xW<sup>T</sup></code> yazılır; kâğıt
+üzerinde ise <code>W</code>'yi <code>(girdi, çıktı)</code> yazmak daha doğaldır. İki düzen arasında
+geçiş yaparken transpoze unutulursa boyutlar tutsa bile sonuç yanlış çıkar. İkinci tuzak, sapmayı
+her örneğe ayrı eklemektir; <code>b</code> yığın boyunca yayınlanır (broadcast), kopyalanmaz.</p>
+</div>
+
+</section>
+
+<section id="konu-10">
+<h2>10. Yayınlama Kuralları ve Boyut Sözleşmeleri</h2>
+
+<p>Derin öğrenme kodundaki hataların önemli bir kısmı matematikten değil, boyutlardan kaynaklanır.
+PyTorch ve NumPy, farklı şekillerdeki tensörleri belirli kurallarla "yayınlayarak" (broadcast)
+toplayabilir. Bu kolaylık, doğru kullanıldığında kodu kısaltır; yanlış kullanıldığında ise hiç hata
+vermeyen ama tamamen yanlış sonuç üreten bir tuzağa dönüşür.</p>
+<p>Kural üç maddede özetlenir. Birincisi, iki tensörün şekilleri sağdan sola hizalanır. İkincisi,
+her boyutta ya sayılar eşit olmalı ya da biri 1 olmalıdır; 1 olan taraf diğerinin boyutuna genişler.
+Üçüncüsü, eksik boyutlar soldan 1 eklenerek tamamlanır. Örneğin <code>(64, 3, 28, 28)</code> ile
+<code>(3, 1, 1)</code> toplandığında ikinci tensör kanal boyutunda yayınlanır ve her kanala kendi
+sapması eklenir. <code>(64, 1)</code> ile <code>(1, 128)</code> ise <code>(64, 128)</code> üretir;
+bu, her örnek için ayrı bir satır ve her özellik için ayrı bir sütun demektir.</p>
+<p>Elle bir örnek yapalım. <code>x = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12]]</code> şeklinde
+<code>(4, 3)</code> bir matris ve <code>b = [10, 20, 30]</code> şeklinde <code>(3,)</code> bir sapma
+olsun. <code>b</code> önce <code>(1, 3)</code> kabul edilir, sonra satır boyunca <code>(4, 3)</code>'e
+genişler. İlk satır <code>[11, 22, 33]</code>, ikinci satır <code>[14, 25, 36]</code> olur. Aynı
+işlem, her örneğe aynı sapmayı eklemenin vektörel yoludur; döngü yazmaya gerek yoktur.</p>
+<p>Tehlikeli durum, <code>(4,)</code> ile <code>(4, 1)</code> toplamaktır. Sağdan hizalama
+<code>(1, 4)</code> ile <code>(4, 1)</code> hâline gelir ve sonuç <code>(4, 4)</code> olur. Hiçbir
+hata mesajı çıkmaz; ortaya, her örneğin her örnekle toplandığı bir tablo çıkar. Etiketleri
+<code>(N,)</code>, tahminleri <code>(N, 1)</code> tutan bir kayıp fonksiyonunda bu tuzak, kaybı
+<code>N × N</code> matris üzerinden hesaplar ve eğitimi sessizce bozar.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yayinlama.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="kontrol">import</span> <span class="type">torch</span>
+
+x <span class="op">=</span> <span class="type">torch</span>.<span class="fn">arange</span>(<span class="num">1</span>, <span class="num">13</span>, dtype<span class="op">=</span><span class="type">torch</span>.float32).<span class="fn">reshape</span>(<span class="num">4</span>, <span class="num">3</span>)
+b <span class="op">=</span> <span class="type">torch</span>.<span class="fn">tensor</span>([<span class="num">10.0</span>, <span class="num">20.0</span>, <span class="num">30.0</span>])
+
+<span class="fn">print</span>(<span class="str">"x şekli:"</span>, <span class="fn">tuple</span>(x.shape), <span class="str">"| b şekli:"</span>, <span class="fn">tuple</span>(b.shape))
+<span class="fn">print</span>(<span class="str">"x + b:\n"</span>, x <span class="op">+</span> b)
+
+<span class="com"># Sütun ortalamasını çıkarma: keepdim olmadan da yayınlama doğru çalışır</span>
+ort <span class="op">=</span> x.<span class="fn">mean</span>(dim<span class="op">=</span><span class="num">0</span>)
+<span class="fn">print</span>(<span class="str">"sütun ortalaması:"</span>, ort.<span class="fn">numpy</span>().<span class="fn">round</span>(<span class="num">2</span>))
+<span class="fn">print</span>(<span class="str">"merkezlenmiş:\n"</span>, (x <span class="op">-</span> ort).<span class="fn">numpy</span>().<span class="fn">round</span>(<span class="num">2</span>))
+
+<span class="com"># Tehlikeli yayınlama: (4,) + (4,1) -&gt; (4,4)</span>
+etiket <span class="op">=</span> <span class="type">torch</span>.<span class="fn">arange</span>(<span class="num">4.0</span>)
+tahmin <span class="op">=</span> etiket.<span class="fn">unsqueeze</span>(<span class="num">1</span>)
+<span class="fn">print</span>(<span class="str">"etiket:"</span>, <span class="fn">tuple</span>(etiket.shape), <span class="str">"| tahmin:"</span>, <span class="fn">tuple</span>(tahmin.shape))
+<span class="fn">print</span>(<span class="str">"istenmeyen sonuç şekli:"</span>, <span class="fn">tuple</span>((etiket <span class="op">+</span> tahmin).shape))
+
+<span class="com"># Doğrusu: aynı boyuta getirip eleman bazında toplama</span>
+<span class="fn">print</span>(<span class="str">"doğru toplam:"</span>, (etiket <span class="op">+</span> tahmin.<span class="fn">squeeze</span>(<span class="num">1</span>)).<span class="fn">numpy</span>())
+
+<span class="com"># Kanal sapması: (2,3,4,4) + (3,1,1)</span>
+özellik <span class="op">=</span> <span class="type">torch</span>.<span class="fn">zeros</span>(<span class="num">2</span>, <span class="num">3</span>, <span class="num">4</span>, <span class="num">4</span>)
+kanal_sapmasi <span class="op">=</span> <span class="type">torch</span>.<span class="fn">tensor</span>([<span class="num">1.0</span>, <span class="num">2.0</span>, <span class="num">3.0</span>]).<span class="fn">reshape</span>(<span class="num">3</span>, <span class="num">1</span>, <span class="num">1</span>)
+<span class="fn">print</span>(<span class="str">"kanal yayınlama:"</span>, <span class="fn">tuple</span>((özellik <span class="op">+</span> kanal_sapmasi).shape))</code></pre>
+</div>
+</div>
+<p>Çıktıda <code>x + b</code> işleminin beklenen <code>(4, 3)</code> sonucu verdiği, sütun ortalaması
+çıkarıldığında her sütunun ortalamasının sıfıra indiği görülür. Tehlikeli bölümde ise
+<code>(4,) + (4, 1)</code> işlemi <code>(4, 4)</code> üretir; <code>etiket + tahmin</code> ifadesi
+matematiksel olarak anlamsızdır ama çalışır. Son satır, kanal sapmasının <code>(3, 1, 1)</code>
+şekliyle dört boyutlu özellik haritasına sorunsuz eklendiğini doğrular.</p>
+<p>Boyut sözleşmesi yazmanın pratik yolu, her fonksiyonun giriş ve çıkış şeklini yorum satırında
+belirtmektir: <code># x: (B, C, H, W) -&gt; (B, C, H, W)</code>. Bir sonraki adım, kritik yerlerde
+<code>assert x.shape == (B, C, H, W)</code> koymaktır. Üretim kodunda bu assert'ler kapalı olabilir;
+ama geliştirme sırasında boyut hatasını, gradyan sıfırlanmadan önce yakalar.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.3 — Yayınlama örnekleri ve sonuç şekilleri</caption>
+<thead><tr><th>Sol şekil</th><th>Sağ şekil</th><th>Sonuç</th><th>Yorum</th></tr></thead>
+<tbody>
+<tr><td>(4, 3)</td><td>(3,)</td><td>(4, 3)</td><td>Satır bazında sapma</td></tr>
+<tr><td>(64, 1)</td><td>(1, 128)</td><td>(64, 128)</td><td>Örnek × özellik tablosu</td></tr>
+<tr><td>(2, 3, 4, 4)</td><td>(3, 1, 1)</td><td>(2, 3, 4, 4)</td><td>Kanal sapması</td></tr>
+<tr><td>(4,)</td><td>(4, 1)</td><td>(4, 4)</td><td>İstenmeyen genişleme</td></tr>
+<tr><td>(4, 3)</td><td>(4,)</td><td>Hata</td><td>3 ile 4 uyuşmaz</td></tr>
+</tbody>
+</table>
+</div>
+<p>Yayınlama her zaman bellekte kopya üretmez. <code>expand</code> çağrısı, boyutu 1 olan eksende
+adımı (stride) sıfır yaparak aynı veriyi farklı konumlarda gösteren bir görünüm oluşturur; bu nedenle
+bellek tüketimi artmaz. <code>repeat</code> ise gerçekten kopyalar ve belleği çoğaltır. Bir maskeyi
+<code>(1, 1, 128, 128)</code> şeklinden <code>(32, 3, 128, 128)</code> boyutuna genişletmek
+<code>expand</code> ile neredeyse bedavayken, <code>repeat</code> ile 1,5 milyon ek float saklamak
+demektir. Toplama sırasında PyTorch çoğu durumda görünümü otomatik kullanır; ancak bir tensörü
+başka bir fonksiyona vermeden önce <code>expand</code> ile açıkça genişletmek, hem niyeti belgeler
+hem de gereksiz kopyayı önler. Bellek profili çıkarırken <code>is_contiguous()</code> ve
+<code>stride()</code> değerlerine bakmak, görünüm ile kopya arasındaki farkı ortaya koyar.</p>
+<p>Karmaşık yayınlama zincirlerinde sonucu tahmin etmek yerine <code>torch.broadcast_shapes</code>
+fonksiyonu kullanılabilir. Bu fonksiyon, iki şeklin birleşiminden doğacak nihai şekli önceden
+hesaplar ve uyumsuzlukta hata verir. Örneğin <code>torch.broadcast_shapes((4, 1), (1, 128))</code>
+çağrısı <code>(4, 128)</code> döndürür. Aynı denetim, veri hattında üretilen tensörlerin modele
+girmeden önce doğru boyutta olduğunu kanıtlamak için de kullanılabilir; böylece hata, eğitimin
+ortasında değil, veri hazırlığında yakalanır. Aynı denetim, <code>torch.compile</code> gibi araçların
+şekil uyuşmazlığını derleme aşamasında raporlamasıyla da desteklenir; erken yakalanan hata, saatler
+süren eğitimin ortasında ortaya çıkan hatadan her zaman daha ucuzdur.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>(N,)</code> ve <code>(N, 1)</code> ayrımını göz ardı etmek, kaybın <code>N × N</code> matris
+üzerinden hesaplanmasına yol açar; kayıp değeri mantıklı görünse bile gradyan tamamen yanlıştır.
+İkinci tuzak, <code>keepdim=True</code> yerine <code>reshape</code> kullanıp boyutu yanlış eksende
+tutmaktır. Üçüncüsü, yayınlamanın her zaman "bedava" olduğunu sanmaktır: büyük bir tensörü
+<code>(1, 1, 1000, 1000)</code> şekline genişletmek bellekte kopya oluşturabilir. Şüphede kalındığında
+<code>unsqueeze</code>, <code>squeeze</code> ve <code>expand</code> ile niyeti açıkça yazmak gerekir.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Bölüm kontrol listesi</p>
+<ul>
+<li>Her katmanın giriş ve çıkış şekli kodda yorum satırıyla yazılı mı?</li>
+<li>Parametre sayısı <code>giriş × çıkış + çıkış</code> formülüyle elle doğrulandı mı?</li>
+<li>Yığın boyutu değiştiğinde model yeniden kurulmadan çalışıyor mu?</li>
+<li>İleri geçişte <code>view</code> yerine gereken yerde <code>reshape</code> kullanıldı mı?</li>
+<li>Katman çıktısının standart sapması derinlikle birlikte çökmüyor mu (katman başına ölçüldü mü)?</li>
+<li>LeNet ölçeğinde bir ağın FLOP değeri elle hesaplanan değerle örtüşüyor mu?</li>
+<li>Boyut hatası verdiğinde hata iletisi katman adını ve beklenen şekli içeriyor mu?</li>
+<li>Derinlik artırıldığında doğrulama kaybı düşüyor mu, yoksa yalnızca eğitim kaybı mı azalıyor?</li>
+</ul>
+</div>
+
+</section>
+
+<section id="konu-11">
+<h2>11. Parametre, Tampon ve Alt Modül Ayrımı</h2>
+
+<p><code>nn.Module</code> içinde üç tür durum vardır. Parametre (<code>nn.Parameter</code>)
+eğitimle güncellenen ve optimizer'a kaydedilen tensördür. Tampon (<code>register_buffer</code>)
+eğitilmez ama modelle birlikte taşınması, cihaza gönderilmesi ve kaydedilmesi gereken
+tensördür: BatchNorm'un ortalama ve varyansı, sabit konum kodlaması, maske dizileri.
+Alt modül ise kendi parametrelerini ve ileri geçişini taşıyan iç içe modüldür.</p>
+
+<p>Ayrım yanlış yapılırsa iki tür hata doğar. Sıradan bir tensörü <code>self.maske = t</code>
+ile atamak onu <code>state_dict</code> dışında bırakır; <code>.to(device)</code> çağrısı
+taşımaz ve çıkarımda cihaz uyuşmazlığı çıkar. Eğitilmemesi gereken bir tensörü
+<code>nn.Parameter</code> yapmak ise optimizer'ın onu güncellemesine ve ağırlık azaltmanın
+uygulanmasına yol açar.</p>
+
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tampon_kaydi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="kontrol">import</span> torch
+<span class="kontrol">from</span> torch <span class="kontrol">import</span> nn
+
+<span class="kontrol">class</span> <span class="type">KonumluDikkat</span>(nn.Module):
+    <span class="kontrol">def</span> <span class="fn">__init__</span>(self, uzunluk, boyut):
+        <span class="fn">super</span>().<span class="fn">__init__</span>()
+        self.proj = nn.<span class="fn">Linear</span>(boyut, boyut)
+        self.<span class="fn">register_buffer</span>(
+            <span class="str">"konum"</span>, torch.<span class="fn">zeros</span>(uzunluk, boyut))
+
+    <span class="kontrol">def</span> <span class="fn">forward</span>(self, x):
+        <span class="kontrol">return</span> self.proj(x) + self.konum[: x.size(<span class="num">1</span>)]
+
+m = <span class="fn">KonumluDikkat</span>(<span class="num">128</span>, <span class="num">64</span>)
+<span class="fn">print</span>([k <span class="kontrol">for</span> k <span class="kw">in</span> m.<span class="fn">state_dict</span>()])
+<span class="fn">print</span>(<span class="fn">len</span>(<span class="fn">list</span>(m.<span class="fn">parameters</span>())))</code></pre>
+</div>
+</div>
+
+<p>Çıktı yorumu: <code>state_dict</code> anahtarları <code>konum</code> ve
+<code>proj.weight</code>, <code>proj.bias</code> olur; parametre listesi yalnızca iki
+eleman içerir. Yani konum tensörü dosyaya yazılır ve cihaza taşınır, fakat optimizer
+onu görmez. Maske gibi türetilebilir sabitler için <code>persistent=False</code> ile
+kaydetmeyi atlayıp yeniden üretmek de mümkündür.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.4 Üç durum türünün davranışı</caption>
+<thead><tr><th>Tür</th><th>Eğitilir</th><th>state_dict'te</th><th>Cihaza taşınır</th></tr></thead>
+<tbody>
+<tr><td>nn.Parameter</td><td>Evet</td><td>Evet</td><td>Evet</td></tr>
+<tr><td>register_buffer</td><td>Hayır</td><td>Evet (varsayılan)</td><td>Evet</td></tr>
+<tr><td>Düz Python özniteliği</td><td>Hayır</td><td>Hayır</td><td>Hayır</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Sabit bir maskeyi <code>self.maske = torch.tensor(...)</code> ile atamak. Model GPU'ya
+taşındığında maske CPU'da kalır ve <code>Expected all tensors on the same device</code>
+hatası alınır. Çözüm <code>register_buffer</code> kullanmaktır.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Kontrol listesi</p>
+<ul>
+<li>Eğitilen her tensör <code>nn.Parameter</code>.</li>
+<li>Taşınması gereken sabitler tampon.</li>
+<li>state_dict anahtarları gözden geçirildi.</li>
+<li>Cihaz değişimi sonrası ileri geçiş test edildi.</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Bir tam bağlı katmanın matematiğini yazınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> z = X·W + b ve a = f(z). X boyutu N×D, W boyutu D×H, b boyutu H'dir; çıktı N×H olur. N yığın boyutu, D girdi özniteliği, H çıktı özniteliği sayısıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>2. İç boyutların eşleşmesi kuralını bir örnekle açıklayınız.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> (32, 4) boyutlu X ile (4, 5) boyutlu W çarpılabilir ve (32, 5) verir; çünkü X'in son boyutu ile W'nin ilk boyutu eşittir. (32, 4) ile (5, 4) çarpılamaz.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Sequential ile nn.Module alt sınıfı arasında ne zaman seçim yaparsınız?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Akış doğrusal ve tek çıktılıysa Sequential yeterlidir. Dallanma, çoklu çıktı, atlama bağlantısı veya ara katman çıktısı gerekiyorsa nn.Module alt sınıfı yazılır.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Derinliğin maliyeti nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her ek katman parametre ve işlem maliyeti ekler; ayrıca gradyan akışını zorlaştırır. Aynı parametre bütçesinde derinlik genellikle daha iyi genelleme verir, ancak artık bağlantı ve normalizasyon olmadan eğitilemez.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Neden ara aktivasyonlar saklanır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Geri yayılımda yerel türevler bu değerlere bağlıdır. PyTorch hesaplama grafiğinde aktivasyonları tutar; bu yüzden bellek tüketimi, aktivasyon boyutlarıyla doğru orantılıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Boyut uyuşmazlığı hatasını nasıl ayıklarsınız?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Her katmandan sonra tensör şeklini yazdırın, ilk uyuşmazlığı bulun, tek örnekle yeniden üretin. Ardından girdi dönüşümünü tek bir yerde tanımlayıp eğitim ve çıkarımda aynı hattı kullanın.</p>
+</details></div></div>
+
+
+
+<div class="soru"><p>7. Katman Kavramı nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Katman, aynı girdiyi paylaşan nöronlar topluluğudur.</p>
+</details></div></div>
+<div class="soru"><p>8. Tam Bağlı Katman Matematiği neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bir tam bağlı katman iki işlem yapar: doğrusal dönüşüm ve aktivasyon.</p>
+</details></div></div>
+<div class="soru"><p>9. Tensörler ve Boyut Disiplini hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> PyTorch'ta her şey tensördür. Boyutları adlandırmak, hata ayıklamayı kolaylaştırır:</p>
+</details></div></div>
+<div class="soru"><p>10. İleri Yayılım Adım Adım konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İleri yayılım, girdiden çıktıya doğru her katmanın çıktısını hesaplamaktır.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_03.html"><span>← Önceki bölüm</span><strong>Bölüm 3</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 5</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Derin Öğrenmeye Giriş ve Tarihsel Gelişim</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Derin Öğrenme Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Yapay Zekâ, Makine Öğrenmesi, Derin Öğrenme</a></li><li><a href="bolum_01.html#konu-3">3. Tarihsel Dalgalar</a></li><li><a href="bolum_01.html#konu-4">4. Neden Şimdi? Üç Kolon</a></li><li><a href="bolum_01.html#konu-5">5. Donanım ve Yazılım Ekosistemi</a></li><li><a href="bolum_01.html#konu-6">6. İlk Sinir Ağı</a></li><li><a href="bolum_01.html#konu-7">7. Proje Yaşam Döngüsü ve Roller</a></li><li><a href="bolum_01.html#konu-8">8. Çerçeve Ekosistemi ve Seçim Ölçütleri</a></li><li><a href="bolum_01.html#konu-9">9. GPU Belleği ve Karışık Duyarlılık</a></li><li><a href="bolum_01.html#konu-10">10. Dağıtık Eğitim ve DDP Sezgisi</a></li><li><a href="bolum_01.html#konu-11">11. Denetim Noktası ve Yeniden Başlatma</a></li><li><a href="bolum_01.html#konu-12">12. state_dict ile Eksiksiz Eğitim Durumu</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Makine Öğrenmesinden Derin Öğrenmeye</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Öğrenmenin Üç Türü</a></li><li><a href="bolum_02.html#konu-2">2. Öznitelik Mühendisliğinden Temsil Öğrenmeye</a></li><li><a href="bolum_02.html#konu-3">3. Yanlılık, Varyans ve Genelleme</a></li><li><a href="bolum_02.html#konu-4">4. Veri Kümesi Kavramları</a></li><li><a href="bolum_02.html#konu-5">5. Ölçekleme ve Ön İşleme</a></li><li><a href="bolum_02.html#konu-6">6. Küçük Bir Uçtan Uca Örnek</a></li><li><a href="bolum_02.html#konu-7">7. Hiperparametre Seçimi</a></li><li><a href="bolum_02.html#konu-8">8. Süreç Yönetimi: CRISP-DM ve Deney Defteri</a></li><li><a href="bolum_02.html#konu-9">9. Model Karşılaştırmada İstatistiksel Belirsizlik</a></li><li><a href="bolum_02.html#konu-10">10. Öğrenme Eğrisi Teşhisi</a></li><li><a href="bolum_02.html#konu-11">11. Hiperparametre Araması ve Bütçe</a></li><li><a href="bolum_02.html#konu-12">12. K-Fold Çapraz Doğrulama</a></li></ul></li>
+<li class="katli"><a href="bolum_03.html">Nöron Modeli ve Algılayıcı</a><ul class="alt-liste"><li><a href="bolum_03.html#konu-1">1. Biyolojik Esin ve Soyutlama</a></li><li><a href="bolum_03.html#konu-2">2. Ağırlıklı Toplam, Sapma ve Aktivasyon</a></li><li><a href="bolum_03.html#konu-3">3. Algılayıcı ve Öğrenme Kuralı</a></li><li><a href="bolum_03.html#konu-4">4. Doğrusal Ayrılabilirlik</a></li><li><a href="bolum_03.html#konu-5">5. XOR ve Tek Katmanın Sınırı</a></li><li><a href="bolum_03.html#konu-6">6. Vektörleştirme ve Yığın İşleme</a></li><li><a href="bolum_03.html#konu-7">7. Modern Nöron: Bugün Ne Değişti?</a></li><li><a href="bolum_03.html#konu-8">8. Tek Nöronun İleri ve Geri Geçişi Elle</a></li><li><a href="bolum_03.html#konu-9">9. Öğrenme Oranının Tek Nöron Üzerindeki Etkisi</a></li><li><a href="bolum_03.html#konu-10">10. Vektörleştirmenin Ölçülebilir Kazancı</a></li></ul></li>
+<li class="katli"><a href="bolum_04.html">Çok Katmanlı Ağlar ve İleri Yayılım</a><ul class="alt-liste"><li><a href="bolum_04.html#konu-1">1. Katman Kavramı</a></li><li><a href="bolum_04.html#konu-2">2. Tam Bağlı Katman Matematiği</a></li><li><a href="bolum_04.html#konu-3">3. Tensörler ve Boyut Disiplini</a></li><li><a href="bolum_04.html#konu-4">4. İleri Yayılım Adım Adım</a></li><li><a href="bolum_04.html#konu-5">5. PyTorch&#x27;ta Model Kurma</a></li><li><a href="bolum_04.html#konu-6">6. Derinliğin Getirisi ve Maliyeti</a></li><li><a href="bolum_04.html#konu-7">7. Boyut Hatalarını Ayıklama</a></li><li><a href="bolum_04.html#konu-8">8. Tam Bağlı Katmanda FLOP ve Parametre Muhasebesi</a></li><li><a href="bolum_04.html#konu-9">9. Tek Katman İleri Geçişinin Elle Hesabı ve Doğrulanması</a></li><li><a href="bolum_04.html#konu-10">10. Yayınlama Kuralları ve Boyut Sözleşmeleri</a></li><li><a href="bolum_04.html#konu-11">11. Parametre, Tampon ve Alt Modül Ayrımı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Aktivasyon Fonksiyonları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Neden Doğrusal Olmayan Aktivasyon?</a></li><li><a href="#" data-kilit="1">2. Sigmoid ve Tanh</a></li><li><a href="#" data-kilit="1">3. ReLU ve Varyantları</a></li><li><a href="#" data-kilit="1">4. Softmax ve Sınıf Olasılıkları</a></li><li><a href="#" data-kilit="1">5. Aktivasyon Seçim Rehberi</a></li><li><a href="#" data-kilit="1">6. Doygunluk ve Kaybolan Gradyan</a></li><li><a href="#" data-kilit="1">7. Aktivasyonu Ölçmek</a></li><li><a href="#" data-kilit="1">8. Aktivasyon Türevleri Tablosu ve Sonlu Fark Denetimi</a></li><li><a href="#" data-kilit="1">9. GELU ve SiLU: Yumuşak Aktivasyonların Hesabı</a></li><li><a href="#" data-kilit="1">10. Softmax Jacobian&#x27;ı ve Sıcaklık Ölçeklemenin Gradyanı</a></li><li><a href="#" data-kilit="1">11. Yerinde ReLU ve Autograd Tuzağı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Kayıp Fonksiyonları ve Eğitim Döngüsü</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kayıp Fonksiyonunun İşi</a></li><li><a href="#" data-kilit="1">2. Regresyon Kayıpları</a></li><li><a href="#" data-kilit="1">3. Sınıflandırma Kayıpları</a></li><li><a href="#" data-kilit="1">4. Eğitim Döngüsü</a></li><li><a href="#" data-kilit="1">5. Eğri Okuma</a></li><li><a href="#" data-kilit="1">6. Erken Durdurma ve Denetim Noktaları</a></li><li><a href="#" data-kilit="1">7. Kaybı Yanlış Seçmek</a></li><li><a href="#" data-kilit="1">8. Kayıp Fonksiyonu Türevleri: MSE, BCE ve Cross-Entropy</a></li><li><a href="#" data-kilit="1">9. Mini-Yığın Boyutu Seçimi</a></li><li><a href="#" data-kilit="1">10. Dengesiz Veride Ağırlıklı Çapraz Entropi</a></li><li><a href="#" data-kilit="1">11. CrossEntropyLoss ve NLLLoss Tutarlılığı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Geri Yayılım ve Otomatik Türev</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hesaplama Grafiği</a></li><li><a href="#" data-kilit="1">2. Zincir Kuralı</a></li><li><a href="#" data-kilit="1">3. Yerel Türevler ve Düğüm Tasarımı</a></li><li><a href="#" data-kilit="1">4. PyTorch Autograd</a></li><li><a href="#" data-kilit="1">5. Bellek ve Grafik Yönetimi</a></li><li><a href="#" data-kilit="1">6. Kaybolan ve Patlayan Gradyan</a></li><li><a href="#" data-kilit="1">7. Geri Yayılımı Doğrulamak</a></li><li><a href="#" data-kilit="1">8. Katman Katman Gradyan Akışı Ölçümü</a></li><li><a href="#" data-kilit="1">9. Aktivasyon Denetim Noktalama ve Bellek</a></li><li><a href="#" data-kilit="1">10. AMP ve GradScaler&#x27;ın İç Hesabı</a></li><li><a href="#" data-kilit="1">11. İkinci Türev: Hessian-Vektör Çarpımı</a></li><li><a href="#" data-kilit="1">12. NaN Teşhisi ve Anomaly Detection</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Gradyan İnişi ve Optimizasyon</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Gradyan İnişi Ailesi</a></li><li><a href="#" data-kilit="1">2. Öğrenme Oranı</a></li><li><a href="#" data-kilit="1">3. Momentum ve Nesterov</a></li><li><a href="#" data-kilit="1">4. Uyarlanabilir Yöntemler: Adam ve AdamW</a></li><li><a href="#" data-kilit="1">5. Öğrenme Oranı Zamanlayıcıları</a></li><li><a href="#" data-kilit="1">6. Gradyan Kırpma ve Kararlılık</a></li><li><a href="#" data-kilit="1">7. Optimizasyonu Ölçmek</a></li><li><a href="#" data-kilit="1">8. Adam ve AdamW&#x27;nin İç Hesabı</a></li><li><a href="#" data-kilit="1">9. Kosinüs ve Isınma Zamanlayıcıları</a></li><li><a href="#" data-kilit="1">10. Gradyan Biriktirme</a></li><li><a href="#" data-kilit="1">11. Parametre Grupları ve Katmana Özel Öğrenme Oranı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Aşırı Öğrenme ve Düzenlileştirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Aşırı Öğrenmenin Belirtileri</a></li><li><a href="#" data-kilit="1">2. Ağırlık Cezası: L1, L2 ve Weight Decay</a></li><li><a href="#" data-kilit="1">3. Bırakma (Dropout)</a></li><li><a href="#" data-kilit="1">4. Veri Çoğaltma ve Gürültü</a></li><li><a href="#" data-kilit="1">5. Erken Durdurma ve Model Seçimi</a></li><li><a href="#" data-kilit="1">6. Etiket Gürültüsü ve Dayanıklılık</a></li><li><a href="#" data-kilit="1">7. Topluluk ve Çoklu Model</a></li><li><a href="#" data-kilit="1">8. Dropout ve Ters Ölçekleme</a></li><li><a href="#" data-kilit="1">9. L1 ve L2 Cezasının Gradyanı</a></li><li><a href="#" data-kilit="1">10. Etiket Yumuşatma ve Kayıp Ölçeği</a></li><li><a href="#" data-kilit="1">11. Dropout ve Çıkarım Modu Hatası</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Normalizasyon ve Başlatma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dağılım Kayması ve Derin Ağ Sorunu</a></li><li><a href="#" data-kilit="1">2. Yığın Normalizasyonu</a></li><li><a href="#" data-kilit="1">3. Katman, Grup ve Örnek Normalizasyonu</a></li><li><a href="#" data-kilit="1">4. Ağırlık Başlatma</a></li><li><a href="#" data-kilit="1">5. Artık Bağlantılar</a></li><li><a href="#" data-kilit="1">6. Normalizasyonun Yeri</a></li><li><a href="#" data-kilit="1">7. Kararlı Eğitim Kontrol Listesi</a></li><li><a href="#" data-kilit="1">8. Batch Norm İstatistikleri: Eğitim ve Çıkarım</a></li><li><a href="#" data-kilit="1">9. Xavier ve He Başlatma Formülü</a></li><li><a href="#" data-kilit="1">10. Artık Bağlantının Gradyan Etkisi</a></li><li><a href="#" data-kilit="1">11. Normalizasyonun Bellek ve Gecikme Maliyeti</a></li><li><a href="#" data-kilit="1">12. BatchNorm mu LayerNorm mu?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Veri Hazırlama ve Çoğaltma</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Veri Bölme Stratejileri</a></li><li><a href="#" data-kilit="1">2. Sınıf Dengesizliği</a></li><li><a href="#" data-kilit="1">3. Veri Çoğaltma Uygulaması</a></li><li><a href="#" data-kilit="1">4. Etiket Kalitesi ve Denetimi</a></li><li><a href="#" data-kilit="1">5. Veri Yükleme Hattı</a></li><li><a href="#" data-kilit="1">6. Ölçüt Seçimi ve Raporlama</a></li><li><a href="#" data-kilit="1">7. Mixup ve CutMix Veri Artırma</a></li><li><a href="#" data-kilit="1">8. Veri Sızıntısı ve Bölme Denetimi</a></li><li><a href="#" data-kilit="1">9. Ağırlıklı Örnekleme ve Etkin Örnek Sayısı</a></li><li><a href="#" data-kilit="1">10. Artırmanın Maliyeti: Çevrimdışı mı, Çevrimiçi mi?</a></li><li><a href="#" data-kilit="1">11. DataLoader&#x27;da num_workers ve pin_memory</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Evrişimli Sinir Ağları</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Evrişim Sezgisi</a></li><li><a href="#" data-kilit="1">2. Evrişim Matematiği</a></li><li><a href="#" data-kilit="1">3. Havuzlama ve Dolgu</a></li><li><a href="#" data-kilit="1">4. CNN Yığını</a></li><li><a href="#" data-kilit="1">5. Alıcı Alanı ve Derinlik</a></li><li><a href="#" data-kilit="1">6. PyTorch ile Eğitim</a></li><li><a href="#" data-kilit="1">7. Görselleştirme ve Hata Analizi</a></li><li><a href="#" data-kilit="1">8. Evrişimde Çıktı Boyutu ve Parametre Sayısı</a></li><li><a href="#" data-kilit="1">9. Evrişim FLOP ve Bellek Hesabı</a></li><li><a href="#" data-kilit="1">10. Alıcı Alan (Receptive Field) Formülü</a></li><li><a href="#" data-kilit="1">11. Transpose Evrişim ve Örneklem Büyütme</a></li><li><a href="#" data-kilit="1">12. Grad-CAM ile Karar Bölgesini Görselleştirme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">CNN Mimarileri ve Transfer Öğrenme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. LeNet&#x27;ten AlexNet&#x27;e</a></li><li><a href="#" data-kilit="1">2. VGG ve Tekrar Eden Bloklar</a></li><li><a href="#" data-kilit="1">3. Artık Ağlar ve Derinliğin Çözümü</a></li><li><a href="#" data-kilit="1">4. Verimli Mimariler</a></li><li><a href="#" data-kilit="1">5. Transfer Öğrenme</a></li><li><a href="#" data-kilit="1">6. İnce Ayar Stratejileri</a></li><li><a href="#" data-kilit="1">7. Alan Uyarlaması ve Dağıtım</a></li><li><a href="#" data-kilit="1">8. 1×1 ve Depthwise Evrişim</a></li><li><a href="#" data-kilit="1">9. Dilated (Atrous) Evrişim</a></li><li><a href="#" data-kilit="1">10. Gruplu Evrişim ve Kanal Karıştırma</a></li><li><a href="#" data-kilit="1">11. Ön Eğitimli Ağırlıklarda Normalleştirme Uyumu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Yinelemeli Ağlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sıralı Veri</a></li><li><a href="#" data-kilit="1">2. RNN Matematiği</a></li><li><a href="#" data-kilit="1">3. Kaybolan ve Patlayan Gradyan</a></li><li><a href="#" data-kilit="1">4. LSTM</a></li><li><a href="#" data-kilit="1">5. GRU</a></li><li><a href="#" data-kilit="1">6. Metin Sınıflandırma</a></li><li><a href="#" data-kilit="1">7. Ne Zaman RNN, Ne Zaman Transformer?</a></li><li><a href="#" data-kilit="1">8. LSTM Kapı Denklemleri Adım Adım</a></li><li><a href="#" data-kilit="1">9. GRU ve LSTM Karşılaştırması</a></li><li><a href="#" data-kilit="1">10. BPTT ve Kesilmiş Geri Yayılım</a></li><li><a href="#" data-kilit="1">11. Değişken Uzunluk: Dolgu, Maskeleme ve Paketleme</a></li><li><a href="#" data-kilit="1">12. Teacher Forcing ve Serbest Çalışma Farkı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dikkat ve Transformer</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dikkat Nedir?</a></li><li><a href="#" data-kilit="1">2. Ölçekli Nokta Çarpım Dikkati</a></li><li><a href="#" data-kilit="1">3. Çok Başlı Dikkat</a></li><li><a href="#" data-kilit="1">4. Transformer Bloğu</a></li><li><a href="#" data-kilit="1">5. Konum Kodlaması</a></li><li><a href="#" data-kilit="1">6. Transformer&#x27;ı Sıfırdan Kurmak</a></li><li><a href="#" data-kilit="1">7. Dikkati Yorumlamak</a></li><li><a href="#" data-kilit="1">8. Dikkat Matrisini Elle Hesaplamak</a></li><li><a href="#" data-kilit="1">9. Çok Başlı Bölme, RoPE ve RMSNorm</a></li><li><a href="#" data-kilit="1">10. Transformer&#x27;ın Parametre ve FLOP Bütçesi</a></li><li><a href="#" data-kilit="1">11. Nedensel Maske ve Sızıntı Önleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Büyük Dil Modelleri ve İstem Mühendisliği</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dil Modeli Nasıl Çalışır?</a></li><li><a href="#" data-kilit="1">2. Üretim Stratejileri</a></li><li><a href="#" data-kilit="1">3. İstem Mühendisliği</a></li><li><a href="#" data-kilit="1">4. Erişim Destekli Üretim (RAG)</a></li><li><a href="#" data-kilit="1">5. Doğrulama ve Halüsinasyon</a></li><li><a href="#" data-kilit="1">6. Kurumsal Kullanım ve Sınırlar</a></li><li><a href="#" data-kilit="1">7. KV Önbelleği ve Üretim Gecikmesi</a></li><li><a href="#" data-kilit="1">8. Model Sıkıştırma: Budama, Niceleme ve Distilasyon</a></li><li><a href="#" data-kilit="1">9. Belirteç Bütçesi ve Bağlam Penceresi Maliyeti</a></li><li><a href="#" data-kilit="1">10. Türkçe Belirteçleştirme ve Bağlam Maliyeti</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Otokodlayıcılar ve Üretken Modeller</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Otokodlayıcı Nedir?</a></li><li><a href="#" data-kilit="1">2. Otokodlayıcı Eğitimi</a></li><li><a href="#" data-kilit="1">3. Gürültü Giderme ve Seyrek Kodlama</a></li><li><a href="#" data-kilit="1">4. Değişkensel Otokodlayıcı (VAE)</a></li><li><a href="#" data-kilit="1">5. Çekişmeli Üretici Ağlar</a></li><li><a href="#" data-kilit="1">6. GAN Eğitim Zorlukları</a></li><li><a href="#" data-kilit="1">7. Difüzyon Modellerine Kısa Bakış</a></li><li><a href="#" data-kilit="1">8. Anormallik Tespiti Uygulaması</a></li><li><a href="#" data-kilit="1">9. VAE Kaybı: ELBO&#x27;nun Türetimi</a></li><li><a href="#" data-kilit="1">10. Difüzyonda İleri Süreç ve Örnekleme</a></li><li><a href="#" data-kilit="1">11. VAE&#x27;de Posterior Çökmesi ve β-VAE</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Pekiştirmeli Öğrenme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ajan ve Ortam</a></li><li><a href="#" data-kilit="1">2. Getiri ve İndirim Çarpanı</a></li><li><a href="#" data-kilit="1">3. Değer Fonksiyonları</a></li><li><a href="#" data-kilit="1">4. Q-Öğrenme</a></li><li><a href="#" data-kilit="1">5. Derin Q Ağı (DQN)</a></li><li><a href="#" data-kilit="1">6. Keşif ve Sömürü</a></li><li><a href="#" data-kilit="1">7. Politika Gradyanı ve Uygulama Alanları</a></li><li><a href="#" data-kilit="1">8. Hedef Ağ ve Deneyim Tekrarı</a></li><li><a href="#" data-kilit="1">9. PPO: Kırpılmış Amaç ve GAE</a></li><li><a href="#" data-kilit="1">10. Ödül Ölçekleme ve Normalleştirme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Değerlendirme, Yorumlanabilirlik ve Etik</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ölçütler ve Karışıklık Matrisi</a></li><li><a href="#" data-kilit="1">2. ROC, PR ve Kalibrasyon</a></li><li><a href="#" data-kilit="1">3. Belirginlik ve Dikkat Haritaları</a></li><li><a href="#" data-kilit="1">4. Yanlılık ve Adalet</a></li><li><a href="#" data-kilit="1">5. Etik ve Sorumluluk</a></li><li><a href="#" data-kilit="1">6. İzleme ve Veri Kayması</a></li><li><a href="#" data-kilit="1">7. PSI ve KL ile Dağılım Kayması Ölçümü</a></li><li><a href="#" data-kilit="1">8. Üretim İzleme Panosu ve Alarm Eşikleri</a></li><li><a href="#" data-kilit="1">9. Kalibrasyon Hatası (ECE) ve Sıcaklık Ölçekleme</a></li><li><a href="#" data-kilit="1">10. Gölge Dağıtım ve A/B Karşılaştırması</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Uçtan Uca Proje</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Tanımı</a></li><li><a href="#" data-kilit="1">2. Veri Hattı</a></li><li><a href="#" data-kilit="1">3. Model ve Eğitim</a></li><li><a href="#" data-kilit="1">4. Eğitim Döngüsü ve Kayıt</a></li><li><a href="#" data-kilit="1">5. Değerlendirme ve Hata Analizi</a></li><li><a href="#" data-kilit="1">6. Servis Katmanı</a></li><li><a href="#" data-kilit="1">7. Test, Yayın ve Teslim</a></li><li><a href="#" data-kilit="1">8. Kapanış: Öğrendikleriniz</a></li><li><a href="#" data-kilit="1">9. ONNX ile Dışa Aktarma ve Doğrulama</a></li><li><a href="#" data-kilit="1">10. Çıkarım Gecikmesi ve Gecikme Bütçesi</a></li><li><a href="#" data-kilit="1">11. Model Kartı ve Sürüm Kaydı</a></li><li><a href="#" data-kilit="1">12. Tekrarlanabilirlik: Tohum, Determinizm ve Ortam</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Derin Öğrenme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

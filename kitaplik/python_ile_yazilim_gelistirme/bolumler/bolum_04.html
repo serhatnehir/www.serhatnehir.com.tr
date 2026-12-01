@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bölüm 4 — Python ile Yazılım Geliştirme | Serhat Nehir</title>
-<meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../../ortak/style.css?v=20261130">
-<script src="../../ortak/tema.js?v=20261130" defer></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 4 — Veri Yapıları | Python ile Yazılım Geliştirme</title>
+<meta name="description" content="Liste, demet ve kümeyi, sözlüğü, koleksiyon araçlarını, kavramaları ve kopyalamayı inceliyoruz."/>
+<meta name="author" content="Python ile Yazılım Geliştirme"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
 <link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
 </head>
-<body>
+<body data-epub="../indir/python_ile_yazilim_gelistirme.epub" data-pdf="../indir/python_ile_yazilim_gelistirme.pdf">
 <header class="site-header">
 <div class="site-header__ic">
-<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
 </div>
 </header>
+
 <nav class="ekmek" aria-label="Ekmek kırıntısı">
 <ol>
 <li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
@@ -23,8 +26,1202 @@
 <li aria-current="page">Bölüm 4</li>
 </ol>
 </nav>
+
 <div class="duzen">
-<main class="icerik" id="icerik"></main>
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 4 / 20</p>
+<h1>Veri Yapıları</h1>
+<p class="bolum-baslik__ozet">Liste, demet ve kümeyi, sözlüğü, koleksiyon araçlarını, kavramaları ve kopyalamayı inceliyoruz.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>İhtiyaca uygun koleksiyonu seçebilecek,</li>
+<li>Sözlükte güvenli erişim ve dolaşma yapabilecek,</li>
+<li>Standart kütüphane araçlarını kullanabilecek,</li>
+<li>Kavrama ile döngüyü sadeleştirebilecek,</li>
+<li>Sığ ve derin kopya farkını yönetebilecek,</li>
+<li>Probleme uygun veri modelini seçebilecek.</li>
+</ul>
 </div>
+
+<section id="konu-1">
+<h2>1. Liste, Demet, Küme</h2>
+
+<p>Üç koleksiyon farklı ihtiyaçlara cevap verir: sıra, değişmezlik ve benzersizlik. <a href="../dipnotlar.html#dn-13" class="footnote-ref" id="ref-dn-13">[13]</a></p>
+<figure id="sekil-4-1">
+<img src="../gorseller/sekil_4_1.svg" alt="Liste, demet ve küme." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.1.</strong> Üç temel koleksiyonun özellikleri.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">koleksiyon.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>liste = [<span class="num">3</span>, <span class="num">1</span>, <span class="num">2</span>]
+demet = (<span class="num">3</span>, <span class="num">1</span>, <span class="num">2</span>)
+kume = {<span class="num">3</span>, <span class="num">1</span>, <span class="num">2</span>}
+
+<span class="fn">print</span>(liste[<span class="num">0</span>], demet[<span class="num">0</span>])
+<span class="fn">print</span>(<span class="num">2</span> <span class="kw">in</span> liste)      <span class="com"># O(n)</span>
+<span class="fn">print</span>(<span class="num">2</span> <span class="kw">in</span> kume)       <span class="com"># O(1)</span></code></pre>
+</div>
+</div>
+<h3>Üyelik testi</h3>
+<p>Listede arama doğrusaldır; kümede ortalama sabittir. Sık üyelik kontrolü yapıyorsanız küme
+kullanın.</p>
+
+</section>
+
+<section id="konu-2">
+<h2>2. Sözlük</h2>
+
+<p>Sözlük, anahtar–değer eşlemesidir. Anahtar karma edilebilir (değiştirilemez) olmalıdır. <a href="../dipnotlar.html#dn-14" class="footnote-ref" id="ref-dn-14">[14]</a></p>
+<figure id="sekil-4-2">
+<img src="../gorseller/sekil_4_2.svg" alt="Sözlük kullanımı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.2.</strong> Erişim, güvenli get ve anahtar kuralları.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sozluk.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>kisi = {<span class="str">"ad"</span>: <span class="str">"Ali"</span>, <span class="str">"yas"</span>: <span class="num">34</span>}
+
+<span class="fn">print</span>(kisi.<span class="fn">get</span>(<span class="str">"ad"</span>))
+<span class="fn">print</span>(kisi.<span class="fn">get</span>(<span class="str">"meslek"</span>, <span class="str">"-"</span>))
+kisi.<span class="fn">setdefault</span>(<span class="str">"sehir"</span>, <span class="str">"Ankara"</span>)
+
+<span class="kontrol">for</span> anahtar, deger <span class="kw">in</span> kisi.<span class="fn">items</span>():
+    <span class="fn">print</span>(anahtar, deger)</code></pre>
+</div>
+</div>
+<h3>KeyError</h3>
+<p>Köşeli parantez erişimi, anahtar yoksa hata fırlatır. Varlığından emin değilseniz
+<code>get</code> kullanın.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Döngü sırasında sözlüğü değiştirmek <code>RuntimeError</code> üretir. Değişiklik gerekiyorsa
+<code>list(kisi.items())</code> üzerinde dolaşın veya yeni sözlük kurun.</p>
+</div>
+
+</section>
+
+<section id="konu-3">
+<h2>3. Koleksiyon Araçları</h2>
+
+<p>Standart kütüphane, çoğu veri yapısı ihtiyacını karşılar; üçüncü parti paket gerekmez. <a href="../dipnotlar.html#dn-15" class="footnote-ref" id="ref-dn-15">[15]</a></p>
+<figure id="sekil-4-3">
+<img src="../gorseller/sekil_4_3.svg" alt="Standart koleksiyon araçları." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.3.</strong> Altı araç ve tipik kullanım alanları.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">araclar.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="kontrol">from</span> collections <span class="kontrol">import</span> Counter, defaultdict, deque, namedtuple
+
+<span class="fn">print</span>(<span class="fn">Counter</span>(<span class="str">"merhaba"</span>).<span class="fn">most_common</span>(<span class="num">3</span>))
+
+gruplar = <span class="fn">defaultdict</span>(<span class="type">list</span>)
+gruplar[<span class="str">"a"</span>].<span class="fn">append</span>(<span class="num">1</span>)
+
+kuyruk = <span class="fn">deque</span>([<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>])
+kuyruk.<span class="fn">popleft</span>()
+
+Nokta = <span class="fn">namedtuple</span>(<span class="str">"Nokta"</span>, <span class="str">"x y"</span>)</code></pre>
+</div>
+</div>
+<h3>Ne zaman?</h3>
+<p>Sayım için <code>Counter</code>, gruplama için <code>defaultdict</code>, iki uçlu işlem için
+<code>deque</code>, küçük kayıtlar için <code>namedtuple</code>.</p>
+
+</section>
+
+<section id="konu-4">
+<h2>4. Kavrama (comprehension)</h2>
+
+<p>Liste, sözlük ve küme kavramaları, döngü ve koşulu tek satırda birleştirir. <a href="../dipnotlar.html#dn-16" class="footnote-ref" id="ref-dn-16">[16]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kavrama.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>kareler = [x * x <span class="kontrol">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>)]
+ciftler = [x <span class="kontrol">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>) <span class="kontrol">if</span> x % <span class="num">2</span> == <span class="num">0</span>]
+sozluk = {x: x * x <span class="kontrol">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>)}
+kume = {x % <span class="num">3</span> <span class="kontrol">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="num">10</span>)}
+
+<span class="com"># iç içe</span>
+matris = [[i * j <span class="kontrol">for</span> j <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>)] <span class="kontrol">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>)]</code></pre>
+</div>
+</div>
+<h3>Okunabilirlik sınırı</h3>
+<p>İç içe iki seviyeden fazlası okunmaz. Karmaşık mantıkta normal döngü daha iyidir.</p>
+
+</section>
+
+<section id="konu-5">
+<h2>5. Kopyalama</h2>
+
+<p>Sığ kopya, iç nesneleri paylaşır. Derin kopya, tüm yapıyı çoğaltır.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kopyalama.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="kontrol">import</span> copy
+
+ic = [[<span class="num">1</span>, <span class="num">2</span>], [<span class="num">3</span>, <span class="num">4</span>]]
+sig = ic.<span class="fn">copy</span>()
+derin = copy.<span class="fn">deepcopy</span>(ic)
+
+sig[<span class="num">0</span>].<span class="fn">append</span>(<span class="num">9</span>)
+<span class="fn">print</span>(ic)        <span class="com"># [[1, 2, 9], [3, 4]] — etkilendi</span>
+
+derin[<span class="num">0</span>].<span class="fn">append</span>(<span class="num">7</span>)
+<span class="fn">print</span>(ic)        <span class="com"># değişmedi</span></code></pre>
+</div>
+</div>
+<h3>Ne zaman derin?</h3>
+<p>İç içe yapıları bağımsız değiştirecekseniz derin kopya gerekir. Büyük yapıda derin kopya pahalıdır;
+değişmez veri (immutable) tasarımı bu maliyeti kaldırır.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Fonksiyona liste geçirirken kopyalamak, yan etkiyi önler ama belleği artırır. Alternatif: fonksiyon
+girdiyi değiştirmesin, yeni bir nesne döndürsün.</p>
+</div>
+
+</section>
+
+<section id="konu-6">
+<h2>6. Veri Modelleme</h2>
+
+<p>Doğru veri yapısı, kodu kısaltır ve hatayı azaltır. Sözlük mü, sınıf mı, demet mi?</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">model.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>Kayıt sayısı az, alanlar sabit   → namedtuple / dataclass
+Alanlar değişken, <span class="num">JSON</span> benzeri   → <span class="fn">dict</span>
+Sıra önemli, tekrar var          → <span class="fn">list</span>
+Benzersizlik ve üyelik önemli    → <span class="fn">set</span>
+Anahtar–değer eşlemesi           → <span class="fn">dict</span></code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Stok takibi</p>
+<p>Küçük bir mağaza, stok listesini listelerin listesi olarak tutuyordu:
+<code>[["kalem", 12], ["defter", 5]]</code>. Ürün güncellemesi her seferinde tüm listeyi tarıyordu.</p>
+<p>Geliştirici <strong>Kerem Şahin</strong> yapıyı sözlüğe çevirdi: <code>{"kalem": 12}</code>.
+Güncelleme ve sorgu O(1) oldu.</p>
+<p>Ayrıca ürün bilgilerini <code>dataclass</code> ile modelledi; alan adları okunur hâle geldi.</p>
+<p><strong>Sonuç:</strong> Stok güncelleme 900 ms'den 3 ms'ye indi (12.000 ürün). Kerem'in notu:
+“Doğru veri yapısı, en hızlı optimizasyondur.”</p>
+</div>
+
+</section>
+
+<section id="konu-7">
+<h2>7. Karma Tablosu: Sözlük ve Kümenin Arkasındaki Mekanizma</h2>
+
+<p>Sözlük ve küme, Python'un en çok kullanılan ve en hızlı veri yapılarıdır. Ortalama arama
+maliyetleri eleman sayısından bağımsızdır; bir milyon kayıtlı sözlükte de üç kayıtlı sözlükte de
+tek bir anahtar araması benzer sürede tamamlanır. Bu başarının arkasında karma tablosu (hash table)
+vardır. Mekanizmayı bilmek, neden bazı anahtarların kabul edilmediğini ve neden bazı nesnelerin
+beklenmedik biçimde “kaybolduğunu” açıklar.</p>
+
+<h3>Özet değeri ve kova yerleşimi</h3>
+
+<p>Bir anahtar sözlüğe eklendiğinde Python önce `hash()` çağrısıyla bir tamsayı üretir, sonra bu
+tamsayıyı tablodaki kova sayısına göre indirger. Aynı kovaya düşen iki anahtar “çakışma” yaşar;
+Python bu durumda kovadaki diğer girişleri sırayla karşılaştırır. Çakışma sayısı arttıkça arama
+yavaşlar, bu yüzden tablo doluluk oranı belirli bir eşiği geçtiğinde yeniden boyutlandırılır.
+Yeniden boyutlandırma tüm anahtarların yeniden yerleştirilmesi demektir ve maliyetlidir.</p>
+
+<p>Python 3.6'dan beri sözlükler ekleme sırasını korur. Bu bir sözleşmedir, uygulama ayrıntısı
+değil. Sıra korunur çünkü tablo girişleri ayrı bir dizide tutulur ve indeks dizisi yalnızca
+konumları saklar. Bu tasarım hem bellek tasarrufu sağlar hem de iterasyonun ekleme sırasını
+izlemesine imkân verir. `set` için böyle bir garanti yoktur; küme üzerinde dolaşma sırası
+tanımsızdır.</p>
+
+<div class="kod-blok" id="b04_hash_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hash.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="fn">print</span>(<span class="fn">hash</span>(<span class="str">"siparis"</span>))
+<span class="fn">print</span>(<span class="fn">hash</span>((<span class="num">1</span>, <span class="num">2</span>)))
+
+sozluk = {<span class="str">"a"</span>: <span class="num">1</span>, <span class="str">"b"</span>: <span class="num">2</span>}
+sozluk[<span class="str">"c"</span>] = <span class="num">3</span>
+<span class="fn">print</span>(<span class="fn">list</span>(sozluk))
+
+<span class="kontrol">try</span>:
+    sozluk[[<span class="num">1</span>, <span class="num">2</span>]] = <span class="num">4</span>
+<span class="kontrol">except</span> <span class="type">TypeError</span> <span class="kw">as</span> hata:
+    <span class="fn">print</span>(<span class="type">type</span>(hata).__name__)
+
+<span class="fn">print</span>(<span class="fn">len</span>({<span class="str">"a"</span>, <span class="str">"a"</span>, <span class="str">"b"</span>}))</code></pre>
+</div>
+</div>
+
+<p>Çıktı, `hash` değerleri için makineye göre değişen iki tamsayı, ardından `['a', 'b', 'c']`,
+`TypeError` ve `2` verir. Liste anahtar olarak kullanılamaz çünkü değiştirilebilir; hash değeri
+değişirse kayıt bulunamaz. Demet, metin, sayı ve `frozenset` değiştirilemez oldukları için anahtar
+olabilir. Kural şudur: bir nesne anahtar olacaksa yaşamı boyunca hash değeri sabit kalmalıdır.</p>
+
+<h3>__eq__ ve __hash__ sözleşmesi</h3>
+
+<p>Kendi sınıfınızı sözlük anahtarı yapacaksanız iki metodu birlikte tanımlamalısınız. Eşit kabul
+edilen iki nesnenin hash değerleri de eşit olmalıdır; aksi hâlde sözlük aynı anahtarı iki farklı
+kova altında saklar ve arama başarısız olur. `__eq__` tanımlayıp `__hash__` tanımlamamak, sınıfı
+“hash edilemez” yapar; Python bunu bilinçli olarak yapar çünkü varsayılan hash kimliğe dayanır ve
+eşitlikle çelişir.</p>
+
+<div class="kod-blok" id="b04_nokta_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">nokta.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="kontrol">class</span> <span class="type">Nokta</span>:
+    <span class="kontrol">def</span> <span class="fn">__init__</span>(self, x, y):
+        self.x, self.y = x, y
+
+    <span class="kontrol">def</span> <span class="fn">__eq__</span>(self, diger):
+        <span class="kontrol">return</span> <span class="fn">isinstance</span>(diger, Nokta) <span class="kw">and</span> (self.x, self.y) == (diger.x, diger.y)
+
+    <span class="kontrol">def</span> <span class="fn">__hash__</span>(self):
+        <span class="kontrol">return</span> <span class="fn">hash</span>((self.x, self.y))
+
+<span class="fn">print</span>(<span class="fn">Nokta</span>(<span class="num">1</span>, <span class="num">2</span>) == <span class="fn">Nokta</span>(<span class="num">1</span>, <span class="num">2</span>))
+<span class="fn">print</span>(<span class="fn">len</span>({<span class="fn">Nokta</span>(<span class="num">1</span>, <span class="num">2</span>), <span class="fn">Nokta</span>(<span class="num">1</span>, <span class="num">2</span>)}))
+<span class="fn">print</span>(<span class="fn">len</span>({<span class="fn">Nokta</span>(<span class="num">1</span>, <span class="num">2</span>), <span class="fn">Nokta</span>(<span class="num">1</span>, <span class="num">3</span>)}))</code></pre>
+</div>
+</div>
+
+<p>Çıktı `True`, `1` ve `2` olur. İki eşit nokta kümede tek eleman sayılır; farklı y koordinatı
+ikinci elemanı ayrı tutar. `dataclass(frozen=True)` kullanırsanız bu iki metot sizin için üretilir
+ve sınıf güvenli biçimde anahtar olur. Değiştirilebilir bir dataclass ise varsayılan olarak hash
+edilemez; bu doğru bir tercihtir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Sözlüğü dolaşırken ekleme veya silme yapmak: `for k in s: del s[k]` çalışma anında
+`RuntimeError: dictionary changed size during iteration` verir. Çözüm, `list(s)` veya `list(s.items())`
+ile anlık bir kopya üzerinde dolaşmaktır. Silinecek anahtarları önce toplayıp sonra silmek de
+geçerlidir.</p>
+</div>
+
+<h3>Kontrol listesi</h3>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Karma tablosu denetimi</p>
+<p>Anahtar değiştirilemez mi? · `__eq__` varsa `__hash__` de var mı? · Eşit nesnelerin hashleri eşit
+mi? · Dolaşırken yapı değiştiriliyor mu? · Küme sırasına güveniliyor mu? · Çok büyük anahtarlarda
+hash maliyeti ölçüldü mü?</p>
+</div>
+
+</section>
+
+<section id="konu-8">
+<h2>8. collections: Sözlük ve Dizilerin Uzmanlaşmış Araçları</h2>
+
+<p>`collections` modülü, günlük işlerde elle yazılan kalıpları hazır ve hızlı sınıflara dönüştürür.
+`defaultdict` eksik anahtar sorununu, `Counter` sayma işini, `deque` iki uçlu kuyruğu, `ChainMap`
+katmanlı yapılandırmayı çözer. Bu araçları bilmemek, aynı işi daha uzun ve daha yavaş kodla
+yapmaya yol açar. Bu bölümde her aracın hangi sorunu çözdüğünü ve ne zaman tercih edileceğini
+inceliyoruz.</p>
+
+<h3>defaultdict ve Counter</h3>
+
+<p>`defaultdict`, eksik anahtar erişiminde `KeyError` vermek yerine bir fabrika fonksiyonunu
+çağırıp varsayılan değeri üretir ve sözlüğe ekler. `list` fabrikası gruplama için, `int` sayma için,
+`set` benzersiz toplama için kullanılır. Bu davranışın bir yan etkisi vardır: yalnızca “var mı”
+diye bakmak bile anahtarı oluşturur; bu yüzden salt okuma amaçlı kontrollerde `in` veya `get`
+tercih edilmelidir.</p>
+
+<div class="kod-blok" id="b04_koleksiyon_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">koleksiyon.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="kw">from</span> collections <span class="kw">import</span> Counter, defaultdict, deque, ChainMap
+
+kayitlar = [<span class="str">"hata"</span>, <span class="str">"bilgi"</span>, <span class="str">"hata"</span>, <span class="str">"uyari"</span>]
+<span class="fn">print</span>(<span class="fn">Counter</span>(kayitlar).<span class="fn">most_common</span>(<span class="num">2</span>))
+
+gruplar = <span class="fn">defaultdict</span>(<span class="type">list</span>)
+<span class="kontrol">for</span> i, k <span class="kw">in</span> <span class="fn">enumerate</span>(kayitlar):
+    gruplar[k].<span class="fn">append</span>(i)
+<span class="fn">print</span>(<span class="fn">dict</span>(gruplar))
+
+kuyruk = <span class="fn">deque</span>([<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>], maxlen=<span class="num">3</span>)
+kuyruk.<span class="fn">append</span>(<span class="num">4</span>)
+<span class="fn">print</span>(<span class="fn">list</span>(kuyruk))
+
+ayar = <span class="fn">ChainMap</span>({<span class="str">"a"</span>: <span class="num">1</span>}, {<span class="str">"a"</span>: <span class="num">2</span>, <span class="str">"b"</span>: <span class="num">3</span>})
+<span class="fn">print</span>(ayar[<span class="str">"a"</span>], ayar[<span class="str">"b"</span>])</code></pre>
+</div>
+</div>
+
+<p>Çıktı sırasıyla `[('hata', 2), ('bilgi', 1)]`, `{'hata': [0, 2], 'bilgi': [1], 'uyari': [3]}`,
+`[2, 3, 4]` ve `1 3` olur. `Counter.most_common` eşit sayılarda ekleme sırasını korur; bu,
+raporlarda kararlı çıktı üretmek için önemlidir. `deque(maxlen=3)` dolduğunda soldaki elemanı
+otomatik atar; son N kaydı tutan günlük tamponları için idealdir.</p>
+
+<p>`ChainMap`, birden çok sözlüğü tek bir görünüm altında birleştirir; arama sırayla yapılır.
+Komut satırı argümanları, ortam değişkenleri ve varsayılan ayarlar bu sırayla katmanlanabilir.
+Yazma işlemi yalnızca ilk sözlüğe gider; bu da “geçersiz kılma” semantiğini doğal biçimde sağlar.</p>
+
+<h3>deque, namedtuple ve OrderedDict</h3>
+
+<p>`deque`, baştan ve sondan ekleme/çıkarma işlemlerini sabit zamanda yapar. Liste ise baştan
+eklemede tüm elemanları kaydırır; binlerce elemanlı bir kuyrukta bu maliyet birikir. BFS
+gezinmesi, iş kuyruğu ve son N öğe tamponu `deque` için tipik kullanım alanlarıdır.</p>
+
+<p>`namedtuple`, alanları adlandırılmış bir demet üretir. Konumsal erişim korunur, ayrıca
+`kisi.ad` gibi okunabilir erişim eklenir. Bellek açısından sözlükten çok daha verimlidir ve
+değiştirilemez olduğu için güvenlidir. Yeni kodda `typing.NamedTuple` veya `dataclass(frozen=True)`
+daha çok tip bilgisi verir; namedtuple ise hâlâ hızlı ve hafif bir seçenektir.</p>
+
+<div class="kod-blok" id="b04_namedtuple_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kayit.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">from</span> collections <span class="kw">import</span> namedtuple
+
+Kisi = <span class="fn">namedtuple</span>(<span class="str">"Kisi"</span>, <span class="str">"ad yas"</span>)
+k = <span class="fn">Kisi</span>(<span class="str">"Ayse"</span>, <span class="num">32</span>)
+
+<span class="fn">print</span>(k.ad, k[<span class="num">1</span>])
+<span class="fn">print</span>(k._asdict())
+<span class="fn">print</span>(k._replace(yas=<span class="num">33</span>))</code></pre>
+</div>
+</div>
+
+<p>Çıktı `Ayse 32`, `{'ad': 'Ayse', 'yas': 32}` ve `Kisi(ad='Ayse', yas=33)` olur. `_replace`
+yeni bir nesne döndürür; orijinal değişmez. Alt çizgiyle başlayan bu yardımcılar özeldir ama
+belgelenmiş API'nin parçasıdır. `OrderedDict` ise Python 3.7 öncesinde sıra garantisi için
+kullanılırdı; bugün normal sözlük aynı garantiyi verir. Yalnızca `move_to_end` gibi ek metotlar
+gerektiğinde tercih edilir.</p>
+
+<h3>Doğru aracı seçmek</h3>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Koleksiyon seçimi</caption>
+<thead><tr><th>İhtiyaç</th><th>Araç</th><th>Maliyet</th></tr></thead>
+<tbody>
+<tr><td>Sayım</td><td>Counter</td><td>O(n)</td></tr>
+<tr><td>Gruplama</td><td>defaultdict(list)</td><td>O(n)</td></tr>
+<tr><td>İki uçlu kuyruk</td><td>deque</td><td>Uçlarda O(1)</td></tr>
+<tr><td>Katmanlı ayar</td><td>ChainMap</td><td>Arama katman sayısına bağlı</td></tr>
+<tr><td>Adlandırılmış kayıt</td><td>namedtuple</td><td>Demet kadar hafif</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Günlük özeti</p>
+<p>Kayseri'de bir çağrı merkezi, günlük 240 bin satırlık işlem günlüğünü Excel'de sayıyordu.
+Sayım işi iki saat sürüyor, dosya açılırken bellek yetmiyordu.</p>
+<p><strong>Emre Şahin</strong> satırları akış hâlinde okuyup `Counter` ile saydı, `defaultdict(list)`
+ile hata kodlarını grupladı. Dosya hiç belleğe alınmadı; her satır okunduğu anda işlendi.</p>
+<p><strong>Sonuç:</strong> Süre iki saatten 11 saniyeye indi, bellek kullanımı 3,2 GB'tan 90 MB'a
+düştü. Araç aynı gün içinde cron görevine bağlandı.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>`Counter` nesneleri birbiriyle toplanıp çıkarılabilir: `gunluk = dun + bugun`. Negatif sayımlar
+varsayılan olarak korunur; sıfırlamak için `+gunluk` yazın. Bu kısayol, günlük fark raporlarını
+tek satırda üretir.</p>
+</div>
+
+</section>
+
+<section id="konu-9">
+<h2>9. Sıralama: Anahtar Fonksiyonu, Kararlılık ve Çok Ölçüt</h2>
+
+<p>Sıralama, veri işlemenin en sık yapılan işlemlerinden biridir ve yanlış kurulduğunda sessizce
+yanlış sonuç üretir. Python'un `sorted` fonksiyonu kararlıdır: eşit anahtarlı elemanların önceki
+sırası korunur. Bu özellik, çok ölçütlü sıralamayı tek geçişte kurmayı mümkün kılar. Bu bölümde
+anahtar fonksiyonlarını, kararlılığın nasıl kullanılacağını ve `None` içeren verilerde dikkat
+edilmesi gerekenleri inceliyoruz.</p>
+
+<h3>key parametresi</h3>
+
+<p>`sorted(liste)` elemanları doğal sırasına göre dizer; sayılar büyüklüğe, metinler kod noktasına
+göre. Kendi ölçütünüzü vermek için `key` parametresi kullanılır: her eleman için bir anahtar
+üretilir ve karşılaştırma bu anahtarlar üzerinden yapılır. Anahtar fonksiyonu her eleman için bir
+kez çağrılır; bu yüzden `cmp` tarzı karşılaştırmalardan daha verimlidir.</p>
+
+<div class="kod-blok" id="b04_siralama_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">siralama.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kw">from</span> operator <span class="kw">import</span> itemgetter
+
+kisiler = [(<span class="str">"Ayse"</span>, <span class="num">32</span>), (<span class="str">"Mehmet"</span>, <span class="num">27</span>), (<span class="str">"Zeynep"</span>, <span class="num">32</span>)]
+<span class="fn">print</span>(<span class="fn">sorted</span>(kisiler, key=itemgetter(<span class="num">1</span>, <span class="num">0</span>)))
+<span class="fn">print</span>(<span class="fn">sorted</span>(kisiler, key=<span class="kw">lambda</span> k: (-k[<span class="num">1</span>], k[<span class="num">0</span>])))
+
+sayilar = [<span class="num">3</span>, <span class="num">1</span>, <span class="num">2</span>]
+<span class="fn">print</span>(<span class="fn">sorted</span>(sayilar), sayilar)
+sayilar.<span class="fn">sort</span>(reverse=<span class="kw">True</span>)
+<span class="fn">print</span>(sayilar)</code></pre>
+</div>
+</div>
+
+<p>Çıktı: `[('Mehmet', 27), ('Ayse', 32), ('Zeynep', 32)]`, sonra yaşa göre azalan ve ada göre
+artan sıra, sonra `[1, 2, 3] [3, 1, 2]` ve `[3, 2, 1]`. `sorted` yeni bir liste döndürür,
+`list.sort` yerinde sıralar ve `None` döndürür. Bu yüzden `x = liste.sort()` yazmak `x`'i `None`
+yapar; en sık yapılan hatalardan biridir.</p>
+
+<p>`itemgetter(1, 0)` demetlerde ikinci, sonra birinci alanı anahtar yapar. Aynı işi `lambda`
+ile yazmak mümkündür ama `itemgetter` daha hızlıdır ve niyeti daha açık ifade eder. Sözlüklerde
+`itemgetter("soyad", "ad")` doğrudan çalışır; sınıf nesnelerinde `attrgetter` kullanılır.</p>
+
+<h3>Kararlılık ve iki geçişli sıralama</h3>
+
+<p>Kararlılık, eşit anahtarların göreli sırasının değişmemesi demektir. Bu özellik sayesinde çok
+ölçütlü sıralamayı tek bir karmaşık anahtarla değil, art arda iki sıralamayla kurabilirsiniz:
+önce ikincil ölçüte göre, sonra birincil ölçüte göre sıralayın. İkinci sıralama birincil ölçütte
+eşit olanların önceki (yani ikincil ölçüte göre) sırasını korur.</p>
+
+<div class="kod-blok" id="b04_kararlilik_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kararlilik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code>kayitlar = [(<span class="str">"A"</span>, <span class="num">2</span>), (<span class="str">"B"</span>, <span class="num">1</span>), (<span class="str">"C"</span>, <span class="num">2</span>), (<span class="str">"D"</span>, <span class="num">1</span>)]
+ad_sirali = <span class="fn">sorted</span>(kayitlar, key=<span class="kw">lambda</span> k: k[<span class="num">0</span>])
+oncelik = <span class="fn">sorted</span>(ad_sirali, key=<span class="kw">lambda</span> k: k[<span class="num">1</span>])
+
+<span class="fn">print</span>(ad_sirali)
+<span class="fn">print</span>(oncelik)</code></pre>
+</div>
+</div>
+
+<p>İlk çıktı ada göre `A, B, C, D`; ikinci çıktı önceliğe göre `B, D, A, C` olur. Önceliği 1 olan
+iki kayıt ada göre `B` ve `D` sırasını korumuştur. Tek geçişte aynı sonucu almak için
+`key=lambda k: (k[1], k[0])` yazılabilir; ancak ölçüt sayısı arttıkça iki geçişli yöntem daha
+okunabilir kalır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Sıralama yöntemleri</caption>
+<thead><tr><th>Durum</th><th>Yöntem</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td>Yeni liste</td><td>sorted(x, key=...)</td><td>Orijinal değişmez</td></tr>
+<tr><td>Yerinde</td><td>x.sort(key=...)</td><td>None döndürür</td></tr>
+<tr><td>Alan seçimi</td><td>itemgetter / attrgetter</td><td>Hızlı ve açık</td></tr>
+<tr><td>Ters sıra</td><td>reverse=True</td><td>Kararlılık korunur</td></tr>
+<tr><td>Karmaşık kural</td><td>key fonksiyonu</td><td>Eleman başına bir çağrı</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>None ve karışık tipler</h3>
+
+<p>Bir listede `None` varsa ve doğrudan sıralanırsa `TypeError` oluşur; çünkü `None` ile sayı
+karşılaştırılamaz. Çözüm, anahtar fonksiyonunda `None` için bir sıra değeri tanımlamaktır. Örneğin
+boş değerleri sona atmak için `key=lambda x: (x is None, x)` yazılabilir: `False` (0) önce,
+`True` (1) sonra gelir. Bu kalıp, eksik veriyi raporun sonunda göstermek için pratiktir.</p>
+
+<p>Metin sıralaması kod noktasına göre yapılır; Türkçe'de `ç`, `ğ`, `ı`, `ö`, `ş`, `ü` harfleri
+alfabetik sırada beklenen yerde durmaz. Kullanıcıya gösterilen listelerde yerel alfabe gerekiyorsa
+`locale.strxfrm` veya `babel` ile anahtar üretilmelidir. Teknik kimliklerde ise kod noktası
+sıralaması tercih edilir; çünkü kararlı ve platformdan bağımsızdır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Anahtar fonksiyonunda yan etki bırakmak: `key=lambda x: x.sayac += 1`. Anahtar fonksiyonu
+birden çok kez çağrılabilir ve çağrı sırası garanti değildir; yan etki, sıralamayı bozar.
+Anahtar fonksiyonu saf olmalı, yalnızca değer üretmelidir.</p>
+</div>
+
+<h3>Sık sorulan sorular</h3>
+
+<p><strong>`sort` neden `None` döndürür?</strong> Yanlışlıkla yeni liste sanılmasını engellemek
+için. Yerinde sıralama bilinçli bir tercih olsun istenir.</p>
+
+<p><strong>En büyük üç elemanı nasıl alırım?</strong> Tümünü sıralamak yerine
+`heapq.nlargest(3, veri, key=...)` kullanın; büyük veride belirgin biçimde hızlıdır.</p>
+
+<p><strong>Ters sıralamada kararlılık korunur mu?</strong> Evet. `reverse=True` eşit elemanların
+göreli sırasını tersine çevirmez.</p>
+
+</section>
+
+<section id="konu-10">
+<h2>10. Atölye: Günlük Analiz Aracı</h2>
+
+<p>Bu atölyede önceki üç konuyu tek bir araçta birleştiriyoruz: satır satır okuma, `Counter` ile
+sayma, `defaultdict` ile gruplama ve çok ölçütlü sıralama. Araç, bir uygulama günlüğünden en sık
+hata kodlarını ve her kodun ilk görüldüğü zamanı çıkarır. Girdi büyük olabilir; bu yüzden dosya
+bütünüyle belleğe alınmaz.</p>
+
+<h3>Girdi biçimi</h3>
+
+<p>Günlük satırları şu biçimde olsun: tarih, seviye, kod ve mesaj; alanlar noktalı virgülle
+ayrılmış. Bu biçim, gerçek günlük dosyalarının basitleştirilmiş bir modelidir. Ayrıştırma sırasında
+eksik alan veya bozuk satır olabileceğini varsayıyoruz; araç bu satırları sayar ama durmaz.</p>
+
+<div class="kod-blok" id="b04_atolye_girdi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">uygulama.log</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>2026-03-01 09:12;HATA;E401;baglanti zaman asimi
+2026-03-01 09:15;BILGI;I200;siparis olusturuldu
+2026-03-01 09:16;HATA;E401;baglanti zaman asimi
+2026-03-01 09:20;UYARI;W310;yavas sorgu
+2026-03-01 09:21;HATA;E500;sunucu hatasi</code></pre>
+</div>
+</div>
+
+<p>Beklenen özet: `E401` iki kez, `E500` ve `W310` birer kez. İlk görülme zamanları sırasıyla
+09:12, 09:21 ve 09:20. Sıralama önce sayıya göre azalan, eşitlikte koda göre artan olacak.</p>
+
+<h3>Araç kodu</h3>
+
+<p>`say` fonksiyonu dosyayı satır satır dolaşır, her satırı ayırır ve üç yapıyı günceller: kod
+sayacı, kod başına ilk zaman ve bozuk satır sayısı. `rapor` fonksiyonu bu yapıları alıp sıralı
+metin üretir. İki fonksiyonun ayrılması, raporun testte doğrudan çağrılmasını sağlar.</p>
+
+<div class="kod-blok" id="b04_atolye_analiz">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">log_analiz.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kw">from</span> collections <span class="kw">import</span> Counter, defaultdict
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+
+<span class="kontrol">def</span> <span class="fn">say</span>(yol: Path):
+    sayac = <span class="fn">Counter</span>()
+    ilk_zaman = {}
+    bozuk = <span class="num">0</span>
+    <span class="kontrol">with</span> yol.<span class="fn">open</span>(encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+        <span class="kontrol">for</span> satir <span class="kw">in</span> f:
+            parca = satir.<span class="fn">strip</span>().<span class="fn">split</span>(<span class="str">";"</span>)
+            <span class="kontrol">if</span> <span class="fn">len</span>(parca) != <span class="num">4</span>:
+                bozuk += <span class="num">1</span>
+                <span class="kontrol">continue</span>
+            zaman, seviye, kod, mesaj = parca
+            <span class="kontrol">if</span> seviye != <span class="str">"HATA"</span>:
+                <span class="kontrol">continue</span>
+            sayac[kod] += <span class="num">1</span>
+            ilk_zaman.<span class="fn">setdefault</span>(kod, zaman)
+    <span class="kontrol">return</span> sayac, ilk_zaman, bozuk
+
+<span class="kontrol">def</span> <span class="fn">rapor</span>(yol: Path) -&gt; <span class="type">str</span>:
+    sayac, ilk_zaman, bozuk = <span class="fn">say</span>(yol)
+    sirali = <span class="fn">sorted</span>(sayac.<span class="fn">items</span>(), key=<span class="kw">lambda</span> k: (-k[<span class="num">1</span>], k[<span class="num">0</span>]))
+    satirlar = [f<span class="str">"{kod:&lt;8}{adet:&gt;4}  ilk: {ilk_zaman[kod]}"</span> <span class="kontrol">for</span> kod, adet <span class="kw">in</span> sirali]
+    satirlar.<span class="fn">append</span>(f<span class="str">"bozuk satir: {bozuk}"</span>)
+    <span class="kontrol">return</span> <span class="str">"\n"</span>.<span class="fn">join</span>(satirlar)
+
+<span class="fn">print</span>(<span class="fn">rapor</span>(<span class="fn">Path</span>(<span class="str">"uygulama.log"</span>)))</code></pre>
+</div>
+</div>
+
+<p>Çıktı üç satır ve bir özet satırı olur: `E401       2  ilk: 2026-03-01 09:12`,
+`E500       1  ilk: 2026-03-01 09:21`, `W310       1  ilk: 2026-03-01 09:20` ve
+`bozuk satir: 0`. `W310` seviyesi `UYARI` olduğu hâlde sayıldı mı? Hayır; kod `if seviye != "HATA":
+continue` satırı yalnızca hataları geçirir. Buna karşılık `ilk_zaman` sözlüğü yalnızca hata
+kodları için dolar.</p>
+
+<p>Bu küçük araç, üç önemli alışkanlığı gösterir. Birincisi, dosya satır satır okunur; bellek
+kullanımı dosya boyutundan bağımsızdır. İkincisi, sayaç ve gruplama için hazır yapılar kullanılır;
+elle sözlük kontrolü yazılmaz. Üçüncüsü, sıralama anahtarı tek bir yerde tanımlanır; rapor
+biçimi değişse bile sıra kuralı korunur.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Genişletme fikirleri</p>
+<p>Araç gerçek projede şu yönlerde büyütülebilir: saatlik dağılım için `Counter` yerine
+`Counter((kod, saat))`; en uzun mesajı bulmak için `max`; kodları kategoriye eşlemek için bir
+sözlük; çıktıyı JSON yapmak için `json.dumps`. Her genişletmede önce test yazın, sonra davranışı
+ekleyin.</p>
+</div>
+
+</section>
+
+<section id="konu-11">
+<h2>11. Bellek, __slots__ ve Kopyalama Maliyeti</h2>
+
+<p>Bir liste milyon elemana ulaştığında sorun algoritma değil bellek olur. Python nesneleri
+düşündüğünüzden daha fazla yer kaplar; her nesne bir başlık, bir tür işaretçisi ve nitelik sözlüğü
+taşır. Bu bölümde bir nesnenin gerçekte ne kadar yer tuttuğunu, `__slots__` ile bunu nasıl
+azaltacağınızı ve kopyalama işlemlerinin gizli maliyetini ölçerek inceliyoruz.</p>
+
+<h3>getsizeof ve sığ ölçüm</h3>
+
+<p>`sys.getsizeof`, bir nesnenin kendisinin kapladığı bayt sayısını verir; nesnenin işaret ettiği
+diğer nesneleri saymaz. Bu yüzden bir liste için dönen değer, liste başlığı ve eleman işaretçileri
+toplamıdır; elemanların kendisi ayrı hesaplanır. Derin toplam gerekiyorsa `tracemalloc` veya
+`pympler` gibi araçlar kullanılmalıdır. Sığ ölçüm yine de iki tasarım arasındaki farkı görmek için
+yeterlidir.</p>
+
+<div class="kod-blok" id="b04_bellek_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bellek.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="kw">import</span> sys
+
+<span class="kontrol">class</span> <span class="type">Nokta</span>:
+    <span class="kontrol">def</span> <span class="fn">__init__</span>(self, x, y):
+        self.x, self.y = x, y
+
+<span class="kontrol">class</span> <span class="type">NoktaSlot</span>:
+    __slots__ = (<span class="str">"x"</span>, <span class="str">"y"</span>)
+
+    <span class="kontrol">def</span> <span class="fn">__init__</span>(self, x, y):
+        self.x, self.y = x, y
+
+<span class="fn">print</span>(sys.<span class="fn">getsizeof</span>(<span class="fn">Nokta</span>(<span class="num">1</span>, <span class="num">2</span>)))
+<span class="fn">print</span>(sys.<span class="fn">getsizeof</span>(<span class="fn">NoktaSlot</span>(<span class="num">1</span>, <span class="num">2</span>)))
+<span class="fn">print</span>(sys.<span class="fn">getsizeof</span>(<span class="fn">Nokta</span>(<span class="num">1</span>, <span class="num">2</span>).__dict__))
+<span class="fn">print</span>(sys.<span class="fn">getsizeof</span>([]), sys.<span class="fn">getsizeof</span>(()))</code></pre>
+</div>
+</div>
+
+<p>Çıktı, normal sınıf örneği için 48, `__slots__` kullanan örnek için 40 civarı bir değer verirken
+nitelik sözlüğünün tek başına 104 bayt tuttuğunu gösterir. Yani her örnek, kendi sözlüğü için
+ayrıca yaklaşık yüz bayt öder. Milyonlarca küçük nesne üretiyorsanız bu fark yüz megabaytlara
+ulaşır. Son satır ise boş listenin boş demetten daha fazla yer kapladığını gösterir; çünkü liste
+büyüme payı ayırır.</p>
+
+<p>`__slots__` tanımlandığında örnek, nitelikleri sözlük yerine sabit bir yapıda tutar. Bunun
+bedeli esnekliktir: tanımlanmayan bir nitelik atanamaz ve sınıfa sonradan nitelik eklenemez.
+Kalıtımda da dikkat gerekir; alt sınıf `__slots__` tanımlamazsa yeniden sözlük kazanır ve kazanç
+kaybolur. Kural: çok sayıda küçük, sabit alanlı nesne üretiliyorsa `__slots__`; az sayıda nesne
+veya dinamik alan gerekiyorsa normal sınıf kullanın.</p>
+
+<h3>Kopyalama: sığ ve derin</h3>
+
+<p>Atama kopyalamaz, bağlar. `b = a` yazdığınızda tek bir nesne ve iki ad olur. Bağımsız bir
+kopya gerekiyorsa `copy.copy` sığ kopya üretir: dış nesne yenidir, içindeki nesneler paylaşılır.
+`copy.deepcopy` ise iç içe tüm yapıyı yeni nesnelerle kurar; döngüsel referansları da doğru ele
+alır. Hangi yöntemin gerektiği, iç verinin değiştirilip değiştirilmeyeceğine bağlıdır.</p>
+
+<div class="kod-blok" id="b04_kopya_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kopya.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kw">import</span> copy
+
+ic = [<span class="num">1</span>, <span class="num">2</span>]
+a = {<span class="str">"liste"</span>: ic}
+sig = copy.<span class="fn">copy</span>(a)
+derin = copy.<span class="fn">deepcopy</span>(a)
+
+sig[<span class="str">"liste"</span>].<span class="fn">append</span>(<span class="num">3</span>)
+<span class="fn">print</span>(a[<span class="str">"liste"</span>], derin[<span class="str">"liste"</span>])
+<span class="fn">print</span>(a[<span class="str">"liste"</span>] <span class="kw">is</span> sig[<span class="str">"liste"</span>])</code></pre>
+</div>
+</div>
+
+<p>Çıktı `[1, 2, 3] [1, 2]` ve `True` olur. Sığ kopyanın iç listesi orijinalle aynı nesnedir; bu
+yüzden yapılan değişiklik her iki sözlükte görünür. Derin kopya etkilenmez. Son satır, kimlik
+karşılaştırmasının neden önemli olduğunu gösterir: eşitlik testi burada yanıltıcı olurdu, çünkü
+iki liste de aynı içeriğe sahipti.</p>
+
+<p>Derin kopya pahalıdır: her nesne için yeniden kurulum, her referans için sözlük araması yapar.
+Büyük veri yapılarında kopyalamak yerine değiştirilemez (immutable) tasarım tercih etmek daha
+verimlidir. Bir sözlüğü “değiştirip yeni sürüm üretmek” gerekiyorsa `{**eski, "alan": yeni}` veya
+`eski | {"alan": yeni}` sığ kopya üretir ve iç referansları paylaşır; bu, çoğu yapılandırma
+senaryosunda yeterli ve hızlıdır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Kopyalama yöntemleri</caption>
+<thead><tr><th>Yöntem</th><th>Dış nesne</th><th>İç nesneler</th><th>Maliyet</th></tr></thead>
+<tbody>
+<tr><td>b = a</td><td>Paylaşılır</td><td>Paylaşılır</td><td>Yok</td></tr>
+<tr><td>copy.copy</td><td>Yeni</td><td>Paylaşılır</td><td>Düşük</td></tr>
+<tr><td>copy.deepcopy</td><td>Yeni</td><td>Yeni</td><td>Yüksek</td></tr>
+<tr><td>dict | {}</td><td>Yeni</td><td>Paylaşılır</td><td>Düşük</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Bir fonksiyona listeyi “korumak için” kopyalayıp yine de iç nesneleri paylaşmak. Sığ kopya,
+içteki sözlükleri korumaz; çağıran taraf iç sözlüğü değiştirirse fonksiyonun gördüğü veri de
+değişir. Sözleşmeyi netleştirin: ya değiştirmeyeceğinizi belgeleyin ya da derin kopya maliyetini
+kabul edin.</p>
+</div>
+
+<h3>Ölçmeden karar vermemek</h3>
+
+<p>Bellek optimizasyonu, ölçümle başlar. `tracemalloc.start()` ile izlemeyi açıp iki anlık görüntü
+arasındaki farkı almak, hangi satırın ne kadar ayırdığını gösterir. `gc` modülü ise döngüsel
+referansları ve toplama sayılarını raporlar. Bu araçlar olmadan yapılan “bellek dostu” değişiklikler
+çoğu zaman yanlış yeri hedefler.</p>
+
+<p>Son bir uyarı: mikro optimize etmek yerine veri modelini düzeltmek genellikle daha büyük kazanç
+sağlar. Bir milyon sözlük yerine üç paralel liste kullanmak, hem belleği hem erişim süresini
+değiştirir; ama okunabilirliği düşürür. Karar, ölçüm sonucuna ve bakım maliyetine birlikte bakılarak
+verilmelidir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Bellek kontrol listesi</p>
+<p>Nesne sayısı milyonlara çıkıyor mu? · `__slots__` denendi mi? · Kopya gerçekten gerekli mi? ·
+Derin kopya ölçüldü mü? · `tracemalloc` ile kaynak doğrulandı mı? · Değiştirilemez tasarım
+mümkün mü?</p>
+</div>
+
+</section>
+
+<section id="konu-12">
+<h2>12. zip ve enumerate: Paralel Dolaşma</h2>
+
+<p>İki listeyi aynı anda dolaşmak, Python'da indeks yönetmeden yapılabilir.
+<code>zip</code> ve <code>enumerate</code>, bu işin standart araçlarıdır ve elle indeks
+tutmayı neredeyse her zaman gereksiz kılar.</p>
+
+<h3>zip: iki listeyi eşleştirmek</h3>
+
+<div class="kod-blok" id="py_zip_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">zip_ornek.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code>urun = [<span class="str">"Kalem"</span>, <span class="str">"Defter"</span>, <span class="str">"Silgi"</span>]
+fiyat = [<span class="num">12.5</span>, <span class="num">45.0</span>, <span class="num">7.75</span>]
+adet = [<span class="num">100</span>, <span class="num">40</span>, <span class="num">250</span>]
+
+<span class="com"># sözlük üretimi</span>
+katalog = <span class="fn">dict</span>(<span class="fn">zip</span>(urun, fiyat))
+<span class="fn">print</span>(katalog)
+
+<span class="com"># üç listeyi birlikte dolaşma</span>
+toplam = <span class="num">0</span>
+<span class="kontrol">for</span> ad, f, a <span class="kontrol">in</span> <span class="fn">zip</span>(urun, fiyat, adet):
+    tutar = f * a
+    toplam += tutar
+    <span class="fn">print</span>(<span class="str">f"{ad:8} {f:6.2f} x {a:3d} = {tutar:8.2f}"</span>)
+<span class="fn">print</span>(<span class="str">f"{'TOPLAM':8} {'':6}   {'':3}   {toplam:8.2f}"</span>)</code></pre>
+</div>
+</div>
+
+<p>Çıktı:</p>
+
+<pre><code>{'Kalem': 12.5, 'Defter': 45.0, 'Silgi': 7.75}
+Kalem     12.50 x 100 =  1250.00
+Defter    45.00 x  40 =  1800.00
+Silgi      7.75 x 250 =  1937.50
+TOPLAM                     4987.50</code></pre>
+
+<p><code>zip</code>'in kritik davranışı, en kısa listede durmasıdır. Üç liste yerine
+dört liste olsaydı ve biri iki elemanlı olsaydı, yalnızca iki satır işlenirdi. Bu sessiz
+veri kaybı, en sık yapılan hatalardan biridir. Python 3.10'dan itibaren
+<code>zip(..., strict=True)</code> bu durumda <code>ValueError</code> fırlatır; uzunlukların
+eşit olması gereken yerlerde bu parametre kullanılmalıdır.</p>
+
+<h3>enumerate: indeksle birlikte</h3>
+
+<p><code>for i in range(len(liste))</code> kalıbı çalışır ama okunaksızdır ve indeks
+hatasına açıktır. <code>enumerate</code> hem indeksi hem değeri verir; başlangıç indeksi
+değiştirilebilir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Üç dolaşma biçiminin karşılaştırması</caption>
+<thead><tr><th>Kalıp</th><th>Ne verir</th><th>Ne zaman</th></tr></thead>
+<tbody>
+<tr><td><code>for x in liste</code></td><td>Yalnızca değer</td><td>İndeks gerekmiyorsa</td></tr>
+<tr><td><code>for i, x in enumerate(liste, 1)</code></td><td>İndeks + değer</td><td>Numaralı çıktı</td></tr>
+<tr><td><code>for a, b in zip(l1, l2)</code></td><td>İki listenin eşi</td><td>Paralel dolaşma</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata: zip sonucunu iki kez tüketmek</p>
+<p><code>zip</code> bir üreticidir; bir kez dolaşılır. <code>z = zip(a, b)</code> yapıp
+iki kez <code>for</code> ile dolaşırsanız, ikinci döngü boş çalışır. Listeye ihtiyacınız
+varsa <code>list(zip(a, b))</code> ile açıkça tüketin. Aynı tuzak <code>map</code> ve
+<code>filter</code> için de geçerlidir.</p>
+</div>
+
+<h3>Uzunluk uyuşmazlığını yönetmek</h3>
+
+<p>Gerçek veride listeler nadiren eşit uzunluktadır. Üç strateji vardır: kesmek
+(<code>zip</code>), en uzuna göre doldurmak (<code>itertools.zip_longest</code>) veya
+hata vermek (<code>strict=True</code>). Seçim, eksik verinin anlamına bağlıdır. Bir
+faturada ürün ve fiyat listeleri farklı uzunluktaysa bu bir hatadır; kesmek yanlış
+sonuç üretir. Bir anket çalışmasında bazı sorular boş bırakılmışsa doldurmak doğrudur.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Paralel dolaşma kontrol listesi</p>
+<ul>
+<li>Listelerin eşit uzunlukta olması gerekiyor mu; <code>strict=True</code> kullanıldı mı?</li>
+<li>Sonuç iki kez mi dolaşılacak; listeye alındı mı?</li>
+<li>İndeks gerekiyor mu; <code>enumerate</code> mi kullanıldı?</li>
+<li>Eksik veri anlamlı mı; <code>zip_longest</code> mı gerekli?</li>
+</ul>
+</div>
+
+<h3>Gerçek bir vaka: iki kaynağı birleştirmek</h3>
+
+<p>Bir muhasebe ekibi, iki ayrı sistemden gelen ürün ve fiyat listelerini birleştiriyor.
+Birinci sistemde 12 ürün, ikincisinde 11 ürün var. <code>zip</code> kullanılırsa bir ürün
+sessizce düşer; <code>strict=True</code> kullanılırsa süreç durur ve fark edilir.</p>
+
+<p>Bu örnekte doğru davranış, hatayı yükseltmektir; çünkü eksik ürün bir veri sorunudur
+ve sessizce geçilmesi faturaya hatalı tutar olarak yansır. Hatanın erken gelmesi, aylık
+kapanışta fark edilmesinden çok daha ucuzdur. Bu ilke geneldir: uzunluk uyuşmazlığı bir
+iş kuralı ihlaliyse, kesmek değil durmak doğrudur.</p>
+
+<p>Tersi durumda, bir anket verisinde bazı katılımcılar soruyu boş bırakmışsa,
+<code>zip_longest(fillvalue=None)</code> doğru araçtır; eksik değer açıkça taşınır ve
+analiz aşamasında ayrı ele alınır. İki durum arasındaki fark, eksikliğin anlamıdır:
+biri hata, diğeri veridir.</p>
+
+<h3>Performans notu</h3>
+
+<p><code>zip</code> ve <code>enumerate</code> tembeldir; sonuç listesi bellekte oluşmaz.
+Bir milyon satırlık bir dosyayı işlerken bu, bellek kullanımını sabit tutar. Ancak
+döngü içinde <code>append</code> yapıyorsanız, sonuç listesi yine de bellekte büyür;
+bu durumda üretici fonksiyon (<code>yield</code>) daha doğru araçtır. Seçim, sonucun
+tamamının mı yoksa akış hâlinde mi gerektiğine bağlıdır.</p>
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Liste, demet ve küme arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Liste sıralı ve değiştirilebilir; demet sıralı ve değiştirilemez; küme benzersiz ve sırasızdır.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Üyelik testi hangi yapıda daha hızlıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kümede ortalama O(1), listede O(n). Sık üyelik kontrolü yapılıyorsa küme kullanılmalıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Sözlükte KeyError nasıl önlenir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Köşeli parantez yerine get() kullanmak: kisi.get('ad', '-'). Anahtarın varlığından emin değilseniz bu güvenlidir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Döngü sırasında sözlüğü değiştirmek neden hata verir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> RuntimeError üretir. Çözüm: list(kisi.items()) üzerinde dolaşmak veya yeni sözlük kurmak.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Sığ ve derin kopya arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sığ kopya iç nesneleri paylaşır; biri değişince diğeri etkilenir. Derin kopya (deepcopy) tüm yapıyı çoğaltır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Counter ve defaultdict ne zaman kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Counter sayım için, defaultdict varsayılan değerli gruplama için. İkisi de standart kütüphanededir.</p>
+</details></div></div>
+
+
+
+<div class="soru"><p>7. Liste, Demet, Küme nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Üç koleksiyon farklı ihtiyaçlara cevap verir: sıra, değişmezlik ve benzersizlik.</p>
+</details></div></div>
+<div class="soru"><p>8. Sözlük neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sözlük, anahtar–değer eşlemesidir. Anahtar karma edilebilir (değiştirilemez) olmalıdır. [14] Şekil 4.2. Erişim, güvenli get ve anahtar kuralları. sozluk.py Python 1 2 3 4 5 6 7 8 kisi = { "ad" :</p>
+</details></div></div>
+<div class="soru"><p>9. Koleksiyon Araçları hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Standart kütüphane, çoğu veri yapısı ihtiyacını karşılar; üçüncü parti paket gerekmez.</p>
+</details></div></div>
+<div class="soru"><p>10. Kavrama (comprehension) konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Liste, sözlük ve küme kavramaları, döngü ve koşulu tek satırda birleştirir.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_03.html"><span>← Önceki bölüm</span><strong>Bölüm 3</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 5</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Python&#x27;a Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Python Nedir?</a></li><li><a href="bolum_01.html#konu-2">2. Ortam ve Bağımlılık</a></li><li><a href="bolum_01.html#konu-3">3. Proje İskeleti</a></li><li><a href="bolum_01.html#konu-4">4. Kod Çalıştırma</a></li><li><a href="bolum_01.html#konu-5">5. Geliştirme Döngüsü</a></li><li><a href="bolum_01.html#konu-6">6. Nereden Başlamalı?</a></li><li><a href="bolum_01.html#konu-7">7. CPython&#x27;un İçinde: Bayt Kodu ve Yorumlayıcı</a></li><li><a href="bolum_01.html#konu-8">8. Bağımlılık Çözümü ve Kilit Dosyaları</a></li><li><a href="bolum_01.html#konu-9">9. İlk Profesyonel Araç: argparse ile Komut Satırı</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Dil Temelleri</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Değişken ve Tip</a></li><li><a href="bolum_02.html#konu-2">2. Değiştirilebilirlik</a></li><li><a href="bolum_02.html#konu-3">3. Kontrol Akışı</a></li><li><a href="bolum_02.html#konu-4">4. Metin İşlemleri</a></li><li><a href="bolum_02.html#konu-5">5. Girdi ve Çıktı</a></li><li><a href="bolum_02.html#konu-6">6. Küçük Araç</a></li><li><a href="bolum_02.html#konu-7">7. Sayılar, Kesinlik ve Ondalık Aritmetiği</a></li><li><a href="bolum_02.html#konu-8">8. Kısa Devre, Öncelik ve Doğruluk Değeri</a></li><li><a href="bolum_02.html#konu-9">9. f-string ve Biçimlendirme Ustalığı</a></li><li><a href="bolum_02.html#konu-10">10. math ve statistics: Sayısal Araç Kutusu</a></li></ul></li>
+<li class="katli"><a href="bolum_03.html">Fonksiyonlar ve Modüller</a><ul class="alt-liste"><li><a href="bolum_03.html#konu-1">1. Fonksiyon Tanımı</a></li><li><a href="bolum_03.html#konu-2">2. Kapsam</a></li><li><a href="bolum_03.html#konu-3">3. Modül ve Paket</a></li><li><a href="bolum_03.html#konu-4">4. Docstring ve Belge</a></li><li><a href="bolum_03.html#konu-5">5. Saf Fonksiyon</a></li><li><a href="bolum_03.html#konu-6">6. Fonksiyon Uzunluğu</a></li><li><a href="bolum_03.html#konu-7">7. Parametre Mekaniği: Konumsal, Anahtar Sözcüklü ve Esnek</a></li><li><a href="bolum_03.html#konu-8">8. Kapanışlar, Kapsam ve Geç Bağlanma</a></li><li><a href="bolum_03.html#konu-9">9. İçe Aktarma Sistemi ve Paket Tasarımı</a></li><li><a href="bolum_03.html#konu-10">10. Atölye: Modül, Kapanış ve Parametreyi Birleştirmek</a></li></ul></li>
+<li class="katli"><a href="bolum_04.html">Veri Yapıları</a><ul class="alt-liste"><li><a href="bolum_04.html#konu-1">1. Liste, Demet, Küme</a></li><li><a href="bolum_04.html#konu-2">2. Sözlük</a></li><li><a href="bolum_04.html#konu-3">3. Koleksiyon Araçları</a></li><li><a href="bolum_04.html#konu-4">4. Kavrama (comprehension)</a></li><li><a href="bolum_04.html#konu-5">5. Kopyalama</a></li><li><a href="bolum_04.html#konu-6">6. Veri Modelleme</a></li><li><a href="bolum_04.html#konu-7">7. Karma Tablosu: Sözlük ve Kümenin Arkasındaki Mekanizma</a></li><li><a href="bolum_04.html#konu-8">8. collections: Sözlük ve Dizilerin Uzmanlaşmış Araçları</a></li><li><a href="bolum_04.html#konu-9">9. Sıralama: Anahtar Fonksiyonu, Kararlılık ve Çok Ölçüt</a></li><li><a href="bolum_04.html#konu-10">10. Atölye: Günlük Analiz Aracı</a></li><li><a href="bolum_04.html#konu-11">11. Bellek, __slots__ ve Kopyalama Maliyeti</a></li><li><a href="bolum_04.html#konu-12">12. zip ve enumerate: Paralel Dolaşma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Nesne Yönelimli Python</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sınıf ve Nesne</a></li><li><a href="#" data-kilit="1">2. Kalıtım ve Bileşim</a></li><li><a href="#" data-kilit="1">3. dataclass</a></li><li><a href="#" data-kilit="1">4. Özel Metotlar</a></li><li><a href="#" data-kilit="1">5. Property</a></li><li><a href="#" data-kilit="1">6. Sınıf mı, Fonksiyon mu?</a></li><li><a href="#" data-kilit="1">7. Kompozisyon Örneği</a></li><li><a href="#" data-kilit="1">8. dataclass Derinlemesine: field, __post_init__ ve Doğrulama</a></li><li><a href="#" data-kilit="1">9. Descriptor&#x27;lar: property&#x27;nin Arkasındaki Mekanizma</a></li><li><a href="#" data-kilit="1">10. MRO ve super(): Çoklu Kalıtımın Kuralları</a></li><li><a href="#" data-kilit="1">11. Metot Türleri: instance, class, static ve __new__</a></li><li><a href="#" data-kilit="1">12. Atölye: Sipariş Modeli</a></li><li><a href="#" data-kilit="1">13. Dinamik Nitelikler: __getattr__ ve __setattr__</a></li><li><a href="#" data-kilit="1">14. Nesne Yaşam Döngüsü ve Zayıf Referanslar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Dosya</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İstisna Akışı</a></li><li><a href="#" data-kilit="1">2. Dosya ve Kaynak</a></li><li><a href="#" data-kilit="1">3. Günlük (logging)</a></li><li><a href="#" data-kilit="1">4. Hata Mesajı Yazmak</a></li><li><a href="#" data-kilit="1">5. Kaynak Temizliği</a></li><li><a href="#" data-kilit="1">6. Hata Ayıklama</a></li><li><a href="#" data-kilit="1">7. İstisna Zincirleme: raise from ve Kök Nedeni Koruma</a></li><li><a href="#" data-kilit="1">8. ExceptionGroup ve except*: Toplu Hatalar</a></li><li><a href="#" data-kilit="1">9. contextlib: with Bloğunun Uzman Araçları</a></li><li><a href="#" data-kilit="1">10. pathlib ile Dosya Yolları</a></li><li><a href="#" data-kilit="1">11. Kodlama, Yeni Satır ve İkili Veri</a></li><li><a href="#" data-kilit="1">12. Atölye: Atomik ve Dayanıklı Dosya Yazma</a></li><li><a href="#" data-kilit="1">13. csv ve json ile Yapılandırılmış Veri</a></li><li><a href="#" data-kilit="1">14. sqlite3 ile Kalıcı Veri</a></li><li><a href="#" data-kilit="1">15. datetime: Tarih, Saat ve Biçimlendirme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Hata Ayıklama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Piramidi</a></li><li><a href="#" data-kilit="1">2. pytest</a></li><li><a href="#" data-kilit="1">3. Hata Ayıklama Araçları</a></li><li><a href="#" data-kilit="1">4. Kapsam (coverage)</a></li><li><a href="#" data-kilit="1">5. Mock ve Sahte Nesne</a></li><li><a href="#" data-kilit="1">6. Test Stratejisi</a></li><li><a href="#" data-kilit="1">7. pytest Fixture&#x27;ları: Kurulum, Kapsam ve conftest</a></li><li><a href="#" data-kilit="1">8. parametrize, mark ve Atlama</a></li><li><a href="#" data-kilit="1">9. pdb ve Sonradan İnceleme</a></li><li><a href="#" data-kilit="1">10. pytest.raises, approx ve Anlamlı Assert</a></li><li><a href="#" data-kilit="1">11. monkeypatch ve tmp_path ile İzolasyon</a></li><li><a href="#" data-kilit="1">12. Özellik Tabanlı Test: hypothesis</a></li><li><a href="#" data-kilit="1">13. Kırılgan Testler, Süre ve Bakım</a></li><li><a href="#" data-kilit="1">14. Atölye: Sipariş Servisi Testleri</a></li><li><a href="#" data-kilit="1">15. Test Dosyalarını Düzenlemek</a></li><li><a href="#" data-kilit="1">16. CI&#x27;da Test: Paralellik, Önbellek ve Rapor</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Üreticiler ve Eşzamanlılık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Üretici Fonksiyon</a></li><li><a href="#" data-kilit="1">2. Dekoratör</a></li><li><a href="#" data-kilit="1">3. Eşzamanlılık</a></li><li><a href="#" data-kilit="1">4. asyncio</a></li><li><a href="#" data-kilit="1">5. Ölçme ve Optimizasyon</a></li><li><a href="#" data-kilit="1">6. Kaynak Yönetimi</a></li><li><a href="#" data-kilit="1">7. yield from, send ve Üretici Zincirleri</a></li><li><a href="#" data-kilit="1">8. itertools ile Akış Tarifleri</a></li><li><a href="#" data-kilit="1">9. asyncio TaskGroup ve Zaman Aşımı</a></li><li><a href="#" data-kilit="1">10. GIL: Neden İş Parçacıkları Her Zaman Hızlandırmaz</a></li><li><a href="#" data-kilit="1">11. concurrent.futures: Havuzlar ve Sonuç Toplama</a></li><li><a href="#" data-kilit="1">12. queue ile Üretici-Tüketici</a></li><li><a href="#" data-kilit="1">13. asyncio Senkronizasyonu: Semaphore, Lock, Queue</a></li><li><a href="#" data-kilit="1">14. Zaman Uyumsuz Üreticiler ve Bağlam Yöneticileri</a></li><li><a href="#" data-kilit="1">15. Atölye: Eşzamanlı İndirici</a></li><li><a href="#" data-kilit="1">16. Periyodik Görevler ve Zamanlayıcı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje Mimarisi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Kurulumu</a></li><li><a href="#" data-kilit="1">2. Katmanlı Mimari</a></li><li><a href="#" data-kilit="1">3. Yapılandırma</a></li><li><a href="#" data-kilit="1">4. Günlük ve İzleme</a></li><li><a href="#" data-kilit="1">5. Kod Kalitesi Araçları</a></li><li><a href="#" data-kilit="1">6. İlk Sürüm</a></li><li><a href="#" data-kilit="1">7. Bakım ve Sürümleme</a></li><li><a href="#" data-kilit="1">8. Yapılandırma: On İki Faktör ve pydantic-settings</a></li><li><a href="#" data-kilit="1">9. logging Yapılandırması ve Yapılandırılmış Günlük</a></li><li><a href="#" data-kilit="1">10. Araç Zinciri: ruff, mypy ve pre-commit</a></li><li><a href="#" data-kilit="1">11. Katmanlar Arası Veri: DTO ve Dönüşüm</a></li><li><a href="#" data-kilit="1">12. Servis Sınırında Hata Sözleşmesi</a></li><li><a href="#" data-kilit="1">13. Ortam Ayrımı ve Gizli Bilgi Yönetimi</a></li><li><a href="#" data-kilit="1">14. Başlatma Sırası ve Uygulama Fabrikası</a></li><li><a href="#" data-kilit="1">15. Atölye: Yapılandırılmış Servis İskeleti</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Tip Sistemi ve Kod Kalitesi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tip İpuçları</a></li><li><a href="#" data-kilit="1">2. PEP 8 ve Biçim</a></li><li><a href="#" data-kilit="1">3. Lint ve Statik Analiz</a></li><li><a href="#" data-kilit="1">4. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">5. Refactor</a></li><li><a href="#" data-kilit="1">6. Kod Okuma Alışkanlığı</a></li><li><a href="#" data-kilit="1">7. Generic&#x27;ler, TypeVar ve Protocol</a></li><li><a href="#" data-kilit="1">8. mypy: Strict Mod, cast ve reveal_type</a></li><li><a href="#" data-kilit="1">9. Literal, TypedDict, Final ve overload</a></li><li><a href="#" data-kilit="1">10. PEP 695: Yeni Tip Sözdizimi</a></li><li><a href="#" data-kilit="1">11. Çalışma Zamanı Tip Bilgisi ve Doğrulama</a></li><li><a href="#" data-kilit="1">12. Atölye: Uçtan Uca Tiplendirilmiş Modül</a></li><li><a href="#" data-kilit="1">13. Optional ve None Daraltma</a></li><li><a href="#" data-kilit="1">14. Variance: Covariant, Contravariant, Invariant</a></li><li><a href="#" data-kilit="1">15. TypedDict, dataclass ve pydantic: Hangisi Ne Zaman</a></li><li><a href="#" data-kilit="1">16. Tip Denetiminde Yaygın Hatalar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">HTTP ve API İstemcileri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. HTTP Temelleri</a></li><li><a href="#" data-kilit="1">2. requests ile Çağrı</a></li><li><a href="#" data-kilit="1">3. API Tasarımı</a></li><li><a href="#" data-kilit="1">4. Yeniden Deneme ve Zaman Aşımı</a></li><li><a href="#" data-kilit="1">5. API İstemcisi Yazmak</a></li><li><a href="#" data-kilit="1">6. Test ve Taklit</a></li><li><a href="#" data-kilit="1">7. httpx ile Modern HTTP İstemcisi</a></li><li><a href="#" data-kilit="1">8. Yeniden Deneme, Geri Çekilme ve Devre Kesici</a></li><li><a href="#" data-kilit="1">9. Kimlik Doğrulama: Bearer, API Anahtarı ve OAuth2</a></li><li><a href="#" data-kilit="1">10. Sayfalama, Akış ve Büyük Yanıtlar</a></li><li><a href="#" data-kilit="1">11. Durum Kodları, Idempotency ve Hız Sınırı</a></li><li><a href="#" data-kilit="1">12. İstemci Tasarımı: Sınıf, Taşıyıcı ve Enjeksiyon</a></li><li><a href="#" data-kilit="1">13. Atölye: Dayanıklı API İstemcisi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Web Servisi Geliştirme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. FastAPI</a></li><li><a href="#" data-kilit="1">2. Veritabanı ve ORM</a></li><li><a href="#" data-kilit="1">3. Algoritma Karmaşıklığı</a></li><li><a href="#" data-kilit="1">4. Servis Katmanı</a></li><li><a href="#" data-kilit="1">5. Kimlik ve Yetki</a></li><li><a href="#" data-kilit="1">6. Servis Testi</a></li><li><a href="#" data-kilit="1">7. FastAPI: Depends ve Yaşam Döngüsü</a></li><li><a href="#" data-kilit="1">8. Pydantic Şemaları ve Hata Yanıtları</a></li><li><a href="#" data-kilit="1">9. SQLAlchemy 2.0: select ve İlişkiler</a></li><li><a href="#" data-kilit="1">10. Alembic ile Şema Göçü</a></li><li><a href="#" data-kilit="1">11. Sayfalama, Filtreleme ve Sıralama Uçları</a></li><li><a href="#" data-kilit="1">12. Kimlik Doğrulama: Parola Özeti ve Token</a></li><li><a href="#" data-kilit="1">13. Servis Testi: TestClient ve Bağımlılık Değiştirme</a></li><li><a href="#" data-kilit="1">14. Atölye: Uçtan Uca Sipariş Ucu</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürüm Kontrolü ve CI</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Git Temelleri</a></li><li><a href="#" data-kilit="1">2. Dal ve Birleştirme</a></li><li><a href="#" data-kilit="1">3. CI Hattı</a></li><li><a href="#" data-kilit="1">4. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">5. Sürüm ve Etiket</a></li><li><a href="#" data-kilit="1">6. Ekip Akışı</a></li><li><a href="#" data-kilit="1">7. Rebase: Geçmişi Düzenlemek</a></li><li><a href="#" data-kilit="1">8. Cherry-pick, Stash ve Çakışma Çözümü</a></li><li><a href="#" data-kilit="1">9. GitHub Actions: Matris, Önbellek ve Artefakt</a></li><li><a href="#" data-kilit="1">10. Sürümleme: Semver, Etiket ve Değişiklik Günlüğü</a></li><li><a href="#" data-kilit="1">11. Dal Stratejisi: Trunk-Based ve Sürüm Dalları</a></li><li><a href="#" data-kilit="1">12. Yayın Hattı ve Geri Alma</a></li><li><a href="#" data-kilit="1">13. Atölye: İnceleme ve Yayın Akışı</a></li><li><a href="#" data-kilit="1">14. Commit Mesajı ve Pull Request Açıklaması</a></li><li><a href="#" data-kilit="1">15. Sürüm Doğrulama Otomasyonu</a></li><li><a href="#" data-kilit="1">16. Git Kurtarma Rehberi</a></li><li><a href="#" data-kilit="1">17. Depo Hijyeni: .gitignore ve Satır Sonları</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Paketleme ve Dağıtım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Paketleme</a></li><li><a href="#" data-kilit="1">2. Dağıtım Seçenekleri</a></li><li><a href="#" data-kilit="1">3. İzleme ve Günlük</a></li><li><a href="#" data-kilit="1">4. Geri Alma</a></li><li><a href="#" data-kilit="1">5. Ölçekleme</a></li><li><a href="#" data-kilit="1">6. Üretim Kontrol Listesi</a></li><li><a href="#" data-kilit="1">7. pyproject, wheel ve sdist</a></li><li><a href="#" data-kilit="1">8. Çok Aşamalı Docker İmajı</a></li><li><a href="#" data-kilit="1">9. İmaj Boyutu ve .dockerignore</a></li><li><a href="#" data-kilit="1">10. Sinyaller ve Temiz Kapanış</a></li><li><a href="#" data-kilit="1">11. Süreç Yönetimi ve Yeniden Başlatma</a></li><li><a href="#" data-kilit="1">12. Bağımlılık Güvenliği ve SBOM</a></li><li><a href="#" data-kilit="1">13. Kaynak Limitleri ve Bellek Davranışı</a></li><li><a href="#" data-kilit="1">14. Atölye: Konteyner Yayın Paketi</a></li><li><a href="#" data-kilit="1">15. Paket İmzalama ve Güvenilir Tedarik</a></li><li><a href="#" data-kilit="1">16. Sürüm Sonrası İzleme ve Geri Alma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Nesne Yönelimli Tasarım</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dört İlke</a></li><li><a href="#" data-kilit="1">2. Soyut Taban Sınıf</a></li><li><a href="#" data-kilit="1">3. Kompozisyon</a></li><li><a href="#" data-kilit="1">4. Sözleşme (Protocol)</a></li><li><a href="#" data-kilit="1">5. Miras mı Bileşim mi?</a></li><li><a href="#" data-kilit="1">6. Gerçek Tasarım</a></li><li><a href="#" data-kilit="1">7. Tek Sorumluluk: Sınıfın Tek Değişme Nedeni</a></li><li><a href="#" data-kilit="1">8. Açık-Kapalı İlke: Davranışı Genişletmek</a></li><li><a href="#" data-kilit="1">9. Liskov: Alt Sınıf Sözleşmeyi Bozmamalı</a></li><li><a href="#" data-kilit="1">10. Arayüz Ayrımı: Küçük ve Odaklı Sözleşmeler</a></li><li><a href="#" data-kilit="1">11. Bağımlılık Tersine Çevirme: Yön Önemlidir</a></li><li><a href="#" data-kilit="1">12. Değer Nesnesi ve Varlık Ayrımı</a></li><li><a href="#" data-kilit="1">13. Zengin Model ve Anemik Model</a></li><li><a href="#" data-kilit="1">14. Atölye: Fiyatlandırma Domain Modeli</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bağımlılık Yönetimi ve Desenler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Bağımlılık Enjeksiyonu</a></li><li><a href="#" data-kilit="1">2. Arayüz ve Uygulama</a></li><li><a href="#" data-kilit="1">3. Tasarım Desenleri</a></li><li><a href="#" data-kilit="1">4. Katman Sınırları</a></li><li><a href="#" data-kilit="1">5. Uygulama Fabrikası</a></li><li><a href="#" data-kilit="1">6. Test Edilebilir Tasarım</a></li><li><a href="#" data-kilit="1">7. Repository: Kalıcılığı Sınırın Arkasına Almak</a></li><li><a href="#" data-kilit="1">8. Unit of Work: İşlem Sınırını Yönetmek</a></li><li><a href="#" data-kilit="1">9. Adapter: Uyumsuz Arayüzleri Bağlamak</a></li><li><a href="#" data-kilit="1">10. Zincir ve Dekoratör: Davranışı Katmanlamak</a></li><li><a href="#" data-kilit="1">11. Olay Yayını: Observer ve Event Bus</a></li><li><a href="#" data-kilit="1">12. Komut Deseni ve İşlem Kaydı</a></li><li><a href="#" data-kilit="1">13. Composition Root: Nesne Grafiğini Tek Yerde Kurmak</a></li><li><a href="#" data-kilit="1">14. Atölye: Sipariş Akışında Desenler</a></li><li><a href="#" data-kilit="1">15. CQRS: Yazma ve Okumayı Ayırmak</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İleri Mimari ve Kararlar</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Komut Satırı Arayüzü</a></li><li><a href="#" data-kilit="1">2. Mimari Kararlar</a></li><li><a href="#" data-kilit="1">3. Teknik Borç</a></li><li><a href="#" data-kilit="1">4. Kod Kokusu</a></li><li><a href="#" data-kilit="1">5. Ölçekleme Kararı</a></li><li><a href="#" data-kilit="1">6. Mimariyi Anlatmak</a></li><li><a href="#" data-kilit="1">7. Karar Günlüğü</a></li><li><a href="#" data-kilit="1">8. argparse ile Alt Komutlar ve Çıkış Kodları</a></li><li><a href="#" data-kilit="1">9. ADR: Mimari Kararları Yazıya Dökmek</a></li><li><a href="#" data-kilit="1">10. Karar Matrisi ve Ödünleşim Analizi</a></li><li><a href="#" data-kilit="1">11. Modüler Monolit: Dağıtık Sistemden Önce</a></li><li><a href="#" data-kilit="1">12. Outbox Deseni ve Güvenilir Olay Yayını</a></li><li><a href="#" data-kilit="1">13. Teknik Borç Kaydı ve Önceliklendirme</a></li><li><a href="#" data-kilit="1">14. Kod Kokusu Kataloğu ve Refactor Kararı</a></li><li><a href="#" data-kilit="1">15. Ölçekleme Kararı: Dikey, Yatay ve Önbellek</a></li><li><a href="#" data-kilit="1">16. Atölye: ADR ve CLI Kararı</a></li><li><a href="#" data-kilit="1">17. Mimariyi Anlatmak: C4 ve Diyagram</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Güvenlik ve Üretim</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dağıtım Akışı</a></li><li><a href="#" data-kilit="1">2. Güvenlik</a></li><li><a href="#" data-kilit="1">3. Performans</a></li><li><a href="#" data-kilit="1">4. Yük Testi</a></li><li><a href="#" data-kilit="1">5. Günlük ve İz</a></li><li><a href="#" data-kilit="1">6. Olay Müdahalesi</a></li><li><a href="#" data-kilit="1">7. Üretim Kontrolü</a></li><li><a href="#" data-kilit="1">8. Girdi Doğrulama ve Enjeksiyon Savunması</a></li><li><a href="#" data-kilit="1">9. Yetkilendirme Modelleri: RBAC ve ABAC</a></li><li><a href="#" data-kilit="1">10. Tarayıcı Güvenliği: CORS, CSRF ve Başlıklar</a></li><li><a href="#" data-kilit="1">11. Hız Sınırı ve Kötüye Kullanım Savunması</a></li><li><a href="#" data-kilit="1">12. cProfile ve timeit ile Profil Çıkarma</a></li><li><a href="#" data-kilit="1">13. Bellek Profili ve Sızıntı Avı</a></li><li><a href="#" data-kilit="1">14. Yük Testi ve Kapasite Planı</a></li><li><a href="#" data-kilit="1">15. Gözlemlenebilirlik: Günlük, Metrik ve İz</a></li><li><a href="#" data-kilit="1">16. Olay Müdahalesi ve Runbook</a></li><li><a href="#" data-kilit="1">17. Atölye: Güvenlik Başlıkları ve İstek Kimliği</a></li><li><a href="#" data-kilit="1">18. Üretim Kontrol Listesi ve Yayın Onayı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ekip Pratikleri</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Ekip Döngüsü</a></li><li><a href="#" data-kilit="1">2. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">3. Belgeleme</a></li><li><a href="#" data-kilit="1">4. Kod Sahipliği</a></li><li><a href="#" data-kilit="1">5. Eşleşmeli Programlama</a></li><li><a href="#" data-kilit="1">6. Sürekli Öğrenme</a></li><li><a href="#" data-kilit="1">7. Kod İncelemesinde Boyut ve Geri Bildirim Dili</a></li><li><a href="#" data-kilit="1">8. Dokümantasyon Türleri ve Doğru Yer</a></li><li><a href="#" data-kilit="1">9. mkdocs ile Yaşayan Belge Sitesi</a></li><li><a href="#" data-kilit="1">10. Docstring Stilleri ve Otomatik Belge</a></li><li><a href="#" data-kilit="1">11. Onboarding: İlk Hafta Planı</a></li><li><a href="#" data-kilit="1">12. Mentörlük ve Geri Bildirim Kültürü</a></li><li><a href="#" data-kilit="1">13. Bilgi Paylaşımı ve İç Yazı</a></li><li><a href="#" data-kilit="1">14. Dağınık Ekip ve Asenkron Çalışma</a></li><li><a href="#" data-kilit="1">15. Atölye: Ekip El Kitabı</a></li><li><a href="#" data-kilit="1">16. Toplantı ve Karar Yönetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Uçtan Uca Proje</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Proje Kapsamı</a></li><li><a href="#" data-kilit="1">2. Katmanlar ve Dosyalar</a></li><li><a href="#" data-kilit="1">3. Uçtan Uca Akış</a></li><li><a href="#" data-kilit="1">4. Kalite Kapıları</a></li><li><a href="#" data-kilit="1">5. Teslim ve Sonrası</a></li><li><a href="#" data-kilit="1">6. Sürdürülebilirlik</a></li><li><a href="#" data-kilit="1">7. Gereksinimler ve Kullanıcı Hikâyeleri</a></li><li><a href="#" data-kilit="1">8. Mimari ve Dizin Yapısı</a></li><li><a href="#" data-kilit="1">9. Veri Modeli ve SQLite Şeması</a></li><li><a href="#" data-kilit="1">10. Depo Katmanı: SQLite ile Kalıcılık</a></li><li><a href="#" data-kilit="1">11. Servis Katmanı: İş Kuralları</a></li><li><a href="#" data-kilit="1">12. CLI: Kullanıcı Arayüzü</a></li><li><a href="#" data-kilit="1">13. Testler: Model ve Depo</a></li><li><a href="#" data-kilit="1">14. Testler: Servis ve CLI</a></li><li><a href="#" data-kilit="1">15. Kalite Kapıları ve CI</a></li><li><a href="#" data-kilit="1">16. Dağıtım ve Yapılandırma</a></li><li><a href="#" data-kilit="1">17. Gözlemleme ve Hata Ayıklama</a></li><li><a href="#" data-kilit="1">18. Teslim ve Sürdürülebilirlik</a></li><li><a href="#" data-kilit="1">19. Uçtan Uca Çalıştırma</a></li><li><a href="#" data-kilit="1">20. Sık Sorulan Sorular ve Kapanış</a></li><li><a href="#" data-kilit="1">21. Yol Haritası ve Sonraki Adımlar</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Python ile Yazılım Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>

@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bölüm 4 — Java ile Yazılım Geliştirme | Serhat Nehir</title>
-<meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../../ortak/style.css?v=20261130">
-<script src="../../ortak/tema.js?v=20261130" defer></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Bölüm 4 — Arayüzler ve Koleksiyonlar | Java ile Yazılım Geliştirme</title>
+<meta name="description" content="Soyutlama sınırlarını, arayüz–soyut sınıf ayrımını ve koleksiyon çerçevesinin doğru seçimini kurar."/>
+<meta name="author" content="Serhat Nehir"/>
+<link rel="stylesheet" href="../../ortak/style.css?v=20261126043101"/>
+<script src="../dipnot-veri.js?v=20261124d" defer></script>
+<script src="../../ortak/tema.js?v=20261126043101" defer></script>
 <link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
 </head>
-<body>
+<body data-epub="../indir/java_ile_yazilim_gelistirme.epub" data-pdf="../indir/java_ile_yazilim_gelistirme.pdf">
 <header class="site-header">
 <div class="site-header__ic">
-<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"/><span class="marka-ad">Serhat Nehir</span></a>
 </div>
 </header>
+
 <nav class="ekmek" aria-label="Ekmek kırıntısı">
 <ol>
 <li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
@@ -23,8 +26,1256 @@
 <li aria-current="page">Bölüm 4</li>
 </ol>
 </nav>
+
 <div class="duzen">
-<main class="icerik" id="icerik"></main>
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 4 / 20</p>
+<h1>Arayüzler ve Koleksiyonlar</h1>
+<p class="bolum-baslik__ozet">Soyutlama sınırlarını, arayüz–soyut sınıf ayrımını ve koleksiyon çerçevesinin doğru seçimini kurar.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Arayüz ile soyut sınıf arasındaki tasarım farkını açıklamak.</li>
+<li>Sözleşme odaklı programlamanın test ve bakım faydasını görmek.</li>
+<li>List, Set ve Map ailelerini kullanım amacına göre seçmek.</li>
+<li>HashMap'in iç yapısını ve karma çakışmasını anlamak.</li>
+<li>Koleksiyonlarda eşitlik ve karma kod sözleşmesini uygulamak.</li>
+<li>Küçük bir katalog aramasını uygun koleksiyonla yazmak.</li>
+</ul>
 </div>
+
+<section id="konu-1">
+<h2>1. Soyutlama ve Sözleşme</h2>
+
+<p>Soyutlama, bir işin <em>ne</em> yaptığını <em>nasıl</em> yaptığından ayırmaktır. Çağıran kod,
+bir ödünç servisinin veritabanına mı yoksa bellekteki bir listeye mi yazdığını bilmek zorunda
+kalmamalıdır. Bu ayrım, kodu test edilebilir ve değiştirilebilir kılar.</p>
+<p>Java'da soyutlamanın iki aracı vardır: arayüz ve soyut sınıf. Arayüz bir <strong>sözleşmedir</strong>;
+hangi metotların bulunacağını söyler, nasıl uygulanacağını söylemez. Soyut sınıf ise ortak durum ve
+kısmi uygulama taşıyabilir. <a href="../dipnotlar.html#dn-13" class="footnote-ref" id="ref-dn-13">[13]</a></p>
+<figure id="sekil-4-1">
+<img src="../gorseller/sekil_4_1.svg" alt="Arayüz ve soyut sınıf." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.1.</strong> Arayüzün yalnızca sözleşme, soyut sınıfın ise ortak durum taşıması.</figcaption>
+</figure>
+
+</section>
+<section id="konu-2">
+<h2>2. Arayüzler</h2>
+
+<p>Arayüz, bir sınıfın “neleri yapabildiğini” tanımlar. Bir sınıf birden çok arayüzü uygulayabilir;
+böylece Java'nın tek kalıtım sınırı davranış tarafında aşılır. Arayüz metotları varsayılan olarak
+<code>public abstract</code> kabul edilir; Java 8 sonrasında <code>default</code> ve
+<code>static</code> metotlar da eklenebilir.</p>
+<p>Arayüzler küçük ve amaç odaklı olmalıdır. Beş metotlu dev bir arayüz, onu uygulayan sınıfları
+kullanmadıkları metotları yazmaya zorlar. Bu nedenle <code>Aranabilir</code>,
+<code>OduncVerilebilir</code>, <code>Bildirilebilir</code> gibi dar arayüzler tercih edilir.</p>
+<div class="kod-blok" id="aranabilir_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Aranabilir.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">interface</span> Aranabilir {
+    <span class="kw">boolean</span> eslesir(<span class="type">String</span> sorgu);
+}
+
+<span class="kontrol">public</span> <span class="kontrol">interface</span> OduncVerilebilir {
+    <span class="kw">boolean</span> oduncVer(<span class="type">String</span> uyeNo);
+    <span class="kontrol">void</span> iadeAl(<span class="type">String</span> uyeNo);
+}
+
+<span class="kontrol">class</span> Kitap <span class="kontrol">implements</span> Aranabilir, OduncVerilebilir {
+    <span class="kontrol">private</span> <span class="kontrol">final</span> <span class="type">String</span> ad;
+    <span class="kontrol">private</span> <span class="kw">int</span> stok;
+
+    <span class="kontrol">public</span> Kitap(<span class="type">String</span> ad, <span class="kw">int</span> stok) {
+        <span class="kw">this</span>.ad = ad;
+        <span class="kw">this</span>.stok = stok;
+    }
+
+    @Override
+    <span class="kontrol">public</span> <span class="kw">boolean</span> eslesir(<span class="type">String</span> sorgu) {
+        <span class="kontrol">return</span> ad.<span class="fn">toLowerCase</span>().<span class="fn">contains</span>(sorgu.<span class="fn">toLowerCase</span>());
+    }
+
+    @Override
+    <span class="kontrol">public</span> <span class="kw">boolean</span> oduncVer(<span class="type">String</span> uyeNo) {
+        <span class="kontrol">if</span> (stok == <span class="num">0</span>) {
+            <span class="kontrol">return</span> <span class="kw">false</span>;
+        }
+        stok--;
+        <span class="kontrol">return</span> <span class="kw">true</span>;
+    }
+
+    @Override
+    <span class="kontrol">public</span> <span class="kontrol">void</span> iadeAl(<span class="type">String</span> uyeNo) {
+        stok++;
+    }
+}</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-3">
+<h2>3. Soyut Sınıflar</h2>
+
+<p>Soyut sınıf, arayüzün tersine ortak alan ve gövdesi yazılmış metotlar taşıyabilir. Alt sınıflar
+yalnızca farklılaşan kısmı yazar. Ortak bir iskelet ve değişen bir adım varsa soyut sınıf uygundur;
+yalnızca yetenek bildirilecekse arayüz yeterlidir.</p>
+<p>Şablon metot deseni bu farkın klasik örneğidir: üst sınıf işin sırasını belirler, alt sınıf tek
+bir adımı doldurur. Böylece sıra değişmez, ayrıntı değişir.</p>
+<div class="kod-blok" id="rapor_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Rapor.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31</div>
+<pre><code><span class="kontrol">public</span> <span class="kw">abstract</span> <span class="kontrol">class</span> Rapor {
+    <span class="kontrol">public</span> <span class="kontrol">final</span> <span class="type">String</span> uret() {
+        <span class="kontrol">return</span> baslik() + <span class="str">"\n"</span> + <span class="fn">govde</span>() + <span class="str">"\n"</span> + <span class="fn">imza</span>();
+    }
+
+    <span class="kontrol">protected</span> <span class="kw">abstract</span> <span class="type">String</span> baslik();
+
+    <span class="kontrol">protected</span> <span class="kw">abstract</span> <span class="type">String</span> govde();
+
+    <span class="kontrol">protected</span> <span class="type">String</span> imza() {
+        <span class="kontrol">return</span> <span class="str">"Serhat Nehir Kütüphanesi"</span>;
+    }
+}
+
+<span class="kontrol">class</span> GunlukRapor <span class="kontrol">extends</span> Rapor {
+    <span class="kontrol">private</span> <span class="kontrol">final</span> <span class="kw">int</span> oduncSayisi;
+
+    <span class="kontrol">public</span> GunlukRapor(<span class="kw">int</span> oduncSayisi) {
+        <span class="kw">this</span>.oduncSayisi = oduncSayisi;
+    }
+
+    @Override
+    <span class="kontrol">protected</span> <span class="type">String</span> baslik() {
+        <span class="kontrol">return</span> <span class="str">"Günlük Ödünç Raporu"</span>;
+    }
+
+    @Override
+    <span class="kontrol">protected</span> <span class="type">String</span> govde() {
+        <span class="kontrol">return</span> <span class="str">"Bugün "</span> + oduncSayisi + <span class="str">" ödünç işlemi yapıldı."</span>;
+    }
+}</code></pre>
+</div>
+</div>
+<p><code>uret</code> metodu <code>final</code> olduğu için alt sınıf sıralamayı bozamaz. Bu, şablon
+metot deseninin güvenlik tarafıdır: iskelet sabit, ayrıntı değişkendir.</p>
+
+</section>
+<section id="konu-4">
+<h2>4. Koleksiyon Çerçevesi</h2>
+
+<p>Java koleksiyonları üç ana aileye ayrılır: <code>List</code> sıralı ve tekrara izin verir;
+<code>Set</code> benzersiz öğeler tutar; <code>Map</code> anahtar–değer çiftleri saklar.
+<code>ArrayList</code> indeks erişiminde hızlıdır, <code>LinkedList</code> başta ve sonda ekleme
+çıkarmada; ancak pratikte <code>ArrayList</code> çoğu iş için daha iyi bir varsayılandır.</p>
+<figure id="sekil-4-2">
+<img src="../gorseller/sekil_4_2.svg" alt="Koleksiyon hiyerarşisi." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.2.</strong> Collection arayüzü, List–Set–Queue dalları ve Map'in ayrı konumu.</figcaption>
+</figure>
+<p>Seçim yaparken üç soru sorun: sıra önemli mi, tekrar serbest mi, erişim anahtarla mı olacak?
+Bu üç sorunun yanıtı aileyi belirler. Ardından veri boyutu ve erişim deseni somut sınıfı seçer.</p>
+<div class="kod-blok" id="koleksiyonlar_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Koleksiyonlar.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">import</span> java.util.<span class="type">ArrayList</span>;
+<span class="kontrol">import</span> java.util.<span class="type">LinkedHashSet</span>;
+<span class="kontrol">import</span> java.util.<span class="type">List</span>;
+<span class="kontrol">import</span> java.util.<span class="type">Set</span>;
+
+<span class="kontrol">public</span> <span class="kontrol">class</span> Koleksiyonlar {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; raflar = <span class="kontrol">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        raflar.<span class="fn">add</span>(<span class="str">"A1"</span>);
+        raflar.<span class="fn">add</span>(<span class="str">"B2"</span>);
+        raflar.<span class="fn">add</span>(<span class="str">"A1"</span>);
+
+        <span class="type">Set</span>&lt;<span class="type">String</span>&gt; benzersiz = <span class="kontrol">new</span> <span class="type">LinkedHashSet</span>&lt;&gt;(raflar);
+
+        System.out.<span class="fn">println</span>(<span class="str">"Liste: "</span> + raflar);
+        System.out.<span class="fn">println</span>(<span class="str">"Küme: "</span> + benzersiz);
+        System.out.<span class="fn">println</span>(<span class="str">"İlk raf: "</span> + raflar.<span class="fn">get</span>(<span class="num">0</span>));
+        System.out.<span class="fn">println</span>(<span class="str">"Eleman sayısı: "</span> + raflar.<span class="fn">size</span>());
+    }
+}</code></pre>
+</div>
+</div>
+
+</section>
+<section id="konu-5">
+<h2>5. HashMap'in İç Yapısı</h2>
+
+<p><code>HashMap</code>, anahtarın karma kodundan bir kova indeksi hesaplar ve değeri o kovada
+saklar. İki farklı anahtar aynı kovaya düşerse <strong>çakışma</strong> olur; Java 8 sonrasında
+uzun çakışma zincirleri ağaca dönüşerek arama maliyeti düşürülür. Ortalama erişim sabit zamandır,
+ancak kötü karma fonksiyonu bu avantajı bozar.</p>
+<figure id="sekil-4-3">
+<img src="../gorseller/sekil_4_3.svg" alt="HashMap iç yapısı." width="760" height="420" loading="lazy"/>
+<figcaption><strong>Şekil 4.3.</strong> Anahtarın karma koduyla kova seçimi, çakışma ve zincir üzerinde arama.</figcaption>
+</figure>
+<p><code>HashMap</code> anahtar olarak kullanılan sınıfların <code>equals</code> ve
+<code>hashCode</code> sözleşmesine uyması gerekir: eşit iki nesne aynı karma kodu üretmelidir.
+Bu sözleşme bozulursa aynı anahtar iki kez eklenir veya aranan değer bulunamaz. <a href="../dipnotlar.html#dn-14" class="footnote-ref" id="ref-dn-14">[14]</a></p>
+<div class="kod-blok" id="katalog_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Katalog.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code><span class="kontrol">import</span> java.util.<span class="type">HashMap</span>;
+<span class="kontrol">import</span> java.util.<span class="type">Map</span>;
+
+<span class="kontrol">public</span> <span class="kontrol">class</span> Katalog {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; stok = <span class="kontrol">new</span> <span class="type">HashMap</span>&lt;&gt;();
+        stok.<span class="fn">put</span>(<span class="str">"978-605-0001"</span>, <span class="num">4</span>);
+        stok.<span class="fn">put</span>(<span class="str">"978-605-0002"</span>, <span class="num">0</span>);
+        stok.<span class="fn">merge</span>(<span class="str">"978-605-0001"</span>, <span class="num">2</span>, <span class="type">Integer</span>::sum);
+
+        <span class="kontrol">for</span> (<span class="type">Map</span>.Entry&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; e : stok.<span class="fn">entrySet</span>()) {
+            System.out.<span class="fn">println</span>(e.<span class="fn">getKey</span>() + <span class="str">" -&gt; "</span> + e.<span class="fn">getValue</span>());
+        }
+
+        <span class="kw">int</span> mevcut = stok.<span class="fn">getOrDefault</span>(<span class="str">"978-605-0003"</span>, <span class="num">0</span>);
+        System.out.<span class="fn">println</span>(<span class="str">"Bilinmeyen ISBN stoğu: "</span> + mevcut);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p><code>HashMap</code> içinde gezinirken <code>stok.remove</code> çağırmak
+<code>ConcurrentModificationException</code> üretir. Silme gerekiyorsa
+<code>Iterator.remove</code> veya <code>removeIf</code> kullanılmalıdır.</p>
+
+</div>
+
+</section>
+<section id="konu-6">
+<h2>6. Doğru Koleksiyonu Seçmek</h2>
+
+<p>Koleksiyon seçimi bir performans kararı olduğu kadar bir niyet beyanıdır. <code>List</code>
+“sıra önemli”, <code>Set</code> “tekrar yasak”, <code>Map</code> “anahtarla erişim” demektir.
+Arayüz tipiyle tanımlamak (<code>List&lt;String&gt; x = new ArrayList&lt;&gt;()</code>) uygulamayı
+değiştirmeyi kolaylaştırır.</p>
+<p>Eşzamanlı erişim varsa <code>HashMap</code> yerine <code>ConcurrentHashMap</code>, sıralı ve
+değişmez bir kopya gerekiyorsa <code>List.copyOf</code> veya <code>Map.copyOf</code> kullanılır.
+Bu seçimler, sonradan eklenen <code>synchronized</code> yamalarından daha güvenilirdir.
+<a href="../dipnotlar.html#dn-15" class="footnote-ref" id="ref-dn-15">[15]</a></p>
+<div class="kod-blok" id="secim_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Secim.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code><span class="kontrol">import</span> java.util.<span class="type">List</span>;
+<span class="kontrol">import</span> java.util.<span class="type">Map</span>;
+<span class="kontrol">import</span> java.util.<span class="type">TreeMap</span>;
+
+<span class="kontrol">public</span> <span class="kontrol">class</span> Secim {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; sabit = <span class="type">List</span>.<span class="fn">of</span>(<span class="str">"A1"</span>, <span class="str">"B2"</span>, <span class="str">"C3"</span>);
+        <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; sirali = <span class="kontrol">new</span> <span class="type">TreeMap</span>&lt;&gt;();
+        sirali.<span class="fn">put</span>(<span class="str">"B2"</span>, <span class="num">3</span>);
+        sirali.<span class="fn">put</span>(<span class="str">"A1"</span>, <span class="num">7</span>);
+        sirali.<span class="fn">put</span>(<span class="str">"C3"</span>, <span class="num">1</span>);
+
+        <span class="kw">int</span> toplam = sirali.<span class="fn">values</span>().<span class="fn">stream</span>().<span class="fn">mapToInt</span>(<span class="type">Integer</span>::intValue).<span class="fn">sum</span>();
+
+        System.out.<span class="fn">println</span>(sabit);
+        System.out.<span class="fn">println</span>(sirali);
+        System.out.<span class="fn">println</span>(<span class="str">"Toplam stok: "</span> + toplam);
+    }
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+
+<p>Koleksiyonu daima arayüz tipiyle taşıyın, somut sınıfla değil. Bir gün
+<code>ArrayList</code> yerine <code>CopyOnWriteArrayList</code> veya
+<code>LinkedList</code> gerekirse, değişiklik tek satırda kalır.</p>
+
+</div>
+
+</section>
+<section id="konu-7">
+<h2>7. Küçük Bir Katalog</h2>
+
+<p>Bir kütüphane kataloğunda arama, filtreleme ve stok kontrolü aynı anda gerekir. Katalog,
+ISBN ile hızlı erişim için bir <code>Map</code>; yazara göre gruplama için bir
+<code>Map&lt;String, List&lt;Kitap&gt;&gt;</code>; sıralı listeleme için bir <code>List</code>
+taşır. Aynı veriyi üç farklı ihtiyaç için üç farklı görünümde tutmak, her sorguyu uygun maliyette
+tutar.</p>
+<p>Bu yaklaşımın bedeli, güncellemelerin tüm görünümlere yansıtılmasıdır. Bu nedenle yazma işlemleri
+tek bir servis metodunda toplanır; okuma işlemleri doğrudan görünümlere gider.</p>
+<div class="kod-blok" id="kutuphanekatalogu_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">KutuphaneKatalogu.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="kontrol">import</span> java.util.<span class="type">ArrayList</span>;
+<span class="kontrol">import</span> java.util.<span class="type">HashMap</span>;
+<span class="kontrol">import</span> java.util.<span class="type">List</span>;
+<span class="kontrol">import</span> java.util.<span class="type">Map</span>;
+
+<span class="kontrol">public</span> <span class="kontrol">class</span> KutuphaneKatalogu {
+    <span class="kontrol">private</span> <span class="kontrol">final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, Kitap&gt; isbnIndex = <span class="kontrol">new</span> <span class="type">HashMap</span>&lt;&gt;();
+    <span class="kontrol">private</span> <span class="kontrol">final</span> <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">List</span>&lt;Kitap&gt;&gt; yazarIndex = <span class="kontrol">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+    <span class="kontrol">public</span> <span class="kontrol">void</span> ekle(Kitap kitap, <span class="type">String</span> yazar) {
+        isbnIndex.<span class="fn">put</span>(kitap.<span class="fn">getIsbn</span>(), kitap);
+        yazarIndex.<span class="fn">computeIfAbsent</span>(yazar, k -&gt; <span class="kontrol">new</span> <span class="type">ArrayList</span>&lt;&gt;()).<span class="fn">add</span>(kitap);
+    }
+
+    <span class="kontrol">public</span> Kitap isbnIle(<span class="type">String</span> isbn) {
+        <span class="kontrol">return</span> isbnIndex.<span class="fn">get</span>(isbn);
+    }
+
+    <span class="kontrol">public</span> <span class="type">List</span>&lt;Kitap&gt; <span class="fn">yazarIle</span>(<span class="type">String</span> yazar) {
+        <span class="kontrol">return</span> <span class="type">List</span>.<span class="fn">copyOf</span>(yazarIndex.<span class="fn">getOrDefault</span>(yazar, <span class="type">List</span>.<span class="fn">of</span>()));
+    }
+
+    <span class="kontrol">public</span> <span class="kw">long</span> raftakiToplam() {
+        <span class="kontrol">return</span> isbnIndex.<span class="fn">values</span>().<span class="fn">stream</span>().<span class="fn">mapToInt</span>(Kitap::getStok).<span class="fn">sum</span>();
+    }
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Gerçek hayat senaryosu — Şube kataloğu birleştirme</p>
+
+<p>İki şube ayrı kataloglar tutuyor; birleşme kararı alınınca aynı ISBN'e sahip kayıtların
+tekilleştirilmesi gerekiyor. Ekip önce listeleri birleştirip <code>contains</code> ile arama
+yapmayı dener; kayıt sayısı yirmi bine çıkınca işlem dakikalara uzar. Çözüm, ISBN'i anahtar kabul
+eden bir <code>HashMap</code> ve stokları toplayan bir <code>merge</code> çağrısıdır. <a href="../dipnotlar.html#dn-16" class="footnote-ref" id="ref-dn-16">[16]</a></p>
+<p>Birleştirme sonrası aynı kitabın iki kaydı tek satıra iner, stoklar doğru toplanır. Ders
+açıktır: doğru veri yapısı, algoritma değişikliğinden daha büyük kazanç sağlar.</p>
+
+</div>
+<p>Arayüzler ve koleksiyonlar birlikte, Java'da tasarımın iki yüzünü oluşturur: sözleşmeyle
+soyutlama ve veriye uygun yapı seçimi. İkisi de “çalışıyor” demenin ötesine geçmek isteyen kodun
+temelidir.</p>
+
+</section>
+
+<section id="konu-8">
+<h2>8. Koleksiyon Karmaşıklıkları ve Seçim Ölçütleri</h2>
+
+<p>Bir koleksiyon seçimi, çoğu zaman "hangi veri yapısını seviyorum" sorusu gibi sorulur; doğru soru
+"hangi işlemleri hangi sıklıkla yapacağım" sorusudur. Erişim, ekleme, silme ve arama işlemlerinin
+maliyeti veri yapısına göre değişir. Bu maliyetler genellikle Big-O gösterimiyle ifade edilir:
+O(1) sabit, O(log n) logaritmik, O(n) doğrusal. Big-O, donanım ve sabit çarpanları yok sayar; bu
+yüzden küçük veri kümelerinde iki yapı arasındaki fark ölçülemeyecek kadar az olabilir. Yine de
+milyonlarca elemanlı bir listede yanlış seçim, saniyelerle ölçülen gecikmelere dönüşür.</p>
+
+<p><code>ArrayList</code>, içinde bir dizi tutar. Dizinin sonuna ekleme, ortalama sabit zamandır;
+dizi dolduğunda yeni ve daha büyük bir dizi ayrılır, eski elemanlar kopyalanır. Bu büyüme
+genellikle kapasitenin 1,5 katıdır; amorti edilmiş maliyet O(1) kalır. Indeksle erişim O(1)'dir,
+çünkü adres hesabı doğrudan yapılır. Ortaya veya başa ekleme ile silme ise O(n)'dir; sonraki tüm
+elemanlar kaydırılır. Bu kaydırma, bellekte bitişik veri sayesinde hızlıdır; ama eleman sayısı
+büyüdükçe maliyet artar.</p>
+
+<p><code>LinkedList</code>, her elemanı bir düğümde saklar; düğüm önceki ve sonraki referansları
+taşır. Başa veya sona ekleme O(1)'dir, çünkü yalnızca birkaç referans güncellenir. Ancak indeksle
+erişim O(n)'dir: 500.000'inci elemana ulaşmak için düğümler tek tek gezilir. Ayrıca her düğüm
+nesne başlığı ve iki referans taşıdığı için bellek tüketimi <code>ArrayList</code>'e göre çok
+yüksektir ve elemanlar bellekte dağınık durduğu için önbellek (cache) dostu değildir. Pratikte
+<code>LinkedList</code>, yalnızca baştan/sondan yoğun ekleme-çıkarma yapılan ve indeks erişimi
+gerekmeyen durumlarda, hatta çoğu zaman yerine <code>ArrayDeque</code> tercih edilerek kullanılır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.1 — Yaygın koleksiyonlarda işlem maliyetleri</caption>
+<thead><tr><th>Koleksiyon</th><th>Erişim</th><th>Sona ekle</th><th>Başa ekle</th><th>Ara</th><th>Sıralı</th></tr></thead>
+<tbody>
+<tr><td><code>ArrayList</code></td><td>O(1)</td><td>O(1)*</td><td>O(n)</td><td>O(n)</td><td>Hayır</td></tr>
+<tr><td><code>LinkedList</code></td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>Hayır</td></tr>
+<tr><td><code>ArrayDeque</code></td><td>O(1) uçlarda</td><td>O(1)*</td><td>O(1)*</td><td>O(n)</td><td>Hayır</td></tr>
+<tr><td><code>HashSet</code></td><td>O(1) ortalama</td><td>O(1) ortalama</td><td>—</td><td>O(1) ortalama</td><td>Hayır</td></tr>
+<tr><td><code>TreeSet</code></td><td>O(log n)</td><td>O(log n)</td><td>—</td><td>O(log n)</td><td>Evet</td></tr>
+<tr><td><code>HashMap</code></td><td>O(1) ortalama</td><td>O(1) ortalama</td><td>—</td><td>O(1) ortalama</td><td>Hayır</td></tr>
+<tr><td><code>TreeMap</code></td><td>O(log n)</td><td>O(log n)</td><td>—</td><td>O(log n)</td><td>Evet</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Yıldızlı hücreler amorti edilmiş maliyeti gösterir: tek bir ekleme nadiren pahalıdır, ama uzun
+vadede ortalama sabittir. <code>HashMap</code>'te "ortalama" ifadesi önemlidir; karma fonksiyonu
+kötüyse veya tüm anahtarlar aynı kovaya düşerse arama O(n)'e bozulur. Java 8'den beri bir kovada
+sekizden fazla çakışma olduğunda kova ağaca dönüşür ve arama O(log n)'e iner; bu bir güvenlik
+ağıdır, kötü karma fonksiyonunu tamamen affetmez.</p>
+
+<p>Seçim yaparken önce koleksiyonun sözleşmesine bakın. Tekrarlara izin var mı? Elemanlar sıralı
+mı olmalı? Anahtar-değer eşleşmesi mi gerekiyor? Ekleme sırası korunmalı mı? Bu dört soru, aday
+kümeyi genellikle ikiye indirir. Örneğin bir oturum listesinde aynı kullanıcı bir kez bulunmalı ve
+giriş sırası korunmalıysa <code>LinkedHashSet</code> doğru seçimdir; sıralama ölçütü iş kimliğiyse
+<code>TreeSet</code> uygundur.</p>
+
+<div class="kod-blok" id="b04_koleksiyon_secimi_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">KoleksiyonSecimi.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kontrol">import</span> java.util.<span class="type">ArrayDeque</span>;
+<span class="kontrol">import</span> java.util.<span class="type">ArrayList</span>;
+<span class="kontrol">import</span> java.util.<span class="type">Deque</span>;
+<span class="kontrol">import</span> java.util.<span class="type">LinkedHashSet</span>;
+<span class="kontrol">import</span> java.util.<span class="type">List</span>;
+<span class="kontrol">import</span> java.util.<span class="type">Set</span>;
+
+<span class="kontrol">public</span> <span class="kontrol">class</span> KoleksiyonSecimi {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; gunluk = <span class="kontrol">new</span> <span class="type">ArrayList</span>&lt;&gt;(<span class="num">16</span>);
+        gunluk.<span class="fn">add</span>(<span class="str">"giris"</span>);
+        gunluk.<span class="fn">add</span>(<span class="str">"arama"</span>);
+        gunluk.<span class="fn">add</span>(<span class="str">"cikis"</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"gunluk[1] = "</span> + gunluk.<span class="fn">get</span>(<span class="num">1</span>));
+
+        <span class="type">Deque</span>&lt;<span class="type">String</span>&gt; kuyruk = <span class="kontrol">new</span> <span class="type">ArrayDeque</span>&lt;&gt;();
+        kuyruk.<span class="fn">addLast</span>(<span class="str">"is-1"</span>);
+        kuyruk.<span class="fn">addLast</span>(<span class="str">"is-2"</span>);
+        kuyruk.<span class="fn">addFirst</span>(<span class="str">"acil"</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"siradaki: "</span> + kuyruk.<span class="fn">pollFirst</span>());
+
+        <span class="type">Set</span>&lt;<span class="type">String</span>&gt; ziyaret = <span class="kontrol">new</span> <span class="type">LinkedHashSet</span>&lt;&gt;();
+        ziyaret.<span class="fn">add</span>(<span class="str">"/anasayfa"</span>);
+        ziyaret.<span class="fn">add</span>(<span class="str">"/sepet"</span>);
+        ziyaret.<span class="fn">add</span>(<span class="str">"/anasayfa"</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"ziyaret: "</span> + ziyaret);
+    }
+}</code></pre>
+</div>
+</div>
+
+<p>Çıktı <code>gunluk[1] = arama</code>, <code>siradaki: acil</code> ve
+<code>ziyaret: [/anasayfa, /sepet]</code> olur. Üç koleksiyon da aynı arabirime yakın görünse de
+farklı sözleşmeleri yerine getirir: liste indeks erişimi, kuyruk uçtan işlem, küme tekilleştirme
+ve ekleme sırası. Kodu okuyan geliştirici, tip adından hangi işlemlerin hızlı olduğunu anlar. Bu
+yüzden değişken tipi olarak somut sınıf yerine <code>List</code>, <code>Deque</code>,
+<code>Set</code> gibi arayüzleri kullanmak, uygulamayı değiştirmeyi kolaylaştırır.</p>
+
+<p>Kapasite önceden biliniyorsa <code>ArrayList</code> yapıcısına vermek, yeniden boyutlandırma
+kopyalarını azaltır. Örneğin bir dosyadaki 100.000 satırı okuyacağınızı biliyorsanız
+<code>new ArrayList&lt;&gt;(100_000)</code> makul bir başlangıçtır. Aynı şey <code>HashMap</code>
+için de geçerlidir; ancak buradaki parametre eleman sayısı değil, kapasitedir ve yük faktörü
+(0,75) hesaba katılmalıdır. 1.000 eleman için kapasite 1.334 civarında olmalıdır; yine de bu tür
+ince ayarlar ancak ölçüm sonrası anlamlıdır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p><code>LinkedList</code>'i "ekleme hızlı" diye her yerde kullanmak. Ekleme yalnızca elinizde
+düğüm referansı varsa veya uçlarda yapılıyorsa hızlıdır; <code>liste.get(i)</code> her çağrıda
+baştan gezinir ve döngü içinde indeksle erişim karesel maliyete dönüşür. Ayrıca her düğüm ayrı
+nesne olduğu için bellek ve önbellek maliyeti yüksektir. Çoğu uygulamada <code>ArrayList</code>
+veya <code>ArrayDeque</code> daha iyi sonuç verir.</p>
+
+</div>
+
+<p>Mikro ölçüm yaparken dikkatli olun. <code>System.nanoTime</code> ile iki döngüyü karşılaştırmak,
+JIT ısınması, ölü kod eleme ve önbellek etkileri nedeniyle yanıltıcıdır. Java için doğru araç JMH
+(Java Microbenchmark Harness) kütüphanesidir; ısınma turlarını, çoklu çalıştırmayı ve istatistiksel
+dağılımı yönetir. Günlük işte çoğu zaman ölçüm yerine karmaşıklık analizi yeterlidir: iç içe iki
+döngüde liste araması yapıyorsanız, algoritmayı <code>HashSet</code> ile O(n)'e indirmek, sabit
+çarpan optimizasyonundan çok daha büyük kazanç sağlar.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Seçim kontrol listesi</p>
+<ul>
+<li>Tekrar serbest mi, yasak mı?</li>
+<li>Sıralama veya ekleme sırası gerekli mi?</li>
+<li>Anahtar-değer erişimi var mı?</li>
+<li>Erişim mi, ekleme mi baskın; indeksle erişim var mı?</li>
+<li>Koleksiyon iş parçacıkları arasında paylaşılacak mı?</li>
+</ul>
+</div>
+
+</section>
+<section id="konu-9">
+<h2>9. Comparable ve Comparator ile Sıralama</h2>
+
+<p>Java'da iki farklı sıralama mekanizması vardır. <code>Comparable</code>, bir sınıfın
+<em>doğal sırasını</em> tanımlar ve sınıfın kendisi tarafından uygulanır. <code>Comparator</code>
+ise dışarıdan verilen, birbirinden bağımsız sıralama kuralları tanımlar. Bir <code>Kitap</code>
+sınıfı doğal olarak yayın yılına göre sıralanabilir; ama aynı kitaplar fiyata, ada veya stok
+durumuna göre de sıralanmak istenebilir. Doğal sıra tektir, karşılaştırıcılar çoktur. Bu ayrım,
+tasarımın temelidir.</p>
+
+<p><code>Comparable&lt;T&gt;</code> tek bir <code>compareTo(T)</code> metodu içerir. Sözleşmesi
+<code>equals</code>'a benzer: negatif değer "bu nesne küçük", sıfır "eşit", pozitif değer "büyük"
+anlamına gelir. Geçişlilik ve simetri beklenir; ayrıca <code>x.compareTo(y) == 0</code> ile
+<code>x.equals(y)</code> mümkünse aynı sonucu vermelidir. Bu uyum zorunlu değildir ama
+<code>TreeSet</code> ve <code>TreeMap</code> tekilliği <code>compareTo</code> üzerinden
+belirlediği için uyumsuzluk sürpriz sonuçlar doğurur: eşit olmayan iki nesne aynı anahtar sayılır
+ve ikincisi koleksiyona girmez.</p>
+
+<div class="kod-blok" id="b04_siralama_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Siralama.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33</div>
+<pre><code><span class="kontrol">import</span> java.util.<span class="type">ArrayList</span>;
+<span class="kontrol">import</span> java.util.<span class="type">Comparator</span>;
+<span class="kontrol">import</span> java.util.<span class="type">List</span>;
+
+<span class="kontrol">public</span> <span class="kontrol">class</span> Siralama {
+    <span class="kontrol">record</span> <span class="type">Kitap</span>(<span class="type">String</span> ad, <span class="kw">int</span> yil, <span class="type">Double</span> fiyat) {
+    }
+
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">Kitap</span>&gt; kitaplar = <span class="kontrol">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        kitaplar.<span class="fn">add</span>(<span class="kontrol">new</span> <span class="fn">Kitap</span>(<span class="str">"Simyaci"</span>, <span class="num">1988</span>, <span class="num">120.0</span>));
+        kitaplar.<span class="fn">add</span>(<span class="kontrol">new</span> <span class="fn">Kitap</span>(<span class="str">"Tutunamayanlar"</span>, <span class="num">1971</span>, <span class="num">240.0</span>));
+        kitaplar.<span class="fn">add</span>(<span class="kontrol">new</span> <span class="fn">Kitap</span>(<span class="str">"Kurk Mantolu Madonna"</span>, <span class="num">1943</span>, <span class="num">95.0</span>));
+
+        <span class="type">Comparator</span>&lt;<span class="type">Kitap</span>&gt; yilaGore = <span class="type">Comparator</span>.<span class="fn">comparingInt</span>(<span class="type">Kitap</span>::yil);
+        <span class="type">Comparator</span>&lt;<span class="type">Kitap</span>&gt; adaGore = <span class="type">Comparator</span>.<span class="fn">comparing</span>(<span class="type">Kitap</span>::ad);
+        <span class="type">Comparator</span>&lt;<span class="type">Kitap</span>&gt; fiyataGoreTers =
+                <span class="type">Comparator</span>.<span class="fn">comparing</span>(<span class="type">Kitap</span>::fiyat,
+                        <span class="type">Comparator</span>.<span class="fn">nullsLast</span>(<span class="type">Comparator</span>.<span class="fn">naturalOrder</span>()))
+                        .<span class="fn">reversed</span>();
+
+        kitaplar.<span class="fn">sort</span>(yilaGore.<span class="fn">thenComparing</span>(adaGore));
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"yil, ad:"</span>);
+        kitaplar.<span class="fn">forEach</span>(k -&gt; <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"  "</span> + k.yil() + <span class="str">" "</span> + k.ad()));
+
+        kitaplar.<span class="fn">sort</span>(fiyataGoreTers);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"fiyat (azalan):"</span>);
+        kitaplar.<span class="fn">forEach</span>(k -&gt; <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"  "</span> + k.fiyat() + <span class="str">" "</span> + k.ad()));
+
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"en eski: "</span> + kitaplar.<span class="fn">stream</span>()
+                .<span class="fn">min</span>(yilaGore).<span class="fn">map</span>(<span class="type">Kitap</span>::ad).<span class="fn">orElse</span>(<span class="str">"-"</span>));
+    }
+}</code></pre>
+</div>
+</div>
+
+<p>Çıktıda önce 1943, 1971, 1988 sırasıyla yıla göre, sonra fiyata göre azalan sırada 240,0,
+120,0, 95,0 görünür. Son satır <code>en eski: Kurk Mantolu Madonna</code> olur. <code>reversed()</code>
+çağrısının yeri önemlidir: <code>comparing(...).reversed()</code> tüm karşılaştırıcıyı ters çevirir;
+<code>nullsLast</code> gibi bir alt karşılaştırıcıyı ters çevirmek istiyorsanız parantezleri doğru
+kurmanız gerekir. <code>thenComparing</code> zinciri, eşitlik durumunda ikinci ölçütü devreye sokar
+ve sıralamayı kararlı hâle getirir.</p>
+
+<p><code>Comparator.comparing</code> bir anahtar çıkarıcı (key extractor) alır ve
+<code>Comparable</code> varsayar. Anahtar <code>null</code> olabiliyorsa
+<code>nullsFirst</code> veya <code>nullsLast</code> ile sarmalamak gerekir; aksi hâlde sıralama
+<code>NullPointerException</code> ile durur. İlkel alanlar için <code>comparingInt</code>,
+<code>comparingLong</code>, <code>comparingDouble</code> kullanmak kutulama maliyetini ortadan
+kaldırır ve okunabilirliği artırır. Ters sıralama için <code>reversed()</code> yerine
+<code>Comparator.reverseOrder()</code> de kullanılabilir; ikisi farklı nesneler üretir ama aynı
+sonucu verir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.2 — Comparator kurucuları</caption>
+<thead><tr><th>Metot</th><th>Kullanım</th></tr></thead>
+<tbody>
+<tr><td><code>comparing(fn)</code></td><td>Anahtarın doğal sırası</td></tr>
+<tr><td><code>comparingInt(fn)</code></td><td><code>int</code> anahtar, kutulama yok</td></tr>
+<tr><td><code>thenComparing(fn)</code></td><td>Eşitlikte ikinci ölçüt</td></tr>
+<tr><td><code>reversed()</code></td><td>Tüm sırayı ters çevir</td></tr>
+<tr><td><code>nullsFirst(cmp)</code></td><td><code>null</code> değerleri başa al</td></tr>
+<tr><td><code>naturalOrder()</code></td><td><code>Comparable</code> doğal sırası</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Eski kodda sık görülen bir hata, karşılaştırmayı çıkarma ile yazmaktır:
+<code>(a, b) -&gt; a.yil - b.yil</code>. Bu ifade taşma (overflow) durumunda yanlış sonuç verir;
+ayrıca <code>Integer.MIN_VALUE</code> ile <code>MAX_VALUE</code> arasındaki fark <code>int</code>
+aralığına sığmaz. Doğrusu <code>Integer.compare(a.yil, b.yil)</code> veya
+<code>Comparator.comparingInt</code> kullanmaktır. Aynı hata <code>long</code> alanlarda
+<code>(int)(a.id - b.id)</code> biçiminde de görülür; dönüşüm taşmayı gizler.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p><code>Comparator</code>'ı sıralama sırasında değiştirmek veya dışarıdan değişen bir duruma
+bağlamak. <code>List.sort</code> çağrısı karşılaştırıcıyı çok kez çağırır; karşılaştırıcı her
+çağrıda farklı sonuç verirse sıralama tutarsızlaşır ve bazı algoritmalarda
+<code>IllegalArgumentException: Comparison method violates its general contract!</code> hatası
+alınır. Karşılaştırıcı, sıralama boyunca sabit bir kural izlemelidir.</p>
+
+</div>
+
+<p><code>Comparable</code> uygularken <code>compareTo</code> içinde alanları sırayla karşılaştırın
+ve ilk sıfır olmayan sonucu döndürün. <code>Objects.hashCode</code> gibi bir karma değeri
+karşılaştırmak yanlıştır; karma sırası anlamlı değildir ve çakışmalarda yanlış eşitlik üretir.
+<code>record</code> tipleri <code>Comparable</code> uygulamaz; doğal sıra gerekiyorsa
+<code>compareTo</code> elle yazılır veya yalnızca <code>Comparator</code> ile çalışılır. Bu,
+kayıtların sade veri taşıyıcısı olma rolüne uygundur.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Sıralama kontrol listesi</p>
+<ul>
+<li>Doğal sıra gerçekten tek ve evrensel mi?</li>
+<li><code>compareTo</code> ile <code>equals</code> tutarlı mı?</li>
+<li>İlkel alanlar için <code>comparingInt</code> kullanıldı mı?</li>
+<li><code>null</code> anahtarlar için <code>nullsFirst</code>/<code>nullsLast</code> var mı?</li>
+<li>Karşılaştırıcı sıralama boyunca değişmez mi?</li>
+</ul>
+</div>
+
+</section>
+<section id="konu-10">
+<h2>10. ConcurrentHashMap ve Eşzamanlı Koleksiyonlar</h2>
+
+<p>Bir <code>HashMap</code>, aynı anda birden fazla iş parçacığı tarafından yazılırsa bozulur.
+İç dizi yeniden boyutlandırılırken başka bir iş parçacığı eleman eklediğinde kayıtlar kaybolabilir,
+döngüsel bağlantılar oluşabilir ve okuma sonsuz döngüye girebilir. Bu nedenle paylaşılan bir
+eşleme için <code>ConcurrentHashMap</code> kullanılır. Eski çözüm
+<code>Collections.synchronizedMap</code> idi; bu sarmalayıcı tüm metotları tek bir kilit üzerinden
+serileştirir. Okuma yoğun bir uygulamada bu, gereksiz bir darboğazdır.</p>
+
+<p><code>ConcurrentHashMap</code>, Java 8 sonrasında kova bazlı bir eşzamanlılık modeli kullanır.
+Okumalar kilit almaz; yazmalar yalnızca ilgili kovanın baş düğümünü kilitler veya boş kovaya
+yerleştirmede karşılaştır-ve-değiştir (CAS) işlemi uygular. Bu sayede farklı anahtarlara yazan iş
+parçacıkları birbirini beklemez. <code>size()</code> değeri anlık bir görüntü değil, yaklaşık bir
+değerdir; eşzamanlı güncellemeler sürerken kesin sayı beklenmemelidir. Yineleyiciler
+<em>zayıf tutarlıdır</em> (weakly consistent): oluşturuldukları andaki bir kopyayı gezmezler, ama
+<code>ConcurrentModificationException</code> de fırlatmazlar.</p>
+
+<div class="kod-blok" id="b04_concurrent_sozluk_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ConcurrentSozluk.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25</div>
+<pre><code><span class="kontrol">import</span> java.util.<span class="type">List</span>;
+<span class="kontrol">import</span> java.util.concurrent.<span class="type">ConcurrentHashMap</span>;
+<span class="kontrol">import</span> java.util.concurrent.<span class="type">ExecutorService</span>;
+<span class="kontrol">import</span> java.util.concurrent.<span class="type">Executors</span>;
+<span class="kontrol">import</span> java.util.concurrent.<span class="type">TimeUnit</span>;
+
+<span class="kontrol">public</span> <span class="kontrol">class</span> ConcurrentSozluk {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) <span class="kontrol">throws</span> <span class="type">InterruptedException</span> {
+        <span class="type">ConcurrentHashMap</span>&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; sayaclar = <span class="kontrol">new</span> <span class="type">ConcurrentHashMap</span>&lt;&gt;();
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; kelimeler = <span class="type">List</span>.<span class="fn">of</span>(
+                <span class="str">"java"</span>, <span class="str">"spring"</span>, <span class="str">"java"</span>, <span class="str">"jvm"</span>, <span class="str">"java"</span>, <span class="str">"spring"</span>);
+
+        <span class="kontrol">try</span> (<span class="type">ExecutorService</span> havuz = <span class="type">Executors</span>.<span class="fn">newFixedThreadPool</span>(<span class="num">4</span>)) {
+            <span class="kontrol">for</span> (<span class="type">String</span> kelime : kelimeler) {
+                havuz.<span class="fn">submit</span>(() -&gt; sayaclar.<span class="fn">merge</span>(kelime, <span class="num">1</span>, <span class="type">Integer</span>::sum));
+            }
+            havuz.<span class="fn">shutdown</span>();
+            havuz.<span class="fn">awaitTermination</span>(<span class="num">5</span>, <span class="type">TimeUnit</span>.<span class="type">SECONDS</span>);
+        }
+
+        sayaclar.<span class="fn">forEach</span>((k, v) -&gt; <span class="type">System</span>.out.<span class="fn">println</span>(k + <span class="str">" = "</span> + v));
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"anahtar sayisi: "</span> + sayaclar.<span class="fn">size</span>());
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"toplam: "</span> + sayaclar.<span class="fn">reduceValues</span>(<span class="num">1</span>, <span class="type">Integer</span>::sum));
+    }
+}</code></pre>
+</div>
+</div>
+
+<p>Çıktı üç anahtar ve değerlerini, ardından <code>anahtar sayisi: 3</code> ve <code>toplam: 6</code>
+yazar. Anahtar sırası garanti değildir; <code>ConcurrentHashMap</code> sıralı bir eşleme değildir.
+<code>merge</code> metodu, "anahtar yoksa ekle, varsa mevcut değerle yeni değeri birleştir"
+işlemini tek bir atomik adımda yapar. <code>containsKey</code> sonrası <code>put</code> yazmak,
+iki adım arasında başka bir iş parçacığının araya girmesine izin verir ve sayım kaybına yol açar.
+Atomik yardımcılar bu yarışı ortadan kaldırır.</p>
+
+<p><code>computeIfAbsent</code> da benzer şekilde atomiktir; ancak eşleme fonksiyonunun kısa ve
+yan etkisiz olması gerekir. Fonksiyon içinde aynı eşlemeye yazmak, Java'nın belgelenmiş bir
+kısıtına aykırıdır ve <code>IllegalStateException</code> veya kilitlenme ile sonuçlanabilir.
+Pahalı bir hesaplama yapılacaksa önce dışarıda hesaplayıp sonra <code>putIfAbsent</code> ile
+yerleştirmek, aynı anahtar için iki kez hesaplama riskini kabul etmek anlamına gelir. Tercih,
+hesaplamanın maliyetine ve tekilliğin önemine göre yapılır.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.3 — Eşzamanlı koleksiyonlar ve kullanım yerleri</caption>
+<thead><tr><th>Tip</th><th>Model</th><th>Uygun olduğu yer</th></tr></thead>
+<tbody>
+<tr><td><code>ConcurrentHashMap</code></td><td>Kova bazlı kilit/CAS</td><td>Paylaşılan önbellek, sayaç, dizin</td></tr>
+<tr><td><code>CopyOnWriteArrayList</code></td><td>Yazmada kopyala</td><td>Nadiren değişen dinleyici listeleri</td></tr>
+<tr><td><code>ConcurrentLinkedQueue</code></td><td>Kilitsiz bağlı liste</td><td>Üretici-tüketici kuyruğu</td></tr>
+<tr><td><code>ArrayBlockingQueue</code></td><td>Sabit boyut, kilit</td><td>Geri baskı gerektiren iş kuyruğu</td></tr>
+<tr><td><code>LinkedBlockingQueue</code></td><td>İsteğe bağlı sınır</td><td>Yürütücü havuzu kuyruğu</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><code>CopyOnWriteArrayList</code>, her yazma işleminde dizinin tamamını kopyalar. Bu, yazma
+maliyetini O(n) yapar; ama okumalar hiç kilit almadığı için çok hızlıdır ve yineleyici sırasında
+değişiklik istisnası oluşmaz. Bir olay dinleyici listesi gibi "çok okunan, az yazılan" yapılar için
+idealdir. Buna karşılık sık güncellenen bir sepet listesinde kullanmak felakete dönüşür.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+
+<p><code>ConcurrentHashMap</code> anahtar veya değer olarak <code>null</code> kabul etmez.
+<code>HashMap</code>'te çalışan <code>map.put(k, null)</code> çağrısı burada
+<code>NullPointerException</code> fırlatır. Bu kısıt bilinçlidir: eşzamanlı bir eşlemede
+<code>null</code> değer, "anahtar yok" ile "değer yok" durumunu ayırt edilemez kılardı. Değerin
+yokluğunu <code>Optional.empty()</code> veya özel bir nesneyle temsil edin.</p>
+
+</div>
+
+<p>Bileşik işlemler için doğru araçları tanıyın: <code>putIfAbsent</code>, <code>replace</code>,
+<code>remove(key, value)</code>, <code>compute</code>, <code>computeIfPresent</code>,
+<code>merge</code>. Bunların her biri tek bir atomik adımda çalışır. Birden fazla anahtarı birlikte
+güncellemek gerekiyorsa koleksiyonun atomikliği yetmez; daha üst düzey bir kilit veya işlem
+tasarımı gerekir. Bu ayrımı yapamamak, "eşzamanlı koleksiyon kullandım, artık güvenli" yanılgısının
+kaynağıdır.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Eşzamanlı koleksiyon kontrol listesi</p>
+<ul>
+<li>Paylaşılan eşleme <code>ConcurrentHashMap</code> mi?</li>
+<li>Oku-değiştir-yaz dizisi tek bir atomik metoda çevrildi mi?</li>
+<li><code>size()</code> sonucu kesin sanılmıyor mu?</li>
+<li>Yineleyici sırasında yapı değişikliği güvenli mi?</li>
+<li><code>null</code> anahtar/değer kullanımı var mı?</li>
+</ul>
+</div>
+
+</section>
+
+<section id="konu-11">
+<h2>11. Arayüzlerin Evrimi: default, static ve private Metotlar</h2>
+
+<p>Java 8 öncesinde arayüzler yalnızca soyut metot ve sabit içerebiliyordu. Bir arayüze yeni
+metot eklemek, onu uygulayan tüm sınıfları derleme hatasına düşürüyordu. Koleksiyon çerçevesine
+<code>forEach</code> ya da <code>stream</code> eklemek, milyonlarca satır kodu kıracaktı.
+<code>default</code> metotlar bu sorunu çözdü: arayüz, metodu gövdesiyle birlikte sunar ve
+uygulayan sınıf isterse ezer. Böylece API geriye uyumlu biçimde büyüyebildi.</p>
+
+<p><code>default</code> metot, arayüzün sözleşmesini genişletir ama onu somutlaştırmaz. Bir
+sınıf birden çok arayüz uyguluyorsa ve bu arayüzler aynı imzada <code>default</code> metot
+tanımlıyorsa, derleyici çakışma olduğunu bildirir; sınıf metodu açıkça ezmek ve hangi
+uygulamanın çağrılacağını <code>Arayuz.super.metot()</code> ile belirtmek zorundadır. Bu kural,
+elmas (diamond) problemini belirsizlik yerine açık bir karara dönüştürür. Aynı imzada biri
+<code>default</code>, diğeri soyut ise soyut olan kazanır ve sınıf uygulamak zorunda kalır.</p>
+
+<div class="kod-blok" id="arayuz_evrimi_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ArayuzEvrimi.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> <span class="type">ArayuzEvrimi</span> {
+
+    <span class="kontrol">interface</span> <span class="type">Fiyatli</span> {
+        <span class="kontrol">double</span> <span class="fn">tabanFiyat</span>();
+
+        <span class="kontrol">default</span> <span class="kontrol">double</span> <span class="fn">kdvliFiyat</span>() {
+            <span class="kontrol">return</span> <span class="fn">yuvarla</span>(<span class="fn">tabanFiyat</span>() * <span class="num">1.20</span>);
+        }
+
+        <span class="kontrol">private</span> <span class="kontrol">double</span> <span class="fn">yuvarla</span>(<span class="kontrol">double</span> deger) {
+            <span class="kontrol">return</span> <span class="type">Math</span>.<span class="fn">round</span>(deger * <span class="num">100.0</span>) / <span class="num">100.0</span>;
+        }
+
+        <span class="kontrol">static</span> <span class="type">Fiyatli</span> <span class="fn">sabit</span>(<span class="kontrol">double</span> deger) {
+            <span class="kontrol">return</span> () -&gt; deger;
+        }
+    }
+
+    <span class="kontrol">interface</span> <span class="type">Indirimli</span> {
+        <span class="kontrol">double</span> <span class="fn">tabanFiyat</span>();
+
+        <span class="kontrol">default</span> <span class="kontrol">double</span> <span class="fn">kdvliFiyat</span>() {
+            <span class="kontrol">return</span> <span class="type">Math</span>.<span class="fn">round</span>(<span class="fn">tabanFiyat</span>() * <span class="num">1.10</span> * <span class="num">100.0</span>) / <span class="num">100.0</span>;
+        }
+    }
+
+    <span class="kontrol">static</span> <span class="kontrol">class</span> <span class="type">Urun</span> <span class="kontrol">implements</span> <span class="type">Fiyatli</span>, <span class="type">Indirimli</span> {
+        <span class="kontrol">private</span> <span class="kontrol">final</span> <span class="kontrol">double</span> fiyat;
+
+        <span class="type">Urun</span>(<span class="kontrol">double</span> fiyat) {
+            <span class="kontrol">this</span>.fiyat = fiyat;
+        }
+
+        <span class="kontrol">@Override</span>
+        <span class="kontrol">public</span> <span class="kontrol">double</span> <span class="fn">tabanFiyat</span>() {
+            <span class="kontrol">return</span> fiyat;
+        }
+
+        <span class="kontrol">@Override</span>
+        <span class="kontrol">public</span> <span class="kontrol">double</span> <span class="fn">kdvliFiyat</span>() {
+            <span class="kontrol">return</span> <span class="type">Fiyatli</span>.<span class="kontrol">super</span>.<span class="fn">kdvliFiyat</span>() + <span class="num">1.0</span>;
+        }
+    }
+
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Fiyatli</span> sabit = <span class="type">Fiyatli</span>.<span class="fn">sabit</span>(<span class="num">100</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Sabit KDV'li: "</span> + sabit.<span class="fn">kdvliFiyat</span>());
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"Ürün KDV'li: "</span> + <span class="kontrol">new</span> <span class="type">Urun</span>(<span class="num">100</span>).<span class="fn">kdvliFiyat</span>());
+    }
+}</code></pre>
+</div>
+</div>
+
+<p>Çıktı: <code>Sabit KDV'li: 120.0</code> ve <code>Ürün KDV'li: 121.0</code>. <code>Urun</code>
+iki arayüzden de aynı imzayı aldığı için metodu ezmek zorunda kaldı; <code>Fiyatli.super</code>
+ile birinci uygulamayı seçti ve üzerine 1 TL ekledi. <code>private</code> metot, arayüz içindeki
+yardımcı mantığı dışarı açmadan paylaşmayı sağlar. <code>static</code> metot ise arayüz adıyla
+çağrılan bir fabrika işlevi görür; uygulayan sınıflara miras kalmaz.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo 4.4 Arayüz üye türleri</caption>
+<thead><tr><th>Üye</th><th>Gövde</th><th>Erişim</th><th>Kim çağırır</th></tr></thead>
+<tbody>
+<tr><td>Soyut metot</td><td>Yok</td><td>public</td><td>Uygulayan sınıf</td></tr>
+<tr><td><code>default</code> metot</td><td>Var</td><td>public</td><td>Nesne üzerinden</td></tr>
+<tr><td><code>static</code> metot</td><td>Var</td><td>public</td><td>Arayüz adıyla</td></tr>
+<tr><td><code>private</code> metot</td><td>Var</td><td>Arayüz içi</td><td>Diğer arayüz metotları</td></tr>
+<tr><td>Sabit alan</td><td>—</td><td>public static final</td><td>Herkes</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Arayüzler sabit alan tanımlayabilir; bu alanlar örtük olarak <code>public static final</code>'dır.
+Ancak sabitleri arayüzde toplamak, sabitin ait olduğu kavramı gizler ve gereksiz bağımlılık
+yaratır. <code>enum</code> ya da ayrı bir sabit sınıfı genellikle daha okunurdur. Arayüz
+sabitleri yalnızca o arayüzün sözleşmesinin doğal parçasıysa (örneğin bir protokol sürüm
+numarası) kullanılmalıdır. Aksi hâlde "sabit arayüzü" anti-deseni ortaya çıkar.</p>
+
+<p>Soyut sınıf ile arayüz arasındaki seçim, durum ve kalıtım ihtiyacına bağlıdır. Soyut sınıf
+alan tutabilir, yapılandırıcı çalıştırabilir ve tek kalıtım hakkını kullanır. Arayüz çoklu
+uygulamaya izin verir, durum tutmaz ve sözleşmeyi tanımlar. Java 8 sonrası arayüzler davranış
+taşıyabildiği için ayrım bulanıklaştı; ancak "durum gerekiyorsa soyut sınıf, yetenek gerekiyorsa
+arayüz" kuralı hâlâ geçerlidir. Kayıtlar (record) yalnızca arayüz uygulayabilir, sınıf
+genişletemez; bu da tasarımı etkiler.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Bir arayüze <code>default</code> metot eklerken uygulayan sınıfların davranışını düşünmemek,
+sessiz davranış değişikliklerine yol açar. İkinci hata, çakışan <code>default</code> metotlarda
+<code>Arayuz.super</code> yerine rastgele birini seçmektir. Üçüncü hata, arayüzde durum tutmaya
+çalışmaktır; alanlar sabittir. Dördüncü hata, tek metotlu arayüzü <code>@FunctionalInterface</code>
+ile işaretlemeyip yanlışlıkla ikinci soyut metot eklemektir.</p>
+</div>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Karar kontrol listesi</p>
+<ul>
+<li>Yeni metot geriye uyumlu mu; <code>default</code> gerekli mi?</li>
+<li>Çakışan <code>default</code> metotlar açıkça mı çözüldü?</li>
+<li>Arayüzde durum tutulmuyor mu?</li>
+<li>Yardımcı metotlar <code>private</code> mı?</li>
+<li>Soyut sınıf mı, arayüz mü gerektiği net mi?</li>
+</ul>
+</div>
+</section>
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Arayüz ile soyut sınıf arasındaki temel fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Arayüz yalnızca sözleşme tanımlar ve bir sınıf birden çok arayüzü uygulayabilir. Soyut sınıf ortak alan ve gövdesi yazılmış metotlar taşıyabilir; ancak tek kalıtım sınırı vardır.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Bir sınıf neden birden çok arayüz uygulayabilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Arayüzler yalnızca yetenek bildirir ve durum taşımaz; bu nedenle çoklu uygulama elmas problemi doğurmaz. Java, davranış tarafındaki çoklu ihtiyacı arayüzlerle karşılar.</p>
+</details></div></div>
+
+<div class="soru"><p>3. List, Set ve Map aileleri hangi ihtiyaçlara karşılık gelir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> List sıralı ve tekrarlı öğeler, Set benzersiz öğeler, Map anahtar–değer erişimi içindir. Seçim, sıra–tekrar–anahtar sorularının yanıtına göre yapılır.</p>
+</details></div></div>
+
+<div class="soru"><p>4. HashMap'te equals ve hashCode neden birlikte tanımlanmalıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Eşit iki nesne aynı karma kodunu üretmezse aynı anahtar farklı kovalara düşer; kayıt iki kez eklenebilir veya aranamaz. Sözleşme, anahtarın bulunabilirliğinin temelidir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Koleksiyonu neden arayüz tipiyle tanımlamak gerekir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Uygulama sınıfı değiştiğinde çağıran kod etkilenmez. Örneğin ArrayList yerine başka bir List uygulamasına geçmek tek satırlık bir değişiklik olur.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Birleştirme işleminde neden List.contains yerine Map kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> List.contains her aramada tüm listeyi tarar ve O(n) maliyet taşır; n kayıt için toplam O(n²) olur. Map anahtarla ortalama sabit zamanda erişim sağlar.</p>
+</details></div></div>
+
+
+<div class="soru"><p>7. Soyutlama ve Sözleşme nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Soyutlama, bir işin ne yaptığını nasıl yaptığından ayırmaktır.</p>
+</details></div></div>
+<div class="soru"><p>8. Arayüzler neden önemlidir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Arayüz, bir sınıfın “neleri yapabildiğini” tanımlar.</p>
+</details></div></div>
+<div class="soru"><p>9. Soyut Sınıflar hangi durumda kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Soyut sınıf, arayüzün tersine ortak alan ve gövdesi yazılmış metotlar taşıyabilir.</p>
+</details></div></div>
+<div class="soru"><p>10. Koleksiyon Çerçevesi konusunda dikkat edilmesi gereken nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Java koleksiyonları üç ana aileye ayrılır: List sıralı ve tekrara izin verir; Set benzersiz öğeler tutar; Map anahtar–değer çiftleri saklar.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_03.html"><span>← Önceki bölüm</span><strong>Bölüm 3</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 5</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Java&#x27;ya Giriş</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Java Nedir, Nerede Durur?</a></li><li><a href="bolum_01.html#konu-2">2. Derleme ve Çalışma Modeli</a></li><li><a href="bolum_01.html#konu-3">3. JDK, JRE ve JVM</a></li><li><a href="bolum_01.html#konu-4">4. İlk Program</a></li><li><a href="bolum_01.html#konu-5">5. Geliştirme Ortamı ve Araçlar</a></li><li><a href="bolum_01.html#konu-6">6. İlk Günün Kontrol Listesi</a></li><li><a href="bolum_01.html#konu-7">7. JVM Bellek Modeline Giriş</a></li><li><a href="bolum_01.html#konu-8">8. Sınıf Yükleme ve ClassLoader</a></li><li><a href="bolum_01.html#konu-9">9. Bayt Kodunu Okumak: javap</a></li><li><a href="bolum_01.html#konu-10">10. JDK 21 Kurulumu, PATH ve Araç Zinciri</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Dil Temelleri</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Değişkenler ve İlkel Tipler</a></li><li><a href="bolum_02.html#konu-2">2. String ve Metin</a></li><li><a href="bolum_02.html#konu-3">3. Operatörler ve Öncelik</a></li><li><a href="bolum_02.html#konu-4">4. Koşullar</a></li><li><a href="bolum_02.html#konu-5">5. Döngüler</a></li><li><a href="bolum_02.html#konu-6">6. Kapsam ve Tip Dönüşümü</a></li><li><a href="bolum_02.html#konu-7">7. var ve Tip Çıkarımı</a></li><li><a href="bolum_02.html#konu-8">8. İlkel Tipler, Sarmalayıcılar ve Kutulama</a></li><li><a href="bolum_02.html#konu-9">9. Metin Birleştirme, Blok Metinler ve Biçimlendirme</a></li><li><a href="bolum_02.html#konu-10">10. Diziler: Tanımlama, Kopyalama ve Arama</a></li></ul></li>
+<li class="katli"><a href="bolum_03.html">Sınıflar ve Nesneler</a><ul class="alt-liste"><li><a href="bolum_03.html#konu-1">1. Sınıf Nedir, Nesne Nedir?</a></li><li><a href="bolum_03.html#konu-2">2. Nesne Yaşam Döngüsü</a></li><li><a href="bolum_03.html#konu-3">3. Kapsülleme</a></li><li><a href="bolum_03.html#konu-4">4. Erişim Belirleyicileri</a></li><li><a href="bolum_03.html#konu-5">5. Kalıtım</a></li><li><a href="bolum_03.html#konu-6">6. Kompozisyon mu, Kalıtım mı?</a></li><li><a href="bolum_03.html#konu-7">7. Küçük Bir Tasarım: Ödünç Kaydı</a></li><li><a href="bolum_03.html#konu-8">8. equals ve hashCode Sözleşmesi</a></li><li><a href="bolum_03.html#konu-9">9. Object Sınıfının Sözleşmesi: toString, clone ve getClass</a></li><li><a href="bolum_03.html#konu-10">10. Statik Üyeler, Başlatma Sırası ve Değişmezlik</a></li><li><a href="bolum_03.html#konu-11">11. Yapılandırıcılar, this ve Aşırı Yükleme</a></li><li><a href="bolum_03.html#konu-12">12. İç Sınıflar, final ve Polimorfizmin Mekaniği</a></li></ul></li>
+<li class="katli"><a href="bolum_04.html">Arayüzler ve Koleksiyonlar</a><ul class="alt-liste"><li><a href="bolum_04.html#konu-1">1. Soyutlama ve Sözleşme</a></li><li><a href="bolum_04.html#konu-2">2. Arayüzler</a></li><li><a href="bolum_04.html#konu-3">3. Soyut Sınıflar</a></li><li><a href="bolum_04.html#konu-4">4. Koleksiyon Çerçevesi</a></li><li><a href="bolum_04.html#konu-5">5. HashMap&#x27;in İç Yapısı</a></li><li><a href="bolum_04.html#konu-6">6. Doğru Koleksiyonu Seçmek</a></li><li><a href="bolum_04.html#konu-7">7. Küçük Bir Katalog</a></li><li><a href="bolum_04.html#konu-8">8. Koleksiyon Karmaşıklıkları ve Seçim Ölçütleri</a></li><li><a href="bolum_04.html#konu-9">9. Comparable ve Comparator ile Sıralama</a></li><li><a href="bolum_04.html#konu-10">10. ConcurrentHashMap ve Eşzamanlı Koleksiyonlar</a></li><li><a href="bolum_04.html#konu-11">11. Arayüzlerin Evrimi: default, static ve private Metotlar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">İstisna Yönetimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Hata Türleri</a></li><li><a href="#" data-kilit="1">2. try-catch-finally</a></li><li><a href="#" data-kilit="1">3. Kaynak Yönetimi</a></li><li><a href="#" data-kilit="1">4. Özel İstisna Sınıfları</a></li><li><a href="#" data-kilit="1">5. Yayma ve Sarmalama</a></li><li><a href="#" data-kilit="1">6. Üretimde Hata Sözleşmesi</a></li><li><a href="#" data-kilit="1">7. try-with-resources ve Bastırılmış İstisnalar</a></li><li><a href="#" data-kilit="1">8. İstisna Hiyerarşisi ve checked–unchecked Kararı</a></li><li><a href="#" data-kilit="1">9. Özel İstisna Tasarımı ve Hata Kataloğu</a></li><li><a href="#" data-kilit="1">10. Dosya ve Dizin İşlemleri: java.nio.file</a></li><li><a href="#" data-kilit="1">11. Bayt ve Karakter Akışları</a></li><li><a href="#" data-kilit="1">12. ZIP ve GZIP ile Sıkıştırma</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Jenerikler, Lambda ve Stream</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Jenerikler</a></li><li><a href="#" data-kilit="1">2. Tip Silme ve Sınırlar</a></li><li><a href="#" data-kilit="1">3. Fonksiyonel Arayüzler</a></li><li><a href="#" data-kilit="1">4. Lambda İfadeleri</a></li><li><a href="#" data-kilit="1">5. Stream</a></li><li><a href="#" data-kilit="1">6. İşlem Hattı Tasarımı</a></li><li><a href="#" data-kilit="1">7. Optional ile Yokluğu Yönetmek</a></li><li><a href="#" data-kilit="1">8. Metot Referansları ve Fonksiyonel Bileşim</a></li><li><a href="#" data-kilit="1">9. Kolektörler, Gruplama ve Paralel Akışlar</a></li><li><a href="#" data-kilit="1">10. Joker Tipler ve PECS Kuralı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test ve Hata Ayıklama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Piramidi</a></li><li><a href="#" data-kilit="1">2. JUnit 5 ile Birim Testi</a></li><li><a href="#" data-kilit="1">3. Parametreli Testler</a></li><li><a href="#" data-kilit="1">4. Hata Ayıklama</a></li><li><a href="#" data-kilit="1">5. Günlükleme</a></li><li><a href="#" data-kilit="1">6. Test Kültürü</a></li><li><a href="#" data-kilit="1">7. Mockito ile Sahte Bağımlılıklar</a></li><li><a href="#" data-kilit="1">8. Test Verisi, Geçici Dosyalar ve Kararlı Testler</a></li><li><a href="#" data-kilit="1">9. Kapsam Ölçümü ve Mutasyon Testi</a></li><li><a href="#" data-kilit="1">10. Onay Testleri ve Anlık Görüntü Doğrulaması</a></li><li><a href="#" data-kilit="1">11. Test Adlandırma, Yapı ve Okunabilirlik</a></li><li><a href="#" data-kilit="1">12. Uzak Hata Ayıklama ve Canlı Tanılama</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Bellek ve Koleksiyon Seçimi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. JVM Bellek Modeli</a></li><li><a href="#" data-kilit="1">2. Çöp Toplayıcı</a></li><li><a href="#" data-kilit="1">3. Referans Türleri</a></li><li><a href="#" data-kilit="1">4. Koleksiyon Karmaşıklıkları</a></li><li><a href="#" data-kilit="1">5. Bellek Sızıntıları</a></li><li><a href="#" data-kilit="1">6. Ölçüm ve Profil</a></li><li><a href="#" data-kilit="1">7. Çöp Toplayıcı Aileleri: G1, ZGC ve Shenandoah</a></li><li><a href="#" data-kilit="1">8. Heap Dump ve Bellek Sızıntısı Analizi</a></li><li><a href="#" data-kilit="1">9. JFR ve GC Günlükleriyle Ölçüm</a></li><li><a href="#" data-kilit="1">10. Nesne Düzeni, Hizalama ve Boyut Ölçümü</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Maven, Gradle ve Proje Yapısı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Standart Dizin Yapısı</a></li><li><a href="#" data-kilit="1">2. Maven</a></li><li><a href="#" data-kilit="1">3. Gradle</a></li><li><a href="#" data-kilit="1">4. Bağımlılık Kapsamları</a></li><li><a href="#" data-kilit="1">5. Sürüm Çakışmaları</a></li><li><a href="#" data-kilit="1">6. Profiller</a></li><li><a href="#" data-kilit="1">7. Paketler, import ve Java Platform Modül Sistemi</a></li><li><a href="#" data-kilit="1">8. JAR Üretimi, Manifest ve Çalıştırılabilir Paketler</a></li><li><a href="#" data-kilit="1">9. Artefakt Yayınlama ve Tüketici Sözleşmesi</a></li><li><a href="#" data-kilit="1">10. Maven Yaşam Döngüsü, Eklentiler ve Enforcer</a></li><li><a href="#" data-kilit="1">11. Gradle Kotlin DSL ve Sürüm Kataloğu</a></li><li><a href="#" data-kilit="1">12. Bağımlılık Çakışmalarını Çözme</a></li><li><a href="#" data-kilit="1">13. Lisans ve Yasal Uyum Denetimi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Katmanlı Mimari ve Spring Boot</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Katmanlar ve Sorumluluk</a></li><li><a href="#" data-kilit="1">2. Bağımlılık Yönü</a></li><li><a href="#" data-kilit="1">3. Spring Boot&#x27;a Giriş</a></li><li><a href="#" data-kilit="1">4. Denetleyici ve Servis</a></li><li><a href="#" data-kilit="1">5. Servis Katmanı</a></li><li><a href="#" data-kilit="1">6. Veri Erişimi ve ORM</a></li><li><a href="#" data-kilit="1">7. Uçtan Uca Bir İstek</a></li><li><a href="#" data-kilit="1">8. Yapılandırma: application.yml ve @ConfigurationProperties</a></li><li><a href="#" data-kilit="1">9. Spring Boot Test Dilimleri ve Testcontainers</a></li><li><a href="#" data-kilit="1">10. Actuator, Sağlık Uçları ve Üretim Ayarları</a></li><li><a href="#" data-kilit="1">11. @Transactional Sınırları ve Tuzakları</a></li><li><a href="#" data-kilit="1">12. Projeksiyonlar, N+1 ve Sorgu Verimliliği</a></li><li><a href="#" data-kilit="1">13. Yerel Geliştirme Döngüsü ve Sıcak Yeniden Yükleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Eşzamanlılık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. İş Parçacıkları</a></li><li><a href="#" data-kilit="1">2. Yarış Koşulu</a></li><li><a href="#" data-kilit="1">3. Senkronizasyon</a></li><li><a href="#" data-kilit="1">4. Kilitler</a></li><li><a href="#" data-kilit="1">5. Yürütücü Havuzları</a></li><li><a href="#" data-kilit="1">6. CompletableFuture</a></li><li><a href="#" data-kilit="1">7. Sanal İş Parçacıkları</a></li><li><a href="#" data-kilit="1">8. Atomik Türler ve Senkronizörler</a></li><li><a href="#" data-kilit="1">9. ThreadLocal, Kapsam ve Yapılandırılmış Eşzamanlılık</a></li><li><a href="#" data-kilit="1">10. Üretici-Tüketici Deseni ve Eşzamanlı Koleksiyonlar</a></li><li><a href="#" data-kilit="1">11. Thread Dump ile Kilit Analizi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Derleme, Test ve Paketleme Hattı</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sürekli Tümleştirme</a></li><li><a href="#" data-kilit="1">2. Test Kapsamı</a></li><li><a href="#" data-kilit="1">3. Statik Analiz</a></li><li><a href="#" data-kilit="1">4. Paketleme ve Sürümleme</a></li><li><a href="#" data-kilit="1">5. Sırlar ve Ortam</a></li><li><a href="#" data-kilit="1">6. Hattı Teşhis Etmek</a></li><li><a href="#" data-kilit="1">7. GitHub Actions ile Derleme Hattı</a></li><li><a href="#" data-kilit="1">8. Konteyner İmajı: Jib, Katmanlar ve Küçük Taban İmajlar</a></li><li><a href="#" data-kilit="1">9. SBOM, İmzalama ve Tedarik Zinciri Güvenliği</a></li><li><a href="#" data-kilit="1">10. Tekrarlanabilir Derleme ve Önbellek</a></li><li><a href="#" data-kilit="1">11. Sürüm Notları ve Değişiklik Günlüğü Otomasyonu</a></li><li><a href="#" data-kilit="1">12. Ortam Yapılandırması ve Yapılandırma Kayması</a></li><li><a href="#" data-kilit="1">13. Artefakt Saklama ve Sürüm Arşivi</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Tasarım İlkeleri ve Desenler</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tek Sorumluluk ve Açık–Kapalı</a></li><li><a href="#" data-kilit="1">2. Arayüz Ayrımı ve Tersine Çevirme</a></li><li><a href="#" data-kilit="1">3. Record ile Değişmez Veri</a></li><li><a href="#" data-kilit="1">4. Strateji ve Fabrika</a></li><li><a href="#" data-kilit="1">5. Dekoratör ve Sarmalama</a></li><li><a href="#" data-kilit="1">6. Desenleri Ölçülü Kullanmak</a></li><li><a href="#" data-kilit="1">7. Builder ile Karmaşık Nesne Kurulumu</a></li><li><a href="#" data-kilit="1">8. Gözlemci, Şablon Metot ve Adaptör</a></li><li><a href="#" data-kilit="1">9. Bağımlılık Enjeksiyonunu Elle Kurmak</a></li><li><a href="#" data-kilit="1">10. Null Object ve Özel Durum Nesnesi</a></li><li><a href="#" data-kilit="1">11. Özellik Bayrakları ve Kademeli Açılış</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Dayanıklılık</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Katman Bazlı Hata Yönetimi</a></li><li><a href="#" data-kilit="1">2. Geçici ve Kalıcı Hatalar</a></li><li><a href="#" data-kilit="1">3. Yeniden Deneme</a></li><li><a href="#" data-kilit="1">4. Devre Kesici</a></li><li><a href="#" data-kilit="1">5. Zaman Aşımı ve Geri Çekilme</a></li><li><a href="#" data-kilit="1">6. Kaynak Dayanıklılığı</a></li><li><a href="#" data-kilit="1">7. İdempotency Anahtarları</a></li><li><a href="#" data-kilit="1">8. Bulkhead ve Kaynak İzolasyonu</a></li><li><a href="#" data-kilit="1">9. Kaos Mühendisliği ve Tatbikat</a></li><li><a href="#" data-kilit="1">10. Yedek Yanıt ve Önbellekle Dayanıklılık</a></li><li><a href="#" data-kilit="1">11. Zaman Aşımı Bütçesi ve Deadline Yayılımı</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Web Servisleri ve Doğrulama</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kaynak Odaklı Tasarım</a></li><li><a href="#" data-kilit="1">2. Durum Kodları</a></li><li><a href="#" data-kilit="1">3. İstek Doğrulama</a></li><li><a href="#" data-kilit="1">4. İşlem Sınırları</a></li><li><a href="#" data-kilit="1">5. Eşzamanlılık Denetimi</a></li><li><a href="#" data-kilit="1">6. Sürümleme ve Sayfalama</a></li><li><a href="#" data-kilit="1">7. OpenAPI Sözleşmesi ve İstemci Üretimi</a></li><li><a href="#" data-kilit="1">8. Problem Details ile Standart Hata Gövdesi</a></li><li><a href="#" data-kilit="1">9. REST ve gRPC: Ne Zaman Hangisi</a></li><li><a href="#" data-kilit="1">10. HTTP Önbellekleme: ETag ve Koşullu İstekler</a></li><li><a href="#" data-kilit="1">11. Dosya Yükleme ve Çok Parçalı İstekler</a></li><li><a href="#" data-kilit="1">12. İçerik Müzakere ve API Sürümleme</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Güvenlik</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kimlik ve Yetki</a></li><li><a href="#" data-kilit="1">2. Parola ve Oturum</a></li><li><a href="#" data-kilit="1">3. Yetkilendirme</a></li><li><a href="#" data-kilit="1">4. Girdi Güvenliği</a></li><li><a href="#" data-kilit="1">5. Sırlar ve Günlükler</a></li><li><a href="#" data-kilit="1">6. Sürekli Güvenlik</a></li><li><a href="#" data-kilit="1">7. OAuth 2.1 ve JWT ile Token Tabanlı Kimlik</a></li><li><a href="#" data-kilit="1">8. CSRF, CORS ve Güvenlik Başlıkları</a></li><li><a href="#" data-kilit="1">9. Bağımlılık Güvenliği ve CVE Yönetimi</a></li><li><a href="#" data-kilit="1">10. Sır Yönetimi, mTLS ve Anahtar Rotasyonu</a></li><li><a href="#" data-kilit="1">11. Güvenlik Günlükleri ve Denetim İzi</a></li><li><a href="#" data-kilit="1">12. Üçüncü Taraf ve Tedarikçi Riski</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dağıtım ve İzleme</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Yapıt ve Ortam</a></li><li><a href="#" data-kilit="1">2. JVM Ayarları</a></li><li><a href="#" data-kilit="1">3. Sağlık Kontrolü ve Yayın</a></li><li><a href="#" data-kilit="1">4. Gözlemlenebilirlik</a></li><li><a href="#" data-kilit="1">5. Geri Alma</a></li><li><a href="#" data-kilit="1">6. Kesinti Anında Sıra</a></li><li><a href="#" data-kilit="1">7. OpenTelemetry ile Dağıtık İzleme</a></li><li><a href="#" data-kilit="1">8. Prometheus Metrikleri ve Uyarı Kuralları</a></li><li><a href="#" data-kilit="1">9. Mavi-Yeşil ve Kanarya Yayın</a></li><li><a href="#" data-kilit="1">10. Kubernetes Probe&#x27;ları, Kaynak Limitleri ve JVM Uyumu</a></li><li><a href="#" data-kilit="1">11. Kapasite Planı ve Otomatik Ölçekleme</a></li><li><a href="#" data-kilit="1">12. Olay Müdahalesi ve Runbook Disiplini</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ekip Çalışması ve Kod Kalitesi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Teslim Döngüsü</a></li><li><a href="#" data-kilit="1">2. Kod İncelemesi</a></li><li><a href="#" data-kilit="1">3. Adlandırma ve Biçim</a></li><li><a href="#" data-kilit="1">4. Teknik Borç</a></li><li><a href="#" data-kilit="1">5. Dokümantasyon</a></li><li><a href="#" data-kilit="1">6. Bilgi Paylaşımı</a></li><li><a href="#" data-kilit="1">7. Sürüm Kontrolü ve Dal Stratejisi</a></li><li><a href="#" data-kilit="1">8. Olay İncelemesi ve Öğrenme</a></li><li><a href="#" data-kilit="1">9. Kod Sahipliği ve Asenkron İletişim</a></li><li><a href="#" data-kilit="1">10. Javadoc: API Belgesini Koddan Üretmek</a></li><li><a href="#" data-kilit="1">11. Kod Metrikleri ve Teknik Borcun Ölçülmesi</a></li><li><a href="#" data-kilit="1">12. Yeni Geliştirici Katılımı ve İlk Hafta</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Proje: Kütüphane Sistemi</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Kapsam ve Kabul Ölçütleri</a></li><li><a href="#" data-kilit="1">2. Paket Yapısı</a></li><li><a href="#" data-kilit="1">3. Katman Sözleşmeleri</a></li><li><a href="#" data-kilit="1">4. Test Planı</a></li><li><a href="#" data-kilit="1">5. Teslim</a></li><li><a href="#" data-kilit="1">6. Riskler ve Önlemler</a></li><li><a href="#" data-kilit="1">7. Veritabanı Şeması ve Flyway ile Göç</a></li><li><a href="#" data-kilit="1">8. Yetkilendirme: Rol, Kaynak ve Kural</a></li><li><a href="#" data-kilit="1">9. Teslim Sonrası Bakım ve Hizmet Düzeyi</a></li><li><a href="#" data-kilit="1">10. Kabul Testleri ve Devreye Alma</a></li><li><a href="#" data-kilit="1">11. Veri Taşıma ve Kesintisiz Geçiş</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sürdürülebilir Java</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sürdürülebilirlik Nedir?</a></li><li><a href="#" data-kilit="1">2. Sürüm Geçişleri</a></li><li><a href="#" data-kilit="1">3. Bağımlılık Bakımı</a></li><li><a href="#" data-kilit="1">4. Uçtan Uca Örnek</a></li><li><a href="#" data-kilit="1">5. Karmaşıklığı Denetlemek</a></li><li><a href="#" data-kilit="1">6. Sürekli Öğrenme</a></li><li><a href="#" data-kilit="1">7. Java 21&#x27;den Java 25&#x27;e: Sürüm Politikası ve Yenilikler</a></li><li><a href="#" data-kilit="1">8. Kayıtlar, Kapalı Tipler ve Desen Eşleme</a></li><li><a href="#" data-kilit="1">9. Kademeli Modernleştirme ve Ölçüm</a></li><li><a href="#" data-kilit="1">10. Java Ekosistemi ve Öğrenme Yolu</a></li><li><a href="#" data-kilit="1">11. Performans Kültürü ve Ölçüme Dayalı Karar</a></li><li><a href="#" data-kilit="1">12. Sürdürülebilirlik Göstergeleri ve Yıllık Değerlendirme</a></li></ul></li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Java ile Yazılım Geliştirme</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
 </body>
 </html>
