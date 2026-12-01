@@ -211,7 +211,11 @@ function temizle() {
 }
 
 function kopyala() {
-  fs.cpSync(path.join(SRC, "ortak"), path.join(DEST, "ortak"), { recursive: true });
+  fs.cpSync(path.join(SRC, "ortak"), path.join(DEST, "ortak"), {
+    recursive: true,
+    // Kaynak klasörde kalan yedek/kopya dosyaları siteye taşınmaz.
+    filter: (kaynak) => !/\.(yedek|bak|bkp|tmp|old)$/i.test(kaynak)
+  });
   // Kitaplık portalı artık üretilmez: kitapların listesi ana sayfadaki #kitaplarim bölümüdür.
 
   for (const k of kitaplar) {
