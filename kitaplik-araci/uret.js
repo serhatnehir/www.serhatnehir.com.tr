@@ -1412,6 +1412,29 @@ function sitemapGuncelle() {
   fs.writeFileSync(yol, x, "utf8");
 }
 
+// ---------------- Sürüm damgası ----------------
+// Kaynaktan kopyalanan sayfalar sabit "?v=2026..." damgası taşıyor; bu yüzden
+// güncellenen tema.js/style.css tarayıcıda eski sürümle kalabiliyor.
+// Üretim zamanını bütün HTML sayfalarına yazarak önbelleği kırarız.
+function surumDamgala() {
+  const damga = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
+  let sayi = 0;
+  (function gez(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { gez(p); continue; }
+      if (!/\.html$/i.test(e.name)) { continue; }
+      const eski = fs.readFileSync(p, "utf8");
+      const yeni = eski.replace(/((?:tema|style)\.(?:js|css)|dipnot-veri\.js)\?v=[^"'&]+/g, "$1?v=" + damga);
+      if (yeni !== eski) {
+        fs.writeFileSync(p, yeni, "utf8");
+        sayi += 1;
+      }
+    }
+  })(DEST);
+  console.log("Sürüm damgası:", damga, "| güncellenen sayfa:", sayi);
+}
+
 // ---------------- Çalıştır ----------------
 temizle();
 kopyala();
@@ -1435,5 +1458,6 @@ adminUret(veriListe);
 portalBaglantilariDuzelt();
 ikonlariEkle();
 sitemapGuncelle();
+surumDamgala();
 
 console.log("Bitti. Hedef:", DEST);
