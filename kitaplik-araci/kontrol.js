@@ -12,9 +12,12 @@ console.log("satin-al kalıntısı:", (s.match(/satin-al\.html/g) || []).length)
 console.log("marker:", (s.match(/KITAPLIK-BASLANGIC/g) || []).length);
 console.log("sayaçlar:", (s.match(/<span class="counter">(\d+)<\/span>/g) || []).join(" "));
 const grid = s.slice(s.indexOf("KITAPLIK-BASLANGIC"), s.indexOf("KITAPLIK-BITIS"));
-const sluglar = [...grid.matchAll(/kitaplik\/([a-z0-9_]+)\/index\.html/g)].map((m) => m[1]);
+const sluglar = [...grid.matchAll(/kitaplik\/([a-z0-9_]+)\/index\.html"/g)].map((m) => m[1]);
 console.log("ızgara kitap linki:", sluglar.length, "tekil:", new Set(sluglar).size);
 console.log("ilk 5:", sluglar.slice(0, 5).join(", "));
+console.log("Kitabı Aç -> onizleme:", (grid.match(/onizleme\.html">Kitabı Aç</g) || []).length);
+console.log("Satın Al -> index.html:", (grid.match(/index\.html">Satın Al</g) || []).length);
+console.log("Satın Al -> mağaza:", (grid.match(/play\.google\.com[^"]*">Satın Al</g) || []).length);
 
 // --- Önizleme yüzdeleri ---
 const onizlemeler = fs.readdirSync(path.join(kok, "kitaplik"), { withFileTypes: true })

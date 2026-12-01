@@ -762,7 +762,7 @@ function kartHtml(v) {
   const magazaUrl = ilkMagazaUrl(v.magaza);
   const satin = magazaUrl
     ? `<br/><br/>
-                      <a href="${htmlKacis(magazaUrl)}" target="_blank" rel="noopener noreferrer">Satın Al</a>`
+                      <a href="kitaplik/${slug}/index.html">Satın Al</a>`
     : "";
   return `
             <div class="col-6 col-sm-4 col-md-3 col-lg-2 isotope-item" data-filter="${tip}">
@@ -775,7 +775,7 @@ function kartHtml(v) {
                 <div class="thumbnail-classic-caption">
                   <div class="thumbnail-classic-title-wrap">
                     <h5 class="thumbnail-classic-title">
-                      <a href="kitaplik/${slug}/index.html">Kitabı Aç</a>${satin}
+                      <a href="kitaplik/${slug}/onizleme.html">Kitabı Aç</a>${satin}
                     </h5>
                   </div>
                 </div>

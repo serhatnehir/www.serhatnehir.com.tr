@@ -32,6 +32,7 @@ node kitaplik-araci/kontrol.js
 
 - `kitaplik/index.html` portalı artık üretilmez. Kitapların listesi ana sayfadaki `#kitaplarim` bölümüdür; kitap sayfalarındaki "Kitaplarım" bağlantıları oraya gider. Eski `/kitaplik/` adresi `.htaccess` ile `/#kitaplarim` adresine yönlendirilir.
 - Ücretsiz önizleme her kitabın yaklaşık %20'sidir (en az 1 bölüm). Satın alma düğmeleri ayrı bir sayfaya değil, doğrudan doldurulmuş ilk mağaza bağlantısına gider; `satin-al.html` üretilmez.
+- Ana sayfa kartlarında **Kitabı Aç** doğrudan `onizleme.html` sayfasını, **Satın Al** ise kitabın kendi `index.html` sayfasını açar. Satın Al yalnızca en az bir mağaza bağlantısı doluysa görünür.
 - Ana sayfanın sitesi ikonu (`images/favicon.ico`) üretim sırasında bütün HTML sayfalarına eklenir.
 - Panel değişiklikleri önce tarayıcının `localStorage`'ında tutulur. `veri.json` oluşturmadan yayına bir şey yansımaz.
 - `veri.json` içinde bir kitap varsa, o kitabın bağlantıları **tamamen** bu dosyadan okunur (temizlediğin bağlantı geri gelmez). Dosyada olmayan kitaplar `C:\book\kitaplik\ortak\magaza.json` ve `uret.js` içindeki yerleşik listeyi kullanır.
