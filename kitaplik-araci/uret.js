@@ -338,6 +338,13 @@ window.__SN_KITAPLAR = ${json};
   var magaza = kitap.magaza || {};
   var satis = !!kitap.satisVar;
   var dosya = (P[P.length - 1] || "").split("?")[0];
+  // Sunucu .html uzantısını gizlediğinde adres "/kitap/" veya "/kitap/bolumler/bolum_05"
+  // biçiminde gelir; son parça dosya adı yerine klasör ya da uzantısız ad olur.
+  if (dosya === slug || dosya === "") {
+    dosya = "index.html";
+  } else if (dosya.indexOf(".") === -1) {
+    dosya += ".html";
+  }
   var bolumKlasoru = P[P.length - 2] === "bolumler";
   var seviye = bolumKlasoru ? 2 : 1;
   var onizleme = (seviye === 2 ? "../" : "") + "onizleme.html";
