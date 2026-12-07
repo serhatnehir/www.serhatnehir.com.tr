@@ -575,6 +575,21 @@ function erisimEkle(veri) {
   fs.writeFileSync(yol, js, "utf8");
 }
 
+// ---------------- Bölüm sayısı düzeltmesi ----------------
+// Kaynak şablonlarında "Bölüm 1 / 20" gibi sabit bir toplam kalabiliyor.
+// Gerçek bölüm sayısıyla değiştirilir.
+function bolumSayisiDuzelt(slug, bolum) {
+  const klasor = path.join(DEST, slug, "bolumler");
+  if (!fs.existsSync(klasor)) return;
+  for (const e of fs.readdirSync(klasor, { withFileTypes: true })) {
+    if (!e.isFile() || !/\.html$/i.test(e.name)) continue;
+    const f = path.join(klasor, e.name);
+    const eski = fs.readFileSync(f, "utf8");
+    const yeni = eski.replace(/Bölüm (\d+) \/ \d+/g, "Bölüm $1 / " + bolum);
+    if (yeni !== eski) fs.writeFileSync(f, yeni, "utf8");
+  }
+}
+
 // ---------------- Kilitli bağlantıları etkisizleştir ----------------
 function kilitliLinkTemizle(slug, ucretsiz) {
   const kok = path.join(DEST, slug);
@@ -622,7 +637,9 @@ function onizlemeUret(k, veri, toc) {
       .replace(/href="(bolum_\d+\.html(?:#[^"]*)?)"/g, 'href="bolumler/$1"')
       .replace(/href="\.\.\/(dipnotlar|icindekiler|kaynakca|sozluk)\.html/g, 'href="$1.html')
       .replace(/id="konu-/g, 'id="b' + i + '-konu-')
-      .replace(/href="#konu-/g, 'href="#b' + i + '-konu-');
+      .replace(/href="#konu-/g, 'href="#b' + i + '-konu-')
+      // Kaynak şablonundan kalan yanlış toplam bölüm sayısını düzeltir (örn. 1 / 20 → 1 / 39).
+      .replace(/Bölüm (\d+) \/ \d+/g, 'Bölüm $1 / ' + veri.bolum);
     bolumler.push(
       '<section class="onizleme-bolum" id="onizleme-bolum-' + i + '">' + icerik + "</section>"
     );
@@ -1451,6 +1468,7 @@ for (const k of kitaplar) {
   veriMap[k.slug] = v;
   veriListe.push(v);
   kilitliLinkTemizle(k.slug, v.ucretsiz);
+  bolumSayisiDuzelt(k.slug, v.bolum);
   kilitliBolumYerTutucu(k, v);
   onizlemeUret(k, v, v.icindekiler);
   console.log(k.slug, "->", v.bolum, "bölüm, ücretsiz:", v.ucretsiz, "(%" + v.yuzde + ")");
