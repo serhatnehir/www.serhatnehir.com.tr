@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bölüm 3 — Cmdlet Anatomisi ve Yardım Sistemi | PowerShell Kullanımı</title>
+<meta name="description" content="Bir komutun hangi parçalardan oluştuğunu, parametrelerin nasıl bağlandığını ve yardımın nasıl okunacağını anlatır.">
+<meta name="author" content="Serhat Nehir">
+<link rel="stylesheet" href="../../ortak/style.css?v=20261207014809">
+<script src="../dipnot-veri.js?v=20261207014809" defer></script>
+<script src="../../ortak/tema.js?v=20261207014809" defer></script>
+<link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../indir/powershell_kullanimi.epub" data-pdf="../indir/powershell_kullanimi.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
+<li><a href="../index.html">PowerShell Kullanımı</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 3</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 3 / 20</p>
+<h1>Cmdlet Anatomisi ve Yardım Sistemi</h1>
+<p class="bolum-baslik__ozet">Bir komutun hangi parçalardan oluştuğunu, parametrelerin nasıl bağlandığını ve yardımın nasıl okunacağını anlatır.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Cmdlet, fonksiyon ve harici program arasındaki farkı ayırt etmek,</li>
+<li>Bir parametrenin türünü, zorunluluğunu ve konumunu okumak,</li>
+<li><code>Get-Help</code> çıktısının her bölümünü yorumlamak,</li>
+<li>Bilinmeyen bir cmdlet'i beş dakikada öğrenmek,</li>
+<li>Ortak parametreleri doğru yerde kullanmak,</li>
+<li>Kendi betiğinize yorum tabanlı yardım yazmak.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Bir Cmdlet'in Anatomisi</h2>
+
+<p>PowerShell'de "cmdlet" sözcüğü özel bir anlam taşır: .NET ile yazılmış, PowerShell altyapısına
+kaydedilmiş, boru hattına doğrudan katılabilen komut. Bir <code>.exe</code> dosyası cmdlet değildir;
+bir <code>.ps1</code> betiği de cmdlet değildir. Cmdlet, altyapının tanıdığı bir nesnedir ve bu
+yüzden ondan beklenen davranışlar kesindir. <a href="../dipnotlar.html#dn-03" class="footnote-ref" id="ref-dn-03">[3]</a></p>
+
+<p>Bir cmdlet çağrısı dört parçadan oluşur:</p>
+
+<div class="kod-blok" id="anatomik">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">anatomik.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>Get-ChildItem  <span class="op">-</span>Path C:\Logs  <span class="op">-</span>Filter <span class="str">'*.log'</span>  <span class="op">-</span>Recurse
+   ↑               ↑              ↑                 ↑
+  ad          adlandırılmış     adlandırılmış     anahtar
+           parametre+değer   parametre+değer    (switch)</code></pre>
+</div>
+</div>
+
+<p>Bu dört parça sabittir. Bir cmdlet'in davranışını değiştiren her şey parametredir; komutun
+kendisi yalnızca "ne" sorusunu yanıtlar, parametreler "nasıl" sorusunu. Bu ayrım, PowerShell'i
+öğrenmeyi kolaylaştıran en büyük sadeleştirmedir: yüzlerce komut yerine, onlarca parametre kalıbı
+öğrenirsiniz.</p>
+
+<p>Cmdlet'lerin ortak davranışları vardır ve bunlar tesadüf değildir:</p>
+
+<ul>
+<li>Boru hattından nesne alır ve boru hattına nesne verir.</li>
+<li><code>-WhatIf</code> ve <code>-Confirm</code> desteği (değişiklik yapanlarda).</li>
+<li>Ortak parametreler (<code>-Verbose</code>, <code>-ErrorAction</code>).</li>
+<li>Hata durumunda <code>ErrorRecord</code> nesnesi üretir, düz metin değil.</li>
+<li>Çıktıyı kendisi biçimlendirmez; biçimlendirme ayrı bir katmandır.</li>
+</ul>
+
+<p>Son madde önemlidir. <code>Get-Process</code> ekrana tablo basıyormuş gibi görünür, ama aslında
+nesne döndürür; tabloyu <code>Format-Table</code> üretir. Bu ayrım, çıktıyı dosyaya yazarken ya da
+başka bir komuta aktarırken ortaya çıkar: nesneyi alırsınız, biçimi değil.</p>
+
+<p>Bir fonksiyon ile cmdlet arasındaki fark da buradadır. Fonksiyon, PowerShell dilinde yazılmış
+bir bloktur; cmdlet ise derlenmiş bir sınıftır. Kullanıcı açısından ikisi çoğu zaman farksızdır,
+ama üç noktada ayrılırlar: hız (cmdlet daha hızlı), parametre doğrulama (cmdlet daha katı) ve
+hata ayıklama (fonksiyonda satır satır girilebilir). 10. bölümde fonksiyonları ayrıntılı işleyeceğiz.</p>
+
+<table>
+<caption>Tablo 3.1 — Komut türlerinin iç yapısı</caption>
+<thead>
+<tr><th>Tür</th><th>Yazıldığı dil</th><th>Boru hattı</th><th>Hız</th></tr>
+</thead>
+<tbody>
+<tr><td>Cmdlet</td><td>C#</td><td>Tam</td><td>En yüksek</td></tr>
+<tr><td>Fonksiyon</td><td>PowerShell</td><td>Tam</td><td>Orta</td></tr>
+<tr><td>Betik</td><td>PowerShell (.ps1)</td><td>Tam</td><td>Orta</td></tr>
+<tr><td>Uygulama</td><td>Herhangi</td><td>Metin olarak</td><td>Değişken</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="konu-2">
+<h2>2. Parametre Türleri ve Bağlama Kuralları</h2>
+
+<p>Parametreler dört eksende sınıflandırılır. Bu sınıflandırmayı bilmek, bir cmdlet'in nasıl
+kullanılacağını belgeden okumadan tahmin etmenizi sağlar.</p>
+
+<p><strong>Birinci eksen: değer alır mı?</strong> Çoğu parametre bir değer bekler
+(<code>-Path C:\Logs</code>). <em>Switch</em> parametreler ise değer almaz; varlıkları yeterlidir
+(<code>-Recurse</code>). Bir switch'e değer vermeye çalışmak hataya yol açar:</p>
+
+<div class="kod-blok" id="switch_hata">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hata.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="cm"># YANLIŞ — -Recurse switch'tir, değer almaz</span>
+<span class="kw">Get-ChildItem</span> <span class="op">-</span>Recurse <span class="op">$</span>true
+
+<span class="cm"># DOĞRU</span>
+<span class="kw">Get-ChildItem</span> <span class="op">-</span>Recurse</code></pre>
+</div>
+</div>
+
+<p>Switch'i kapatmanın yolu <code>-Recurse:$false</code> biçimidir. Bu, bir değişkenin değerine göre
+koşullu davranış gerektiğinde kullanılır:</p>
+
+<div class="kod-blok" id="switch_kosul">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kosul.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code><span class="op">$</span>derin <span class="op">=</span> <span class="op">$</span>true
+<span class="kw">Get-ChildItem</span> <span class="op">-</span>Path C:\Logs <span class="op">-</span>Recurse:<span class="op">$</span>derin</code></pre>
+</div>
+</div>
+
+<p><strong>İkinci eksen: zorunlu mu?</strong> <code>Get-Help</code> çıktısında parametre adı köşeli
+parantez içindeyse isteğe bağlıdır: <code>[-Path &lt;String[]&gt;]</code>. Parantez yoksa zorunludur:
+<code>-Name &lt;String[]&gt;</code>. Zorunlu bir parametre verilmezse PowerShell değerini sorar —
+betiklerde bu, sonsuz beklemeye yol açabilir. Bunu önlemek için <code>-NonInteractive</code> ya da
+<code>$ErrorActionPreference = 'Stop'</code> kullanılır.</p>
+
+<p><strong>Üçüncü eksen: konumsal mı?</strong> Bazı parametreler adı yazılmadan, sırasına göre değer
+alabilir. <code>Get-ChildItem C:\Logs</code> çalışır çünkü <code>Path</code> 0. konumdadır.
+Konum bilgisi yardımda <code>Position</code> satırında görünür:</p>
+
+<div class="kod-blok" id="konum">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">konum.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1</div>
+<pre><code><span class="kw">Get-Help</span> Get-ChildItem <span class="op">-</span>Parameter Path</code></pre>
+</div>
+</div>
+
+<p>Çıktıda <code>Position: 0</code> yazar. Konumsal kullanım kısa ama tehlikelidir: iki farklı
+parametre aynı konumu paylaşırsa hangisinin seçileceği belirsizdir ve PowerShell hata verir.
+Betiklerde her zaman adı yazmak, bu belirsizliği ortadan kaldırır.</p>
+
+<p><strong>Dördüncü eksen: boru hattından değer alır mı?</strong> Bu, boru hattının kalbidir. Üç
+tür bağlama vardır:</p>
+
+<table>
+<caption>Tablo 3.2 — Boru hattı bağlama türleri</caption>
+<thead>
+<tr><th>Tür</th><th>Anlamı</th><th>Örnek</th></tr>
+</thead>
+<tbody>
+<tr><td>ByValue</td><td>Nesnenin kendisi parametreye geçer</td><td><code>Get-Process | Stop-Process</code></td></tr>
+<tr><td>ByPropertyName</td><td>Nesnenin özelliği, adı eşleşen parametreye geçer</td><td><code>Get-Service | Stop-Service</code></td></tr>
+<tr><td>Yok</td><td>Yalnızca açıkça verilebilir</td><td><code>-Force</code></td></tr>
+</tbody>
+</table>
+
+<p>ByPropertyName bağlama, PowerShell'in en az bilinen ama en güçlü özelliklerinden biridir. Bir
+nesnenin <code>Name</code> özelliği varsa ve hedef cmdlet'in <code>Name</code> parametresi
+ByPropertyName kabul ediyorsa, nesneyi doğrudan boru hattına verebilirsiniz:</p>
+
+<div class="kod-blok" id="byproperty">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">byprop.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="cm"># CSV'den okunan satırlar, sütun adları eşleştiği için doğrudan kullanılır</span>
+<span class="kw">Import-Csv</span> .\yeni-kullanicilar.csv <span class="op">|</span>
+    <span class="kw">ForEach-Object</span> {
+        [pscustomobject]@{
+            Name        <span class="op">=</span> <span class="op">$</span>_.AdSoyad
+            SamAccountName <span class="op">=</span> <span class="op">$</span>_.KullaniciAdi
+            Path        <span class="op">=</span> <span class="op">$</span>_.Birim
+        }
+    } <span class="op">|</span> <span class="kw">New-ADUser</span> <span class="op">-</span>WhatIf</code></pre>
+</div>
+</div>
+
+<p>Bu kalıp, veri dönüştürme ile komut çalıştırmayı ayırır: soldaki blok yalnızca nesne üretir,
+sağdaki komut onları tüketir. Aralarında <code>-WhatIf</code> koyarak tüm akışı değişiklik
+yapmadan sınayabilirsiniz.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Boru hattına bir dizi verirken <code>,</code> operatörünü unutmak. <code>Get-Process | Stop-Process</code>
+her süreci tek tek durdurur; <code>Stop-Process -InputObject (Get-Process)</code> ise diziyi tek
+nesne sanıp hata verir. Dizi göndermek için <code>Get-Process | Stop-Process</code> ya da
+<code>Stop-Process -InputObject @(Get-Process)</code> gerekir.</p>
+</div>
+</section>
+
+<section id="konu-3">
+<h2>3. Get-Help Çıktısını Okumak</h2>
+
+<p><code>Get-Help</code>, PowerShell'in en az kullanılan ama en değerli komutudur. Çıktısı yedi
+bölümden oluşur ve her bölüm belirli bir soruyu yanıtlar.</p>
+
+<div class="kod-blok" id="help_tam">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yardim.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1</div>
+<pre><code><span class="kw">Get-Help</span> Get-ChildItem <span class="op">-</span>Full</code></pre>
+</div>
+</div>
+
+<p><strong>NAME:</strong> Komutun tam adı. Kısaltılmış çağrı yaptıysanız burada tam adı görürsünüz.</p>
+
+<p><strong>SYNOPSIS:</strong> Tek cümlelik özet. Hangi komutu arayacağınıza karar verirken buraya
+bakılır.</p>
+
+<p><strong>SYNTAX:</strong> Tüm parametre kombinasyonları. Bu bölüm, PowerShell'in "parametre
+kümeleri" (parameter sets) kavramını gösterir. Bir komut birden fazla küme tanımlayabilir ve her
+kümede farklı parametreler geçerli olur. Örneğin <code>Get-ChildItem</code> iki küme tanımlar:
+biri dosya sistemi yolu için, diğeri kayıt defteri için. Yanlış kümeden parametre seçmek
+"parameter set cannot be resolved" hatası verir.</p>
+
+<div class="kod-blok" id="help_syntax">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sözdizimi</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>Get-ChildItem [[-Path] &lt;String[]&gt;] [[-Filter] &lt;String&gt;]
+    [-Include &lt;String[]&gt;] [-Exclude &lt;String[]&gt;] [-Recurse]
+    [-Depth &lt;UInt32&gt;] [-Force] [-Name] [-Attributes &lt;Flags&gt;]
+    [-FollowSymlink] [-Directory] [-File] [-Hidden] [-ReadOnly]
+    [-System] [&lt;CommonParameters&gt;]
+
+Get-ChildItem [[-Path] &lt;String[]&gt;] [-Filter &lt;String&gt;]
+    [-Include &lt;String[]&gt;] [-Exclude &lt;String[]&gt;] [-Recurse]
+    [-Depth &lt;UInt32&gt;] [-Force] [-Name] [-Attributes &lt;Flags&gt;]
+    [-FollowSymlink] [&lt;CommonParameters&gt;]</code></pre>
+</div>
+</div>
+
+<p>İlk kümede <code>-Directory</code>, <code>-File</code>, <code>-Hidden</code> gibi süzgeçler var;
+ikincisinde yok. Fark, birincisinin dosya sistemi sağlayıcısına, ikincisinin ise "Any" olmasıdır.
+Bu ayrımı görmek, hangi parametreyi nerede kullanabileceğinizi söyler.</p>
+
+<p><strong>DESCRIPTION:</strong> Ayrıntılı açıklama. Burada komutun ne yaptığı, ne yapmadığı ve
+hangi durumlarda kullanılacağı anlatılır.</p>
+
+<p><strong>PARAMETERS:</strong> Her parametrenin türü, varsayılan değeri, konumu ve boru hattı
+desteği. En sık başvurulan bölüm burasıdır. Tek bir parametreye bakmak için:</p>
+
+<div class="kod-blok" id="help_param">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">parametre.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1</div>
+<pre><code><span class="kw">Get-Help</span> Get-ChildItem <span class="op">-</span>Parameter Recurse</code></pre>
+</div>
+</div>
+
+<p>Çıktıda <code>Required? false</code>, <code>Position? Named</code>, <code>Default value False</code>,
+<code>Accept pipeline input? False</code> satırları görünür. Bu dört satır, parametrenin tüm
+davranışını özetler.</p>
+
+<p><strong>EXAMPLES:</strong> Gerçek kullanım örnekleri. Yeni bir komut öğrenirken ilk bakılacak
+yer burasıdır; çünkü sözdizimi soyut, örnek somuttur. <code>Get-Help ... -Examples</code> yalnızca
+bu bölümü gösterir.</p>
+
+<p><strong>RELATED LINKS:</strong> İlgili komutlar ve çevrimiçi belge adresi. Bir komutun
+"kardeşlerini" buradan bulabilirsiniz.</p>
+
+<p><strong>REMARKS:</strong> Sürüm notları ve değişiklikler. Bir davranışın neden değiştiğini
+anlamak için buraya bakılır.</p>
+
+<table>
+<caption>Tablo 3.3 — Get-Help parametreleri</caption>
+<thead>
+<tr><th>Parametre</th><th>Ne gösterir?</th><th>Ne zaman?</th></tr>
+</thead>
+<tbody>
+<tr><td><code>-Examples</code></td><td>Yalnızca örnekler</td><td>Hızlı başlangıç</td></tr>
+<tr><td><code>-Full</code></td><td>Tüm bölümler</td><td>Ayrıntılı öğrenme</td></tr>
+<tr><td><code>-Detailed</code></td><td>Parametre açıklamaları ve örnekler</td><td>Orta ayrıntı</td></tr>
+<tr><td><code>-Parameter X</code></td><td>Tek parametre</td><td>Belirli bir soru</td></tr>
+<tr><td><code>-Online</code></td><td>Tarayıcıda belge</td><td>Güncel sürüm</td></tr>
+<tr><td><code>-ShowWindow</code></td><td>Ayrı pencerede yardım</td><td>Uzun okuma</td></tr>
+</tbody>
+</table>
+
+<p>Yardım dosyaları yerel değilse <code>Get-Help</code> yalnızca iskelet gösterir: sözdizimi ve
+parametre adları var, açıklamalar yok. Bu durumda iki seçenek vardır: <code>Update-Help</code> ile
+indirmek (yönetici gerekir) veya <code>-Online</code> ile Microsoft Learn'de açmak. PowerShell 7'de
+üçüncü bir seçenek de var: <code>$PSDefaultParameterValues['Get-Help:Online'] = $true</code> ile
+her yardım çağrısını otomatik çevrimiçi yapmak.</p>
+</section>
+
+<section id="konu-4">
+<h2>4. Kavramsal Yardım: about_ Konuları</h2>
+
+<p>Cmdlet yardımı "nasıl kullanılır" sorusunu yanıtlar; kavramsal yardım "nedir, neden böyledir"
+sorusunu. PowerShell, dilin kavramlarını <code>about_*</code> başlıkları altında belgeler. Bunlar
+komut değil, konulardır:</p>
+
+<div class="kod-blok" id="about">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kavram.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="kw">Get-Help</span> about_Operators
+<span class="kw">Get-Help</span> about_Parsing
+<span class="kw">Get-Help</span> about_Quoting_Rules
+<span class="kw">Get-Help</span> about_Pipeline_Chain_Operators
+<span class="kw">Get-Help</span> about_Execution_Policies
+<span class="kw">Get-Help</span> about_*<span class="op">*</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>ExpandProperty Name</code></pre>
+</div>
+</div>
+
+<p>Son satır, tüm kavramsal konuları listeler; PowerShell 7'de yüzden fazla başlık vardır. Bunların
+bir kısmı dilin temelleri (<code>about_Variables</code>, <code>about_Arrays</code>), bir kısmı
+altyapı (<code>about_PSSessions</code>, <code>about_Jobs</code>), bir kısmı da tarihsel davranışlar
+(<code>about_Automatic_Variables</code>) hakkındadır.</p>
+
+<p>Bu konuların değeri, kitap okurken "bu neden böyle?" sorusunun cevabını yerinde bulmaktır.
+Örneğin tırnak işaretlerinin davranışı ilk hafta kafa karıştırır. <code>about_Quoting_Rules</code>
+konusu, tek ve çift tırnağın farkını, burada dize (here-string) sözdizimini ve kaçış karakterlerini
+tam olarak açıklar. Bu konuyu bir kez okumak, aylarca süren tahminleri bitirir.</p>
+
+<p>Kavramsal yardımın bir özelliği daha vardır: karşılaştırma yapar. Örneğin
+<code>about_Comparison_Operators</code> içinde <code>-eq</code> ile <code>-like</code> arasındaki
+fark, tablo hâlinde verilir. Bu tür karşılaştırmalar, kitapta da tekrar tekrar karşımıza çıkacak;
+çünkü PowerShell'de aynı işi yapan birden çok işleç vardır ve doğru olanı seçmek gerekir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+<p><code>about_</code> konularını okumak sıkıcı görünür ama en kalıcı öğrenme yoludur. Günde bir
+konu okumak, bir ayda dilin tamamını kapsar. Konuları okurken konsolda denemek şart: okumak
+tanımayı, denemek öğrenmeyi sağlar.</p>
+</div>
+</section>
+
+<section id="konu-5">
+<h2>5. Keşif: Get-Command ile Arama</h2>
+
+<p>Bilinmeyen bir alanda çalışırken "hangi komut bunu yapar?" sorusu en sık sorulan sorudur.
+<code>Get-Command</code> bu sorunun cevabıdır ve dört farklı eksende arama yapabilir.</p>
+
+<p><strong>Ada göre:</strong> Joker karakter kullanılabilir.</p>
+
+<div class="kod-blok" id="ada_gore">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">arama.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code><span class="kw">Get-Command</span> <span class="op">*</span>Service<span class="op">*</span>
+<span class="kw">Get-Command</span> <span class="op">-</span>Name <span class="str">'Get-*Log*'</span>
+<span class="kw">Get-Command</span> <span class="op">-</span>Name <span class="str">'*-Item*'</span> <span class="op">|</span> <span class="kw">Select-Object</span> CommandType, Name</code></pre>
+</div>
+</div>
+
+<p><strong>Fiile göre:</strong> Onaylı fiiller listesinden seçim yapar.</p>
+
+<div class="kod-blok" id="file_gore">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">fiil.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code><span class="kw">Get-Command</span> <span class="op">-</span>Verb Get <span class="op">-</span>Noun <span class="str">'*Service*'</span>
+<span class="kw">Get-Verb</span> <span class="op">|</span> <span class="kw">Where-Object</span> Group <span class="op">-eq</span> <span class="str">'Lifecycle'</span>
+<span class="kw">Get-Command</span> <span class="op">-</span>Verb Invoke</code></pre>
+</div>
+</div>
+
+<p><strong>Türe göre:</strong> Yalnızca cmdlet, fonksiyon veya uygulama listelenir.</p>
+
+<div class="kod-blok" id="ture_gore">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tur.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code><span class="kw">Get-Command</span> <span class="op">-</span>CommandType Cmdlet <span class="op">|</span> <span class="kw">Measure-Object</span>
+<span class="kw">Get-Command</span> <span class="op">-</span>CommandType Application <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>First <span class="num">10</span> Name
+<span class="kw">Get-Command</span> <span class="op">-</span>All <span class="op">-</span>Name Get-ChildItem</code></pre>
+</div>
+</div>
+
+<p><strong>Modüle göre:</strong> Belirli bir modülün getirdiği komutlar.</p>
+
+<div class="kod-blok" id="modul_gore">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">modul.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code><span class="kw">Get-Command</span> <span class="op">-</span>Module Microsoft.PowerShell.Management
+<span class="kw">Get-Module</span> <span class="op">-</span>ListAvailable <span class="op">|</span> <span class="kw">Select-Object</span> Name, Version
+<span class="kw">Get-Command</span> <span class="op">-</span>Module Az <span class="op">-</span>CommandType Cmdlet <span class="op">|</span> <span class="kw">Measure-Object</span></code></pre>
+</div>
+</div>
+
+<p>Bu dört ekseni birleştirmek, aradığınızı bulmanın en hızlı yoludur. Örneğin "dosya kopyalayan
+komutlar" aramak için <code>Get-Command -Name '*Copy*' -CommandType Cmdlet</code> yeterlidir.
+Sonuçların <code>Source</code> sütunu hangi modülden geldiğini söyler; <code>Version</code> sütunu
+ise modülün sürümünü.</p>
+
+<table>
+<caption>Tablo 3.4 — Aradığınızı bulma kalıpları</caption>
+<thead>
+<tr><th>İhtiyaç</th><th>Komut</th></tr>
+</thead>
+<tbody>
+<tr><td>Belirli bir işi yapan komut</td><td><code>Get-Command *sözcük*</code></td></tr>
+<tr><td>Bir kaynağın tüm komutları</td><td><code>Get-Command -Noun Servis</code></td></tr>
+<tr><td>Bir eylemin tüm komutları</td><td><code>Get-Command -Verb Get</code></td></tr>
+<tr><td>Bir modülün içeriği</td><td><code>Get-Command -Module X</code></td></tr>
+<tr><td>Komutun nerede tanımlı olduğu</td><td><code>Get-Command X -All</code></td></tr>
+</tbody>
+</table>
+
+<p>Bir komutun gerçekten nereden geldiğini görmek için <code>-All</code> anahtarı kritiktir. Aynı
+adı taşıyan birden fazla komut olabilir: bir alias, bir fonksiyon ve bir cmdlet. <code>-All</code>
+üçünü de listeler; hangisinin çalışacağını 1. bölümdeki öncelik sırası belirler.</p>
+</section>
+
+<section id="konu-6">
+<h2>6. Alias'lar: Kolaylık ve Tuzak</h2>
+
+<p>Alias, bir komuta takma ad verir. PowerShell onlarca alias ile gelir ve çoğu Unix
+alışkanlığından gelir: <code>ls</code>, <code>cat</code>, <code>rm</code>, <code>cp</code>,
+<code>mv</code>, <code>ps</code>, <code>kill</code>. Bu, Unix'ten gelenlerin geçişini kolaylaştırır
+ama iki sorun üretir.</p>
+
+<p><strong>Birinci sorun: alias'lar platforma ve sürüme göre değişir.</strong> <code>ls</code>
+PowerShell 7'de <code>Get-ChildItem</code>'a gider; bir modül yüklendiğinde başka bir komuta
+yönlendirilebilir. Betikte <code>ls</code> kullanmak, ortama bağımlılık yaratır.</p>
+
+<p><strong>İkinci sorun: alias'lar parametreleri gizler.</strong> <code>ls</code> yazdığınızda
+<code>Get-ChildItem</code>'ın tüm parametreleri çalışır, ama yardımda görünmez. Yeni başlayan biri
+<code>ls -Recurse</code> yazmayı akıl edemez, çünkü <code>ls</code>'in böyle bir parametresi olduğunu
+bilmez.</p>
+
+<p>Alias'ları görmek ve yönetmek için:</p>
+
+<div class="kod-blok" id="alias">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">alias.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">Get-Alias</span>
+<span class="kw">Get-Alias</span> ls
+<span class="kw">Get-Alias</span> <span class="op">-</span>Definition Get-ChildItem
+
+<span class="cm"># Kendi alias'ınız (yalnızca oturum için)</span>
+<span class="kw">Set-Alias</span> <span class="op">-</span>Name gc <span class="op">-</span>Value Get-Content
+<span class="kw">Remove-Item</span> Alias:gc</code></pre>
+</div>
+</div>
+
+<p>Son satır, PowerShell'in sağlayıcı mimarisini gösterir: <code>Alias:</code> bir sürücüdür ve
+diğer sürücüler gibi <code>Get-ChildItem</code> ile listelenir, <code>Remove-Item</code> ile silinir.
+Aynı mantık <code>Env:</code>, <code>Function:</code>, <code>Variable:</code> için de geçerlidir.</p>
+
+<p>Betiklerde alias kullanımını denetlemek için <code>PSScriptAnalyzer</code> kuralı vardır:
+<code>PSAvoidUsingCmdletAliases</code>. Bu kural, kod incelemesinde otomatik uyarı üretir. Kurumsal
+kod tabanlarında bu kural genellikle hata düzeyinde açılır.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+<p>Alias'lar yalnızca etkileşimli kullanım için değildir. <code>Set-Alias</code> ile kendi kısayolunuzu
+tanımlayıp profile koyabilirsiniz: <code>Set-Alias -Name logs -Value 'C:\Betikler\gunluk.ps1'</code>.
+Bu, sık kullanılan betikleri tek sözcükle çağırmayı sağlar. Ancak <code>Set-Alias</code> bir
+<em>komut</em> bekler, parametre değil; parametreli kısayol için fonksiyon gerekir (10. bölüm).</p>
+</div>
+</section>
+
+<section id="konu-7">
+<h2>7. Ortak Parametreler</h2>
+
+<p>Her cmdlet, kendi parametrelerine ek olarak on ortak parametre taşır. Bunlar PowerShell
+altyapısından gelir ve her komutta aynı işi yapar. Bir kez öğrenildiğinde yüzlerce komutta geçerlidir.</p>
+
+<table>
+<caption>Tablo 3.5 — Ortak parametreler</caption>
+<thead>
+<tr><th>Parametre</th><th>İşlevi</th><th>Tipik kullanım</th></tr>
+</thead>
+<tbody>
+<tr><td><code>-Verbose</code></td><td>Ayrıntılı akış iletileri</td><td>Sorun giderme</td></tr>
+<tr><td><code>-Debug</code></td><td>Hata ayıklama iletileri</td><td>Geliştirme</td></tr>
+<tr><td><code>-ErrorAction</code></td><td>Hata davranışı</td><td><code>Stop</code>, <code>SilentlyContinue</code></td></tr>
+<tr><td><code>-WarningAction</code></td><td>Uyarı davranışı</td><td>Uyarıları susturma</td></tr>
+<tr><td><code>-InformationAction</code></td><td>Bilgi akışı davranışı</td><td>Günlükleme</td></tr>
+<tr><td><code>-ErrorVariable</code></td><td>Hataları değişkene yaz</td><td>Toplu hata işleme</td></tr>
+<tr><td><code>-OutVariable</code></td><td>Çıktıyı değişkene yaz</td><td>Çıktıyı hem göster hem sakla</td></tr>
+<tr><td><code>-OutBuffer</code></td><td>Çıktı tamponu</td><td>Performans ince ayarı</td></tr>
+<tr><td><code>-PipelineVariable</code></td><td>Ara sonucu değişkene yaz</td><td>Boru hattı hata ayıklama</td></tr>
+<tr><td><code>-WhatIf</code> / <code>-Confirm</code></td><td>Değişiklik yapmadan sınama</td><td>Yıkıcı komutlar</td></tr>
+</tbody>
+</table>
+
+<p><code>-ErrorAction</code> en sık kullanılanıdır ve dört değeri vardır:</p>
+
+<ul>
+<li><code>Continue</code> (varsayılan): Hatayı yaz, devam et.</li>
+<li><code>Stop</code>: Hatayı yaz, komutu durdur. <code>try/catch</code> için gereklidir.</li>
+<li><code>SilentlyContinue</code>: Hatayı yazma, devam et.</li>
+<li><code>Ignore</code>: Hatayı hiç işleme, hata değişkenine bile yazma.</li>
+</ul>
+
+<p><code>SilentlyContinue</code> ile <code>Ignore</code> arasındaki fark, hata ayıklamada önemlidir:
+<code>SilentlyContinue</code> hatayı <code>$Error</code> dizisine yazar, <code>Ignore</code> yazmaz.
+Yani "sessizce geç ama kaydı tut" isteniyorsa <code>SilentlyContinue</code> doğrudur.</p>
+
+<div class="kod-blok" id="erroraction">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hata.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="cm"># Hataları sustur, sonra say</span>
+<span class="kw">Get-ChildItem</span> C:\Yok <span class="op">-</span>ErrorAction SilentlyContinue <span class="op">-</span>ErrorVariable hatalar
+<span class="str">"Hata sayısı: {0}"</span> <span class="op">-f</span> <span class="op">$</span>hatalar.Count
+
+<span class="cm"># Hataları yakalamak için Stop gerekir</span>
+<span class="kw">try</span> {
+    <span class="kw">Get-ChildItem</span> C:\Yok <span class="op">-</span>ErrorAction Stop
+} <span class="kw">catch</span> {
+    <span class="kw">Write-Warning</span> <span class="op">$</span>_.Exception.Message
+}</code></pre>
+</div>
+</div>
+
+<p>İkinci bloktaki <code>-ErrorAction Stop</code> olmadan <code>catch</code> çalışmaz, çünkü
+varsayılan <code>Continue</code> hatayı yakalanabilir hâle getirmez. Bu, PowerShell'de en sık
+yapılan hatalardan biridir ve 12. bölümün başlangıç noktasıdır.</p>
+
+<p><code>-OutVariable</code> ise boru hattını bozmadan sonucu saklamanın yoludur:</p>
+
+<div class="kod-blok" id="outvariable">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cikti.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> CPU <span class="op">-gt</span> <span class="num">10</span> <span class="op">-</span>OutVariable yuklu <span class="op">|</span>
+    <span class="kw">Select-Object</span> <span class="op">-</span>First <span class="num">3</span> Name, CPU
+<span class="str">"Toplam {0} süreç yüksek CPU kullanıyor."</span> <span class="op">-f</span> <span class="op">$</span>yuklu.Count</code></pre>
+</div>
+</div>
+
+<p>Ekrana üç satır basılır ama <code>$yuklu</code> tüm listeyi tutar. Bu, "göster ama hepsini say"
+ihtiyacının tek satırlık çözümüdür.</p>
+</section>
+
+<section id="konu-8">
+<h2>8. Kendi Yardımınızı Yazmak</h2>
+
+<p>Yazdığınız her betik, altı ay sonra başkası — ya da siz — tarafından okunacak. Yorum tabanlı
+yardım, betiği kendi belgesiyle birlikte paketler. Biçim katıdır ve anahtar sözcükler büyük
+harfle, noktayla başlar:</p>
+
+<div class="kod-blok" id="yardim_yaz">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yedekle.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="cm">&lt;#
+.SYNOPSIS
+    Belirtilen klasörü tarih damgalı arşive kopyalar.
+
+.DESCRIPTION
+    Kaynak klasörü, hedef altında yyyy-MM-dd adlı bir alt klasöre kopyalar.
+    Hedef yoksa oluşturur. Kopyalama sonrası dosya sayısını doğrular.
+
+.PARAMETER Kaynak
+    Kopyalanacak klasörün tam yolu.
+
+.PARAMETER Hedef
+    Arşivin kök klasörü.
+
+.EXAMPLE
+    .\yedekle.ps1 -Kaynak D:\Veri -Hedef E:\Yedek
+
+.NOTES
+    Yazan: Serhat Nehir | Sürüm 1.0
+#&gt;
+param(
+    [Parameter(Mandatory)]
+    [string]<span class="op">$</span>Kaynak,
+
+    [Parameter(Mandatory)]
+    [string]<span class="op">$</span>Hedef
+)</code></pre>
+</div>
+</div>
+
+<p>Bu blok yazıldığında <code>Get-Help .\yedekle.ps1 -Full</code> düzgün biçimde çalışır. Ayrıca
+<code>param()</code> bloğundaki <code>[Parameter(Mandatory)]</code> niteliği, parametre
+verilmezse PowerShell'in kullanıcıya sormasını sağlar.</p>
+
+<p>Yardım yazmanın pratik faydası şudur: betiği yazarken "bu parametre ne işe yarıyor?" sorusunu
+kendinize sormuş olursunuz. Çoğu zaman bu soru, gereksiz bir parametreyi ortadan kaldırır. Yani
+yardım yazmak, tasarım aracıdır.</p>
+
+<table>
+<caption>Tablo 3.6 — Yorum tabanlı yardım anahtarları</caption>
+<thead>
+<tr><th>Anahtar</th><th>İçerik</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.SYNOPSIS</code></td><td>Tek satır özet</td></tr>
+<tr><td><code>.DESCRIPTION</code></td><td>Ayrıntılı açıklama</td></tr>
+<tr><td><code>.PARAMETER</code></td><td>Her parametre için açıklama</td></tr>
+<tr><td><code>.EXAMPLE</code></td><td>Kullanım örneği (birden çok olabilir)</td></tr>
+<tr><td><code>.INPUTS</code></td><td>Boru hattından kabul edilen tür</td></tr>
+<tr><td><code>.OUTPUTS</code></td><td>Döndürülen nesnenin türü</td></tr>
+<tr><td><code>.NOTES</code></td><td>Yazar, sürüm, gereksinim</td></tr>
+<tr><td><code>.LINK</code></td><td>İlgili adres</td></tr>
+</tbody>
+</table>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Beş dakikada yeni cmdlet</p>
+<p>Mutlu Sağlık Grubu'nda yeni bir görev: "Dosya sunucusundaki paylaşımları listeleyen bir komut
+var mı?" Bilinen: <code>Get-SmbShare</code>. Adı bilinmiyorsa izlenecek yol şudur. Birincisi,
+<code>Get-Command *Share*</code> ile arama yapılır. İkincisi, sonuçlardan en olası olan seçilir ve
+<code>Get-Help Get-SmbShare -Examples</code> çalıştırılır. Üçüncüsü, örneklerden biri denenir:
+<code>Get-SmbShare -Special $false</code>. Dördüncüsü, çıktı <code>Get-Member</code> ile incelenir
+ve gerekli özellikler (<code>Name</code>, <code>Path</code>) seçilir. Beşincisi, sonuç CSV'ye
+yazılır. Bu beş adım, belge okumadan, beş dakikada tamamlanır.</p>
+</div>
+</section>
+
+<section id="konu-9">
+<h2>9. Parametre Doğrulama ve Hata İletileri</h2>
+
+<p>PowerShell, parametreleri cmdlet'e iletmeden önce doğrular. Bu doğrulama, hataların erken ve
+anlaşılır olmasını sağlar. Üç tür doğrulama vardır.</p>
+
+<p><strong>Tür doğrulaması:</strong> Parametre bir <code>[int]</code> bekliyorsa ve siz
+<code>"abc"</code> verirseniz, PowerShell dönüştürmeyi dener ve başaramazsa anlaşılır bir hata
+verir:</p>
+
+<div class="kod-blok" id="tur_hata">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tur.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code><span class="kw">Start-Sleep</span> <span class="op">-</span>Seconds <span class="str">'abc'</span>
+
+<span class="cm"># Hata: Cannot convert value "abc" to type "System.Int32"</span>
+<span class="cm">#        Error: "Input string was not in a correct format."</span></code></pre>
+</div>
+</div>
+
+<p><strong>Küme doğrulaması:</strong> Bazı parametreler yalnızca belirli değerleri kabul eder.
+<code>-ErrorAction</code> yalnızca dört değer alır; beşinci bir değer verirseniz hata alırsınız.
+Bu doğrulama, <code>[ValidateSet]</code> niteliğiyle yapılır ve kendi fonksiyonlarınızda da
+kullanılabilir.</p>
+
+<p><strong>Karşılıklı dışlama:</strong> Bazı parametreler aynı anda verilemez. Örneğin
+<code>Get-ChildItem</code>'da <code>-File</code> ile <code>-Directory</code> birlikte kullanılamaz.
+Bu, parametre kümeleriyle sağlanır ve hata iletisi hangi kombinasyonun geçerli olduğunu söyler.</p>
+
+<p>Hata iletilerini okumak bir beceridir. PowerShell hataları üç katmanlıdır:</p>
+
+<div class="kod-blok" id="hata_katman">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hata-ornek</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>Get-ChildItem : Cannot find path 'C:\Yok' because it does not exist.
+At line:1 char:1
+<span class="op">+</span> Get-ChildItem C:\Yok
+<span class="op">+</span> ~~~~~~~~~~~~~
+    <span class="op">+</span> CategoryInfo          : ObjectNotFound: (C:\Yok:String) [Get-ChildItem], ItemNotFoundException
+    <span class="op">+</span> FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand</code></pre>
+</div>
+</div>
+
+<p>İlk satır <strong>ne olduğunu</strong>, ikinci ve üçüncü satır <strong>nerede olduğunu</strong>,
+son iki satır <strong>hangi sınıftan olduğunu</strong> söyler. <code>FullyQualifiedErrorId</code>
+alanı, arama motorunda aranacak en değerli parçadır: <code>PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand</code>
+ifadesini aradığınızda, aynı hatayı yaşayan başkalarının çözümlerini bulursunuz.</p>
+
+<p><code>CategoryInfo</code> alanı, hata sınıfını verir. Sık karşılaşılanlar:</p>
+
+<table>
+<caption>Tablo 3.7 — Hata kategorileri</caption>
+<thead>
+<tr><th>Kategori</th><th>Anlamı</th><th>Tipik neden</th></tr>
+</thead>
+<tbody>
+<tr><td>ObjectNotFound</td><td>Nesne yok</td><td>Yanlış yol, silinmiş öğe</td></tr>
+<tr><td>PermissionDenied</td><td>Yetki yok</td><td>ACL, yönetici gereksinimi</td></tr>
+<tr><td>InvalidArgument</td><td>Geçersiz değer</td><td>Yanlış tür, aralık dışı</td></tr>
+<tr><td>ResourceUnavailable</td><td>Kaynak erişilemez</td><td>Kilitli dosya, kapalı servis</td></tr>
+<tr><td>NotImplemented</td><td>Desteklenmiyor</td><td>Platform farkı</td></tr>
+<tr><td>OperationStopped</td><td>İşlem durduruldu</td><td>Kullanıcı iptali</td></tr>
+</tbody>
+</table>
+
+<p>Bu kategoriler, <code>catch</code> bloklarında seçici davranmayı sağlar. Örneğin yalnızca
+"dosya yok" hatasını yakalayıp diğerlerini yukarı fırlatmak:</p>
+
+<div class="kod-blok" id="kategori">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">secici.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">try</span> {
+    <span class="kw">Get-Content</span> .\ayar.json <span class="op">-</span>ErrorAction Stop
+}
+<span class="kw">catch</span> [System.Management.Automation.ItemNotFoundException] {
+    <span class="kw">Write-Warning</span> <span class="str">'Ayar dosyası yok, varsayılanlar kullanılacak.'</span>
+}
+<span class="kw">catch</span> {
+    <span class="kw">throw</span>
+}</code></pre>
+</div>
+</div>
+
+<p>Bu kalıp, 12. bölümde ayrıntılı işlenecek. Şimdilik bilinmesi gereken şu: hata iletisinin son
+satırı, hatanın <em>kimliğidir</em>; oradan başlayarak arama yapmak en hızlı yoldur.</p>
+</section>
+
+<section id="konu-10">
+<h2>10. Komut Çağırma Biçimleri ve Tuzakları</h2>
+
+<p>Aynı komutu birden çok biçimde çağırabilirsiniz ve her biçimin bir sonucu vardır. Bu, PowerShell'de
+en çok kafa karıştıran konulardan biridir.</p>
+
+<p><strong>Doğrudan çağrı:</strong> <code>Get-Process</code>. En yaygın biçim.</p>
+
+<p><strong>Çağrı operatörü:</strong> <code>&amp; 'Get-Process'</code>. Ad bir dizede veya değişkende
+tutulduğunda kullanılır:</p>
+
+<div class="kod-blok" id="cagri_op">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cagri.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="op">$</span>komut <span class="op">=</span> <span class="str">'Get-Process'</span>
+<span class="op">&amp;</span> <span class="op">$</span>komut <span class="op">-</span>Name pwsh
+
+<span class="cm"># Boşluk içeren yol için tırnak şart</span>
+<span class="op">&amp;</span> <span class="str">'C:\Program Files\PowerShell\7\pwsh.exe'</span> <span class="op">-</span>NoProfile</code></pre>
+</div>
+</div>
+
+<p><strong>Nokta kaynak (dot sourcing):</strong> <code>. .\betik.ps1</code>. Betiği <em>geçerli
+kapsamda</em> çalıştırır; betiğin tanımladığı değişkenler ve fonksiyonlar oturumda kalır. Normal
+çağrı (<code>.\betik.ps1</code>) ise alt kapsamda çalıştırır ve tanımlar kaybolur. Bu fark, 10. ve
+11. bölümlerde kritik olacak.</p>
+
+<p><strong>Call operatörü:</strong> <code>&amp;</code> ve <code>.</code> dışında bir de çağrı
+biçimi vardır: <code>Invoke-Expression</code> (kısaca <code>iex</code>). Bir dizeyi kod olarak
+çalıştırır. Güvenlik riski nedeniyle kullanılmamalıdır:</p>
+
+<div class="kod-blok" id="iex">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">iex.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="cm"># KÖTÜ — dize içeriği denetlenmeden çalışır</span>
+<span class="op">$</span>komut <span class="op">=</span> <span class="str">'Get-Process; Remove-Item C:\Veri -Recurse'</span>
+<span class="kw">Invoke-Expression</span> <span class="op">$</span>komut
+
+<span class="cm"># İYİ — parametreli çağrı</span>
+<span class="kw">Get-Process</span></code></pre>
+</div>
+</div>
+
+<p><strong>Parantez içinde çağrı:</strong> <code>(Get-Date).AddDays(-1)</code>. Bir komutun
+çıktısını ifade içinde kullanmanın yoludur. Parantez içindeki komut önce çalışır, sonuç dışarıdaki
+ifadeye girer.</p>
+
+<p><strong>Alt ifade operatörü:</strong> <code>"$(Get-Date -Format yyyy)"</code>. Dize içinde
+komut çalıştırır. Bu, dosya adı üretirken sık kullanılır:</p>
+
+<div class="kod-blok" id="alt_ifade">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dosya.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="op">$</span>ad <span class="op">=</span> <span class="str">"yedek_$(Get-Date -Format 'yyyyMMdd_HHmm').zip"</span>
+<span class="op">$</span>ad
+
+<span class="cm"># yedek_20261206_0915.zip</span>
+<span class="cm"># Not: tek tırnak içinde $() çalışmaz.</span></code></pre>
+</div>
+</div>
+
+<p>Bu beş biçimin her birinin yeri vardır, ama karıştırıldığında sessiz hatalar üretir. En yaygın
+tuzak, bir betiği <code>&amp;</code> ile çağırıp çıktısını yakalamayı unutmaktır:
+<code>&amp; .\betik.ps1</code> betiği çalıştırır ve çıktısını ekrana basar; sonucu bir değişkende
+tutmak için <code>$sonuc = &amp; .\betik.ps1</code> gerekir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>$sonuc = .\betik.ps1</code> yazıp sonra <code>$sonuc</code> içinde bir fonksiyon aramak.
+Betiğin <em>tanımladığı</em> fonksiyonlar, nokta kaynak yapılmadığı sürece çağıran kapsama geçmez;
+yalnızca betiğin <em>çıktısı</em> değişkene gelir. Fonksiyonu kullanmak için
+<code>. .\betik.ps1</code> (başında nokta ve boşluk) gerekir.</p>
+</div>
+
+<p>Bu bölümde komutun yapısını, parametrelerini ve yardımını öğrendik. Bir sonraki bölümde bu
+komutları birbirine bağlayan boru hattına geçiyoruz: nesnelerin nasıl aktığını, <code>Where-Object</code>
+ile nasıl süzüldüğünü ve <code>ForEach-Object</code> ile nasıl dönüştürüldüğünü göreceğiz.</p>
+</section>
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Cmdlet ile fonksiyon arasındaki üç fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Cmdlet C# ile derlenmiştir ve daha hızlıdır; parametre doğrulaması daha katıdır; fonksiyonda satır satır hata ayıklama yapılabilir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Switch parametreye değer vermek neden hatalıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Switch değer almaz; varlığı yeterlidir. Kapatmak için <code>-Ad:$false</code> biçimi kullanılır.</p>
+</details></div></div>
+
+<div class="soru"><p>3. ByPropertyName bağlama ne işe yarar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Nesnenin özellik adı, hedef cmdlet'in parametre adıyla eşleşiyorsa değer otomatik aktarılır; veri dönüştürme ile komut çalıştırma ayrılabilir.</p>
+</details></div></div>
+
+<div class="soru"><p>4. <code>Get-Help</code> çıktısında köşeli parantez ne anlama gelir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Parametre isteğe bağlıdır. Parantezsiz parametre zorunludur.</p>
+</details></div></div>
+
+<div class="soru"><p>5. <code>-ErrorAction SilentlyContinue</code> ile <code>Ignore</code> arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> <code>SilentlyContinue</code> hatayı <code>$Error</code> dizisine yazar, <code>Ignore</code> yazmaz.</p>
+</details></div></div>
+
+<div class="soru"><p>6. <code>try/catch</code> neden <code>-ErrorAction Stop</code> gerektirir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Varsayılan <code>Continue</code> hatayı yakalanabilir (terminating) hâle getirmez; <code>catch</code> yalnızca sonlandırıcı hataları yakalar.</p>
+</details></div></div>
+
+<div class="soru"><p>7. <code>.\betik.ps1</code> ile <code>. .\betik.ps1</code> arasındaki fark nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> İlki alt kapsamda çalıştırır ve tanımlar kaybolur; ikincisi (nokta kaynak) geçerli kapsamda çalıştırır ve değişken/fonksiyonlar oturumda kalır.</p>
+</details></div></div>
+
+<div class="soru"><p>8. Yardım dosyaları yerel değilse ne yapılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> <code>Update-Help</code> ile indirilir (yönetici gerekir) veya <code>Get-Help ... -Online</code> ile Microsoft Learn'de açılır.</p>
+</details></div></div>
+</section>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">PowerShell&#x27;e Giriş ve Nesne Felsefesi</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. Kabuk Nedir, Nerede Durur?</a></li>
+<li><a href="bolum_01.html#konu-2">2. Monad&#x27;dan Bugüne: PowerShell&#x27;in Doğuşu</a></li>
+<li><a href="bolum_01.html#konu-3">3. Nesne Felsefesi: Metin Değil Nesne</a></li>
+<li><a href="bolum_01.html#konu-4">4. İlk Komutlar ve Konsolun Anatomisi</a></li>
+<li><a href="bolum_01.html#konu-5">5. İlk Gerçek İş: Bir Klasörü Temizlemek</a></li>
+<li><a href="bolum_01.html#konu-6">6. İlk Günün Beş Alışkanlığı</a></li>
+<li><a href="bolum_01.html#konu-7">7. Fiil-İsim Adlandırma ve Parametre Bağlama</a></li>
+<li><a href="bolum_01.html#konu-8">8. PowerShell&#x27;i Doğru Yerde Kullanmak</a></li>
+<li><a href="bolum_01.html#konu-9">9. Profil, Geçmiş ve Oturum Kalıcılığı</a></li>
+<li><a href="bolum_01.html#konu-10">10. Yol Haritası ve Kaynaklar</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_02.html">Kurulum, Sürümler ve İlk Oturum</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Hangi Sürümü Seçmeli?</a></li>
+<li><a href="bolum_02.html#konu-2">2. Windows&#x27;a Kurulum</a></li>
+<li><a href="bolum_02.html#konu-3">3. Linux ve macOS&#x27;a Kurulum</a></li>
+<li><a href="bolum_02.html#konu-4">4. Yan Yana Kurulum ve Doğru Dosyayı Seçmek</a></li>
+<li><a href="bolum_02.html#konu-5">5. İlk Oturumda Yapılacak Altı Ayar</a></li>
+<li><a href="bolum_02.html#konu-6">6. Çalışma Ortamı: Terminal, VS Code ve ISE</a></li>
+<li><a href="bolum_02.html#konu-7">7. Kurumsal Kurulum ve Sürüm Politikası</a></li>
+<li><a href="bolum_02.html#konu-8">8. Kurulum Sonrası İlk Beş Komut</a></li>
+<li><a href="bolum_02.html#konu-9">9. Konteyner ve Bulut Kabukları</a></li>
+<li><a href="bolum_02.html#konu-10">10. Kurulum Sorunlarını Gidermek</a></li>
+</ul>
+</li>
+<li class="katli acik"><a href="bolum_03.html">Cmdlet Anatomisi ve Yardım Sistemi</a>
+<ul class="alt-liste">
+<li><a href="bolum_03.html#konu-1">1. Bir Cmdlet&#x27;in Anatomisi</a></li>
+<li><a href="bolum_03.html#konu-2">2. Parametre Türleri ve Bağlama Kuralları</a></li>
+<li><a href="bolum_03.html#konu-3">3. Get-Help Çıktısını Okumak</a></li>
+<li><a href="bolum_03.html#konu-4">4. Kavramsal Yardım: about_ Konuları</a></li>
+<li><a href="bolum_03.html#konu-5">5. Keşif: Get-Command ile Arama</a></li>
+<li><a href="bolum_03.html#konu-6">6. Alias&#x27;lar: Kolaylık ve Tuzak</a></li>
+<li><a href="bolum_03.html#konu-7">7. Ortak Parametreler</a></li>
+<li><a href="bolum_03.html#konu-8">8. Kendi Yardımınızı Yazmak</a></li>
+<li><a href="bolum_03.html#konu-9">9. Parametre Doğrulama ve Hata İletileri</a></li>
+<li><a href="bolum_03.html#konu-10">10. Komut Çağırma Biçimleri ve Tuzakları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_04.html">Nesne Boru Hattı</a>
+<ul class="alt-liste">
+<li><a href="bolum_04.html#konu-1">1. Boru Hattı Nasıl Çalışır?</a></li>
+<li><a href="bolum_04.html#konu-2">2. $_, $PSItem ve Otomatik Değişkenler</a></li>
+<li><a href="bolum_04.html#konu-3">3. Where-Object: Süzme</a></li>
+<li><a href="bolum_04.html#konu-4">4. ForEach-Object: Dönüştürme</a></li>
+<li><a href="bolum_04.html#konu-5">5. Select-Object: Seçme, Hesaplama, Sınırlama</a></li>
+<li><a href="bolum_04.html#konu-6">6. Sıralama, Gruplama, Ölçme</a></li>
+<li><a href="bolum_04.html#konu-7">7. Dizi Yassılaşması ve Koleksiyon Tuzakları</a></li>
+<li><a href="bolum_04.html#konu-8">8. Tee-Object ve Ara Sonuçları Görmek</a></li>
+<li><a href="bolum_04.html#konu-9">9. Uzun Boru Hatlarını Okunur Yazmak</a></li>
+<li><a href="bolum_04.html#konu-10">10. Boru Hattını Sınamak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Çıktı Biçimlendirme ve Görüntüleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Nesne Nerede Biter, Biçim Nerede Başlar?</a></li>
+<li><a href="#" data-kilit="1">2. Format-Table: Varsayılan ve En Yaygın</a></li>
+<li><a href="#" data-kilit="1">3. Format-List ve Format-Wide</a></li>
+<li><a href="#" data-kilit="1">4. Hesap Sütunları ve Biçimlendirme İpuçları</a></li>
+<li><a href="#" data-kilit="1">5. Biçim Dosyaları: Kalıcı Görünüm</a></li>
+<li><a href="#" data-kilit="1">6. Dosya Çıktısı: Hangi Biçim, Hangi Durumda?</a></li>
+<li><a href="#" data-kilit="1">7. Akışlar: Altı Kanal</a></li>
+<li><a href="#" data-kilit="1">8. Out-* Komutları ve Yönlendirme</a></li>
+<li><a href="#" data-kilit="1">9. Konsol Genişliği ve Türkçe Karakterler</a></li>
+<li><a href="#" data-kilit="1">10. Gerçek Rapor: Uçtan Uca</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Değişkenler, Türler ve Kapsam</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Değişken Nedir, Nasıl Tanımlanır?</a></li>
+<li><a href="#" data-kilit="1">2. Tür Kısıtlaması ve Tür Dönüşümü</a></li>
+<li><a href="#" data-kilit="1">3. Kapsam: Değişken Nerede Yaşar?</a></li>
+<li><a href="#" data-kilit="1">4. Otomatik Değişkenler</a></li>
+<li><a href="#" data-kilit="1">5. Sabitler ve Salt Okunur Değişkenler</a></li>
+<li><a href="#" data-kilit="1">6. Ortam Değişkenleri</a></li>
+<li><a href="#" data-kilit="1">7. Değişkenleri İncelemek ve Temizlemek</a></li>
+<li><a href="#" data-kilit="1">8. Değişkenlerle Çalışma Kalıpları</a></li>
+<li><a href="#" data-kilit="1">9. Strict Mode ve Değişken Güvenliği</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Diziler, Koleksiyonlar ve Hash Tabloları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Dizi Oluşturmanın Dört Yolu</a></li>
+<li><a href="#" data-kilit="1">2. İndeksleme ve Dilimleme</a></li>
+<li><a href="#" data-kilit="1">3. Dizi İşlemleri: Ekleme, Silme, Arama</a></li>
+<li><a href="#" data-kilit="1">4. Hash Tabloları: Anahtar-Değer Yapısı</a></li>
+<li><a href="#" data-kilit="1">5. Hash Tablosu Kalıpları</a></li>
+<li><a href="#" data-kilit="1">6. PSCustomObject: Yapılandırılmış Kayıt</a></li>
+<li><a href="#" data-kilit="1">7. İç İçe Yapılar ve Derinlik</a></li>
+<li><a href="#" data-kilit="1">8. Performans: Hangi Koleksiyon, Ne Zaman?</a></li>
+<li><a href="#" data-kilit="1">9. Gerçek Vaka: CSV&#x27;den Grup Raporu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Operatörler ve İfade Değerlendirme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Aritmetik Operatörler ve Sayı Tuzakları</a></li>
+<li><a href="#" data-kilit="1">2. Karşılaştırma Operatörleri</a></li>
+<li><a href="#" data-kilit="1">3. Mantıksal Operatörler ve Kısa Devre</a></li>
+<li><a href="#" data-kilit="1">4. Öncelik Sırası ve Parantez</a></li>
+<li><a href="#" data-kilit="1">5. Null Birleştirme ve Zincirleme</a></li>
+<li><a href="#" data-kilit="1">6. Joker ve Düzenli İfade Operatörleri</a></li>
+<li><a href="#" data-kilit="1">7. Atama Operatörleri ve Birleşik Atama</a></li>
+<li><a href="#" data-kilit="1">8. Tür Dönüşümünde Operatörler</a></li>
+<li><a href="#" data-kilit="1">9. Gerçek Vaka: Girdi Doğrulama</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Karar Yapıları ve Döngüler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. if / elseif / else</a></li>
+<li><a href="#" data-kilit="1">2. switch: Çok Dallı Seçim</a></li>
+<li><a href="#" data-kilit="1">3. foreach Döngüsü</a></li>
+<li><a href="#" data-kilit="1">4. for, while ve do Döngüleri</a></li>
+<li><a href="#" data-kilit="1">5. break, continue, return</a></li>
+<li><a href="#" data-kilit="1">6. Etiketli Döngüler</a></li>
+<li><a href="#" data-kilit="1">7. Döngü Tuzakları</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Toplu İşlem Motoru</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Fonksiyonlar ve Parametreler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Basit Fonksiyon</a></li>
+<li><a href="#" data-kilit="1">2. Parametreler</a></li>
+<li><a href="#" data-kilit="1">3. Parametre Doğrulama</a></li>
+<li><a href="#" data-kilit="1">4. Gelişmiş Fonksiyon: CmdletBinding</a></li>
+<li><a href="#" data-kilit="1">5. Boru Hattı Girdisi</a></li>
+<li><a href="#" data-kilit="1">6. Dönüş Değeri ve Çıktı Yönetimi</a></li>
+<li><a href="#" data-kilit="1">7. Fonksiyon Kapsamı ve Nokta Kaynak</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Yeniden Kullanılabilir Yedek Fonksiyonu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Günlükleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İki Tür Hata</a></li>
+<li><a href="#" data-kilit="1">2. try / catch / finally</a></li>
+<li><a href="#" data-kilit="1">3. $_ ve Hata Nesnesi</a></li>
+<li><a href="#" data-kilit="1">4. throw, trap ve Hata Fırlatma</a></li>
+<li><a href="#" data-kilit="1">5. Yeniden Deneme (Retry) Kalıbı</a></li>
+<li><a href="#" data-kilit="1">6. Yapılandırılmış Günlükleme</a></li>
+<li><a href="#" data-kilit="1">7. Hata Politikası: Durdur mu, Devam mı?</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Dayanıklı Toplu İş Betiği</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Dosya Sistemi ve Sağlayıcılar</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sağlayıcı ve Sürücü</a></li>
+<li><a href="#" data-kilit="1">2. Yol İşlemleri</a></li>
+<li><a href="#" data-kilit="1">3. Dosya ve Klasör İşlemleri</a></li>
+<li><a href="#" data-kilit="1">4. Dosya Öznitelikleri ve Zaman Damgaları</a></li>
+<li><a href="#" data-kilit="1">5. ACL: İzinleri Okumak ve Kopyalamak</a></li>
+<li><a href="#" data-kilit="1">6. Uzun Yol Sorunu</a></li>
+<li><a href="#" data-kilit="1">7. Büyük Klasörlerde Envanter</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Arşiv Motoru</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Metin İşleme ve Düzenli İfadeler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Dize Metotları ve Cmdlet&#x27;ler</a></li>
+<li><a href="#" data-kilit="1">2. Bölme ve Birleştirme</a></li>
+<li><a href="#" data-kilit="1">3. Düzenli İfade Temelleri</a></li>
+<li><a href="#" data-kilit="1">4. -replace ile Metin Dönüştürme</a></li>
+<li><a href="#" data-kilit="1">5. Türkçe Karakter Tuzağı</a></li>
+<li><a href="#" data-kilit="1">6. Satır Satır Dosya İşleme</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Günlük Ayrıştırıcı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">JSON, XML ve CSV ile Veri İşleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. CSV: Basit Görünen Zor Biçim</a></li>
+<li><a href="#" data-kilit="1">2. JSON: Yapıyı Korumak</a></li>
+<li><a href="#" data-kilit="1">3. XML: XPath ile Sorgulama</a></li>
+<li><a href="#" data-kilit="1">4. Biçimler Arası Dönüşüm</a></li>
+<li><a href="#" data-kilit="1">5. Büyük Dosyalarda Akış</a></li>
+<li><a href="#" data-kilit="1">6. Veri Doğrulama</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: API&#x27;den Rapor</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Süreç, Hizmet ve CIM Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Süreçler</a></li>
+<li><a href="#" data-kilit="1">2. Windows Hizmetleri</a></li>
+<li><a href="#" data-kilit="1">3. WMI ve CIM: Fark Nedir?</a></li>
+<li><a href="#" data-kilit="1">4. Donanım Envanteri</a></li>
+<li><a href="#" data-kilit="1">5. Olay Günlüğü</a></li>
+<li><a href="#" data-kilit="1">6. Uzak Sistem Yönetimi</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Sunucu Sağlık Raporu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kayıt Defteri ve Yapılandırma</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kayıt Defteri Sürücüleri</a></li>
+<li><a href="#" data-kilit="1">2. Güvenli Yazma: Önce Yedek</a></li>
+<li><a href="#" data-kilit="1">3. Kurulu Yazılım Listesi</a></li>
+<li><a href="#" data-kilit="1">4. Yapılandırma Dosyaları</a></li>
+<li><a href="#" data-kilit="1">5. Geri Alınabilir Değişiklik</a></li>
+<li><a href="#" data-kilit="1">6. Grup İlkesi ve Politika Anahtarları</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Ayar Dağıtımı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">PowerShell Remoting</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Remoting Nedir, Neden Gerekir?</a></li>
+<li><a href="#" data-kilit="1">2. WinRM&#x27;yi Kurmak</a></li>
+<li><a href="#" data-kilit="1">3. Invoke-Command</a></li>
+<li><a href="#" data-kilit="1">4. Değişkenler: $using ve Parametreler</a></li>
+<li><a href="#" data-kilit="1">5. Kalıcı Oturumlar (PSSession)</a></li>
+<li><a href="#" data-kilit="1">6. Kimlik Doğrulama ve Çift Atlama</a></li>
+<li><a href="#" data-kilit="1">7. Serileştirme Sınırı</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Filo Raporu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Modüller ve Paket Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Fonksiyondan Modüle</a></li>
+<li><a href="#" data-kilit="1">2. Manifest: Modülün Kimlik Kartı</a></li>
+<li><a href="#" data-kilit="1">3. Klasör Yapısı ve Yükleme Kuralları</a></li>
+<li><a href="#" data-kilit="1">4. Çok Dosyalı Modül Düzeni</a></li>
+<li><a href="#" data-kilit="1">5. Galeri&#x27;den Kurulum</a></li>
+<li><a href="#" data-kilit="1">6. İç Depo: Kurumsal Modül Kaynağı</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Modül Geliştirme Döngüsü</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Güvenlik: Yürütme İlkesi, İmzalama ve Şifreleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Yürütme İlkesi: Ne Yapar, Ne Yapmaz?</a></li>
+<li><a href="#" data-kilit="1">2. Betik İmzalama</a></li>
+<li><a href="#" data-kilit="1">3. Kimlik Bilgilerini Saklamak</a></li>
+<li><a href="#" data-kilit="1">4. Kısıtlı Dil Modu</a></li>
+<li><a href="#" data-kilit="1">5. Denetim ve Günlükleme</a></li>
+<li><a href="#" data-kilit="1">6. Tehlikeli Kalıplar</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Betik Güvenlik Politikası</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">JEA: Tam Yetki Vermeden Yönetim</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sorun: Ya Hep Ya Hiç</a></li>
+<li><a href="#" data-kilit="1">2. Rol Yeteneği Dosyası</a></li>
+<li><a href="#" data-kilit="1">3. Oturum Yapılandırması</a></li>
+<li><a href="#" data-kilit="1">4. Sanal Hesap ve Rol Grupları</a></li>
+<li><a href="#" data-kilit="1">5. JEA Oturumunu Sınamak</a></li>
+<li><a href="#" data-kilit="1">6. Yaygın JEA Hataları ve Vaka</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Pester ile Test</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden Test?</a></li>
+<li><a href="#" data-kilit="1">2. İlk Test: Describe ve It</a></li>
+<li><a href="#" data-kilit="1">3. Should Doğrulayıcıları</a></li>
+<li><a href="#" data-kilit="1">4. Sahteleştirme (Mocking)</a></li>
+<li><a href="#" data-kilit="1">5. Veri Odaklı Testler</a></li>
+<li><a href="#" data-kilit="1">6. Kod Kapsamı ve CI</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Testten Doğan Tasarım</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Performans ve Optimizasyon</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Önce Ölç, Sonra Değiştir</a></li>
+<li><a href="#" data-kilit="1">2. Yedi İyileştirme</a></li>
+<li><a href="#" data-kilit="1">3. Bellek Ölçümü</a></li>
+<li><a href="#" data-kilit="1">4. Profilleyici: Nerede Yavaş?</a></li>
+<li><a href="#" data-kilit="1">5. Disk ve Ağ Maliyeti</a></li>
+<li><a href="#" data-kilit="1">6. Erken Optimizasyon Tuzağı</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: 40 Dakikadan 40 Saniyeye</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Bulut Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Bulut Kabuğu Neden Farklı?</a></li>
+<li><a href="#" data-kilit="1">2. Kurulum ve Kimlik Doğrulama</a></li>
+<li><a href="#" data-kilit="1">3. Kaynak Grupları ve Sanal Makineler</a></li>
+<li><a href="#" data-kilit="1">4. Etiket Stratejisi ve Maliyet</a></li>
+<li><a href="#" data-kilit="1">5. Microsoft Graph: Kimlik ve M365</a></li>
+<li><a href="#" data-kilit="1">6. Yıkıcı Bulut İşlemleri</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Maliyet Sızıntısı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Dizin Hizmeti ve Kullanıcı Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. AD Modülü ve İlk Sorgular</a></li>
+<li><a href="#" data-kilit="1">2. LDAP Süzgeçleri</a></li>
+<li><a href="#" data-kilit="1">3. Toplu Kullanıcı İşlemleri</a></li>
+<li><a href="#" data-kilit="1">4. Grup Üyeliği Raporu</a></li>
+<li><a href="#" data-kilit="1">5. Yerel Kullanıcılar ve Yetim Hesaplar</a></li>
+<li><a href="#" data-kilit="1">6. Gerçek Vaka: Ayrılan Çalışan Denetimi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Zamanlanmış Görevler ve Otomasyon</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden Görev Zamanlayıcı?</a></li>
+<li><a href="#" data-kilit="1">2. Görev Oluşturma</a></li>
+<li><a href="#" data-kilit="1">3. Kimlik Seçimi</a></li>
+<li><a href="#" data-kilit="1">4. Teşhis: Görev Neden Çalışmıyor?</a></li>
+<li><a href="#" data-kilit="1">5. Görev Envanteri</a></li>
+<li><a href="#" data-kilit="1">6. Gerçek Vaka: Sessiz Görev</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Hata Ayıklama</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Üç Hata Sınıfı</a></li>
+<li><a href="#" data-kilit="1">2. Kesme Noktası</a></li>
+<li><a href="#" data-kilit="1">3. Değişken İzleme</a></li>
+<li><a href="#" data-kilit="1">4. Sessiz Boş Sonuç</a></li>
+<li><a href="#" data-kilit="1">5. Çağrı Yığını ve Adım Adım Vaka</a></li>
+<li><a href="#" data-kilit="1">6. Hata Ayıklama Alışkanlıkları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kod Kalitesi ve Statik Analiz</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Statik Analiz Nedir?</a></li>
+<li><a href="#" data-kilit="1">2. Kural Kategorileri</a></li>
+<li><a href="#" data-kilit="1">3. Kurumsal Kural Seti</a></li>
+<li><a href="#" data-kilit="1">4. Biçimlendirme ve Okunurluk</a></li>
+<li><a href="#" data-kilit="1">5. Kod İncelemesinde Yedi İşaret</a></li>
+<li><a href="#" data-kilit="1">6. CI Hattına Bağlamak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Sık Sorulan Sorular ve Yanlış İnanışlar</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sürüm ve Kurulum</a></li>
+<li><a href="#" data-kilit="1">2. Yürütme İlkesi ve Güvenlik</a></li>
+<li><a href="#" data-kilit="1">3. Boru Hattı ve Değişkenler</a></li>
+<li><a href="#" data-kilit="1">4. Çıktı ve Biçimlendirme</a></li>
+<li><a href="#" data-kilit="1">5. Uzak Yönetim ve Otomasyon</a></li>
+<li><a href="#" data-kilit="1">6. Yaygın Yanlış İnanışlar</a></li>
+<li><a href="#" data-kilit="1">7. Öğrenme Yolu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Hızlı Başvuru</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Keşif ve Yardım</a></li>
+<li><a href="#" data-kilit="1">2. Boru Hattı ve Biçimlendirme</a></li>
+<li><a href="#" data-kilit="1">3. Dosya ve Sistem</a></li>
+<li><a href="#" data-kilit="1">4. Operatörler</a></li>
+<li><a href="#" data-kilit="1">5. Sözdizimi Kalıpları</a></li>
+<li><a href="#" data-kilit="1">6. Çıkış Kodları ve Hata Kategorileri</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kapanış Projesi: Uçtan Uca Otomasyon</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Gereksinim: Ne İsteniyor?</a></li>
+<li><a href="#" data-kilit="1">2. Modül Yapısı</a></li>
+<li><a href="#" data-kilit="1">3. Toplama Fonksiyonu</a></li>
+<li><a href="#" data-kilit="1">4. Rapor ve E-posta</a></li>
+<li><a href="#" data-kilit="1">5. Test ve CI</a></li>
+<li><a href="#" data-kilit="1">6. Dağıtım ve Geri Alma</a></li>
+<li><a href="#" data-kilit="1">7. İzleme ve Bakım</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows PowerShell 5.1 ve 7 Karşılaştırması</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Temel Farklar</a></li>
+<li><a href="#" data-kilit="1">2. Yalnız 7&#x27;de Olan Özellikler</a></li>
+<li><a href="#" data-kilit="1">3. Yalnız 5.1&#x27;de Çalışanlar</a></li>
+<li><a href="#" data-kilit="1">4. Davranış Farkları</a></li>
+<li><a href="#" data-kilit="1">5. Ortak Kod Yazmak</a></li>
+<li><a href="#" data-kilit="1">6. Geçiş Planı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Klavye Kısayolları ve Günlük İpuçları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Metin Düzenleme Kısayolları</a></li>
+<li><a href="#" data-kilit="1">2. Geçmiş ve Tamamlama</a></li>
+<li><a href="#" data-kilit="1">3. PSReadLine Ayarları</a></li>
+<li><a href="#" data-kilit="1">4. Windows Terminal</a></li>
+<li><a href="#" data-kilit="1">5. On Alışkanlık</a></li>
+<li><a href="#" data-kilit="1">6. Konsol Ayarları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Alıştırmalar ve Çözümler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Temel Komutlar (1-8)</a></li>
+<li><a href="#" data-kilit="1">2. Değişken, Döngü, Fonksiyon (9-16)</a></li>
+<li><a href="#" data-kilit="1">3. Hata, Dosya, Biçim (17-23)</a></li>
+<li><a href="#" data-kilit="1">4. Otomasyon ve Güvenlik (24-30)</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows Update ve Yazılım Dağıtımı</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Güncelleme Kaynakları</a></li>
+<li><a href="#" data-kilit="1">2. Yamaları Sorgulamak</a></li>
+<li><a href="#" data-kilit="1">3. Toplu Kurulum</a></li>
+<li><a href="#" data-kilit="1">4. Yeniden Başlatma Yönetimi</a></li>
+<li><a href="#" data-kilit="1">5. Yazılım Kurulumu: MSI ve Sessiz Anahtarlar</a></li>
+<li><a href="#" data-kilit="1">6. winget ve MSIX</a></li>
+<li><a href="#" data-kilit="1">7. Envanter: Ne Kurulu?</a></li>
+<li><a href="#" data-kilit="1">8. Geri Alma ve Kanıt</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">REST API ve Web Servisleri</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İlk İstek</a></li>
+<li><a href="#" data-kilit="1">2. Kimlik Doğrulama</a></li>
+<li><a href="#" data-kilit="1">3. Sorgu Parametreleri ve Gövde</a></li>
+<li><a href="#" data-kilit="1">4. Sayfalama</a></li>
+<li><a href="#" data-kilit="1">5. Hata Yönetimi</a></li>
+<li><a href="#" data-kilit="1">6. Form ve Dosya Gönderimi</a></li>
+<li><a href="#" data-kilit="1">7. Sonuçları Önbelleğe Alma</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Bir Akış: Envanteri Merkeze Göndermek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Günlükleme, Denetim ve Uyumluluk</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Günlük Düzeyleri</a></li>
+<li><a href="#" data-kilit="1">2. Yapılandırılmış Günlük</a></li>
+<li><a href="#" data-kilit="1">3. Olay Günlüğüne Yazmak</a></li>
+<li><a href="#" data-kilit="1">4. Denetim İlkeleri</a></li>
+<li><a href="#" data-kilit="1">5. Betik Blok Günlüğü</a></li>
+<li><a href="#" data-kilit="1">6. Günlük Döndürme ve Saklama</a></li>
+<li><a href="#" data-kilit="1">7. Denetim İzi ve Uyumluluk</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Darboğaz Analizi ve Ölçüm</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Ölçmeden Önce</a></li>
+<li><a href="#" data-kilit="1">2. Boru Hattının Maliyeti</a></li>
+<li><a href="#" data-kilit="1">3. Yedi Yaygın Yavaşlık Nedeni</a></li>
+<li><a href="#" data-kilit="1">4. Bellek ve Akış</a></li>
+<li><a href="#" data-kilit="1">5. Paralellik</a></li>
+<li><a href="#" data-kilit="1">6. Sayaçlarla Dış Etkeni Görmek</a></li>
+<li><a href="#" data-kilit="1">7. Optimizasyonun Getirisini Ölçmek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kod İncelemesi ve Yeniden Düzenleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İnceleme Neye Bakar?</a></li>
+<li><a href="#" data-kilit="1">2. Sorumluluklara Ayırmak</a></li>
+<li><a href="#" data-kilit="1">3. Tekrarı Kaldırmak</a></li>
+<li><a href="#" data-kilit="1">4. Sihirli Sayı ve Metinler</a></li>
+<li><a href="#" data-kilit="1">5. Adlandırma ve Yorum</a></li>
+<li><a href="#" data-kilit="1">6. Yeniden Düzenlemeyi Güvenle Yapmak</a></li>
+<li><a href="#" data-kilit="1">7. Teslim ve Devir</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kapanış: Son Sorular ve Terimler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kurulum ve Sürüm</a></li>
+<li><a href="#" data-kilit="1">2. Yürütme İlkesi ve İzinler</a></li>
+<li><a href="#" data-kilit="1">3. Boru Hattı ve Nesneler</a></li>
+<li><a href="#" data-kilit="1">4. Hata ve Çıktı</a></li>
+<li><a href="#" data-kilit="1">5. Performans ve Güvenlik</a></li>
+<li><a href="#" data-kilit="1">6. Öğrenme Yolu</a></li>
+<li><a href="#" data-kilit="1">7. Kısa Terim Sözlüğü</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>PowerShell Kullanımı</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../icindekiler.html">İçindekiler</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bölüm 4 — Nesne Boru Hattı | PowerShell Kullanımı</title>
+<meta name="description" content="Nesnelerin komutlar arasında nasıl aktığını, süzme ve dönüştürme kalıplarını, akış hatalarını anlatır.">
+<meta name="author" content="Serhat Nehir">
+<link rel="stylesheet" href="../../ortak/style.css?v=20261207014809">
+<script src="../dipnot-veri.js?v=20261207014809" defer></script>
+<script src="../../ortak/tema.js?v=20261207014809" defer></script>
+<link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../indir/powershell_kullanimi.epub" data-pdf="../indir/powershell_kullanimi.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
+<li><a href="../index.html">PowerShell Kullanımı</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 4</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 4 / 20</p>
+<h1>Nesne Boru Hattı</h1>
+<p class="bolum-baslik__ozet">Nesnelerin komutlar arasında nasıl aktığını, süzme ve dönüştürme kalıplarını, akış hatalarını anlatır.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Boru hattının nesne düzeyinde nasıl çalıştığını açıklamak,</li>
+<li><code>Where-Object</code> ile süzme kalıplarını doğru yazmak,</li>
+<li><code>ForEach-Object</code> ile nesne dönüştürmek,</li>
+<li><code>Select-Object</code> ile hesap sütunu üretmek,</li>
+<li>Boru hattı hatalarını (<code>$_</code> kaybı, dizi yassılaşması) teşhis etmek,</li>
+<li>Uzun boru hatlarını okunur ve sınanabilir hâle getirmek.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Boru Hattı Nasıl Çalışır?</h2>
+
+<p>Boru hattı (<code>|</code>), bir komutun çıktısını diğerinin girdisi yapar. Klasik kabuklarda
+bu aktarım <em>metin</em> üzerinden olur: birinci komut satırlar basar, ikincisi satırları okur.
+PowerShell'de aktarım <em>nesne</em> üzerinden olur: birinci komut nesne üretir, ikincisi nesneyi
+parametrelerine bağlar. <a href="../dipnotlar.html#dn-04" class="footnote-ref" id="ref-dn-04">[4]</a></p>
+
+<p>Bu farkı somutlaştıralım. Bir metin boru hattında:</p>
+
+<div class="kod-blok" id="metin_boru">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bash</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1</div>
+<pre><code>ps aux <span class="op">|</span> grep nginx <span class="op">|</span> awk <span class="str">'{print $2}'</span></code></pre>
+</div>
+</div>
+
+<p>Burada <code>awk</code>, ikinci sütunu alır. Sütun sayısı araç sürümüne göre değişirse betik
+sessizce yanlış sonuç verir. PowerShell'de aynı iş:</p>
+
+<div class="kod-blok" id="nesne_boru">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">nesne.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1</div>
+<pre><code><span class="kw">Get-Process</span> nginx <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>ExpandProperty Id</code></pre>
+</div>
+</div>
+
+<p>Burada <code>Id</code> bir özellik adıdır. Sütun sırası değişse de betik çalışır; özellik
+kaldırılırsa hata verir. Sessiz yanlış sonuç yerine gürültülü hata, otomasyonda tercih edilen
+davranıştır.</p>
+
+<p>Boru hattı üç aşamada çalışır ve bu aşamalar <strong>eşzamanlı</strong>dır:</p>
+
+<ol>
+<li>Sol komut ilk nesneyi üretir.</li>
+<li>Sağ komut o nesneyi işler, çıktısını verir.</li>
+<li>Sol komut ikinci nesneyi üretir; döngü sürer.</li>
+</ol>
+
+<p>Bu akış, "önce hepsini topla, sonra işle" modelinden farklıdır. Milyon satırlık bir dosyayı
+işlerken tüm içerik belleğe alınmaz; satır satır akar. Bu yüzden <code>Get-Content</code> ile
+<code>Where-Object</code> birleşimi, büyük dosyalarda belleği şişirmez.</p>
+
+<div class="kod-blok" id="akis">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">akis.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="cm"># 2 GB'lık günlükte hata satırlarını bulur; belleğe tamamını almaz</span>
+<span class="kw">Get-Content</span> .\buyuk.log <span class="op">-</span>ReadCount <span class="num">1000</span> <span class="op">|</span>
+    <span class="kw">Where-Object</span> { <span class="op">$_</span> <span class="op">-match</span> <span class="str">'ERROR|FATAL'</span> } <span class="op">|</span>
+    <span class="kw">Select-Object</span> <span class="op">-</span>Last <span class="num">50</span> <span class="op">|</span>
+    <span class="kw">Set-Content</span> .\hatalar.txt <span class="op">-</span>Encoding utf8</code></pre>
+</div>
+</div>
+
+<p><code>-ReadCount 1000</code>, dosyanın 1000 satırlık parçalar hâlinde okunmasını sağlar. Varsayılan
+değer 1'dir; yani satır satır okur. Değeri artırmak, disk erişimini azaltır ama bellek kullanımını
+artırır. Doğru değer, dosya boyutuna ve belleğe göre seçilir.</p>
+
+<table>
+<caption>Tablo 4.1 — Boru hattı aşamalarının maliyeti</caption>
+<thead>
+<tr><th>Aşama</th><th>Ne yapar?</th><th>Maliyeti</th></tr>
+</thead>
+<tbody>
+<tr><td>Üretim</td><td>Komut nesneyi oluşturur</td><td>Disk/ağ/CPU</td></tr>
+<tr><td>Aktarım</td><td>Nesne referansı geçer</td><td>Çok düşük</td></tr>
+<tr><td>İşleme</td><td>Sağ komut nesneyi işler</td><td>Script bloğu maliyeti</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="konu-2">
+<h2>2. $_, $PSItem ve Otomatik Değişkenler</h2>
+
+<p>Boru hattında, o an işlenen nesneye <code>$_</code> ile erişilir. Bu değişken otomatik olarak
+tanımlanır ve her nesne için güncellenir. PowerShell 3.0'dan itibaren <code>$PSItem</code> aynı
+şeyin okunur adıdır:</p>
+
+<div class="kod-blok" id="alt_cizgi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">altcizgi.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span>.CPU <span class="op">-gt</span> <span class="num">10</span> }
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$</span>PSItem.CPU <span class="op">-gt</span> <span class="num">10</span> }
+
+<span class="cm"># Aynı anlam; $_ kısa, $PSItem okunur.</span></code></pre>
+</div>
+</div>
+
+<p><code>$_</code> yalnızca betik bloklarında (<code>{ }</code>) geçerlidir. Bir komutun
+<em>dışında</em> kullanmak, tanımsız değişken hatası verir. Bu, yeni başlayanların en sık yaptığı
+hatadır:</p>
+
+<div class="kod-blok" id="alt_cizgi_hata">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hata.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="cm"># YANLIŞ — $_ burada boş</span>
+<span class="op">$</span>ad <span class="op">=</span> <span class="op">$_</span>.Name
+
+<span class="cm"># DOĞRU — nesneyi döngü değişkenine alın</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> {
+    <span class="op">$</span>ad <span class="op">=</span> <span class="op">$_</span>.Name
+    <span class="kw">Write-Host</span> <span class="op">$</span>ad
+}</code></pre>
+</div>
+</div>
+
+<p>Boru hattında başka otomatik değişkenler de vardır. <code>$input</code>, bir fonksiyonun
+<code>begin/process/end</code> bloklarında tüm girdiyi temsil eder. <code>$MyInvocation</code>,
+komutun nasıl çağrıldığını taşır. <code>$PSCmdlet</code>, gelişmiş fonksiyonlarda cmdlet
+bağlamını verir. Bunlar 10. bölümde ayrıntılı ele alınacak.</p>
+
+<p>Bir önemli ayrıntı: <code>$_</code> iç içe betik bloklarında <em>gölgelenir</em>. İki katmanlı
+bir döngüde içteki <code>$_</code>, dıştakini gizler:</p>
+
+<div class="kod-blok" id="golge">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">golge.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="cm"># Her süreç için modüllerini listele</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> {
+    <span class="op">$</span>surec <span class="op">=</span> <span class="op">$_</span>          <span class="cm"># dış nesneyi sakla</span>
+    <span class="op">$</span>surec.Modules <span class="op">|</span> <span class="kw">ForEach-Object</span> {
+        [pscustomobject]@{
+            Surec  <span class="op">=</span> <span class="op">$</span>surec.Name   <span class="cm"># dış değişken</span>
+            Modul  <span class="op">=</span> <span class="op">$_</span>.ModuleName   <span class="cm"># iç nesne</span>
+        }
+    }
+}</code></pre>
+</div>
+</div>
+
+<p><code>$surec</code> olmadan iç bloktaki <code>$_</code> yalnızca modülü gösterir; süreç adına
+erişmek imkânsız hâle gelir. Bu kalıp, iç içe boru hatlarında neredeyse her zaman gerekir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+<p>Karmaşık bir betik bloğu yazarken önce <code>$_ | Get-Member</code> çalıştırın. Nesnenin
+özelliklerini görmeden yazılan <code>$_</code> ifadeleri, çoğu zaman <code>$null</code> üretir ve
+sessizce boş sonuç verir.</p>
+</div>
+</section>
+
+<section id="konu-3">
+<h2>3. Where-Object: Süzme</h2>
+
+<p><code>Where-Object</code>, boru hattındaki nesneleri bir koşula göre süzer. İki yazım biçimi
+vardır ve ikisi de aynı işi yapar.</p>
+
+<p><strong>Betik bloğu biçimi:</strong> En genel biçim. Her türlü ifade yazılabilir.</p>
+
+<div class="kod-blok" id="where_blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">where1.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span>.WorkingSet64 <span class="op">-gt</span> <span class="num">500MB</span> }
+<span class="kw">Get-ChildItem</span> <span class="op">|</span> <span class="kw">Where-Object</span> {
+    <span class="op">$_</span>.Extension <span class="op">-eq</span> <span class="str">'.log'</span> <span class="op">-and</span> <span class="op">$_</span>.LastWriteTime <span class="op">-lt</span> (<span class="kw">Get-Date</span>).AddDays(<span class="op">-</span><span class="num">30</span>)
+}</code></pre>
+</div>
+</div>
+
+<p><strong>Basitleştirilmiş biçim:</strong> PowerShell 3.0'dan itibaren, tek bir karşılaştırma
+için kısa yazım vardır:</p>
+
+<div class="kod-blok" id="where_kisa">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">where2.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> WorkingSet64 <span class="op">-gt</span> <span class="num">500MB</span>
+<span class="kw">Get-Service</span> <span class="op">|</span> <span class="kw">Where-Object</span> Status <span class="op">-eq</span> <span class="str">'Running'</span>
+<span class="kw">Get-ChildItem</span> <span class="op">|</span> <span class="kw">Where-Object</span> Name <span class="op">-like</span> <span class="str">'*.log'</span>
+
+<span class="cm"># İki koşul: virgülle dizi olarak verilir (AND)</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> CPU <span class="op">-gt</span> <span class="num">10</span>, WorkingSet64 <span class="op">-gt</span> <span class="num">200MB</span></code></pre>
+</div>
+</div>
+
+<p>Kısa biçim okunur ve hızlıdır; ama üç sınırı vardır. Birincisi, yalnızca tek bir işleç
+kullanılabilir. İkincisi, karmaşık ifadeler (fonksiyon çağrısı, aritmetik) yazılamaz. Üçüncüsü,
+OR mantığı kurulamaz. Bu üç durumda betik bloğu biçimine dönülür.</p>
+
+<table>
+<caption>Tablo 4.2 — Where-Object işleçleri</caption>
+<thead>
+<tr><th>İşleç</th><th>Anlamı</th><th>Örnek</th></tr>
+</thead>
+<tbody>
+<tr><td><code>-eq</code> / <code>-ne</code></td><td>Eşit / eşit değil</td><td><code>Status -eq 'Running'</code></td></tr>
+<tr><td><code>-gt</code> / <code>-ge</code></td><td>Büyük / büyük eşit</td><td><code>Length -gt 1MB</code></td></tr>
+<tr><td><code>-lt</code> / <code>-le</code></td><td>Küçük / küçük eşit</td><td><code>Days -le 7</code></td></tr>
+<tr><td><code>-like</code> / <code>-notlike</code></td><td>Joker eşleşme</td><td><code>Name -like '*tmp*'</code></td></tr>
+<tr><td><code>-match</code> / <code>-notmatch</code></td><td>Düzenli ifade</td><td><code>Name -match '^log_\d{4}'</code></td></tr>
+<tr><td><code>-in</code> / <code>-notin</code></td><td>Listede var mı</td><td><code>Extension -in '.log','.txt'</code></td></tr>
+<tr><td><code>-contains</code></td><td>Koleksiyon içeriyor mu</td><td><code>@(1,2) -contains 2</code></td></tr>
+</tbody>
+</table>
+
+<p><code>-eq</code> ile <code>-contains</code> sık karıştırılır. <code>-eq</code> soldaki değeri
+sağdakiyle karşılaştırır; <code>-contains</code> ise soldaki <em>koleksiyonun</em> sağdaki değeri
+içerip içermediğine bakar. Bir örnek:</p>
+
+<div class="kod-blok" id="eq_contains">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">karsilastir.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="op">$</span>liste <span class="op">=</span> <span class="str">'elma'</span>,<span class="str">'armut'</span>,<span class="str">'kiraz'</span>
+
+<span class="op">$</span>liste <span class="op">-eq</span> <span class="str">'armut'</span>      <span class="cm"># armut  (eşleşen öğe)</span>
+<span class="op">$</span>liste <span class="op">-contains</span> <span class="str">'armut'</span> <span class="cm"># True</span>
+<span class="str">'armut'</span> <span class="op">-in</span> <span class="op">$</span>liste      <span class="cm"># True  (ters yön)</span></code></pre>
+</div>
+</div>
+
+<p>Burada <code>-eq</code>'nin bir dizi üzerinde çalıştığında <em>süzme</em> yaptığına dikkat edin:
+eşleşen öğeleri döndürür, tek bir doğru/yanlış değil. Bu davranış bazen işe yarar, bazen tuzaktır;
+<code>if ($liste -eq 'armut')</code> koşulu, dizi boş olmadığı için her zaman doğru çıkar.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p><code>Where-Object { $_.Name -eq "a", "b" }</code> yazmak. Virgül, karşılaştırmanın sağ tarafını
+dizi yapar ve sonuç beklenmedik olur. İki değerden biri eşleşsin isteniyorsa
+<code>-in</code> kullanılır: <code>$_.Name -in "a","b"</code>.</p>
+</div>
+</section>
+
+<section id="konu-4">
+<h2>4. ForEach-Object: Dönüştürme</h2>
+
+<p><code>Where-Object</code> nesneyi süzer, <code>ForEach-Object</code> nesneyi dönüştürür. İkisi
+birlikte boru hattının omurgasını oluşturur.</p>
+
+<p>Üç kullanım biçimi vardır:</p>
+
+<p><strong>1. Betik bloğu ile işleme:</strong></p>
+
+<div class="kod-blok" id="foreach1">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">foreach1.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span> <span class="kw">ForEach-Object</span> {
+    [pscustomobject]@{
+        Ad    <span class="op">=</span> <span class="op">$_</span>.Name
+        Boyut <span class="op">=</span> [math]::Round(<span class="op">$_</span>.Length <span class="op">/</span> <span class="num">1KB</span>, <span class="num">1</span>)
+    }
+}</code></pre>
+</div>
+</div>
+
+<p><strong>2. Üye erişimi ile kısa yol:</strong> Yalnızca bir özellik seçilecekse:</p>
+
+<div class="kod-blok" id="foreach2">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">foreach2.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> Name
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> CPU
+
+<span class="cm"># Çağrı ile de olur:</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="op">$</span>_.Kill() }</code></pre>
+</div>
+</div>
+
+<p><strong>3. Paralel çalıştırma (PowerShell 7):</strong> Ağ veya CPU yoğun işlerde:</p>
+
+<div class="kod-blok" id="foreach_paralel">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">paralel.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="op">$</span>sunucular <span class="op">|</span> <span class="kw">ForEach-Object</span> <span class="op">-</span>Parallel {
+    [pscustomobject]@{
+        Sunucu <span class="op">=</span> <span class="op">$_</span>
+        Yanit  <span class="op">=</span> (<span class="kw">Test-Connection</span> <span class="op">-</span>TargetName <span class="op">$_</span> <span class="op">-</span>Count <span class="num">1</span> <span class="op">-</span>Quiet)
+    }
+} <span class="op">-</span>ThrottleLimit <span class="num">8</span></code></pre>
+</div>
+</div>
+
+<p><code>-Parallel</code> üç önemli sınırlama getirir. Birincisi, her paralel blok ayrı bir
+çalışma alanında çalışır; dış değişkenlere doğrudan erişemez, <code>$using:</code> öneki gerekir.
+İkincisi, çıktı sırası korunmaz. Üçüncüsü, paylaşılan durum (sayaç, dosya) için eşitleme gerekir.</p>
+
+<div class="kod-blok" id="using">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">using.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="op">$</span>port <span class="op">=</span> <span class="num">443</span>
+<span class="op">$</span>sunucular <span class="op">|</span> <span class="kw">ForEach-Object</span> <span class="op">-</span>Parallel {
+    <span class="cm"># $port doğrudan görünmez; $using: gerekir</span>
+    <span class="kw">Test-NetConnection</span> <span class="op">-</span>ComputerName <span class="op">$_</span> <span class="op">-</span>Port <span class="op">$using:</span>port
+} <span class="op">-</span>ThrottleLimit <span class="num">16</span></code></pre>
+</div>
+</div>
+
+<p>Paralel çalıştırmanın kazancı ölçülebilir. 40 sunucuya sırayla bağlanmak 40 saniye sürüyorsa,
+16 eşzamanlı bağlantıyla süre yaklaşık 3 saniyeye iner. Ama <code>-ThrottleLimit</code> değerini
+büyütmek her zaman iyi değildir: hedef sunucu bağlantı sınırı koyabilir, ağ doyabilir. 8–16
+arası değerler çoğu ortamda dengelidir.</p>
+
+<table>
+<caption>Tablo 4.3 — ForEach-Object biçimleri</caption>
+<thead>
+<tr><th>Biçim</th><th>Ne zaman?</th><th>Sınırı</th></tr>
+</thead>
+<tbody>
+<tr><td><code>{ }</code> blok</td><td>Genel dönüştürme</td><td>En yavaş</td></tr>
+<tr><td><code>-MemberName</code></td><td>Tek özellik seçimi</td><td>Yalnız özellik</td></tr>
+<tr><td><code>-Parallel</code></td><td>Ağ/CPU yoğun işler</td><td>Ayrı çalışma alanı</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="konu-5">
+<h2>5. Select-Object: Seçme, Hesaplama, Sınırlama</h2>
+
+<p><code>Select-Object</code> üç işi birden yapar: özellik seçer, hesap sütunu üretir, sonuç
+sayısını sınırlar. Bu üçlü, çıktıyı raporlanabilir hâle getirmenin anahtarıdır.</p>
+
+<p><strong>Özellik seçimi:</strong></p>
+
+<div class="kod-blok" id="select1">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">select1.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> Name, Id, CPU
+<span class="kw">Get-Service</span> <span class="op">|</span> <span class="kw">Select-Object</span> Name, Status, StartType
+
+<span class="cm"># Tüm özellikler (kopya üretir)</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">*</span></code></pre>
+</div>
+</div>
+
+<p><strong>Hesap sütunu:</strong> <code>@{Name='...'; Expression={...}}</code> kalıbı, yeni bir
+sütun üretir. Kısa yazımı <code>@{N='...'; E={...}}</code>'dir:</p>
+
+<div class="kod-blok" id="select2">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">select2.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span> <span class="kw">Select-Object</span> Name,
+    @{N<span class="op">=</span><span class="str">'MB'</span>; E<span class="op">=</span>{[math]::Round(<span class="op">$</span>_.Length <span class="op">/</span> <span class="num">1MB</span>, <span class="num">2</span>)}},
+    @{N<span class="op">=</span><span class="str">'Yaş (gün)'</span>; E<span class="op">=</span>{(<span class="kw">New-TimeSpan</span> <span class="op">-</span>Start <span class="op">$</span>_.LastWriteTime).Days}}</code></pre>
+</div>
+</div>
+
+<p><strong>Sınırlama:</strong></p>
+
+<div class="kod-blok" id="select3">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">select3.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>First <span class="num">5</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>Last <span class="num">5</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>Skip <span class="num">10</span> <span class="op">-</span>First <span class="num">5</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>Unique Department</code></pre>
+</div>
+</div>
+
+<p><code>-First</code> ile <code>-Last</code> arasında önemli bir performans farkı vardır.
+<code>-First 5</code> boru hattını <em>erken durdurur</em>: beş nesne üretildiğinde kaynak komut
+iptal edilir. Bir milyon dosyalı bir klasörde <code>Get-ChildItem | Select-Object -First 5</code>
+saniyeler değil, milisaniyeler sürer. <code>-Last 5</code> ise tüm listeyi işlemek zorundadır.</p>
+
+<p>Bir başka güçlü kullanım <code>-ExpandProperty</code>'dir. Özelliğin değerini nesne yerine
+doğrudan döndürür:</p>
+
+<div class="kod-blok" id="expand">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">expand.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>ExpandProperty Name
+<span class="cm"># Düz dizeler döner, tablo değil</span>
+
+<span class="kw">Get-ChildItem</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>ExpandProperty Name <span class="op">|</span>
+    <span class="kw">Where-Object</span> { <span class="op">$_</span> <span class="op">-like</span> <span class="str">'*.ps1'</span> }</code></pre>
+</div>
+</div>
+
+<p>Bu, <code>ForEach-Object { $_.Name }</code> ile aynı sonucu verir ama daha hızlıdır. Dize
+listesi gerektiğinde tercih edilir.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+<p><code>Select-Object *</code> nesnenin <em>kopyasını</em> üretir. Bu, referans paylaşımını kesmek
+için kullanılır: özgün nesne değişse bile kopya etkilenmez. Ama maliyeti vardır; büyük
+koleksiyonlarda gereksiz kullanılmamalıdır.</p>
+</div>
+</section>
+
+<section id="konu-6">
+<h2>6. Sıralama, Gruplama, Ölçme</h2>
+
+<p>Boru hattının raporlama üçlüsü: <code>Sort-Object</code>, <code>Group-Object</code>,
+<code>Measure-Object</code>. Bu üç komut, ham nesne listesini özet bilgiye çevirir.</p>
+
+<p><strong>Sort-Object</strong> bir veya birden çok anahtarla sıralar:</p>
+
+<div class="kod-blok" id="sort">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sort.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Sort-Object</span> WorkingSet64 <span class="op">-</span>Descending
+
+<span class="cm"># Çok anahtarlı sıralama</span>
+<span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span>
+    <span class="kw">Sort-Object</span> Extension, @{E<span class="op">=</span>{<span class="op">$</span>_.Length}; Descending<span class="op">=</span><span class="op">$</span>true}
+
+<span class="cm"># Kültüre duyarlı sıralama (Türkçe)</span>
+<span class="kw">Get-ChildItem</span> <span class="op">|</span> <span class="kw">Sort-Object</span> Name <span class="op">-</span>Culture tr-TR</code></pre>
+</div>
+</div>
+
+<p>Son satır önemlidir. Varsayılan sıralama, ikili (ordinal) karşılaştırma kullanır ve Türkçe'de
+<code>ı</code> ile <code>i</code> farklı yerlerde sıralanır. <code>-Culture tr-TR</code> verildiğinde
+dil kuralları uygulanır: ç, ğ, ı, ö, ş, ü harfleri alfabedeki yerlerine göre sıralanır.</p>
+
+<p><strong>Group-Object</strong> bir özelliğe göre gruplar ve sayar:</p>
+
+<div class="kod-blok" id="group">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">group.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span> <span class="kw">Group-Object</span> Extension <span class="op">|</span>
+    <span class="kw">Sort-Object</span> Count <span class="op">-</span>Descending
+
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Group-Object</span> Company <span class="op">-</span>NoElement <span class="op">|</span>
+    <span class="kw">Select-Object</span> Name, Count</code></pre>
+</div>
+</div>
+
+<p>Çıktı, <code>Count</code>, <code>Name</code> ve <code>Group</code> özellikleri olan nesnelerdir.
+<code>Group</code>, gruptaki özgün nesneleri tutar; bu yüzden grup üzerinde ek hesap yapılabilir:</p>
+
+<div class="kod-blok" id="group_hesap">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">group2.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span> <span class="kw">Group-Object</span> Extension <span class="op">|</span>
+    <span class="kw">Select-Object</span> Name, Count,
+        @{N<span class="op">=</span><span class="str">'ToplamMB'</span>; E<span class="op">=</span>{
+            [math]::Round((<span class="op">$</span>_.Group <span class="op">|</span> <span class="kw">Measure-Object</span> Length <span class="op">-</span>Sum).Sum <span class="op">/</span> <span class="num">1MB</span>, <span class="num">1</span>)
+        }} <span class="op">|</span>
+    <span class="kw">Sort-Object</span> ToplamMB <span class="op">-</span>Descending</code></pre>
+</div>
+</div>
+
+<p><strong>Measure-Object</strong> sayar ve istatistik üretir:</p>
+
+<div class="kod-blok" id="measure">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">measure.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span> <span class="kw">Measure-Object</span> Length <span class="op">-</span>Sum <span class="op">-</span>Average <span class="op">-</span>Maximum <span class="op">-</span>Minimum
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Measure-Object</span> <span class="op">-</span>Property CPU <span class="op">-</span>Sum
+
+<span class="cm"># Satır sayısı</span>
+<span class="kw">Get-Content</span> .\buyuk.log <span class="op">|</span> <span class="kw">Measure-Object</span> <span class="op">-</span>Line <span class="op">-</span>Word <span class="op">-</span>Character</code></pre>
+</div>
+</div>
+
+<p>Çıktı altı özellik taşır: <code>Count</code>, <code>Average</code>, <code>Sum</code>,
+<code>Maximum</code>, <code>Minimum</code>, <code>Property</code>. Boş koleksiyonda <code>Count</code>
+sıfır, diğerleri boş döner; betiklerde <code>$null</code> denetimi gerekir.</p>
+
+<table>
+<caption>Tablo 4.4 — Raporlama üçlüsünün seçimi</caption>
+<thead>
+<tr><th>İhtiyaç</th><th>Komut</th></tr>
+</thead>
+<tbody>
+<tr><td>En büyük/en küçük</td><td><code>Sort-Object</code> + <code>Select-Object -First</code></td></tr>
+<tr><td>Kategoriye göre sayım</td><td><code>Group-Object</code></td></tr>
+<tr><td>Toplam/ortalama</td><td><code>Measure-Object</code></td></tr>
+<tr><td>Tekrarsız liste</td><td><code>Sort-Object -Unique</code></td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="konu-7">
+<h2>7. Dizi Yassılaşması ve Koleksiyon Tuzakları</h2>
+
+<p>PowerShell'in en ince davranışlarından biri, boru hattının dizileri <strong>yassılaştırmasıdır</strong>
+(unrolling). Bir komut dizi döndürdüğünde, boru hattı onu tek nesne olarak değil, öğeleri tek tek
+olarak işler:</p>
+
+<div class="kod-blok" id="yassilasma">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yassila.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="op">$</span>dizi <span class="op">=</span> <span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>
+
+<span class="op">$</span>dizi <span class="op">|</span> <span class="kw">Measure-Object</span>
+<span class="cm"># Count: 3   → her öğe ayrı geçti</span>
+
+,<span class="op">$</span>dizi <span class="op">|</span> <span class="kw">Measure-Object</span>
+<span class="cm"># Count: 1   → virgül diziyi tek nesne yaptı</span>
+
+<span class="op">$</span>dizi <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="op">$_</span> }
+<span class="cm"># 1 2 3</span></code></pre>
+</div>
+</div>
+
+<p>Baştaki virgül, tek öğeli dizi oluşturma operatörüdür. Bu, "diziyi tek nesne olarak gönder"
+demek için kullanılır. Pratikte iki yerde gerekir: bir diziyi parametre olarak geçirmek ve
+JSON'a serileştirmek.</p>
+
+<p>Yassılaşmanın bir sonucu daha vardır: tek öğeli sonuç, dizi değil nesne olur.</p>
+
+<div class="kod-blok" id="tek_oge">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tek.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="op">$</span>a <span class="op">=</span> <span class="kw">Get-Process</span> <span class="op">-</span>Name pwsh
+<span class="op">$</span>a.GetType().Name      <span class="cm"># Process (dizi değil)</span>
+<span class="op">$</span>a.Count              <span class="cm"># 1 (PowerShell 3+ otomatik ekler)</span>
+
+<span class="cm"># Ama boş sonuçta:</span>
+<span class="op">$</span>b <span class="op">=</span> <span class="kw">Get-Process</span> <span class="op">-</span>Name yok <span class="op">-</span>ErrorAction SilentlyContinue
+<span class="op">$</span>b.Count              <span class="cm"># 0</span>
+<span class="op">$</span>b <span class="op">-eq</span> <span class="op">$</span>null         <span class="cm"># True</span></code></pre>
+</div>
+</div>
+
+<p>Bu davranış, <code>$b.Count</code> ile güvenli sayım yapılabilmesini sağlar; PowerShell 3.0'da
+eklenen bu özellik, eski <code>@($b).Count</code> kalıbını gereksiz kıldı. Yine de 5.1 ile
+uyumluluk gerekiyorsa <code>@()</code> sarmalayıcısı güvenli alışkanlıktır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Bir fonksiyondan dizi döndürüp çağıran tarafta <code>.Count</code> kullanmak. Fonksiyon
+<code>return $dizi</code> yazdığında, boru hattı diziyi yassılaştırır ve tek öğeli durumda nesne
+döner. Çözüm: <code>return ,$dizi</code> (virgülle) veya <code>Write-Output -NoEnumerate $dizi</code>.</p>
+</div>
+
+<p>İkinci tuzak, <code>+=</code> ile dizi büyütmektir. PowerShell'de diziler sabit boyutludur;
+<code>$liste += $yeni</code> her seferinde <em>yeni bir dizi</em> oluşturur ve tüm öğeleri kopyalar.
+10.000 öğede bu, saniyeler sürer:</p>
+
+<div class="kod-blok" id="artı_esit">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">performans.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="cm"># YAVAŞ — her adımda tam kopya</span>
+<span class="op">$</span>liste <span class="op">=</span> @()
+<span class="num">1</span>..<span class="num">10000</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="op">$</span>liste <span class="op">+=</span> <span class="op">$_</span> }
+
+<span class="cm"># HIZLI — ArrayList veya List[T]</span>
+<span class="op">$</span>liste <span class="op">=</span> [System.Collections.Generic.List[int]]::new()
+<span class="num">1</span>..<span class="num">10000</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="op">$</span>liste.Add(<span class="op">$_</span>) }
+
+<span class="cm"># EN HIZLI — boru hattının kendisi toplar</span>
+<span class="op">$</span>liste <span class="op">=</span> <span class="num">1</span>..<span class="num">10000</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="op">$_</span> }</code></pre>
+</div>
+</div>
+
+<p>Üçüncü biçim, PowerShell'in en zarif yanıdır: boru hattına bırakılan çıktı otomatik olarak
+toplanır. Döngü içinde elle biriktirmek çoğu zaman gereksizdir.</p>
+</section>
+
+<section id="konu-8">
+<h2>8. Tee-Object ve Ara Sonuçları Görmek</h2>
+
+<p>Uzun bir boru hattında nerede bozulduğunu anlamak zordur. <code>Tee-Object</code> (Unix'teki
+<code>tee</code> gibi) akışı ikiye ayırır: bir kopya dosyaya veya değişkene, diğeri boru hattına
+devam eder.</p>
+
+<div class="kod-blok" id="tee">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tee.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>Recurse <span class="op">|</span>
+    <span class="kw">Tee-Object</span> <span class="op">-</span>Variable hepsi <span class="op">|</span>
+    <span class="kw">Where-Object</span> Length <span class="op">-gt</span> <span class="num">1MB</span> <span class="op">|</span>
+    <span class="kw">Tee-Object</span> <span class="op">-</span>FilePath .\buyukler.txt <span class="op">|</span>
+    <span class="kw">Measure-Object</span> Length <span class="op">-</span>Sum
+
+<span class="str">"Toplam dosya : {0}"</span> <span class="op">-f</span> <span class="op">$</span>hepsi.Count</code></pre>
+</div>
+</div>
+
+<p>Bu betik, aynı akışın üç farklı görünümünü üretir: tüm liste değişkende, büyük dosyalar
+dosyada, toplam ekranda. Hata ayıklamada <code>Tee-Object -Variable</code> en pratik araçtır;
+boru hattını bozmadan ara sonucu incelersiniz.</p>
+
+<p>Bir alternatif <code>-PipelineVariable</code> ortak parametresidir. Aynı işi yapar ama her
+komuta eklenebilir:</p>
+
+<div class="kod-blok" id="pipeline_var">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pvar.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span>
+    <span class="kw">Where-Object</span> CPU <span class="op">-gt</span> <span class="num">10</span> <span class="op">-</span>PipelineVariable yuklu <span class="op">|</span>
+    <span class="kw">Sort-Object</span> CPU <span class="op">-</span>Descending <span class="op">-</span>PipelineVariable sirali <span class="op">|</span>
+    <span class="kw">Select-Object</span> <span class="op">-</span>First <span class="num">3</span> Name, CPU
+
+<span class="str">"Süzülen: {0}, sıralanan: {1}"</span> <span class="op">-f</span> <span class="op">$</span>yuklu.Count, <span class="op">$</span>sirali.Count</code></pre>
+</div>
+</div>
+
+<p>Sonuç: süzülen 12, sıralanan 12, gösterilen 3. Bu üç sayı, boru hattının her aşamasında kaç
+nesne olduğunu gösterir ve "neden boş geldi?" sorusunu tek çalıştırmada yanıtlar.</p>
+
+<table>
+<caption>Tablo 4.5 — Ara sonuç araçları</caption>
+<thead>
+<tr><th>Araç</th><th>Kullanım</th><th>Avantajı</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Tee-Object -Variable</code></td><td>Değişkene kopya</td><td>Boru hattını bozmaz</td></tr>
+<tr><td><code>-PipelineVariable</code></td><td>Her komuta eklenir</td><td>Aşama bazlı izleme</td></tr>
+<tr><td><code>Set-PSDebug -Trace 1</code></td><td>Satır satır izleme</td><td>En ayrıntılı</td></tr>
+<tr><td><code>Out-GridView</code></td><td>Görsel inceleme</td><td>Hızlı göz gezdirme</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="konu-9">
+<h2>9. Uzun Boru Hatlarını Okunur Yazmak</h2>
+
+<p>Bir boru hattı iki satırı geçtiğinde okunurluk düşer. Beş kural, uzun hatları yönetilebilir
+kılar.</p>
+
+<p><strong>Kural 1: her borudan sonra satır atla.</strong> PowerShell, satır boru işaretiyle
+bitiyorsa devam eder. Ters eğik çizgi (<code>`</code>) gerekmez.</p>
+
+<p><strong>Kural 2: her satır tek bir iş yapsın.</strong> Süzme, sıralama, seçme ayrı satırlarda
+olsun. Bir satırda hem süzüp hem hesaplamak, hata ayıklamayı zorlaştırır.</p>
+
+<p><strong>Kural 3: ara sonucu adlandır.</strong> Uzun bir zincirde ara adım gerekiyorsa
+<code>Tee-Object</code> ya da <code>-PipelineVariable</code> kullanın.</p>
+
+<p><strong>Kural 4: betik bloğunu tek satırda tutmayın.</strong> Karmaşık <code>Where-Object</code>
+koşullarını satırlara bölün:</p>
+
+<div class="kod-blok" id="okunur">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">okunur.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">Get-ChildItem</span> C:\Logs <span class="op">-</span>File <span class="op">-</span>Recurse <span class="op">|</span>
+    <span class="kw">Where-Object</span> {
+        <span class="op">$_</span>.Extension <span class="op">-eq</span> <span class="str">'.log'</span> <span class="op">-and</span>
+        <span class="op">$_</span>.Length <span class="op">-gt</span> <span class="num">0</span> <span class="op">-and</span>
+        <span class="op">$_</span>.LastWriteTime <span class="op">-lt</span> (<span class="kw">Get-Date</span>).AddDays(<span class="op">-</span><span class="num">7</span>)
+    } <span class="op">|</span>
+    <span class="kw">Measure-Object</span> Length <span class="op">-</span>Sum</code></pre>
+</div>
+</div>
+
+<p><strong>Kural 5: son adımı biçimlendirme yap.</strong> <code>Format-Table</code> ve
+<code>Format-List</code> her zaman zincirin sonunda olmalıdır. Ortada kullanıldığında biçimlendirme
+nesneleri üretir ve sonraki komutlar beklenmedik davranır:</p>
+
+<div class="kod-blok" id="format_tuzak">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tuzak.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="cm"># YANLIŞ — Format-Table sonrası nesne değil biçim gelir</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Format-Table</span> Name, CPU <span class="op">|</span>
+    <span class="kw">Where-Object</span> CPU <span class="op">-gt</span> <span class="num">10</span>   <span class="cm"># CPU özelliği yok!</span>
+
+<span class="cm"># DOĞRU — süz, sonra biçimlendir</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> CPU <span class="op">-gt</span> <span class="num">10</span> <span class="op">|</span>
+    <span class="kw">Format-Table</span> Name, CPU</code></pre>
+</div>
+</div>
+
+<p>Bu hata sessizdir: sonuç boş döner, hata vermez. Nedeni, <code>Format-Table</code>'ın
+<code>Process</code> nesnesini <code>FormatStartData</code> gibi biçim nesnelerine çevirmesidir.
+Sonraki <code>Where-Object</code> bu nesnelerde <code>CPU</code> arar, bulamaz, hepsini eler.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Disk raporu</p>
+<p>Aras Lojistik'te aylık disk raporu 80 sunucudan toplanıyor. İlk sürüm her sunucuya sırayla
+bağlanıyordu: 6 dakika. İkinci sürüm <code>-Parallel</code> kullandı: 40 saniye. Üçüncü sürümde
+rapor tek bir boru hattına dönüştü: uzak oturumdan gelen nesneler doğrudan <code>Where-Object</code>
+ile süzülüp <code>Group-Object</code> ile sunucuya göre gruplandı. Kod 40 satırdan 12 satıra indi,
+süre 35 saniyeye düştü ve okunurluk arttı. Kazancın çoğu paralellikten değil, veriyi nesne olarak
+taşımaktan geldi.</p>
+</div>
+</section>
+
+<section id="konu-10">
+<h2>10. Boru Hattını Sınamak</h2>
+
+<p>Bir boru hattını yazdıktan sonra "doğru çalışıyor mu?" sorusu üç adımda yanıtlanır.</p>
+
+<p><strong>Adım 1: girdiyi doğrula.</strong> Kaynak komutun ne ürettiğini görün:</p>
+
+<div class="kod-blok" id="adim1">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">adim1.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code><span class="kw">Get-ChildItem</span> C:\Logs <span class="op">-</span>File <span class="op">|</span> <span class="kw">Measure-Object</span>
+<span class="kw">Get-ChildItem</span> C:\Logs <span class="op">-</span>File <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>First <span class="num">1</span> <span class="op">|</span>
+    <span class="kw">Get-Member</span> <span class="op">-</span>MemberType Property</code></pre>
+</div>
+</div>
+
+<p><strong>Adım 2: her aşamayı ayrı çalıştır.</strong> Boru hattını parçalara ayırıp sırayla
+deneyin. İlk aşama 50 nesne veriyor, ikinci aşama 0 veriyorsa sorun oradadır.</p>
+
+<p><strong>Adım 3: sınır durumlarını sına.</strong> Boş koleksiyon, tek öğe, çok büyük koleksiyon,
+<code>$null</code> içeren öğe. Bu dört durum, üretimde ortaya çıkan hataların büyük kısmını
+kapsar:</p>
+
+<div class="kod-blok" id="adim3">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sinir.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="cm"># Boş koleksiyon</span>
+@() <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span> } <span class="op">|</span> <span class="kw">Measure-Object</span>   <span class="cm"># Count 0</span>
+
+<span class="cm"># $null öğe</span>
+<span class="op">$</span>liste <span class="op">=</span> <span class="num">1</span>, <span class="op">$</span>null, <span class="num">3</span>
+<span class="op">$</span>liste <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span> <span class="op">-gt</span> <span class="num">2</span> }        <span class="cm"># 3</span>
+<span class="op">$</span>liste <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span> <span class="op">-eq</span> <span class="op">$</span>null }      <span class="cm"># $null</span></code></pre>
+</div>
+</div>
+
+<p>Son satırda <code>$null</code> görünmesi kafa karıştırır: süzgeç <code>$null</code>'ı buldu mu,
+bulamadı mı? <code>@()</code> ile sarmalayıp <code>.Count</code> bakmak kesin cevabı verir.</p>
+
+<table>
+<caption>Tablo 4.6 — Boru hattı hata ayıklama kontrol listesi</caption>
+<thead>
+<tr><th>Adım</th><th>Ne yapılır?</th><th>Araç</th></tr>
+</thead>
+<tbody>
+<tr><td>Girdi</td><td>Kaynak kaç nesne veriyor?</td><td><code>Measure-Object</code></td></tr>
+<tr><td>Şema</td><td>Hangi özellikler var?</td><td><code>Get-Member</code></td></tr>
+<tr><td>Aşama</td><td>Hangi satırda kayboluyor?</td><td><code>-PipelineVariable</code></td></tr>
+<tr><td>Sınır</td><td>Boş/null/tek öğe?</td><td><code>@()</code> + test</td></tr>
+</tbody>
+</table>
+
+<p>Boru hattı, PowerShell'in kalbidir. Bir sonraki bölümde bu akışın nasıl <em>görüntülendiğine</em>
+geçiyoruz: <code>Format-Table</code>, <code>Format-List</code>, özel biçimlendirme dosyaları ve
+çıktı yönlendirme. Oradan sonra değişkenler ve tür sistemine gireceğiz.</p>
+</section>
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Boru hattında <code>$_</code> neyi temsil eder?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> O anda işlenen nesneyi. Yalnızca betik blokları içinde geçerlidir; <code>$PSItem</code> aynı şeyin okunur adıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>2. <code>-First</code> neden <code>-Last</code>'tan hızlıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> <code>-First</code> istenen sayıya ulaşınca boru hattını erken durdurur; <code>-Last</code> tüm koleksiyonu işlemek zorundadır.</p>
+</details></div></div>
+
+<div class="soru"><p>3. <code>-eq</code> ile <code>-contains</code> arasındaki fark?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> <code>-eq</code> değerleri karşılaştırır (dizide eşleşen öğeleri döndürür); <code>-contains</code> koleksiyonun bir değeri içerip içermediğine bakar.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Dizi yassılaşması nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Boru hattının diziyi tek nesne olarak değil, öğelerini tek tek işlemesi. Tek nesne göndermek için başa virgül konur: <code>,$dizi</code>.</p>
+</details></div></div>
+
+<div class="soru"><p>5. <code>$liste += $x</code> neden yavaştır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Diziler sabit boyutludur; her ekleme yeni dizi oluşturup tüm öğeleri kopyalar. <code>List[T]</code> veya boru hattı toplama daha hızlıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. <code>Format-Table</code> boru hattının ortasında kullanılırsa ne olur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Nesneler biçim nesnelerine dönüşür; sonraki komutlar özgün özellikleri bulamaz ve sessizce boş sonuç döner.</p>
+</details></div></div>
+
+<div class="soru"><p>7. <code>ForEach-Object -Parallel</code> kullanırken dış değişkene nasıl erişilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> <code>$using:</code> önekiyle: <code>$using:port</code>. Aksi hâlde değişken görünmez.</p>
+</details></div></div>
+
+<div class="soru"><p>8. Boru hattında ara sonucu görmenin iki yolu nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> <code>Tee-Object -Variable</code> ve ortak parametre <code>-PipelineVariable</code>.</p>
+</details></div></div>
+</section>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">PowerShell&#x27;e Giriş ve Nesne Felsefesi</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. Kabuk Nedir, Nerede Durur?</a></li>
+<li><a href="bolum_01.html#konu-2">2. Monad&#x27;dan Bugüne: PowerShell&#x27;in Doğuşu</a></li>
+<li><a href="bolum_01.html#konu-3">3. Nesne Felsefesi: Metin Değil Nesne</a></li>
+<li><a href="bolum_01.html#konu-4">4. İlk Komutlar ve Konsolun Anatomisi</a></li>
+<li><a href="bolum_01.html#konu-5">5. İlk Gerçek İş: Bir Klasörü Temizlemek</a></li>
+<li><a href="bolum_01.html#konu-6">6. İlk Günün Beş Alışkanlığı</a></li>
+<li><a href="bolum_01.html#konu-7">7. Fiil-İsim Adlandırma ve Parametre Bağlama</a></li>
+<li><a href="bolum_01.html#konu-8">8. PowerShell&#x27;i Doğru Yerde Kullanmak</a></li>
+<li><a href="bolum_01.html#konu-9">9. Profil, Geçmiş ve Oturum Kalıcılığı</a></li>
+<li><a href="bolum_01.html#konu-10">10. Yol Haritası ve Kaynaklar</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_02.html">Kurulum, Sürümler ve İlk Oturum</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Hangi Sürümü Seçmeli?</a></li>
+<li><a href="bolum_02.html#konu-2">2. Windows&#x27;a Kurulum</a></li>
+<li><a href="bolum_02.html#konu-3">3. Linux ve macOS&#x27;a Kurulum</a></li>
+<li><a href="bolum_02.html#konu-4">4. Yan Yana Kurulum ve Doğru Dosyayı Seçmek</a></li>
+<li><a href="bolum_02.html#konu-5">5. İlk Oturumda Yapılacak Altı Ayar</a></li>
+<li><a href="bolum_02.html#konu-6">6. Çalışma Ortamı: Terminal, VS Code ve ISE</a></li>
+<li><a href="bolum_02.html#konu-7">7. Kurumsal Kurulum ve Sürüm Politikası</a></li>
+<li><a href="bolum_02.html#konu-8">8. Kurulum Sonrası İlk Beş Komut</a></li>
+<li><a href="bolum_02.html#konu-9">9. Konteyner ve Bulut Kabukları</a></li>
+<li><a href="bolum_02.html#konu-10">10. Kurulum Sorunlarını Gidermek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_03.html">Cmdlet Anatomisi ve Yardım Sistemi</a>
+<ul class="alt-liste">
+<li><a href="bolum_03.html#konu-1">1. Bir Cmdlet&#x27;in Anatomisi</a></li>
+<li><a href="bolum_03.html#konu-2">2. Parametre Türleri ve Bağlama Kuralları</a></li>
+<li><a href="bolum_03.html#konu-3">3. Get-Help Çıktısını Okumak</a></li>
+<li><a href="bolum_03.html#konu-4">4. Kavramsal Yardım: about_ Konuları</a></li>
+<li><a href="bolum_03.html#konu-5">5. Keşif: Get-Command ile Arama</a></li>
+<li><a href="bolum_03.html#konu-6">6. Alias&#x27;lar: Kolaylık ve Tuzak</a></li>
+<li><a href="bolum_03.html#konu-7">7. Ortak Parametreler</a></li>
+<li><a href="bolum_03.html#konu-8">8. Kendi Yardımınızı Yazmak</a></li>
+<li><a href="bolum_03.html#konu-9">9. Parametre Doğrulama ve Hata İletileri</a></li>
+<li><a href="bolum_03.html#konu-10">10. Komut Çağırma Biçimleri ve Tuzakları</a></li>
+</ul>
+</li>
+<li class="katli acik"><a href="bolum_04.html">Nesne Boru Hattı</a>
+<ul class="alt-liste">
+<li><a href="bolum_04.html#konu-1">1. Boru Hattı Nasıl Çalışır?</a></li>
+<li><a href="bolum_04.html#konu-2">2. $_, $PSItem ve Otomatik Değişkenler</a></li>
+<li><a href="bolum_04.html#konu-3">3. Where-Object: Süzme</a></li>
+<li><a href="bolum_04.html#konu-4">4. ForEach-Object: Dönüştürme</a></li>
+<li><a href="bolum_04.html#konu-5">5. Select-Object: Seçme, Hesaplama, Sınırlama</a></li>
+<li><a href="bolum_04.html#konu-6">6. Sıralama, Gruplama, Ölçme</a></li>
+<li><a href="bolum_04.html#konu-7">7. Dizi Yassılaşması ve Koleksiyon Tuzakları</a></li>
+<li><a href="bolum_04.html#konu-8">8. Tee-Object ve Ara Sonuçları Görmek</a></li>
+<li><a href="bolum_04.html#konu-9">9. Uzun Boru Hatlarını Okunur Yazmak</a></li>
+<li><a href="bolum_04.html#konu-10">10. Boru Hattını Sınamak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Çıktı Biçimlendirme ve Görüntüleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Nesne Nerede Biter, Biçim Nerede Başlar?</a></li>
+<li><a href="#" data-kilit="1">2. Format-Table: Varsayılan ve En Yaygın</a></li>
+<li><a href="#" data-kilit="1">3. Format-List ve Format-Wide</a></li>
+<li><a href="#" data-kilit="1">4. Hesap Sütunları ve Biçimlendirme İpuçları</a></li>
+<li><a href="#" data-kilit="1">5. Biçim Dosyaları: Kalıcı Görünüm</a></li>
+<li><a href="#" data-kilit="1">6. Dosya Çıktısı: Hangi Biçim, Hangi Durumda?</a></li>
+<li><a href="#" data-kilit="1">7. Akışlar: Altı Kanal</a></li>
+<li><a href="#" data-kilit="1">8. Out-* Komutları ve Yönlendirme</a></li>
+<li><a href="#" data-kilit="1">9. Konsol Genişliği ve Türkçe Karakterler</a></li>
+<li><a href="#" data-kilit="1">10. Gerçek Rapor: Uçtan Uca</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Değişkenler, Türler ve Kapsam</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Değişken Nedir, Nasıl Tanımlanır?</a></li>
+<li><a href="#" data-kilit="1">2. Tür Kısıtlaması ve Tür Dönüşümü</a></li>
+<li><a href="#" data-kilit="1">3. Kapsam: Değişken Nerede Yaşar?</a></li>
+<li><a href="#" data-kilit="1">4. Otomatik Değişkenler</a></li>
+<li><a href="#" data-kilit="1">5. Sabitler ve Salt Okunur Değişkenler</a></li>
+<li><a href="#" data-kilit="1">6. Ortam Değişkenleri</a></li>
+<li><a href="#" data-kilit="1">7. Değişkenleri İncelemek ve Temizlemek</a></li>
+<li><a href="#" data-kilit="1">8. Değişkenlerle Çalışma Kalıpları</a></li>
+<li><a href="#" data-kilit="1">9. Strict Mode ve Değişken Güvenliği</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Diziler, Koleksiyonlar ve Hash Tabloları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Dizi Oluşturmanın Dört Yolu</a></li>
+<li><a href="#" data-kilit="1">2. İndeksleme ve Dilimleme</a></li>
+<li><a href="#" data-kilit="1">3. Dizi İşlemleri: Ekleme, Silme, Arama</a></li>
+<li><a href="#" data-kilit="1">4. Hash Tabloları: Anahtar-Değer Yapısı</a></li>
+<li><a href="#" data-kilit="1">5. Hash Tablosu Kalıpları</a></li>
+<li><a href="#" data-kilit="1">6. PSCustomObject: Yapılandırılmış Kayıt</a></li>
+<li><a href="#" data-kilit="1">7. İç İçe Yapılar ve Derinlik</a></li>
+<li><a href="#" data-kilit="1">8. Performans: Hangi Koleksiyon, Ne Zaman?</a></li>
+<li><a href="#" data-kilit="1">9. Gerçek Vaka: CSV&#x27;den Grup Raporu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Operatörler ve İfade Değerlendirme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Aritmetik Operatörler ve Sayı Tuzakları</a></li>
+<li><a href="#" data-kilit="1">2. Karşılaştırma Operatörleri</a></li>
+<li><a href="#" data-kilit="1">3. Mantıksal Operatörler ve Kısa Devre</a></li>
+<li><a href="#" data-kilit="1">4. Öncelik Sırası ve Parantez</a></li>
+<li><a href="#" data-kilit="1">5. Null Birleştirme ve Zincirleme</a></li>
+<li><a href="#" data-kilit="1">6. Joker ve Düzenli İfade Operatörleri</a></li>
+<li><a href="#" data-kilit="1">7. Atama Operatörleri ve Birleşik Atama</a></li>
+<li><a href="#" data-kilit="1">8. Tür Dönüşümünde Operatörler</a></li>
+<li><a href="#" data-kilit="1">9. Gerçek Vaka: Girdi Doğrulama</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Karar Yapıları ve Döngüler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. if / elseif / else</a></li>
+<li><a href="#" data-kilit="1">2. switch: Çok Dallı Seçim</a></li>
+<li><a href="#" data-kilit="1">3. foreach Döngüsü</a></li>
+<li><a href="#" data-kilit="1">4. for, while ve do Döngüleri</a></li>
+<li><a href="#" data-kilit="1">5. break, continue, return</a></li>
+<li><a href="#" data-kilit="1">6. Etiketli Döngüler</a></li>
+<li><a href="#" data-kilit="1">7. Döngü Tuzakları</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Toplu İşlem Motoru</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Fonksiyonlar ve Parametreler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Basit Fonksiyon</a></li>
+<li><a href="#" data-kilit="1">2. Parametreler</a></li>
+<li><a href="#" data-kilit="1">3. Parametre Doğrulama</a></li>
+<li><a href="#" data-kilit="1">4. Gelişmiş Fonksiyon: CmdletBinding</a></li>
+<li><a href="#" data-kilit="1">5. Boru Hattı Girdisi</a></li>
+<li><a href="#" data-kilit="1">6. Dönüş Değeri ve Çıktı Yönetimi</a></li>
+<li><a href="#" data-kilit="1">7. Fonksiyon Kapsamı ve Nokta Kaynak</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Yeniden Kullanılabilir Yedek Fonksiyonu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Günlükleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İki Tür Hata</a></li>
+<li><a href="#" data-kilit="1">2. try / catch / finally</a></li>
+<li><a href="#" data-kilit="1">3. $_ ve Hata Nesnesi</a></li>
+<li><a href="#" data-kilit="1">4. throw, trap ve Hata Fırlatma</a></li>
+<li><a href="#" data-kilit="1">5. Yeniden Deneme (Retry) Kalıbı</a></li>
+<li><a href="#" data-kilit="1">6. Yapılandırılmış Günlükleme</a></li>
+<li><a href="#" data-kilit="1">7. Hata Politikası: Durdur mu, Devam mı?</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Dayanıklı Toplu İş Betiği</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Dosya Sistemi ve Sağlayıcılar</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sağlayıcı ve Sürücü</a></li>
+<li><a href="#" data-kilit="1">2. Yol İşlemleri</a></li>
+<li><a href="#" data-kilit="1">3. Dosya ve Klasör İşlemleri</a></li>
+<li><a href="#" data-kilit="1">4. Dosya Öznitelikleri ve Zaman Damgaları</a></li>
+<li><a href="#" data-kilit="1">5. ACL: İzinleri Okumak ve Kopyalamak</a></li>
+<li><a href="#" data-kilit="1">6. Uzun Yol Sorunu</a></li>
+<li><a href="#" data-kilit="1">7. Büyük Klasörlerde Envanter</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Arşiv Motoru</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Metin İşleme ve Düzenli İfadeler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Dize Metotları ve Cmdlet&#x27;ler</a></li>
+<li><a href="#" data-kilit="1">2. Bölme ve Birleştirme</a></li>
+<li><a href="#" data-kilit="1">3. Düzenli İfade Temelleri</a></li>
+<li><a href="#" data-kilit="1">4. -replace ile Metin Dönüştürme</a></li>
+<li><a href="#" data-kilit="1">5. Türkçe Karakter Tuzağı</a></li>
+<li><a href="#" data-kilit="1">6. Satır Satır Dosya İşleme</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Günlük Ayrıştırıcı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">JSON, XML ve CSV ile Veri İşleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. CSV: Basit Görünen Zor Biçim</a></li>
+<li><a href="#" data-kilit="1">2. JSON: Yapıyı Korumak</a></li>
+<li><a href="#" data-kilit="1">3. XML: XPath ile Sorgulama</a></li>
+<li><a href="#" data-kilit="1">4. Biçimler Arası Dönüşüm</a></li>
+<li><a href="#" data-kilit="1">5. Büyük Dosyalarda Akış</a></li>
+<li><a href="#" data-kilit="1">6. Veri Doğrulama</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: API&#x27;den Rapor</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Süreç, Hizmet ve CIM Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Süreçler</a></li>
+<li><a href="#" data-kilit="1">2. Windows Hizmetleri</a></li>
+<li><a href="#" data-kilit="1">3. WMI ve CIM: Fark Nedir?</a></li>
+<li><a href="#" data-kilit="1">4. Donanım Envanteri</a></li>
+<li><a href="#" data-kilit="1">5. Olay Günlüğü</a></li>
+<li><a href="#" data-kilit="1">6. Uzak Sistem Yönetimi</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Sunucu Sağlık Raporu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kayıt Defteri ve Yapılandırma</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kayıt Defteri Sürücüleri</a></li>
+<li><a href="#" data-kilit="1">2. Güvenli Yazma: Önce Yedek</a></li>
+<li><a href="#" data-kilit="1">3. Kurulu Yazılım Listesi</a></li>
+<li><a href="#" data-kilit="1">4. Yapılandırma Dosyaları</a></li>
+<li><a href="#" data-kilit="1">5. Geri Alınabilir Değişiklik</a></li>
+<li><a href="#" data-kilit="1">6. Grup İlkesi ve Politika Anahtarları</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Ayar Dağıtımı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">PowerShell Remoting</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Remoting Nedir, Neden Gerekir?</a></li>
+<li><a href="#" data-kilit="1">2. WinRM&#x27;yi Kurmak</a></li>
+<li><a href="#" data-kilit="1">3. Invoke-Command</a></li>
+<li><a href="#" data-kilit="1">4. Değişkenler: $using ve Parametreler</a></li>
+<li><a href="#" data-kilit="1">5. Kalıcı Oturumlar (PSSession)</a></li>
+<li><a href="#" data-kilit="1">6. Kimlik Doğrulama ve Çift Atlama</a></li>
+<li><a href="#" data-kilit="1">7. Serileştirme Sınırı</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Filo Raporu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Modüller ve Paket Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Fonksiyondan Modüle</a></li>
+<li><a href="#" data-kilit="1">2. Manifest: Modülün Kimlik Kartı</a></li>
+<li><a href="#" data-kilit="1">3. Klasör Yapısı ve Yükleme Kuralları</a></li>
+<li><a href="#" data-kilit="1">4. Çok Dosyalı Modül Düzeni</a></li>
+<li><a href="#" data-kilit="1">5. Galeri&#x27;den Kurulum</a></li>
+<li><a href="#" data-kilit="1">6. İç Depo: Kurumsal Modül Kaynağı</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Modül Geliştirme Döngüsü</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Güvenlik: Yürütme İlkesi, İmzalama ve Şifreleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Yürütme İlkesi: Ne Yapar, Ne Yapmaz?</a></li>
+<li><a href="#" data-kilit="1">2. Betik İmzalama</a></li>
+<li><a href="#" data-kilit="1">3. Kimlik Bilgilerini Saklamak</a></li>
+<li><a href="#" data-kilit="1">4. Kısıtlı Dil Modu</a></li>
+<li><a href="#" data-kilit="1">5. Denetim ve Günlükleme</a></li>
+<li><a href="#" data-kilit="1">6. Tehlikeli Kalıplar</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Betik Güvenlik Politikası</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">JEA: Tam Yetki Vermeden Yönetim</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sorun: Ya Hep Ya Hiç</a></li>
+<li><a href="#" data-kilit="1">2. Rol Yeteneği Dosyası</a></li>
+<li><a href="#" data-kilit="1">3. Oturum Yapılandırması</a></li>
+<li><a href="#" data-kilit="1">4. Sanal Hesap ve Rol Grupları</a></li>
+<li><a href="#" data-kilit="1">5. JEA Oturumunu Sınamak</a></li>
+<li><a href="#" data-kilit="1">6. Yaygın JEA Hataları ve Vaka</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Pester ile Test</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden Test?</a></li>
+<li><a href="#" data-kilit="1">2. İlk Test: Describe ve It</a></li>
+<li><a href="#" data-kilit="1">3. Should Doğrulayıcıları</a></li>
+<li><a href="#" data-kilit="1">4. Sahteleştirme (Mocking)</a></li>
+<li><a href="#" data-kilit="1">5. Veri Odaklı Testler</a></li>
+<li><a href="#" data-kilit="1">6. Kod Kapsamı ve CI</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Testten Doğan Tasarım</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Performans ve Optimizasyon</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Önce Ölç, Sonra Değiştir</a></li>
+<li><a href="#" data-kilit="1">2. Yedi İyileştirme</a></li>
+<li><a href="#" data-kilit="1">3. Bellek Ölçümü</a></li>
+<li><a href="#" data-kilit="1">4. Profilleyici: Nerede Yavaş?</a></li>
+<li><a href="#" data-kilit="1">5. Disk ve Ağ Maliyeti</a></li>
+<li><a href="#" data-kilit="1">6. Erken Optimizasyon Tuzağı</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: 40 Dakikadan 40 Saniyeye</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Bulut Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Bulut Kabuğu Neden Farklı?</a></li>
+<li><a href="#" data-kilit="1">2. Kurulum ve Kimlik Doğrulama</a></li>
+<li><a href="#" data-kilit="1">3. Kaynak Grupları ve Sanal Makineler</a></li>
+<li><a href="#" data-kilit="1">4. Etiket Stratejisi ve Maliyet</a></li>
+<li><a href="#" data-kilit="1">5. Microsoft Graph: Kimlik ve M365</a></li>
+<li><a href="#" data-kilit="1">6. Yıkıcı Bulut İşlemleri</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Maliyet Sızıntısı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Dizin Hizmeti ve Kullanıcı Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. AD Modülü ve İlk Sorgular</a></li>
+<li><a href="#" data-kilit="1">2. LDAP Süzgeçleri</a></li>
+<li><a href="#" data-kilit="1">3. Toplu Kullanıcı İşlemleri</a></li>
+<li><a href="#" data-kilit="1">4. Grup Üyeliği Raporu</a></li>
+<li><a href="#" data-kilit="1">5. Yerel Kullanıcılar ve Yetim Hesaplar</a></li>
+<li><a href="#" data-kilit="1">6. Gerçek Vaka: Ayrılan Çalışan Denetimi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Zamanlanmış Görevler ve Otomasyon</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden Görev Zamanlayıcı?</a></li>
+<li><a href="#" data-kilit="1">2. Görev Oluşturma</a></li>
+<li><a href="#" data-kilit="1">3. Kimlik Seçimi</a></li>
+<li><a href="#" data-kilit="1">4. Teşhis: Görev Neden Çalışmıyor?</a></li>
+<li><a href="#" data-kilit="1">5. Görev Envanteri</a></li>
+<li><a href="#" data-kilit="1">6. Gerçek Vaka: Sessiz Görev</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Hata Ayıklama</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Üç Hata Sınıfı</a></li>
+<li><a href="#" data-kilit="1">2. Kesme Noktası</a></li>
+<li><a href="#" data-kilit="1">3. Değişken İzleme</a></li>
+<li><a href="#" data-kilit="1">4. Sessiz Boş Sonuç</a></li>
+<li><a href="#" data-kilit="1">5. Çağrı Yığını ve Adım Adım Vaka</a></li>
+<li><a href="#" data-kilit="1">6. Hata Ayıklama Alışkanlıkları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kod Kalitesi ve Statik Analiz</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Statik Analiz Nedir?</a></li>
+<li><a href="#" data-kilit="1">2. Kural Kategorileri</a></li>
+<li><a href="#" data-kilit="1">3. Kurumsal Kural Seti</a></li>
+<li><a href="#" data-kilit="1">4. Biçimlendirme ve Okunurluk</a></li>
+<li><a href="#" data-kilit="1">5. Kod İncelemesinde Yedi İşaret</a></li>
+<li><a href="#" data-kilit="1">6. CI Hattına Bağlamak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Sık Sorulan Sorular ve Yanlış İnanışlar</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sürüm ve Kurulum</a></li>
+<li><a href="#" data-kilit="1">2. Yürütme İlkesi ve Güvenlik</a></li>
+<li><a href="#" data-kilit="1">3. Boru Hattı ve Değişkenler</a></li>
+<li><a href="#" data-kilit="1">4. Çıktı ve Biçimlendirme</a></li>
+<li><a href="#" data-kilit="1">5. Uzak Yönetim ve Otomasyon</a></li>
+<li><a href="#" data-kilit="1">6. Yaygın Yanlış İnanışlar</a></li>
+<li><a href="#" data-kilit="1">7. Öğrenme Yolu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Hızlı Başvuru</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Keşif ve Yardım</a></li>
+<li><a href="#" data-kilit="1">2. Boru Hattı ve Biçimlendirme</a></li>
+<li><a href="#" data-kilit="1">3. Dosya ve Sistem</a></li>
+<li><a href="#" data-kilit="1">4. Operatörler</a></li>
+<li><a href="#" data-kilit="1">5. Sözdizimi Kalıpları</a></li>
+<li><a href="#" data-kilit="1">6. Çıkış Kodları ve Hata Kategorileri</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kapanış Projesi: Uçtan Uca Otomasyon</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Gereksinim: Ne İsteniyor?</a></li>
+<li><a href="#" data-kilit="1">2. Modül Yapısı</a></li>
+<li><a href="#" data-kilit="1">3. Toplama Fonksiyonu</a></li>
+<li><a href="#" data-kilit="1">4. Rapor ve E-posta</a></li>
+<li><a href="#" data-kilit="1">5. Test ve CI</a></li>
+<li><a href="#" data-kilit="1">6. Dağıtım ve Geri Alma</a></li>
+<li><a href="#" data-kilit="1">7. İzleme ve Bakım</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows PowerShell 5.1 ve 7 Karşılaştırması</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Temel Farklar</a></li>
+<li><a href="#" data-kilit="1">2. Yalnız 7&#x27;de Olan Özellikler</a></li>
+<li><a href="#" data-kilit="1">3. Yalnız 5.1&#x27;de Çalışanlar</a></li>
+<li><a href="#" data-kilit="1">4. Davranış Farkları</a></li>
+<li><a href="#" data-kilit="1">5. Ortak Kod Yazmak</a></li>
+<li><a href="#" data-kilit="1">6. Geçiş Planı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Klavye Kısayolları ve Günlük İpuçları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Metin Düzenleme Kısayolları</a></li>
+<li><a href="#" data-kilit="1">2. Geçmiş ve Tamamlama</a></li>
+<li><a href="#" data-kilit="1">3. PSReadLine Ayarları</a></li>
+<li><a href="#" data-kilit="1">4. Windows Terminal</a></li>
+<li><a href="#" data-kilit="1">5. On Alışkanlık</a></li>
+<li><a href="#" data-kilit="1">6. Konsol Ayarları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Alıştırmalar ve Çözümler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Temel Komutlar (1-8)</a></li>
+<li><a href="#" data-kilit="1">2. Değişken, Döngü, Fonksiyon (9-16)</a></li>
+<li><a href="#" data-kilit="1">3. Hata, Dosya, Biçim (17-23)</a></li>
+<li><a href="#" data-kilit="1">4. Otomasyon ve Güvenlik (24-30)</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows Update ve Yazılım Dağıtımı</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Güncelleme Kaynakları</a></li>
+<li><a href="#" data-kilit="1">2. Yamaları Sorgulamak</a></li>
+<li><a href="#" data-kilit="1">3. Toplu Kurulum</a></li>
+<li><a href="#" data-kilit="1">4. Yeniden Başlatma Yönetimi</a></li>
+<li><a href="#" data-kilit="1">5. Yazılım Kurulumu: MSI ve Sessiz Anahtarlar</a></li>
+<li><a href="#" data-kilit="1">6. winget ve MSIX</a></li>
+<li><a href="#" data-kilit="1">7. Envanter: Ne Kurulu?</a></li>
+<li><a href="#" data-kilit="1">8. Geri Alma ve Kanıt</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">REST API ve Web Servisleri</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İlk İstek</a></li>
+<li><a href="#" data-kilit="1">2. Kimlik Doğrulama</a></li>
+<li><a href="#" data-kilit="1">3. Sorgu Parametreleri ve Gövde</a></li>
+<li><a href="#" data-kilit="1">4. Sayfalama</a></li>
+<li><a href="#" data-kilit="1">5. Hata Yönetimi</a></li>
+<li><a href="#" data-kilit="1">6. Form ve Dosya Gönderimi</a></li>
+<li><a href="#" data-kilit="1">7. Sonuçları Önbelleğe Alma</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Bir Akış: Envanteri Merkeze Göndermek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Günlükleme, Denetim ve Uyumluluk</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Günlük Düzeyleri</a></li>
+<li><a href="#" data-kilit="1">2. Yapılandırılmış Günlük</a></li>
+<li><a href="#" data-kilit="1">3. Olay Günlüğüne Yazmak</a></li>
+<li><a href="#" data-kilit="1">4. Denetim İlkeleri</a></li>
+<li><a href="#" data-kilit="1">5. Betik Blok Günlüğü</a></li>
+<li><a href="#" data-kilit="1">6. Günlük Döndürme ve Saklama</a></li>
+<li><a href="#" data-kilit="1">7. Denetim İzi ve Uyumluluk</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Darboğaz Analizi ve Ölçüm</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Ölçmeden Önce</a></li>
+<li><a href="#" data-kilit="1">2. Boru Hattının Maliyeti</a></li>
+<li><a href="#" data-kilit="1">3. Yedi Yaygın Yavaşlık Nedeni</a></li>
+<li><a href="#" data-kilit="1">4. Bellek ve Akış</a></li>
+<li><a href="#" data-kilit="1">5. Paralellik</a></li>
+<li><a href="#" data-kilit="1">6. Sayaçlarla Dış Etkeni Görmek</a></li>
+<li><a href="#" data-kilit="1">7. Optimizasyonun Getirisini Ölçmek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kod İncelemesi ve Yeniden Düzenleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İnceleme Neye Bakar?</a></li>
+<li><a href="#" data-kilit="1">2. Sorumluluklara Ayırmak</a></li>
+<li><a href="#" data-kilit="1">3. Tekrarı Kaldırmak</a></li>
+<li><a href="#" data-kilit="1">4. Sihirli Sayı ve Metinler</a></li>
+<li><a href="#" data-kilit="1">5. Adlandırma ve Yorum</a></li>
+<li><a href="#" data-kilit="1">6. Yeniden Düzenlemeyi Güvenle Yapmak</a></li>
+<li><a href="#" data-kilit="1">7. Teslim ve Devir</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kapanış: Son Sorular ve Terimler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kurulum ve Sürüm</a></li>
+<li><a href="#" data-kilit="1">2. Yürütme İlkesi ve İzinler</a></li>
+<li><a href="#" data-kilit="1">3. Boru Hattı ve Nesneler</a></li>
+<li><a href="#" data-kilit="1">4. Hata ve Çıktı</a></li>
+<li><a href="#" data-kilit="1">5. Performans ve Güvenlik</a></li>
+<li><a href="#" data-kilit="1">6. Öğrenme Yolu</a></li>
+<li><a href="#" data-kilit="1">7. Kısa Terim Sözlüğü</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>PowerShell Kullanımı</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../icindekiler.html">İçindekiler</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

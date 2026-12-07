@@ -937,15 +937,12 @@
           d: veri[slug] || null
         };
       }).filter(function (x) {
-        return x.d && ((x.d.kisiler || []).length || (x.d.kurumlar || []).length
-          || (x.d.isimler || []).length);
+        return x.d && ((x.d.kisiler || []).length || (x.d.kurumlar || []).length);
       });
 
       kayitlar.sort(function (a, b) {
-        var ka = (a.d.kisiler || []).length + (a.d.kurumlar || []).length
-          + (a.d.isimler || []).length;
-        var kb = (b.d.kisiler || []).length + (b.d.kurumlar || []).length
-          + (b.d.isimler || []).length;
+        var ka = (a.d.kisiler || []).length + (a.d.kurumlar || []).length;
+        var kb = (b.d.kisiler || []).length + (b.d.kurumlar || []).length;
         return kb - ka;
       });
 
@@ -958,7 +955,7 @@
         bas.className = "isim-kitap__bas";
         bas.setAttribute("aria-expanded", "false");
         bas.dataset.arama = (x.ad + " "
-          + (x.d.kisiler || []).concat(x.d.kurumlar || [], x.d.isimler || [])
+          + (x.d.kisiler || []).concat(x.d.kurumlar || [])
               .map(function (y) { return y.ad; }).join(" ")
           ).toLocaleLowerCase("tr");
 
@@ -969,8 +966,7 @@
         var say = document.createElement("span");
         say.className = "isim-kitap__sayi";
         say.textContent = (x.d.kisiler || []).length + " kişi · " +
-          (x.d.kurumlar || []).length + " kurum · " +
-          (x.d.isimler || []).length + " ürün";
+          (x.d.kurumlar || []).length + " kurum";
 
         bas.appendChild(ad);
         bas.appendChild(say);
@@ -1004,7 +1000,6 @@
 
         bolum("Kişiler", x.d.kisiler || [], "isim-etiket--kisi");
         bolum("Kurumlar", x.d.kurumlar || [], "isim-etiket--kurum");
-        bolum("Ürün ve teknoloji adları", x.d.isimler || [], "isim-etiket--urun");
 
         li.appendChild(alt);
 
@@ -1038,6 +1033,63 @@
     return;
   }
 
+  /* Kişi ve kurum listelerini kitap bazında düz metin (.txt) olarak indirir.
+     Adlar kodda tutulmaz; hepsi window.__isimVeri üzerinden okunur. */
+  function isimListesiIndir(tur, baslik, dosyaAdi) {
+    var veri = (typeof window !== "undefined" && window.__isimVeri) || {};
+    var satirlar = [
+      baslik,
+      "Serhat Nehir Kitapları",
+      "Biçim: kitap adı, ardından ada ve geçiş sayısına göre sıralı liste.",
+      ""
+    ];
+    var toplam = 0;
+    var kitapSayisi = 0;
+
+    kartlar().forEach(function (k) {
+      var slug = k.getAttribute("data-slug");
+      var d = veri[slug];
+      if (!d || !(d[tur] || []).length) {
+        return;
+      }
+      var ad = k.getAttribute("data-kitap") || slug;
+      var maddeler = d[tur].slice().sort(function (a, b) {
+        return (b.sayi || 0) - (a.sayi || 0)
+          || a.ad.localeCompare(b.ad, "tr");
+      });
+      kitapSayisi += 1;
+      toplam += maddeler.length;
+      satirlar.push(ad + " (" + slug + ")");
+      satirlar.push("-".repeat(Math.min(60, Math.max(12, ad.length + 8))));
+      maddeler.forEach(function (y) {
+        satirlar.push("  " + y.ad + " — " + (y.sayi || 0));
+      });
+      satirlar.push("");
+    });
+
+    satirlar.push("Toplam: " + toplam + " ad, " + kitapSayisi + " kitap.");
+
+    var blob = new Blob(["\ufeff" + satirlar.join("\r\n")],
+      { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = dosyaAdi;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  function kisileriIndir() {
+    isimListesiIndir("kisiler", "ÖZEL İSİMLER — KİŞİLER",
+      "kisiler.txt");
+  }
+
+  function kurumlariIndir() {
+    isimListesiIndir("kurumlar", "ÖZEL İSİMLER — KURUMLAR",
+      "kurumlar.txt");
+  }
+
   function magazaIndir() {
     var veri = magazaVeri();
     var blob = new Blob([JSON.stringify(veri, null, 2)], { type: "application/json" });
@@ -1057,7 +1109,7 @@
     var ozet = document.getElementById("buyukluk-ozet");
     var liste = document.getElementById("buyukluk-liste");
     var ara = document.getElementById("buyukluk-ara");
-    if (!ozet || !liste) {
+    if (!liste) {
       return;
     }
     var veri = (typeof window !== "undefined" && window.__buyuklukVeri) || {};
@@ -1081,53 +1133,43 @@
       }).filter(function (x) { return x.d && x.d.toplam; });
 
       var toplamKelime = 0, toplamBolum = 0;
-      var enUzun = null, enKisa = null, enUzunB = null, enKisaB = null;
+      var enUzun = null, enKisa = null;
 
       kayitlar.forEach(function (x) {
         toplamKelime += x.d.toplam || 0;
         toplamBolum += x.d.bolum || 0;
         if (!enUzun || x.d.toplam > enUzun.d.toplam) { enUzun = x; }
         if (!enKisa || x.d.toplam < enKisa.d.toplam) { enKisa = x; }
-        (x.d.bolumler || []).forEach(function (b) {
-          if (!enUzunB || b.kelime > enUzunB.kelime) {
-            enUzunB = { kelime: b.kelime, ad: b.ad };
-          }
-          if (!enKisaB || b.kelime < enKisaB.kelime) {
-            enKisaB = { kelime: b.kelime, ad: b.ad };
-          }
-        });
       });
 
-      ozet.innerHTML = "";
-      [
-        ["Kitap", kayitlar.length, ""],
-        ["Bölüm", toplamBolum, ""],
-        ["Toplam kelime", toplamKelime, ""],
-        ["Ortalama kelime / bölüm",
-         toplamBolum ? Math.round(toplamKelime / toplamBolum) : 0, ""],
-        ["En uzun kitap", enUzun ? enUzun.ad : "—",
-         enUzun ? sayi(enUzun.d.toplam) : ""],
-        ["En kısa kitap", enKisa ? enKisa.ad : "—",
-         enKisa ? sayi(enKisa.d.toplam) : ""],
-        ["En uzun bölüm", enUzunB ? enUzunB.ad : "—",
-         enUzunB ? sayi(enUzunB.kelime) : ""],
-        ["En kısa bölüm", enKisaB ? enKisaB.ad : "—",
-         enKisaB ? sayi(enKisaB.kelime) : ""]
-      ].forEach(function (c) {
-        var kutu = document.createElement("div");
-        var deger = document.createElement("strong");
-        deger.textContent = typeof c[1] === "number" ? sayi(c[1]) : c[1];
-        var etiket = document.createElement("span");
-        etiket.textContent = c[0];
-        kutu.appendChild(deger);
-        if (c[2]) {
-          var ek = document.createElement("em");
-          ek.textContent = c[2] + " kelime";
-          kutu.appendChild(ek);
-        }
-        kutu.appendChild(etiket);
-        ozet.appendChild(kutu);
-      });
+      if (ozet) {
+        ozet.innerHTML = "";
+        [
+          ["Kitap", kayitlar.length, ""],
+          ["Bölüm", toplamBolum, ""],
+          ["Toplam kelime", toplamKelime, ""],
+          ["Ortalama kelime / bölüm",
+           toplamBolum ? Math.round(toplamKelime / toplamBolum) : 0, ""],
+          ["En uzun kitap", enUzun ? enUzun.ad : "—",
+           enUzun ? sayi(enUzun.d.toplam) : ""],
+          ["En kısa kitap", enKisa ? enKisa.ad : "—",
+           enKisa ? sayi(enKisa.d.toplam) : ""]
+        ].forEach(function (c) {
+          var kutu = document.createElement("div");
+          var deger = document.createElement("strong");
+          deger.textContent = typeof c[1] === "number" ? sayi(c[1]) : c[1];
+          var etiket = document.createElement("span");
+          etiket.textContent = c[0];
+          kutu.appendChild(deger);
+          if (c[2]) {
+            var ek = document.createElement("em");
+            ek.textContent = c[2] + " kelime";
+            kutu.appendChild(ek);
+          }
+          kutu.appendChild(etiket);
+          ozet.appendChild(kutu);
+        });
+      }
 
       if (sira === "ad") {
         kayitlar.sort(function (a, b) { return a.ad.localeCompare(b.ad, "tr"); });
@@ -1308,9 +1350,18 @@
       document.getElementById("dizi-sil").addEventListener("click", diziSil);
     }
     document.getElementById("kunye-indir").addEventListener("click", kunyeIndir);
-    var magazaIndirBtn = document.getElementById("magaza-indir");
+    var magazaIndirBtn = document.getElementById("magaza-indir")
+      || document.getElementById("magaza-json-indir");
     if (magazaIndirBtn) {
       magazaIndirBtn.addEventListener("click", magazaIndir);
+    }
+    var kisiIndirBtn = document.getElementById("isim-kisi-indir");
+    if (kisiIndirBtn) {
+      kisiIndirBtn.addEventListener("click", kisileriIndir);
+    }
+    var kurumIndirBtn = document.getElementById("isim-kurum-indir");
+    if (kurumIndirBtn) {
+      kurumIndirBtn.addEventListener("click", kurumlariIndir);
     }
 
     var ayar = document.getElementById("ayar-panel");

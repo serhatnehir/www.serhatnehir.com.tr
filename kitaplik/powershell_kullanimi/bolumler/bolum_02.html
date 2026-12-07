@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bölüm 2 — Kurulum, Sürümler ve İlk Oturum | PowerShell Kullanımı</title>
+<meta name="description" content="Hangi sürümün nerede kurulacağını, kurumsal dağıtım yollarını ve ilk oturumda yapılacak ayarları anlatır.">
+<meta name="author" content="Serhat Nehir">
+<link rel="stylesheet" href="../../ortak/style.css?v=20261207014809">
+<script src="../dipnot-veri.js?v=20261207014809" defer></script>
+<script src="../../ortak/tema.js?v=20261207014809" defer></script>
+<link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../indir/powershell_kullanimi.epub" data-pdf="../indir/powershell_kullanimi.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
+<li><a href="../index.html">PowerShell Kullanımı</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Kurulum, Sürümler ve İlk Oturum</h1>
+<p class="bolum-baslik__ozet">Hangi sürümün nerede kurulacağını, kurumsal dağıtım yollarını ve ilk oturumda yapılacak ayarları anlatır.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Windows PowerShell 5.1 ile PowerShell 7 arasında bilinçli seçim yapmak,</li>
+<li>Windows, Linux ve macOS'ta kurulum adımlarını uygulamak,</li>
+<li>Kurumsal ortamda sürüm dağıtımını planlamak,</li>
+<li>İlk oturumda sürüm, kodlama ve konsol ayarlarını doğrulamak,</li>
+<li>Windows Terminal ve VS Code ile çalışma ortamı kurmak,</li>
+<li>Yan yana kurulumda doğru çalıştırılabilir dosyayı seçmek.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Hangi Sürümü Seçmeli?</h2>
+
+<p>PowerShell'e başlayanların ilk kararı, hangi sürümü kullanacağıdır. Cevap, kullanım amacına göre
+değişir ve bu karar kitabın tamamını etkiler. Üç seçenek var: <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+
+<p><strong>Windows PowerShell 5.1</strong>, Windows 10 ve 11'e kurulu gelir. Hiçbir şey indirmek
+gerekmez; Başlat menüsünde "Windows PowerShell" yazarak açılır. Çalıştırılabilir dosyası
+<code>powershell.exe</code>'dir. .NET Framework üzerinde çalışır. Windows'a özgüdür ve yeni özellik
+almaz — Microsoft, 5.1'i bakım modunda tutar.</p>
+
+<p><strong>PowerShell 7</strong>, ayrı kurulur. Çalıştırılabilir dosyası <code>pwsh.exe</code>'dir
+(Linux ve macOS'ta <code>pwsh</code>). .NET üzerinde çalışır, çok platformludur ve aktif olarak
+geliştirilir. Yeni dil özellikleri (<code>??</code>, <code>??=</code>, üçlü operatör,
+<code>ForEach-Object -Parallel</code>) yalnızca burada bulunur.</p>
+
+<p><strong>PowerShell Core 6.x</strong> tarihsel bir sürümdür ve kullanılmamalıdır. 6.0'da "Core"
+adıyla çıktı, 7.0'da adı sadeleşti. Bir belgede "PowerShell Core" görürseniz, büyük olasılıkla
+eski bir metindir; güncel karşılığı PowerShell 7'dir.</p>
+
+<table>
+<caption>Tablo 2.1 — İki ürünün karşılaştırması</caption>
+<thead>
+<tr><th>Ölçüt</th><th>Windows PowerShell 5.1</th><th>PowerShell 7.x</th></tr>
+</thead>
+<tbody>
+<tr><td>Çalıştırılabilir</td><td><code>powershell.exe</code></td><td><code>pwsh.exe</code></td></tr>
+<tr><td>Çalışma zamanı</td><td>.NET Framework 4.x</td><td>.NET 8/9</td></tr>
+<tr><td>Platform</td><td>Yalnız Windows</td><td>Windows, Linux, macOS</td></tr>
+<tr><td>Kurulum</td><td>İşletim sistemiyle gelir</td><td>Ayrı kurulur</td></tr>
+<tr><td>Geliştirme</td><td>Bakım modu</td><td>Aktif</td></tr>
+<tr><td>Varsayılan kodlama</td><td>ANSI / sistem kod sayfası</td><td>UTF-8 (BOM'suz)</td></tr>
+<tr><td>Varsayılan ilke</td><td>Restricted (istemci), RemoteSigned (sunucu)</td><td>Windows'ta RemoteSigned</td></tr>
+<tr><td>Windows modülleri</td><td>Hepsi yerel</td><td>Windows Compatibility ile köprülenir</td></tr>
+</tbody>
+</table>
+
+<p>Karar kuralı basittir. <em>Yeni bir şey yazıyorsanız PowerShell 7 kullanın.</em> Var olan ve
+Windows'a bağlı bir betiği sürdürüyorsanız 5.1'de kalın. İkisini aynı makinede tutmak tamamen
+normaldir; çoğu yönetici öyle yapar.</p>
+
+<p>Bir istisna: bazı Windows modülleri (<code>ActiveDirectory</code>, <code>GroupPolicy</code>,
+<code>DnsServer</code>) yalnızca 5.1'de yerel olarak çalışır. PowerShell 7 bunları
+<em>Windows Compatibility</em> katmanıyla yükler; bu katman <code>powershell.exe</code>'i arka planda
+çağırır. Sonuç çoğu zaman aynıdır, ama hata iletileri farklı görünebilir ve performans biraz düşer.
+Bu modüllerle yoğun çalışıyorsanız 5.1 daha az sürpriz üretir.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+<p>Bu kitaptaki örnekler PowerShell 7.2 ve üzeri hedeflenerek yazıldı. 5.1'de çalışmayan yerler
+açıkça işaretlenir. Bir betiği iki sürümde de çalıştırmak istiyorsanız <code>#requires</code>
+dışında <code>$PSVersionTable.PSVersion.Major</code> denetimi kullanın; bu konu 11. bölümde
+ayrıntılı ele alınacak.</p>
+</div>
+</section>
+
+<section id="konu-2">
+<h2>2. Windows'a Kurulum</h2>
+
+<p>PowerShell 7'yi Windows'a kurmanın dört yolu vardır ve her biri farklı bir ihtiyaca cevap verir.</p>
+
+<p><strong>Birincisi: winget.</strong> Windows 10 1809 ve üzeri, ayrıca Windows 11 ile gelen paket
+yöneticisi. Tek satır yeter:</p>
+
+<div class="kod-blok" id="winget">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code>winget search Microsoft.PowerShell
+winget install <span class="op">--</span>id Microsoft.PowerShell <span class="op">--</span>source winget
+winget upgrade <span class="op">--</span>id Microsoft.PowerShell</code></pre>
+</div>
+</div>
+
+<p>Bu yol, kişisel makinede en hızlısıdır. Güncelleme de aynı komutla yapılır; ayrı bir güncelleme
+mekanizması öğrenmek gerekmez.</p>
+
+<p><strong>İkincisi: MSI paketi.</strong> GitHub sürüm sayfasından <code>.msi</code> dosyası indirilir.
+Kurumsal dağıtımda bu yol tercih edilir, çünkü MSI parametrelerle sessiz kuruluma izin verir:</p>
+
+<div class="kod-blok" id="msi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sessiz-kurulum.cmd</span>
+<span class="ide-dil">Batch</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>msiexec.exe /package PowerShell-7.4.6-win-x64.msi /quiet ^
+  ADD_EXPLORER_CONTEXT_MENU_OPENPOWERSHELL=1 ^
+  ADD_FILE_CONTEXT_MENU_RUNPOWERSHELL=1 ^
+  ENABLE_PSREMOTING=1 ^
+  REGISTER_MANIFEST=1</code></pre>
+</div>
+</div>
+
+<p>Bu dört özellik anahtarı, kurulumun neyi değiştireceğini belirler:</p>
+
+<table>
+<caption>Tablo 2.2 — MSI özellik anahtarları</caption>
+<thead>
+<tr><th>Anahtar</th><th>Etkisi</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ADD_EXPLORER_CONTEXT_MENU_OPENPOWERSHELL</code></td><td>Klasör sağ tık menüsüne "PowerShell'de aç" ekler</td></tr>
+<tr><td><code>ADD_FILE_CONTEXT_MENU_RUNPOWERSHELL</code></td><td>Dosya sağ tık menüsüne "PowerShell ile çalıştır" ekler</td></tr>
+<tr><td><code>ENABLE_PSREMOTING</code></td><td>Uzak oturum dinleyicisini kurar (WinRM)</td></tr>
+<tr><td><code>REGISTER_MANIFEST</code></td><td>Uygulama bildirimini kaydeder; varsayılan kodlamayı düzeltir</td></tr>
+</tbody>
+</table>
+
+<p><code>REGISTER_MANIFEST</code> özellikle önemlidir. Bu anahtar olmadan, bazı eski programlar
+PowerShell'i çağırdığında kod sayfası yanlış çözülür ve Türkçe karakterler bozulur. Kurumsal
+kurulumda bu anahtarı açık tutun.</p>
+
+<p><strong>Üçüncüsü: Microsoft Store.</strong> Store sürümü otomatik güncellenir ve yönetici yetkisi
+gerektirmez, ama kısıtlı bir sanal ortamda (app container) çalışır. Dosya sistemi erişimi çoğu zaman
+sorunsuz olsa da bazı yerel modüller ve sürücüler Store sürümünde yüklenemez. Ev kullanıcısı için
+uygun, sunucu yönetimi için değil.</p>
+
+<p><strong>Dördüncüsü: ZIP arşivi.</strong> Kurulum gerektirmeyen taşınabilir sürüm. USB bellekte
+taşınır, sunucuya kopyalanır, <code>pwsh.exe</code> doğrudan çalıştırılır. Kısıtlı politikaların
+olduğu, kurulumun yasak olduğu ortamlarda tek çıkış yoludur. Dezavantajı: güncelleme elle yapılır,
+PATH'e eklenmez, dosya ilişkilendirmesi kurulmaz.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+<p>Kurumsal ortamda iki kanal kullanın: <em>stable</em> kanalı üretim sunucuları için, <em>preview</em>
+kanalı test makinesi için. Preview sürümleri yeni dil özelliklerini erken getirir ama davranış
+değişiklikleri de içerir. Üretimde preview kullanmak, beklenmedik bir <code>Breaking Change</code>
+ile karşılaşma riskini artırır.</p>
+</div>
+</section>
+
+<section id="konu-3">
+<h2>3. Linux ve macOS'a Kurulum</h2>
+
+<p>PowerShell'in çok platformlu olması, aynı betiğin Linux sunucuda da çalışması anlamına gelmez;
+<em>dilin</em> çalışması anlamına gelir. Dosya yolları, kayıt defteri, WMI gibi Windows'a özgü
+kavramlar Linux'ta yoktur. Ama boru hattı, nesne modeli, işleçler ve çoğu cmdlet aynıdır.</p>
+
+<p><strong>Ubuntu ve Debian tabanlı dağıtımlarda</strong> Microsoft'un paket deposu eklenir:</p>
+
+<div class="kod-blok" id="ubuntu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kur.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>sudo apt-get update
+sudo apt-get install -y wget apt-transport-https software-properties-common
+
+wget -q https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb
+sudo dpkg -i packages-microsoft-prod.deb
+
+sudo apt-get update
+sudo apt-get install -y powershell</code></pre>
+</div>
+</div>
+
+<p><strong>RHEL, CentOS ve Fedora'da</strong> depo dosyası doğrudan yazılır:</p>
+
+<div class="kod-blok" id="rhel">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kur.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code>sudo dnf install -y https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/powershell-7.4.6-1.rh.x86_64.rpm
+<span class="cm"># veya depo ile:</span>
+sudo dnf install -y powershell</code></pre>
+</div>
+</div>
+
+<p><strong>macOS'ta</strong> Homebrew en pratik yoldur:</p>
+
+<div class="kod-blok" id="macos">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kur.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2</div>
+<pre><code>brew install <span class="op">--</span>cask powershell
+pwsh <span class="op">-</span>Command <span class="str">'$PSVersionTable.PSVersion'</span></code></pre>
+</div>
+</div>
+
+<p>Linux'ta dikkat edilmesi gereken üç fark vardır. Birincisi, <strong>kayıt defteri sağlayıcısı
+yoktur</strong>; <code>HKLM:\</code> yolu açılmaz. İkincisi, <strong>servis yönetimi</strong>
+<code>Get-Service</code> yerine <code>systemctl</code> ile yapılır; PowerShell'de
+<code>Get-Service</code> bazı dağıtımlarda kısmi çalışır. Üçüncüsü, <strong>dosya izinleri</strong>
+Windows ACL modeli değil, POSIX modelleridir; <code>Get-Acl</code> farklı sonuç verir.</p>
+
+<p>Buna karşılık Linux'ta PowerShell'in parladığı bir alan vardır: <strong>metin ve JSON işleme</strong>.
+<code>Get-Content</code>, <code>ConvertFrom-Json</code>, <code>Select-Object</code>,
+<code>Where-Object</code> üçlüsü, <code>jq</code> ve <code>awk</code> ile yapılan işlerin çoğunu
+daha okunur biçimde yapar. Bir Kubernetes çıktısını işlemek için:</p>
+
+<div class="kod-blok" id="kubectl">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pods.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code>kubectl get pods <span class="op">-</span>o json <span class="op">|</span>
+    <span class="kw">ConvertFrom-Json</span> <span class="op">|</span>
+    <span class="kw">ForEach-Object</span> { <span class="op">$</span>_.items } <span class="op">|</span>
+    <span class="kw">Select-Object</span> @{N<span class="op">=</span><span class="str">'Pod'</span>;E<span class="op">=</span>{<span class="op">$</span>_.metadata.name}}, @{N<span class="op">=</span><span class="str">'Durum'</span>;E<span class="op">=</span>{<span class="op">$</span>_.status.phase}}</code></pre>
+</div>
+</div>
+
+<p>Çıktı, üç satırlık bir <code>jq</code> ifadesinin yaptığı işi yapar ama alan adları okunur
+kalır. Bu, PowerShell'in platformdan bağımsız değeridir: JSON'un yapısını nesne olarak görürsünüz,
+dize indeksleriyle boğuşmazsınız.</p>
+</section>
+
+<section id="konu-4">
+<h2>4. Yan Yana Kurulum ve Doğru Dosyayı Seçmek</h2>
+
+<p>Hem 5.1 hem 7 kuruluysa hangi kabuğun açıldığını bilmek kritik hâle gelir. Üç ayrı yerden
+yanlış kabuk açılabilir:</p>
+
+<ul>
+<li>Başlat menüsünde "Windows PowerShell" (5.1) ile "PowerShell 7" (7) ayrı girişlerdir.</li>
+<li>Windows Terminal'de varsayılan profil 5.1 olabilir; <code>settings.json</code> içinde
+<code>defaultProfile</code> değiştirilir.</li>
+<li>Bir betikten <code>powershell</code> çağrısı 5.1'i, <code>pwsh</code> çağrısı 7'yi başlatır.</li>
+</ul>
+
+<p>Hangi kabukta olduğunuzu anlamanın kesin yolu tek komuttur:</p>
+
+<div class="kod-blok" id="surum">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">surum.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code><span class="op">$</span>PSVersionTable
+
+Name                           Value
+<span class="op">----</span>                           <span class="op">-----</span>
+PSVersion                      7.4.6
+PSEdition                      Core
+OS                             Microsoft Windows 10.0.22631</code></pre>
+</div>
+</div>
+
+<p><code>PSEdition</code> alanı kararı verir: <code>Core</code> ise PowerShell 7,
+<code>Desktop</code> ise Windows PowerShell 5.1. <code>PSVersion</code> tek başına yeterli değildir,
+çünkü 5.1 de <code>5.1.x</code> biçiminde görünür ama <code>PSEdition</code> farklıdır.</p>
+
+<p>Betiklerde bu denetimi otomatikleştirmek için:</p>
+
+<div class="kod-blok" id="surum_denetim">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">denetim.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">if</span> (<span class="op">$</span>PSVersionTable.PSEdition <span class="op">-eq</span> <span class="str">'Desktop'</span>) {
+    <span class="kw">Write-Warning</span> <span class="str">'Windows PowerShell 5.1 üzerinde çalışıyorsunuz.'</span>
+}
+<span class="kw">if</span> (<span class="op">$</span>PSVersionTable.PSVersion.Major <span class="op">-lt</span> <span class="num">7</span>) {
+    <span class="kw">throw</span> <span class="str">'Bu betik PowerShell 7 veya üzeri gerektirir.'</span>
+}</code></pre>
+</div>
+</div>
+
+<p><code>#requires</code> bildirimi daha temiz bir yoldur ve betiğin en üstünde yer alır:</p>
+
+<div class="kod-blok" id="requires">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">baslik.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code><span class="cm">#requires -Version 7.2</span>
+<span class="cm">#requires -PSEdition Core</span>
+<span class="cm">#requires -Modules Az.Accounts</span></code></pre>
+</div>
+</div>
+
+<p><code>#requires</code> karşılanmazsa betik hiç başlamaz ve anlaşılır bir hata verir. Bu, yarıda
+kalan ve kısmi değişiklik bırakan çalışmalardan daha iyidir.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Görev Zamanlayıcı'da (Task Scheduler) bir PowerShell betiği kurarken "Program/script" alanına
+<code>powershell</code> yazmak, Windows PowerShell 5.1'i çağırır. PowerShell 7 betiği için tam yol
+gerekir: <code>C:\Program Files\PowerShell\7\pwsh.exe</code>. Bu tek ayrıntı, "benim makinemde
+çalışıyordu" hatalarının en yaygın nedenidir.</p>
+</div>
+</section>
+
+<section id="konu-5">
+<h2>5. İlk Oturumda Yapılacak Altı Ayar</h2>
+
+<p>Kurulum bittikten sonra konsol varsayılan ayarlarla açılır ve bu varsayılanlar Türkçe kullanıcı
+için birkaç sorun üretir. Altı ayar, ilk günü düzeltir.</p>
+
+<p><strong>1. Kodlama.</strong> Windows PowerShell 5.1, dosya yazarken sistem kod sayfasını
+kullanır; Türkçe Windows'ta bu <code>windows-1254</code>'tür. PowerShell 7 varsayılan olarak
+UTF-8 kullanır. Aynı betik iki sürümde farklı dosya üretirse, yazılan Türkçe karakterler bozulur.
+Çözüm, kodlamayı açıkça belirtmektir:</p>
+
+<div class="kod-blok" id="kodlama">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kodlama.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="cm"># 5.1 için kalıcı çözüm (profilde tutulur)</span>
+<span class="op">$</span>OutputEncoding <span class="op">=</span> [System.Text.Encoding]::UTF8
+[Console]::OutputEncoding <span class="op">=</span> [System.Text.Encoding]::UTF8
+
+<span class="cm"># Dosya yazarken her zaman açık kodlama verin</span>
+<span class="str">'Türkçe metin'</span> <span class="op">|</span> <span class="kw">Out-File</span> <span class="op">-</span>Path .\cikti.txt <span class="op">-</span>Encoding utf8</code></pre>
+</div>
+</div>
+
+<p><strong>2. Yürütme ilkesi.</strong> Varsayılan ilke, imzasız betiklerin çalışmasını engeller.
+Bu konu 18. bölümün ana konusudur, ama ilk gün bir kez ayarlamak gerekir:</p>
+
+<div class="kod-blok" id="ilke">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ilke.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code><span class="kw">Get-ExecutionPolicy</span> <span class="op">-</span>List
+<span class="kw">Set-ExecutionPolicy</span> <span class="op">-</span>Scope CurrentUser <span class="op">-</span>ExecutionPolicy RemoteSigned</code></pre>
+</div>
+</div>
+
+<p><code>-Scope CurrentUser</code> kullanmak, makine genelindeki ilkeyi değiştirmez ve yönetici
+yetkisi gerektirmez. <code>RemoteSigned</code>, internetten indirilen betiklerin imzalı olmasını
+ister; kendi yazdığınız yerel betikler imzasız çalışır. Bu, güvenlik ile pratiklik arasındaki dengedir.</p>
+
+<p><strong>3. Konsol genişliği ve çıktı biçimi.</strong> Varsayılan tablo genişliği 80 karakterdir;
+uzun çıktılar satırlara bölünür. Genişletmek için:</p>
+
+<div class="kod-blok" id="genislik">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">genislik.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3</div>
+<pre><code><span class="op">$</span>Host.UI.RawUI.WindowSize <span class="op">=</span> <span class="kw">New-Object</span> System.Management.Automation.Host.Size(<span class="num">150</span>, <span class="num">40</span>)
+<span class="op">$</span>PSDefaultParameterValues[<span class="str">'Out-File:Width'</span>] <span class="op">=</span> <span class="num">200</span>
+<span class="op">$</span>PSDefaultParameterValues[<span class="str">'Format-Table:AutoSize'</span>] <span class="op">=</span> <span class="op">$</span>true</code></pre>
+</div>
+</div>
+
+<p><code>$PSDefaultParameterValues</code>, bu kitapta sık kullanılacak bir mekanizmadır: her komuta
+tek tek parametre yazmak yerine varsayılan değer atar. Son iki satır, dosyaya yazarken 200 karakter
+genişlik ve tablolarda otomatik sütun genişliği sağlar.</p>
+
+<p><strong>4. Kaydırma tamponu.</strong> Varsayılan geçmiş satırı 900'dür; uzun bir komutun çıktısı
+kaybolur. Windows Terminal'de bu ayar arayüzden yapılır: <em>Ayarlar → Profiller → Gelişmiş →
+Geçmiş boyutu</em>.</p>
+
+<p><strong>5. Varsayılan kabuk.</strong> Windows Terminal'i PowerShell 7 ile açmak için
+<code>settings.json</code> içindeki <code>defaultProfile</code> alanı, PowerShell 7 profilinin
+GUID'sine eşitlenir. Terminal arayüzünden <em>Varsayılan profil</em> seçilerek de yapılır.</p>
+
+<p><strong>6. Sağ tık menüsü.</strong> Klasör sağ tık menüsüne "PowerShell 7'de aç" eklemek,
+günlük işte en çok zaman kazandıran ayrıntıdır. MSI kurulumunda <code>ADD_EXPLORER_CONTEXT_MENU_OPENPOWERSHELL=1</code>
+anahtarı bunu yapar. ZIP kurulumunda elle kayıt eklenir; bu, 17. bölümde kurumsal dağıtım
+başlığında ele alınacak.</p>
+
+<table>
+<caption>Tablo 2.3 — Profilde tutulacak ayarlar ve gerekçeleri</caption>
+<thead>
+<tr><th>Ayar</th><th>Satır</th><th>Neden?</th></tr>
+</thead>
+<tbody>
+<tr><td>Kodlama</td><td><code>$OutputEncoding = [Text.Encoding]::UTF8</code></td><td>Türkçe karakter bozulmasını önler</td></tr>
+<tr><td>Tahmin</td><td><code>Set-PSReadLineOption -PredictionSource History</code></td><td>Geçmişten tamamlama</td></tr>
+<tr><td>Geçmiş</td><td><code>-MaximumHistoryCount 5000</code></td><td>Uzun oturumlarda kayıp olmasın</td></tr>
+<tr><td>Tablo</td><td><code>$PSDefaultParameterValues['Format-Table:AutoSize']</code></td><td>Kesik sütunları önler</td></tr>
+<tr><td>İstem</td><td><code>function prompt { ... }</code></td><td>Yol ve dal bilgisini gösterir</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="konu-6">
+<h2>6. Çalışma Ortamı: Terminal, VS Code ve ISE</h2>
+
+<p>PowerShell yazmak için tek araç konsol değildir. Üç ortam yaygın ve her birinin yeri farklıdır.</p>
+
+<p><strong>Windows Terminal</strong>, modern konsol barındırıcısıdır. Sekmeler, bölmeler, Unicode
+desteği, GPU hızlandırmalı çizim ve tema desteği getirir. Birden fazla kabuğu (PowerShell 7,
+5.1, cmd, WSL, Azure Cloud Shell) aynı pencerede sekmeler hâlinde tutar. Bölme kısayolları iş akışını
+değiştirir: <strong>Alt+Shift+D</strong> dikey bölme, <strong>Alt+Shift+Plus</strong> yatay bölme.
+Bir bölmede betiği çalıştırırken diğerinde günlüğü izlemek, tek ekranda mümkün olur.</p>
+
+<p><strong>Visual Studio Code</strong>, betik yazmak için en güçlü ortamdır. PowerShell uzantısı
+şunları getirir: sözdizimi renklendirme, IntelliSense (parametre tamamlama), hata ayıklayıcı
+(kesme noktası, adım adım yürütme, değişken izleme), PSScriptAnalyzer ile kod denetimi ve
+biçimlendirme. Kurulum:</p>
+
+<div class="kod-blok" id="vscode">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code>code <span class="op">--</span>install-extension ms-vscode.PowerShell
+code <span class="op">--</span>install-extension EditorConfig.EditorConfig
+
+<span class="cm"># Kod denetleyicisi (isteğe bağlı ama önerilir)</span>
+<span class="kw">Install-Module</span> PSScriptAnalyzer <span class="op">-</span>Scope CurrentUser</code></pre>
+</div>
+</div>
+
+<p>VS Code'da hata ayıklama, betiğin satırına tıklayıp <strong>F9</strong> ile kesme noktası
+koymakla başlar. <strong>F5</strong> betiği çalıştırır ve kesme noktasında durur. Sol panelde
+değişkenler, çağrı yığını ve izlenen ifadeler görünür. Konsolda <code>Set-PSBreakpoint</code> ile
+yapılan hata ayıklama da mümkündür, ama görsel ortam çok daha hızlıdır.</p>
+
+<p><strong>PowerShell ISE</strong> (Integrated Scripting Environment), Windows PowerShell ile gelen
+eski düzenleyicidir. 5.1'de hâlâ bulunur ama Microsoft onu <em>kullanımdan kaldırılmış</em> olarak
+işaretlemiştir ve PowerShell 7'de yoktur. Nedenleri tekniktir: 32/64 bit karışıklığı, Unicode
+desteğinin zayıflığı, eklenti modelinin kısıtlılığı, uzak düzenleme yapamaması. Yeni işler için
+kullanılmamalıdır.</p>
+
+<table>
+<caption>Tablo 2.4 — Üç ortamın karşılaştırması</caption>
+<thead>
+<tr><th>Özellik</th><th>Terminal</th><th>VS Code</th><th>ISE</th></tr>
+</thead>
+<tbody>
+<tr><td>Hata ayıklama</td><td>Komutla</td><td>Görsel, tam</td><td>Sınırlı</td></tr>
+<tr><td>IntelliSense</td><td>PSReadLine ile kısmi</td><td>Tam</td><td>Kısmi</td></tr>
+<tr><td>Uzak düzenleme</td><td>Yok</td><td>Var</td><td>Yok</td></tr>
+<tr><td>PowerShell 7</td><td>Var</td><td>Var</td><td>Yok</td></tr>
+<tr><td>Hız</td><td>En hızlı açılış</td><td>Ağır ama zengin</td><td>Orta</td></tr>
+</tbody>
+</table>
+
+<p>Pratik kural: <em>keşfetmek</em> için Terminal, <em>yazmak ve ayıklamak</em> için VS Code.
+Bir komutu denemek üzere VS Code açmak gereksiz yüktür; yüz satırlık bir betiği konsolda yazmak
+ise işkencedir. İkisini birlikte kullanmak normaldir.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Uzman ipucu</p>
+<p>VS Code'da <code>.ps1</code> dosyasını açtığınızda sağ altta hangi PowerShell oturumunun
+kullanıldığı yazar. Burada 5.1 seçiliyse, yazdığınız 7'ye özgü kod çalışmaz. Değiştirmek için
+komut paletinde <em>PowerShell: Show Session Menu</em> → <em>PowerShell 7</em>.</p>
+</div>
+</section>
+
+<section id="konu-7">
+<h2>7. Kurumsal Kurulum ve Sürüm Politikası</h2>
+
+<p>Tek makinede kurulum basittir. Yüz makinede kurulum bir politikadır ve yanlış kurulan bir sürüm,
+altı ay sonra binlerce satır betiği kırar. Kurumsal ortamda dört karar birlikte verilir.</p>
+
+<p><strong>Birinci karar: hangi sürüm?</strong> Üretim sunucuları için sabit bir <em>minor</em>
+sürüm seçilir (örneğin 7.4.x) ve yalnızca güvenlik yamaları alınır. <code>winget upgrade</code>
+ile "en son ne varsa" kurmak, üretimde öngörülemezlik demektir.</p>
+
+<p><strong>İkinci karar: nasıl dağıtılır?</strong> Üç yaygın yol:</p>
+
+<ul>
+<li><strong>Intune / Configuration Manager:</strong> MSI paketi uygulama olarak yayımlanır, algılama
+kuralı sürüm numarasına bağlanır.</li>
+<li><strong>Grup İlkesi + başlangıç betiği:</strong> MSI sessiz parametrelerle dağıtılır.</li>
+<li><strong>Ansible / Chef / Puppet:</strong> Linux filolarında paket yöneticisi üzerinden.</li>
+</ul>
+
+<p><strong>Üçüncü karar: profil nasıl yönetilir?</strong> Kullanıcı profili kişisel alandır; kurumsal
+ayarlar <code>AllUsersAllHosts</code> profiline yazılır ve imzalanır. Böylece her oturum aynı
+kodlamayla, aynı modül yollarıyla, aynı istemle açılır.</p>
+
+<p><strong>Dördüncü karar: uzak yönetim açık mı?</strong> <code>Enable-PSRemoting</code> WinRM
+dinleyicisini kurar ve güvenlik duvarı kuralı ekler. Bu, 16. bölümün konusudur ama kurulum
+aşamasında kararlaştırılması gerekir: dinleyici kurulmazsa, sunucuya uzaktan betik gönderilemez.</p>
+
+<p>Dağıtımın doğrulanması için tek satırlık bir envanter betiği yeterlidir:</p>
+
+<div class="kod-blok" id="envanter">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">envanter.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">Invoke-Command</span> <span class="op">-</span>ComputerName <span class="op">$</span>sunucular <span class="op">-</span>ScriptBlock {
+    [pscustomobject]@{
+        Makine  <span class="op">=</span> <span class="op">$</span>env:COMPUTERNAME
+        Sürüm   <span class="op">=</span> <span class="op">$</span>PSVersionTable.PSVersion.ToString()
+        SürümTipi <span class="op">=</span> <span class="op">$</span>PSVersionTable.PSEdition
+    }
+} <span class="op">|</span> <span class="kw">Export-Csv</span> .\surum-envanter.csv <span class="op">-</span>NoTypeInformation <span class="op">-</span>Encoding utf8</code></pre>
+</div>
+</div>
+
+<p>Çıktı, hangi sunucuda hangi sürümün kurulu olduğunu tek dosyada verir. Bu dosya, yama
+planlamasının başlangıç noktasıdır.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Sürüm karmaşası</p>
+<p>Kent Perakende'nin 27 mağaza sunucusunda üç farklı PowerShell sürümü vardı: 5.1, 7.2 ve 7.3.
+Yedekleme betiği 7.2'de yazılmıştı ve <code>-Parallel</code> kullanıyordu. 5.1 kurulu altı sunucuda
+betik sessizce tek tek çalıştı; yedek süresi 4 saatten 11 saate çıktı ama hata vermedi. Sorun,
+envanter betiği çalıştırıldığında görüldü. Çözüm üç adımdı: sürüm sabitleme (7.4.x), envanter
+betiğinin aylık çalıştırılması ve <code>#requires -Version 7.2</code> satırının tüm betiklere
+eklenmesi. Üçüncü adım, sorunun bir daha sessizce oluşmasını engelledi.</p>
+</div>
+</section>
+
+<section id="konu-8">
+<h2>8. Kurulum Sonrası İlk Beş Komut</h2>
+
+<p>Kurulumun doğru olduğunu anlamak için beş komut yeterlidir. Bunları sırayla çalıştırın ve
+çıktıyı karşılaştırın.</p>
+
+<p><strong>1. Sürüm:</strong> <code>$PSVersionTable</code>. Beklenen: <code>PSEdition Core</code>,
+<code>PSVersion 7.2</code> veya üzeri.</p>
+
+<p><strong>2. Modül yolu:</strong> <code>$env:PSModulePath -split ';'</code>. Beklenen: en az üç
+yol — kullanıcı modülleri, tüm kullanıcılar, sistem modülleri. Yollar arasında
+<code>Documents\PowerShell\Modules</code> görünmüyorsa profil veya ortam değişkeni bozulmuştur.</p>
+
+<p><strong>3. Yürütme ilkesi:</strong> <code>Get-ExecutionPolicy -List</code>. Beklenen:
+<code>CurrentUser</code> kapsamında <code>RemoteSigned</code>.</p>
+
+<p><strong>4. Kodlama:</strong></p>
+
+<div class="kod-blok" id="kodlama_test">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">test.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code><span class="str">'ÇĞİÖŞÜ çğıöşü'</span>
+[Console]::OutputEncoding.WebName
+<span class="cm"># Beklenen çıktı:</span>
+<span class="cm"># ÇĞİÖŞÜ çğıöşü</span>
+<span class="cm"># utf-8</span></code></pre>
+</div>
+</div>
+
+<p>Karakterler bozuk görünüyorsa (<code>Ã‡</code> gibi), kod sayfası yanlıştır. Konsol yazı tipinin
+de desteklemesi gerekir; Consolas ve Cascadia Code Türkçe karakterleri destekler.</p>
+
+<p><strong>5. Uzak yönetim (isteğe bağlı):</strong> <code>Test-WSMan -ComputerName localhost</code>.
+Başarılıysa WinRM hazırdır.</p>
+
+<table>
+<caption>Tablo 2.5 — Kurulum sonrası denetim listesi</caption>
+<thead>
+<tr><th>Denetim</th><th>Komut</th><th>Beklenen</th></tr>
+</thead>
+<tbody>
+<tr><td>Sürüm</td><td><code>$PSVersionTable.PSEdition</code></td><td><code>Core</code></td></tr>
+<tr><td>Modül yolu</td><td><code>$env:PSModulePath</code></td><td>Kullanıcı ve sistem yolları var</td></tr>
+<tr><td>İlke</td><td><code>Get-ExecutionPolicy -List</code></td><td>RemoteSigned</td></tr>
+<tr><td>Kodlama</td><td><code>[Console]::OutputEncoding.WebName</code></td><td><code>utf-8</code></td></tr>
+<tr><td>WinRM</td><td><code>Test-WSMan localhost</code></td><td>Hata yok</td></tr>
+</tbody>
+</table>
+
+<p>Beşi de beklendiği gibiyse ortam hazırdır. Bir sonraki bölümde komutların yapısına, yardım
+sistemine ve parametre kullanımına giriyoruz; oradan itibaren her bölüm önceki bölümün kurduğu
+ortam üzerinde çalışacak.</p>
+</section>
+
+<section id="konu-9">
+<h2>9. Konteyner ve Bulut Kabukları</h2>
+
+<p>PowerShell yalnızca kurulu bir makinede çalışmaz. Bugün üç ek ortam yaygın: Docker konteyneri,
+Azure Cloud Shell ve GitHub Actions çalıştırıcısı. Her biri farklı bir sorunu çözer.</p>
+
+<p><strong>Docker konteyneri</strong>, betiği temiz bir ortamda sınamanın en hızlı yoludur. Resmî
+imaj <code>mcr.microsoft.com/powershell</code> adresindedir:</p>
+
+<div class="kod-blok" id="docker">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">docker.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>docker run <span class="op">--</span>rm <span class="op">-</span>it mcr.microsoft.com/powershell:lts-ubuntu-22.04
+
+<span class="cm"># Yerel betiği konteynerde çalıştırmak:</span>
+docker run <span class="op">--</span>rm <span class="op">-</span>v <span class="str">"${PWD}:/is"</span> mcr.microsoft.com/powershell <span class="op">-</span>File /is/betik.ps1
+
+<span class="cm"># Sürüm sabitlemek (üretimde önerilir):</span>
+docker run <span class="op">--</span>rm mcr.microsoft.com/powershell:7.4.6-ubuntu-22.04 <span class="op">-</span>Command <span class="str">'$PSVersionTable.PSVersion'</span></code></pre>
+</div>
+</div>
+
+<p>Konteynerin değeri, "benim makinemde çalışıyor" sorununu ortadan kaldırmasıdır. Bir betiğin
+Linux'ta da çalıştığını doğrulamak için ayrı sunucu kiralamak gerekmez; imaj indirilir, betik
+bağlanır, sonuç görülür. Aynı yaklaşım, sürüm uyumluluğunu sınamak için de kullanılır: 7.2 imajında
+çalıştırın, 7.4 imajında çalıştırın, farkı görün.</p>
+
+<p><strong>Azure Cloud Shell</strong>, tarayıcıda açılan, kimlik doğrulaması hazır bir kabuktur.
+PowerShell sekmesi PowerShell 7 çalıştırır ve <code>Az</code> modülü kuruludur. Kalıcı bir disk
+(<code>~/clouddrive</code>) verilir; betikler orada saklanır. Yerel makinede Azure modülü kurmak
+istemeyen yönetici için pratiktir. Sınırı: 20 dakika hareketsizlikte oturum kapanır ve ağ erişimi
+kısıtlıdır.</p>
+
+<p><strong>GitHub Actions</strong>, betikleri her push'ta otomatik sınar. PowerShell için hazır bir
+çalıştırıcı vardır ve <code>ubuntu-latest</code>, <code>windows-latest</code>,
+<code>macos-latest</code> üçünde de <code>pwsh</code> kuruludur:</p>
+
+<div class="kod-blok" id="actions">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ci.yml</span>
+<span class="ide-dil">YAML</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code>name: PowerShell CI
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      <span class="op">-</span> uses: actions/checkout@v4
+      <span class="op">-</span> name: Sürüm
+        shell: pwsh
+        run: $PSVersionTable.PSVersion
+      <span class="op">-</span> name: Pester
+        shell: pwsh
+        run: |
+          Install-Module Pester <span class="op">-</span>Force <span class="op">-</span>Scope CurrentUser
+          Invoke-Pester <span class="op">-</span>CI</code></pre>
+</div>
+</div>
+
+<p>Bu dosya, betiğin iki işletim sisteminde de çalıştığını her commit'te doğrular. Pester konusu
+19. bölümün ana konusudur; burada yalnızca altyapının hazır olduğunu bilmek yeterli.</p>
+
+<table>
+<caption>Tablo 2.6 — Ek çalışma ortamları</caption>
+<thead>
+<tr><th>Ortam</th><th>Ne için?</th><th>Sınırı</th></tr>
+</thead>
+<tbody>
+<tr><td>Docker</td><td>Sürüm ve platform uyumluluğu sınaması</td><td>Windows'a özgü cmdlet'ler yok</td></tr>
+<tr><td>Cloud Shell</td><td>Bulut yönetimi, hızlı deneme</td><td>Oturum zaman aşımı, kısıtlı ağ</td></tr>
+<tr><td>GitHub Actions</td><td>Sürekli test</td><td>Çalıştırıcı süresi ve kotası</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="konu-10">
+<h2>10. Kurulum Sorunlarını Gidermek</h2>
+
+<p>Kurulum her zaman sorunsuz geçmez. Aşağıdaki altı belirti, karşılaşılan sorunların büyük
+çoğunluğunu kapsar ve her birinin kesin bir çözümü vardır.</p>
+
+<p><strong>Belirti 1: "<code>pwsh</code> tanınmıyor".</strong> Kurulum başarılı ama PATH güncellenmemiş.
+Yeni bir terminal açın; olmuyorsa yolu elle doğrulayın:</p>
+
+<div class="kod-blok" id="path">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">path.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="op">$env:Path</span> <span class="op">-split</span> <span class="str">';'</span> <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span> <span class="op">-like</span> <span class="str">'*PowerShell*'</span> }
+<span class="kw">Test-Path</span> <span class="str">'C:\Program Files\PowerShell\7\pwsh.exe'</span>
+
+<span class="cm"># Kalıcı ekleme (kullanıcı kapsamı)</span>
+<span class="op">$</span>yol <span class="op">=</span> <span class="str">'C:\Program Files\PowerShell\7'</span>
+[Environment]::SetEnvironmentVariable(
+    <span class="str">'Path'</span>, <span class="str">"$([Environment]::GetEnvironmentVariable('Path','User'));$yol"</span>, <span class="str">'User'</span>)</code></pre>
+</div>
+</div>
+
+<p><strong>Belirti 2: betik çalışmıyor, "cannot be loaded because running scripts is disabled".</strong>
+Yürütme ilkesi engelliyor. <code>Get-ExecutionPolicy -List</code> ile hangi kapsamın engellediğini
+görün; <em>MachinePolicy</em> veya <em>UserPolicy</em> doluysa bu bir grup ilkesidir ve
+<code>Set-ExecutionPolicy</code> onu değiştiremez. Çözüm, ilkeyi yöneten ekiple konuşmaktır;
+yerel geçici çözüm <code>pwsh -ExecutionPolicy Bypass -File betik.ps1</code> olur.</p>
+
+<p><strong>Belirti 3: modül yüklenmiyor.</strong> Modülün hangi sürümde derlendiğini denetleyin.
+5.1 için yazılmış bir modül 7'de çalışmıyorsa <code>Import-Module -UseWindowsPowerShell</code>
+köprüsü denenir. Alternatif olarak <code>CompatiblePSEditions</code> alanını okuyun:</p>
+
+<div class="kod-blok" id="modul_uyum">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">uyum.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4</div>
+<pre><code><span class="kw">Get-Module</span> <span class="op">-</span>ListAvailable Az.Accounts <span class="op">|</span>
+    <span class="kw">Select-Object</span> Name, Version, CompatiblePSEditions, PowerShellVersion
+
+<span class="cm"># Core desteği yoksa köprü:</span>
+<span class="kw">Import-Module</span> ActiveDirectory <span class="op">-</span>UseWindowsPowerShell</code></pre>
+</div>
+</div>
+
+<p><strong>Belirti 4: Türkçe karakterler bozuk.</strong> İki ayrı kaynak olabilir: konsol kod
+sayfası ve dosya kodlaması. Konsol için <code>[Console]::OutputEncoding</code> ayarlanır; dosya
+için <code>-Encoding utf8</code> verilir. BOM'suz UTF-8 dosyayı 5.1 bazen yanlış okur;
+<code>Out-File -Encoding utf8BOM</code> bu durumda çözüm olur.</p>
+
+<p><strong>Belirti 5: uzak oturum açılmıyor.</strong> Sırayla üç şey denetlenir: WinRM servisi
+çalışıyor mu (<code>Get-Service WinRM</code>), dinleyici kurulu mu (<code>winrm enumerate winrm/config/listener</code>),
+güvenlik duvarı kuralı açık mı (<code>Get-NetFirewallRule -DisplayGroup 'Windows Remote Management'</code>).
+Üçü de doğruysa sorun kimlik doğrulama yöntemindedir; bu, 16. bölümde ele alınacak.</p>
+
+<p><strong>Belirti 6: profil yüzünden konsol açılmıyor.</strong> Profil bir hata veriyorsa her
+oturum bozuk açılır. Profilsiz açıp düzeltmek gerekir:</p>
+
+<div class="kod-blok" id="profilsiz">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">acilis.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5</div>
+<pre><code>pwsh <span class="op">-</span>NoProfile
+<span class="cm"># Açılınca profili yorum satırına alarak düzeltin:</span>
+<span class="kw">Get-Content</span> <span class="op">$</span>PROFILE <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="str">"# $_"</span> } <span class="op">|</span>
+    <span class="kw">Set-Content</span> <span class="op">$</span>PROFILE <span class="op">-</span>Encoding utf8</code></pre>
+</div>
+</div>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Kurulum sorununu çözmek için "her şeyi sıfırla" yaklaşımıyla PowerShell'i kaldırıp yeniden
+kurmak, çoğu zaman sorunu çözmez; çünkü sorun çoğu kez profil, ilke veya PATH'te, yani kurulumun
+dışındadır. Önce <code>pwsh -NoProfile -NoLogo</code> ile açıp sorunun profil kaynaklı olup
+olmadığını ayırın. Bu tek adım, yarım saatlik kaldırma-kurma döngüsünü önler.</p>
+</div>
+
+<p>Kurulum ve ortam konusu burada kapanıyor. Bir sonraki bölümde komutların iç yapısına,
+yardım sistemine ve parametre kullanımına geçiyoruz; artık her şey hazır bir kabuk üzerinde
+denenecek.</p>
+</section>
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. PowerShell 7'nin çalıştırılabilir dosya adı nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> <code>pwsh.exe</code> (Windows) veya <code>pwsh</code> (Linux/macOS). Windows PowerShell 5.1 ise <code>powershell.exe</code>'dir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. <code>PSEdition</code> alanı ne söyler?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> <code>Core</code> ise PowerShell 7, <code>Desktop</code> ise Windows PowerShell 5.1 üzerindesiniz.</p>
+</details></div></div>
+
+<div class="soru"><p>3. MSI kurulumunda <code>REGISTER_MANIFEST</code> anahtarı ne yapar?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Uygulama bildirimini kaydeder; varsayılan kodlamayı düzeltir ve eski programların PowerShell'i çağırırken kod sayfasını yanlış çözmesini önler.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Store sürümü neden sunucu yönetimine uygun değildir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sanal (app container) ortamda çalışır; bazı yerel modüller ve sürücüler yüklenemez.</p>
+</details></div></div>
+
+<div class="soru"><p>5. <code>#requires -Version 7.2</code> satırının faydası nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Sürüm uygun değilse betik hiç başlamaz; yarıda kalan ve kısmi değişiklik bırakan çalışmaları önler.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Windows PowerShell 5.1'de Türkçe karakterler neden bozulur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Varsayılan kodlama sistem kod sayfasıdır (Türkçe'de windows-1254); UTF-8 açıkça ayarlanmalıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>7. Görev Zamanlayıcı'da PowerShell 7 betiği nasıl çalıştırılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Program alanına <code>powershell</code> değil, <code>C:\Program Files\PowerShell\7\pwsh.exe</code> tam yolu yazılır.</p>
+</details></div></div>
+
+<div class="soru"><p>8. PowerShell ISE neden kullanılmamalıdır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kullanımdan kaldırılmıştır; PowerShell 7'de yoktur, Unicode ve uzak düzenleme desteği zayıftır.</p>
+</details></div></div>
+</section>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">PowerShell&#x27;e Giriş ve Nesne Felsefesi</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. Kabuk Nedir, Nerede Durur?</a></li>
+<li><a href="bolum_01.html#konu-2">2. Monad&#x27;dan Bugüne: PowerShell&#x27;in Doğuşu</a></li>
+<li><a href="bolum_01.html#konu-3">3. Nesne Felsefesi: Metin Değil Nesne</a></li>
+<li><a href="bolum_01.html#konu-4">4. İlk Komutlar ve Konsolun Anatomisi</a></li>
+<li><a href="bolum_01.html#konu-5">5. İlk Gerçek İş: Bir Klasörü Temizlemek</a></li>
+<li><a href="bolum_01.html#konu-6">6. İlk Günün Beş Alışkanlığı</a></li>
+<li><a href="bolum_01.html#konu-7">7. Fiil-İsim Adlandırma ve Parametre Bağlama</a></li>
+<li><a href="bolum_01.html#konu-8">8. PowerShell&#x27;i Doğru Yerde Kullanmak</a></li>
+<li><a href="bolum_01.html#konu-9">9. Profil, Geçmiş ve Oturum Kalıcılığı</a></li>
+<li><a href="bolum_01.html#konu-10">10. Yol Haritası ve Kaynaklar</a></li>
+</ul>
+</li>
+<li class="katli acik"><a href="bolum_02.html">Kurulum, Sürümler ve İlk Oturum</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Hangi Sürümü Seçmeli?</a></li>
+<li><a href="bolum_02.html#konu-2">2. Windows&#x27;a Kurulum</a></li>
+<li><a href="bolum_02.html#konu-3">3. Linux ve macOS&#x27;a Kurulum</a></li>
+<li><a href="bolum_02.html#konu-4">4. Yan Yana Kurulum ve Doğru Dosyayı Seçmek</a></li>
+<li><a href="bolum_02.html#konu-5">5. İlk Oturumda Yapılacak Altı Ayar</a></li>
+<li><a href="bolum_02.html#konu-6">6. Çalışma Ortamı: Terminal, VS Code ve ISE</a></li>
+<li><a href="bolum_02.html#konu-7">7. Kurumsal Kurulum ve Sürüm Politikası</a></li>
+<li><a href="bolum_02.html#konu-8">8. Kurulum Sonrası İlk Beş Komut</a></li>
+<li><a href="bolum_02.html#konu-9">9. Konteyner ve Bulut Kabukları</a></li>
+<li><a href="bolum_02.html#konu-10">10. Kurulum Sorunlarını Gidermek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_03.html">Cmdlet Anatomisi ve Yardım Sistemi</a>
+<ul class="alt-liste">
+<li><a href="bolum_03.html#konu-1">1. Bir Cmdlet&#x27;in Anatomisi</a></li>
+<li><a href="bolum_03.html#konu-2">2. Parametre Türleri ve Bağlama Kuralları</a></li>
+<li><a href="bolum_03.html#konu-3">3. Get-Help Çıktısını Okumak</a></li>
+<li><a href="bolum_03.html#konu-4">4. Kavramsal Yardım: about_ Konuları</a></li>
+<li><a href="bolum_03.html#konu-5">5. Keşif: Get-Command ile Arama</a></li>
+<li><a href="bolum_03.html#konu-6">6. Alias&#x27;lar: Kolaylık ve Tuzak</a></li>
+<li><a href="bolum_03.html#konu-7">7. Ortak Parametreler</a></li>
+<li><a href="bolum_03.html#konu-8">8. Kendi Yardımınızı Yazmak</a></li>
+<li><a href="bolum_03.html#konu-9">9. Parametre Doğrulama ve Hata İletileri</a></li>
+<li><a href="bolum_03.html#konu-10">10. Komut Çağırma Biçimleri ve Tuzakları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_04.html">Nesne Boru Hattı</a>
+<ul class="alt-liste">
+<li><a href="bolum_04.html#konu-1">1. Boru Hattı Nasıl Çalışır?</a></li>
+<li><a href="bolum_04.html#konu-2">2. $_, $PSItem ve Otomatik Değişkenler</a></li>
+<li><a href="bolum_04.html#konu-3">3. Where-Object: Süzme</a></li>
+<li><a href="bolum_04.html#konu-4">4. ForEach-Object: Dönüştürme</a></li>
+<li><a href="bolum_04.html#konu-5">5. Select-Object: Seçme, Hesaplama, Sınırlama</a></li>
+<li><a href="bolum_04.html#konu-6">6. Sıralama, Gruplama, Ölçme</a></li>
+<li><a href="bolum_04.html#konu-7">7. Dizi Yassılaşması ve Koleksiyon Tuzakları</a></li>
+<li><a href="bolum_04.html#konu-8">8. Tee-Object ve Ara Sonuçları Görmek</a></li>
+<li><a href="bolum_04.html#konu-9">9. Uzun Boru Hatlarını Okunur Yazmak</a></li>
+<li><a href="bolum_04.html#konu-10">10. Boru Hattını Sınamak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Çıktı Biçimlendirme ve Görüntüleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Nesne Nerede Biter, Biçim Nerede Başlar?</a></li>
+<li><a href="#" data-kilit="1">2. Format-Table: Varsayılan ve En Yaygın</a></li>
+<li><a href="#" data-kilit="1">3. Format-List ve Format-Wide</a></li>
+<li><a href="#" data-kilit="1">4. Hesap Sütunları ve Biçimlendirme İpuçları</a></li>
+<li><a href="#" data-kilit="1">5. Biçim Dosyaları: Kalıcı Görünüm</a></li>
+<li><a href="#" data-kilit="1">6. Dosya Çıktısı: Hangi Biçim, Hangi Durumda?</a></li>
+<li><a href="#" data-kilit="1">7. Akışlar: Altı Kanal</a></li>
+<li><a href="#" data-kilit="1">8. Out-* Komutları ve Yönlendirme</a></li>
+<li><a href="#" data-kilit="1">9. Konsol Genişliği ve Türkçe Karakterler</a></li>
+<li><a href="#" data-kilit="1">10. Gerçek Rapor: Uçtan Uca</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Değişkenler, Türler ve Kapsam</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Değişken Nedir, Nasıl Tanımlanır?</a></li>
+<li><a href="#" data-kilit="1">2. Tür Kısıtlaması ve Tür Dönüşümü</a></li>
+<li><a href="#" data-kilit="1">3. Kapsam: Değişken Nerede Yaşar?</a></li>
+<li><a href="#" data-kilit="1">4. Otomatik Değişkenler</a></li>
+<li><a href="#" data-kilit="1">5. Sabitler ve Salt Okunur Değişkenler</a></li>
+<li><a href="#" data-kilit="1">6. Ortam Değişkenleri</a></li>
+<li><a href="#" data-kilit="1">7. Değişkenleri İncelemek ve Temizlemek</a></li>
+<li><a href="#" data-kilit="1">8. Değişkenlerle Çalışma Kalıpları</a></li>
+<li><a href="#" data-kilit="1">9. Strict Mode ve Değişken Güvenliği</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Diziler, Koleksiyonlar ve Hash Tabloları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Dizi Oluşturmanın Dört Yolu</a></li>
+<li><a href="#" data-kilit="1">2. İndeksleme ve Dilimleme</a></li>
+<li><a href="#" data-kilit="1">3. Dizi İşlemleri: Ekleme, Silme, Arama</a></li>
+<li><a href="#" data-kilit="1">4. Hash Tabloları: Anahtar-Değer Yapısı</a></li>
+<li><a href="#" data-kilit="1">5. Hash Tablosu Kalıpları</a></li>
+<li><a href="#" data-kilit="1">6. PSCustomObject: Yapılandırılmış Kayıt</a></li>
+<li><a href="#" data-kilit="1">7. İç İçe Yapılar ve Derinlik</a></li>
+<li><a href="#" data-kilit="1">8. Performans: Hangi Koleksiyon, Ne Zaman?</a></li>
+<li><a href="#" data-kilit="1">9. Gerçek Vaka: CSV&#x27;den Grup Raporu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Operatörler ve İfade Değerlendirme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Aritmetik Operatörler ve Sayı Tuzakları</a></li>
+<li><a href="#" data-kilit="1">2. Karşılaştırma Operatörleri</a></li>
+<li><a href="#" data-kilit="1">3. Mantıksal Operatörler ve Kısa Devre</a></li>
+<li><a href="#" data-kilit="1">4. Öncelik Sırası ve Parantez</a></li>
+<li><a href="#" data-kilit="1">5. Null Birleştirme ve Zincirleme</a></li>
+<li><a href="#" data-kilit="1">6. Joker ve Düzenli İfade Operatörleri</a></li>
+<li><a href="#" data-kilit="1">7. Atama Operatörleri ve Birleşik Atama</a></li>
+<li><a href="#" data-kilit="1">8. Tür Dönüşümünde Operatörler</a></li>
+<li><a href="#" data-kilit="1">9. Gerçek Vaka: Girdi Doğrulama</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Karar Yapıları ve Döngüler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. if / elseif / else</a></li>
+<li><a href="#" data-kilit="1">2. switch: Çok Dallı Seçim</a></li>
+<li><a href="#" data-kilit="1">3. foreach Döngüsü</a></li>
+<li><a href="#" data-kilit="1">4. for, while ve do Döngüleri</a></li>
+<li><a href="#" data-kilit="1">5. break, continue, return</a></li>
+<li><a href="#" data-kilit="1">6. Etiketli Döngüler</a></li>
+<li><a href="#" data-kilit="1">7. Döngü Tuzakları</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Toplu İşlem Motoru</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Fonksiyonlar ve Parametreler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Basit Fonksiyon</a></li>
+<li><a href="#" data-kilit="1">2. Parametreler</a></li>
+<li><a href="#" data-kilit="1">3. Parametre Doğrulama</a></li>
+<li><a href="#" data-kilit="1">4. Gelişmiş Fonksiyon: CmdletBinding</a></li>
+<li><a href="#" data-kilit="1">5. Boru Hattı Girdisi</a></li>
+<li><a href="#" data-kilit="1">6. Dönüş Değeri ve Çıktı Yönetimi</a></li>
+<li><a href="#" data-kilit="1">7. Fonksiyon Kapsamı ve Nokta Kaynak</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Yeniden Kullanılabilir Yedek Fonksiyonu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Hata Yönetimi ve Günlükleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İki Tür Hata</a></li>
+<li><a href="#" data-kilit="1">2. try / catch / finally</a></li>
+<li><a href="#" data-kilit="1">3. $_ ve Hata Nesnesi</a></li>
+<li><a href="#" data-kilit="1">4. throw, trap ve Hata Fırlatma</a></li>
+<li><a href="#" data-kilit="1">5. Yeniden Deneme (Retry) Kalıbı</a></li>
+<li><a href="#" data-kilit="1">6. Yapılandırılmış Günlükleme</a></li>
+<li><a href="#" data-kilit="1">7. Hata Politikası: Durdur mu, Devam mı?</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Dayanıklı Toplu İş Betiği</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Dosya Sistemi ve Sağlayıcılar</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sağlayıcı ve Sürücü</a></li>
+<li><a href="#" data-kilit="1">2. Yol İşlemleri</a></li>
+<li><a href="#" data-kilit="1">3. Dosya ve Klasör İşlemleri</a></li>
+<li><a href="#" data-kilit="1">4. Dosya Öznitelikleri ve Zaman Damgaları</a></li>
+<li><a href="#" data-kilit="1">5. ACL: İzinleri Okumak ve Kopyalamak</a></li>
+<li><a href="#" data-kilit="1">6. Uzun Yol Sorunu</a></li>
+<li><a href="#" data-kilit="1">7. Büyük Klasörlerde Envanter</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Arşiv Motoru</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Metin İşleme ve Düzenli İfadeler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Dize Metotları ve Cmdlet&#x27;ler</a></li>
+<li><a href="#" data-kilit="1">2. Bölme ve Birleştirme</a></li>
+<li><a href="#" data-kilit="1">3. Düzenli İfade Temelleri</a></li>
+<li><a href="#" data-kilit="1">4. -replace ile Metin Dönüştürme</a></li>
+<li><a href="#" data-kilit="1">5. Türkçe Karakter Tuzağı</a></li>
+<li><a href="#" data-kilit="1">6. Satır Satır Dosya İşleme</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Günlük Ayrıştırıcı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">JSON, XML ve CSV ile Veri İşleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. CSV: Basit Görünen Zor Biçim</a></li>
+<li><a href="#" data-kilit="1">2. JSON: Yapıyı Korumak</a></li>
+<li><a href="#" data-kilit="1">3. XML: XPath ile Sorgulama</a></li>
+<li><a href="#" data-kilit="1">4. Biçimler Arası Dönüşüm</a></li>
+<li><a href="#" data-kilit="1">5. Büyük Dosyalarda Akış</a></li>
+<li><a href="#" data-kilit="1">6. Veri Doğrulama</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: API&#x27;den Rapor</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Süreç, Hizmet ve CIM Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Süreçler</a></li>
+<li><a href="#" data-kilit="1">2. Windows Hizmetleri</a></li>
+<li><a href="#" data-kilit="1">3. WMI ve CIM: Fark Nedir?</a></li>
+<li><a href="#" data-kilit="1">4. Donanım Envanteri</a></li>
+<li><a href="#" data-kilit="1">5. Olay Günlüğü</a></li>
+<li><a href="#" data-kilit="1">6. Uzak Sistem Yönetimi</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Sunucu Sağlık Raporu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kayıt Defteri ve Yapılandırma</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kayıt Defteri Sürücüleri</a></li>
+<li><a href="#" data-kilit="1">2. Güvenli Yazma: Önce Yedek</a></li>
+<li><a href="#" data-kilit="1">3. Kurulu Yazılım Listesi</a></li>
+<li><a href="#" data-kilit="1">4. Yapılandırma Dosyaları</a></li>
+<li><a href="#" data-kilit="1">5. Geri Alınabilir Değişiklik</a></li>
+<li><a href="#" data-kilit="1">6. Grup İlkesi ve Politika Anahtarları</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Ayar Dağıtımı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">PowerShell Remoting</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Remoting Nedir, Neden Gerekir?</a></li>
+<li><a href="#" data-kilit="1">2. WinRM&#x27;yi Kurmak</a></li>
+<li><a href="#" data-kilit="1">3. Invoke-Command</a></li>
+<li><a href="#" data-kilit="1">4. Değişkenler: $using ve Parametreler</a></li>
+<li><a href="#" data-kilit="1">5. Kalıcı Oturumlar (PSSession)</a></li>
+<li><a href="#" data-kilit="1">6. Kimlik Doğrulama ve Çift Atlama</a></li>
+<li><a href="#" data-kilit="1">7. Serileştirme Sınırı</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Vaka: Filo Raporu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Modüller ve Paket Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Fonksiyondan Modüle</a></li>
+<li><a href="#" data-kilit="1">2. Manifest: Modülün Kimlik Kartı</a></li>
+<li><a href="#" data-kilit="1">3. Klasör Yapısı ve Yükleme Kuralları</a></li>
+<li><a href="#" data-kilit="1">4. Çok Dosyalı Modül Düzeni</a></li>
+<li><a href="#" data-kilit="1">5. Galeri&#x27;den Kurulum</a></li>
+<li><a href="#" data-kilit="1">6. İç Depo: Kurumsal Modül Kaynağı</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Modül Geliştirme Döngüsü</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Güvenlik: Yürütme İlkesi, İmzalama ve Şifreleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Yürütme İlkesi: Ne Yapar, Ne Yapmaz?</a></li>
+<li><a href="#" data-kilit="1">2. Betik İmzalama</a></li>
+<li><a href="#" data-kilit="1">3. Kimlik Bilgilerini Saklamak</a></li>
+<li><a href="#" data-kilit="1">4. Kısıtlı Dil Modu</a></li>
+<li><a href="#" data-kilit="1">5. Denetim ve Günlükleme</a></li>
+<li><a href="#" data-kilit="1">6. Tehlikeli Kalıplar</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Betik Güvenlik Politikası</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">JEA: Tam Yetki Vermeden Yönetim</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sorun: Ya Hep Ya Hiç</a></li>
+<li><a href="#" data-kilit="1">2. Rol Yeteneği Dosyası</a></li>
+<li><a href="#" data-kilit="1">3. Oturum Yapılandırması</a></li>
+<li><a href="#" data-kilit="1">4. Sanal Hesap ve Rol Grupları</a></li>
+<li><a href="#" data-kilit="1">5. JEA Oturumunu Sınamak</a></li>
+<li><a href="#" data-kilit="1">6. Yaygın JEA Hataları ve Vaka</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Pester ile Test</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden Test?</a></li>
+<li><a href="#" data-kilit="1">2. İlk Test: Describe ve It</a></li>
+<li><a href="#" data-kilit="1">3. Should Doğrulayıcıları</a></li>
+<li><a href="#" data-kilit="1">4. Sahteleştirme (Mocking)</a></li>
+<li><a href="#" data-kilit="1">5. Veri Odaklı Testler</a></li>
+<li><a href="#" data-kilit="1">6. Kod Kapsamı ve CI</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Testten Doğan Tasarım</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Performans ve Optimizasyon</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Önce Ölç, Sonra Değiştir</a></li>
+<li><a href="#" data-kilit="1">2. Yedi İyileştirme</a></li>
+<li><a href="#" data-kilit="1">3. Bellek Ölçümü</a></li>
+<li><a href="#" data-kilit="1">4. Profilleyici: Nerede Yavaş?</a></li>
+<li><a href="#" data-kilit="1">5. Disk ve Ağ Maliyeti</a></li>
+<li><a href="#" data-kilit="1">6. Erken Optimizasyon Tuzağı</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: 40 Dakikadan 40 Saniyeye</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Bulut Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Bulut Kabuğu Neden Farklı?</a></li>
+<li><a href="#" data-kilit="1">2. Kurulum ve Kimlik Doğrulama</a></li>
+<li><a href="#" data-kilit="1">3. Kaynak Grupları ve Sanal Makineler</a></li>
+<li><a href="#" data-kilit="1">4. Etiket Stratejisi ve Maliyet</a></li>
+<li><a href="#" data-kilit="1">5. Microsoft Graph: Kimlik ve M365</a></li>
+<li><a href="#" data-kilit="1">6. Yıkıcı Bulut İşlemleri</a></li>
+<li><a href="#" data-kilit="1">7. Gerçek Vaka: Maliyet Sızıntısı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Dizin Hizmeti ve Kullanıcı Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. AD Modülü ve İlk Sorgular</a></li>
+<li><a href="#" data-kilit="1">2. LDAP Süzgeçleri</a></li>
+<li><a href="#" data-kilit="1">3. Toplu Kullanıcı İşlemleri</a></li>
+<li><a href="#" data-kilit="1">4. Grup Üyeliği Raporu</a></li>
+<li><a href="#" data-kilit="1">5. Yerel Kullanıcılar ve Yetim Hesaplar</a></li>
+<li><a href="#" data-kilit="1">6. Gerçek Vaka: Ayrılan Çalışan Denetimi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Zamanlanmış Görevler ve Otomasyon</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden Görev Zamanlayıcı?</a></li>
+<li><a href="#" data-kilit="1">2. Görev Oluşturma</a></li>
+<li><a href="#" data-kilit="1">3. Kimlik Seçimi</a></li>
+<li><a href="#" data-kilit="1">4. Teşhis: Görev Neden Çalışmıyor?</a></li>
+<li><a href="#" data-kilit="1">5. Görev Envanteri</a></li>
+<li><a href="#" data-kilit="1">6. Gerçek Vaka: Sessiz Görev</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Hata Ayıklama</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Üç Hata Sınıfı</a></li>
+<li><a href="#" data-kilit="1">2. Kesme Noktası</a></li>
+<li><a href="#" data-kilit="1">3. Değişken İzleme</a></li>
+<li><a href="#" data-kilit="1">4. Sessiz Boş Sonuç</a></li>
+<li><a href="#" data-kilit="1">5. Çağrı Yığını ve Adım Adım Vaka</a></li>
+<li><a href="#" data-kilit="1">6. Hata Ayıklama Alışkanlıkları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kod Kalitesi ve Statik Analiz</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Statik Analiz Nedir?</a></li>
+<li><a href="#" data-kilit="1">2. Kural Kategorileri</a></li>
+<li><a href="#" data-kilit="1">3. Kurumsal Kural Seti</a></li>
+<li><a href="#" data-kilit="1">4. Biçimlendirme ve Okunurluk</a></li>
+<li><a href="#" data-kilit="1">5. Kod İncelemesinde Yedi İşaret</a></li>
+<li><a href="#" data-kilit="1">6. CI Hattına Bağlamak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Sık Sorulan Sorular ve Yanlış İnanışlar</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sürüm ve Kurulum</a></li>
+<li><a href="#" data-kilit="1">2. Yürütme İlkesi ve Güvenlik</a></li>
+<li><a href="#" data-kilit="1">3. Boru Hattı ve Değişkenler</a></li>
+<li><a href="#" data-kilit="1">4. Çıktı ve Biçimlendirme</a></li>
+<li><a href="#" data-kilit="1">5. Uzak Yönetim ve Otomasyon</a></li>
+<li><a href="#" data-kilit="1">6. Yaygın Yanlış İnanışlar</a></li>
+<li><a href="#" data-kilit="1">7. Öğrenme Yolu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Hızlı Başvuru</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Keşif ve Yardım</a></li>
+<li><a href="#" data-kilit="1">2. Boru Hattı ve Biçimlendirme</a></li>
+<li><a href="#" data-kilit="1">3. Dosya ve Sistem</a></li>
+<li><a href="#" data-kilit="1">4. Operatörler</a></li>
+<li><a href="#" data-kilit="1">5. Sözdizimi Kalıpları</a></li>
+<li><a href="#" data-kilit="1">6. Çıkış Kodları ve Hata Kategorileri</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kapanış Projesi: Uçtan Uca Otomasyon</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Gereksinim: Ne İsteniyor?</a></li>
+<li><a href="#" data-kilit="1">2. Modül Yapısı</a></li>
+<li><a href="#" data-kilit="1">3. Toplama Fonksiyonu</a></li>
+<li><a href="#" data-kilit="1">4. Rapor ve E-posta</a></li>
+<li><a href="#" data-kilit="1">5. Test ve CI</a></li>
+<li><a href="#" data-kilit="1">6. Dağıtım ve Geri Alma</a></li>
+<li><a href="#" data-kilit="1">7. İzleme ve Bakım</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows PowerShell 5.1 ve 7 Karşılaştırması</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Temel Farklar</a></li>
+<li><a href="#" data-kilit="1">2. Yalnız 7&#x27;de Olan Özellikler</a></li>
+<li><a href="#" data-kilit="1">3. Yalnız 5.1&#x27;de Çalışanlar</a></li>
+<li><a href="#" data-kilit="1">4. Davranış Farkları</a></li>
+<li><a href="#" data-kilit="1">5. Ortak Kod Yazmak</a></li>
+<li><a href="#" data-kilit="1">6. Geçiş Planı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Klavye Kısayolları ve Günlük İpuçları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Metin Düzenleme Kısayolları</a></li>
+<li><a href="#" data-kilit="1">2. Geçmiş ve Tamamlama</a></li>
+<li><a href="#" data-kilit="1">3. PSReadLine Ayarları</a></li>
+<li><a href="#" data-kilit="1">4. Windows Terminal</a></li>
+<li><a href="#" data-kilit="1">5. On Alışkanlık</a></li>
+<li><a href="#" data-kilit="1">6. Konsol Ayarları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Alıştırmalar ve Çözümler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Temel Komutlar (1-8)</a></li>
+<li><a href="#" data-kilit="1">2. Değişken, Döngü, Fonksiyon (9-16)</a></li>
+<li><a href="#" data-kilit="1">3. Hata, Dosya, Biçim (17-23)</a></li>
+<li><a href="#" data-kilit="1">4. Otomasyon ve Güvenlik (24-30)</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows Update ve Yazılım Dağıtımı</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Güncelleme Kaynakları</a></li>
+<li><a href="#" data-kilit="1">2. Yamaları Sorgulamak</a></li>
+<li><a href="#" data-kilit="1">3. Toplu Kurulum</a></li>
+<li><a href="#" data-kilit="1">4. Yeniden Başlatma Yönetimi</a></li>
+<li><a href="#" data-kilit="1">5. Yazılım Kurulumu: MSI ve Sessiz Anahtarlar</a></li>
+<li><a href="#" data-kilit="1">6. winget ve MSIX</a></li>
+<li><a href="#" data-kilit="1">7. Envanter: Ne Kurulu?</a></li>
+<li><a href="#" data-kilit="1">8. Geri Alma ve Kanıt</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">REST API ve Web Servisleri</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İlk İstek</a></li>
+<li><a href="#" data-kilit="1">2. Kimlik Doğrulama</a></li>
+<li><a href="#" data-kilit="1">3. Sorgu Parametreleri ve Gövde</a></li>
+<li><a href="#" data-kilit="1">4. Sayfalama</a></li>
+<li><a href="#" data-kilit="1">5. Hata Yönetimi</a></li>
+<li><a href="#" data-kilit="1">6. Form ve Dosya Gönderimi</a></li>
+<li><a href="#" data-kilit="1">7. Sonuçları Önbelleğe Alma</a></li>
+<li><a href="#" data-kilit="1">8. Gerçek Bir Akış: Envanteri Merkeze Göndermek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Günlükleme, Denetim ve Uyumluluk</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Günlük Düzeyleri</a></li>
+<li><a href="#" data-kilit="1">2. Yapılandırılmış Günlük</a></li>
+<li><a href="#" data-kilit="1">3. Olay Günlüğüne Yazmak</a></li>
+<li><a href="#" data-kilit="1">4. Denetim İlkeleri</a></li>
+<li><a href="#" data-kilit="1">5. Betik Blok Günlüğü</a></li>
+<li><a href="#" data-kilit="1">6. Günlük Döndürme ve Saklama</a></li>
+<li><a href="#" data-kilit="1">7. Denetim İzi ve Uyumluluk</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Darboğaz Analizi ve Ölçüm</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Ölçmeden Önce</a></li>
+<li><a href="#" data-kilit="1">2. Boru Hattının Maliyeti</a></li>
+<li><a href="#" data-kilit="1">3. Yedi Yaygın Yavaşlık Nedeni</a></li>
+<li><a href="#" data-kilit="1">4. Bellek ve Akış</a></li>
+<li><a href="#" data-kilit="1">5. Paralellik</a></li>
+<li><a href="#" data-kilit="1">6. Sayaçlarla Dış Etkeni Görmek</a></li>
+<li><a href="#" data-kilit="1">7. Optimizasyonun Getirisini Ölçmek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kod İncelemesi ve Yeniden Düzenleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İnceleme Neye Bakar?</a></li>
+<li><a href="#" data-kilit="1">2. Sorumluluklara Ayırmak</a></li>
+<li><a href="#" data-kilit="1">3. Tekrarı Kaldırmak</a></li>
+<li><a href="#" data-kilit="1">4. Sihirli Sayı ve Metinler</a></li>
+<li><a href="#" data-kilit="1">5. Adlandırma ve Yorum</a></li>
+<li><a href="#" data-kilit="1">6. Yeniden Düzenlemeyi Güvenle Yapmak</a></li>
+<li><a href="#" data-kilit="1">7. Teslim ve Devir</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kapanış: Son Sorular ve Terimler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kurulum ve Sürüm</a></li>
+<li><a href="#" data-kilit="1">2. Yürütme İlkesi ve İzinler</a></li>
+<li><a href="#" data-kilit="1">3. Boru Hattı ve Nesneler</a></li>
+<li><a href="#" data-kilit="1">4. Hata ve Çıktı</a></li>
+<li><a href="#" data-kilit="1">5. Performans ve Güvenlik</a></li>
+<li><a href="#" data-kilit="1">6. Öğrenme Yolu</a></li>
+<li><a href="#" data-kilit="1">7. Kısa Terim Sözlüğü</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>PowerShell Kullanımı</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../icindekiler.html">İçindekiler</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

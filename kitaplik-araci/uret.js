@@ -231,6 +231,9 @@ function kopyala() {
       filter(src) {
         const rel = path.relative(kaynak, src).replace(/\\/g, "/");
         if (rel === "indir" || rel.startsWith("indir/")) return false;
+        // Kitap klasöründeki üretim betikleri ve derlenmiş dosyalar siteye taşınmaz.
+        if (rel.split("/").includes("__pycache__")) return false;
+        if (/\.(py|pyc)$/i.test(src)) return false;
         const m = rel.match(/bolum_(\d+)\.html$/);
         if (m && Number(m[1]) > ucretsiz) return false;
         return true;
@@ -755,6 +758,7 @@ const FILTRE = {
   office_programlari_kullanimi: "Type 4",
   ileri_excel_kullanimi: "Type 4",
   komut_istemi_kullanimi: "Type 4",
+  powershell_kullanimi: "Type 4",
   bilgisayar_kullanimi: "Type 4",
   windows_11_kullanimi: "Type 4",
   grafik_tasarimi: "Type 5",
