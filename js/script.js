@@ -232,41 +232,12 @@
     });
 
     // Page loader & Page transition
-    // Ön yükleyici kaldırıldı: sayfa doğrudan görünür. Geçiş animasyonu,
-    // navbar yüksekliği ve hash kaydırma için pageTransition yine çalışır.
-    if (!isNoviBuilder && typeof pageTransition === "function") {
-      pageTransition({
-        target: document.querySelector(".page"),
-        delay: 100,
-        duration: 500,
-        classIn: "fadeIn",
-        classOut: "fadeOut",
-        classActive: "animated",
-        conditions: function (event, link) {
-          return (
-            !/(\#|callto:|tel:|mailto:|:\/\/)/.test(link) &&
-            !event.currentTarget.hasAttribute("data-lightgallery") &&
-            !event.currentTarget.hasAttribute("data-article-modal") &&
-            event.currentTarget.getAttribute("target") !== "_blank"
-          );
-        },
-        onTransitionStart: function (options) {
-          setTimeout(function () {
-            plugins.preloader.removeClass("loaded");
-          }, options.duration * 0.75);
-        },
-        onReady: function () {
-          plugins.preloader.addClass("loaded");
-          windowReady = true;
-          $(".rd-navbar-wrap").css("height", "auto");
-          alignToHashTarget(false);
-        }
-      });
-
-      setTimeout(function () {
-        if (!windowReady && !isNoviBuilder) plugins.preloader.addClass("loaded");
-      }, 2000);
-    }
+    // Ön yükleyici ve sayfa geçiş animasyonu kaldırıldı: geçiş, animasyon
+    // olayına bağlı olduğu için bazı tarayıcılarda tıklanan sayfa hiç
+    // açılmıyordu. Artık bağlantılar doğrudan açılır.
+    windowReady = true;
+    $(".rd-navbar-wrap").css("height", "auto");
+    alignToHashTarget(false);
 
     function getSwiperHeight(object, attr) {
       var val = object.attr("data-" + attr),
