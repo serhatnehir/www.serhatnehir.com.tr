@@ -1457,6 +1457,20 @@ function surumDamgala() {
   console.log("Sürüm damgası:", damga, "| güncellenen sayfa:", sayi);
 }
 
+// ---------------- Kök sayfalarda CSS/JS sürüm damgası ----------------
+// Ana sayfa ve makale sayfaları style.css/script.js dosyalarını sürümsüz
+// çağırıyordu; tarayıcı bir kez indirdiği eski dosyayı aylarca kullanabiliyordu.
+function kokSayfaDamgala() {
+  const betik = path.join(SITE, "kitaplik-araci", "surum-damgala.js");
+  if (!fs.existsSync(betik)) return;
+  const r = childProcess.spawnSync(process.execPath, [betik], {
+    cwd: SITE,
+    encoding: "utf8",
+    windowsHide: true
+  });
+  if (r.status === 0 && r.stdout) console.log(r.stdout.trim());
+}
+
 // ---------------- Kapak görsellerini küçült ----------------
 // Kaynaktaki yüksek çözünürlüklü kapaklar siteye olduğu gibi kopyalanınca
 // ana sayfa gereksiz yere ağırlaşıyordu. Python + Pillow varsa kapaklar
@@ -1502,6 +1516,7 @@ portalBaglantilariDuzelt();
 ikonlariEkle();
 sitemapGuncelle();
 surumDamgala();
+kokSayfaDamgala();
 kapaklariDaralt();
 
 console.log("Bitti. Hedef:", DEST);
