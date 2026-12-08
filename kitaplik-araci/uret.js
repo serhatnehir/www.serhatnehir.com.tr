@@ -1,6 +1,7 @@
 /* Kitaplık kopyalama + önizleme/satın alma üretimi */
 const fs = require("fs");
 const path = require("path");
+const childProcess = require("child_process");
 
 const SRC = "C:/book/kitaplik";
 const SITE = "C:/dev/www.serhatnehir.com.tr";
@@ -1456,6 +1457,26 @@ function surumDamgala() {
   console.log("Sürüm damgası:", damga, "| güncellenen sayfa:", sayi);
 }
 
+// ---------------- Kapak görsellerini küçült ----------------
+// Kaynaktaki yüksek çözünürlüklü kapaklar siteye olduğu gibi kopyalanınca
+// ana sayfa gereksiz yere ağırlaşıyordu. Python + Pillow varsa kapaklar
+// 640 px genişliğe indirilir; yoksa üretim sessizce devam eder.
+function kapaklariDaralt() {
+  const betik = path.join(SITE, "kitaplik-araci", "gorsel-daralt.py");
+  if (!fs.existsSync(betik)) return;
+  const r = childProcess.spawnSync("python", [betik], {
+    cwd: SITE,
+    encoding: "utf8",
+    windowsHide: true
+  });
+  if (r.error || r.status !== 0) {
+    console.warn("Kapak daraltma atlandı (Python/Pillow yok olabilir).");
+    return;
+  }
+  const satir = (r.stdout || "").trim().split("\n").filter(Boolean).pop();
+  if (satir) console.log(satir.trim());
+}
+
 // ---------------- Çalıştır ----------------
 temizle();
 kopyala();
@@ -1481,5 +1502,6 @@ portalBaglantilariDuzelt();
 ikonlariEkle();
 sitemapGuncelle();
 surumDamgala();
+kapaklariDaralt();
 
 console.log("Bitti. Hedef:", DEST);

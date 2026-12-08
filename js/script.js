@@ -232,7 +232,9 @@
     });
 
     // Page loader & Page transition
-    if (plugins.preloader.length && !isNoviBuilder && typeof pageTransition === "function") {
+    // Ön yükleyici kaldırıldı: sayfa doğrudan görünür. Geçiş animasyonu,
+    // navbar yüksekliği ve hash kaydırma için pageTransition yine çalışır.
+    if (!isNoviBuilder && typeof pageTransition === "function") {
       pageTransition({
         target: document.querySelector(".page"),
         delay: 100,
