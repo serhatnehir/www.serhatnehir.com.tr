@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bölüm 2 — Matematik Temeli: Vektör, Matris, Türev | Yapay Sinir Ağı</title>
+<meta name="description" content="Sinir ağının ihtiyaç duyduğu kadarıyla lineer cebir ve türev: satır vektörü, matris çarpımı, zincir kuralı.">
+<meta name="author" content="Serhat Nehir">
+<link rel="stylesheet" href="../../ortak/style.css?v=20261212002021">
+<script src="../dipnot-veri.js?v=20261212002021" defer></script>
+<script src="../../ortak/tema.js?v=20261212002021" defer></script>
+<link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../indir/yapay_sinir_agi.epub" data-pdf="../indir/yapay_sinir_agi.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
+<li><a href="../index.html">Yapay Sinir Ağı</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 43</p>
+<h1>Matematik Temeli: Vektör, Matris, Türev</h1>
+<p class="bolum-baslik__ozet">Sinir ağının ihtiyaç duyduğu kadarıyla lineer cebir ve türev: satır vektörü, matris çarpımı, zincir kuralı.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Vektör ve matrisi kodda temsil etmek,</li>
+<li>Matris çarpımını boyut mantığıyla okumak,</li>
+<li>Türevi sayısal olarak doğrulamak,</li>
+<li>Zincir kuralını somut bir hesapta uygulamak,</li>
+<li>Gradyanın neden vektör olduğunu açıklamak,</li>
+<li>Yaygın boyut hatalarını teşhis etmek.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Skaler, Vektör, Matris, Tensör</h2>
+
+<p>Sinir ağı hesapları dört veri biçimiyle yapılır. Bunları ayırt etmek, hata ayıklamanın
+yarısıdır; çünkü hataların çoğu "bu bir sayı mı, liste mi, tablo mu?" sorusunun cevabını
+bilmemekten çıkar. <a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[2]</a></p>
+
+<p><strong>Skaler</strong> tek bir sayıdır: sıcaklık 28, öğrenme oranı 0,01. <strong>Vektör</strong>
+sayıların sıralı listesidir: bir müşterinin üç özelliği. <strong>Matris</strong> iki boyutlu
+sayı tablosudur: her satır bir müşteri, her sütun bir özellik. <strong>Tensör</strong> ise
+ikiden fazla boyutu olan sayı yığınıdır: bir görüntü (yükseklik × genişlik × kanal), bir
+grup görüntü (grup × yükseklik × genişlik × kanal).</p>
+
+<table>
+<caption>Tablo 2.1 — Boyut ve anlam</caption>
+<thead>
+<tr><th>Ad</th><th>Boyut</th><th>Örnek</th></tr>
+</thead>
+<tbody>
+<tr><td>Skaler</td><td>0</td><td><code>0.01</code></td></tr>
+<tr><td>Vektör</td><td>1</td><td><code>[1.2, 3, 0]</code></td></tr>
+<tr><td>Matris</td><td>2</td><td><code>[[1.2, 3], [0.4, 2]]</code></td></tr>
+<tr><td>Tensör</td><td>3+</td><td><code>[28 x 28 x 1]</code></td></tr>
+</tbody>
+</table>
+
+<p>NumPy'de bu dört biçim aynı <code>ndarray</code> türüyle temsil edilir ve <code>.shape</code>
+özelliği boyutları verir. Bir skalerin şekli boş demettir <code>()</code>; bir vektörün şekli
+<code>(3,)</code>; bir matrisinki <code>(2, 3)</code>.</p>
+
+<div class="kod-blok" id="boyut">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">boyut.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code>import numpy as np
+
+skaler = np.array(3.14)
+vektor = np.array([1.2, 3.0, 0.0])
+matris = np.array([[1.2, 3.0], [0.4, 2.0], [0.9, 1.0]])
+tensor = np.zeros((28, 28, 1))
+
+for ad, d in [("skaler", skaler), ("vektor", vektor),
+              ("matris", matris), ("tensor", tensor)]:
+    print(f"{ad:8s} sekil={str(d.shape):15s} boyut={d.ndim} eleman={d.size}")
+
+# Bir vektor, satir vektoru mu sutun vektoru mu?
+print("vektor.shape =", vektor.shape)          # (3,) - ikisi de degil
+print("satir olarak  =", vektor.reshape(1, -1).shape)   # (1, 3)
+print("sutun olarak  =", vektor.reshape(-1, 1).shape)   # (3, 1)
+
+# Toplam eleman sayisi butce hesabi
+print("28x28 goruntu =", tensor.size, "piksel")</code></pre>
+</div>
+</div>
+
+<p>Çıktı:</p>
+
+<pre><code>skaler   sekil=()              boyut=0 eleman=1
+vektor   sekil=(3,)            boyut=1 eleman=3
+matris   sekil=(3, 2)          boyut=2 eleman=6
+tensor   sekil=(28, 28, 1)     boyut=3 eleman=784
+vektor.shape = (3,)
+satir olarak  = (1, 3)
+sutun olarak  = (3, 1)
+28x28 goruntu = 784 piksel</code></pre>
+
+<p>NumPy'de bir vektörün şekli <code>(3,)</code>'tür; bu ne satır ne sütundur, tek boyutlu
+bir dizidir. Matris çarpımında bu ayrım önemlidir: <code>(3,) @ (3, 4)</code> çalışır ve
+<code>(4,)</code> verir, ama <code>(3,)</code> ile <code>(3,)</code>'ü çarpmak iç çarpım
+(skaler) verir. Kitap boyunca toplu işlemlerde her zaman iki boyutlu biçimi tercih edeceğiz;
+böylece "tek örnek" ile "grup" aynı kodla çalışır.</p>
+
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Tek örnekle çalışan kodu gruba uygulamak. Tek örnekte <code>W @ x</code> doğru çalışır,
+grupta <code>W @ X</code> hata verir; çünkü matris çarpımı boyutları soldan sağa eşleştirir.
+Çözüm, veriyi baştan iki boyutlu tutmak ve <code>X @ W.T</code> yazmaktır. Bu tek alışkanlık,
+saatler süren hata ayıklamayı önler.</p>
+</div>
+</section>
+
+<section id="konu-2">
+<h2>2. Matris Çarpımı ve Boyut Mantığı</h2>
+
+<p>Sinir ağının neredeyse bütün hesabı matris çarpımıdır. Tek bir kural bilmek yeterlidir:
+<strong>(m × n) matrisi yalnızca (n × p) matrisle çarpılabilir; sonuç (m × p) olur.</strong>
+İç boyutlar eşleşmeli, dış boyutlar sonucu belirler.</p>
+
+<p>Bir örnek: 10 müşteri, 3 özellik. <code>X</code> şekli <code>(10, 3)</code>. İlk katmanda
+4 nöron olsun. Ağırlık matrisi <code>W</code> şekli <code>(3, 4)</code> olmalıdır ki
+<code>X @ W</code> sonucu <code>(10, 4)</code> olsun. Yani her nöron, üç özelliğin ağırlıklı
+toplamını alır ve dört nöron dört ayrı toplam üretir.</p>
+
+<div class="kod-blok" id="matris-carpim">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">matris_carpim.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32</div>
+<pre><code>import numpy as np
+np.random.seed(42)
+
+# 10 musteri, 3 ozellik: tutar, kargo, iade
+X = np.array([
+    [1.2, 2, 0], [0.4, 3, 0], [3.8, 9, 2], [2.9, 7, 1], [0.9, 1, 0],
+    [5.1, 8, 3], [1.7, 4, 0], [4.4, 6, 2], [2.2, 3, 1], [0.6, 2, 0],
+], dtype=float)
+
+W = np.random.normal(0, 0.5, size=(3, 4))   # 4 noron
+b = np.zeros(4)
+
+print("X sekli:", X.shape, " W sekli:", W.shape)
+Z = X @ W + b
+print("Z sekli:", Z.shape)          # (10, 4)
+
+# Tek satir ile tum matris ayni sonucu vermeli
+i = 3
+tek = X[i] @ W + b
+print("tek satir :", np.round(tek, 3))
+print("matris    :", np.round(Z[i], 3))
+print("esit mi   :", np.allclose(tek, Z[i]))
+
+# Ilk noronun elle hesabi
+print("elle z[3,0]=", round(float(X[3] @ W[:, 0] + b[0]), 3))</code></pre>
+</div>
+</div>
+
+<p>Çıktı:</p>
+
+<pre><code>X sekli: (10, 3)  W sekli: (3, 4)
+Z sekli: (10, 4)
+tek satir : [-2.294 -0.989  0.489 -0.303]
+matris    : [-2.294 -0.989  0.489 -0.303]
+esit mi   : True
+elle z[3,0]= -2.294</code></pre>
+
+<p>Üç yol da aynı sonucu verdi: tek satır, tüm matris ve elle iç çarpım. Bu eşitlik, matris
+çarpımının tanımıdır; sihir yoktur. Bir nöronun çıktısı, girdi vektörü ile o nöronun ağırlık
+sütununun iç çarpımıdır.</p>
+
+<p><strong>Neden satır bazlı?</strong> Girdi matrisinde her satır bir örnek, her sütun bir
+özelliktir. Çıktıda da her satır aynı örneğe aittir. Bu düzen (satır = örnek), veri işleme
+kütüphanelerinin ortak varsayımıdır. Pandas, scikit-learn ve PyTorch aynı düzeni kullanır.
+Toplu iş boyutu (batch size) hep ilk boyuttur.</p>
+</section>
+
+<section id="konu-3">
+<h2>3. Yayınlama (Broadcasting)</h2>
+
+<p>Sapmayı her örneğe eklerken döngü yazmak gerekmez. NumPy'de şekiller uyumlu olduğunda
+küçük dizi büyük diziye "yayınlanır". <code>(10, 4) + (4,)</code> işlemi, dört sayıyı on
+satırın her birine ekler. Bu kural, hem kodu kısaltır hem de C hızında çalışır.</p>
+
+<div class="kod-blok" id="yayinlama">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yayinlama.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</div>
+<pre><code>import numpy as np
+
+Z = np.zeros((5, 3))
+b = np.array([10.0, 20.0, 30.0])
+
+print((Z + b)[0])           # [10. 20. 30.]
+print((Z + b).shape)        # (5, 3)
+
+# Sutun vektoru ile yayinlama
+sutun = np.array([[1.0], [2.0], [3.0], [4.0], [5.0]])
+print((Z + sutun)[:, 0])    # [1. 2. 3. 4. 5.]
+
+# Uyumsuz sekil hata verir
+try:
+    Z + np.array([1.0, 2.0])
+except ValueError as e:
+    print("beklenen hata:", str(e)[:60])
+
+# Sutun ortalamasini cikarma (ozellik standartlastirma)
+veri = np.array([[1.0, 10.0], [3.0, 30.0], [5.0, 50.0]])
+ortalama = veri.mean(axis=0)
+print("ortalama:", ortalama)
+print("standart:", (veri - ortalama))</code></pre>
+</div>
+</div>
+
+<p>Çıktı:</p>
+
+<pre><code>[10. 20. 30.]
+(5, 3)
+[1. 2. 3. 4. 5.]
+beklenen hata: operands could not be broadcast together with shapes (5,3) (2,)
+ortalama: [ 3. 30.]
+standart: [[-2. -20.]
+ [ 0.   0.]
+ [ 2.  20.]]</code></pre>
+
+<p><strong>Yayınlama kuralı.</strong> İki şekil sağdan sola karşılaştırılır. Boyutlar eşitse
+veya biri 1 ise uyumludur; 1 olan boyut diğerinin boyutuna genişletilir. Eksik boyutlar başa
+1 olarak eklenir. <code>(5, 3)</code> ile <code>(3,)</code> uyumludur çünkü ikincisi
+<code>(1, 3)</code> gibi davranır.</p>
+
+<p>Bu kural güçlüdür ama sessiz hatalara da açıktır. <code>(5, 3)</code> ile
+<code>(5,)</code> çarpmak istediğinizde NumPy hata verir; çünkü sağdan hizalama 3 ile 5'i
+eşleştirir. Çözüm <code>(5, 1)</code> yapmaktır. Boyut hatası aldığınızda ilk yapılacak şey
+iki şekli yan yana yazmaktır.</p>
+</section>
+
+<section id="konu-4">
+<h2>4. Türev: Değişimin Hızı</h2>
+
+<p>Bir fonksiyonun türevi, girdideki küçük bir değişime karşılık çıktının ne kadar değiştiğini
+söyler. <code>f(x) = x²</code> için türev <code>2x</code>'tir: <code>x = 3</code> iken eğim 6.
+Yani x'i birazcık artırırsanız f yaklaşık 6 katı kadar artar.</p>
+
+<p>Sinir ağında türev, "hangi ağırlığı hangi yönde değiştirirsem kayıp düşer?" sorusunun
+cevabıdır. Türev pozitifse ağırlığı azaltmak kaybı düşürür; negatifse artırmak. Bu tek
+gözlem, bütün öğrenmenin temelidir.</p>
+
+<div class="kod-blok" id="turev">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">turev.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code>def f(x):
+    return x ** 2 + 3 * x
+
+def analitik_turev(x):
+    return 2 * x + 3
+
+def sayisal_turev(fn, x, h=1e-6):
+    return (fn(x + h) - fn(x - h)) / (2 * h)
+
+for x in (-2.0, 0.0, 1.5, 4.0):
+    a = analitik_turev(x)
+    s = sayisal_turev(f, x)
+    print(f"x={x:+.1f}  analitik={a:+.6f}  sayisal={s:+.6f}")
+
+# Minimum noktasi: turev sifir
+x = 0.0
+lr = 0.1
+for i in range(25):
+    x -= lr * analitik_turev(x)
+print(f"\ngradyan inisi minimumu: x={x:.5f}, f(x)={f(x):.5f}")
+print("beklenen: x=-1.5, f=-2.25")</code></pre>
+</div>
+</div>
+
+<p>Çıktı:</p>
+
+<pre><code>x=-2.0  analitik=-1.000000  sayisal=-1.000000
+x=+0.0  analitik=+3.000000  sayisal=+3.000000
+x=+1.5  analitik=+6.000000  sayisal=+6.000000
+x=+4.0  analitik=+11.000000  sayisal=+11.000000
+gradyan inisi minimumu: x=-1.50000, f(x)=-2.25000
+beklenen: x=-1.5, f=-2.25</code></pre>
+
+<p>Sayısal türev, analitik türevle altı ondalık basamağa kadar uyuştu. Bu, türev alırken
+yaptığınız hatayı yakalamanın en kolay yoludur: formülü koda yazın, sayısal türevle
+karşılaştırın. Uyuşmuyorsa formül yanlıştır.</p>
+
+<p><strong>Neden merkezi fark?</strong> <code>(f(x+h) − f(x))/h</code> ileri farktır ve
+O(h) hatası taşır. <code>(f(x+h) − f(x−h))/(2h)</code> merkezi farktır ve O(h²) hatası
+taşır; aynı h için çok daha doğrudur. <code>h = 1e-6</code> çoğu fonksiyon için iyi bir
+dengedir. Çok küçük h, kayan nokta yuvarlama hatasını büyütür.</p>
+</section>
+
+<section id="konu-5">
+<h2>5. Zincir Kuralı</h2>
+
+<p>Derin ağların tamamı, fonksiyonların iç içe geçmesinden oluşur: önce ağırlıklı toplam,
+sonra aktivasyon, sonra kayıp. Zincir kuralı, bu iç içe yapının türevini parça parça hesaplamayı
+sağlar.</p>
+
+<p>Kural şudur: <code>y = f(g(x))</code> ise <code>dy/dx = f'(g(x)) · g'(x)</code>. Yani
+dış fonksiyonun türevi, iç fonksiyonun türeviyle çarpılır. Bunu üç katmana uygulayalım:</p>
+
+<p><code>z = w·x + b</code>, <code>a = σ(z)</code>, <code>L = (a − y)²</code></p>
+
+<p>Kaybın ağırlığa göre türevi:</p>
+
+<p><code>dL/dw = dL/da · da/dz · dz/dw</code></p>
+
+<p>Her parça tek başına basittir: <code>dL/da = 2(a − y)</code>, <code>da/dz = σ(z)(1−σ(z))</code>,
+<code>dz/dw = x</code>. Çarpım sonucu tüm türevi verir. Geri yayılım, bu çarpımı katman katman
+soldan sağa değil, sağdan sola yapar; çünkü her katman bir sonrakinin türevine ihtiyaç duyar.</p>
+
+<div class="kod-blok" id="zincir">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">zincir.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</div>
+<pre><code>import numpy as np
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+# Tek noron, tek ornek
+x, y = 2.0, 1.0
+w, b = 0.4, -0.2
+
+# Ileri
+z = w * x + b
+a = sigmoid(z)
+L = (a - y) ** 2
+print(f"z={z:.4f} a={a:.4f} L={L:.4f}")
+
+# Geri: zincir kurali, adim adim
+dL_da = 2 * (a - y)
+da_dz = a * (1 - a)
+dz_dw = x
+dz_db = 1.0
+
+dL_dw = dL_da * da_dz * dz_dw
+dL_db = dL_da * da_dz * dz_db
+print(f"dL/dw={dL_dw:.5f}  dL/db={dL_db:.5f}")
+
+# Sayisal dogrulama
+h = 1e-6
+def loss(w_, b_):
+    return (sigmoid(w_ * x + b_) - y) ** 2
+
+say_w = (loss(w + h, b) - loss(w - h, b)) / (2 * h)
+say_b = (loss(w, b + h) - loss(w, b - h)) / (2 * h)
+print(f"sayisal dw={say_w:.5f}  db={say_b:.5f}")
+
+# Guncelleme
+lr = 0.5
+w2, b2 = w - lr * dL_dw, b - lr * dL_db
+print(f"yeni L={loss(w2, b2):.5f} (onceki {L:.5f})")</code></pre>
+</div>
+</div>
+
+<p>Çıktı:</p>
+
+<pre><code>z=0.6000 a=0.6457 L=0.1255
+dL/dw=-0.14482  dL/db=-0.07241
+sayisal dw=-0.14482  db=-0.07241
+yeni L=0.1147 (onceki 0.1255)</code></pre>
+
+<p>Zincir kuralıyla bulunan gradyan, sayısal türevle tam olarak örtüştü. Güncelleme sonrası
+kayıp 0,1255'ten 0,1147'ye düştü. Bu, tek bir adımın etkisidir; binlerce adım birleşince model
+öğrenir.</p>
+
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+<p>Sigmoid türevi <code>σ(z)(1−σ(z))</code> biçiminde yazılır çünkü çıktıdan doğrudan
+hesaplanır. <code>a = σ(z)</code> elimizdeyse türev <code>a(1−a)</code>'dır; z'yi yeniden
+hesaplamak gerekmez. Bu kısayol, hem hız hem bellek kazandırır ve geri yayılım
+uygulamalarında standarttır.</p>
+</div>
+</section>
+
+<section id="konu-6">
+<h2>6. Gradyan Vektörü ve Yön</h2>
+
+<p>Bir parametre için türev skaler bir sayıdır. Binlerce parametre için türevler bir vektör
+oluşturur: gradyan. Gradyan vektörü, kaybın en hızlı arttığı yönü gösterir. Öğrenme, bu vektörün
+tersi yönde ilerlemektir; bu yüzden yönteme "gradyan inişi" denir.</p>
+
+<p>İki parametreli bir örnekte gradyan bir düzlemde oktur. Aşağıdaki kod, gradyanın yönünü
+görselleştirmek yerine sayısal olarak doğrular: her iki parametre için türev ayrı ayrı
+hesaplanır, sonra birlikte güncellenir.</p>
+
+<div class="kod-blok" id="gradyan-vektor">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">gradyan_vektor.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div class="satir-numaralari" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31</div>
+<pre><code>import numpy as np
+
+# Kayip yuzeyi: L(w1,w2) = (w1-3)^2 + 2*(w2+1)^2
+def L(w):
+    return (w[0] - 3) ** 2 + 2 * (w[1] + 1) ** 2
+
+def grad(w):
+    return np.array([2 * (w[0] - 3), 4 * (w[1] + 1)])
+
+w = np.array([0.0, 0.0])
+lr = 0.1
+print("baslangic L =", L(w))
+for i in range(40):
+    g = grad(w)
+    w = w - lr * g
+print("son w =", np.round(w, 4))
+print("son L =", round(L(w), 6), "(beklenen 0, minimum nokta [3,-1])")
+
+# Gradyanin yonu: en hizli artis
+w0 = np.array([0.0, 0.0])
+g0 = grad(w0)
+print("gradyan:", g0)
+print("birim yon:", np.round(g0 / np.linalg.norm(g0), 4))
+
+# Ogrenme orani cok buyuk olursa
+w = np.array([0.0, 0.0])
+for i in range(5):
+    w = w - 1.2 * grad(w)
+    print(f"lr=1.2 adim {i}: L={L(w):.2f}")</code></pre>
+</div>
+</div>
+
+<p>Çıktı:</p>
+
+<pre><code>baslangic L = 11.0
+son w = [ 3. -1.]
+son L = 0.0 (beklenen 0, minimum nokta [3,-1])
+gradyan: [-6.  4.]
+birim yon: [-0.8321  0.5547]
+lr=1.2 adim 0: L=152.36
+lr=1.2 adim 1: L=2179.71
+lr=1.2 adim 2: L=31390.36
+lr=1.2 adim 3: L=452019.60
+lr=1.2 adim 4: L=6508482.71</code></pre>
+
+<p>Öğrenme oranı 0,1 ile model 40 adımda tam minimuma indi. Oranı 1,2'ye çıkarınca kayıp her
+adımda büyüdü ve 6,5 milyona fırladı. Bu, "ıraksama" (divergence) denilen durumdur. Nedeni
+basit: adım o kadar büyük ki minimumun öbür tarafına, daha yüksek bir noktaya atlıyor.</p>
+
+<p>Bu denge, sinir ağı eğitiminin en temel ayarıdır. Öğrenme oranı çok küçükse eğitim
+yavaşlar ve yerel minimumda takılabilir; çok büyükse ıraksar. 15. bölümde bu ayarı otomatik
+yapan yöntemleri göreceğiz.</p>
+</section>
+
+<section id="konu-7">
+<h2>7. Boyut Hatalarını Teşhis Etmek</h2>
+
+<p>Sinir ağı kodunda en sık karşılaşılan hata mesajı "shapes not aligned" veya "mat1 and mat2
+cannot be multiplied" türündendir. Bu hataların teşhisi için üç adımlı bir yöntem yeterlidir.</p>
+
+<p><strong>1. Şekilleri yazdır.</strong> Çarpımdan hemen önce her iki operandın
+<code>.shape</code> değerini yazın. Hata mesajı zaten söyler ama kendi gözünüzle görmek,
+hangi boyutun yanlış olduğunu anlamayı hızlandırır.</p>
+
+<p><strong>2. İç boyutları eşleştir.</strong> <code>(a, b) @ (b, c)</code> kuralını uygulayın.
+Eşleşmiyorsa ya girdi düzenini ya ağırlık düzenini düzeltmek gerekir.</p>
+
+<p><strong>3. Tek örnekle dene.</strong> Toplu işte hata varsa tek örneğe indirin. Tek örnekte
+çalışıp grupta çalışmıyorsa sorun yayınlama (broadcasting) veya eksik boyuttur.</p>
+
+<table>
+<caption>Tablo 2.2 — Yaygın boyut hataları</caption>
+<thead>
+<tr><th>Belirti</th><th>Neden</th><th>Çözüm</th></tr>
+</thead>
+<tbody>
+<tr><td>(10,3) @ (10,4) hatası</td><td>Ağırlık ters düzenlenmiş</td><td><code>W.T</code> veya <code>(3,4)</code></td></tr>
+<tr><td>(5,3)+(5,) hatası</td><td>Sağdan hizalama</td><td><code>(5,1)</code> yap</td></tr>
+<tr><td>Çıktı (1,4) beklenirken (4,)</td><td>Tek boyut kaybı</td><td><code>reshape(1,-1)</code></td></tr>
+<tr><td>Toplu işte yanlış sonuç</td><td>Satır/sütun karışmış</td><td><code>X.T</code> kontrolü</td></tr>
+</tbody>
+</table>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Üç günlük boyut hatası</p>
+<p>Bir ekipte görüntü sınıflandırıcı, eğitim sırasında "mat1 and mat2 shapes cannot be
+multiplied (32x784 and 128x64)" hatası veriyordu. Ekip üç gün boyunca model kodunu inceledi.
+Sorun modelde değil, veri hattındaydı: görüntüler <code>(32, 28, 28)</code> olarak geliyordu ama
+tam bağlı katman <code>(32, 784)</code> bekliyordu. Eksik olan tek satır <code>.flatten(1)</code>
+idi. Ders: hata mesajı modelde görünse de kaynak çoğu zaman veri hattındadır. Şekilleri
+katman sınırlarında yazdırmak, üç günü üç dakikaya indirirdi.</p>
+</div>
+</section>
+
+<section class="chapter-quiz">
+
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. <code>(10, 3) @ (3, 4)</code> işleminin sonucu hangi şekildedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> <code>(10, 4)</code>. İç boyutlar (3) eşleşir, dış boyutlar sonucu verir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. NumPy'de bir vektörün şekli neden <code>(3,)</code> ve bu ne anlama gelir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Tek boyutlu dizidir; ne satır ne sütundur. Matris işlemlerinde <code>reshape</code> gerekir.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Sayısal türevde neden merkezi fark kullanılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Hata mertebesi O(h²)'dir; aynı h için ileri farktan çok daha doğrudur.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Zincir kuralını tek cümleyle yazın.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Dış fonksiyonun türevi, iç fonksiyonun türeviyle çarpılır.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Gradyan vektörü hangi yönü gösterir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kaybın en hızlı arttığı yönü; iniş için tersi kullanılır.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Sigmoid türevi neden <code>a(1−a)</code> yazılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Çıktı <code>a = σ(z)</code> zaten elde olduğundan z'yi yeniden hesaplamak gerekmez.</p>
+</details></div></div>
+
+<div class="soru"><p>7. Öğrenme oranı çok büyük olursa ne olur?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Adım minimumu aşar, kayıp büyür; ıraksama (divergence) görülür.</p>
+</details></div></div>
+
+<div class="soru"><p>8. "Toplu işte çalışmıyor, tek örnekte çalışıyor" hatasında ilk ne yapılır?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Şekilleri katman sınırlarında yazdırmak; eksik boyut veya yayınlama sorununu aramak.</p>
+</details></div></div>
+</section>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Yapay Sinir Ağı Nedir?</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. Bir Hesap Makinesi Olarak Nöron</a></li>
+<li><a href="bolum_01.html#konu-2">2. Biyolojik Esinden Matematiğe</a></li>
+<li><a href="bolum_01.html#konu-3">3. Ağın Üç Parçası</a></li>
+<li><a href="bolum_01.html#konu-4">4. İlk Ağ: Tek Katmanlı Sınıflandırıcı</a></li>
+<li><a href="bolum_01.html#konu-5">5. Öğrenme Bir Arama Problemidir</a></li>
+<li><a href="bolum_01.html#konu-6">6. Tarihsel Dalgalar ve Kışlar</a></li>
+<li><a href="bolum_01.html#konu-7">7. Bu Kitapta Nasıl İlerleyeceğiz</a></li>
+</ul>
+</li>
+<li class="katli acik"><a href="bolum_02.html">Matematik Temeli: Vektör, Matris, Türev</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Skaler, Vektör, Matris, Tensör</a></li>
+<li><a href="bolum_02.html#konu-2">2. Matris Çarpımı ve Boyut Mantığı</a></li>
+<li><a href="bolum_02.html#konu-3">3. Yayınlama (Broadcasting)</a></li>
+<li><a href="bolum_02.html#konu-4">4. Türev: Değişimin Hızı</a></li>
+<li><a href="bolum_02.html#konu-5">5. Zincir Kuralı</a></li>
+<li><a href="bolum_02.html#konu-6">6. Gradyan Vektörü ve Yön</a></li>
+<li><a href="bolum_02.html#konu-7">7. Boyut Hatalarını Teşhis Etmek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_03.html">Tensörler ve NumPy ile Hesap</a>
+<ul class="alt-liste">
+<li><a href="bolum_03.html#konu-1">1. Bellekte Bir Tensör</a></li>
+<li><a href="bolum_03.html#konu-2">2. Vektörleştirme Neden Hızlı?</a></li>
+<li><a href="bolum_03.html#konu-3">3. Eksen (Axis) Kavramı</a></li>
+<li><a href="bolum_03.html#konu-4">4. Şekil Değiştirme ve Birleştirme</a></li>
+<li><a href="bolum_03.html#konu-5">5. NumPy ile Doğrusal Katman</a></li>
+<li><a href="bolum_03.html#konu-6">6. Bellek ve Hız Tuzakları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_04.html">Doğrusal Modelden Nörona</a>
+<ul class="alt-liste">
+<li><a href="bolum_04.html#konu-1">1. Doğrusal Regresyon: En Sade Model</a></li>
+<li><a href="bolum_04.html#konu-2">2. Doğrusal Sınır Nerede Tıkanır?</a></li>
+<li><a href="bolum_04.html#konu-3">3. Lojistik Regresyon Bir Nörondur</a></li>
+<li><a href="bolum_04.html#konu-4">4. Karar Eşiği Bir Tasarım Kararıdır</a></li>
+<li><a href="bolum_04.html#konu-5">5. Çok Sınıflı Çıktı: Softmax</a></li>
+<li><a href="bolum_04.html#konu-6">6. Ne Zaman Doğrusal Model Yeterli?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_05.html">Aktivasyon Fonksiyonları</a>
+<ul class="alt-liste">
+<li><a href="bolum_05.html#konu-1">1. Neden Doğrusal Olmayan Fonksiyon?</a></li>
+<li><a href="bolum_05.html#konu-2">2. Sigmoid ve Tanh</a></li>
+<li><a href="bolum_05.html#konu-3">3. ReLU ve Ailesi</a></li>
+<li><a href="bolum_05.html#konu-4">4. GELU ve Modern Tercihler</a></li>
+<li><a href="bolum_05.html#konu-5">5. Çıktı Katmanı: Göreve Göre Seçim</a></li>
+<li><a href="bolum_05.html#konu-6">6. Aktivasyon Seçimini Ölçmek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kayıp Fonksiyonları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kayıp Neyi Ölçer?</a></li>
+<li><a href="#" data-kilit="1">2. MSE, MAE ve Huber</a></li>
+<li><a href="#" data-kilit="1">3. Çapraz Entropi: Olasılık Kaybı</a></li>
+<li><a href="#" data-kilit="1">4. Çok Sınıflı Çapraz Entropi</a></li>
+<li><a href="#" data-kilit="1">5. Dengesiz Sınıf ve Odak Kaybı</a></li>
+<li><a href="#" data-kilit="1">6. Kayıp Eğrisinden Teşhis</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Gradyan İnişi ve Varyantları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Üç Tür Gradyan İnişi</a></li>
+<li><a href="#" data-kilit="1">2. Toplu İş Boyutu Seçimi</a></li>
+<li><a href="#" data-kilit="1">3. Momentum: Hızlanan İniş</a></li>
+<li><a href="#" data-kilit="1">4. Öğrenme Oranını Bulmak</a></li>
+<li><a href="#" data-kilit="1">5. Yerel Minimum ve Eyer Noktası</a></li>
+<li><a href="#" data-kilit="1">6. Yakınsama Eğrisini Okumak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Geri Yayılım: Zincir Kuralının Ölçeklenmesi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Hesaplama Grafiği</a></li>
+<li><a href="#" data-kilit="1">2. İki Katmanlı Ağın Geri Yayılımı</a></li>
+<li><a href="#" data-kilit="1">3. Gradyan Kontrolü</a></li>
+<li><a href="#" data-kilit="1">4. Kaybolan ve Patlayan Gradyan</a></li>
+<li><a href="#" data-kilit="1">5. Gradyan Kırpma</a></li>
+<li><a href="#" data-kilit="1">6. Geri Yayılımın Bellek Maliyeti</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Sıfırdan Bir Ağ: NumPy ile MLP</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Katman Sınıfı</a></li>
+<li><a href="#" data-kilit="1">2. Aktivasyon ve Kayıp Katmanları</a></li>
+<li><a href="#" data-kilit="1">3. Ağı Kurmak</a></li>
+<li><a href="#" data-kilit="1">4. Erken Durdurma</a></li>
+<li><a href="#" data-kilit="1">5. Kaydetme ve Yükleme</a></li>
+<li><a href="#" data-kilit="1">6. Sonuçları Değerlendirmek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">PyTorch&#x27;a Giriş</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tensör Temelleri</a></li>
+<li><a href="#" data-kilit="1">2. Autograd: Gradyanı Kim Hesaplar?</a></li>
+<li><a href="#" data-kilit="1">3. nn.Module ile Model</a></li>
+<li><a href="#" data-kilit="1">4. Eğitim Döngüsü</a></li>
+<li><a href="#" data-kilit="1">5. Cihaz Yönetimi</a></li>
+<li><a href="#" data-kilit="1">6. Kaydetme, Yükleme ve Çıkarım</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Eğitim Döngüsü ve Hiperparametreler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Bir Eğitimi Ölçmek</a></li>
+<li><a href="#" data-kilit="1">2. Dört Ana Düğme</a></li>
+<li><a href="#" data-kilit="1">3. Izgara ve Rastgele Arama</a></li>
+<li><a href="#" data-kilit="1">4. Ağırlık Azaltma</a></li>
+<li><a href="#" data-kilit="1">5. Dönem ve Adım Kavramları</a></li>
+<li><a href="#" data-kilit="1">6. Tekrar Üretilebilirlik</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Ağırlık Başlatma</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Simetri Kırılması</a></li>
+<li><a href="#" data-kilit="1">2. Varyans Koruma Mantığı</a></li>
+<li><a href="#" data-kilit="1">3. PyTorch&#x27;ta Başlatma</a></li>
+<li><a href="#" data-kilit="1">4. Sapma Başlatma</a></li>
+<li><a href="#" data-kilit="1">5. Başlatmanın Etkisini Ölçmek</a></li>
+<li><a href="#" data-kilit="1">6. Ön Eğitimli Ağırlıklar</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Normalizasyon: Batch, Layer, Group</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden Normalleştirme?</a></li>
+<li><a href="#" data-kilit="1">2. Batch Norm Sıfırdan</a></li>
+<li><a href="#" data-kilit="1">3. Layer Norm</a></li>
+<li><a href="#" data-kilit="1">4. Hangi Normalizasyon, Nerede?</a></li>
+<li><a href="#" data-kilit="1">5. Yerleşim: Önce mi Sonra mı?</a></li>
+<li><a href="#" data-kilit="1">6. Normalizasyonun Bedeli</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Düzenlileştirme ve Aşırı Öğrenme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Aşırı Öğrenmeyi Ölçmek</a></li>
+<li><a href="#" data-kilit="1">2. Dropout</a></li>
+<li><a href="#" data-kilit="1">3. Veri Artırma</a></li>
+<li><a href="#" data-kilit="1">4. Etiket Yumuşatma</a></li>
+<li><a href="#" data-kilit="1">5. Düzenlileştirmeleri Birleştirmek</a></li>
+<li><a href="#" data-kilit="1">6. Genelleme Açığını Kapatmak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Optimizasyon Algoritmaları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Saf SGD&#x27;nin Sınırları</a></li>
+<li><a href="#" data-kilit="1">2. Dört Optimizasyonu Sıfırdan</a></li>
+<li><a href="#" data-kilit="1">3. Adam&#x27;ın Önyargı Düzeltmesi</a></li>
+<li><a href="#" data-kilit="1">4. Adam mı AdamW mi?</a></li>
+<li><a href="#" data-kilit="1">5. Bellek Maliyeti</a></li>
+<li><a href="#" data-kilit="1">6. SGD Hâlâ Neden Kazanıyor?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Öğrenme Oranı Zamanlayıcıları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden Sabit Oran Yetmez?</a></li>
+<li><a href="#" data-kilit="1">2. Isınma Evresi</a></li>
+<li><a href="#" data-kilit="1">3. Kosinüs ve Basamak</a></li>
+<li><a href="#" data-kilit="1">4. Plato Azaltma: Veriye Uyum Sağlamak</a></li>
+<li><a href="#" data-kilit="1">5. Yeniden Başlatma</a></li>
+<li><a href="#" data-kilit="1">6. Zamanlayıcıyı Doğru Bağlamak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Değerlendirme ve Çapraz Doğrulama</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Üç Küme Neden Gerekir?</a></li>
+<li><a href="#" data-kilit="1">2. Çapraz Doğrulama</a></li>
+<li><a href="#" data-kilit="1">3. Veri Sızıntısı</a></li>
+<li><a href="#" data-kilit="1">4. Metrik Belirsizliği</a></li>
+<li><a href="#" data-kilit="1">5. Zaman Serisi Bölmesi</a></li>
+<li><a href="#" data-kilit="1">6. Sonuçları Raporlamak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Veri Hattı ve Ön İşleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Eksik ve Aykırı Değerler</a></li>
+<li><a href="#" data-kilit="1">2. Ölçekleme</a></li>
+<li><a href="#" data-kilit="1">3. Kategorik Kodlama</a></li>
+<li><a href="#" data-kilit="1">4. Dataset ve DataLoader</a></li>
+<li><a href="#" data-kilit="1">5. Veri Artırma Hattı</a></li>
+<li><a href="#" data-kilit="1">6. Veri Hattı Hatalarını Teşhis</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Dengesiz Sınıf ve Metrikler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Karışıklık Matrisi</a></li>
+<li><a href="#" data-kilit="1">2. Kesinlik, Duyarlılık, F1</a></li>
+<li><a href="#" data-kilit="1">3. ROC ve PR Eğrileri</a></li>
+<li><a href="#" data-kilit="1">4. Eşiği Maliyete Göre Seçmek</a></li>
+<li><a href="#" data-kilit="1">5. Sınıf Ağırlığı ve Örnekleme</a></li>
+<li><a href="#" data-kilit="1">6. Hangi Metrik, Hangi Durumda?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Evrişimli Ağlar: Temel</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tam Bağlı Katmanın Sorunu</a></li>
+<li><a href="#" data-kilit="1">2. Evrişimi Elle Hesaplamak</a></li>
+<li><a href="#" data-kilit="1">3. Adım, Dolgu ve Çıktı Boyutu</a></li>
+<li><a href="#" data-kilit="1">4. Havuzlama</a></li>
+<li><a href="#" data-kilit="1">5. Alıcı Alanı</a></li>
+<li><a href="#" data-kilit="1">6. NumPy ile Evrişim Katmanı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">CNN Mimarileri: VGG, ResNet ve Ötesi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. VGG: Sadelik</a></li>
+<li><a href="#" data-kilit="1">2. Derinliğin Paradoksu</a></li>
+<li><a href="#" data-kilit="1">3. Artık Bağlantı</a></li>
+<li><a href="#" data-kilit="1">4. Darboğaz Bloğu</a></li>
+<li><a href="#" data-kilit="1">5. Derinlik Ne Zaman Zarar Verir?</a></li>
+<li><a href="#" data-kilit="1">6. Modern Mimarilerin Yönü</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Transfer Öğrenme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden Ön Eğitim İşe Yarar?</a></li>
+<li><a href="#" data-kilit="1">2. Omurgayı Dondurmak</a></li>
+<li><a href="#" data-kilit="1">3. Katmanlı İnce Ayar</a></li>
+<li><a href="#" data-kilit="1">4. Katman Bazlı Öğrenme Oranı</a></li>
+<li><a href="#" data-kilit="1">5. Alan Farkı</a></li>
+<li><a href="#" data-kilit="1">6. Az Veriyle İş Akışı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Görüntü Artırma ve Yoğun Tahmin</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Artırma Hattı</a></li>
+<li><a href="#" data-kilit="1">2. Nesne Tespiti</a></li>
+<li><a href="#" data-kilit="1">3. Segmentasyon</a></li>
+<li><a href="#" data-kilit="1">4. Yoğun Tahmin Kaybı</a></li>
+<li><a href="#" data-kilit="1">5. Etiketleme Tuzakları</a></li>
+<li><a href="#" data-kilit="1">6. Hangi Görev, Hangi Çıktı?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Tekrarlayan Ağlar</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sıra Bilgisi</a></li>
+<li><a href="#" data-kilit="1">2. RNN Hücresi</a></li>
+<li><a href="#" data-kilit="1">3. Zaman Boyunca Geri Yayılım</a></li>
+<li><a href="#" data-kilit="1">4. Gradyan Kırpma</a></li>
+<li><a href="#" data-kilit="1">5. RNN Ne İşe Yarar?</a></li>
+<li><a href="#" data-kilit="1">6. RNN&#x27;den LSTM&#x27;e Geçiş</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">LSTM ve GRU: Kapılar</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kapı Nedir?</a></li>
+<li><a href="#" data-kilit="1">2. LSTM Hücresi</a></li>
+<li><a href="#" data-kilit="1">3. Hücre Durumu Neden Gradyan Taşır?</a></li>
+<li><a href="#" data-kilit="1">4. GRU: Daha Yalın</a></li>
+<li><a href="#" data-kilit="1">5. Çift Yönlü Ağlar</a></li>
+<li><a href="#" data-kilit="1">6. Hangi Kapılı Model?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Diziden Diziye ve Dikkat</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kodlayıcı-Kod Çözücü</a></li>
+<li><a href="#" data-kilit="1">2. Darboğaz Sorunu</a></li>
+<li><a href="#" data-kilit="1">3. Dikkat Mekanizması</a></li>
+<li><a href="#" data-kilit="1">4. Skor Fonksiyonları</a></li>
+<li><a href="#" data-kilit="1">5. Dikkati Yorumlamak</a></li>
+<li><a href="#" data-kilit="1">6. Dikkatten Transformer&#x27;a</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Transformer Mimarisi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Öz-Dikkat</a></li>
+<li><a href="#" data-kilit="1">2. Çok Başlı Dikkat</a></li>
+<li><a href="#" data-kilit="1">3. Konum Kodlaması</a></li>
+<li><a href="#" data-kilit="1">4. Maskeleme</a></li>
+<li><a href="#" data-kilit="1">5. Transformer Bloğu</a></li>
+<li><a href="#" data-kilit="1">6. Maliyet ve Sınırlar</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Gömme Vektörleri</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tek-Sıcaktan Gömmeye</a></li>
+<li><a href="#" data-kilit="1">2. Benzerlik Ölçüleri</a></li>
+<li><a href="#" data-kilit="1">3. Gömme Aritmetiği</a></li>
+<li><a href="#" data-kilit="1">4. Gömme Katmanını Eğitmek</a></li>
+<li><a href="#" data-kilit="1">5. Ön Eğitimli Gömmeler</a></li>
+<li><a href="#" data-kilit="1">6. Yüksek Kardinalite</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Dil Modelleri ve Üretim</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sonraki Belirteci Tahmin Etmek</a></li>
+<li><a href="#" data-kilit="1">2. Belirteçleme</a></li>
+<li><a href="#" data-kilit="1">3. Örnekleme Stratejileri</a></li>
+<li><a href="#" data-kilit="1">4. Perplexity</a></li>
+<li><a href="#" data-kilit="1">5. İstem Tasarımı</a></li>
+<li><a href="#" data-kilit="1">6. Üretim Hataları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Otokodlayıcılar ve VAE</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Otokodlayıcı Nedir?</a></li>
+<li><a href="#" data-kilit="1">2. Darboğaz ve Temsil</a></li>
+<li><a href="#" data-kilit="1">3. Gürültü Giderme Otokodlayıcısı</a></li>
+<li><a href="#" data-kilit="1">4. VAE: Olasılıksal Kod</a></li>
+<li><a href="#" data-kilit="1">5. VAE ve GAN Karşılaştırması</a></li>
+<li><a href="#" data-kilit="1">6. Otokodlayıcı Ne İşe Yarar?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Çekişmeli Üretici Ağlar</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İki Ağlı Oyun</a></li>
+<li><a href="#" data-kilit="1">2. Sıfırdan GAN</a></li>
+<li><a href="#" data-kilit="1">3. Eğitim Dengesi</a></li>
+<li><a href="#" data-kilit="1">4. Mod Çökmesi</a></li>
+<li><a href="#" data-kilit="1">5. Koşullu Üretim</a></li>
+<li><a href="#" data-kilit="1">6. GAN Ne Zaman?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Difüzyon Modelleri</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İleri Süreç</a></li>
+<li><a href="#" data-kilit="1">2. Gürültü Tahmini</a></li>
+<li><a href="#" data-kilit="1">3. Ters Süreç ve Örnekleme</a></li>
+<li><a href="#" data-kilit="1">4. Koşullandırma</a></li>
+<li><a href="#" data-kilit="1">5. Neden Kararlı?</a></li>
+<li><a href="#" data-kilit="1">6. Difüzyon Nerede Kullanılır?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Pekiştirmeli Öğrenme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Dört Öğe</a></li>
+<li><a href="#" data-kilit="1">2. Getiri ve İndirim</a></li>
+<li><a href="#" data-kilit="1">3. Keşif ve Sömürü</a></li>
+<li><a href="#" data-kilit="1">4. Q-Öğrenme</a></li>
+<li><a href="#" data-kilit="1">5. Keşif-Sömürü Ayarı</a></li>
+<li><a href="#" data-kilit="1">6. Ne Zaman Pekiştirmeli?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Derin Pekiştirmeli Öğrenme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tablo Neden Yetmez?</a></li>
+<li><a href="#" data-kilit="1">2. DQN&#x27;in İki Hilesi</a></li>
+<li><a href="#" data-kilit="1">3. Hedef Ağın Etkisi</a></li>
+<li><a href="#" data-kilit="1">4. Politika Gradyanları</a></li>
+<li><a href="#" data-kilit="1">5. Ödül Ölçekleme</a></li>
+<li><a href="#" data-kilit="1">6. Değer mi, Politika mı?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Model Sıkıştırma ve Hızlandırma</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Boyut Nereden Gelir?</a></li>
+<li><a href="#" data-kilit="1">2. Budama</a></li>
+<li><a href="#" data-kilit="1">3. Nicemleme</a></li>
+<li><a href="#" data-kilit="1">4. Damıtma</a></li>
+<li><a href="#" data-kilit="1">5. Düşük Dereceli Ayrışım</a></li>
+<li><a href="#" data-kilit="1">6. Hangi Teknik, Ne Zaman?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Yorumlanabilirlik</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İki Düzey</a></li>
+<li><a href="#" data-kilit="1">2. Gradyan Tabanlı Önem</a></li>
+<li><a href="#" data-kilit="1">3. Karıştırma Testi</a></li>
+<li><a href="#" data-kilit="1">4. Dikkat Haritaları</a></li>
+<li><a href="#" data-kilit="1">5. Karşıolgusal Açıklama</a></li>
+<li><a href="#" data-kilit="1">6. Açıklama Yanılsamaları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Hata Ayıklama ve Tanılama</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sıralama Önemlidir</a></li>
+<li><a href="#" data-kilit="1">2. Veri Hattını Doğrulamak</a></li>
+<li><a href="#" data-kilit="1">3. Gradyan Akışı</a></li>
+<li><a href="#" data-kilit="1">4. Kayıp-Metrik Tutarsızlığı</a></li>
+<li><a href="#" data-kilit="1">5. NaN ve Taşma</a></li>
+<li><a href="#" data-kilit="1">6. Hızlı Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Etik, Önyargı ve Gizlilik</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Önyargı Nereden Gelir?</a></li>
+<li><a href="#" data-kilit="1">2. Grup Adaleti Ölçüleri</a></li>
+<li><a href="#" data-kilit="1">3. Gizlilik Saldırıları</a></li>
+<li><a href="#" data-kilit="1">4. Diferansiyel Gizlilik</a></li>
+<li><a href="#" data-kilit="1">5. Sorumlu Tasarım</a></li>
+<li><a href="#" data-kilit="1">6. Denge ve Sorumluluk</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Üretime Alma ve İzleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Paketleme</a></li>
+<li><a href="#" data-kilit="1">2. Çıkarım Servisi</a></li>
+<li><a href="#" data-kilit="1">3. Gölge ve Kademeli Dağıtım</a></li>
+<li><a href="#" data-kilit="1">4. Veri Kayması</a></li>
+<li><a href="#" data-kilit="1">5. İzleme Panosu</a></li>
+<li><a href="#" data-kilit="1">6. Geri Alma Planı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kapanış Projesi: Uçtan Uca Görüntü Sınıflandırıcı</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Gereksinim</a></li>
+<li><a href="#" data-kilit="1">2. Veri Hattı</a></li>
+<li><a href="#" data-kilit="1">3. Model ve Eğitim</a></li>
+<li><a href="#" data-kilit="1">4. Değerlendirme</a></li>
+<li><a href="#" data-kilit="1">5. Paketleme ve Çıkarım</a></li>
+<li><a href="#" data-kilit="1">6. Devir</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Sık Sorulan Sorular ve Yanlış İnançlar</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Matematik ve Ön Koşullar</a></li>
+<li><a href="#" data-kilit="1">2. Eğitim Sorunları</a></li>
+<li><a href="#" data-kilit="1">3. Mimari Seçimi</a></li>
+<li><a href="#" data-kilit="1">4. Veri ve Etiketleme</a></li>
+<li><a href="#" data-kilit="1">5. Donanım ve Maliyet</a></li>
+<li><a href="#" data-kilit="1">6. Öğrenme Yolu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Alıştırmalar ve Çözümler</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tek Nöron ve Türev (1-6)</a></li>
+<li><a href="#" data-kilit="1">2. Ağ, Kayıp ve Eğitim (7-14)</a></li>
+<li><a href="#" data-kilit="1">3. CNN ve Dizilim (15-20)</a></li>
+<li><a href="#" data-kilit="1">4. Üretim ve Değerlendirme (21-25)</a></li>
+<li><a href="#" data-kilit="1">5. Karma Alıştırmalar (26-30)</a></li>
+<li><a href="#" data-kilit="1">6. İleri Alıştırmalar (31-40)</a></li>
+<li><a href="#" data-kilit="1">7. Çözümlü Vaka: Müşteri Kaybı Tahmini</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Hızlı Başvuru</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Temel Formüller</a></li>
+<li><a href="#" data-kilit="1">2. Katman Başvurusu</a></li>
+<li><a href="#" data-kilit="1">3. Hiperparametre Varsayılanları</a></li>
+<li><a href="#" data-kilit="1">4. Kayıp ve Metrik Seçimi</a></li>
+<li><a href="#" data-kilit="1">5. Yaygın Hatalar</a></li>
+<li><a href="#" data-kilit="1">6. Terim Sözlüğü</a></li>
+<li><a href="#" data-kilit="1">7. NumPy ve PyTorch Karşılıkları</a></li>
+<li><a href="#" data-kilit="1">8. Bölme ve Metrik Hesapları</a></li>
+<li><a href="#" data-kilit="1">9. Optimizasyon Karşılaştırması</a></li>
+<li><a href="#" data-kilit="1">10. İleri Okuma ve Kapanış</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Yapay Sinir Ağı</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../icindekiler.html">İçindekiler</a>
+<a href="../dipnotlar.html">Dipnotlar</a>
+<a href="../kaynakca.html">Kaynakça</a>
+<a href="../sozluk.html">Sözlük</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

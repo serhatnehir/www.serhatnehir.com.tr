@@ -35,7 +35,7 @@ node kitaplik-araci/kontrol.js
 - Ana sayfa kartlarında **Kitabı Aç** doğrudan `onizleme.html` sayfasını, **Satın Al** ise kitabın kendi `index.html` sayfasını açar. Satın Al yalnızca en az bir mağaza bağlantısı doluysa görünür.
 - Ana sayfanın sitesi ikonu (`images/favicon.ico`) üretim sırasında bütün HTML sayfalarına eklenir.
 - Panel değişiklikleri önce tarayıcının `localStorage`'ında tutulur. `veri.json` oluşturmadan yayına bir şey yansımaz.
-- `veri.json` içinde bir kitap varsa, o kitabın bağlantıları **tamamen** bu dosyadan okunur (temizlediğin bağlantı geri gelmez). Dosyada olmayan kitaplar `C:\book\kitaplik\ortak\magaza.json` ve `uret.js` içindeki yerleşik listeyi kullanır.
+- `veri.json` içinde bir kitap varsa, o kitabın bağlantıları **tamamen** bu dosyadan okunur (temizlediğin bağlantı geri gelmez). Dosyada olmayan kitaplar `<kaynak>\ortak\magaza.json` ve `uret.js` içindeki yerleşik listeyi kullanır.
 - `uret.js` her çalıştığında `kitaplik/` klasörünü sıfırdan üretir; `index.html` kart ızgarasını da baştan yazar. Bu yüzden tekrar çalıştırmak mükerrer kart oluşturmaz.
-- Kitap kaynakları: `C:\book\kitaplik\<slug>\`. Yeni kitap eklemek için kaynak klasörü ve `ortak/kitaplar.json` kaydı gerekir.
+- Kitap kaynakları: `C:\dev\book\kitaplik\<slug>\` (eski konum `C:\book\kitaplik` de desteklenir; `uret.js` hangisi varsa onu kullanır). Yeni kitap eklemek için kaynak klasörü ve `ortak/kitaplar.json` kaydı gerekir.
 - Kitapların PDF/EPUB/DOCX dosyaları (`indir/`) ve kilitli bölüm metinleri bilinçli olarak siteye kopyalanmaz.

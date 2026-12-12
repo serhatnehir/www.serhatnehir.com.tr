@@ -3,7 +3,9 @@ const fs = require("fs");
 const path = require("path");
 const childProcess = require("child_process");
 
-const SRC = "C:/book/kitaplik";
+// Kaynak klasörün yeri değişebiliyor; ilk bulunan kullanılır.
+const SRC_ADAYLAR = ["C:/dev/book/kitaplik", "C:/book/kitaplik"];
+const SRC = SRC_ADAYLAR.find((y) => fs.existsSync(y)) || SRC_ADAYLAR[0];
 const SITE = "C:/dev/www.serhatnehir.com.tr";
 const DEST = path.join(SITE, "kitaplik");
 
@@ -785,7 +787,8 @@ const FILTRE = {
   derin_ogrenme: "Type 6",
   yapay_zeka: "Type 6",
   yapay_zekada_kolaylastirici_araclar: "Type 6",
-  makine_ogrenimi: "Type 6"
+  makine_ogrenimi: "Type 6",
+  yapay_sinir_agi: "Type 6"
 };
 
 function kartHtml(v) {
