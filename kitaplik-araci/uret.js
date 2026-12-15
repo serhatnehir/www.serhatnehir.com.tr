@@ -4,8 +4,12 @@ const path = require("path");
 const childProcess = require("child_process");
 
 // Kaynak klasörün yeri değişebiliyor; ilk bulunan kullanılır.
-const SRC_ADAYLAR = ["C:/dev/book/kitaplik", "C:/book/kitaplik"];
-const SRC = SRC_ADAYLAR.find((y) => fs.existsSync(y)) || SRC_ADAYLAR[0];
+const SRC_ADAYLAR = [
+  "C:/dev/kitaplarim",
+  "C:/dev/book/kitaplik",
+  "C:/book/kitaplik"
+];
+const SRC = SRC_ADAYLAR.find((y) => fs.existsSync(path.join(y, "ortak", "kitaplar.json"))) || SRC_ADAYLAR[0];
 const SITE = "C:/dev/www.serhatnehir.com.tr";
 const DEST = path.join(SITE, "kitaplik");
 
@@ -217,7 +221,13 @@ function kopyala() {
   fs.cpSync(path.join(SRC, "ortak"), path.join(DEST, "ortak"), {
     recursive: true,
     // Kaynak klasörde kalan yedek/kopya dosyaları siteye taşınmaz.
-    filter: (kaynak) => !/\.(yedek|bak|bkp|tmp|old)$/i.test(kaynak)
+    // portal.js (kaldırılan portal), isimler.json ve buyukluk.json hiçbir
+    // sayfada referans edilmiyor; yayına taşınmazlar.
+    filter: (kaynak) => {
+      if (/\.(yedek|bak|bkp|tmp|old)$/i.test(kaynak)) return false;
+      const ad = path.basename(kaynak).toLowerCase();
+      return !["portal.js", "isimler.json", "buyukluk.json"].includes(ad);
+    }
   });
   // Kitaplık portalı artık üretilmez: kitapların listesi ana sayfadaki #kitaplarim bölümüdür.
 
@@ -234,6 +244,9 @@ function kopyala() {
       filter(src) {
         const rel = path.relative(kaynak, src).replace(/\\/g, "/");
         if (rel === "indir" || rel.startsWith("indir/")) return false;
+        // "tam/" klasörü kitabın TAM metnini tek dosyada tutar (EPUB/PDF üretimi).
+        // Ücretli içerik olduğu için siteye asla kopyalanmaz.
+        if (rel === "tam" || rel.startsWith("tam/")) return false;
         // Kitap klasöründeki üretim betikleri ve derlenmiş dosyalar siteye taşınmaz.
         if (rel.split("/").includes("__pycache__")) return false;
         if (/\.(py|pyc)$/i.test(src)) return false;
@@ -805,7 +818,7 @@ function kartHtml(v) {
               <article class="thumbnail thumbnail-classic thumbnail-xs">
                 <div class="thumbnail-classic-figure">
                   <a href="kitaplik/${slug}/index.html" aria-label="${ad} kitabını aç">
-                    <img src="kitaplik/${slug}/gorseller/kapak.jpg" alt="${ad}" loading="lazy"/>
+                    <img src="kitaplik/${slug}/gorseller/kapak.jpg" alt="${ad}" width="640" height="905" loading="lazy"/>
                   </a>
                 </div>
                 <div class="thumbnail-classic-caption">

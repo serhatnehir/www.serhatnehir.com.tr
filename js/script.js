@@ -477,6 +477,8 @@
         easingType: "easeOutQuad",
         containerClass: "ui-to-top fa fa-angle-up"
       });
+      // Erişilebilirlik: ikon bağlantısının erişilebilir adı ve geçerli hedefi olsun.
+      $(".ui-to-top").attr({ "aria-label": "Sayfa başına dön", role: "button", tabindex: "0" });
     }
 
     // lightGallery Group
