@@ -619,6 +619,35 @@ function bolumSayisiDuzelt(slug, bolum) {
   }
 }
 
+// ---------------- Kitap ana sayfasına <main> ekle ----------------
+// Kaynak şablonlarda ana içerik <main> ile sarılmamış; erişilebilirlik ve
+// SEO için tek bir ana bölge eklenir. Şablon değişse bile çalışır:
+// <div class="kapak-alani"> ... <footer class="site-footer"> arası sarılır.
+function kitapMainEkle(slug) {
+  const dosya = path.join(DEST, slug, "index.html");
+  if (!fs.existsSync(dosya)) return;
+  let h = fs.readFileSync(dosya, "utf8");
+  if (/<main[\s>]/i.test(h)) return;
+
+  const basIsaret = '<div class="kapak-alani">';
+  const sonIsaret = '<footer class="site-footer">';
+  const i = h.indexOf(basIsaret);
+  const j = h.indexOf(sonIsaret);
+  if (i === -1 || j === -1 || j < i) return;
+
+  h = h.slice(0, i) + '<main id="icerik">\n' + h.slice(i, j) + '</main>\n' + h.slice(j);
+  fs.writeFileSync(dosya, h, "utf8");
+}
+
+// ---------------- Önizlemede başlık hiyerarşisi ----------------
+// Önizleme sayfası birden çok bölümü tek sayfada toplar; her bölümün <h1>'i
+// sayfada 6+ h1 oluşturuyordu. Bölüm başlıkları h2'ye indirilir.
+function onizlemeBasliklari(html) {
+  return html
+    .replace(/<h1(\s|>)/g, "<h2$1")
+    .replace(/<\/h1>/g, "</h2>");
+}
+
 // ---------------- Kilitli bağlantıları etkisizleştir ----------------
 function kilitliLinkTemizle(slug, ucretsiz) {
   const kok = path.join(DEST, slug);
@@ -670,7 +699,8 @@ function onizlemeUret(k, veri, toc) {
       // Kaynak şablonundan kalan yanlış toplam bölüm sayısını düzeltir (örn. 1 / 20 → 1 / 39).
       .replace(/Bölüm (\d+) \/ \d+/g, 'Bölüm $1 / ' + veri.bolum);
     bolumler.push(
-      '<section class="onizleme-bolum" id="onizleme-bolum-' + i + '">' + icerik + "</section>"
+      '<section class="onizleme-bolum" id="onizleme-bolum-' + i + '">' +
+      onizlemeBasliklari(icerik) + "</section>"
     );
   }
 
@@ -1533,6 +1563,7 @@ for (const k of kitaplar) {
   veriListe.push(v);
   kilitliLinkTemizle(k.slug, v.ucretsiz);
   bolumSayisiDuzelt(k.slug, v.bolum);
+  kitapMainEkle(k.slug);
   kilitliBolumYerTutucu(k, v);
   onizlemeUret(k, v, v.icindekiler);
   console.log(k.slug, "->", v.bolum, "bölüm, ücretsiz:", v.ucretsiz, "(%" + v.yuzde + ")");
