@@ -217,6 +217,19 @@ function temizle() {
   fs.mkdirSync(DEST, { recursive: true });
 }
 
+// Kaynak şablondaki poppins.css, fontları "fontlar/" önekiyle çağırıyor.
+// Dosya zaten fontlar/ içinde olduğu için yol fontlar/fontlar/... olup 404 veriyor.
+function fontYoluDuzelt() {
+  const css = path.join(DEST, "ortak", "fontlar", "poppins.css");
+  if (!fs.existsSync(css)) return;
+  const eski = fs.readFileSync(css, "utf8");
+  const yeni = eski.replace(/url\("fontlar\//g, 'url("');
+  if (yeni !== eski) {
+    fs.writeFileSync(css, yeni, "utf8");
+    console.log("Font yolu düzeltildi: ortak/fontlar/poppins.css");
+  }
+}
+
 function kopyala() {
   fs.cpSync(path.join(SRC, "ortak"), path.join(DEST, "ortak"), {
     recursive: true,
@@ -1525,6 +1538,7 @@ for (const k of kitaplar) {
   console.log(k.slug, "->", v.bolum, "bölüm, ücretsiz:", v.ucretsiz, "(%" + v.yuzde + ")");
 }
 
+fontYoluDuzelt();
 erisimEkle(veriMap);
 anaIndexGuncelle();
 adminUret(veriListe);
