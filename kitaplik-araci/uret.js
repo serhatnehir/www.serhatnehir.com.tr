@@ -5,6 +5,7 @@ const childProcess = require("child_process");
 
 // Kaynak klasörün yeri değişebiliyor; ilk bulunan kullanılır.
 const SRC_ADAYLAR = [
+  "C:/dev/Kitaplarim",
   "C:/dev/kitaplarim",
   "C:/dev/book/kitaplik",
   "C:/book/kitaplik"
@@ -184,8 +185,11 @@ function etiketTemizle(s) {
 }
 
 function ucretsizSayisi(bolum) {
-  // Ücretsiz önizleme kitabın yaklaşık %10'u kadardır (en az 1 bölüm).
-  return Math.max(1, Math.ceil((Number(bolum) || 1) * 0.1));
+  // Ücretsiz önizleme kitabın yaklaşık %10'u kadardır (en az 1 bölüm açık kalır).
+  // En yakın tam sayıya yuvarlanır: 20-21 bölümlük kitapta 2 bölüm (%10),
+  // 43 bölümlük kitapta 4 bölüm (%9). 10 bölümden kısa kitaplarda en az 1
+  // bölüm kuralı yüzünden oran %11-20 arasında kalır.
+  return Math.max(1, Math.round((Number(bolum) || 1) * 0.1));
 }
 
 function googleAra(ad) {
@@ -239,7 +243,10 @@ function kopyala() {
     filter: (kaynak) => {
       if (/\.(yedek|bak|bkp|tmp|old)$/i.test(kaynak)) return false;
       const ad = path.basename(kaynak).toLowerCase();
-      return !["portal.js", "isimler.json", "buyukluk.json"].includes(ad);
+      return ![
+        "portal.js", "portal-en.js", "isimler.json", "buyukluk.json",
+        "ceviri-ui-en.json", "magaza-en.json", "yerel-yonlendir.js"
+      ].includes(ad);
     }
   });
   // Kitaplık portalı artık üretilmez: kitapların listesi ana sayfadaki #kitaplarim bölümüdür.
@@ -260,6 +267,11 @@ function kopyala() {
         // "tam/" klasörü kitabın TAM metnini tek dosyada tutar (EPUB/PDF üretimi).
         // Ücretli içerik olduğu için siteye asla kopyalanmaz.
         if (rel === "tam" || rel.startsWith("tam/")) return false;
+        // Ingilizce ceviri kataloglari, kaynak JSON'lari ve cift dilli kapaklar
+        // bu sitede kullanilmaz; yayina tasinmaz.
+        if (rel === "ceviri" || rel.startsWith("ceviri/")) return false;
+        if (/^(bolum_plan|kaynakca|notlar|sozluk)\.json$/i.test(rel)) return false;
+        if (/^gorseller\/kapak_en/i.test(rel)) return false;
         // Kitap klasöründeki üretim betikleri ve derlenmiş dosyalar siteye taşınmaz.
         if (rel.split("/").includes("__pycache__")) return false;
         if (/\.(py|pyc)$/i.test(src)) return false;
@@ -600,6 +612,8 @@ window.__SN_KITAPLAR = ${json};
 function erisimEkle(veri) {
   const yol = path.join(DEST, "ortak", "tema.js");
   let js = fs.readFileSync(yol, "utf8");
+  // Bu sitede İngilizce sayfalar yok: TR|EN dil seçimi eklenmesin.
+  js = js.replace(/\n\s*dilSecimKur\(\);/g, "\n    /* dil secimi bu sitede kapali */");
   js += "\n" + erisimModulu(veri);
   fs.writeFileSync(yol, js, "utf8");
 }
@@ -844,7 +858,12 @@ const FILTRE = {
   yapay_zeka: "Type 6",
   yapay_zekada_kolaylastirici_araclar: "Type 6",
   makine_ogrenimi: "Type 6",
-  yapay_sinir_agi: "Type 6"
+  yapay_sinir_agi: "Type 6",
+  yapay_zeka_etigi: "Type 6",
+  bilisim_ve_yapay_zeka_hukuku: "Type 6",
+  prompt_muhendisligi: "Type 6",
+  uretken_yapay_zekaya_giris: "Type 6",
+  dogal_dil_isleme_ve_diyalog_sistemleri: "Type 6"
 };
 
 function kartHtml(v) {
@@ -1506,7 +1525,7 @@ function surumDamgala() {
       if (e.isDirectory()) { gez(p); continue; }
       if (!/\.html$/i.test(e.name)) { continue; }
       const eski = fs.readFileSync(p, "utf8");
-      const yeni = eski.replace(/((?:tema|style)\.(?:js|css)|dipnot-veri\.js)\?v=[^"'&]+/g, "$1?v=" + damga);
+      const yeni = eski.replace(/((?:tema|style)\.(?:js|css)|dipnot-veri\.js|magaza(?:-veri)?\.js)\?v=[^"'&]+/g, "$1?v=" + damga);
       if (yeni !== eski) {
         fs.writeFileSync(p, yeni, "utf8");
         sayi += 1;
@@ -1528,6 +1547,29 @@ function kokSayfaDamgala() {
     windowsHide: true
   });
   if (r.status === 0 && r.stdout) console.log(r.stdout.trim());
+}
+
+// ---------------- yerel-yonlendir.js temizle ----------------
+// Kaynak şablon her sayfaya yerel-yonlendir.js ekliyor; bu betik yalnızca
+// kütüphanenin yerel geliştirme düzeninde (file:// / 127.0.0.1) gerekli.
+// Sitede dosya kopyalanmadığı için script etiketi kaldırılır.
+function yerelYonlendirTemizle() {
+  let sayi = 0;
+  (function gez(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { gez(p); continue; }
+      if (!/\.html$/i.test(e.name)) continue;
+      const eski = fs.readFileSync(p, "utf8");
+      if (!eski.includes("yerel-yonlendir.js")) continue;
+      const yeni = eski.replace(/^[ \t]*<script[^>]*yerel-yonlendir\.js[^>]*>\s*<\/script>\r?\n?/gim, "");
+      if (yeni !== eski) {
+        fs.writeFileSync(p, yeni, "utf8");
+        sayi += 1;
+      }
+    }
+  })(DEST);
+  console.log("yerel-yonlendir temizlenen sayfa:", sayi);
 }
 
 // ---------------- Kapak görsellerini küçült ----------------
@@ -1570,6 +1612,7 @@ for (const k of kitaplar) {
 }
 
 fontYoluDuzelt();
+yerelYonlendirTemizle();
 erisimEkle(veriMap);
 anaIndexGuncelle();
 adminUret(veriListe);

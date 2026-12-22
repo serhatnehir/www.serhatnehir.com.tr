@@ -61,7 +61,8 @@ for (const f of files) {
     if (!m) {
       ikonYok.push(f);
     } else {
-      const t = path.resolve(path.dirname(f), decodeURI(m[1]));
+      const h0 = decodeURI(m[1]);
+      const t = h0.startsWith("/") ? path.join(kok, h0) : path.resolve(path.dirname(f), h0);
       if (!fs.existsSync(t)) ikonHedefYok.push(f + " -> " + m[1]);
     }
   }

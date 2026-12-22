@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bölüm 1 — Üretken Yapay Zekâya Giriş: Kavram ve Konum | Üretken Yapay Zekaya Giriş</title>
+<meta name="description" content="Bir modelin eğitildiği verilerin olasılıksal örüntüsünden yeni içerik üretmesinin ne anlama geldiğini, bu yaklaşımın klasik makine öğrenmesinden hangi noktalarda ayrıldığını ve üretim ortamında hangi katmanlarla birlikte düşünülmesi gerektiğini örneklerle açıklar.">
+<meta name="author" content="Serhat Nehir">
+<link rel="stylesheet" href="../../ortak/style.css?v=20261222161218">
+<script src="../../ortak/tema.js?v=20261222161218" defer></script>
+<link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../indir/uretken_yapay_zekaya_giris.epub" data-pdf="../indir/uretken_yapay_zekaya_giris.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
+<li><a href="../index.html">Üretken Yapay Zekaya Giriş</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 1</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 1 / 20</p>
+<h1>Üretken Yapay Zekâya Giriş: Kavram ve Konum</h1>
+<p class="bolum-baslik__ozet">Bir modelin eğitildiği verilerin olasılıksal örüntüsünden yeni içerik üretmesinin ne anlama geldiğini, bu yaklaşımın klasik makine öğrenmesinden hangi noktalarda ayrıldığını ve üretim ortamında hangi katmanlarla birlikte düşünülmesi gerektiğini örneklerle açıklar.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Üretken yapay zekâyı ayırt edici modellerden ayıran temel farkı kendi cümleleriyle tanımlar,</li>
+<li>Bir model çıktısının neden her seferinde aynı olmadığını olasılıksal örnekleme üzerinden açıklar,</li>
+<li>Veri, model, hizalama, çıkarım ve değerlendirme katmanlarının bir sistemdeki görevlerini sıralar,</li>
+<li>Halüsinasyon, kesme tarihi ve bağlam sınırı gibi kısıtların ortaya çıkış nedenlerini örneklerle gösterir,</li>
+<li>Bir iş ihtiyacının üretken yapay zekâya uygun olup olmadığına dair ön değerlendirme yapar,</li>
+<li>Kitabın üç halkalı ilerleyişini ve sonraki bölümlerin hangi soruya cevap verdiğini eşleştirir,</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. Üretken Yapay Zekâ Nedir, Ne Değildir?</h2>
+<p>Bir sabah işe geldiğinizde masanızda iki farklı rapor bulduğunuzu düşünün. Birincisi, geçen ayın satış rakamlarına bakarak hangi müşteri segmentinin bu ay indirim kuponu kullanmaya eğilimli olduğunu tahmin ediyor. İkincisi ise aynı rakamlardan yola çıkarak pazarlama ekibine hitap eden, üç paragraflık, ikna edici bir kampanya duyurusu yazıyor. İkisi de veriden öğrenilmiş bir modelin çıktısıdır; ancak birinci model var olan bir etiketi sınıflandırırken ikinci model daha önce hiç yazılmamış bir metni sıfırdan oluşturuyor. Üretken yapay zekâ, işte bu ikinci tür çıktıyı, yani yeni içerik örneklemesini merkeze alan yaklaşımların genel adıdır. Kısaca tanımlamak gerekirse üretken yapay zekâ, eğitim sırasında gördüğü örneklerin dağılımını yaklaşık olarak öğrenen ve çıkarım anında bu dağılımdan yeni metin, görsel, ses, video ya da kod örnekleyen modeller ailesidir; bu tanımın her kelimesi birazdan açacağımız ayrımları içinde taşır. <a href="../dipnotlar.html#dn-01" class="footnote-ref" id="ref-dn-01">[01]</a></p>
+<p>Bu tanımı daha somut hale getirmek için modelin yaptığı işi bir caz müzisyeninin doğaçlamasına benzetebiliriz. Müzisyen sahneye çıkmadan önce binlerce saatlik dinleme ve çalışma birikimi edinmiştir; hangi akorun ardından hangi derecenin kulağa hoş geldiğini, bir cümlenin nasıl askıda kalıp nasıl çözüldüğünü sezgisel olarak bilir. Sahnedeyken notaları kopyalamaz, kendi deyişiyle anlık olarak olası devamlar arasından birini seçer. Dinleyici her akşam farklı bir doğaçlama duyar; ancak bu doğaçlama rastgele değildir, müzisyenin öğrendiği armoni kurallarına ve üsluba bağlıdır. Bir dil modeli de istemi aldığında eğitimde gördüğü milyarlarca cümlenin istatistiksel dokusundan yararlanarak bir sonraki kelimeyi, ardından bir sonrakini seçer. Ortaya çıkan metin özgündür; fakat özgünlük, kaynaktan bağımsızlık anlamına gelmez. Model, eğitim verisindeki örüntülerin ağırlıklı bir karışımını yeni bir dizilimde bir araya getirir.</p>
+<p>Bu noktada üretken yapay zekânın ne olmadığını da netleştirmek gerekir. Birincisi, model bir veritabanı değildir. Belirli bir cümlenin kayıtlı olduğu bir tablodan satır çekmez; ağırlıkları denilen sayısal bir matristen hesap yapar. İkincisi, model bir arama motoru değildir. Bir soruya cevap verirken internete bağlanıp belge taramaz, elinde eğitiminden kalan dilsel ve olgusal örüntüler vardır. Üçüncüsü, model deterministik bir hesap makinesi değildir. Aynı istemi iki kez gönderdiğinizde kelime kelime aynı yanıtı alacağınızın garantisi yoktur, çünkü çıktı üretimi sırasında olasılıklar üzerinden örnekleme yapılır. Dördüncüsü, modelin bir niyeti, inancı ya da dünyaya dair deneyimi yoktur. Sohbet robotunun "anladım" demesi, sizin ne hissettiğinizi anladığı anlamına değil, eğitim verisinde bu ifadenin sıkça geçtiği bağlamlarda uygun bir yanıt kalıbı bulunduğu anlamına gelir.</p>
+<p>Bu ayrımları bir örnekle görelim. Bir kafeterya sahibinin elinde iki yıllık sipariş kaydı olsun. Klasik bir sınıflandırma modeline "Pazardan sonra akşam saatlerinde gelen, üçten fazla ürün alan ve son ziyaretinden iki haftadan uzun süre geçen müşteri yarın gelir mi?" diye sorabilirsiniz; model evet ya da hayır der ve size bir olasılık değeri verir. Aynı sahibi üretken bir modele "Elimde şu kampanya var: hafta içi saat 15.00-16.00 arasında ikinci kahve yüzde otuz indirimli. Bunu Instagram gönderisi olarak samimi bir dille yazar mısın?" diye sorduğunda model bir gönderi metni üretir. İlkinde çıktı bir karar, ikincisinde bir yaratımdır. Elbette iki model aynı işletmede yan yana çalışabilir ve hatta birbirini besleyebilir; sipariş tahmini modeli kimi hedefleyeceğinizi söyler, üretken model o hedefe yönelik mesajı yazar.</p>
+<p>Üretken yapay zekânın çekiciliği, bir zamanlar yalnızca insanlara özgü sayılan üretim etkinliklerine yaklaşabilmesinden gelir. Kod yazmak, fikir taslağı oluşturmak, farklı diller arasında çeviri yapmak, bir belgeyi özetlemek, bir toplantı kaydından kararları çıkarmak, basit bir arayüz tasarlamak ya da bir seslendirme metnini sese dönüştürmek bugün saniyeler içinde denenebilir hale gelmiştir. Ancak bu kolaylık, doğru olma izlenimiyle birlikte gelir. Sohbet robotları akıcı ve kendinden emin bir üslupla konuşmayı eğitim sürecinde yoğun biçimde görmüştür; dolayısıyla "sanırım", "emin değilim" gibi ifadeleri kullanması için özel olarak yönlendirilmemiş bir model, uydurma bir bilgiyi de büyük bir özgüvenle sunabilir. Bu kitabın temel amacı, bu ikili doğayı, yani etkileyici yetenek ile sistematik kısıtları birlikte öğretmektir.</p>
+<p>Aşağıdaki tablo, ayırt edici ve üretken modeller arasındaki farkı günlük iş bağlamındaki örneklerle özetler. Tabloyu incelerken şu soruyu aklınızda tutun: Benim çözmek istediğim problem, var olan seçenekler arasından birini işaretlemek mi, yoksa daha önce olmayan bir içerik parçası üretmek mi?</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Ayırt edici ve üretken modellerin karşılaştırması</caption>
+<thead>
+<tr><th>Ölçüt</th><th>Ayırt edici model</th><th>Üretken model</th></tr>
+</thead>
+<tbody>
+<tr><td>Öğrenilen büyüklük</td><td>Girdi ile etiket arasındaki ilişki, yani koşullu olasılık</td><td>Girdilerin kendi ortak dağılımı, yani içeriğin nasıl göründüğü</td></tr>
+<tr><td>Tipik soru</td><td>Bu fatura sahte mi?</td><td>Bu faturayı itiraz dilekçesine dönüştürür müsün?</td></tr>
+<tr><td>Çıktı türü</td><td>Bir sınıf etiketi, sayı veya olasılık</td><td>Bir metin, görsel, ses kaydı, kod dosyası veya yapılandırılmış veri</td></tr>
+<tr><td>Değerlendirme</td><td>Doğruluk, kesinlik, duyarlılık, alan altındaki eğri</td><td>İnsan tercihi, göreve özgü rubrik, otomatik benzerlik ölçütleri, olgusal doğrulama</td></tr>
+<tr><td>Tipik hata</td><td>Yanlış sınıflandırma, yanlı sınıfa yüksek güven</td><td>Uydurma bilgi, talimatı kayırma, tutarsızlık, kaynak dışına taşma</td></tr>
+<tr><td>İş yükü</td><td>Etiketli veri toplama ve özellik mühendisliği</td><td>Büyük ölçekli ham veri, hesaplama ve hizalama, istem tasarımı</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Not</p>
+<p>Bir modelin üretken olması, onun daha akıllı olduğu anlamına gelmez; yalnızca çıktısının türünün farklı olduğunu söyler. Müşteri ayrılma tahmini yapan iyi kalibre edilmiş bir model, iş açısından bir sohbet robotundan çok daha değerli olabilir. Model seçimi, modanın değil problemin şekline göre yapılır.</p>
+</div>
+</section>
+
+<section id="konu-2">
+<h2>2. Ayırt Edici Modellerden Üretken Modellere</h2>
+<p>Klasik makine öğrenmesi eğitiminde öğrencilere genellikle şu cümleyle başlanır: Model, girdi özelliklerinden hedef etiketi tahmin etmeyi öğrenir. Bir e-posta spam filtresini düşünün. Girdi, e-postadaki kelimelerin varlığı, gönderenin geçmişi ve bağlantı sayısı gibi özelliklerdir. Hedef ise "spam" ya da "normal" etiketidir. Model, eğitim verisinde spam olarak işaretlenmiş iletilerin özellikleriyle normal iletilerinkiler arasında bir karar sınırı çizer. Bu sınırı çizerken öğrendiği şey, etiket verildiğinde girdinin olasılığı ya da girdi verildiğinde etiketin olasılığıdır. İstatistik dilinde bu, koşullu olasılıktır ve P(etiket | girdi) biçiminde yazılır.</p>
+<p>Üretken model ise bunun tersine, girdilerin kendisinin nasıl dağıldığını, yani P(girdi) değerini ya da bir parçanın kendisinden önceki parçalara bağlı olma biçimini öğrenmeye çalışır. Bir dil modeli için bu, P(sonraki belirteç | önceki belirteçler) olur. Bu ayrım kulağa soyut gelebilir; işte bu yüzden sayısal bir örnekle somutlaştıralım. Elimizde yalnızca dört kelimeden oluşan küçük bir sözlük olduğunu ve modelin "Bugün hava çok" ifadesinden sonra hangi kelimenin geleceğini tahmin ettiğini varsayalım. Eğitim metinlerinde bu ifadenin geçtiği yerlerde model şöyle bir dağılım öğrenmiş olsun: "güzel" için yüzde 42, "sıcak" için yüzde 23, "soğuk" için yüzde 16, "rüzgârlı" için yüzde 13, kalan yüzde 6 da diğer kelimelere dağılmış durumda.</p>
+<p>Bu noktada iki farklı davranış mümkündür. Her zaman en yüksek olasılıklı kelimeyi seçen bir sistem her defasında "Bugün hava çok güzel" der; bu, açgözlü çözümleme olarak adlandırılır ve güvenilir görünse de zamanla tekdüzeleşir. Olasılıklara göre rastgele örnekleme yapan bir sistem ise çoğu zaman "güzel" der ama bazen "soğuk" ya da "rüzgârlı" der. İşte sohbet robotlarının aynı soruya farklı cevaplar vermesinin arkasında bu örnekleme mekanizması vardır. Model, "doğru" cevabı bir yerden hatırlamaz; her adımda olası devamların dağılımından birini çeker ve bu çekim tüm cümlenin gidişatını değiştirir. Çünkü seçilen kelime bir sonraki adımın koşulunu oluşturur; "soğuk" seçildiğinde artık montunuzu almaktan söz eden bir devam çok daha olası hale gelir.</p>
+<p>Bu mekanizmanın tarihsel öncülleri, dil modelleme denilen alanda onlarca yıldır çalışılıyordu. Sohbet robotlarının ilk kuşağı, 1960'larda geliştirilen ELIZA gibi programlardı ve bunlar el yazımı kurallarla, kalıp eşleştirmeyle çalışırdı. Kullanıcı "annem beni anlamıyor" dediğinde program "ailen hakkında daha fazla şey anlatmak ister misin?" gibi hazır bir kalıba yönlendirirdi. Bu yaklaşım kısa sürede etkileyici bir yanılsama yaratıyor, ancak konu değiştiğinde ya da cümle beklenmedik bir biçimde kurulduğunda çöküyordu. Sonraki kuşak, 1990'larda istatistiksel dil modellerine geçti. Bu modeller, kendisinden önceki iki ya da üç kelimeye bakarak sonraki kelimeyi tahmin eden n-gram tablolarıydı. Büyük metinlerden bu geçiş sayımları çıkarılıyor, görülmemiş dizilimler için de düzeltme yöntemleri uygulanıyordu.</p>
+<p>N-gram modelleri, olasılıksal yaklaşımın gücünü gösterdi ama önemli bir zayıflığı vardı: Yalnızca son birkaç kelimeye bakabildikleri için uzun vadeli anlamı takip edemiyorlardı. "Ali dün hastaneye gitti çünkü..." diye başlayan bir cümlede Ali'nin neden hastaneye gittiğini tahmin etmek için yalnızca son iki kelimeye bakmak yetersizdir. Ayrıca kelime dağarcığı büyüdükçe görülmeyen kombinasyonların sayısı patlıyordu. Bu iki sorun, yani uzun bağlamı hatırlama ve seyreklik, modern yaklaşımın doğmasına yol açtı. 2014 yılında iki ayrı fikir sahneye çıktı: Üretici Çekişmeli Ağlar, bir üretici ile bir ayırt ediciyi birbirine karşı yarıştırarak gerçekçi görseller üretmeyi denedi; Varyasyonel Otokodileyiciler ise veriyi sıkıştırılmış bir gizli uzaya eşleyip oradan geri üretmeyi öğrendi.</p>
+<p>Bu gelişmelerin en belirleyicisi ise 2017'de önerilen Transformer mimarisi oldu. Cümledeki her kelimenin diğer kelimelerle ilişkisine ağırlık vererek bakabilen bu mimari, uzun bağlamı işlemenin pratik bir yolunu sundu ve büyük ölçekli paralel eğitime elverişliydi. Bir sonraki bölümde ayrıntılarına gireceğimiz bu mimari, dil modellerini yalnızca cümle tamamlayabilen araçlardan talimat izleyebilen asistanlara dönüştüren yolun döşemesini yaptı. Görsel alanda ise difüzyon modelleri adı verilen başka bir yaklaşım öne çıktı: Bu modeller rastgele gürültüden başlayıp gürültüyü adım adım azaltarak görüntü oluşturur ve bugünkü görüntü üreticilerinin çoğunun temelini oluşturur.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — İki farklı model, tek soru</p>
+<p>Orta ölçekli bir mobilya firmasının müşteri hizmetleri müdürü, "Hangi müşterilerimiz montaj talebi açma eğiliminde?" sorusuna cevap arıyor. Veri ekibi, geçmiş sipariş ve destek taleplerinden bir sınıflandırma modeli eğitir. Model, teslimattan sonraki 72 saat içinde talebin gelme olasılığını yüzde 0 ile 100 arasında tahmin eder ve yüksek olasılıklı müşterilere montaj rehberi gönderilmesini önerir. Aynı müdür, bu kez "Yeni bir montaj hizmeti duyurusu için müşterilere yazılacak e-postayı üç farklı tonda hazırlar mısın?" diye bir üretken modele başvurduğunda ise model formal, samimi ve kısa olmak üzere üç taslak üretir. İlk model hangi müşteriye odaklanacağını söyler, ikincisi o müşteriye ne söyleneceğini yazar. İkisi birlikte kullanıldığında iş süreci uçtan uca tamamlanır; biri diğerinin yerini almaz.</p>
+</div>
+<p>Bu örnekten çıkarılacak ders şudur: Üretken modeller, karar vermek için değil, içerik oluşturmak ya da dönüştürmek için tasarlanmıştır. Bir üretken modelin çıktısını bir karar kuralı olarak doğrudan kullanmak, örneğin müşterinin kredi notunu modelin yazdığı paragraftan çıkarmak, hem istatistiksel hem de hukuki açıdan sakıncalıdır. Bunun yerine üretken modeli bir taslak üreticisi, bir dönüştürücü ya da bir beyin fırtınası ortağı olarak konumlandırmak; nihai kararı ise kurala, ölçüme ya da insan onayına bağlamak gerekir. Ayırt edici ve üretken modeller arasındaki sınır, bir modanın değil, bir mühendislik tercihinin sınırıdır.</p>
+</section>
+
+<section id="konu-3">
+<h2>3. Kısa Tarihçe: Fikirden Ürüne</h2>
+<p>Üretken yapay zekâ birdenbire ortaya çıkmış bir buluş değildir. Bugünkü sistemlerin davranışlarını doğru yorumlayabilmek için, fikrin hangi duraklardan geçtiğini ve her durağın neyi çözdüğünü bilmek gerekir. Bu tarihçeyi bir kronoloji ezberi olarak değil, "hangi sorun hangi araçla aşıldı?" sorusunun cevabı olarak okuyun. Çünkü bugün yaşadığımız güçlüklerin çoğu, geçmişte çözülen sorunların yeni ölçekte yeniden ortaya çıkmasından ibarettir.</p>
+<h3>Kâğıt Kalemden İstatistiğe</h3>
+<p>Yapay zekâ fikrinin en bilinen başlangıç noktası, Alan Turing'in 1950'de yayımladığı ve makinelerin düşünüp düşünemeyeceğini bir oyun üzerinden tartıştığı makalesidir. Turing, "düşünme" kavramını tanımlamaya çalışmak yerine, bir sorgucunun yazılı sohbet üzerinden karşısındaki varlığın insan mı makine mi olduğunu ayırt edememesi durumunu ölçüt olarak önermişti. Bu yaklaşım, bugün sohbet robotlarını değerlendirirken hâlâ hissedilen bir tuzağa işaret eder: Akıcı ve inandırıcı konuşmak, gerçekten anlamak anlamına gelmeyebilir. İlk sohbet programlarından ELIZA, 1966'da geliştirdiği yansıtma teknikleriyle kullanıcıların kendilerini yanlış anlaşılmış ya da gerçekten dinlenmiş hissetmesine neden olan anekdotlarla ünlendi. Bu deneyler, kuralların sınırlı kaldığı her yerde insanların niyeti modele yükleme eğiliminde olduğunu gösterdi.</p>
+<p>1980'lerin sonundan itibaren araştırmacılar kuralları elle yazmak yerine veriden istatistik çıkarmaya yöneldi. Konuşma tanıma ve makine çevirisi gibi alanlarda gizli Markov modelleri, sonra da sinir ağları kullanıldı. Bu dönemin en önemli dersi şuydu: Dilin düzenliliği kurallarla değil, büyük miktarda metindeki olasılıksal düzenlilikle yakalanabilir. 2000'lerde istatistiksel makine çevirisi, kelime öbeklerinin karşılık tablolarını kullanarak çeviri üretti; çıktılar akıcılıktan uzaktı ama yaklaşımın ölçeklenebilirliği görülmüştü. 2012'de görüntü tanıma yarışmasında bir evrişimli sinir ağının hata oranını belirgin biçimde düşürmesi, temsilleri elle tasarlamak çağının kapanmaya başladığının işareti oldu.</p>
+<h3>Transformer ve Ölçekleme</h3>
+<p>2014'te dikkat mekanizması, makine çevirisinde cümlenin farklı bölümlerine ağırlıklı olarak bakmayı sağlayan bir yöntem olarak ortaya çıktı. 2017'de yayımlanan "Attention Is All You Need" başlıklı çalışma, dikkat mekanizmasını tekrar etmek yerine baştan tasarlanmış bir mimaride merkeze koydu ve Transformer'ı tanıttı. Bu mimarinin en pratik getirisi, eğitimin dizi boyunca paralelleştirilebilmesiydi; yani daha büyük veri kümeleri ve daha fazla hesaplama ile eğitilebilen modeller üretmek mümkün oldu. 2018'de iki farklı yön doğdu: Yalnızca kodlayıcı kullanan BERT, cümleleri iki yönlü bağlamla anlamaya odaklandı; yalnızca kod çözücü kullanan GPT ailesi ise bir sonraki belirteci tahmin ederek üretim yapmaya odaklandı. Bugünün sohbet robotlarının çoğu ikincisinin torunlarıdır.</p>
+<p>2020'de yayımlanan ölçekleme yasaları, model boyutu, veri miktarı ve hesaplama arttıkça kayıp değerinin öngörülebilir bir biçimde düştüğünü gösterdi. Bu bulgu, araştırmanın yönünü belirledi: Aynı mimariyi büyütmek ve kaliteli veriyle beslemek, ortaya birçok görevi istem yoluyla yapabilen genel amaçlı bir model çıkarıyordu. 2021 ve 2022'de metin isteminden görüntü üreten difüzyon modelleri halkın geniş kesimleriyle buluştu. 2022 sonunda sohbet arayüzlü bir dil modelinin yayımlanması ise üretken yapay zekâyı uzman laboratuvarlardan gündelik iş akışlarına taşıdı. Bu tarihten sonra model geliştirme yarışı iki eksende ilerledi: Bir yanda kapalı ve çok büyük modeller, diğer yanda ağırlıkları açık paylaşılan ve tek bir sunucuda çalıştırılabilen görece küçük modeller.</p>
+<h3>Çok Kipli ve Ajan Çağı</h3>
+<p>2023'ten itibaren konuşulan konu yalnızca daha büyük dil modelleri değil, farklı kiplerin birleşmesi oldu. Metin, görüntü ve sesi aynı bağlamda işleyebilen çok kipli modeller, yalnızca yazı yazan bir asistanın yapamayacağı işleri yapmaya başladı: Bir fatura fotoğrafındaki kalemleri çıkarıp tablolaştırmak, bir toplantı kaydını konuşmacılarına göre ayırıp kararları listelemek, bir arayüz ekran görüntüsüne bakarak kod yazmak. Aynı dönemde modellerin yalnızca yanıt üretmekle kalmayıp araç çağırabildiği, adım adım plan yapabildiği ve sonucu denetleyebildiği ajan mimarileri gündeme geldi. 2024 ve sonrasında ise "düşünme" ya da "akıl yürütme" adı verilen yaklaşımlar, modelin cevabı vermeden önce ara adımlar üretmesini sağlayarak matematik ve kod gibi çok adımlı görevlerde başarıyı yükseltti.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Tarihçeyi okurken her dönüm noktasını "hangi darboğazı açtı?" sorusuyla eşleştirin. N-gram'lar seyrekliği kısmen aştı ama bağlamı kaybetti; Transformer bağlamı işlemeyi kolaylaştırdı ama hesaplama maliyetini artırdı; hizalama modelleri daha kullanışlı hale getirdi ama yeni bir sorumluluk katmanı ekledi. Bugün bir sistem tasarlarken de aynı şeyi yapıyoruz: her seçim bir darboğazı açar, başka bir yerde bedel ödetir.</p>
+</div>
+</section>
+
+<section id="konu-4">
+<h2>4. Bir Üretken Yapay Zekâ Sisteminin Katmanları</h2>
+<p>Üretken yapay zekâyı bir ürün olarak düşündüğünüzde, kullanıcının gördüğü şey bir metin kutusu ve altında beliren yanıttır. Bu yüzeyin altında ise birbirine bağlı en az altı katman vardır: veri, mimari ve ön eğitim, hizalama, çıkarım, düzenleme ve değerlendirme. Bu katmanları ayrı ayrı tanımak, "model çıktısı" diye tek bir kutuya atfettiğimiz sorunların aslında hangi aşamada doğduğunu görmemizi sağlar. Örneğin modelin Türkçede yer yer bozuk cümleler kurması çoğunlukla veri katmanındaki Türkçe payının azlığıyla, güncel bir olayı bilmemesi çıkarım katmanındaki bilgi kaynağı yokluğuyla, kaba bir ifade kullanması ise hizalama katmanındaki eksiklikle ilgilidir.</p>
+<h3>Veri ve Ön Eğitim</h3>
+<p>İlk katman veridir. Dil modelleri için bu katman, web sayfaları, kitaplar, akademik metinler, açık kaynak kod depoları ve lisanslı içeriklerden derlenen çok büyük bir metin yığınıdır. Ancak nitelik, nicelikten daha belirleyicidir: Tekrarlı, bozuk karakterli ya da zararlı içerikler ayıklanmadığında model bu kusurları öğrenir. Veri temizliği sırasında yapılan tekilleştirme, kalite süzgeci ve kişisel verilerin ayıklanması gibi işlemler, sonradan düzeltilmesi çok zor olan sorunları baştan önler. Ön eğitim aşamasında model, metindeki her konumda bir sonraki belirteci tahmin etme oyununu milyarlarca kez oynar. Bu oyun basit görünür ama modelin dilbilgisini, dünya bilgisinin bir kısmını, akıl yürütme kalıplarını ve hatta yazılım dillerinin sözdizimini öğrenmesi için yeterlidir. Bu aşamanın çıktısı, "temel model" olarak adlandırılan ve bir metni devam ettirebilen ama henüz bir asistan gibi davranmayan bir yapıdır.</p>
+<h3>Hizalama ve Talimat Takibi</h3>
+<p>İkinci katman, temel modeli kullanışlı bir yardımcıya dönüştüren hizalamadır. Temel bir modele "Türkiye'nin başkenti neresi?" diye sorduğunuzda çok muhtemel yanıtı şu olur: "Türkiye'nin başkenti neresi? Türkiye'nin başkenti neresi diye soran..." Çünkü model, eğitim verisinde bu ifadeyi bir soru olarak değil, bir metin parçası olarak görmüştür ve onu tamamlamaya çalışır. Hizalama aşamasında modele binlerce örnek diyalog gösterilir: bir soru geldiğinde nasıl cevap verileceği, bir talimat verildiğinde nasıl uygulanacağı, zararlı bir istek geldiğinde nasıl nazikçe reddedileceği öğretilir. Bu, beşinci bölümde ayrıntılı olarak ele alacağımız talimat ayarı ve insan geri bildirimiyle pekiştirme tekniklerinin konusudur. Hizalamanın önemini anlamak için şunu hatırlamak yeterlidir: Bir modelin ne bildiği ile neyi nasıl söyleyeceği iki ayrı beceridir ve ikincisi birinciyi gölgeleyebilir.</p>
+<h3>Çıkarım, Düzenleme ve Değerlendirme</h3>
+<p>Üçüncü katman çıkarımdır: Eğitilmiş ağırlıkların bir sunucuda çalıştırılıp istemi yanıta dönüştürdüğü aşamadır. Burada sıcaklık, en yüksek olasılıklı belirteç sayısı, azami uzunluk gibi parametreler devreye girer ve bunlar altıncı bölümün konusudur. Dördüncü katman düzenlemedir; yani modelin etrafına kurulan sistemdir. Bir kullanıcı sorusu geldiğinde önce ilgili kurum belgeleri aranır, bulunan parçalar isteme eklenir, modelin yanıtı biçim denetiminden geçirilir, gerekirse bir araç çağrılır ve sonuç kullanıcıya sunulur. RAG, araç kullanımı ve ajanlar dediğimiz başlıkların tümü bu katmanda yaşar. Beşinci katman değerlendirmedir: Sistemin doğruluğunun, güvenliğinin ve maliyetinin düzenli ölçülmesi, hataların kaydedilip incelenmesi ve her sürümün bir öncekiyle karşılaştırılmasıdır.</p>
+<p>Aşağıdaki kavramsal kod parçası, bir uygulamanın bu katmanların bir kısmını nasıl sıraya dizdiğini gösterir. Parça, sağlayıcıdan bağımsız bir akışı temsil eder; gerçek bir kütüphaneye değil, genel adımlara dayanır.</p>
+<pre><code>def yanitla(soru: str, gecmis: list[dict]) -&gt; str:
+    # 1. Düzenleme: kurum belgelerinden ilgili parçaları getir
+    parcalar = belge_ara(soru, adet=4)
+    baglam = "\n---\n".join(p.metin for p in parcalar)
+
+    # 2. İstem: rol, görev, bağlam ve biçim kısıtını bir arada ver
+    istem = [
+        {"rol": "sistem", "icerik": "Yalnızca verilen bağlama dayan. Bağlamda yoksa bilmiyorum de."},
+        {"rol": "kullanici", "icerik": f"Bağlam:\n{baglam}\n\nSoru: {soru}"}
+    ]
+
+    # 3. Çıkarım: ölçülü örnekleme ile yanıt üret
+    yanit = model_uret(istem, sicaklik=0.2, azami_belirtec=500)
+
+    # 4. Değerlendirme: boş yanıt ve kaynak gösterimi denetimi
+    if not yanit.strip():
+        return "Şu anda yanıt üretilemedi, lütfen tekrar deneyin."
+    return yanit</code></pre>
+<p>Bu parçanın çıktısı tek bir sabit metin değil, kullanılan belgelere göre değişen bir yanıttır. Soru "İade süresi kaç gündür?" olduğunda ve getirilen dört parçadan birinde "Koşulsuz iade süresi teslimattan itibaren 14 gündür" cümlesi geçtiğinde model, "Teslimattan itibaren 14 gün içinde koşulsuz iade yapabilirsiniz" gibi bir yanıt üretir. Soru belgelerde hiç geçmeyen bir konudaysa, sistem rol tanımı gereği "Verilen belgelerde bu bilgi bulunmuyor" demeye yönlendirilir. Çıktıyı okurken şu ayrıntıya dikkat edin: Model iade süresini kendi ezberinden değil, isteme eklenen bağlamdan almıştır. Bu, düzenleme katmanının neden modelin tek başına yapamayacağı bir işi mümkün kıldığını gösterir. Yine de bağlam yanlış parçalar getirirse model yanlış cevap verir; yani sorumluluk modelden bağlamı hazırlayan aramaya kayabilir.</p>
+<p>Katmanların bu ayrımı, hata ayıklama sırasında hayat kurtarır. Bir kullanıcı "model yanlış cevap verdi" dediğinde ilk sorulacak soru şudur: Yanlış bilgi modelin ağırlıklarında mı, isteme eklenen bağlamda mı, istemin kendisinde mi, yoksa sonradan uygulanan bir biçim dönüşümünde mi? Bu soruya cevap verebilmek için istemi, bağlamı, yanıtı ve kullanılan parametreleri kayıt altına almak gerekir. Kayıt tutulmayan bir üretken yapay zekâ uygulamasında hata ayıklamak, rüzgârda uçan bir yaprağı kovalayarak yakalamaya çalışmak gibidir.</p>
+</section>
+
+<section id="konu-5">
+<h2>5. Yetenekler ve Sınırlar: Halüsinasyon, Kesme Tarihi ve Bağlam</h2>
+<p>Üretken modellerin yetenekleriyle sınırları aynı mekanizmadan doğar. Model bir sonraki kelimeyi olasılıklı olarak seçtiği için hem akıcı bir paragraf yazabilir hem de dilbilgisi kusursuz ama içerik olarak yanlış bir cümle kurabilir. Bu nedenle modelleri değerlendirmenin ilk adımı, onları insan gibi değil, belirli bir başarı örüntüsüne sahip istatistiksel araçlar olarak görmektir. Bir insan uzmandan bir konuda bilgi isterken "bu kişi bu alanda yetkin mi?" diye sorarız. Bir modelden bilgi isterken ise "bu modelin bu tür bir soruda güvenilirlik geçmişi ne?" diye sormalıyız. Bu ikinci soru çoğu zaman bir değerlendirme kaydı gerektirir ve otuz sekizinci bölümde bu konuyu ayrıntılı olarak ele alacağız.</p>
+<p>Belki de en çok konuşulan sınır, halüsinasyondur. Terim, modelin kaynaklarda bulunmayan ya da gerçekliğe aykırı bir bilgiyi, akıcı ve kendinden emin bir üslupla sunmasını anlatır. Örneğin bir modele "2022 yılında yayımlanan ve Türkçe metinlerde belirteçleme üzerine yapılmış bir akademik makale önerir misin?" diye sorduğunuzda model, yazar adı, dergi adı ve cilt numarasıyla birlikte son derece inandırıcı görünen bir künye üretebilir; ancak bu makale hiç var olmamış olabilir. Bu, modelin yalan söylemesi değildir; çünkü niyeti yoktur. Model, "dergi adı gibi görünen bir dize" ve "yazar adı gibi görünen bir dize" oluşturmak için eğitilmiştir ve gerçek dünyada karşılığı olup olmadığını denetleme yeteneği yoktur. Halüsinasyonun en tehlikeli biçimi, az bilinen ya da hiç bilinmeyen konularda ortaya çıkar: Model bilmediğini kabul etmek yerine, o konudaki genel kalıplara uygun bir cevap uydurur.</p>
+<p>İkinci sınır, bilgi kesme tarihidir. Modelin ağırlıkları eğitimin tamamlandığı andaki veriyi yansıtır; bu tarihten sonra olan biteni bilmez. Dün açıklanan bir mevzuat değişikliği, bugün yayımlanan bir fiyat listesi ya da yeni kurulmuş bir şirket model için görünmezdir. Bu sınırın pratik sonucu şudur: Güncelliğin kritik olduğu işlerde modelin kendi bilgisine güvenilmez; bunun yerine güncel belgeler modele bağlam olarak verilir ya da modelin bir arama aracına erişmesi sağlanır. Öte yandan modelin kesme tarihinden önceki bilgisi de her zaman doğru değildir; seyrek geçen bilgiler yanlış hatırlanabilir. Bu yüzden bilgi kesme tarihini, modelin güvenilirlik sınırı değil, yalnızca zamansal bir sınır olarak okumak gerekir.</p>
+<p>Üçüncü sınır bağlam penceresidir. Her modelin tek seferde işleyebileceği belirteç sayısı sınırlıdır; belirteç, kaba bir yaklaşımla bir kelimenin parçası ya da kısa bir kelime olarak düşünülebilir. Bazı modeller bu sınırı çok geniş tutarken bazıları görece dardır. Bağlam penceresi dolduğunda model ya baştaki bilgileri unutur ya da istem kesilir. Dahası, pencerenin büyük olması modelin ortadaki bilgiyi aynı özenle kullanacağı anlamına gelmez; uzun bağlamlarda ortada kalan ayrıntıların gözden kaçabildiği bilinmektedir. Dördüncü sınır ise çıkarımın olasılıksal doğasıdır: Aynı istem, farklı sıcaklık ayarlarıyla farklı yanıtlar üretir. Bu, bir testin bir kez çalıştırılıp geçmesinin yeterli olmadığı anlamına gelir; değerlendirme çok sayıda örnek üzerinden yapılmalıdır.</p>
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Üretken modellerin başlıca sınırları ve pratik karşılıkları</caption>
+<thead>
+<tr><th>Sınır</th><th>Nasıl ortaya çıkar?</th><th>Pratik karşılık</th></tr>
+</thead>
+<tbody>
+<tr><td>Halüsinasyon</td><td>Model bilmediği konuda kalıba uygun, akıcı bir içerik uydurur</td><td>Olgu gerektiren yanıtları kaynakla doğrula, bağlam ver, "bilmiyorum" diyebileceği bir rol tanımla</td></tr>
+<tr><td>Kesme tarihi</td><td>Eğitim sonrası gelişmeler modelin ağırlıklarında yoktur</td><td>Güncel belgeleri bağlama ekle, arama aracı kullan, yanıtın tarihini belirt</td></tr>
+<tr><td>Bağlam sınırı</td><td>Uzun belgede ortadaki ayrıntı zayıflar, pencere dolunca bilgi kesilir</td><td>Belgeleri parçala, en ilgili parçaları öne çıkar, özetle ve kritik bilgiyi başa ya da sona yerleştir</td></tr>
+<tr><td>Olasılıksal çeşitlilik</td><td>Aynı istem farklı çalıştırmalarda farklı biçimler üretir</td><td>Düşük sıcaklık kullan, şema ile biçim zorla, testleri çok sayıda örnekle çalıştır</td></tr>
+<tr><td>Talimat çatışması</td><td>Bağlamdaki metin sistem talimatını gölgede bırakabilir</td><td>Girdiyi veri olarak işaretle, talimatları ayrı tut, çıktıyı yetkilendirme sınırları içinde tut</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warn">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata</p>
+<p>Bir modelin bir konuda doğru cevap vermesini, o konuda güvenilir olduğunun kanıtı saymak. Model, kolay ve sık geçen sorularda parlak performans gösterebilirken seyrek, yerel ya da yeni bilgilerde sistematik olarak hata yapabilir. "Bu model şimdiye kadar hep doğru söyledi" cümlesi bir güvenlik gerekçesi değildir; ölçülmüş bir hata oranı ve bu hata oranının hangi soru türlerinde yükseldiği bilgisi gereklidir.</p>
+</div>
+</section>
+
+<section id="konu-6">
+<h2>6. İş Değeri, Risk ve Doğru Kullanım Kararı</h2>
+<p>Bir kuruluşta üretken yapay zekâ projesi gündeme geldiğinde ilk tepki genellikle coşku, ikinci tepki ise kuşkudur. Coşku, modelin birkaç saniyede taslak üretebilmesinden; kuşku ise bu taslakların doğruluğunun, güvenliğinin ve hukuki sonuçlarının belirsizliğinden beslenir. Sağlıklı yaklaşım, bu iki tepkiyi birbirine karıştırmadan, iş sürecini adım adım incelemek ve modelin hangi adımda hangi değeri yaratacağını, hangi riski doğuracağını açıkça yazmaktır. Bu bölümün başında da belirttiğimiz gibi üretken yapay zekâ bir karar mekanizması değil, bir içerik ve dönüşüm aracıdır. Değerli olduğu yerler genellikle insan emeğinin tekrarlı ve zaman alıcı kısmıyla özgün yargı gerektiren kısmının ayrılabildiği süreçlerdir.</p>
+<p>Bunu somutlaştırmak için iki farklı iş örneği düşünelim. Birincisinde, bir hastane randevu birimi, hastalardan gelen yazılı soruları yanıtlayan bir taslak sistemi kurmak istiyor. Burada soruların çoğu benzer kalıplarda gelir: "Randevumu nasıl iptal ederim?", "Tahlil sonucumu nereden alabilirim?", "Muayene ücreti ne kadar?" Bu sorular için hazır cevaplar bir bilgi bankasında tutulur ve üretken model yalnızca bu bilgi bankasındaki parçaları hastanın sorusuna uygun, nazik bir dille ifade eder. Risk, modelin bilgi bankasında olmayan bir konuda uydurma yanıt vermesi ve bunun bir sağlık konusunda yanlış yönlendirmeye yol açmasıdır. Bu risk, modelin yalnızca verilen bağlama dayanması, her yanıtın kaynağını göstermesi ve tıbbi tavsiye içeren soruların doğrudan insana yönlendirilmesiyle büyük ölçüde azaltılabilir.</p>
+<p>İkinci örnekte, bir hukuk bürosu sözleşme taslaklarını ilk aşamada hazırlamak için bir modelden yararlanmak istiyor. Burada iş iki parçaya ayrılır: Standart maddelerin ilk taslağını oluşturmak, modelin çok iyi yapabildiği bir dönüştürme işidir. Ancak taslağın müvekkilin özel durumuna uyarlanması, risklerin değerlendirilmesi ve nihai onay, avukatın sorumluluğundadır. Bu örnekte kritik olan, modelin çıktısının bir "taslak" olarak açıkça etiketlenmesi ve hiçbir biçimde hukuki görüş olarak sunulmamasıdır. Ayrıca müvekkil bilgilerinin gizliliği, modelin barındırıldığı ortamın veri işleme koşullarına bağlıdır; bu yüzden birçok kurum hassas belgeler için bulut hizmeti yerine kendi sunucusunda çalışan modelleri tercih eder. Bu tercihin bedeli daha düşük yetenek, getirisi ise denetlenebilirlik ve veri egemenliğidir.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — Belediyede dilekçe özetleme</p>
+<p>Nüfusu 400 bin olan bir ilçe belediyesine ayda yaklaşık 3.200 dilekçe ulaşıyor. Zabıta, fen işleri, park ve bahçeler ile sosyal yardım birimlerine dağıtılan dilekçelerin bir kısmı birkaç satırlık, bir kısmı ise el yazısıyla yazılmış ve birden çok konuya değiniyor. Belediye, bir pilot çalışmayla her dilekçenin özetini, konusunu ve ilgili birimi öneren bir model kullanmaya başlıyor. Pilotun ilk ayında 400 dilekçe seçiliyor ve bir memur her özeti asıl dilekçeyle karşılaştırıyor. Sonuç şöyle: Özetlerin yüzde 88'i konuyu doğru yakalıyor, yüzde 7'sinde birim yanlış öneriliyor, yüzde 5'inde ise dilekçedeki bir ayrıntı atlanıyor ya da yanlış yansıtılıyor. Sosyal yardım dilekçelerinde hata oranı, ilgisiz konulardan iki kat daha yüksek çıkıyor. Belediye bu bulgu üzerine sosyal yardım biriminde otomatik öneriyi kapatıyor, diğer birimlerde ise öneriyi yalnızca memurun onayıyla kabul edilen bir taslak olarak kullanmaya devam ediyor. Pilotun ölçülmesi, sistemin nerede güvenilir olduğunu ve nerede insan denetiminin zorunlu kalacağını göstermiştir.</p>
+</div>
+<p>Bu senaryodan çıkan ders, bir üretken yapay zekâ özelliğini devreye almadan önce şu beş adımlı kontrol listesini uygulamaktır. Adımları kendi projenize uyarlarken her biri için yazılı bir cevap vermeniz, sonradan ortaya çıkacak tartışmaları büyük ölçüde önler.</p>
+<ol>
+<li><strong>Görevi tanımlayın:</strong> Modelin üreteceği çıktının türünü, kime gideceğini ve hangi karara girdi olacağını yazın. Çıktı bir taslak mı, bir öneri mi, yoksa doğrudan uygulanan bir işlem mi? Doğrudan uygulanan işlemse insan onayı olmadan kullanılmamalıdır.</li>
+<li><strong>Hata maliyetini derecelendirin:</strong> Yanlış bir yanıtın maliyeti düzeltilebilir mi, yoksa geri alınamaz mı? Ürün açıklamasındaki bir yazım hatası düzeltilebilir; yanlış bir ilaç dozunu ya da yanlış bir hukuki süre bilgisini düzeltmek aynı kolaylıkta değildir.</li>
+<li><strong>Bilgi kaynağını belirleyin:</strong> Modelin yanıtı hangi belgelere dayanacak? Bu belgeler güncel mi, erişim yetkileri kimde, kim tarafından onaylanmış? Kaynağı olmayan sorularda sistemin nasıl davranacağını önceden tanımlayın.</li>
+<li><strong>İnsan denetimini konumlandırın:</strong> Denetçi yanıtı göndermeden önce mi, sonra mı, yoksa yalnızca riskli durumlarda mı görecek? Denetçinin işini hızlıca yapabilmesi için yanıtla birlikte kaynak parçalarını da görmesi gerekir.</li>
+<li><strong>Ölçüm ve geri çekilme planı yapın:</strong> Başarı ölçütlerini, hata oranı eşiğini ve bu eşik aşıldığında özelliği kapatma yetkisini kimin taşıyacağını baştan belirleyin. Pilotun sonuçlarını bu ölçütler ışığında değerlendirin.</li>
+</ol>
+<p>Bu değerlendirme sürecinin hukuki ve etik boyutları da vardır. Kişisel veri içeren belgelerin işlenmesinde ilgili mevzuata uyum, tüketiciye dönük otomatik kararların açıklanabilirliği, telif hakkıyla korunan içeriklerin kullanımı ve çıktıların ayrımcılık içerip içermediği gibi başlıklar, yalnızca hukuk biriminin değil ürün ekibinin de gündeminde olmalıdır. Bir modelin çıktısı, eğitim verisindeki önyargıları sessizce yeniden üretebilir; örneğin işe alım ilanı taslaklarında belirli bir cinsiyeti çağrıştıran ifadelerin daha sık seçilmesi gibi. Bu tür eğilimler tek bir çalıştırmada görünmez, ancak yüzlerce örnek incelendiğinde belirginleşir. Bu yüzden sorumlu kullanım, teknik bir ek yama değil, tasarımın başından itibaren düşünülmesi gereken bir çerçevedir.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu</p>
+<p>Bir üretken yapay zekâ özelliğini "insanın yerine" değil, "insanın ilk taslağını hazırlayan" bir yardımcı olarak kurguladığınızda hem risk hem de kullanıcı direnci azalır. Kullanıcılara yanıtın hangi kısmının modelden, hangisinin kaynaktan geldiğini göstermek ve düzenleme yetkisini onlarda bırakmak, sistemin benimsenmesini belirgin biçimde artırır. Ölçün: Modelin önerileri kabul edilme oranı, düzeltme sıklığı ve görev tamamlama süresindeki kısalma, değerin en dürüst göstergeleridir.</p>
+</div>
+</section>
+
+<section id="konu-7">
+<h2>7. Bu Kitabın Haritası ve Çalışma Yöntemi</h2>
+<p>Kitap üç halka hâlinde ilerliyor. Birinci halka, yani ilk beş bölüm, üretken modellerin ne olduğunu, nasıl öğrendiğini ve nasıl çalıştığını anlatıyor. İkinci bölümde olasılık ve öğrenmenin matematiğini, üçüncü bölümde dil modellerinin mimarisini, dördüncü bölümde belirteçleme, gömme ve bağlam penceresini, beşinci bölümde ise eğitim, hizalama ve talimat takibini ele alacağız. Bu beş bölüm bittiğinde bir modelin bir soruya neden belirli bir biçimde cevap verdiğini, nerede yanılabileceğini ve bu yanılgıyı azaltmak için hangi kaldıraçların bulunduğunu kavramsal olarak açıklayabileceksiniz. İkinci halka, altıncı bölümden on birinci bölüme kadar çıkarım parametrelerini, metin, görsel, ses, video ve çok kipli üretimi kapsıyor. Üçüncü halka ise on ikinci bölümden itibaren kurumsal kullanımın omurgasını kuruyor: RAG ve vektör arama, ince ayar, ajanlar, yerel modeller, değerlendirme, güvenlik, maliyet, gecikme, izleme ve yönetişim.</p>
+<p>Bu yapıyı bir bina inşaatına benzetebiliriz. Temel ve taşıyıcı kolonlar ilk halkada atılır; duvarlar, odalar ve tesisat ikinci halkada eklenir; bina ancak üçüncü halkada ruhsat alıp içine insan alabilir. Yalnızca üçüncü halkadaki uygulamalarla başlamak da mümkündür elbette; birçok geliştirici ilk işini bir kod örneğiyle yapar. Ancak temelin ne olduğunu bilmeden bina yapmak, ilk fırtınada hangi duvarın çatladığını yorumlamayı zorlaştırır. Bu kitap, kavramları kendi ortamınızda denemeniz için tasarlandı. Her bölümün sonunda yer alan değerlendirme soruları yalnızca bilgi kontrolü değildir; çoğu, bir tasarım kararı vermenizi ve gerekçenizi yazmanızı ister. Soruları önce kendi başınıza cevaplamayı, ardından açıklamayı okumayı öneririm.</p>
+<p>Kitaptaki kod parçaları Python 3.12 varsayımıyla yazılmıştır. Kodun sağlayıcıdan bağımsız olmasına özen gösterdik: Gerçek bir uygulama programlama arayüzü yerine, rol, istem, bağlam, sıcaklık ve azami belirteç gibi kavramları temsil eden adımlar kullanıyoruz. Model adları ve parametre değerleri öğreticidir; kendi ortamınızda güncel belgelere göre uyarlanmalıdır. Her kod parçasının ardından beklenen bir çıktı ve bu çıktının neden oluştuğuna dair bir açıklama bulacaksınız. Kod bloklarını çalıştırmasanız bile çıktıyı okuyup "bu sonuç hangi parametreden etkilenmiş olabilir?" diye sormak, bölümün kalıcı öğrenilmesine katkı sağlar.</p>
+<p>Son bir uyarı: Üretken yapay zekâ alanı hızlı değişiyor; bugün yayımlanan bir model birkaç ay içinde yerini başka bir sürüme bırakabilir. Bu kitabın terimleri ve yapı taşları ise daha uzun ömürlüdür. Belirteç, gömme, bağlam, olasılık dağılımı, sıcaklık, alma-artırma-üretme döngüsü, hizalama ve değerlendirme gibi kavramlar; yeni model ailelerinin üzerine kurulduğu değişmeyen zemini oluşturur. Bu zemin sağlam kurulduğunda yeni bir model duyurusu bir kafa karışıklığı değil, mevcut anlayışın üzerine eklenen yeni bir örnek olur.</p>
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. Bir bankanın çağrı merkezinde, arayan müşterinin konuşmasını beş kategoriden birine atamak için bir model kurulacak. Bu iş için ayırt edici bir model mi, üretken bir model mi daha uygundur? Gerekçelendirin.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bu görev bir sınıflandırma işidir; her çağrı için tek bir kategori üretilmesi beklenir. Bu yüzden ayırt edici bir model daha uygundur, çünkü çıktının kesin olması, değerlendirilmesinin doğruluk ve karışıklık matrisiyle yapılabilmesi ve aynı girdi için aynı sonucu vermesi gerekir. Üretken bir model yalnızca çağrıyı özetlemek ya da kategoriyle birlikte müşteriye yanıt taslağı yazmak gibi ikincil işlerde destekleyici olarak kullanılabilir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Aynı istemi iki kez gönderen bir kullanıcı, modelden birbirinden farklı iki yanıt alıyor. Bu durumun nedenini olasılıksal örnekleme kavramıyla açıklayın ve tutarlılık gerektiren bir iş için hangi önlemi önerirsiniz?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Model her adımda olası sonraki belirteçlerin dağılımından örnekleme yapar; seçilen belirteç sonraki adımın koşulunu değiştirdiği için iki çalıştırma farklı cümlelere yol açabilir. Tutarlılık gerektiren işlerde sıcaklığı düşürerek dağılımı keskinleştirmek, çıktıyı bir şemayla sınırlamak ve yine de sonucu doğrulama adımından geçirmek gerekir. Hiçbir ayar tek başına determinizmi garanti etmez.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Bir modelden siyasi tarih üzerine kaynakça istenmiş; model gerçekte var olmayan üç makale künyesi vermiştir. Bu olayı niyet ve mekanizma açısından değerlendirin.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bu bir halüsinasyondur; modelin yalan söyleme niyeti yoktur, çünkü niyet sahibi değildir. Model, eğitim verisinde kaynakça kalıbının nasıl göründüğünü öğrenmiş ve bu kalıba uygun yazar, dergi ve cilt bilgileri üretmiştir; üretilen künyenin gerçekliğini denetlemez. Bu tür çıktılar kaynakçayla birlikte bağlam verilerek ya da modelin arama aracına erişmesi sağlanarak azaltılabilir, ancak her künye yine de doğrulanmalıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>4. Temel bir model ile hizalanmış bir model arasındaki farkı, "Türkiye'nin başkenti neresi?" sorusu üzerinden açıklayın.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Temel model yalnızca metin tamamlamayı öğrenmiştir; soruyu bir istem değil, devam ettirilecek bir metin parçası gibi görür ve soruyu tekrarlayıp başka bir soru soran bir cümleyle devam edebilir. Hizalanmış model ise talimat ayarı ve geri bildirimle "soru sorulduğunda cevap ver" davranışını öğrenmiştir ve doğrudan "Ankara" yanıtını verir. Bu fark, modelin ne bildiğinden çok neyi nasıl söyleyeceğiyle ilgilidir.</p>
+</details></div></div>
+
+<div class="soru"><p>5. Bir şirket, çalışanlarına yönelik izin yönetmeliği hakkındaki soruları yanıtlayan bir model kurmak istiyor. Yönetmelik her yıl güncelleniyor ve modelin bilgi kesme tarihi bundan altı ay önce. Hangi mimari önlemi alırsınız?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Modelin kendi bilgisine dayanması yerine güncel yönetmelik metnini çıkarım sırasında bağlam olarak vermek gerekir. Bu, belgelerin aranıp ilgili parçaların isteme eklendiği bir RAG kurgusudur. Model yalnızca verilen bağlama dayanmaya yönlendirilmeli, bağlamda cevap yoksa bilmediğini söylemeli ve yanıtla birlikte kaynak maddeyi göstermelidir. Yönetmelik değiştiğinde yalnızca belge deposu güncellenir, modelin yeniden eğitilmesi gerekmez.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Aşağıdaki görevlerden hangileri üretken yapay zekâ için daha uygundur, hangileri değildir? Kısaca gerekçelendirin: (a) müşteri şikâyetlerini konuya göre etiketleme, (b) ürün açıklamasının üç farklı tonda taslağını yazma, (c) kredi başvurusunu otomatik onaylama, (d) uzun bir toplantı kaydını kararlar listesine dönüştürme.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> (a) Sınıflandırma işidir, ayırt edici model ya da kurallı bir sınıflandırıcı daha uygundur. (b) Üretken modele çok uygundur; dönüştürme ve ton değiştirme doğal işidir, ancak çıktı insan onayından geçmelidir. (c) Yüksek riskli bir karardır, doğrudan üretken modele bırakılmamalı; şeffaf kurallar, ayırt edici model ve insan incelemesi gerektirir. (d) Uygundur; ancak uzun bağlamda ayrıntı kaybı olabileceği için çıktının karşılaştırmalı denetimi yapılmalıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>7. Bir belediyenin dilekçe özetleme pilotunda sosyal yardım dilekçelerinde hata oranı diğerlerinden yüksek çıkmıştır. Bu bulguyu üç olası nedenle açıklayın ve her biri için bir önlem önerin.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Birinci olası neden, bu dilekçelerin daha uzun ve duygusal dille yazılması, birden çok konuya değinmesidir; çözüm, bu tür belgeler için daha küçük parçalara ayırma ve çok adımlı özetleme olabilir. İkinci neden, eğitim ya da istem örneklerinde sosyal yardım diliyle ilgili yetersiz kapsamdır; çözüm, bu alana özgü örneklerle değerlendirme kümesi genişletmek ve istemi alan bilgisiyle zenginleştirmektir. Üçüncü neden, hataların sonuçlarının ağır olması nedeniyle denetimin yetersiz kalmasıdır; çözüm, bu birimde otomatik öneriyi kapatıp yalnızca insan onaylı kullanıma geçmektir.</p>
+</details></div></div>
+
+<div class="soru"><p>8. Bir ekip, "Modelimiz test setimizde yüzde 95 doğruluk elde etti, artık üretime alabiliriz" diyor. Bu ifadeyi değerlendirin ve üretime geçiş kararı için eksik bulduğunuz ölçütleri belirtin.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Tek bir doğruluk oranı, modelin hangi sorularda hata yaptığını, bu hataların maliyetini ve dağılımını göstermez. Üretime geçiş için hata türlerine göre ayrıştırılmış sonuçlar, aynı istemin tekrarlandığında tutarlılık ölçümü, gecikme ve maliyet verileri, güvenlik ve kötüye kullanım testleri, insan denetimi akışının etkinliği ve belirli bir eşik aşıldığında özelliği geri çekme planı gereklidir. Ayrıca test setinin gerçek kullanıcı dağılımını temsil edip etmediği de incelenmelidir.</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="../icindekiler.html"><span>← Geri</span><strong>İçindekiler</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 2</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Üretken Yapay Zekâya Giriş: Kavram ve Konum</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. Üretken Yapay Zekâ Nedir, Ne Değildir?</a></li>
+<li><a href="bolum_01.html#konu-2">2. Ayırt Edici Modellerden Üretken Modellere</a></li>
+<li><a href="bolum_01.html#konu-3">3. Kısa Tarihçe: Fikirden Ürüne</a></li>
+<li><a href="bolum_01.html#konu-4">4. Bir Üretken Yapay Zekâ Sisteminin Katmanları</a></li>
+<li><a href="bolum_01.html#konu-5">5. Yetenekler ve Sınırlar: Halüsinasyon, Kesme Tarihi ve Bağlam</a></li>
+<li><a href="bolum_01.html#konu-6">6. İş Değeri, Risk ve Doğru Kullanım Kararı</a></li>
+<li><a href="bolum_01.html#konu-7">7. Bu Kitabın Haritası ve Çalışma Yöntemi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_02.html">Üretken Modellerin Matematiği: Olasılık ve Öğrenme</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Neden Olasılık? Belirsizliğin Dili</a></li>
+<li><a href="bolum_02.html#konu-2">2. Dil Modellemesi: Bir Sonraki Belirtecin Olasılığı</a></li>
+<li><a href="bolum_02.html#konu-3">3. Örneklemeden Öğrenmeye: Kayıp Fonksiyonu ve Gradyan İnişi</a></li>
+<li><a href="bolum_02.html#konu-4">4. Sinir Ağları ve Temsiller: Gömme Tablolarından Logitlere</a></li>
+<li><a href="bolum_02.html#konu-5">5. Aşırı Öğrenme, Genelleme ve Ölçekleme Yasaları</a></li>
+<li><a href="bolum_02.html#konu-6">6. Olasılığın Üretimdeki Karşılığı: Kalibrasyon, Örnekleme ve Değerlendirme</a></li>
+<li><a href="bolum_02.html#konu-7">7. Bölüm Özeti: Sezgiyi Sayıya Çeviren Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Dil Modelleri ve Transformer Mimarisi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Dilden Dizilere: Dil Modeli Fikri</a></li>
+<li><a href="#" data-kilit="1">2. Dikkat Mekanizması: Kelimelerin Birbirine Bakması</a></li>
+<li><a href="#" data-kilit="1">3. Transformer Bloğunun Anatomisi</a></li>
+<li><a href="#" data-kilit="1">4. Otomatik Gerilemeli Üretim ve Kod Çözücü Mimarisi</a></li>
+<li><a href="#" data-kilit="1">5. Bağlam Penceresi ve Hesaplama Maliyeti</a></li>
+<li><a href="#" data-kilit="1">6. Mimarî Aileleri: Kodlayıcı, Kod Çözücü, Kodlayıcı-Kod Çözücü</a></li>
+<li><a href="#" data-kilit="1">7. Bölüm Özeti ve Mimarîyi Okuma Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Belirteçleme, Gömme ve Bağlam Penceresi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Belirteçleme: Metni Modele Hazırlamak</a></li>
+<li><a href="#" data-kilit="1">2. Türkçe ve Belirteç Ekonomisi</a></li>
+<li><a href="#" data-kilit="1">3. Gömmeler: Anlamın Koordinatları</a></li>
+<li><a href="#" data-kilit="1">4. Benzerlik Ölçütleri ve Vektör Aramanın Temelleri</a></li>
+<li><a href="#" data-kilit="1">5. Bağlam Penceresini Yönetmek: Bütçe, Parçalama ve Sıkıştırma</a></li>
+<li><a href="#" data-kilit="1">6. İstem Önbelleği, Gecikme ve Belirteç Ekonomisi</a></li>
+<li><a href="#" data-kilit="1">7. Bölüm Özeti ve Belirteçten Bağlama Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Eğitim, Hizalama ve Talimat Takibi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Ön Eğitim: Bir Sonraki Belirteci Öğrenmek</a></li>
+<li><a href="#" data-kilit="1">2. Denetimli İnce Ayar ve Talimat Ayarı</a></li>
+<li><a href="#" data-kilit="1">3. İnsan Geri Bildirimiyle Pekiştirmeli Öğrenme</a></li>
+<li><a href="#" data-kilit="1">4. Tercih Optimizasyonunun Bugünü: DPO, Yapay Geri Bildirim ve Akıl Yürütme</a></li>
+<li><a href="#" data-kilit="1">5. Talimat Hiyerarşisi ve Talimat Çatışmaları</a></li>
+<li><a href="#" data-kilit="1">6. Hizalamanın Açmazları: Yaltaklanma, Aşırı Reddetme ve Değer Çatışmaları</a></li>
+<li><a href="#" data-kilit="1">7. Bölüm Özeti ve Hizalama Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Çıkarım Parametreleri: Sıcaklık, Top-p ve Örnekleme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Olasılıktan Seçime: Çıkarımın Temel Mantığı</a></li>
+<li><a href="#" data-kilit="1">2. Sıcaklık: Dağılımın Keskinliğini Ayarlamak</a></li>
+<li><a href="#" data-kilit="1">3. Top-p, Top-k ve Kuyruğu Budama Stratejileri</a></li>
+<li><a href="#" data-kilit="1">4. Cezalandırma Ayarları: Tekrarı Frenlemek</a></li>
+<li><a href="#" data-kilit="1">5. Göreve Göre Ayar Seçimi, Maliyet ve Gecikme</a></li>
+<li><a href="#" data-kilit="1">6. Tekrarlanabilir Bir Çıkarım Deneyi Kurmak</a></li>
+<li><a href="#" data-kilit="1">7. Yaygın Yanılgılar ve Üretimde Ayar Yönetimi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Metin Üretimi: Özetleme, Yazma ve Çeviri</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Metin Üretiminin Çerçevesi: Görev, Kaynak, Hedef Kitle ve Biçim</a></li>
+<li><a href="#" data-kilit="1">2. Özetleme: Sadakat ile Kısalık Arasındaki Denge</a></li>
+<li><a href="#" data-kilit="1">3. Kurumsal ve Yaratıcı Yazma: Ton, Yapı ve Marka Sesi</a></li>
+<li><a href="#" data-kilit="1">4. Çeviri ve Yerelleştirme: Anlamı Taşımak, Terimi Korumak</a></li>
+<li><a href="#" data-kilit="1">5. Değerlendirme Düzeneği: Metni Ölçmek ve Karşılaştırmak</a></li>
+<li><a href="#" data-kilit="1">6. Sık Yapılan Hatalar, Uydurma ve Telif Sınırları</a></li>
+<li><a href="#" data-kilit="1">7. Üretim Hattı: Taslak, Denetim ve Yayın</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Görsel Üretimi: Difüzyon Modelleri ve Kontrol Araçları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Görsel Üretiminin Mantığı: Pikselden Gürültüye</a></li>
+<li><a href="#" data-kilit="1">2. Difüzyonun İki Yönü: İleri Gürültü ve Geri Giderme</a></li>
+<li><a href="#" data-kilit="1">3. Metinden Görsele: Metin Kodlayıcı ve Yönlendirme Ölçeği</a></li>
+<li><a href="#" data-kilit="1">4. Kontrol Araçları: Kompozisyon, Poz ve Biçimi Elde Tutmak</a></li>
+<li><a href="#" data-kilit="1">5. İstem Mühendisliği: Olumsuz İstemler, Ağırlıklandırma ve Yineleme</a></li>
+<li><a href="#" data-kilit="1">6. Tutarlılık, Düzenleme ve Saha Vakaları</a></li>
+<li><a href="#" data-kilit="1">7. Maliyet, Gecikme, Telif ve Etik Sınırlar</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Ses, Müzik ve Video Üretimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sesin Sayısallaşması: Örnekleme, Dalga Biçimi ve Belirteçler</a></li>
+<li><a href="#" data-kilit="1">2. Konuşma Sentezi: Metinden Doğal Sese</a></li>
+<li><a href="#" data-kilit="1">3. Konuşma Tanıma: Sesli Asistanların Kulak Kısmı</a></li>
+<li><a href="#" data-kilit="1">4. Müzik ve Ses Efekti Üretimi: Metinden Müziğe</a></li>
+<li><a href="#" data-kilit="1">5. Video Üretimi: Zaman Boyutunda Tutarlılık</a></li>
+<li><a href="#" data-kilit="1">6. Uçtan Uca Üretim Hattı: Dublaj, Altyazı ve Tanıtım Filmi</a></li>
+<li><a href="#" data-kilit="1">7. Haklar, Etik ve Denetim: Ses Klonlama ve Deepfake Sınırları</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Çok Kipli Modeller: Görme, Duyma ve Anlama</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Çok Kipliliğin Anlamı: Tek Modelde Birden Çok Duyu</a></li>
+<li><a href="#" data-kilit="1">2. Görme: Görüntüyü Anlamak ve Görüntü Üzerinden Akıl Yürütmek</a></li>
+<li><a href="#" data-kilit="1">3. Duyma: Ses ve Konuşmayı Anlamak</a></li>
+<li><a href="#" data-kilit="1">4. Belge, Tablo ve Grafik Okuma: Ekran Görüntüsü ve PDF&#x27;ler</a></li>
+<li><a href="#" data-kilit="1">5. Video ve Çok Kipli Bağlam: Zamanda Anlama ve Uzun Bağlam Yönetimi</a></li>
+<li><a href="#" data-kilit="1">6. Çok Kipli İstem Tasarımı ve Saha Vakaları</a></li>
+<li><a href="#" data-kilit="1">7. Sınırlar, Güvenlik ve Değerlendirme</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">İstem Tasarımına Giriş: Bağlam, Görev ve Biçim</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İstem Neden Bir Tasarım Problemidir?</a></li>
+<li><a href="#" data-kilit="1">2. Bağlam: Modele Ne Kadar ve Neyi Vermeli?</a></li>
+<li><a href="#" data-kilit="1">3. Görev: Tek ve Net Bir Talimat Yazmak</a></li>
+<li><a href="#" data-kilit="1">4. Biçim: Çıktıyı Şemayla Bağlamak</a></li>
+<li><a href="#" data-kilit="1">5. Örnekler, Adımlar ve Yineleme: İstemi Güçlendiren Teknikler</a></li>
+<li><a href="#" data-kilit="1">6. İstemleri Sınamak, Sürümlemek ve Güvenlik Sınırlarını Korumak</a></li>
+<li><a href="#" data-kilit="1">7. İstem Örüntüleri: Tek İstemden Çok Adımlı Akışa</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Retrieval-Augmented Generation: Kurumsal Bilgiyle Üretim</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. RAG Nedir ve Hangi Sorunu Çözer?</a></li>
+<li><a href="#" data-kilit="1">2. RAG Mimarisi: İndeksleme ve Sorgu Hattı</a></li>
+<li><a href="#" data-kilit="1">3. Belge Parçalama ve İndeks Tasarımı</a></li>
+<li><a href="#" data-kilit="1">4. Alma Katmanı: Arama, Yeniden Sıralama ve Bağlam Derleme</a></li>
+<li><a href="#" data-kilit="1">5. Kaynaklı Yanıt Üretimi: İstem Şablonu ve Çıktı Yorumu</a></li>
+<li><a href="#" data-kilit="1">6. RAG Değerlendirmesi: Alma ve Üretimi Ayrı Ölçmek</a></li>
+<li><a href="#" data-kilit="1">7. Sık Yapılan Hatalar, Güvenlik ve Üretim Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Vektör Veritabanları ve Arama Mimarileri</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Vektör Arama Neden Ayrı Bir Altyapı Gerektirir?</a></li>
+<li><a href="#" data-kilit="1">2. Benzerlik Ölçütleri, Gömme Modelleri ve Boyut Seçimi</a></li>
+<li><a href="#" data-kilit="1">3. İndeksleme Algoritmaları: HNSW, Ters Dosya ve Çarpım Nicemleme</a></li>
+<li><a href="#" data-kilit="1">4. Yaklaşık Arama Ödünleşimi: Kesinlik, Gecikme, Bellek ve Maliyet</a></li>
+<li><a href="#" data-kilit="1">5. Meta Veri Filtreleme, Hibrit Arama ve Çok Kipli İndeksler</a></li>
+<li><a href="#" data-kilit="1">6. İndeksin Yaşam Döngüsü: Güncelleme, Yeniden Gömme, Sürümleme ve İzleme</a></li>
+<li><a href="#" data-kilit="1">7. Veritabanı Seçimi, Ölçekleme ve Sık Yapılan Hatalar</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">İnce Ayar, LoRA ve Parametre Verimli Eğitim</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İnce Ayar Nedir, Ne Zaman Gerekir?</a></li>
+<li><a href="#" data-kilit="1">2. Veri Hazırlığı: Talimat-Verim Kümeleri, Kalite ve Ayrıştırma</a></li>
+<li><a href="#" data-kilit="1">3. Tam İnce Ayarın Donanım Matematiği</a></li>
+<li><a href="#" data-kilit="1">4. LoRA: Düşük Ranklı Adaptasyon</a></li>
+<li><a href="#" data-kilit="1">5. QLoRA ve Nicemleme: Dört Bit ile İnce Ayar</a></li>
+<li><a href="#" data-kilit="1">6. Eğitim Döngüsü, Hiperparametreler, Değerlendirme ve Birleştirme</a></li>
+<li><a href="#" data-kilit="1">7. Sık Yapılan Hatalar, Hukuki Sınırlar ve Karar Çerçevesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">RAG ve İnce Ayar Karşılaştırması</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İki Yaklaşımın Farklı Öğrenme Biçimi</a></li>
+<li><a href="#" data-kilit="1">2. Karar Ölçütleri: Tazelik, Üslup, Görev, İzlenebilirlik, Maliyet</a></li>
+<li><a href="#" data-kilit="1">3. Birlikte Kullanım: RAG ve İnce Ayar Örüntüleri</a></li>
+<li><a href="#" data-kilit="1">4. Maliyet ve Gecikme: Sayısal Bir Karşılaştırma</a></li>
+<li><a href="#" data-kilit="1">5. Vaka Çözümlemeleri: Hukuk, Müşteri Destek ve Finans</a></li>
+<li><a href="#" data-kilit="1">6. Karar Süreci ve Pilot Tasarımı</a></li>
+<li><a href="#" data-kilit="1">7. Sık Yapılan Hatalar ve Yönetici Özeti</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Yapay Zekâ Ajanları ve Araç Kullanımı</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sohbet Botundan Ajana: Yetki ve Döngü Farkı</a></li>
+<li><a href="#" data-kilit="1">2. Ajanın Anatomisi: Model, Araç, Bellek ve Yürütme Döngüsü</a></li>
+<li><a href="#" data-kilit="1">3. İşlev Çağrısı: Modelin Araçlarla Konuşma Biçimi</a></li>
+<li><a href="#" data-kilit="1">4. Alma, Düşünme, Eyleme ve Gözlem: Döngüyü Adım Adım İzlemek</a></li>
+<li><a href="#" data-kilit="1">5. Çoklu Ajan Sistemleri: Ne Zaman İşe Yarar, Ne Zaman Zarar Verir</a></li>
+<li><a href="#" data-kilit="1">6. Güvenlik ve Denetim: Ajana Sınırsız Yetki Vermemek</a></li>
+<li><a href="#" data-kilit="1">7. Ajanı Ölçmek ve İyileştirmek: Başarı, Adım ve Maliyet</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Yerel ve Açık Kaynak Modellerle Çalışma</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden Yerel ve Açık Kaynak? Ödünleşimlerin Haritası</a></li>
+<li><a href="#" data-kilit="1">2. Model Aileleri, Ağırlık Biçimleri ve Lisanslar</a></li>
+<li><a href="#" data-kilit="1">3. Donanım, Nicelleştirme ve Bellek Hesabı</a></li>
+<li><a href="#" data-kilit="1">4. Yerel Çıkarım Araçları ve İlk Çalıştırma</a></li>
+<li><a href="#" data-kilit="1">5. Yerel Modelleri Uyarlamak: İstem, RAG ve İnce Ayar</a></li>
+<li><a href="#" data-kilit="1">6. Gizlilik, Uyumluluk ve Kurumsal Yerel Dağıtım</a></li>
+<li><a href="#" data-kilit="1">7. Hibrit Mimari ve Karar Tablosu</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Değerlendirme, Güvenlik ve Kötüye Kullanımın Önlenmesi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Değerlendirmenin Temel Soruları ve Altın Veri Kümesi</a></li>
+<li><a href="#" data-kilit="1">2. Otomatik Ölçütler: Referanslı, Referanssız ve Benzerlik Temelli Yöntemler</a></li>
+<li><a href="#" data-kilit="1">3. Model Yargıcı ve Tuzakları</a></li>
+<li><a href="#" data-kilit="1">4. Çevrimiçi Değerlendirme: Gölge Yayın, Kanarya ve A/B Testi</a></li>
+<li><a href="#" data-kilit="1">5. Tehdit Modeli: İstem Enjeksiyonu, Jailbreak ve Veri Sızıntısı</a></li>
+<li><a href="#" data-kilit="1">6. Çıktı Güvenliği ve Kırmızı Takım Çalışması</a></li>
+<li><a href="#" data-kilit="1">7. Kötüye Kullanımın Önlenmesi: Katmanlı Savunma</a></li>
+<li><a href="#" data-kilit="1">8. Değerlendirme ve Güvenliği Kurumsallaştırmak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Maliyet, Gecikme ve Üretim Mimarisi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Bir İsteğin Maliyet Anatomisi: Girdi, Çıktı ve Gizli Kalemler</a></li>
+<li><a href="#" data-kilit="1">2. Belirteç Bütçesi ve Maliyet Hesabı</a></li>
+<li><a href="#" data-kilit="1">3. Gecikme: İlk Belirteç, Üretim Hızı ve Kuyruk</a></li>
+<li><a href="#" data-kilit="1">4. Önbellekleme: Tam Eşleşmeden Anlamsal Önbelleğe</a></li>
+<li><a href="#" data-kilit="1">5. Model Yönlendirme, Yedekleme ve Toplu İşleme</a></li>
+<li><a href="#" data-kilit="1">6. Ölçeklenebilir Üretim Mimarisi</a></li>
+<li><a href="#" data-kilit="1">7. Maliyet, Gecikme ve Kalite Dengesini Yönetmek</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">İzleme, Yönetişim ve Gelecek Eğilimleri</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İzlemenin Üç Katmanı: Sistem, Model ve Ürün</a></li>
+<li><a href="#" data-kilit="1">2. İz, Günlük ve Değerlendirme Hattı: Üretimde Öğrenen Düzenek</a></li>
+<li><a href="#" data-kilit="1">3. Veri Yönetişimi: Gizlilik, Saklama ve Düzenlemelere Uyum</a></li>
+<li><a href="#" data-kilit="1">4. Model Yaşam Döngüsü ve Değişim Yönetimi</a></li>
+<li><a href="#" data-kilit="1">5. Hesap Verebilirlik: Roller, Karar Hakları ve Kurumsal Yapı</a></li>
+<li><a href="#" data-kilit="1">6. Olay Müdahalesi ve Şeffaflık</a></li>
+<li><a href="#" data-kilit="1">7. Benimseme, Yetkinlik ve Değişimin Yönetimi</a></li>
+<li><a href="#" data-kilit="1">8. Gelecek Eğilimleri ve Kapanış</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Üretken Yapay Zekaya Giriş</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../icindekiler.html">İçindekiler</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

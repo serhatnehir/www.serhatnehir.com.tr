@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bölüm 2 — Prompt Temelleri: Rol, Bağlam, Görev ve Biçim | Prompt Mühendisliği</title>
+<meta name="description" content="Bir istemin dört ana bileşenini zayıf ve güçlü örneklerle karşılaştırarak kendi istemlerinizi sistematik biçimde kuran ve iyileştiren bir çalışma yöntemi geliştirin.">
+<meta name="author" content="Serhat Nehir">
+<link rel="stylesheet" href="../../ortak/style.css?v=20261222161218">
+<script src="../../ortak/tema.js?v=20261222161218" defer></script>
+<link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../indir/prompt_muhendisligi.epub" data-pdf="../indir/prompt_muhendisligi.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Ekmek kırıntısı">
+<ol>
+<li><a href="../../../index.html#kitaplarim">Kitaplarım</a></li>
+<li><a href="../index.html">Prompt Mühendisliği</a></li>
+<li><a href="../icindekiler.html">İçindekiler</a></li>
+<li aria-current="page">Bölüm 2</li>
+</ol>
+</nav>
+
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Bölüm 2 / 20</p>
+<h1>Prompt Temelleri: Rol, Bağlam, Görev ve Biçim</h1>
+<p class="bolum-baslik__ozet">Bir istemin dört ana bileşenini zayıf ve güçlü örneklerle karşılaştırarak kendi istemlerinizi sistematik biçimde kuran ve iyileştiren bir çalışma yöntemi geliştirin.</p>
+</header>
+
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Bölüm Hedefleri</p>
+<p>Bu bölümü bitirdiğinizde aşağıdaki becerileri kazanmış olacaksınız:</p>
+<ul>
+<li>Rol tanımının modelin bakış açısını, önceliklerini ve dilini nasıl değiştirdiğini örneklerle göstereceksiniz,</li>
+<li>Bağlamı gereksiz ayrıntıdan arındırıp yalnızca göreve hizmet eden bilgiyle sınırlayacaksınız,</li>
+<li>Görevi tek bir açık eylem fiiliyle tanımlayıp kapsam dışını yazılı hâle getireceksiniz,</li>
+<li>Çıktı biçimini uzunluk, yapı ve örnek şablonla sözleşmeye bağlayacaksınız,</li>
+<li>Kısıtlar arasındaki çakışmaları fark edip öncelik sırası tanımlayacaksınız,</li>
+<li>Dört bileşeni birleştiren tam istemleri kendi iş senaryonuza uyarlayacaksınız.</li>
+</ul>
+</div>
+
+<section id="konu-1">
+<h2>1. İstem Bir Sözleşmedir: Temel İlkeler</h2>
+<p>Bir istemi sözleşme olarak düşünmek, bu bölümün tamamını anlamanın anahtarıdır. Sözleşmede tarafların ne yapacağı, neyi teslim edeceği ve sınırların nerede bittiği açıkça yazılıdır. Bir dil modeliyle kurduğunuz ilişkide de durum aynıdır: siz görevi, malzemeyi, biçimi ve sınırları yazarsınız; model de bu metne dayanarak bir çıktı üretir. Taraflardan biri, yani siz, sözleşmeyi belirsiz bırakırsanız model kendi varsayımlarıyla boşlukları doldurur. Bu varsayımlar bazen işinize yarar, bazen de sizi yanıltır. İstem mühendisliğinin büyük bölümü, bu boşlukları mümkün olduğunca bilinçli biçimde doldurmakla ilgilidir.<a href="../dipnotlar.html#dn-02" class="footnote-ref" id="ref-dn-02">[02]</a></p>
+<p>Sözleşme benzetmesi, iyi istemin neden kısa olmak zorunda olmadığını da açıklar. “Kısa istem daha iyidir” diye bir kural yoktur; gereksiz kelime kötüdür, gerekli açıklama ise değerlidir. Bir işe alım ilanı ne kadar kısa olursa olsun, adayın ne yapacağını, hangi yetkinliklerin arandığını ve çalışma koşullarını belirtmiyorsa kötü bir ilandır. Aynı şekilde istem de kısalığıyla değil, netliği ve eksiksizliğiyle değerlendirilmelidir. Elbette her ayrıntıyı yazmak da doğru değildir; modelin ihtiyaç duymadığı bilgi bağlam penceresini doldurur, maliyeti artırır ve dikkati dağıtır. İyi istem, görev için tam olarak gerekli olanı içeren istemdir.</p>
+<p>Bu bölümde istemin dört ana bileşenini ele alacağız: rol, bağlam, görev ve biçim. Bir önceki bölümde tanıttığımız kısıtları ise ayrı bir başlıkta, çünkü kısıtlar diğer dört bileşenin üzerinde bir şemsiye gibi çalışır ve çoğu zaman onlarla çatışır. Her bileşen için önce ne işe yaradığını, sonra zayıf ve güçlü kullanımlarını, en sonda da gerçek iş senaryolarında nasıl birleştirileceğini göreceğiz. Bölümün sonunda elinizde yalnızca kavramlar değil, kendi istemlerinizi denetlemek için kullanabileceğiniz somut bir kontrol listesi ve bir iyileştirme döngüsü olacak.</p>
+<p>Başlamadan önce bir uyarı: Bu bölümdeki kurallar bir reçete değil, bir düşünme çerçevesidir. Bazı modeller rol tanımına çok duyarlıyken bazıları bağlamdaki örneklere daha çok tepki verir; bazıları kısa talimatlarla daha iyi çalışırken bazıları ayrıntılı yapılandırmadan fayda görür. Bu yüzden her kuralı kendi modelinizde ve kendi görevinizde sınamanız gerekir. Kitap boyunca izleyeceğimiz yaklaşım şudur: önce ilkeyi anla, sonra küçük bir deneyle kendi bağlamında doğrula, sonra istemi günlüğüne not et.</p>
+</section>
+
+<section id="konu-2">
+<h2>2. Rol: Modelin Kimliğini ve Uzmanlığını Tanımlamak</h2>
+<p>Rol tanımı, modele hangi gözlükle bakacağını söyleyen bileşendir. “Bir finans analisti gibi davran” dediğinizde model yalnızca finans sözcükleri kullanmaya başlamaz; aynı zamanda neyi önemseyeceğini, hangi ayrıntıları öne çıkaracağını ve hangi dil düzeyinde konuşacağını da değiştirir. Bir hukukçuya “bu sözleşmedeki riskleri anlat” demekle bir girişimciye aynı şeyi demek arasındaki fark gibi: biri maddeleri ve içtihat risklerini öne çıkarır, diğeri ticari sonuçları ve maliyeti. Rol, modelin dikkatini yönlendiren bir filtredir.</p>
+<p>Rol tanımlarının en yaygın hatası, mesleği söyleyip uzmanlık düzeyini ve bağlamını belirtmemektir. “Doktor gibi davran” çok geniş bir rol tanımıdır; “bir aile hekimi gibi, hastaya anlaşılır bir dille, tıbbi terimleri açıklayarak konuş” ifadesi ise çok daha yönlendiricidir. Rolün kim için, hangi amaçla ve hangi iletişim düzeyinde konuştuğunu eklemek, çıktının tonunu ve derinliğini belirgin biçimde değiştirir. Örneğin bir teknik raporu “kıdemli bir yazılım mimarı gibi, ekibin teknik borcunu yöneticilere anlatacak şekilde özetle” dediğinizde, model hem mühendislik ayrıntısını korur hem de karar vericiye hitap eden bir dil kullanır.</p>
+<p>Rol tanımının ikinci işlevi, çıktının sorumluluk sınırlarını çizmeye yardımcı olmasıdır. Modelin bir hukukçu ya da doktor gibi davranmasını istemek, onu gerçek bir uzmanın yerine koymak anlamına gelmez. Rol ifadesi bir üslup ve bakış açısı aracıdır; modelin uzmanlık belgesi ya da mesleki sorumluluk sigortası yoktur. Bu nedenle özellikle sağlık, hukuk ve finans gibi alanlarda role “bu çıktı bir uzman görüşü yerine geçmez, karar öncesi taslak niteliğindedir” gibi bir kısıt eklemek hem etik hem de pratik açıdan doğrudur. Rol ne kadar güçlü olursa olsun, modelin bilgi sınırları ve halüsinasyon riski ortadan kalkmaz.</p>
+<p>Rol tanımı her görevde gerekli midir? Hayır. Basit bir çeviri, dilbilgisi düzeltmesi ya da biçim dönüştürme işleminde rol eklemek çoğu zaman gereksizdir. Rolün en çok işe yaradığı durumlar, çıktının belirli bir uzmanlık bakışıyla yorumlanması gerektiğinde, yani çıktının içeriğinden çok nasıl çerçevelendiğinin önemli olduğu işlerdir. Örneğin aynı müşteri yorumunu “bir pazarlama yöneticisi” olarak analiz etmek ile “bir ürün kalite mühendisi” olarak analiz etmek bambaşka bulgular çıkarır. Aynı veri, farklı gözlükler. Rol, size tek bir doğru bakış açısı vermez; hangi bakış açısına ihtiyacınız olduğunu seçmenizi sağlar.</p>
+<p>Rol tanımlarında dikkat edilmesi gereken bir başka nokta da aşırı abartılı ya da çatışan rollerdir. “Dünyanın en zeki, en yaratıcı, her şeyi bilen uzmanı ol” gibi ifadeler modelin davranışını anlamlı biçimde değiştirmez; çünkü bu ifadeler belirli bir bakış açısı, ölçüt ya da üslup tanımlamaz. Aynı şekilde “hem sıkıcı bir denetçi hem de çılgın bir reklamcı gibi yaz” demek modeli ikilemde bırakır. Bunun yerine rolü göreve uygun tek bir ana bakış açısıyla tanımlamak ve gerekirse ikinci bakış açısını ayrı bir adımda istemek daha tutarlı sonuç verir. Örneğin önce “denetçi” olarak riskleri çıkarttırıp ardından “iletişimci” olarak bu riskleri müşteriye nasıl anlatacağınızı sorabilirsiniz.</p>
+
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Uzman ipucu — Rolü Üç Parçayla Yazın</p>
+<p>Etkili bir rol tanımı genellikle üç parçadan oluşur: uzmanlık (“kıdemli bir tedarik zinciri analisti”), deneyim alanı (“perakende sektöründe stok planlama”) ve iletişim biçimi (“yöneticilere haftalık sunum diliyle”). Bu üç parçayı yazmak, role yüzeysel bir meslek adı vermekten çok daha yönlendiricidir; çünkü modele yalnızca kim olduğunu değil, kime ve nasıl konuşacağını da söyler.</p>
+</div>
+</section>
+
+<section id="konu-3">
+<h2>3. Bağlam: Neyin Bilinmesi Gerektiğini Seçmek ve Sınırlamak</h2>
+<p>Bağlam, modelin görevi yerine getirirken dayanacağı malzeme ve durum bilgisidir. Bir belge, bir tablo, bir müşteri profili, bir iş kuralı, önceki adımların özeti ya da yalnızca kısa bir açıklama olabilir. Bağlamın kalitesi çıktının kalitesini doğrudan belirler; çünkü model istemde ne verilmişse ona dayanır, verilmeyeni ise kendi olasılıksal bilgisiyle doldurmaya çalışır. Modelin uydurduğu bilgiyle doğru bilgiyi ayırt etmek zorlaştığında, sorunun büyük kısmı çoğu zaman eksik ya da belirsiz bağlamdadır.</p>
+<p>Bağlamı seçerken iki uç arasında denge kurmak gerekir. Bir uçta “hiçbir şey vermeden genel bir soru sormak” vardır: model genel geçer, işinize yaramayan bir yanıt verir. Diğer uçta “her şeyi bir kutuya döküp göndermek” vardır: bağlam penceresi dolar, maliyet artar ve modelin kritik ayrıntıyı gözden kaçırma olasılığı yükselir. İyi bağlam, görevle doğrudan ilişkili olanı içerir; ilişkisiz olanı ya dışarıda bırakır ya da açıkça “bu bölüm arka plan bilgisidir, karara dahil etme” diye etiketler. Bu etiketleme alışkanlığı, uzun belgelerle çalışırken özellikle değerlidir.</p>
+<p>Bağlamı düzenlemenin en etkili yollarından biri onu bölümlere ayırmaktır. Örneğin bir müşteri e-postasını yanıtlatırken “Müşteri bilgileri”, “Sipariş geçmişi”, “Şirket iade politikası” ve “Yanıt için talepler” gibi başlıklar kullanmak, modelin hangi bilgiyi hangi amaçla kullanacağını anlamasını kolaylaştırır. Bu yapı aynı zamanda sizin için de bir denetim aracıdır: yanıt yanlış çıktığında hangi bağlam parçasının eksik ya da hatalı olduğunu tek tek inceleyebilirsiniz. Karmaşık işlerde bağlamı açık başlıklarla vermek, aynı bilgiyi düz bir paragraf hâlinde vermekten neredeyse her zaman daha iyi sonuç verir.</p>
+<p>Bağlamın bir de zaman boyutu vardır. Modelin bilgi kesim tarihinden sonraki olaylar, güncel fiyatlar, mevzuat değişiklikleri ve şirket içi kararlar isteme eklenmediği sürece model bunları bilmez. Bir istemde “güncel” ya da “en son” gibi ifadeler kullanıyorsanız, hangi tarihten itibaren güncel olanı kastettiğinizi ve elinizde hangi tarihli belge olduğunu belirtmeniz gerekir. Örneğin “2026 ocak ayında yürürlükte olan [politika adı] uyarınca” gibi bir ifade, modelin bilgi kesim tarihinden bağımsız olarak hangi belgeye dayanacağını netleştirir. Tarih belirtmemek, modelin eski bir kuralı yeniymiş gibi sunmasının önünü açar.</p>
+<p>Bağlamı yazarken bir diğer tuzak da modelin bu bilgiyi nasıl kullanacağını söylememektir. Uzun bir belgeyi ekleyip “buna göre yaz” demek, modelin belgenin hangi bölümlerine ağırlık vereceğini belirsiz bırakır. “Yalnızca 3. ve 4. bölümlerdeki hükümleri kullan”, “tablodaki tutarları yuvarlama”, “müşterinin şikâyetini yalnızca son iki paragraftan çıkar” gibi yönlendirmeler, bağlamın hangi kısmının göreve dahil olduğunu netleştirir. Bağlamı vermek yetmez; onu nasıl kullanacağınızı da söylemek gerekir.</p>
+
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Gerçek hayat senaryosu — İlan Metni Neden Tutmadı?</p>
+<p>Kurgusal bir yazılım şirketi olan Zeytin Yazılım, deneyimli bir veri analisti arıyor. İnsan kaynakları uzmanı modele “bir veri analisti iş ilanı yaz” diyor ve genel geçer, her şirkete uyabilecek bir ilan alıyor. İlan yayımlandıktan iki hafta sonra başvuruların çoğunun yeni mezun ya da tamamen farklı alanlardan geldiği görülüyor. Uzman istemi yeniden yazıyor: rolü “teknik işe alımda deneyimli bir İK uzmanı” olarak tanımlıyor; bağlama ekibin yapısını, kullanılan araçları, hibrit çalışma düzenini, maaş aralığını ve ilanın neden açıldığını ekliyor; görevi ilan metnini yazmak ve aranan ile aranmayan nitelikleri ayırmak olarak tanımlıyor; biçimi başlık, görevler, aranan nitelikler ve çalışma koşulları bölümleriyle sınırlandırıyor. Yeni ilan hem daha net hem de şirketin gerçek ihtiyacını yansıtıyor. Fark, modelin yeteneğinde değil, bağlamda ve çerçevede ortaya çıkıyor.</p>
+</div>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Bağlam Türleri ve İstemde Kullanım Biçimleri</caption>
+<thead>
+<tr><th>Bağlam türü</th><th>Ne içerir?</th><th>İstemde nasıl verilir?</th><th>Dikkat edilecek nokta</th></tr>
+</thead>
+<tbody>
+<tr><td>Belge bağlamı</td><td>Sözleşme, rapor, makale, tutanak</td><td>Başlıklı alıntı ya da tam metin</td><td>Hangi bölümün kullanılacağını belirtin</td></tr>
+<tr><td>Veri bağlamı</td><td>Tablo, liste, ölçüm sonuçları</td><td>Yapıştırılmış tablo ya da satır listesi</td><td>Birimleri ve tarihi yazın</td></tr>
+<tr><td>Durum bağlamı</td><td>Müşteri profili, önceki kararlar, kısıtlar</td><td>Kısa madde listesi</td><td>Gereksiz kişisel verileri maskeleyin</td></tr>
+<tr><td>Kural bağlamı</td><td>Şirket politikası, yasal çerçeve, iş kuralları</td><td>Madde madde özet</td><td>Kuralın güncellik tarihini belirtin</td></tr>
+<tr><td>Örnek bağlamı</td><td>Daha önce yazılmış iyi çıktılar</td><td>Bir ya da birkaç örnek</td><td>Örneklerin üslup ve biçimini açıklayın</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="konu-4">
+<h2>4. Görev: Eylem Fiili, Kapsam ve Kapsam Dışı</h2>
+<p>Görev, istemin kalbidir: modelden tam olarak ne yapmasını istediğinizdir. İyi bir görev tanımı, tek bir açık eylem fiiliyle başlar ve bu fiilin nesnesini, kapsamını ve sınırını belirtir. “Özetle”, “sınıflandır”, “karşılaştır”, “listele”, “düzelt”, “dönüştür”, “seç” gibi fiiller modelin ne yapacağını netleştirir. Buna karşılık “ilgilen”, “bak”, “değerlendir”, “hazırla” gibi geniş fiiller birden çok işi aynı anda kapsar ve modelin hangisine öncelik vereceğini belirsiz bırakır. Görevi netleştirmenin ilk adımı, bu bulanık fiilleri somut eylemlerle değiştirmektir.</p>
+<p>Görev tanımının ikinci parçası kapsamdır: hangi malzeme, hangi zaman aralığı, hangi konu başlığı, hangi ayrıntı düzeyi. “Müşteri yorumlarını analiz et” dediğinizde model tüm yorumları mı yoksa son 30 günü mü inceleyecek, hangi başlıklara göre gruplayacak, hangi ayrıntıda duracak? Bu soruların yanıtları görev tanımına yazılmadığında model kendi seçimini yapar. Kapsamı tek cümleyle tanımlamak çoğu zaman mümkündür: “Son 30 günde yazılmış, iki yıldız ve altı puanlı 20 yorumu yalnızca kargo ve ürün kalitesi açısından incele.” Bu cümle modelin neye bakacağını, neye bakmayacağını ve hangi ayrıntıda duracağını tek seferde söyler.</p>
+<p>Kapsam dışını yazmak, kapsamı yazmak kadar önemlidir. Modele ne yapmaması gerektiğini söylemek, özellikle modelin iyi niyetle yardımcı olmaya çalışırken görevi genişletme eğilimini dizginler. “Fiyat önerisi yazma”, “hukuki yorum ekleme”, “tavsiye verme, yalnızca bulguları sırala”, “tabloda olmayan veriyi tahmin etme” gibi kapsam dışı ifadeleri istemin sonuna eklemek, çıktının istenen alanda kalmasını sağlar. Bu kısıtlar ilk bakışta kısıtlayıcı görünse de aslında modelin işini kolaylaştırır; çünkü ne yapmayacağını bilen model, ne yapacağına daha çok odaklanır.</p>
+<p>Görev tanımında sık yapılan bir hata, birden çok işi tek cümlede istemektir. “Bu raporu özetle, eksikleri belirt, önerilerde bulun ve yöneticiye e-posta yaz” gibi bir görev, modelin dört ayrı işi tek seferde yapmaya çalışmasına yol açar; sonuçta her biri yüzeysel kalır ya da biri diğerini bastırır. Bu tür çoklu görevleri ayrı adımlara bölmek, ya da en azından her adımın ne olduğunu numaralandırmak ve her adım için ayrı biçim tanımlamak daha iyi sonuç verir. Adımlı istemler ilerleyen bölümlerin ana konusu olacak; burada akılda tutmanız gereken ilke şudur: Görev ne kadar çok parçaya ayrılırsa, her parçanın kapsamını o kadar açık yazmak gerekir.</p>
+</section>
+
+<section id="konu-5">
+<h2>5. Biçim: Çıktının Sözleşmesi</h2>
+<p>Biçim, modelin ürettiği içeriğin nasıl görüneceğini belirleyen bileşendir: uzunluk, yapı, dil, ton, sütunlar, başlıklar, etiketler. Çoğu kullanıcı istemin içeriğine odaklanır ve biçimi sonradan düşünür; oysa biçim, çıktının kullanılabilirliğini belirleyen en pratik bileşendir. Bir yönetici özeti 300 kelimelik bir mektup olarak değil de üç maddelik bir liste olarak istendiğinde, karar verici onu çok daha hızlı okuyabilir. Benzer biçimde bir veri çıkarma görevinde JSON istenmesi, çıktıyı doğrudan başka bir yazılıma beslemenizi sağlar. Biçim, içeriği kullanılabilir hâle getiren kalıptır.</p>
+<p>Biçimi sözleşmeye bağlamanın en güvenilir yolu örnek şablon vermektir. “Aşağıdaki düzende yanıtla” deyip iskeleti göstermek, modelin neyi nereye yazacağını belirsiz bırakmaz. Örneğin bir toplantı özeti için “Kararlar: [madde madde] / Açık sorular: [madde madde] / Aksiyonlar: [sorumlu – tarih – iş]” şablonunu vermek, modelin serbest bir özet yerine tam istediğiniz yapıyı üretmesini sağlar. Şablon vermek aynı zamanda uzunluk ve ayrıntı düzeyini de dolaylı olarak belirler; her başlık altına kaç madde yazılacağını belirtmek ise biçimi daha da sıkılaştırır.</p>
+<p>Uzunluk belirtirken sayı vermek, “kısa” ya da “özet” gibi öznel sıfatlardan çok daha iyi çalışır. “Kısa bir özet yaz” dediğinizde model sizin için kısa olanın ne olduğunu bilemez; “en fazla 120 kelime” ya da “en fazla 5 madde” dediğinizde ise ölçülebilir bir sınır koymuş olursunuz. Benzer biçimde “profesyonel bir dille” yerine “resmî ama sıcak olmayan bir dille, ‘siz’ hitabıyla, anlaşılır cümlelerle” gibi daha somut ton tanımları tercih edilmelidir. Sayısal sınırlar aynı zamanda değerlendirmeyi kolaylaştırır: çıktının 120 kelimeyi geçip geçmediğini bir araçla kontrol edebilirsiniz, “kısa mı” sorusunu ise ölçmek öznel kalır.</p>
+<p>Biçim seçilirken görevin doğası da düşünülmelidir. Sıralı bir süreç için numaralı liste, karşılaştırma için tablo, hiyerarşik bir yapı için başlıklı bölümler, makine tarafından okunacak bir çıktı için JSON ya da benzeri bir işaretleme dili uygundur. Ancak her biçimi her işe zorla uygulamak da doğru değildir; örneğin yaratıcı bir metni katı bir tabloya sıkıştırmak içeriği bozar. Biçim, içeriğin doğal yapısını desteklemeli, ona engel olmamalıdır. Bir istemde birden çok çıktı parçası varsa her parça için ayrı biçim tanımlamak, örneğin “özet paragraf hâlinde, riskler madde listesi hâlinde, kararlar tablo hâlinde” demek, tek bir genel biçim ifadesinden daha net sonuç verir.</p>
+
+<div class="table-sarmal">
+<table>
+<caption>Tablo — Biçim Tanımlarında Zayıf ve Güçlü İfadeler</caption>
+<thead>
+<tr><th>Biçim öğesi</th><th>Zayıf ifade</th><th>Güçlü ifade</th><th>Neden daha iyi?</th></tr>
+</thead>
+<tbody>
+<tr><td>Uzunluk</td><td>“Kısa yaz”</td><td>“En fazla 120 kelime”</td><td>Ölçülebilir ve denetlenebilir</td></tr>
+<tr><td>Yapı</td><td>“Düzenli bir şekilde anlat”</td><td>“Üç başlık: Bulgular, Riskler, Öneriler”</td><td>Beklenen çıktı iskeleti net</td></tr>
+<tr><td>Ton</td><td>“Profesyonel ol”</td><td>“Nazik ama doğrudan; ‘siz’ hitabı; abartısız”</td><td>Öznel sıfatlar yerine davranış tanımı</td></tr>
+<tr><td>Dil</td><td>“Anlaşılır yaz”</td><td>“Türkçe; teknik terimlerde ilk kullanımda parantez içinde İngilizcesi”</td><td>Terim tutarlılığı sağlar</td></tr>
+<tr><td>Makine okunabilirliği</td><td>“Veriyi düzgün ver”</td><td>“Yalnızca geçerli JSON; anahtarlar: kategori, aciliyet, gerekce”</td><td>Doğrudan işlenebilir</td></tr>
+<tr><td>Örnek gereksinimi</td><td>“Gerekirse örnek ver”</td><td>“Her başlık için tam bir cümlelik alıntı ekle”</td><td>Kanıt izlenebilirliği sağlar</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="konu-6">
+<h2>6. Kısıtlar, Öncelikler ve Çatışma Yönetimi</h2>
+<p>Kısıtlar, modelin çıktı üretirken uyması gereken sınırlar ve yasaklardır. Bazı kısıtlar serttir ve ihlal edildiğinde çıktı kabul edilemez: “JSON dışında bir şey yazma”, “müşteri adlarını kullanma”, “belgede olmayan bilgiyi ekleme”. Bazı kısıtlar ise yumuşaktır ve tercih bildirir: “mümkünse resmî bir ton kullan”, “kısa tutmaya çalış”. Sert kısıtları biçim sözleşmesinin ya da doğrulama adımının parçası gibi düşünmek, yumuşak kısıtları ise modele tercih ipucu olarak vermek daha sağlıklı sonuç verir. Hepsini aynı düzeyde ve aynı vurguyla sıralamak, modelin hangisine öncelik vereceğini belirsiz bırakır.</p>
+<p>Kısıtlar arasında çatışma çıktığında ne olur? “Kısa yaz” ile “tüm ayrıntıları koru” aynı anda istenirse model genellikle birini feda eder; hangisini feda edeceği tahmin edilemez. “Yaratıcı ol” ile “kesinlikle belgeye bağlı kal” arasında da benzer bir gerilim vardır. Bu tür çatışmaları istem yazarken fark etmek ve bir öncelik sırası tanımlamak gerekir. “Uzunluk sınırını aşmamak her şeyden önemli; bu nedenle ayrıntıların bir kısmını çıkar” ya da “kaynağa sadakat her şeyden önemli; yaratıcılığı yalnızca başlıkta kullan” gibi bir açıklama, modelin çatışmayı sizin istediğiniz yönde çözmesini sağlar.</p>
+<p>Olumsuz kısıtları olumlu ifadelerle desteklemek de etkilidir. “Uydurma” demek yerine “bilmiyorsan ‘belgede yok’ yaz”, “şaka yapma” demek yerine “yalnızca ciddi ve düz bir tonda yaz”, “çok uzatma” demek yerine “her maddeyi en fazla bir cümleyle yaz” gibi ifadeler modelin ne yapmaması gerektiğini değil, ne yapması gerektiğini tarif eder. Modelin olumsuz talimatları bazen kısmen gözden kaçırdığını, özellikle uzun istemlerde “yapma” fiilinin yanındaki içeriği yine de ürettiğini unutmamak gerekir. Olumlu karşılık vermek, davranışı yönlendirmenin daha güvenilir bir yoludur.</p>
+<p>Kısıtların sayısı da önemlidir. On beş farklı kuralı tek bir isteme sıkıştırmak, modelin dikkatini dağıtır ve hangi kuralın ne kadar önemli olduğunu belirsizleştirir. Kısıtları iki gruba ayırmak faydalı olur: vazgeçilmez olanlar ve tercih düzeyinde kalanlar. Vazgeçilmez kısıtları istemin sonunda, açık ve kısa cümlelerle tekrarlamak; tercih düzeyindeki ifadeleri ise daha yumuşak bir dille, örneğin “mümkünse” ya da “tercihen” diyerek yazmak, modelin öncelikleri ayırt etmesini kolaylaştırır. Bu ayrım, uzun üretim istemlerinde kaliteyi belirgin biçimde artırır.</p>
+
+<div class="callout callout-warn">
+<p class="callout__baslik"><span class="simge">!</span> Sık yapılan hata — Kısıt Çatışmasını Görmezden Gelmek</p>
+<p>“Bana kapsamlı ama kısa bir rapor yaz; tüm verileri, tüm riskleri ve tüm önerileri tek sayfada anlat.” Bu istemde “kapsamlı” ile “tek sayfa” birbiriyle çelişir. Model ya sayfa sınırını aşar ya da önemli bölümleri kısaltır; hangisini seçeceği her denemede değişir. Doğru yaklaşım, önceliği açıkça yazmak ve kısıtı ölçülebilir kılmaktır: “Tek sayfa sınırı sabittir; öncelik sırası riskler, öneriler, verilerdir. Yer kalmazsa verileri tek cümleyle özetle.”</p>
+</div>
+</section>
+
+<section id="konu-7">
+<h2>7. Tam İstemler: Dört Bileşeni Birleştirmek</h2>
+<p>Şimdi dört bileşeni gerçek iş senaryolarında bir araya getirelim. Aşağıdaki altı örnek, her biri farklı bir bileşene ağırlık veren tam istemlerdir. Her istemin ardından temsilî bir çıktı ve istemin neden işe yaradığı, hangi noktada zayıf kaldığına dair bir analiz bulacaksınız. Örnekleri kopyalayıp kendi bağlamınıza uyarlayabilirsiniz; köşeli parantezli alanlar sizin dolduracağınız yer tutuculardır.</p>
+
+<h3>Örnek 1 — Rolün Etkisi: Nakit Akışı Uyarısı</h3>
+<pre><code>Rol: Perakende sektöründe çalışan kıdemli bir KOBİ finans danışmanısın. Karmaşık mali tabloları
+işletme sahibine sade bir dille açıklarsın.
+Bağlam: Aşağıda [şirket adı]'nın son üç aylık nakit akışı özeti ve [ay] ayı için öngörülen tahsilatlar yer alıyor:
+[tablo]
+Görev: Önümüzdeki 90 gün içinde nakit sıkışıklığı riski yaratan üç durumu belirle ve her biri için
+önerilen tek bir aksiyonu yaz.
+Biçim: "Riskler" başlığı altında numaralı liste; her madde şu sırayla olsun: durum, kanıt, öneri.
+Kısıt: Yalnızca tablodaki sayıları kullan; tahmin ettiğin sayıları açıkça "tahmin" diye işaretle.</code></pre>
+<p><strong>Beklenen çıktı:</strong></p>
+<pre><code>Riskler
+1. Durum: En büyük müşteriden gelen tahsilatın gecikme olasılığı. Kanıt: Aynı müşteriden gelen son iki ödeme ortalama 18 gün gecikmiş. Öneri: Bu müşteriyle ödeme planını [tarih] öncesinde yazılı hâle getirin.
+2. Durum: Tedarikçi ödemelerinin tahsilatlardan önce düşmesi. Kanıt: [ay] ayında ödenecek tutar 240 bin lira, beklenen tahsilat 190 bin lira. Öneri: 50 bin liralık açık için vade uzatımı talep edin.
+3. Durum: Tahmin: Yaz sezonu öncesi stok alımının nakit çıkışını öne çekmesi. Öneri: Stok alımını iki taksite bölün.</code></pre>
+<p>Bu istemde rol, çıktının dilini ve önceliğini belirler; bağlam, modeli yalnızca verilen tabloya bağlar; biçim, her maddenin “durum, kanıt, öneri” sırasıyla mekanik biçimde okunmasını sağlar. Kısıt ise tahminlerin işaretlenmesini zorunlu kılarak modelin kendi varsayımlarını görünür kılar. Zayıf noktası, modelin tablodaki sayıları yorumlama biçiminin işletmenin muhasebe politikasıyla örtüşmeyebilmesidir; ayrıca tablodaki 240 bin lira ile 190 bin lira arasındaki fark doğru hesaplansa da modelin bu tür aritmetikleri yardımcı araç olmadan yapması hata riski taşır. Bu tür sayısal işlemlerde hesaplamayı bir araca yaptırmak, modelden ise yalnızca yorum istemek daha güvenilirdir.</p>
+
+<h3>Örnek 2 — Bağlamın Etkisi: Müşteri Şikâyetine Yanıt</h3>
+<pre><code>Rol: Bir online mağazanın müşteri ilişkileri uzmanısın.
+Bağlam:
+- Müşteri mesajı: [müşteri mesajı]
+- Sipariş bilgisi: [sipariş numarası, tarih, ürün adı, kargo durumu]
+- İade politikası: [ilgili maddeler]
+- Telafi yetkiniz: Kargo ücreti iadesi ve 100 lira mağaza kredisi.
+Görev: Müşteriye gönderilecek yanıtı yaz. Yanıtta sorunu kabul et, siparişin mevcut durumunu
+açıkla, politika kapsamında sunabileceğin çözümü belirt ve sonraki adımı tek cümleyle söyle.
+Biçim: E-posta gövdesi; en fazla 140 kelime; selam, gövde ve kapanış ayrı paragraflar.
+Kısıt: Sipariş bilgisinde olmayan bir teslim tarihi verme. Yetkiniz dışında söz verme.
+Müşteriyi suçlayan bir dil kullanma.</code></pre>
+<p><strong>Beklenen çıktı:</strong></p>
+<pre><code>Merhaba [müşteri adı],
+Siparişinizin gecikmesinden dolayı üzgünüz. Kayıtlarımıza göre [ürün adı] siparişiniz [tarih] tarihinde kargoya verilmiş ve şu anda [kargo durumu] durumundadır.
+İade politika uyarınca kargo ücretinizi iade edebiliyoruz; ayrıca memnuniyetiniz için hesabınıza 100 lira mağaza kredisi tanımlayabiliriz. Dilerseniz kargo sürecini sizin adınıza takip edip durum değiştiğinde size bilgi verebiliriz.
+Bu çözümlerden hangisini tercih edersiniz? Kısa bir yanıtınızla süreci hemen başlatalım.
+Saygılarımızla,
+[satır adı] Müşteri İlişkileri Ekibi</code></pre>
+<p>Bu istemde bağlam, dört ayrı bilgi parçasını etiketli biçimde vererek modelin hangi bilgiyi nereden alacağını netleştirir. “Müşteriyi suçlayan bir dil kullanma” gibi olumlu bir kısıt, yanıtın tonunu korur; “yetkiniz dışında söz verme” kuralı ise modelin cömertlik gösterip şirketi bağlamayacağı bir taahhütte bulunmasını engeller. Zayıf noktası, politika maddelerinin yorumlanmasında ortaya çıkabilir; model iki madde arasında çelişki görürse hangisini esas alacağını bilemeyebilir. Ayrıca müşteri mesajında öfke ya da tehdit varsa, tonun nasıl ayarlanacağına dair ek bir yönlendirme gerekebilir.</p>
+
+<h3>Örnek 3 — Görevin Etkisi: Pazarlama Planını Alt Görevlere Bölmek</h3>
+<pre><code>Rol: Dijital pazarlama alanında çalışan bir kampanya stratejistisin.
+Bağlam: [Şirket adı], [ürün adı] adlı yeni bir ürünü [tarih] tarihinde piyasaya sürecek.
+Bütçe [tutar], hedef kitle [kitle tanımı], mevcut kanallar [kanal listesi].
+Görev: Yalnızca aşağıdaki üç adımı sırayla yap:
+1) Hedef kitleyi iki alt segmente ayır ve her segmentin temel ihtiyacını tek cümleyle yaz.
+2) Her segment için lansman öncesi dönemde (ilk 3 hafta) kullanılacak iki mesaj önerisi üret.
+3) Bu mesajları mevcut kanallara dağıtan en fazla 5 maddelik bir takvim öner.
+Biçim: Her adım için ayrı "##" başlığı ve altında maddeler.
+Kısıt: Bütçe kalemlerine rakam yazma, bütçe dışı kanal önerme, satış garantisi içeren ifade kullanma.</code></pre>
+<p><strong>Beklenen çıktı:</strong></p>
+<pre><code>## 1. Segmentler
+- Fiyat duyarlı ilk kez deneyenler: Uygun maliyetle güvenilir bir başlangıç arıyorlar.
+- Deneyimli kullanıcılar: Mevcut çözümlerinden daha hızlı ve pratik bir alternatif arıyorlar.
+## 2. Mesaj önerileri
+- İlk kez deneyenler için: "İlk adımınız için sade ve güvenilir."
+- İlk kez deneyenler için: "Bütçenizi zorlamadan deneyin."
+- Deneyimliler için: "İşinizi hızlandıran pratik çözüm."
+- Deneyimliler için: "Alıştığınız akışı bozmadan geçiş yapın."
+## 3. Takvim
+- 1. hafta: [kanal A] duyuru içeriği ve [kanal B] tanıtım gönderisi
+- 2. hafta: [kanal C] kısa video ve [kanal A] müşteri hikâyesi
+- 3. hafta: [kanal B] hatırlatma ve lansman günü canlı yayın duyurusu</code></pre>
+<p>Bu örnekte görev, numaralandırılmış üç adıma bölünmüştür; bu hem modelin dikkatini dağıtmasını önler hem de hangi çıktının nerede aranacağını netleştirir. Bağlam, bütçe ve kanal sınırlarını çizerek modelin var olmayan kanallar önermesini engeller. Zayıf noktası, ikinci adımdaki mesaj önerilerinin genel kalıplar olmaktan öteye geçememesidir; özgün ve akılda kalıcı sloganlar için genellikle ayrı bir beyin fırtınası adımı, daha yüksek bir sıcaklık ve birkaç tur eleme gerekir. Kısıttaki “bütçe kalemlerine rakam yazma” kuralı ise modelin ölçek bilgisi olmadan uydurma dağılım yapmasını engellediği için yerindedir.</p>
+
+<h3>Örnek 4 — Biçimin Etkisi: Görüşme Notunu CRM Kaydına Çevirme</h3>
+<pre><code>Rol: Bir B2B satış ekibinde müşteri başarısı uzmanısın.
+Bağlam: Aşağıda [müşteri adı] ile yapılan keşif görüşmesinin dağınık notları var:
+[görüşme notları]
+Görev: Bu notları CRM sistemine girilecek tek bir kayda dönüştür. Kayıtta şu alanlar olsun:
+ihtiyaç özeti, mevcut çözüm, bütçe sinyali, karar verici, sonraki adım ve risk.
+Biçim: İki sütunlu bir tablo; sol sütun alan adı, sağ sütun en fazla 25 kelimelik değer.
+Kısıt: Notta geçmeyen bilgiyi tahmin etme; eksik alanlara "görüşmede netleşmedi" yaz.</code></pre>
+<p><strong>Beklenen çıktı:</strong></p>
+<pre><code>| Alan | Değer |
+|---|---|
+| İhtiyaç özeti | Raporlama süreçlerinin manuel yürümesi nedeniyle aylık kapanışın gecikmesi |
+| Mevcut çözüm | Elektronik tablolar ve tek bir analistin hazırladığı düzenli raporlar |
+| Bütçe sinyali | Görüşmede netleşmedi; mevcut araç lisansının yıl sonunda bittiği belirtildi |
+| Karar verici | Finans direktörü; teknik değerlendirmeyi veri ekibi yapacak |
+| Sonraki adım | İki hafta içinde teknik demo ve güvenlik sorularına yazılı yanıt |
+| Risk | Mevcut lisansın yenilenmesi hâlinde geçişin ertelenmesi</code></pre>
+<p>Bu istemde biçim, alan adlarını ve kelime sınırını önceden tanımlayarak çıktıyı bir veri kaydı gibi kullanılabilir kılar. “Eksik alanlara ‘görüşmede netleşmedi’ yaz” kuralı ise modelin boşlukları doldurma eğilimini bastırır ve satış ekibinin hangi bilgileri takip etmesi gerektiğini görünür kılar. Zayıf noktası, notların dağınıklığı arttıkça modelin alanları yanlış eşleştirebilmesidir; örneğin bütçeyle ilgili bir cümleyi ihtiyaç alanına yazabilir. Satış ekibinin bu şablonu ilk birkaç kayıtta elle kontrol etmesi, kalibrasyon için yararlı olur.</p>
+
+<h3>Örnek 5 — Kısıt Çatışmasını Yönetmek: Tek Sayfa Risk Özeti</h3>
+<pre><code>Rol: Bir iç denetim müdürüsün.
+Bağlam: Aşağıda [dönem] denetim raporunun bulgular bölümü yer alıyor: [rapor metni]
+Görev: Yönetim kurulu için tek sayfalık bir risk özeti hazırla.
+Biçim: Üstte 3 maddelik "En kritik riskler" listesi, altında 4 satırlık "Bulgu – Etki – Öncelik" tablosu.
+Kısıt:
+1) Uzunluk sınırı her şeyden önemli: toplam en fazla 280 kelime.
+2) Yer yetmezse önce düşük öncelikli bulguları tek cümleyle özetle, en kritik üç riski asla kısaltma.
+3) Rakamları raporda geçtiği gibi kullan, yuvarlama.
+4) Yorum ve tavsiye ekleme; yalnızca raporda yazılanları aktar.</code></pre>
+<p><strong>Beklenen çıktı:</strong></p>
+<pre><code>En kritik riskler
+1. Satın alma onay eşiklerinin iki vakada aşılmış olması (tutar: 1 milyon 240 bin lira).
+2. Tedarikçi sözleşmelerinin ikisinde imza eksikliği.
+3. Açık düzeltici faaliyetlerin ortalama 47 gündür kapatılmamış olması.
+| Bulgu | Etki | Öncelik |
+|---|---|---|
+| Onay eşiği ihlali | Yetkisiz harcama riski | Yüksek |
+| Eksik sözleşme imzası | Hukuki uyuşmazlık riski | Yüksek |
+| Geciken düzeltici faaliyetler | Tekrarlayan bulgu riski | Orta |
+| Stok sayımı farkları | Kayıt doğruluğu | Düşük |</code></pre>
+<p>Bu istemin öğretici yanı, kısıtların çatışmasını açıkça yönetmesidir. “Tek sayfa” ile “tüm bulgular” arasındaki gerilim, ikinci kuraldaki öncelik sırasıyla çözülür: yer yetmediğinde önce düşük öncelikli bulgular kısalır, en kritik üç risk asla feda edilmez. Böylece model hangi bilgiyi önce koruyacağını bilir. Zayıf noktası, modelin kelime sınırını her zaman harfiyen tutturamamasıdır; bu nedenle 280 kelimelik sınırı bir doğrulama adımıyla kontrol etmek gerekir. Ayrıca “yorum ve tavsiye ekleme” kuralına rağmen tabloda “risk” sözcüğü geçen etkiler üretmesi doğaldır, çünkü bunlar raporda yazılıdır; kural yorum eklemeyi, bulguları özetlemeyi değil, yasaklar.</p>
+
+<h3>Örnek 6 — Dört Bileşenin Tamamı: İhale Şartnamesine Uygunluk Kontrolü</h3>
+<pre><code>Rol: Bir kamu ihale ve teklif hazırlama uzmanısın.
+Bağlam: Aşağıda [kurum adı]'nın [ihale adı] şartnamesinin ilgili maddeleri ve [şirket adı]'nın
+henüz taslak hâlindeki teklifinde yer alan teknik özellikler listesi bulunuyor:
+[şartname maddeleri]
+[teklif teknik özellikleri]
+Görev: Teklifin şartnamedeki zorunlu her maddeyi karşılayıp karşılamadığını madde madde kontrol et.
+Her madde için "karşılıyor", "karşılamıyor" ya da "belirsiz" sonucundan birini ver ve teklifteki
+ilgili satırı alıntıla.
+Biçim: Dört sütunlu tablo: Şartname maddesi, Durum, Teklifteki karşılık, Gerekirse aksiyon.
+Kısıt: Şartnamede olmayan bir kriter ekleme. Teklifte bilgi yoksa "belirsiz" yaz ve açıklama iste.
+Bu tablo hukuki görüş değildir; nihai değerlendirme ihale komisyonu ve hukuk birimine aittir.</code></pre>
+<p><strong>Beklenen çıktı:</strong></p>
+<pre><code>| Şartname maddesi | Durum | Teklifteki karşılık | Gerekirse aksiyon |
+|---|---|---|---|
+| M.4.1 Asgari 2 yıl garanti | Karşılıyor | "Garanti süresi: 24 ay" | Yok |
+| M.4.3 Yerinde kurulum ve eğitim | Karşılıyor | "Kurulum ve 2 günlük eğitim dâhil" | Yok |
+| M.4.5 Yerli üretim belgesi | Belirsiz | Teklifte ilgili satır yok | Belge durumu teyit edilmeli |
+| M.5.2 Kesintisiz destek hattı | Karşılamıyor | "Mesai saatleri içinde destek" | 7/24 destek için fiyat ve kapsam görüşülmeli |</code></pre>
+<p>Bu istem, dört bileşenin olgun bir birleşimini gösterir. Rol uzmanlık sağlar, bağlam iki belgeyi etiketli biçimde verir, görev her madde için karar üretmeyi ister, biçim sonucu denetlenebilir bir tabloya dönüştürür, kısıt ise hem uydurmayı engeller hem de sorumluluk sınırını çizer. Zayıf noktası, “karşılıyor” ile “karşılamıyor” arasındaki sınırın bazen yorum gerektirmesidir; örneğin kısmen karşılanan bir madde model tarafından iki yöne de çekilebilir. Bu nedenle tablonun “belirsiz” seçeneğini teşvik etmek ve insan kontrolünü süreçte tutmak gerekir. Ayrıca şartnamedeki maddelerin numaralarının belgeden doğru aktarıldığı ayrıca kontrol edilmelidir.</p>
+</section>
+
+<section id="konu-8">
+<h2>8. İstem İyileştirme Döngüsü ve Yaygın Hatalar</h2>
+<p>Bu bölümde öğrendiğimiz dört bileşeni bir isteme dönüştürmek tek seferlik bir iş değildir. İyi istemler genellikle birkaç turda ortaya çıkar. Bu turları rastgele değil, sistematik biçimde yapmak için basit bir iyileştirme döngüsü öneriyoruz. Döngü dört adımdan oluşur: gözlemle, teşhis et, tek değişkeni değiştir, yeniden ölç. İlk turda istemi yazıp birkaç kez çalıştırırsınız ve çıktıların istenen sonuca ne kadar yakın olduğuna bakarsınız. İkinci turda sorunun hangi bileşenden kaynaklandığını teşhis edersiniz: rol mü eksik, bağlam mı yetersiz, görev mi belirsiz, biçim mi serbest kalmış?</p>
+<p>Teşhisten sonra her turda yalnızca bir bileşeni değiştirmek, hangi değişikliğin işe yaradığını görmenizi sağlar. Aynı anda hem bağlamı zenginleştirip hem biçimi sıkılaştırırsanız ve sonuç iyileşirse, bu iyileşmenin hangisinden geldiğini bilemezsiniz. Bir sonraki benzer görevde hangi değişikliği tekrarlamanız gerektiği konusunda da bilgi sahibi olamazsınız. Tek değişkenli deneme, yavaş görünse de uzun vadede çok daha hızlı öğrenmenizi sağlar ve istemlerinizi birbirinden bağımsız olarak belgeleyebilmenizi kolaylaştırır.</p>
+<p>Bu döngüde ölçüm yapmak için küçük bir test seti oluşturmak çok faydalıdır. Kendi işinizden seçtiğiniz beş on örnek girdi hazırlayın: bazıları tipik, bazıları zor, bazıları da sınır durumlar olsun. Her istem değişikliğini bu aynı set üzerinde çalıştırın ve her örnek için çıktının ölçütlerinize uyup uymadığını işaretleyin. Bu basit yöntem, tek bir örnekte iyi görünen ama diğerlerinde bozulan istemleri erkenden yakalamanızı sağlar. İlerleyen bölümlerde bu test setini daha ayrıntılı değerlendirme yöntemleriyle genişleteceğiz; şimdilik beş örnekli bir tablo bile fark yaratır.</p>
+<p>Son olarak, yaygın hataları bir arada görelim. Bu hataların çoğu modelle değil, istemin eksikliğiyle ilgilidir ve neredeyse tamamı yukarıdaki dört bileşenden birinin atlanmasından kaynaklanır. Aşağıdaki kontrol listesini yeni bir istem yazdıktan sonra hızlıca gözden geçirmek, çoğu sorunu daha modeli çağırmadan çözmenizi sağlar.</p>
+
+<h3>Yayın Öncesi İstem Kontrol Listesi</h3>
+<ol>
+<li><strong>Rol gerekli mi, yeterince özgül mü?</strong> Uzmanlık, deneyim alanı ve iletişim biçimi tanımlı mı?</li>
+<li><strong>Bağlam eksiksiz ve etiketli mi?</strong> Hangi belgenin, hangi kısmının kullanılacağı belli mi? Gereksiz kişisel veri var mı?</li>
+<li><strong>Görev tek bir eylem fiiliyle ve kapsamıyla yazıldı mı?</strong> Kapsam dışı açıkça belirtildi mi?</li>
+<li><strong>Biçim ölçülebilir mi?</strong> Uzunluk sayıyla, yapı başlıklarla, ton davranış tarifiyle verildi mi?</li>
+<li><strong>Kısıtlar çatışıyor mu?</strong> Çatışma varsa hangisinin önce geleceği yazıldı mı?</li>
+<li><strong>Bilinmeyen durum tanımlı mı?</strong> Bilgi yoksa modelin ne yazacağı veya duracağı belli mi?</li>
+<li><strong>Deneme yeterli mi?</strong> İstem en az üç kez ve farklı zorlukta örneklerle çalıştırıldı mı?</li>
+</ol>
+<p>Bu bölümde istemin dört ana bileşenini ayrıntılı biçimde inceledik. Rolün modelin bakış açısını ve dilini nasıl yönlendirdiğini, bağlamın çıktının dayanağını nasıl belirlediğini, görevin eylem fiili ve kapsamla nasıl netleştiğini, biçimin ise çıktıyı kullanılabilir kılan sözleşme olduğunu gördük. Kısıtların bu bileşenlerle nasıl etkileştiğini ve çatışmaların nasıl yönetileceğini tartıştık. Bir sonraki bölümde içeriğin nasıl düzenleneceğine geçiyoruz: modele örnek verip vermemek, tek örnekle mi yoksa birkaç örnekle mi çalışmak, adım adım düşünmeyi ne zaman istemek gerektiği gibi soruları sıfır örnek, az örnek ve zincir düşünme kalıplarıyla yanıtlayacağız.</p>
+</section>
+
+<section class="chapter-quiz">
+<h2>Bölüm Sonu Değerlendirme Soruları</h2>
+
+<div class="soru"><p>1. “Rol tanımı bir üslup aracıdır, uzmanlık belgesi değildir” ifadesini bir sağlık ya da hukuk örneği üzerinden açıklayın.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Model bir hukukçu ya da hekim gibi konuştuğunda yalnızca o alanın dilini, önceliklerini ve yapısını taklit eder; gerçek bir uzmanın bilgisine, güncel mevzuatına ve sorumluluğuna sahip olmaz. Bu nedenle sağlık ya da hukuk alanında rol tanımına mutlaka bir sınırlama kısıtı eklenmeli, çıktının uzman görüşü yerine geçmeyeceği belirtilmeli ve nihai karar insan uzmana bırakılmalıdır. Rol, çerçeve sağlar; güvenilirlik ise kaynak ve doğrulama ile gelir.</p>
+</details></div></div>
+
+<div class="soru"><p>2. Uzun bir belgeyi bağlam olarak verirken “bağlamı bölümlere ayırmak ve kullanım talimatı eklemek” neden önemlidir? Bir örnekle açıklayın.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Bölümlere ayırmak, modelin hangi bilgiyi hangi amaçla kullanacağını ayırt etmesini kolaylaştırır ve yanıt yanlış çıktığında hangi parçanın sorunlu olduğunu bulmayı sağlar. “Yalnızca 3. ve 4. maddeleri kullan, ekleri karar sürecine dahil etme” gibi bir kullanım talimatı ise modelin belgenin tamamına eşit ağırlık vermesini engeller. Böylece hem sadakat artar hem de denetim kolaylaşır.</p>
+</details></div></div>
+
+<div class="soru"><p>3. Görev tanımında “kapsam dışı” yazmak çıktı kalitesini neden artırır? İki örnek kapsam dışı ifade yazın.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Kapsam dışı ifadeler modelin yardımcı olma dürtüsüyle görevi genişletmesini, konu dışına çıkmasını ya da istenmeyen yorum ve taahhütler eklemesini engeller. Model ne yapmayacağını bildiğinde asıl göreve daha çok odaklanır. Örnekler: “Fiyat ya da süre taahhüdü verme, yalnızca mevcut bilgileri aktar”; “Hukuki yorum ekleme, yalnızca sözleşmedeki ifadeleri karşılaştır.”</p>
+</details></div></div>
+
+<div class="soru"><p>4. “Kısa bir özet yaz” ile “en fazla 120 kelime” arasındaki farkı değerlendirme açısından karşılaştırın.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> “Kısa” öznel bir sıfattır; modelin kısaltığı metin sizin beklentinizden uzun ya da kısa olabilir ve farklı çalıştırmalarda uzunluk değişir. “En fazla 120 kelime” ise ölçülebilir bir sınırdır: çıktı bir araçla sayılarak sınırın aşılıp aşılmadığı nesnel biçimde kontrol edilir. Ölçülebilir biçim tanımları hem modelin hedefini netleştirir hem de değerlendirmeyi otomatikleştirmeyi mümkün kılar.</p>
+</details></div></div>
+
+<div class="soru"><p>5. “Kapsamlı ama tek sayfa” gibi çatışan kısıtlar bir istemde nasıl yönetilir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Çatışma önce fark edilmeli, ardından bir öncelik sırası ve ikincil kural yazılmalıdır. Örneğin “Tek sayfa sınırı her şeyden önemlidir; yer yetmezse önce düşük öncelikli bulgular tek cümleye indirilir, en kritik üç risk asla kısaltılmaz” ifadesi hem sınırı korur hem de modelin neyi feda edeceğini söyler. Ayrıca uzunluk sınırı kelime sayısıyla ölçülebilir kılınmalı ve çıktı doğrulama adımıyla kontrol edilmelidir.</p>
+</details></div></div>
+
+<div class="soru"><p>6. Olumsuz kısıtları olumlu ifadelerle desteklemek neden daha güvenilir sonuç verir? Bir örnekle açıklayın.</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Olumsuz talimatlar modelin ne yapmaması gerektiğini söyler ama alternatif bir davranış tarif etmez; uzun istemlerde modelin yasakladığı içeriği yine de üretmesi mümkündür. Olumlu karşılık ise istenen davranışı doğrudan tarif eder. “Uydurma” yerine “bilmiyorsan ‘belgede yok’ yaz”, “uzatma” yerine “her maddeyi en fazla bir cümleyle yaz” demek, modelin ne yapacağını netleştirir ve çıktının denetlenmesini kolaylaştırır.</p>
+</details></div></div>
+
+<div class="soru"><p>7. Bir istem iyileştirme döngüsünde her turda neden yalnızca bir bileşen değiştirilmelidir? Bu kuralın maliyeti ve faydası nedir?</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Tek değişkenli deneme, hangi değişikliğin sonucu iyileştirdiğini ya da kötüleştirdiğini kesin biçimde görmeyi sağlar; böylece bir sonraki benzer görevde hangi düzenlemeyi tekrarlayacağınızı bilirsiniz. Maliyeti daha fazla tur gerektirmesi ve zaman almasıdır. Faydası ise rastgele denemelerden doğan yanıltıcı sonuçları önlemesi, istem günlüğüne anlamlı notlar yazmayı kolaylaştırması ve küçük bir test setiyle birleştirildiğinde kalıcı bir kalite artışı sağlamasıdır.</p>
+</details></div></div>
+
+<div class="soru"><p>8. Aşağıdaki istemde hangi bileşenler eksik ya da zayıftır? Kısaca güçlendirin: “Bana bu satış verilerinden rapor çıkar, güzel olsun.”</p>
+<div class="cevap"><details><summary>Cevabı göster</summary>
+<p><strong>Cevap:</strong> Rol yoktur, bağlam (hangi veri, hangi dönem, hangi birimler) belirsizdir, görev “rapor çıkar” gibi geniş bir fiille ifade edilmiştir, biçim hiç tanımlanmamıştır ve “güzel olsun” öznel bir ifadedir. Güçlendirilmiş hâli şöyle olabilir: “Bir perakende satış analisti gibi davran. Aşağıdaki [dönem] satış tablosuna dayanarak en çok satan üç ürün grubunu, düşüşte olan iki grubu ve olası nedenlerini çıkar. Sonucu üç başlıklı kısa bir not olarak ver; tahminlerini ‘tahmin’ diye işaretle ve tabloda olmayan sayı yazma.”</p>
+</details></div></div>
+</section>
+
+<nav class="bolum-gezinme" aria-label="Bölüm gezinmesi">
+<a href="bolum_01.html"><span>← Geri</span><strong>Bölüm 1</strong></a>
+<a href="../icindekiler.html" class="orta-link"><span>İçindekiler</span><strong>Tüm bölümler</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Sonraki bölüm →</span><strong>Bölüm 3</strong></a>
+</nav>
+</article>
+</main>
+<aside class="toc-sidebar" aria-label="Kitap içindekiler">
+<h2>Kitap İçindekiler</h2>
+<ol class="kitap-toc" data-katla>
+<li class="katli"><a href="bolum_01.html">Prompt Mühendisliğine Giriş ve Üretken Yapay Zekâ Nasıl Çalışır?</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. Prompt Mühendisliği Nedir, Ne Değildir?</a></li>
+<li><a href="bolum_01.html#konu-2">2. Dil Modeli Girdiyi Nasıl İşler? Belirteçler, Bağlam ve Olasılık</a></li>
+<li><a href="bolum_01.html#konu-3">3. Olasılık, Sıcaklık ve Örnekleme: Aynı İstem Neden Farklı Çıktı Verir?</a></li>
+<li><a href="bolum_01.html#konu-4">4. İstem Anatomisi: Rol, Bağlam, Görev, Biçim ve Kısıt</a></li>
+<li><a href="bolum_01.html#konu-5">5. İlk İstem Örnekleri ve Çıktı Analizi</a></li>
+<li><a href="bolum_01.html#konu-6">6. Halüsinasyon, Bilgi Sınırı ve Güvenilirlik Sezgisi</a></li>
+<li><a href="bolum_01.html#konu-7">7. Prompt Mühendisliğinin Sınırları ve Nereden Başlanır?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_02.html">Prompt Temelleri: Rol, Bağlam, Görev ve Biçim</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. İstem Bir Sözleşmedir: Temel İlkeler</a></li>
+<li><a href="bolum_02.html#konu-2">2. Rol: Modelin Kimliğini ve Uzmanlığını Tanımlamak</a></li>
+<li><a href="bolum_02.html#konu-3">3. Bağlam: Neyin Bilinmesi Gerektiğini Seçmek ve Sınırlamak</a></li>
+<li><a href="bolum_02.html#konu-4">4. Görev: Eylem Fiili, Kapsam ve Kapsam Dışı</a></li>
+<li><a href="bolum_02.html#konu-5">5. Biçim: Çıktının Sözleşmesi</a></li>
+<li><a href="bolum_02.html#konu-6">6. Kısıtlar, Öncelikler ve Çatışma Yönetimi</a></li>
+<li><a href="bolum_02.html#konu-7">7. Tam İstemler: Dört Bileşeni Birleştirmek</a></li>
+<li><a href="bolum_02.html#konu-8">8. İstem İyileştirme Döngüsü ve Yaygın Hatalar</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Temel Kalıplar: Sıfır Örnek, Az Örnek ve Zincir Düşünme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kalıp Nedir, Neden Kalıp Kullanırız?</a></li>
+<li><a href="#" data-kilit="1">2. Sıfır Örnek: Açık Talimatın Gücü</a></li>
+<li><a href="#" data-kilit="1">3. Az Örnek: Örnek Seçimi, Sıralama ve Denge</a></li>
+<li><a href="#" data-kilit="1">4. Zincir Düşünme: Sonuca Atlamak Yerine Adım Adım İlerlemek</a></li>
+<li><a href="#" data-kilit="1">5. Zincir Düşünmenin Varyantları ve Modern Modellerde Durumu</a></li>
+<li><a href="#" data-kilit="1">6. Kalıp Seçimi ve Tam İstem Örnekleri</a></li>
+<li><a href="#" data-kilit="1">7. Kalıpları Yanlış Kullanmanın Bedeli ve Sağlıklı Bir Çalışma Düzeni</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">İleri Kalıplar: Adım Adım, Öz-Tutarlılık ve Ağaç Düşünme</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tek Geçişin Sınırı ve İleri Kalıplara Neden İhtiyaç Duyarız?</a></li>
+<li><a href="#" data-kilit="1">2. Planla-Çöz: Adım Adım Ayrıştırma</a></li>
+<li><a href="#" data-kilit="1">3. Öz-Tutarlılık: Birden Çok Yol, Tek Karar</a></li>
+<li><a href="#" data-kilit="1">4. Ağaç Düşünme: Dallanma, Değerlendirme ve Geri İzleme</a></li>
+<li><a href="#" data-kilit="1">5. Tam İstem Örnekleri ve Analiz</a></li>
+<li><a href="#" data-kilit="1">6. Maliyet, Gecikme ve Ne Zaman Kullanılmamalı?</a></li>
+<li><a href="#" data-kilit="1">7. Kalıpların Sınırları ve Sorumlu Kullanım</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Kısıtlar, Örnek Tabanlı Yaklaşımlar ve Çıktı Formatı Zorlama</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kısıt Nedir? Sert ve Yumuşak Kısıtlar</a></li>
+<li><a href="#" data-kilit="1">2. Kısıt Türleri: Uzunluk, Biçim, Kapsam, Dil, İçerik ve Güvenlik</a></li>
+<li><a href="#" data-kilit="1">3. Örnek Tabanlı Yaklaşımlar: Şablon, Altın Örnek ve Negatif Örnek</a></li>
+<li><a href="#" data-kilit="1">4. Çıktı Formatı Zorlama: JSON, Şema, Tablo, Markdown ve XML Etiketleri</a></li>
+<li><a href="#" data-kilit="1">5. İstem Düzeyi mi, API Düzeyi mi? Biçim Zorlamanın Katmanları</a></li>
+<li><a href="#" data-kilit="1">6. Doğrulama ve Onarım Döngüsü: Geçersiz Çıktıyı Kurtarmak</a></li>
+<li><a href="#" data-kilit="1">7. Tam İstem Örnekleri ve Analiz</a></li>
+<li><a href="#" data-kilit="1">8. Kısıt Tasarımında Denge, Yaygın Hatalar ve Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Sistem Talimatları ve Rol Tanımlama</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Sistem Talimatı Nedir, Kullanıcı Talimatından Nasıl Ayrılır?</a></li>
+<li><a href="#" data-kilit="1">2. Rol Tanımlama: Tiyatral Sıfat mı, İşlevsel Uzmanlık Çerçevesi mi?</a></li>
+<li><a href="#" data-kilit="1">3. İyi Bir Sistem Talimatının Yedi Yapı Taşı</a></li>
+<li><a href="#" data-kilit="1">4. Talimat Hiyerarşisi, Kalıcılık ve Çatışma Yönetimi</a></li>
+<li><a href="#" data-kilit="1">5. Çok Adımlı Akışlarda Rol Mimarisi ve Talimat Devri</a></li>
+<li><a href="#" data-kilit="1">6. Tam İstem Örnekleri ve Analiz</a></li>
+<li><a href="#" data-kilit="1">7. Sistem Talimatında Sık Yapılan Hatalar ve Kontrol Listesi</a></li>
+<li><a href="#" data-kilit="1">8. Bakım, Sürümleme ve Yayın Sonrası İzleme</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Derin Araştırma Promptları ve Kaynak Sentezi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Derin Araştırma Nedir, Tek Soruluk Yanıttan Nasıl Ayrılır?</a></li>
+<li><a href="#" data-kilit="1">2. Araştırma Sorusunu Çerçevelemek ve Kapsamı Çizmek</a></li>
+<li><a href="#" data-kilit="1">3. Araştırma Planı ve Alt Sorular Ağacı</a></li>
+<li><a href="#" data-kilit="1">4. Kaynak Bulma, Seçme ve Değerlendirme</a></li>
+<li><a href="#" data-kilit="1">5. Kaynak Sentezi: Not Kartlarından Kanıt Tablosuna</a></li>
+<li><a href="#" data-kilit="1">6. Çelişkili Kaynaklar, Boşluklar ve Belirsizlikle Çalışma</a></li>
+<li><a href="#" data-kilit="1">7. Tam İstem Örnekleri ve Analiz</a></li>
+<li><a href="#" data-kilit="1">8. Araştırma Akışında Denetim, Sık Hatalar ve Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Halüsinasyon Engelleyici Promptlar ve Doğrulama</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Halüsinasyon Nedir, Neden Olur?</a></li>
+<li><a href="#" data-kilit="1">2. Belirsizliği ve Bilgi Sınırını İstemde Tanımlamak</a></li>
+<li><a href="#" data-kilit="1">3. Bağlamla Çıpalama: Alıntı Zorunluluğu, Konum ve Kanıt Gösterme</a></li>
+<li><a href="#" data-kilit="1">4. Doğrulama İstemleri: İddia Listesi, Öz-Denetim ve Çapraz Sorgu</a></li>
+<li><a href="#" data-kilit="1">5. Dış Doğrulama ve İnsan Kontrolü: Modelin Söylediğini Kanıtlamak</a></li>
+<li><a href="#" data-kilit="1">6. Alanlara Özgü Riskler: Sağlık, Hukuk, Finans ve Teknik</a></li>
+<li><a href="#" data-kilit="1">7. Tam İstem Örnekleri ve Analiz</a></li>
+<li><a href="#" data-kilit="1">8. Halüsinasyon Yönetiminde Denge, Sık Hatalar ve Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Belgelerden Bilgi Çıkarma ve Yapılandırılmış Çıktı</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Belge Çıkarımı Nedir, Özet ve Yorumdan Nasıl Ayrılır?</a></li>
+<li><a href="#" data-kilit="1">2. Şema Tasarımı: Alanlar, Türler, Zorunluluk, Numaratörler ve Kanıt Alanı</a></li>
+<li><a href="#" data-kilit="1">3. Uzun Belgeyle Çalışma: Parçalama, Kaydırma, Birleştirme ve Map-Reduce</a></li>
+<li><a href="#" data-kilit="1">4. Çıkarımda Doğruluk: Normalizasyon, Kanıt Zorunluluğu, Çelişki ve Eksik Veri</a></li>
+<li><a href="#" data-kilit="1">5. Yapılandırılmış Çıktı Sözleşmesi: JSON, API, Doğrulama, Onarım ve İnsan İncelemesi</a></li>
+<li><a href="#" data-kilit="1">6. Tam İstem Örnekleri ve Analiz</a></li>
+<li><a href="#" data-kilit="1">7. Kalite Güvencesi: Altın Set, Alan Düzeyinde Ölçüm ve Hata Taksonomisi</a></li>
+<li><a href="#" data-kilit="1">8. Sık Hatalar, Denge, Kontrol Listesi ve Vaka</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Yaratıcı Yazma, Üslup ve Ses Taklidi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Yaratıcı Yazmada Modelin Rolü: Olasılık, Özgünlük ve Yazarın Niyeti</a></li>
+<li><a href="#" data-kilit="1">2. Üslup Anatomisi: Ses, Ton, Bakış Açısı, Ritim ve Sözcük Seçimi</a></li>
+<li><a href="#" data-kilit="1">3. Ses Taklidi ve Üslup Şablonu Çıkarma: Örneklerden Profil Kurmak</a></li>
+<li><a href="#" data-kilit="1">4. Anlatı Mimarisi: Kısa Öykü, Sahne, Karakter ve Çatışma İstemleri</a></li>
+<li><a href="#" data-kilit="1">5. Şiir, Reklam Metni, Bülten ve Marka Dili: Alana Özgü Yaratıcı Kalıplar</a></li>
+<li><a href="#" data-kilit="1">6. Varyasyon, Aykırı Fikir Üretimi ve Yaratıcılığı Ölçme</a></li>
+<li><a href="#" data-kilit="1">7. Tam İstem Örnekleri ve Analiz</a></li>
+<li><a href="#" data-kilit="1">8. Etik, Telif, Sık Hatalar ve Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Promptlarla Kod Üretimi, İnceleme ve Hata Ayıklama</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Kod Üretiminde Dil Modelinin Rolü ve Sınırları</a></li>
+<li><a href="#" data-kilit="1">2. İyi Bir Kod İsteminin Yapısı: Sözleşme Olarak İstem</a></li>
+<li><a href="#" data-kilit="1">3. Örnek Tabanlı Kod Üretimi ve Arayüz Sözleşmeleri</a></li>
+<li><a href="#" data-kilit="1">4. Kod İnceleme Promptları: Neyi Arayacağını Söylemek</a></li>
+<li><a href="#" data-kilit="1">5. Hata Ayıklama: Belirtiden Kök Nedene</a></li>
+<li><a href="#" data-kilit="1">6. Test Üretimi, Regresyon ve Güvenli Refaktör</a></li>
+<li><a href="#" data-kilit="1">7. Güvenlik, Lisans ve İnsan Denetimi</a></li>
+<li><a href="#" data-kilit="1">8. Kod İstemlerini Değerlendirme ve Ekip Standardı</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Veri Analizi, Tablo Yorumlama ve Raporlama Promptları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tabloyu Modele Vermenin Sınırları</a></li>
+<li><a href="#" data-kilit="1">2. Analiz İstemini Kurmak: Soru, Kapsam, Dönem ve Ölçü Birimi</a></li>
+<li><a href="#" data-kilit="1">3. Betikle Hesap, Modelle Yorum: Araç Kullanımı ve Doğrulama</a></li>
+<li><a href="#" data-kilit="1">4. Tablo ve Grafik Okuma: Yanıltıcı Görselleri Yakalamak</a></li>
+<li><a href="#" data-kilit="1">5. Rapor Yazma: Yönetici Özeti, Bulgu ve Öneri</a></li>
+<li><a href="#" data-kilit="1">6. Belirsizlik, Nedensellik ve İstatistiksel Tuzaklar</a></li>
+<li><a href="#" data-kilit="1">7. Raporlama Otomasyonu ve Denetim İzi</a></li>
+<li><a href="#" data-kilit="1">8. Gizlilik, Etik ve Paydaş İletişimi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Görsel, Ses ve Çok Kipli Promptlar</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Çok Kipli Modellerin Çalışma Mantığı ve Sınırları</a></li>
+<li><a href="#" data-kilit="1">2. Görüntüden Bilgi Çıkarma İstemleri: Fişten Şemaya</a></li>
+<li><a href="#" data-kilit="1">3. Görsel Üretim İstemleri: Fotoğrafçılık Brief’i Gibi Düşünmek</a></li>
+<li><a href="#" data-kilit="1">4. Görsel Düzenleme ve Tutarlılık: Markanın Aynı Kalması</a></li>
+<li><a href="#" data-kilit="1">5. Ses ve Konuşma İstemleri: Transkripsiyon ve Seslendirme</a></li>
+<li><a href="#" data-kilit="1">6. Video ve Hareket: Sahne, Süre ve Çekim Planı</a></li>
+<li><a href="#" data-kilit="1">7. Çok Kipli Akışlarda Doğrulama, Erişilebilirlik ve İnsan Onayı</a></li>
+<li><a href="#" data-kilit="1">8. Etik, Telif ve Kurumsal Yönerge</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Eğitim ve Öğretim İçin Prompt Tasarımı</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Öğrenme Hedefi, Bilişsel Yük ve Hedef Kitle</a></li>
+<li><a href="#" data-kilit="1">2. Sokratik Yönlendirme: Cevabı Vermeden Keşfettirmek</a></li>
+<li><a href="#" data-kilit="1">3. Açıklama, Analoji ve Yanlış Kavrama: Kavramın Zihinde Kurulması</a></li>
+<li><a href="#" data-kilit="1">4. Alıştırma, Ölçme ve Geri Bildirim: Not Değil, İlerleme</a></li>
+<li><a href="#" data-kilit="1">5. Kişiselleştirme ve Farklılaştırma: Aynı İçerik, Farklı Yollar</a></li>
+<li><a href="#" data-kilit="1">6. Öğretmen İçin Hazırlık: Ders Planı, Sınav ve Materyal</a></li>
+<li><a href="#" data-kilit="1">7. Akademik Dürüstlük, Ödev Etiği ve Süreç Odaklı Ölçme</a></li>
+<li><a href="#" data-kilit="1">8. Kapsayıcılık, Erişilebilirlik ve Öğretim Çıktısını Değerlendirme</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">İş Süreçleri: Müşteri Hizmetleri, Satış ve İnsan Kaynakları</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. İş Süreçlerinde Dil Modeli: Otomasyon Haritası</a></li>
+<li><a href="#" data-kilit="1">2. Müşteri Hizmetleri İstemleri: Ton, Yetki Sınırı ve Eskalasyon</a></li>
+<li><a href="#" data-kilit="1">3. Satış ve Pazarlama: Kişiselleştirme, Teklif ve İtiraz Karşılama</a></li>
+<li><a href="#" data-kilit="1">4. İnsan Kaynakları: İlan, Aday Değerlendirme ve Mülakat</a></li>
+<li><a href="#" data-kilit="1">5. Toplantı, E-posta ve Bilgi Yönetimi: Günlük İşin Görünmeyen Yükü</a></li>
+<li><a href="#" data-kilit="1">6. İç Politika, Gizlilik ve Uyum: Müşteri Verisiyle Çalışmanın Sınırları</a></li>
+<li><a href="#" data-kilit="1">7. Kalite Ölçümü ve İnsan Denetimi: İyi Görüneni Değil, İşe Yarayanı Ölçmek</a></li>
+<li><a href="#" data-kilit="1">8. RPA’dan Akıllı İş Akışına: Entegrasyon ve Değişim Yönetimi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">RAG Promptları ve Bağlama Sadakat</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. RAG&#x27;de İstemcinin Rolü: Getirme ile Üretim Arasındaki Sözleşme</a></li>
+<li><a href="#" data-kilit="1">2. Bağlamı Kurmak: Parça Seçimi, Sıralama ve Gürültü Yönetimi</a></li>
+<li><a href="#" data-kilit="1">3. Bağlama Sadakat: Yalnızca Söylenene Dayanmak</a></li>
+<li><a href="#" data-kilit="1">4. Soruyu Getirmeye Uygun Hale Getirmek: Sorgu Yeniden Yazma ve Alt Sorular</a></li>
+<li><a href="#" data-kilit="1">5. Çelişki, Sürüm Farkı ve Atıf Denetimi</a></li>
+<li><a href="#" data-kilit="1">6. RAG İstemlerini Değerlendirmek: Hata Sınıfları, Ölçütler ve Denetleyici İstem</a></li>
+<li><a href="#" data-kilit="1">7. Üretimde RAG İstemi: Bakım, İzleme ve Uçtan Uca Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Ajan Promptları: Planlama, Araç Seçimi ve Döngü Kontrolü</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Ajan Nedir, Ne Değildir: Model, Araç, Döngü ve Durma Koşulu</a></li>
+<li><a href="#" data-kilit="1">2. Planlama İstemleri: Hedefi Yürütülebilir Adımlara Bölmek</a></li>
+<li><a href="#" data-kilit="1">3. Araç Seçimi ve Araç Şeması: Modelin Elindeki Alet Çantası</a></li>
+<li><a href="#" data-kilit="1">4. Araç Seçimi Kararı ve Çağrı Disiplini: Her Turda Tek Bir Sonraki Eylem</a></li>
+<li><a href="#" data-kilit="1">5. Döngü Kontrolü: Adım Bütçesi, Tekrar Tespiti ve Durma Koşulları</a></li>
+<li><a href="#" data-kilit="1">6. Gözlem Yorumlama ve Hata Kurtarma: Araçtan Gelen Sesi Doğru Okumak</a></li>
+<li><a href="#" data-kilit="1">7. İnsan Onayı, Yetki Sınırı ve Ajan İstemlerini Değerlendirme</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Prompt Güvenliği: Enjeksiyon, Sızıntı ve Kötüye Kullanım</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tehdit Modeli: İstem Güvenliği Neden Prompt Mühendisliğinin Parçasıdır?</a></li>
+<li><a href="#" data-kilit="1">2. Doğrudan İstem Enjeksiyonu: Rol Oynama, Talimat Ezme ve Sınır Aşma</a></li>
+<li><a href="#" data-kilit="1">3. Dolaylı İstem Enjeksiyonu: Belge, Web Sayfası ve Araç Çıktısı Üzerinden Saldırı</a></li>
+<li><a href="#" data-kilit="1">4. Sistem İstemi Sızıntısı ve Gizli Bilgi İfşası</a></li>
+<li><a href="#" data-kilit="1">5. Savunma Katmanları: Girdi, Model, Çıktı ve Yetki Düzeyinde Derinlemesine Koruma</a></li>
+<li><a href="#" data-kilit="1">6. Kırmızı Takım Testleri: Kendi Sisteminizi Kontrollü Biçimde Sınamak</a></li>
+<li><a href="#" data-kilit="1">7. Sınırlar, Denge ve Uçtan Uca Güvenlik Kontrol Listesi</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Prompt Değerlendirme, Test ve Sürüm Yönetimi</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden Değerlendirme: Sezgi Tuzağı ve Ölçülebilir Kalite</a></li>
+<li><a href="#" data-kilit="1">2. Ölçütler ve Rubrik Tasarımı: “İyi Yanıt”ı Tanımlamak</a></li>
+<li><a href="#" data-kilit="1">3. Altın Test Kümesi: Kapsam, Zorluk Düzeyleri ve Koruma</a></li>
+<li><a href="#" data-kilit="1">4. Otomatik Değerlendirme ve Model Yargıcı: Güçlü Yanlar ve Tuzaklar</a></li>
+<li><a href="#" data-kilit="1">5. İnsan Değerlendirmesi: Çift Kör Puanlama, Uzlaşma ve Hakem</a></li>
+<li><a href="#" data-kilit="1">6. Karşılaştırmalı Test, A/B ve İstem Sürüm Yönetimi</a></li>
+<li><a href="#" data-kilit="1">7. Üretimde İzleme, Maliyet ve Sürekli Değerlendirme</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Prompt Kütüphanesi, Kariyer ve Gelecek</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Neden İstem Kütüphanesi: Tekrar Kullanım, Tutarlılık ve Kurumsal Hafıza</a></li>
+<li><a href="#" data-kilit="1">2. İstem Şablonu Tasarımı: Değişkenler, Yer Tutucular ve Sözleşme</a></li>
+<li><a href="#" data-kilit="1">3. Katalog Yapısı: Sınıflandırma, Etiketleme ve Dokümantasyon</a></li>
+<li><a href="#" data-kilit="1">4. Kütüphanenin Bakımı: Sürümleme, Sahiplik, Arşivleme ve Emeklilik</a></li>
+<li><a href="#" data-kilit="1">5. Prompt Mühendisliğinde Kariyer: Roller, Beceriler ve Portföy</a></li>
+<li><a href="#" data-kilit="1">6. Ekip Çalışması, İnceleme Kültürü ve Sorumlu Uygulama</a></li>
+<li><a href="#" data-kilit="1">7. Gelecek: Otomatik Optimizasyon, Çok Kiplilik ve Değişmeyen İlkeler</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Kitapları · <strong>Prompt Mühendisliği</strong></p>
+<nav aria-label="Alt gezinme">
+<a href="../../../index.html#kitaplarim">Kitaplarım</a>
+<a href="../index.html">Kitap Ana Sayfası</a>
+<a href="../icindekiler.html">İçindekiler</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>
