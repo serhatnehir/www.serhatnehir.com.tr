@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="algoritmalar_ve_programlama" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Number Systems, Data Representation, and Memory | Algorithms and Programming</title>
+<meta content="We examine how a computer stores data in binary, conversions between number bases, and the effect of the memory hierarchy on performance." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../algoritmalar_ve_programlama/indir/algoritmalar_ve_programlama_en.epub" data-pdf="../../../algoritmalar_ve_programlama/indir/algoritmalar_ve_programlama_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Algorithms and Programming</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 17</p>
+<h1>Number Systems, Data Representation, and Memory</h1>
+<p class="bolum-baslik__ozet">We examine how a computer stores data in binary, conversions between number bases, and the effect of the memory hierarchy on performance.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>perform conversions between number bases both by hand and in code,</li>
+<li>represent negative numbers using the two's complement method,</li>
+<li>recognize integer overflow and floating-point rounding errors,</li>
+<li>explain the relationship among ASCII, Unicode, and UTF-8,</li>
+<li>distinguish the basic units of image, audio, and video representation,</li>
+<li>relate the memory hierarchy and the principle of locality to a code example.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Positional Number Systems</h2>
+<p>Each digit you use when writing a number carries a different value depending on its position. When you write <code>347</code>, the 3 is in the hundreds place, the 4 in the tens place, and the 7 in the ones place. This arrangement is called <strong>positional notation</strong> and is expressed mathematically as follows: <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<p style="text-align:center"><code>347 = 3×10² + 4×10¹ + 7×10⁰</code></p>
+<p>The number <code>10</code> here is called the <strong>base (radix)</strong>. The base determines how many different digits are used and the weight of each position. In the decimal system, the digits range from 0 to 9; when the tenth value is reached, one is carried over to the next position. The same rule applies in every base.</p>
+<h3>Binary, octal, and hexadecimal systems</h3>
+<p>In the <strong>binary system</strong>, the base is 2 and only 0 and 1 are used. Each digit represents a power of 2. In the <strong>octal system</strong>, the base is 8; the digits are 0–7. In the <strong>hexadecimal system</strong>, the base is 16, and in addition to the digits 0–9, the letters A, B, C, D, E, and F are used; they represent the values 10, 11, 12, 13, 14, and 15, respectively</p>.__FOOTNOTE_05__
+<p>The reason computers use the binary system is hardware-related: an electrical circuit has two stable states, on or off. Mapping these two states to 0 and 1 is far less error-prone and cheaper than trying to reliably distinguish ten different voltage levels. That is why every cell in memory is in fact just a sequence of "present/absent" states.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.1 — Representation of the same number in different bases</caption>
+<thead><tr><th>Decimal</th><th>Binary</th><th>Octal</th><th>Hexadecimal</th><th>Number of bits</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>101</td><td>5</td><td>5</td><td>3</td></tr>
+<tr><td>10</td><td>1010</td><td>12</td><td>A</td><td>4</td></tr>
+<tr><td>45</td><td>101101</td><td>55</td><td>2D</td><td>6</td></tr>
+<tr><td>255</td><td>11111111</td><td>377</td><td>FF</td><td>8</td></tr>
+<tr><td>1024</td><td>10000000000</td><td>2000</td><td>400</td><td>11</td></tr>
+</tbody>
+</table>
+</div>
+<p>The hexadecimal system builds a practical bridge between human and machine. It offers shorter, more readable representations instead of long binary sequences. Memory addresses, color codes (<code>#1F5F8B</code>), network hardware addresses, and byte values are almost always written in hexadecimal. One byte (8 bits) corresponds to exactly two hexadecimal digits; this correspondence makes reading raw data during debugging much easier.</p>
+</section>
+<section id="konu-2">
+<h2>2. Base Conversions</h2>
+<p>Base conversions look intimidating, but they rest on a single logic: decomposing the number according to the weights of the target base. When converting from decimal to another base, the division-remainder method is used; in the reverse direction, the weighted-sum method is used. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+<figure id="sekil-2-1">
+<img alt="Diagram showing conversion between number bases using a digit-weights table and the division-remainder method." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> The decimal, binary, and hexadecimal representation of the number 45 and the conversion methods. The table on the right shows the digit weights of the binary number.</figcaption>
+</figure>
+<h3>From the decimal system to the binary system</h3>
+<p>You repeatedly divide the number by 2 and note the remainder at each step. The division continues until the quotient becomes 0; then the remainders are read <em>from bottom to top</em>. In the example of 45, the remainders come out as 1, 0, 1, 1, 0, 1; when reversed, <code>101101</code> is obtained. The reason this method works is this: each division separates the least significant binary digit of the number and carries the remaining part to the next position.</p>
+<h3>From the binary system to the decimal system</h3>
+<p>You write the weight of each bit (a power of 2) and add up those that are 1. For <code>101101</code>, <code>32 + 8 + 4 + 1 = 45</code>. This method is fast and produces few errors in manual checks.</p>
+<h3>A bridge between binary and hexadecimal</h3>
+<p>Starting from the right, divide the binary number into groups of four; convert each group into a single hexadecimal digit. <code>0010 1101</code> → <code>2D</code>. In the reverse direction, expand each hexadecimal digit into four bits. In the octal system, the groups are three bits long. This grouping method lets you perform the conversion without a calculator and is a lifesaver when reading raw memory data.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">taban_donusumu.cpp</span>
+<span class="ide-dil">C++</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</div>
+<pre><code>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;<span class="type">string</span>&gt;
+#<span class="kw">include</span> &lt;cmath&gt;
+
+<span class="kw">std</span>::<span class="type">string</span> <span class="fn">onluktanIkilige</span>(<span class="type">int</span> sayi) {
+    <span class="kontrol">if</span> (sayi == <span class="num">0</span>) <span class="kontrol">return</span> <span class="str">"0"</span>;
+    <span class="type">bool</span> negatif = sayi &lt; <span class="num">0</span>;
+    <span class="type">long</span> <span class="type">long</span> deger = negatif ? -<span class="kw">static_cast</span>&lt;<span class="type">long</span> <span class="type">long</span>&gt;(sayi) : sayi;
+    <span class="kw">std</span>::<span class="type">string</span> sonuc = <span class="str">""</span>;
+    <span class="kontrol">while</span> (deger &gt; <span class="num">0</span>) {
+        sonuc = (deger % <span class="num">2</span> == <span class="num">0</span> ? <span class="str">"0"</span> : <span class="str">"1"</span>) + sonuc;
+        deger /= <span class="num">2</span>;
+    }
+    <span class="kontrol">return</span> negatif ? <span class="str">"-"</span> + sonuc : sonuc;
+}
+
+<span class="type">int</span> <span class="fn">ikiliktenOnluga</span>(<span class="kw">const</span> <span class="kw">std</span>::<span class="type">string</span>&amp; ikilik) {
+    <span class="type">int</span> sonuc = <span class="num">0</span>;
+    <span class="type">int</span> us = <span class="num">0</span>;
+    <span class="kontrol">for</span> (<span class="type">int</span> i = <span class="kw">static_cast</span>&lt;<span class="type">int</span>&gt;(ikilik.<span class="fn">size</span>()) - <span class="num">1</span>; i &gt;= <span class="num">0</span>; --i) {
+        <span class="kontrol">if</span> (ikilik[i] == <span class="str">'1'</span>) {
+            sonuc += <span class="kw">static_cast</span>&lt;<span class="type">int</span>&gt;(<span class="kw">std</span>::<span class="fn">pow</span>(<span class="num">2</span>, us));
+        }
+        ++us;
+    }
+    <span class="kontrol">return</span> sonuc;
+}
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> sayi = <span class="num">45</span>;
+    <span class="kw">std</span>::<span class="type">string</span> ikilik = <span class="fn">onluktanIkilige</span>(sayi);
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; sayi &lt;&lt; <span class="str">" sayisinin ikilik gosterimi: "</span> &lt;&lt; ikilik &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Geri donusum: "</span> &lt;&lt; <span class="fn">ikiliktenOnluga</span>(ikilik) &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>The program's output is <code>45 sayisinin ikilik gosterimi: 101101</code> and <code>Geri donusum: 45</code>. Support for negative numbers has been added; however, note that the sign is kept separate here. How a computer stores negative numbers internally is the subject of the next section.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Whenever you perform a conversion, always verify the result by converting it back. A two-way check catches digit errors that a one-way check misses. This habit will also serve you well later when testing complex algorithms.</p>
+</div>
+</section>
+<section id="konu-3">
+<h2>3. Binary Arithmetic and Negative Numbers</h2>
+<p>Binary addition is the same as decimal addition; only the carry threshold is 2 instead of 10. <code>0+0=0</code>, <code>0+1=1</code>, <code>1+1=10</code> (carry 1), <code>1+1+1=11</code> (carry 1, result 1). Subtraction can be done by borrowing; however, building a separate subtraction circuit in hardware is costly. That is why computers perform subtraction by means of <em>addition</em>. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<h3>The two's complement method</h3>
+<p>To obtain the negative of a positive number, you invert all the bits and add 1 to the result. In 8 bits, 19 = <code>0001 0011</code>. Its inverted form is <code>1110 1100</code>; when 1 is added, <code>1110 1101</code> is obtained, and this value represents −19. This representation has two major advantages: zero has a single representation, and addition/subtraction can be performed by the same circuit.</p>
+<figure id="sekil-2-2">
+<img alt="Bit weights in the two's complement method: 19 is inverted, one is added, and the value −19 is obtained." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> The two's complement representation of −19 in an 8-bit field. The leftmost bit is the sign bit and is 1 for negative numbers.</figcaption>
+</figure>
+<p>The subtle point here is that the leftmost bit now carries a weight of <code>−128</code>. The range representable in an 8-bit signed field is between <code>−128</code> and <code>+127</code>. This asymmetry is no coincidence: because zero has a single representation, one extra value is available on the negative side. Operations that go outside the range are called <strong>overflow</strong> and silently produce wrong results.__FOOTNOTE_06__</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tasma_kontrolu.cpp</span>
+<span class="ide-dil">C++</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;climits&gt;
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">int</span> enBuyuk = INT_MAX;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"int en buyuk deger: "</span> &lt;&lt; enBuyuk &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="type">int</span> tasan = enBuyuk + <span class="num">1</span>;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Bir fazlasi: "</span> &lt;&lt; tasan &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Tasma oldu mu? "</span> &lt;&lt; (tasan &lt; enBuyuk ? <span class="str">"evet"</span> : <span class="str">"hayir"</span>) &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+
+    <span class="type">unsigned</span> <span class="type">char</span> bayt = <span class="num">250</span>;
+    bayt = <span class="kw">static_cast</span>&lt;<span class="type">unsigned</span> <span class="type">char</span>&gt;(bayt + <span class="num">10</span>);
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"250 + 10 (8 bit): "</span> &lt;&lt; <span class="kw">static_cast</span>&lt;<span class="type">int</span>&gt;(bayt) &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>In a typical output you see <code>int en buyuk deger: 2147483647</code>, followed by <code>Bir fazlasi:
+-2147483648</code>. The number turns negative because the sign bit has overflowed. In the 8-bit example, the value 260 is divided by 256 and the remainder is taken, giving 4. This behavior is the source of the errors that appear when a counter wraps around to zero after 255.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Using <code>float</code> in financial calculations leads to serious rounding errors. Because the value 0.1 cannot be represented exactly in binary, totals drift at the cent level. For money calculations, integers (in cents) or decimal fixed-precision types should be preferred.</p>
+</div>
+</section>
+<section id="konu-4">
+<h2>4. Integer and Real Number Representation</h2>
+<p>In a computer, numbers are nothing but bit sequences; the <strong>data type</strong> determines what each bit means. The same 32-bit sequence can yield a little over 3 billion as an unsigned integer, a negative value as a signed integer, and a completely different decimal value as a real number. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+<h3>Fixed-point representation</h3>
+<p>The position of the decimal separator is fixed; for example, of 16 bits, 8 are allocated to the integer part and 8 to the fractional part. It is simple and fast, and it is common in embedded systems and audio processing. However, the representable range and the precision are tied to each other: increasing one decreases the other.</p>
+<h3>Floating-point representation: IEEE 754</h3>
+<p>This is the binary counterpart of scientific notation. A number is stored as a sign bit, an exponent, and a mantissa. Single-precision <code>float</code> is 32 bits and double-precision <code>double</code> is 64 bits. This format can represent a very wide range; on the other hand, it cannot store every decimal number exactly. This is why the operation 0.1 + 0.2 produces 0.30000000000000004 instead of 0.3.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kayan_nokta.cpp</span>
+<span class="ide-dil">C++</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;iomanip&gt;
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="type">double</span> a = <span class="num">0.1</span>;
+    <span class="type">double</span> b = <span class="num">0.2</span>;
+    <span class="type">double</span> toplam = a + b;
+
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="kw">std</span>::<span class="fn">setprecision</span>(<span class="num">17</span>);
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"0.1 + 0.2 = "</span> &lt;&lt; toplam &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+
+    <span class="kw">const</span> <span class="type">double</span> epsilon = <span class="num">1e</span>-<span class="num">9</span>;
+    <span class="kontrol">if</span> (<span class="kw">std</span>::<span class="fn">abs</span>(toplam - <span class="num">0.3</span>) &lt; epsilon) {
+        <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Sonuc 0.3 kabul edilir."</span> &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    } <span class="kontrol">else</span> {
+        <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Sonuc 0.3 degil."</span> &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    }
+
+    <span class="type">double</span> kalan = <span class="num">10.0</span> / <span class="num">3.0</span>;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"10 / 3 = "</span> &lt;&lt; kalan &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>In this example, making a direct <code>toplam == 0.3</code> comparison gives a wrong result. The correct approach is to check whether the difference is smaller than a small threshold (epsilon). The same rule applies to money calculations: the rounding rule must be clearly defined and applied consistently.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.2 — Typical sizes of common data types (C++ and C#)</caption>
+<thead><tr><th>Type</th><th>Size</th><th>Range / precision</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td><code>bool</code></td><td>1 byte</td><td>0 or 1</td><td>Status flags</td></tr>
+<tr><td><code>char</code></td><td>1 byte</td><td>−128 … 127</td><td>Single character</td></tr>
+<tr><td><code>short</code></td><td>2 bytes</td><td>−32,768 … 32,767</td><td>Small-range measurements</td></tr>
+<tr><td><code>int</code></td><td>4 bytes</td><td>±2.1 billion</td><td>General-purpose integer</td></tr>
+<tr><td><code>long long</code></td><td>8 bytes</td><td>±9.2 quintillion</td><td>Large counters</td></tr>
+<tr><td><code>float</code></td><td>4 bytes</td><td>~7 significant digits</td><td>Graphics, embedded</td></tr>
+<tr><td><code>double</code></td><td>8 bytes</td><td>~15 significant digits</td><td>Scientific computing</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Character Encoding</h2>
+<p>A computer does not know letters; each character is represented by a number. This mapping is called <strong>character encoding</strong>. Historically, the most common system has been <strong>ASCII</strong>, which defines 128 characters in its 7-bit space: the English alphabet, digits, punctuation, and control characters. Turkish characters are not included in this set.</p>
+<p><strong>Extended ASCII</strong> expands to 8 bits and reaches 256 characters; however, because different countries use different mappings, the same byte produces different letters on different systems. This incompatibility is the classic reason why text files look correct on one machine and garbled on another.</p>
+<h3>Unicode and UTF-8</h3>
+<p><strong>Unicode</strong> gathers all the writing systems of the world into a single universal set. It assigns a <strong>code point</strong> to each character: for example, the character "Ş" is U+015E. A code point is an abstract number; the <strong>encoding form</strong> determines how it is stored in memory. <strong>UTF-8</strong> is the most common form: it stores characters in the ASCII range in one byte and the others in two to four bytes. Thanks to this backward compatibility, old ASCII files are read correctly as UTF-8 as well.</p>
+<figure id="sekil-2-3">
+<img alt="Conversion of the character Ş from the U+015E code point to its binary representation and to the C5 9E UTF-8 bytes." height="420" loading="lazy" src="../gorseller/sekil_2_4.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> Conversion of the character "Ş" from its Unicode code point to UTF-8 bytes. Because the code point is 11 bits, a two-byte template is used.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kodlama.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="com"># -*- coding: utf-8 -*-</span>
+metin = <span class="str">"Şanlıurfa'da yağmur yağdı."</span>
+
+<span class="kw">print</span>(<span class="str">"Metin:"</span>, metin)
+<span class="kw">print</span>(<span class="str">"Karakter sayisi:"</span>, <span class="kw">len</span>(metin))
+<span class="kw">print</span>(<span class="str">"UTF-8 bayt sayisi:"</span>, <span class="kw">len</span>(metin.<span class="fn">encode</span>(<span class="str">"utf-8"</span>)))
+
+<span class="kontrol">for</span> karakter <span class="kw">in</span> metin[:<span class="num">6</span>]:
+    <span class="kw">print</span>(karakter, <span class="str">"-&gt;"</span>, f<span class="str">"U+{ord(karakter):04X}"</span>,
+          <span class="str">"| UTF-8:"</span>, karakter.<span class="fn">encode</span>(<span class="str">"utf-8"</span>).<span class="fn">hex</span>(<span class="str">" "</span>).<span class="fn">upper</span>())
+
+kirilan = metin.<span class="fn">encode</span>(<span class="str">"latin-1"</span>, errors=<span class="str">"replace"</span>)
+<span class="kw">print</span>(<span class="str">"latin-1 denemesi:"</span>, kirilan.<span class="fn">decode</span>(<span class="str">"latin-1"</span>))</code></pre>
+</div>
+</div>
+<p>This program concretely shows why the character count and the byte count of the same text differ. Turkish characters occupy two bytes in UTF-8. When you try to write with a narrow encoding such as <code>latin-1</code>, the characters turn into question marks; this is an irreversible example of data loss.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Always specify the encoding explicitly when reading a text file. Make it a habit to write <code>encoding="utf-8"</code>. Relying on the default encoding causes your application to behave differently on different operating systems.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. Image, Audio, and Video Representation</h2>
+<p>Everything other than numbers and text is also represented by bit sequences. The difference lies in which sampling method is used.</p>
+<h3>Image</h3>
+<p>A digital image is a grid of pixels. The color of each pixel is usually stored as red, green, and blue (RGB) components; if each component is 8 bits, that gives 24 bits per pixel, or about 16.7 million colors. An uncompressed frame with a resolution of 1920×1080 occupies about 6 MB. Compression algorithms reduce this size dramatically by discarding details the human eye cannot distinguish.</p>
+<h3>Audio</h3>
+<p>A sound wave is continuous; to digitize it, it is sampled at regular intervals. The <strong>sampling rate</strong> is the number of measurements per second (44,100 at CD quality). The <strong>bit depth</strong> determines how many bits each measurement is stored in (16 bits is common). These two values directly affect sound quality and file size.</p>
+<h3>Video</h3>
+<p>Video is a sequence of frames displayed one after another. 24–60 frames per second is typical. Compression exploits the similarities between consecutive frames: instead of a full frame, only the regions that change are encoded. That is why a scene transition produces more data than a calm scene of the same duration.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.3 — Basic representation units by media type</caption>
+<thead><tr><th>Medium</th><th>Basic unit</th><th>Determining quality</th><th>Determining size</th></tr></thead>
+<tbody>
+<tr><td>Image</td><td>Pixel</td><td>Resolution, bit depth</td><td>Number of pixels × channels</td></tr>
+<tr><td>Audio</td><td>Example</td><td>Sampling rate, bit depth</td><td>Duration × rate × depth</td></tr>
+<tr><td>Video</td><td>Frame</td><td>Resolution, frame rate</td><td>Number of frames × compression</td></tr>
+<tr><td>Text</td><td>Character</td><td>Encoding form</td><td>Number of characters × bytes</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="konu-7">
+<h2>7. Memory Hierarchy and the Principle of Locality</h2>
+<p>Fast memory is expensive, and large memory is slow. This inevitable trade-off is the most fundamental design constraint of computer architecture. The solution is to build a layered structure: a small, very fast upper layer caches a large, slow lower layer.</p>
+<figure id="sekil-2-4">
+<img alt="Pyramid showing the speed-capacity trade-off among registers, cache, RAM, SSD, and hard disk." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.4.</strong> The memory hierarchy pyramid. Speed and cost increase toward the top, and capacity increases toward the bottom.</figcaption>
+</figure>
+<h3>Layers</h3>
+<p><strong>Registers</strong> are inside the processor and are accessed in one cycle. <strong>L1 cache</strong> is a few tens of kilobytes and responds in a few cycles. <strong>L2 and L3</strong> are larger but slower. <strong>RAM</strong> has a latency on the order of a hundred cycles. For an <strong>SSD</strong>, latency is expressed in microseconds, and for a <strong>hard disk</strong>, in milliseconds. These differences explain why the same algorithm runs at very different speeds with different data layouts.</p>
+<h3>The principle of locality</h3>
+<p>Programs access memory not randomly but with a bias. <strong>Temporal locality</strong> is accessing recently accessed data again; a loop variable is an example. <strong>Spatial locality</strong> is accessing neighboring addresses when one address is accessed; scanning arrays sequentially is an example. Caches work by relying on these two principles.</p>
+<p>The practical result is this: of two pieces of code doing the same job, the version that reads data sequentially is noticeably faster than the version that jumps around in memory. That is why, for multidimensional arrays, it is important to set the loop order to match the order in which the data is stored.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yerellik.cpp</span>
+<span class="ide-dil">C++</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;<span class="type">vector</span>&gt;
+#<span class="kw">include</span> &lt;chrono&gt;
+
+<span class="type">int</span> <span class="fn">main</span>() {
+    <span class="kw">const</span> <span class="type">int</span> boyut = <span class="num">2000</span>;
+    <span class="kw">std</span>::<span class="type">vector</span>&lt;<span class="kw">std</span>::<span class="type">vector</span>&lt;<span class="type">int</span>&gt;&gt; <span class="fn">matris</span>(boyut, <span class="kw">std</span>::<span class="type">vector</span>&lt;<span class="type">int</span>&gt;(boyut, <span class="num">1</span>));
+    <span class="type">long</span> <span class="type">long</span> toplam = <span class="num">0</span>;
+
+    <span class="type">auto</span> basla = <span class="kw">std</span>::chrono::high_resolution_clock::<span class="fn">now</span>();
+    <span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; boyut; ++i) {
+        <span class="kontrol">for</span> (<span class="type">int</span> j = <span class="num">0</span>; j &lt; boyut; ++j) {
+            toplam += matris[i][j];
+        }
+    }
+    <span class="type">auto</span> bitir = <span class="kw">std</span>::chrono::high_resolution_clock::<span class="fn">now</span>();
+    <span class="type">auto</span> sure = <span class="kw">std</span>::chrono::duration_cast&lt;<span class="kw">std</span>::chrono::milliseconds&gt;(bitir - basla);
+
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Satir oncelikli toplam: "</span> &lt;&lt; toplam &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kw">std</span>::<span class="kw">cout</span> &lt;&lt; <span class="str">"Gecen sure: "</span> &lt;&lt; sure.<span class="fn">count</span>() &lt;&lt; <span class="str">" ms"</span> &lt;&lt; <span class="kw">std</span>::<span class="kw">endl</span>;
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>When you change the loop order so that <code>j</code> is on the outside and <code>i</code> on the inside, you get the same result; however, the time usually increases severalfold. This is because <code>matris[i][j]</code> are contiguous in row-major layout, whereas column-major access jumps to a different row at every step. You will encounter this again when we examine arrays in Chapter 9.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Water meters</p>
+<p><strong>Kerem Yılmaz</strong>, who works in a municipality's infrastructure unit, processes consumption data coming from smart water meters. The meters send the measurement as an integer in liters; however, the old system stored these values in a 16-bit field. For monthly consumption exceeding 65,535 liters, the meter wrapped around to zero and bills were calculated incorrectly.</p>
+<p>Kerem first verifies the source of the problem: a 16-bit unsigned field holds at most the value 65,535. At a business consuming 80,000 liters per month, the value is read as 14,465. He then expands the field to 32 bits and recalculates the historical data. Finally, he adds a validation rule to catch the risk of overflow early: if the value read is significantly smaller than the previous month's, the record is flagged.</p>
+<p><strong>Result:</strong> The billing error disappears; in addition, a common validation layer is created for two different meter models that work on the same logic. Kerem's solution shows that choosing a data type is a decision with direct financial consequences, not merely technical ones.</p>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistakes</p>
+<ul>
+<li><strong>Not specifying the encoding:</strong> This is the most common cause of corrupted Turkish characters.</li>
+<li><strong>Comparing real numbers for equality:</strong> <code>0.1 + 0.2 == 0.3</code> is often wrong; use an epsilon.</li>
+<li><strong>Ignoring overflow:</strong> Calculate the upper bound for counters and total variables.</li>
+<li><strong>Confusing bytes with characters:</strong> In UTF-8, a character can be more than one byte.</li>
+</ul>
+</div>
+</section>
+<section id="konu-8">
+<h2>8. Bitwise Operations and Masking</h2>
+<p>We do not use numbers only for addition and multiplication; often we care about their individual bits. Whether a user has read, write, and delete permissions, which fault flags a sensor has raised, and which protocol a network packet carries are all stored at the bit level. A <strong>bitwise operation</strong> works not on the decimal value of a number but on the digits in its binary representation. Because these operations are performed in a single cycle, they are both fast and compact.</p>
+<p>There are four basic operations. <strong>AND (&amp;)</strong> produces 1 where both bits are 1; it is used to <em>mask</em> a bit. <strong>OR (|)</strong> produces 1 if either bit is 1; it is used to set a new flag. <strong>XOR (^)</strong> produces 1 if the bits differ; it is the symmetric way to toggle a flag. <strong>NOT (~)</strong> inverts all bits. <strong>Left shift</strong> multiplies the number by 2, and <strong>right shift</strong> divides it by 2; the shift amount determines which position the bit is moved to.</p>
+<h3>Mask, flag, and bit field</h3>
+<p>The binary pattern used to select specific bits of a number is called a <strong>mask</strong>. When you perform the <code>&amp;</code> operation with the <code>0b1100</code> mask, only the third and fourth bits are preserved and the others are zeroed. To find out whether a bit is set, you <code>&amp;</code> with that bit's mask and check whether the result is different from zero. In flag sets, each permission corresponds to a single bit; thus eight permissions can be stored in a single byte.</p>
+<p>The rationale for this approach is economy. Eight separate <code>bool</code> fields take up at least eight bytes in most languages, while a single flag field is one byte. Moreover, permission checking reduces to a single <code>&amp;</code> operation. This pattern is common in databases, operating system permissions (read 4, write 2, execute 1 in Unix), and network protocols. The price is readability: meaningful constant names must be used instead of bare numbers.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.4 — Bitwise operations and their typical uses</caption>
+<thead><tr><th>Operation</th><th>Example</th><th>Result</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td><code>a &amp; b</code></td><td><code>0b1100 &amp; 0b1010</code></td><td><code>0b1000</code></td><td>Bit masking, permission checking</td></tr>
+<tr><td><code>a | b</code></td><td><code>0b1100 | 0b0011</code></td><td><code>0b1111</code></td><td>Setting flags, combining options</td></tr>
+<tr><td><code>a ^ b</code></td><td><code>0b1100 ^ 0b1010</code></td><td><code>0b0110</code></td><td>Toggling flags, simple encryption</td></tr>
+<tr><td><code>a &lt;&lt; k</code></td><td><code>0b0001 &lt;&lt; 3</code></td><td><code>0b1000</code></td><td>Multiplying by a power of 2</td></tr>
+<tr><td><code>a &gt;&gt; k</code></td><td><code>0b1000 &gt;&gt; 2</code></td><td><code>0b0010</code></td><td>Dividing by 2, bit extraction</td></tr>
+</tbody>
+</table>
+</div>
+<p>The program below keeps user permissions in a library management system in a single integer. Each permission corresponds to a different bit; adding, removing, and querying permissions are done only with bitwise operations.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yetki_bayraklari.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47</div>
+<pre><code>OKUMA = <span class="num">0b0001</span>
+YAZMA = <span class="num">0b0010</span>
+SILME = <span class="num">0b0100</span>
+YONETIM = <span class="num">0b1000</span>
+
+ADLAR = {
+    OKUMA: <span class="str">"okuma"</span>,
+    YAZMA: <span class="str">"yazma"</span>,
+    SILME: <span class="str">"silme"</span>,
+    YONETIM: <span class="str">"yonetim"</span>,
+}
+
+
+<span class="kw">def</span> <span class="fn">izin_ver</span>(mevcut, izin):
+    <span class="kontrol">return</span> mevcut | izin
+
+
+<span class="kw">def</span> <span class="fn">izin_kaldir</span>(mevcut, izin):
+    <span class="kontrol">return</span> mevcut &amp; ~izin
+
+
+<span class="kw">def</span> <span class="fn">yetki_var</span>(mevcut, izin):
+    <span class="kontrol">return</span> (mevcut &amp; izin) == izin
+
+
+<span class="kw">def</span> <span class="fn">izinleri_yaz</span>(ad, izin):
+    aktif = [etiket <span class="kontrol">for</span> bit, etiket <span class="kw">in</span> ADLAR.<span class="fn">items</span>() <span class="kontrol">if</span> izin &amp; bit]
+    metin = <span class="str">", "</span>.<span class="fn">join</span>(aktif) <span class="kontrol">if</span> aktif <span class="kontrol">else</span> <span class="str">"-"</span>
+    <span class="kw">print</span>(f<span class="str">"{ad:14} {izin:04b}  {metin}"</span>)
+
+
+kullanicilar = {
+    <span class="str">"elif.kaya"</span>: OKUMA,
+    <span class="str">"burak.demir"</span>: OKUMA | YAZMA,
+    <span class="str">"selin.arslan"</span>: OKUMA | YAZMA | SILME,
+    <span class="str">"murat.cetin"</span>: OKUMA | YAZMA | SILME | YONETIM,
+}
+
+<span class="kontrol">for</span> ad, izin <span class="kw">in</span> kullanicilar.<span class="fn">items</span>():
+    <span class="fn">izinleri_yaz</span>(ad, izin)
+
+<span class="kw">print</span>()
+kullanicilar[<span class="str">"elif.kaya"</span>] = <span class="fn">izin_ver</span>(kullanicilar[<span class="str">"elif.kaya"</span>], YAZMA)
+<span class="kw">print</span>(<span class="str">"elif.kaya yazma aldi:"</span>, <span class="fn">yetki_var</span>(kullanicilar[<span class="str">"elif.kaya"</span>], YAZMA))
+kullanicilar[<span class="str">"selin.arslan"</span>] = <span class="fn">izin_kaldir</span>(kullanicilar[<span class="str">"selin.arslan"</span>], SILME)
+<span class="kw">print</span>(<span class="str">"selin.arslan silme:"</span>, <span class="fn">yetki_var</span>(kullanicilar[<span class="str">"selin.arslan"</span>], SILME))
+<span class="kw">print</span>(<span class="str">"murat.cetin yonetim:"</span>, <span class="fn">yetki_var</span>(kullanicilar[<span class="str">"murat.cetin"</span>], YONETIM))</code></pre>
+</div>
+</div>
+<p>In the output, each user appears with a four-bit pattern: <code>elif.kaya</code> <code>0001</code>, <code>burak.demir</code> <code>0011</code>, <code>selin.arslan</code> <code>0111</code>, <code>murat.cetin</code> <code>1111</code>. When a permission is granted, the relevant bit becomes 1; when it is removed, it is cleared with the mask obtained via <code>~izin</code>. The <code>(mevcut &amp; izin) == izin</code> comparison in the <code>yetki_var</code> function is important: if you wrote only <code>mevcut &amp; izin</code>, the result would be a number different from zero, and this number would not convert directly to a true/false value.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>In Python, mixing up <code>&amp;</code> and <code>and</code> produces a silent error: <code>and</code> works on logical truth and returns the number as is. On the C++ and C# side, expressions such as <code>1 &lt;&lt; 31</code> can cause overflow in a signed integer; defining flag constants in unsigned types is safer. Also, <code>~izin</code> sets all the upper bits to 1 as well; make sure you know the width of the field before masking.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>Has it been verified that each flag corresponds to a single bit and that they do not overlap?</li>
+<li>Are the flag constants defined with meaningful names?</li>
+<li>In permission checks, is the result compared with zero, or is it converted directly to a boolean value?</li>
+<li>Are the field width and overflow limit documented?</li>
+<li>If the flag pattern will be stored in a database or sent over the network, is the bit order defined?</li>
+</ul>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. Byte Order and Data Layout in Memory</h2>
+<p>The order in which a value consisting of multiple bytes is written to memory is not arbitrary. When you split a 32-bit number such as <code>0x12345678</code> into four bytes, there are two reasonable arrangements: writing the most significant byte first (<strong>big-endian</strong>) or writing the least significant byte first (<strong>little-endian</strong>). x86 and ARM processors generally operate as little-endian, while network protocols and many file formats are defined as big-endian. This difference causes the same byte sequence to be read as two different numbers on two different systems.</p>
+<p>Byte order is not merely a theoretical detail. When you write a binary record to a file and read it on another platform, when you parse a packet coming from the network, or when you interpret the raw data of a hardware sensor, this arrangement directly determines the result. A wrong assumption often produces not a crash but a silently wrong number: the temperature appears as 9733 instead of 38, and the error hides inside the report that uses the data.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.5 — Byte layout of the value 0x12345678</caption>
+<thead><tr><th>Address</th><th>Big-endian</th><th>Little-endian</th></tr></thead>
+<tbody>
+<tr><td>+0</td><td>12</td><td>78</td></tr>
+<tr><td>+1</td><td>34</td><td>56</td></tr>
+<tr><td>+2</td><td>56</td><td>34</td></tr>
+<tr><td>+3</td><td>78</td><td>12</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Alignment and padding</h3>
+<p>The fields of a structure in memory do not have to be contiguous. Processors prefer to read a four-byte integer at an address that is a multiple of four bytes. That is why the compiler inserts <strong>padding</strong> bytes between fields. A structure consisting of <code>char</code>, <code>int</code>, and <code>char</code> fields may occupy twelve bytes instead of the six bytes you expect. Changing the order of the fields from largest to smallest reduces padding; however, if the record format is shared with the outside world, the order cannot be changed arbitrarily.</p>
+<p>In Python, the <code>struct</code> module defines a C-like byte layout. At the start of the format string, <code>&gt;</code> means big-endian and <code>&lt;</code> means little-endian; an unsigned integer is denoted by <code>I</code>, a signed short integer by <code>h</code>, and a single byte by <code>B</code>. The example below reads a 7-byte record coming from a cold storage warehouse with both the correct and the wrong byte order.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bayt_sirasi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</div>
+<pre><code><span class="kw">import</span> struct
+<span class="kw">import</span> sys
+
+<span class="kw">print</span>(<span class="str">"Bu makinenin bayt sirasi:"</span>, sys.byteorder)
+
+deger = <span class="num">0x12345678</span>
+buyuk = deger.<span class="fn">to_bytes</span>(<span class="num">4</span>, byteorder=<span class="str">"big"</span>)
+kucuk = deger.<span class="fn">to_bytes</span>(<span class="num">4</span>, byteorder=<span class="str">"little"</span>)
+<span class="kw">print</span>(f<span class="str">"Deger       : 0x{deger:08X}"</span>)
+<span class="kw">print</span>(<span class="str">"Buyuk endian:"</span>, buyuk.<span class="fn">hex</span>(<span class="str">" "</span>).<span class="fn">upper</span>())
+<span class="kw">print</span>(<span class="str">"Kucuk endian:"</span>, kucuk.<span class="fn">hex</span>(<span class="str">" "</span>).<span class="fn">upper</span>())
+
+kayit_bicimi = <span class="str">"&gt;IhB"</span>
+<span class="kw">print</span>(<span class="str">"Kayit boyu  :"</span>, struct.<span class="fn">calcsize</span>(kayit_bicimi), <span class="str">"bayt"</span>)
+
+ham = struct.<span class="fn">pack</span>(kayit_bicimi, <span class="num">20261129</span>, <span class="num">38</span>, <span class="num">7</span>)
+<span class="kw">print</span>(<span class="str">"Paketlenmis :"</span>, ham.<span class="fn">hex</span>(<span class="str">" "</span>).<span class="fn">upper</span>())
+
+sicaklik, nem = struct.<span class="fn">unpack</span>(<span class="str">"&gt;hB"</span>, ham[<span class="num">4</span>:])
+<span class="kw">print</span>(<span class="str">"Sicaklik    :"</span>, sicaklik, <span class="str">"C"</span>)
+<span class="kw">print</span>(<span class="str">"Nem         :"</span>, nem, <span class="str">"%"</span>)
+
+yanlis = struct.<span class="fn">unpack</span>(<span class="str">"&lt;IhB"</span>, ham)
+<span class="kw">print</span>(<span class="str">"Yanlis okuma:"</span>, yanlis)</code></pre>
+</div>
+</div>
+<p>In the correct read, the date code is followed by <code>38 C</code> and <code>%7</code> humidity. When read with the wrong byte order, the first field turns into a meaningless number such as <code>153.695.489</code>, and the temperature into an impossible value such as <code>9728</code>. Note that the program does not crash; it merely produces a wrong result. That is why, when reading binary data, byte order, field width, and signedness must be specified explicitly.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Reading memory bytes by copying them directly into a structure (type punning) is not portable because of the compiler's padding rules and alignment assumptions. Skipping the <code>ntohl</code> and <code>htons</code> conversions on data coming from the network can make a 16-bit port number appear as 255 instead of 65,535. In text files, meanwhile, the BOM bytes at the start of UTF-16 determine the file's byte order; mistaking the BOM for data corrupts the first character.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>Is the byte order of the binary format shared with the outside world written in the documentation?</li>
+<li>Are the width and signedness of each field defined?</li>
+<li>Were padding bytes taken into account and the record size calculated correctly?</li>
+<li>Were conversion functions used for numbers coming from the network?</li>
+<li>Was a read test performed with a sample file produced on a different platform?</li>
+</ul>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. Checksum and Data Integrity</h2>
+<p>While a file is being copied, a packet is traveling over the network, or a disk sector is being read, some of the bytes may be corrupted. Corruption does not always produce a visible error; sometimes a single bit changes and the program takes it for valid data. A <strong>checksum</strong> is a small value derived from the data itself and stored alongside it. The receiver performs the same calculation again; if the result does not match, the data has changed along the way.</p>
+<p>The simplest method is the <strong>parity bit</strong>: a single bit is added to make the number of 1s in a byte even or odd. It catches single-bit errors and misses two-bit errors. A <strong>checksum</strong> sums the bytes and keeps them at a fixed width; bits that overflow are discarded. An <strong>XOR checksum</strong> passes the bytes through an exclusive-OR operation; it is fast but does not notice when bytes swap places. <strong>CRC32</strong> divides the data by a polynomial and stores the remainder; it is much stronger against burst errors and is used in Ethernet, ZIP, and PNG formats.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.6 — Comparison of integrity methods</caption>
+<thead><tr><th>Method</th><th>Detects</th><th>Misses</th><th>Cost</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>Parity bit</td><td>Single-bit error</td><td>An even number of bit errors</td><td>1 bit / byte</td><td>Memory, older modems</td></tr>
+<tr><td>Sum</td><td>Change in value</td><td>Swapping, overflow compensation</td><td>Very low</td><td>Simple file check</td></tr>
+<tr><td>XOR</td><td>Single-byte error</td><td>Byte order swap</td><td>Very low</td><td>Fast preliminary check</td></tr>
+<tr><td>CRC32</td><td>Burst, multiple-bit error</td><td>Intentional modification</td><td>Low</td><td>ZIP, PNG, Ethernet</td></tr>
+<tr><td>SHA-256</td><td>Any modification</td><td>None (in practice)</td><td>Medium</td><td>Download verification, signatures</td></tr>
+</tbody>
+</table>
+</div>
+<p>The program below signs a product record on a supermarket shelf with three methods and corrupts the record to show which one catches the change. The record text is converted to UTF-8 and processed at the byte level, because the checksum must be calculated over actual bytes, not over characters.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">saglama_toplami.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31</div>
+<pre><code><span class="kw">import</span> hashlib
+<span class="kw">import</span> zlib
+
+kayit = <span class="str">"2026-11-29|34|Kadikoy|Sut|2.5|L|48.75"</span>
+
+
+<span class="kw">def</span> <span class="fn">xor_saglamasi</span>(veri):
+    sonuc = <span class="num">0</span>
+    <span class="kontrol">for</span> bayt <span class="kw">in</span> veri:
+        sonuc ^= bayt
+    <span class="kontrol">return</span> sonuc
+
+
+<span class="kw">def</span> <span class="fn">toplam_saglamasi</span>(veri):
+    <span class="kontrol">return</span> <span class="fn">sum</span>(veri) % <span class="num">65536</span>
+
+
+veri = kayit.<span class="fn">encode</span>(<span class="str">"utf-8"</span>)
+<span class="kw">print</span>(<span class="str">"Kayit      :"</span>, kayit)
+<span class="kw">print</span>(<span class="str">"Bayt sayisi:"</span>, <span class="fn">len</span>(veri))
+<span class="kw">print</span>(f<span class="str">"XOR        : 0x{xor_saglamasi(veri):02X}"</span>)
+<span class="kw">print</span>(f<span class="str">"Toplam     : 0x{toplam_saglamasi(veri):04X}"</span>)
+<span class="kw">print</span>(f<span class="str">"CRC32      : 0x{zlib.crc32(veri):08X}"</span>)
+<span class="kw">print</span>(<span class="str">"SHA-256    :"</span>, hashlib.<span class="fn">sha256</span>(veri).<span class="fn">hexdigest</span>()[:<span class="num">32</span>], <span class="str">"..."</span>)
+
+bozuk = kayit.<span class="fn">replace</span>(<span class="str">"Sut"</span>, <span class="str">"Sut "</span>)
+bozuk_veri = bozuk.<span class="fn">encode</span>(<span class="str">"utf-8"</span>)
+<span class="kw">print</span>()
+<span class="kw">print</span>(<span class="str">"Bozuk kayit:"</span>, bozuk)
+<span class="kw">print</span>(f<span class="str">"CRC32      : 0x{zlib.crc32(bozuk_veri):08X}"</span>)
+<span class="kw">print</span>(<span class="str">"Ayni mi?   :"</span>, zlib.<span class="fn">crc32</span>(veri) == zlib.<span class="fn">crc32</span>(bozuk_veri))</code></pre>
+</div>
+</div>
+<p>The CRC value changes even when a single space is added; the last line returns <code>False</code>. The XOR and sum checksums also catch the change in this example, but they miss a corruption in which two bytes swap places: the XOR value and the sum of the <code>"AB"</code> and <code>"BA"</code> arrays are the same. Therefore, if the goal is only to <em>detect</em> an error, CRC is sufficient; if the goal is to <em>prove</em> the source and content of a change, a cryptographic hash is required.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Mistaking a checksum for a security mechanism is a dangerous confusion. CRC and sum checksums do not prevent intentional modification; an attacker can change the data and recompute the checksum as well. If security is required, HMAC or a digital signature should be used. The second common mistake is calculating the checksum over the characters of the text and then writing the file with a different encoding; because the bytes change, verification fails.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>Is the checksum calculated over raw bytes?</li>
+<li>Was the record length also taken into account?</li>
+<li>Which types of error need protection: random corruption or intentional modification?</li>
+<li>When verification fails, is the data rejected or used with a warning?</li>
+<li>Do the producing and consuming sides use the same algorithm for the same format?</li>
+</ul>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Write the number 156 in binary and hexadecimal and show the conversion steps.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Let us divide 156 repeatedly by 2: 156→78 (remainder 0), 78→39 (0), 39→19 (1), 19→9 (1), 9→4 (1), 4→2 (0), 2→1 (0), 1→0 (1). The remainders are read from bottom to top: <code>10011100</code>. Grouping by fours: <code>1001 1100</code> → <code>9C</code>. Check: 128 + 16 + 8 + 4 = 156.</p>
+</details></div></div>
+<div class="soru"><p>2. Calculate the two's complement representation of −37 in an 8-bit field.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> 37 = <code>0010 0101</code>. Invert the bits: <code>1101 1010</code>. Add 1: <code>1101 1011</code>. Verification: −128 + 64 + 16 + 8 + 2 + 1 = −37. Because the leftmost bit is 1, the number is negative.</p>
+</details></div></div>
+<div class="soru"><p>3. Why does the operation 0.1 + 0.2 not give exactly 0.3 in some languages?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> While 0.1 and 0.2 have finite representations in decimal, they are infinitely repeating fractions in binary. The IEEE 754 representation rounds these fractions to a limited number of bits. The result of the addition carries this rounding error as well and produces a value such as 0.30000000000000004. The solution is to compare using an absolute or relative epsilon or to use integers for money.</p>
+</details></div></div>
+<div class="soru"><p>4. What does it mean that UTF-8 is backward-compatible with ASCII, and why is it important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Every character in the ASCII range (0–127) is stored in UTF-8 as a single byte with the same value. In this way, old ASCII files are not corrupted when read as UTF-8, and old programs expecting ASCII continue to work with English text. This feature, which lowers the cost of migration, is the main reason UTF-8 became the dominant encoding.</p>
+</details></div></div>
+<div class="soru"><p>5. Explain the principles of temporal and spatial locality with an example of each.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Temporal locality: the same loop counter variable is accessed again on every iteration; its value stays in the cache. Spatial locality: when scanning an array from start to finish, when <code>dizi[i]</code> is read, <code>dizi[i+1]</code> is also brought into the cache because they are contiguous in memory. Both principles explain why caches work.</p>
+</details></div></div>
+<div class="soru"><p>6. If a text file is 2,400 bytes in size and contains 1,000 characters, which encoding might this text have been written in? Justify your answer.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> An average of 2.4 bytes per character. Pure ASCII would be 1,000 bytes. In UTF-8, Turkish characters take 2 bytes and some special characters take 3–4 bytes. 2,400 bytes points to a UTF-8 text in which about 40% of the characters are multibyte. UTF-16 could also produce a similar size with its 2 bytes/character baseline; for a definitive distinction, the byte content must be examined.</p>
+</details></div></div>
+<div class="soru"><p>7. What are Positional Number Systems?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Each digit you use when writing a number carries a different value depending on its position.</p>
+</details></div></div>
+<div class="soru"><p>8. Why are Base Conversions important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Base conversions look intimidating, but they rest on a single logic: decomposing the number according to the weights of the target base.</p>
+</details></div></div>
+<div class="soru"><p>9. In what situation is Binary Arithmetic and Negative Numbers used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Binary addition is the same as decimal addition; only the carry threshold is 2 instead of 10.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be noted about Integer and Real Number Representation?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In a computer, numbers are nothing but bit sequences; the data type determines what each bit means.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Computer Science and Programming</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. The Computer as an Information Processing Machine</a></li><li><a href="bolum_01.html#konu-2">2. Hardware Components and Their Functions</a></li><li><a href="bolum_01.html#konu-3">3. Von Neumann Architecture and the Fetch-Decode-Execute Cycle</a></li><li><a href="bolum_01.html#konu-4">4. Software Layers</a></li><li><a href="bolum_01.html#konu-5">5. The Evolution of Programming Languages</a></li><li><a href="bolum_01.html#konu-6">6. The Journey of Source Code</a></li><li><a href="bolum_01.html#konu-7">7. Why Should We Learn Algorithms?</a></li><li><a href="bolum_01.html#konu-8">8. Compiler, Interpreter, and Just-in-Time Compilation</a></li><li><a href="bolum_01.html#konu-9">9. Instruction-Level Parallelism and Clock Cycle Measurement</a></li><li><a href="bolum_01.html#konu-10">10. Latency Budget: Calculating Where the Program Waits</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Number Systems, Data Representation, and Memory</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Positional Number Systems</a></li><li><a href="bolum_02.html#konu-2">2. Base Conversions</a></li><li><a href="bolum_02.html#konu-3">3. Binary Arithmetic and Negative Numbers</a></li><li><a href="bolum_02.html#konu-4">4. Integer and Real Number Representation</a></li><li><a href="bolum_02.html#konu-5">5. Character Encoding</a></li><li><a href="bolum_02.html#konu-6">6. Image, Audio, and Video Representation</a></li><li><a href="bolum_02.html#konu-7">7. Memory Hierarchy and the Principle of Locality</a></li><li><a href="bolum_02.html#konu-8">8. Bitwise Operations and Masking</a></li><li><a href="bolum_02.html#konu-9">9. Byte Order and Data Layout in Memory</a></li><li><a href="bolum_02.html#konu-10">10. Checksum and Data Integrity</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">The Concept of Algorithms and Problem Solving</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What an Algorithm Is and Is Not</a></li><li><a href="#" data-kilit="1">2. The Five Fundamental Properties of an Algorithm</a></li><li><a href="#" data-kilit="1">3. The Problem-Solving Process</a></li><li><a href="#" data-kilit="1">4. Problem Decomposition and Abstraction</a></li><li><a href="#" data-kilit="1">5. An Overview of Algorithm Design Strategies</a></li><li><a href="#" data-kilit="1">6. Correctness and Testing</a></li><li><a href="#" data-kilit="1">7. Algorithms and Sustainability</a></li><li><a href="#" data-kilit="1">8. Step Counting: Measuring an Algorithm's Cost by Hand</a></li><li><a href="#" data-kilit="1">9. Proof of Correctness with Loop Invariants</a></li><li><a href="#" data-kilit="1">10. Trace Table and Manual Execution</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Algorithm Representation and Flowcharts</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Representation in Natural Language</a></li><li><a href="#" data-kilit="1">2. Pseudocode Standards</a></li><li><a href="#" data-kilit="1">3. Flowchart Symbols</a></li><li><a href="#" data-kilit="1">4. Sequential, Conditional, and Looping Flow</a></li><li><a href="#" data-kilit="1">5. Transition from Flowchart to Code</a></li><li><a href="#" data-kilit="1">6. Reading Faulty Diagrams and Common Defects</a></li><li><a href="#" data-kilit="1">7. Visual Thinking and Team Communication</a></li><li><a href="#" data-kilit="1">8. Rule Analysis with Decision Tables and Decision Trees</a></li><li><a href="#" data-kilit="1">9. Structural Diagrams and Structured Programming</a></li><li><a href="#" data-kilit="1">10. State Diagrams: Representing Event-Driven Processes</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Variables, Data Types, Constants, and Operators</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Concept of Variables and the Memory Model</a></li><li><a href="#" data-kilit="1">2. Fundamental Data Types</a></li><li><a href="#" data-kilit="1">3. Constants and Immutability</a></li><li><a href="#" data-kilit="1">4. Arithmetic Operators</a></li><li><a href="#" data-kilit="1">5. Comparison and Logical Operators</a></li><li><a href="#" data-kilit="1">6. Assignment and Compound Assignment</a></li><li><a href="#" data-kilit="1">7. Type Conversions</a></li><li><a href="#" data-kilit="1">8. Expression Evaluation and Debugging</a></li><li><a href="#" data-kilit="1">9. Short-Circuit Evaluation and the Side-Effect Trap</a></li><li><a href="#" data-kilit="1">10. Numeric Overflow, Saturation, and Safe Range Checking</a></li><li><a href="#" data-kilit="1">11. Enumerations, Bit Flags, and Meaningful Constants</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Decision Structures and Logical Reasoning</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a Condition, and Why Is It Needed?</a></li><li><a href="#" data-kilit="1">2. if, else if, and else</a></li><li><a href="#" data-kilit="1">3. Nested Decisions and the Dangling else</a></li><li><a href="#" data-kilit="1">4. The switch and case Structure</a></li><li><a href="#" data-kilit="1">5. Logical Expressions and Truth Tables</a></li><li><a href="#" data-kilit="1">6. Boundary Cases in Condition Design</a></li><li><a href="#" data-kilit="1">7. Defensive Programming</a></li><li><a href="#" data-kilit="1">8. Rule Analysis with Decision Tables</a></li><li><a href="#" data-kilit="1">9. The Ternary Operator and Conditional Expression Design</a></li><li><a href="#" data-kilit="1">10. Decision Structures as State Machines</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Loops and Repetitive Operations</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Why Is Repetition Needed?</a></li><li><a href="#" data-kilit="1">2. The for Loop</a></li><li><a href="#" data-kilit="1">3. The while Loop</a></li><li><a href="#" data-kilit="1">4. The do-while Loop</a></li><li><a href="#" data-kilit="1">5. Nested Loops</a></li><li><a href="#" data-kilit="1">6. break and continue</a></li><li><a href="#" data-kilit="1">7. Loop Patterns</a></li><li><a href="#" data-kilit="1">8. Infinite Loops and Loop Invariants</a></li><li><a href="#" data-kilit="1">9. Labeled Exit and Multi-Level Loops</a></li><li><a href="#" data-kilit="1">10. Early Exit, Search Order, and Incomplete Traversal</a></li><li><a href="#" data-kilit="1">11. Measuring Loop Cost: Nested Loops and the Timing Experiment</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Functions, Parameters, and Modular Programming</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Why Are Functions Needed?</a></li><li><a href="#" data-kilit="1">2. Function Definition and Call</a></li><li><a href="#" data-kilit="1">3. Parameters and Arguments</a></li><li><a href="#" data-kilit="1">4. Return Value and Early Return</a></li><li><a href="#" data-kilit="1">5. Scope and Lifetime</a></li><li><a href="#" data-kilit="1">6. Overloading and Default Parameters</a></li><li><a href="#" data-kilit="1">7. Modular Design</a></li><li><a href="#" data-kilit="1">8. Testable Function Design</a></li><li><a href="#" data-kilit="1">9. Function Contract: Precondition, Postcondition, and Assert</a></li><li><a href="#" data-kilit="1">10. Recursion, Stack Depth, and Call Count</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Arrays, Matrices, and Collection Logic</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Concept of Arrays and Memory Layout</a></li><li><a href="#" data-kilit="1">2. Array Declaration and Initialization</a></li><li><a href="#" data-kilit="1">3. Array Traversal and Bounds Checking</a></li><li><a href="#" data-kilit="1">4. Fundamental Algorithms on Arrays</a></li><li><a href="#" data-kilit="1">5. Two-Dimensional Arrays</a></li><li><a href="#" data-kilit="1">6. Matrix Operations</a></li><li><a href="#" data-kilit="1">7. Dynamic Collections</a></li><li><a href="#" data-kilit="1">8. Performance and Memory Cost</a></li><li><a href="#" data-kilit="1">9. Binary Search and Boundary Errors</a></li><li><a href="#" data-kilit="1">10. Bubble, Selection, and Insertion Sort</a></li><li><a href="#" data-kilit="1">11. Divide and Conquer: Merge Sort and Quicksort</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Text Processing and File Management</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Concept of Character Strings</a></li><li><a href="#" data-kilit="1">2. String Operations</a></li><li><a href="#" data-kilit="1">3. Palindrome and Anagram Checking</a></li><li><a href="#" data-kilit="1">4. The Concept of Files and Streams</a></li><li><a href="#" data-kilit="1">5. Reading from and Writing to Files</a></li><li><a href="#" data-kilit="1">6. CSV and Structured Data</a></li><li><a href="#" data-kilit="1">7. Error and Resource Management</a></li><li><a href="#" data-kilit="1">8. Log File Application</a></li><li><a href="#" data-kilit="1">9. Character Encoding and Turkish Letter Conversion</a></li><li><a href="#" data-kilit="1">10. Structured Data Exchange with JSON</a></li><li><a href="#" data-kilit="1">11. Processing Large Files Line by Line and Atomic Writing</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Introduction to Object-Oriented Programming</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Why Object-Oriented Programming?</a></li><li><a href="#" data-kilit="1">2. Class and Object</a></li><li><a href="#" data-kilit="1">3. Encapsulation</a></li><li><a href="#" data-kilit="1">4. Inheritance</a></li><li><a href="#" data-kilit="1">5. Polymorphism</a></li><li><a href="#" data-kilit="1">6. Composition and Relationships</a></li><li><a href="#" data-kilit="1">7. Class Design Principles</a></li><li><a href="#" data-kilit="1">8. Real Modeling Workshop</a></li><li><a href="#" data-kilit="1">9. Copying, Moving, and Resource Ownership</a></li><li><a href="#" data-kilit="1">10. Operator Overloading and const Correctness</a></li><li><a href="#" data-kilit="1">11. Static Members and Class-Level State</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Debugging, Testing, and Code Quality</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Types of Errors</a></li><li><a href="#" data-kilit="1">2. Reading Error Messages</a></li><li><a href="#" data-kilit="1">3. Step-by-Step Tracing</a></li><li><a href="#" data-kilit="1">4. Defensive Programming</a></li><li><a href="#" data-kilit="1">5. Unit Testing</a></li><li><a href="#" data-kilit="1">6. Debugging Strategies</a></li><li><a href="#" data-kilit="1">7. Code Quality</a></li><li><a href="#" data-kilit="1">8. Version Control and Code Review</a></li><li><a href="#" data-kilit="1">9. Test Doubles and Testable Design</a></li><li><a href="#" data-kilit="1">10. Coverage Measurement, Regression, and the Test Pyramid</a></li><li><a href="#" data-kilit="1">11. Bug Log, Bug Report, and Root Cause Analysis</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Algorithm Analysis and Asymptotic Complexity</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Why Do We Analyze?</a></li><li><a href="#" data-kilit="1">2. Order of Growth</a></li><li><a href="#" data-kilit="1">3. Asymptotic Notations</a></li><li><a href="#" data-kilit="1">4. Best, Worst, and Average Case</a></li><li><a href="#" data-kilit="1">5. Analysis of Loops and Nested Loops</a></li><li><a href="#" data-kilit="1">6. Recursive Analysis</a></li><li><a href="#" data-kilit="1">7. Space Complexity</a></li><li><a href="#" data-kilit="1">8. Profiling</a></li><li><a href="#" data-kilit="1">9. Amortized Analysis and Dynamic Array Cost</a></li><li><a href="#" data-kilit="1">10. Complexity Classes and Problem Difficulty</a></li><li><a href="#" data-kilit="1">11. Performance Budget and Complexity Regression</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Searching and Sorting Algorithms</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Definition of the Search Problem</a></li><li><a href="#" data-kilit="1">2. Linear Search</a></li><li><a href="#" data-kilit="1">3. Binary Search</a></li><li><a href="#" data-kilit="1">4. Bubble Sort</a></li><li><a href="#" data-kilit="1">5. Selection and Insertion Sort</a></li><li><a href="#" data-kilit="1">6. Quicksort</a></li><li><a href="#" data-kilit="1">7. Merge Sort and Heap Sort</a></li><li><a href="#" data-kilit="1">8. Comparative Evaluation and Verification</a></li><li><a href="#" data-kilit="1">9. The Selection Problem and the k Largest Elements</a></li><li><a href="#" data-kilit="1">10. Shell Sort and Hybrid Sorting Strategies</a></li><li><a href="#" data-kilit="1">11. External Sorting: Data That Does Not Fit in Memory</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Recursion and Advanced Algorithm Design</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Logic of Recursion</a></li><li><a href="#" data-kilit="1">2. Examples of Recursion</a></li><li><a href="#" data-kilit="1">3. Recursion or Loops?</a></li><li><a href="#" data-kilit="1">4. Divide and Conquer</a></li><li><a href="#" data-kilit="1">5. Greedy Algorithms</a></li><li><a href="#" data-kilit="1">6. Dynamic Programming</a></li><li><a href="#" data-kilit="1">7. Backtracking</a></li><li><a href="#" data-kilit="1">8. Strategy Selection Guide</a></li><li><a href="#" data-kilit="1">9. Decrease and Conquer Strategy</a></li><li><a href="#" data-kilit="1">10. Converting Recursion to an Explicit Stack</a></li><li><a href="#" data-kilit="1">11. Heuristic Methods and Time-Budgeted Search</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Structures and Graph Algorithms</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Choosing a Data Structure</a></li><li><a href="#" data-kilit="1">2. Linked Lists</a></li><li><a href="#" data-kilit="1">3. Stack</a></li><li><a href="#" data-kilit="1">4. Queue</a></li><li><a href="#" data-kilit="1">5. Trees and the Binary Search Tree</a></li><li><a href="#" data-kilit="1">6. Heap</a></li><li><a href="#" data-kilit="1">7. Hash Tables</a></li><li><a href="#" data-kilit="1">8. Graphs and Graph Algorithms</a></li><li><a href="#" data-kilit="1">9. Complexity Analysis: Big-O Notation and Growth Table</a></li><li><a href="#" data-kilit="1">10. Memory Complexity and the Time–Space Trade-off</a></li><li><a href="#" data-kilit="1">11. Measurement Method and Small-n Behavior</a></li><li><a href="#" data-kilit="1">12. Algorithm Selection Decision Tree and Comparison with Real Data</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Capstone Project: Smart Logistics Planner</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Project Definition and Requirements</a></li><li><a href="#" data-kilit="1">2. Data Model Design</a></li><li><a href="#" data-kilit="1">3. Module Architecture</a></li><li><a href="#" data-kilit="1">4. Algorithm Selection</a></li><li><a href="#" data-kilit="1">5. Implementation: Data Loading</a></li><li><a href="#" data-kilit="1">6. Implementation: Route Optimization</a></li><li><a href="#" data-kilit="1">7. Implementation: Reporting</a></li><li><a href="#" data-kilit="1">8. Testing and Delivery</a></li><li><a href="#" data-kilit="1">9. Project Management: Requirements, Acceptance Criteria, and Work Breakdown Structure</a></li><li><a href="#" data-kilit="1">10. Version Control and Setting Up the Development Environment</a></li><li><a href="#" data-kilit="1">11. Debugging Session: From Symptom to Root Cause</a></li><li><a href="#" data-kilit="1">12. Code Review, Demo, and Delivery Package</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Algorithms and Programming</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

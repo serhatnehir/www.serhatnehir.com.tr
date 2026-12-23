@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="ileri_excel_kullanimi" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Formula Basics and Debugging | Advanced Use of Excel</title>
+<meta content="We examine formula syntax, operator precedence, error values, step-by-step evaluation, and reference corruption when copying." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../ileri_excel_kullanimi/indir/ileri_excel_kullanimi_en.epub" data-pdf="../../../ileri_excel_kullanimi/indir/ileri_excel_kullanimi_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Advanced Use of Excel</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>Formula Basics and Debugging</h1>
+<p class="bolum-baslik__ozet">We examine formula syntax, operator precedence, error values, step-by-step evaluation, and reference corruption when copying.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Be able to read formula syntax and argument structure,</li>
+<li>Be able to establish operator precedence with parentheses according to intent,</li>
+<li>Be able to distinguish the seven error values by their cause,</li>
+<li>Be able to find the error by evaluating a formula step by step,</li>
+<li>Be able to lock references correctly when copying,</li>
+<li>Be able to write readable and easy-to-maintain formulas.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Formula Syntax</h2>
+<p>Every formula starts with <code>=</code>. Then come the function name, parenthesis, and arguments. Arguments are separated by semicolons (in the Turkish locale). In the English version the separator is a comma; this difference causes problems when sharing files. <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sozdizimi.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3</div>
+<pre><code>=<span class="fn">ETOPLA</span>(<span class="type">A2</span>:<span class="type">A100</span>;<span class="str">"Ankara"</span>;<span class="type">C2</span>:<span class="type">C100</span>)
+ ↑      ↑           ↑        ↑
+işlev  aralık     ölçüt    toplanacak</code></pre>
+</div>
+</div>
+<h3>Function names depend on language</h3>
+<p>In Turkish Excel, <code>TOPLA</code> is written, not <code>SUM</code>. When copying a formula from English documentation, the names need to be translated. If the file language changes, formulas are translated automatically; the problem arises only with formulas shared as text.</p>
+</section>
+<section id="konu-2">
+<h2>2. Order of Operations</h2>
+<p>Excel follows the mathematical order of precedence. If the result differs from what you expect, there is almost always a missing parenthesis. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+<figure id="sekil-2-1">
+<img alt="Operator precedence ladder in Excel." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> The evaluation order of operators and how parentheses change that order.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">oncelik.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code>=<span class="num">2</span>+<span class="num">3</span>*<span class="num">4</span>          → <span class="num">14</span>      (önce çarpma)
+=(<span class="num">2</span>+<span class="num">3</span>)*<span class="num">4</span>        → <span class="num">20</span>      (parantez önce)
+=-<span class="num">2</span>^<span class="num">2</span>           → <span class="num">4</span>       (üs, eksi işaretinden önce)
+=<span class="num">10</span>/<span class="num">2</span>*<span class="num">3</span>         → <span class="num">15</span>      (<span class="fn">soldan</span> sağa)
+=<span class="num">2</span>^<span class="num">3</span>^<span class="num">2</span>          → <span class="num">512</span>     (<span class="fn">soldan</span> sağa: (<span class="num">2</span>^<span class="num">3</span>)^<span class="num">2</span>)</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Parentheses are free. In a complex formula, state the intent explicitly with parentheses so that the person reading the formula six months later (probably you) does not have to remember the precedence table.</p>
+</div>
+</section>
+<section id="konu-3">
+<h2>3. Error Values</h2>
+<p>Excel produces seven common error values. Each has a different cause and a different fix; brushing them all off as "the formula is broken" wastes time. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-2">
+<img alt="Excel error values and their causes." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> Table showing the seven common error values, their meaning, and typical cause.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hatalar.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>#N/A        → arama değeri bulunamadı (<span class="fn">DÜŞEYARA</span>, <span class="fn">KAÇINCI</span>)
+#DEĞER!     → yanlış veri türü (<span class="str">"12"</span> metni ile sayı toplama)
+#BAŞV!      → silinmiş hücreye başvuru
+#AD?        → tanınmayan işlev veya ad yazımı
+#SAYI!      → geçersiz sayısal işlem (<span class="fn">KAREKÖK</span>(-<span class="num">1</span>))
+#BÖL/<span class="num">0</span>!     → sıfıra bölme
+#####       → değer sütuna sığmıyor (hata değil, görünüm)</code></pre>
+</div>
+</div>
+<h3>Column width ≠ error</h3>
+<p><code>#####</code> is not an error value but a warning: the column is too narrow. Widening the column is enough. Trying to catch it with <code>EHATA</code> is a waste of effort.</p>
+</section>
+<section id="konu-4">
+<h2>4. Step-by-Step Evaluation</h2>
+<p>When a complex formula gives an error, use the evaluation tool instead of guessing: <em>Formulas → Evaluate Formula</em>. The tool calculates each step separately and shows at which step it broke. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+<figure id="sekil-2-3">
+<img alt="Step-by-step evaluation of a formula." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> Which intermediate values a conditional formula produces in four steps.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">degerlendirme.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code>Adım <span class="num">1</span>:  EĞER(D2&gt;<span class="num">1000</span>;D2*<span class="num">0,05</span>;<span class="num">0</span>)     D2 = <span class="num">1250</span>
+Adım <span class="num">2</span>:  EĞER(DOĞRU;D2*<span class="num">0,05</span>;<span class="num">0</span>)
+Adım <span class="num">3</span>:  D2*<span class="num">0,05</span>
+Adım <span class="num">4</span>:  <span class="num">62,5</span></code></pre>
+</div>
+</div>
+<h3>Partial calculation with F9</h3>
+<p>In edit mode, selecting part of a formula and pressing <code>F9</code> shows the immediate value of that part. It makes no permanent change; you exit with <code>Esc</code>.</p>
+</section>
+<section id="konu-5">
+<h2>5. Reference Corruption When Copying</h2>
+<p>The most common mistake when copying a formula is leaving a reference that should stay fixed as relative. In the example below, if the rate cell is not locked, it shifts down one row on every row and the calculation breaks.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kopyalama.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2</div>
+<pre><code>YANLIŞ:  =<span class="type">D2</span>*<span class="type">F1</span>        →  aşağı kopyalanınca <span class="type">F1</span>, <span class="type">F2</span>, <span class="type">F3</span>… olur
+DOĞRU :  =<span class="type">D2</span>*<span class="type">$F$1</span>      →  her satırda <span class="type">F1</span>'den okur</code></pre>
+</div>
+</div>
+<h3>Auditing tool</h3>
+<p>The Formulas → <em>Trace Precedents</em> command shows with arrows which cells this cell depends on. On complex sheets it is the fastest way to find the source of an error.</p>
+</section>
+<section id="konu-6">
+<h2>6. Formula Writing Discipline</h2>
+<p>A working formula is not a good formula; a readable and changeable one is. Three rules prevent most problems.</p>
+<ul>
+<li><strong>Single responsibility:</strong> let one formula perform one calculation. Break a long chain into intermediate cells.</li>
+<li><strong>No hard-coded numbers:</strong> rates and thresholds should come from a named cell.</li>
+<li><strong>Helper columns are allowed:</strong> "everything in one formula" is not a feat but maintenance debt.</li>
+</ul>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">disiplin.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>Tek formül:
+=<span class="fn">EĞER</span>(<span class="type">D2</span>&gt;<span class="num">1000</span>;<span class="type">D2</span>*<span class="type">$F$1</span>;<span class="fn">EĞER</span>(<span class="type">D2</span>&gt;<span class="num">500</span>;<span class="type">D2</span>*<span class="type">$F$2</span>;<span class="num">0</span>))
+
+Üç <span class="fn">hücre</span>:
+<span class="type">F3</span>: =<span class="type">D2</span>*<span class="type">$F$1</span>
+<span class="type">F4</span>: =<span class="type">D2</span>*<span class="type">$F$2</span>
+<span class="type">F5</span>: =<span class="fn">EĞER</span>(<span class="type">D2</span>&gt;<span class="num">1000</span>;<span class="type">F3</span>;<span class="fn">EĞER</span>(<span class="type">D2</span>&gt;<span class="num">500</span>;<span class="type">F4</span>;<span class="num">0</span>))</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-7">
+<h2>7. Checklist</h2>
+<p>Before delivering a formula, ask five questions. This list catches most production errors before they even occur.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.1 — Formula delivery check</caption>
+<thead><tr><th>Check</th><th>How?</th></tr></thead>
+<tbody>
+<tr><td>Any hard-coded numbers?</td><td>If a number such as 0.18 appears in the formula, name it</td></tr>
+<tr><td>Are references correct?</td><td>Copy down one row and compare the result</td></tr>
+<tr><td>Boundary cases?</td><td>Try blank, zero, negative, and very large values</td></tr>
+<tr><td>Error path?</td><td>Give a meaningful message with IFERROR</td></tr>
+<tr><td>Is there documentation?</td><td>Write a line of explanation above the formula</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>When you copy a formula to another sheet, you carry not only the cell but also the <em>context</em>. References that include a sheet name (<code>Sayfa2!A1</code>) preserve the sheet name when copied; using a named range eliminates this confusion entirely.</p>
+<p>Choosing <em>Paste Values</em> when pasting a formula converts the formula to text with no way back. Do not paste without checking the clipboard.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — The formula that broke when copied</p>
+<p>At an accounting firm, a profit margin table used the same rate cell on every row. The formula was written as <code>=D2/F1</code> and worked correctly on the first row. When the formula was copied down, <code>F1</code> shifted down one row on each row: F2, F3, F4…</p>
+<p>The result looked reasonable at first glance; margins ranged from 18% to 34%. Nobody suspected anything, because there was no error message. Three months later, a customer said the quoted price did not match his own calculation.</p>
+<p>The analyst <strong>Elif Demir</strong> examined the formula and found the one-character difference: the rate cell had not been locked. <code>=D2/$F$1</code> was written, the rate was moved to a named range, and the entire margin column was recalculated. After the fix, prices changed in 61 rows.</p>
+<p><strong>Result:</strong> The 12 affected quotes were reported to the customers; two were canceled. Elif's note: "Look one row down before copying; the error hides there."</p>
+</div>
+<section id="konu-8">
+<h2>8. Dynamic Arrays: FILTER, SORT, UNIQUE</h2>
+<p>A dynamic array is a single formula writing results into multiple cells. The cell where you enter the formula is called the <strong>spill range</strong>; Excel spills the result to the right and downward automatically. This behavior is built into Excel 365 and 2021; in older versions, doing the same job required writing an array formula with <code>Ctrl+Shift+Enter</code>. Today, typing <code>=FİLTRE(...)</code> and pressing Enter is enough; curly braces are not needed.</p>
+<p>The importance of the spill range is this: the area the formula will occupy must be reserved in advance. If any of the target cells contains data, Excel returns a <code>#YAYILDI!</code> error and writes nothing. This error is not a defect but a protection mechanism: instead of silently overwriting, it reports the collision. The fix is to move the formula to an empty area or clear the data below.</p>
+<h3>FILTER: pulling rows that meet a condition</h3>
+<p><code>FİLTRE</code> takes three arguments: the source array, the condition array that produces true/false, and an optional "if no result" value. The condition array must be the same length as the number of rows in the source. The <code>Tablo1[Bölge]="Ege"</code> expression produces true or false for each row; <code>FİLTRE</code> returns only the rows that are true. If you leave the third argument blank, you see a <code>#HESAPLA!</code> error when there is no match.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dinamik_diziler.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>=<span class="fn">FİLTRE</span>(Tablo1;Tablo1[Bölge]="Ege";"Kayıt yok")
+=<span class="fn">FİLTRE</span>(Tablo1[[Müşteri]:[Tutar]];(Tablo1[Bölge]="Ege")*(Tablo1[Tutar]&gt;5000);"Yok")
+=<span class="fn">SIRALA</span>(Tablo1[Tutar];-1)
+=<span class="fn">SIRALA</span>(Tablo1;2;1)
+=<span class="fn">BENZERSİZ</span>(Tablo1[Müşteri])
+=<span class="fn">BENZERSİZ</span>(Tablo1[Bölge];;DOĞRU)
+=<span class="fn">SATIRSAY</span>(<span class="fn">BENZERSİZ</span>(Tablo1[Müşteri]))</code></pre>
+</div>
+</div>
+<p>The multiplication on the second row is the shortest way to combine two conditions; multiplication behaves like logical <em>AND</em>, because the result is 1 only when both conditions are true. Addition, in turn, acts as <em>OR</em>. Selecting only the two columns that are needed takes up less space than carrying the whole table and produces more readable output on dashboards.</p>
+<h3>SORT and UNIQUE</h3>
+<p><code>SIRALA</code> takes four arguments: the array, the sort column number, the direction (1 ascending, -1 descending), and <code>DOĞRU</code> to sort by column instead of row. The sort column number is the position <em>within the array itself</em>; it is not the actual column letter in the table. This distinction is often confused: <code>SIRALA(Tablo1;3;1)</code> sorts by the third column of the table, it does not mean "column C". To sort by multiple criteria, <code>SIRALAÖLÇÜT</code> is used and the criteria arrays are supplied separately.</p>
+<p><code>BENZERSİZ</code> removes duplicates from a list. The second argument <code>DOĞRU</code> compares columns, and the third argument <code>DOĞRU</code> returns only values that appear once. The last behavior is useful in "one-time customer" analysis: it removes those who made two or more purchases from the list. The <code>SATIRSAY(BENZERSİZ(...))</code> combination gives the count of deduplicated records and can be cross-checked with <code>ÇOKEĞERSAY</code>.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Typing over a dynamic array formula manually. The moment you type into any cell of the spill range, the formula returns <code>#YAYILDI!</code>, because the area the result will occupy is no longer empty. To delete an array formula, select not only the first cell but the entire spill range and press <code>Delete</code>. Otherwise, part of the formula remains and the sheet gradually locks up.</p>
+</div>
+<h3>Building a dashboard with FILTER</h3>
+<p>The most common use of dynamic arrays is lists that change according to the user's selection. Put a region list in a cell with data validation and let the <code>FİLTRE</code> formula next to it read the selected region. When the user selects "Ege" from the drop-down list, the table updates automatically; no macro is needed. This setup is the live, automatic version of the manual work done with <code>Gelişmiş Filtre</code>.</p>
+<p>When linking a formula to a table, the headers must be carried along too. <code>FİLTRE</code> returns only the data rows; to add the header row as well, <code>YATAYYIĞ</code> or <code>DÜŞEYYIĞ</code> is used. For example, <code>DÜŞEYYIĞ(Tablo1[#Başlıklar];FİLTRE(Tablo1;...))</code> gives the filtered data together with the header. This structure lets you print the output directly without copying it to another sheet.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.2 — Behavior of dynamic array functions</caption>
+<thead><tr><th>Function</th><th>What it does</th><th>Common mistake</th></tr></thead>
+<tbody>
+<tr><td>FILTER</td><td>Returns rows that meet a condition</td><td>The third argument is forgotten when there is no match</td></tr>
+<tr><td>SORT</td><td>Sorts the array by criteria</td><td>Mistaken for a column number</td></tr>
+<tr><td>SORTBY</td><td>Sorts by multiple criteria</td><td>Criteria arrays have different lengths</td></tr>
+<tr><td>UNIQUE</td><td>Removes duplicates</td><td>The meaning of the third argument is unknown</td></tr>
+<tr><td>HSTACK / VSTACK</td><td>Stacks arrays side by side / one below another</td><td>Column count mismatch</td></tr>
+</tbody>
+</table>
+</div>
+<p>Measurable rule: leave at least one empty column and row below and to the right of a dynamic array formula. That way it does not collide with neighboring data when the spill range grows. Planning the report sheet according to this rule prevents most <code>#YAYILDI!</code> errors from the start.</p>
+<h3>Frequently asked questions</h3>
+<p><strong>Should I convert the dynamic array result to values?</strong> Only if the data will go to another file and the recipient uses an older Excel. Converting to values ends the live link; when the source changes, the output does not update. Copy &gt; Paste Special &gt; Values irreversibly deletes the formula, so make a backup first.</p>
+<p><strong>Why does FILTER bring all the columns?</strong> When <code>Tablo1</code> is given as the source, the whole table is returned. If you want only the necessary columns, narrow the source like <code>Tablo1[[Müşteri]:[Tutar]]</code>. Column selection reduces both file size and calculation time.</p>
+</section>
+<section id="konu-9">
+<h2>9. Combining with HSTACK and VSTACK</h2>
+<p>When results from two separate tables need to be shown in a single output, the <code>DÜŞEYYIĞ</code> (vertical) and <code>YATAYYIĞ</code> (horizontal) functions come into play. <code>DÜŞEYYIĞ</code> stacks arrays as rows: it places the second below the first, and the third below that. <code>YATAYYIĞ</code>, in turn, stacks them as columns: it places the second to the right of the first. Both functions return the result as a single spill range.</p>
+<p>The real value of these functions is bringing different sources to <em>the same schema</em>. If three branches have separate tables with different column orders, first select the same columns from each table and stack them with <code>DÜŞEYYIĞ</code>. That way you get a single virtual table on which you can run <code>FİLTRE</code>, <code>SIRALA</code>, <code>ÇOKETOPLA</code>. If column order differs, the result gets mixed up; therefore the selection order is like a contract.</p>
+<h3>Vertical stacking</h3>
+<p><code>DÜŞEYYIĞ(Tablo1;Tablo2)</code> stacks two tables vertically. If the column counts are not equal, Excel fills the missing columns with <code>#BOŞ!</code>. This behavior does not hide the schema mismatch but makes it visible: if you see <code>#BOŞ!</code> in the output, one of the sources is sending a missing column. To equalize the column count, add the missing column as an empty array with <code>SEÇ</code> or <code>YATAYYIĞ</code>.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yigma.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>=<span class="fn">DÜŞEYYIĞ</span>(Tablo1;Tablo2;Tablo3)
+=<span class="fn">DÜŞEYYIĞ</span>(Tablo1[#Başlıklar];Tablo2;Tablo3)
+=<span class="fn">YATAYYIĞ</span>(Tablo1[Müşteri];Tablo2[Tutar])
+=<span class="fn">DÜŞEYYIĞ</span>(<span class="fn">FİLTRE</span>(Tablo1;Tablo1[Bölge]="Ege");<span class="fn">FİLTRE</span>(Tablo2;Tablo2[Bölge]="Ege"))
+=<span class="fn">SIRALA</span>(<span class="fn">DÜŞEYYIĞ</span>(Tablo1;Tablo2);3;1)
+=<span class="fn">BENZERSİZ</span>(<span class="fn">DÜŞEYYIĞ</span>(Tablo1[Müşteri];Tablo2[Müşteri]))
+=<span class="fn">SATIRSAY</span>(<span class="fn">DÜŞEYYIĞ</span>(Tablo1;Tablo2))
+=<span class="fn">EĞERHATA</span>(<span class="fn">DÜŞEYYIĞ</span>(Tablo1;Tablo2);"Kaynak yok")</code></pre>
+</div>
+</div>
+<p>The fourth row combines data filtered by the same condition from two separate tables. This pattern is very useful when branch tables are kept on separate sheets in the same workbook rather than in separate files. The seventh row, in turn, gives the combined row count and can be verified by comparing it with <code>SATIRSAY(Tablo1)+SATIRSAY(Tablo2)</code>.</p>
+<h3>Preventing duplicate headers</h3>
+<p>When you stack two tables directly, the header row of the second table also slips in like data. To prevent this, use the <code>[#Veri]</code> region in the consolidation: <code>DÜŞEYYIĞ(Tablo1[#Tümü];Tablo2[#Veri])</code>. That way, the header of the first table appears once, and only data comes from the second table. If the header row needs to be added separately, <code>Tablo1[#Başlıklar]</code> is placed at the top.</p>
+<p>Header duplication is not just a visual problem. When you run <code>ÇOKETOPLA</code> on the combined array, the second header row is silently left out because it does not meet the criterion; that is, the total comes out correct, but the row count appears two too high. If you reconcile the report by row count, this difference is confusing. Deduplicating the header also cleans up the reconciliation.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Giving a single column instead of the full table inside <code>DÜŞEYYIĞ</code>. <code>DÜŞEYYIĞ(Tablo1[Müşteri];Tablo2[Tutar])</code> produces two single-column arrays, and customer names and amounts end up one below the other in the same column. The result is technically valid but meaningless. Make sure each source in the consolidation provides the same <em>schema</em>; the column count and order must match.</p>
+</div>
+<h3>Arranging columns with CHOOSE</h3>
+<p>If the source tables have different column orders, you can force the desired order with the <code>SEÇ</code> function. The <code>SEÇ(1;Tablo2[Tutar];Tablo2[Müşteri])</code> expression returns the two columns swapped; the first argument specifies the column count. This method is the cleanest way to establish a common schema without changing the source tables. However, a schema built with <code>SEÇ</code> does not update automatically when the source column count changes; verify the schema contract with a check cell.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.3 — Comparison of stacking functions</caption>
+<thead><tr><th>Function</th><th>Direction</th><th>Missing data behavior</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>VSTACK</td><td>Vertical</td><td>Missing column becomes #NULL!</td><td>Combining monthly tables</td></tr>
+<tr><td>HSTACK</td><td>Horizontal</td><td>Missing row becomes #NULL!</td><td>Adding summary columns</td></tr>
+<tr><td>CHOOSE</td><td>Column selection</td><td>Error if the specified column does not exist</td><td>Schema alignment</td></tr>
+<tr><td>FILTER</td><td>Row selection</td><td>If no match, #CALC!</td><td>Conditional output</td></tr>
+</tbody>
+</table>
+</div>
+<p>Measurable rule: the column count of the combined array must equal the widest column count among the sources; check with <code>SÜTUNSAY</code>. The row count, in turn, must equal the sum of the sources: <code>SATIRSAY(DÜŞEYYIĞ(...)) = SATIRSAY(Tablo1)+SATIRSAY(Tablo2)</code>. If these two equalities do not hold, there is a schema or region error in the consolidation.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Name the combined array: <code>Veri_Birlesik = DÜŞEYYIĞ(Tablo1[#Tümü];Tablo2[#Veri];Tablo3[#Veri])</code>. A name definition can carry an array formula. That way, writing <code>Veri_Birlesik</code> on dashboards and in validation lists is enough; as the source tables grow, the name grows too. Verify that the name definition is not volatile, that is, it contains no <code>KAYDIR</code>.</p>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. Error Handling, LET, and Formula Readability</h2>
+<p>A long formula turns into an unreadable heap when it errors. <code>EĞERHATA</code> solves the visible side of this problem: you specify the value to display instead if an expression produces an error. But the real problem is usually deeper; hiding an error does not eliminate the cause, it only makes it invisible. Therefore <code>EĞERHATA</code> and <code>LET</code> should be considered together: one manages the error, the other breaks the formula into parts and makes it traceable.</p>
+<p><code>EĞERHATA(değer; hata_ise_değer)</code> catches all error types: <code>#BOŞ!</code>, <code>#SAYI/Olmaz!</code>, <code>#BAŞV!</code>, <code>#AD?</code>, <code>#SAYI!</code>, <code>#DEĞER!</code>, <code>#YOK</code>, <code>#HESAPLA!</code>, <code>#YAYILDI!</code>. In the Turkish interface, the name of the function is <strong>EĞERHATA</strong>; in some localized versions the spelling <strong>KAÇINILAN.HATA</strong> is also encountered; its English name is <code>IFERROR</code>.</p>
+<h3>Distinguishing the error type</h3>
+<p>Turning all errors into a single "no data" message hides the real failure. A better pattern is to distinguish the error by type. <code>EĞERYOKSA</code> catches only the <code>#YOK</code> error; that is, when writing "no record" because a lookup is not found, a <code>#BAŞV!</code> error from a broken reference stays visible. During review, this distinction immediately tells you whether the problem is data or formula.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hata_let.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>=<span class="fn">EĞERHATA</span>(<span class="fn">XLOOKUP</span>(A2;Tablo1[Kod];Tablo1[Fiyat]);"Kod bulunamadı")
+=<span class="fn">EĞERYOKSA</span>(<span class="fn">XLOOKUP</span>(A2;Tablo1[Kod];Tablo1[Fiyat]);"Kayıt yok")
+=<span class="fn">LET</span>(fiyat;<span class="fn">XLOOKUP</span>(A2;Tablo1[Kod];Tablo1[Fiyat]);
+     adet;B2;
+     <span class="fn">EĞER</span>(<span class="fn">ESSAYI</span>(fiyat);fiyat*adet;"Hesaplanamadı"))
+=<span class="fn">LET</span>(liste;Tablo1[Tutar];
+     ort;<span class="fn">ORTALAMA</span>(liste);
+     sap;<span class="fn">STANDART_SAPMA</span>(liste);
+     <span class="fn">EĞER</span>(sap=0;0;(<span class="fn">MAK</span>(liste)-ort)/sap))</code></pre>
+</div>
+</div>
+<p>The <code>LET</code> on the third row defines three names: <code>fiyat</code>, <code>adet</code>, and the result. Each name is calculated once; even if the same expression appears five times in the formula, Excel processes it only once. This is a gain in both speed and readability. The names are local to the formula and do not spread to the sheet or workbook; therefore there is no risk of conflict.</p>
+<h3>Splitting a formula into parts with LET</h3>
+<p><code>LET</code> syntax proceeds in pairs: name, value, name, value… and ends with a single result expression. The number of variables must be at least one pair; the upper limit is 126 pairs. The last argument must be a calculation; if left missing, a <code>#DEĞER!</code> error is returned. Variable names must not conflict with function names; the name <code>topla</code> can shadow the <code>TOPLA</code> function and make the formula unreadable.</p>
+<p>Three rules are enough for readability. First, give every variable a name that carries business meaning: <code>kdvli_tutar</code> instead of <code>x1</code>. Second, do not repeat the intermediate result at the end of the formula; <code>LET</code> already stores it. Third, use sequential definitions in a single <code>LET</code> instead of nested <code>LET</code>; later definitions can refer to earlier ones. This arrangement turns the formula into a story that reads from top to bottom.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — The 400-character formula</p>
+<p>At Marmara Sigorta, claims specialist <strong>Zeynep Arı</strong> inherited a single-line formula of 400 characters that calculated the policy premium. The formula repeated the same <code>XLOOKUP</code> lookup four times; one of them had the code misspelled, and the premium came out low for two customers. The error surfaced only when a customer complained.</p>
+<p>Zeynep rewrote the formula with <code>LET</code>: she defined the names <code>brut</code>, <code>indirim</code>, <code>kdv</code>, <code>net</code> and calculated each once. The formula shrank from 400 characters to 210, and the number of lookups dropped from four to one. Then, with <code>EĞERYOKSA</code>, she caught only the "policy not found" case; other errors remained visible.</p>
+<p><strong>Result:</strong> The premium discrepancy was reduced to zero, and the file's calculation time dropped from 6 seconds to 1.8 seconds. Zeynep's note: "Shortening a formula is not aesthetics; preventing the same calculation from being done twice is an accuracy measure."</p>
+</div>
+<h3>Error-hiding policy</h3>
+<p>Wrapping every formula in <code>EĞERHATA</code> produces an unauditable workbook. The policy should be: give meaningful messages in report cells shown to the user, and leave errors visible in intermediate calculation cells. That way the problem is not carried upward but seen at its source. Also, error message text produces text in a cell where a number is expected; the formulas above that total this cell return <code>#DEĞER!</code>. Using a message in the report layer and a number in the calculation layer prevents this cascading error.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.4 — Scope of error-handling tools</caption>
+<thead><tr><th>Tool</th><th>What it catches</th><th>When to use</th></tr></thead>
+<tbody>
+<tr><td>IFERROR</td><td>All error types</td><td>End-user report</td></tr>
+<tr><td>IFNA</td><td>Only #N/A</td><td>Lookup result is blank</td></tr>
+<tr><td>ERROR.TYPE</td><td>Returns the error code</td><td>Debugging</td></tr>
+<tr><td>ISNUMBER / ISTEXT</td><td>Not an error, but a type check</td><td>Input validation</td></tr>
+<tr><td>LET</td><td>Does not catch errors, prevents them</td><td>Reducing repeated calculations</td></tr>
+</tbody>
+</table>
+</div>
+<p>Measurable rule: if the same lookup or the same range appears more than twice in a formula, use <code>LET</code>. The number of repetitions of the same expression is a direct indicator of maintenance cost; each repetition carries the risk that a fix made in one is not applied to the others.</p>
+<h3>Checklist</h3>
+<ul>
+<li>Does the error message give meaningful information to the end user?</li>
+<li>Are errors visible in intermediate calculation cells, or are they all hidden?</li>
+<li>Have places where <code>EĞERYOKSA</code> would suffice instead of <code>EĞERHATA</code> been separated out?</li>
+<li>Were repeated lookups or ranges in the formula deduplicated with <code>LET</code>?</li>
+<li>Do <code>LET</code> variable names conflict with function names?</li>
+<li>Does error message text enter a higher-level formula that expects a number?</li>
+</ul>
+</section>
+<section id="konu-11">
+<h2>11. Array Calculations with MAP, REDUCE, and BYROW</h2>
+<p>A classic array formula applies the same operation to every cell of a range and returns the result as an array again. When you write <code>A2:A100*1,2</code>, multiplication is performed for each of one hundred cells. However, some calculations proceed not cell by cell but <em>row by row</em> or <em>cumulatively</em>: the largest value of a row, the first record meeting a condition, a running total. Excel 365 offers the <code>MAP</code>, <code>REDUCE</code>, <code>SCAN</code>, and <code>BYROW</code> functions for these jobs; they are called <strong>array manipulation functions</strong>.</p>
+<p>These functions work together with <code>LAMBDA</code>. <code>LAMBDA</code> defines an unnamed function: a parameter list and a result expression. <code>MAP</code> applies this function to each element of the array; <code>BYROW</code> to each row; <code>REDUCE</code> reduces all elements to a single result with a starting value; and <code>SCAN</code> returns the intermediate results of the same walk as an array. Together, the four are the way to perform iterative calculations without writing a loop.</p>
+<h3>MAP: element-by-element transformation</h3>
+<p><code>MAP(dizi; LAMBDA(x; ifade))</code> processes each element one by one. For example, to add 20 percent VAT to each amount in a price list, you write <code>MAP(Tablo1[Fiyat];LAMBDA(f;f*1,2))</code>. The result is the same as with the classic <code>Tablo1[Fiyat]*1,2</code>; the advantage of <code>MAP</code> is that complex logic such as <code>EĞER</code>, <code>YUVARLA</code>, or <code>METNEÇEVİR</code> can be built inside the function. Thus a single-cell formula defines a readable transformation for the entire column.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dizi_islevleri.xlsx</span>
+<span class="ide-dil">Excel</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>=<span class="fn">MAP</span>(Tablo1[Fiyat];<span class="fn">LAMBDA</span>(f;<span class="fn">YUVARLA</span>(f*1,2;2)))
+=<span class="fn">BYROW</span>(Tablo1[[Ocak]:[Mart]];<span class="fn">LAMBDA</span>(satir;<span class="fn">TOPLA</span>(satir)))
+=<span class="fn">BYCOL</span>(Tablo1[[Ocak]:[Mart]];<span class="fn">LAMBDA</span>(sutun;<span class="fn">ORTALAMA</span>(sutun)))
+=<span class="fn">REDUCE</span>(0;Tablo1[Tutar];<span class="fn">LAMBDA</span>(toplam;deger;toplam+deger))
+=<span class="fn">SCAN</span>(0;Tablo1[Tutar];<span class="fn">LAMBDA</span>(toplam;deger;toplam+deger))
+=<span class="fn">MAP</span>(Tablo1[Ad];<span class="fn">LAMBDA</span>(ad;<span class="fn">METİNBİRLEŞTİR</span>(", ";DOĞRU;<span class="fn">METİNBÖL</span>(ad;" "))))
+=<span class="fn">REDUCE</span>("";Tablo1[Kod];<span class="fn">LAMBDA</span>(birikim;kod;<span class="fn">EĞER</span>(<span class="fn">ESSAYI</span>(<span class="fn">MBUL</span>(kod;birikim));birikim;birikim&amp;","&amp;kod)))
+=<span class="fn">BYROW</span>(Tablo1;LAMBDA(s;<span class="fn">EĞER</span>(<span class="fn">MAK</span>(s)&gt;1000;"Yüksek";"Normal")))</code></pre>
+</div>
+</div>
+<p>The second row produces each row's January–March total in a single formula; the result spills into as many cells as the table has rows. The third row does the same for columns. The difference between the fourth and fifth rows is instructive: <code>REDUCE</code> returns a single total, while <code>SCAN</code> returns the intermediate total formed at each step as an array. <code>SCAN</code> is the right tool for building a cumulative total column.</p>
+<h3>Reducing to a single result with REDUCE</h3>
+<p><code>REDUCE(başlangıç; dizi; LAMBDA(birikim; öğe; yeni_birikim))</code> folds each element into the accumulator in turn. Tasks like text concatenation, finding the maximum value, and counting those that meet a condition are written with this pattern. The example on the seventh row reduces repeated codes into a single comma-separated text: for each code, it is searched for in the accumulator with <code>MBUL</code>, and if absent, it is appended. The result can also be obtained with <code>BENZERSİZ</code> and <code>METİNBİRLEŞTİR</code>; the <code>REDUCE</code> version is preferred because it preserves order.</p>
+<p>The cost of these functions grows linearly with the number of elements. In a table of ten thousand rows, <code>MAP</code> makes ten thousand <code>LAMBDA</code> calls; this is slower than a single arithmetic operation. The criterion is simple: if the operation is cell-based and simple, classic array arithmetic; if row or accumulator logic is required, <code>BYROW</code> / <code>REDUCE</code>. Defining a complex operation once with <code>LAMBDA</code> and naming it is more maintainable than copying the same logic to dozens of cells.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Mistaking the <code>LAMBDA</code> parameter inside <code>BYROW</code> for an array. The parameter is the row itself and can be passed directly to functions such as <code>TOPLA</code>, <code>MAK</code>; however, cell indexing such as <code>satir[1]</code> does not work. To get a particular column of the row, use <code>İNDİS(satir;1;sütunNo)</code>. Incorrect indexing produces <code>#DEĞER!</code> or an unexpected <code>#BOŞ!</code>.</p>
+</div>
+<h3>Array constants and helper ranges</h3>
+<p>When a small fixed list needs to be embedded in a formula, an array constant is used: <code>{"Ege";"Marmara";"İç Anadolu"}</code>. In Turkish Excel, the column separator is a semicolon and the row separator is a backslash. When regional settings change, these separators change too; opening the formula on another computer can break the array constant. Therefore, keeping fixed lists as a range on a sheet and naming them is more portable than embedding them in a formula.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.5 — Choosing array manipulation functions</caption>
+<thead><tr><th>Function</th><th>Input → Output</th><th>Typical task</th></tr></thead>
+<tbody>
+<tr><td>MAP</td><td>Array → array of the same size</td><td>Applying a raise to every price</td></tr>
+<tr><td>BYROW</td><td>Array → array as long as the row count</td><td>Row total, row label</td></tr>
+<tr><td>BYCOL</td><td>Array → array as long as the column count</td><td>Column average</td></tr>
+<tr><td>REDUCE</td><td>Array → single value</td><td>Cumulative text, single total</td></tr>
+<tr><td>SCAN</td><td>Array → intermediate results of the same size</td><td>Cumulative total column</td></tr>
+</tbody>
+</table>
+</div>
+<p>These functions do not work without <code>LAMBDA</code>; the number of <code>LAMBDA</code> parameters must match the size of the array. <code>MAP</code> and <code>BYROW</code> require one parameter; <code>REDUCE</code> and <code>SCAN</code> require two parameters: accumulator and element. Supplying the wrong number of parameters results in <code>#DEĞER!</code>. When writing the formula, trying <code>LAMBDA</code> in a separate cell first is the fastest way to isolate the error.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>If you are going to write the row result produced by <code>BYROW</code> into the table as an additional column, enter the formula not outside the table but in the first cell of a new column. When the spill range is written into a table column, Excel accepts it as a calculated column and replicates it automatically in new rows. If you write it outside the table, when a new row is added the result remains at the old row count and silently produces an incomplete calculation.</p>
+</div>
+<h3>Frequently asked questions</h3>
+<p><strong>What do I lose if I write direct multiplication instead of MAP?</strong> Nothing in simple arithmetic. <code>MAP</code> gains value when the operation involves a condition, rounding, or text conversion, and when you want to name the logic. Using it where it is unnecessary slows down the file and reduces readability.</p>
+<p><strong>Is REDUCE the same thing as SUM?</strong> The result may be the same, but the cost is different. <code>TOPLA</code> is built-in and fast; <code>REDUCE</code> makes a function call for each element. <code>TOPLA</code> is used for simple totals, <code>REDUCE</code> for conditional or cumulative logic. The criterion is whether there is dependency between elements in the task.</p>
+<p><strong>Do these functions exist in Excel 2021?</strong> <code>LAMBDA</code>, <code>MAP</code>, <code>REDUCE</code>, <code>SCAN</code>, <code>BYROW</code>, and <code>BYCOL</code> are available in Microsoft 365 subscription versions; they are not present in the perpetual Excel 2021 version. When you send the file to a 2021 user, these cells return <code>#AD?</code>. Check the version before sharing.</p>
+</section>
+<section id="konu-12">
+<h2>12. Testing a Formula by Breaking It into Parts</h2>
+<p>When a long formula gives an error, instead of rewriting all of it, it needs to be broken into parts. Seeing the result of each function in a separate cell shows at which step the error occurs. If <code>LET</code> is present, naming the intermediate values and temporarily switching the result to that name is the fastest method.</p>
+<p>Breaking into parts is especially useful with nested <code>EĞER</code> and lookup formulas. First the lookup value, then the position, then the returned value is tested. Whichever part gives <code>#YOK</code> or <code>#DEĞER!</code>, the problem is there. This method eliminates guessing and speeds up the fix. Combining the parts after testing them also prevents the error from returning; since each step is verified individually, the combined formula can be expected to work correctly.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Write the general syntax of a formula.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A formula starts with =; then comes the function name, an opening parenthesis, arguments separated by semicolons, and a closing parenthesis: =SUMIF(A2:A100;"Ankara";C2:C100).</p>
+</details></div></div>
+<div class="soru"><p>2. Write the order of operator precedence.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Parentheses → percent → exponent → multiplication/division → addition/subtraction → comparison. Operators of equal precedence are evaluated left to right; the result of =2^3^2 is 512.</p>
+</details></div></div>
+<div class="soru"><p>3. What is the difference between #N/A and #VALUE!?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> #N/A indicates that the lookup value was not found (VLOOKUP, MATCH). #VALUE! indicates that the wrong data type was used; for example, trying to add text and a number.</p>
+</details></div></div>
+<div class="soru"><p>4. Is ##### an error value?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> No. The column is too narrow to display the value. Widening the column is enough. Trying to catch it with IFERROR is a waste of effort.</p>
+</details></div></div>
+<div class="soru"><p>5. Which tool do you use to find an error in a formula?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Formulas → Evaluate Formula. The tool calculates each step separately and shows at which step it broke. Selecting a part in edit mode and pressing F9 also shows the immediate value.</p>
+</details></div></div>
+<div class="soru"><p>6. Why does the result break when you copy the formula down?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A reference that should have stayed fixed was left relative: when =D2*F1 is copied down, F1 becomes F2, F3. The fix is to write =D2*$F$1.</p>
+</details></div></div>
+<div class="soru"><p>7. What is formula syntax?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Every formula starts with =. Then come the function name, parenthesis, and arguments. Arguments are separated by semicolons (in the Turkish locale). In the English version the separator is a comma; this difference in file sharing.</p>
+</details></div></div>
+<div class="soru"><p>8. Why is operator precedence important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Excel follows the mathematical order of precedence. If the result differs from what you expect, there is almost always a missing parenthesis. [6] Figure 2.1. The evaluation order of operators and how parentheses change this order.</p>
+</details></div></div>
+<div class="soru"><p>9. In which situations are error values used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Excel produces seven common error values. Each has a different cause and a different fix; brushing them all off as "the formula is broken" wastes time. [7] Figure 2.2. Seven common error values.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be kept in mind about step-by-step evaluation?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> When a complex formula gives an error, use the evaluation tool instead of guessing: Formulas → Evaluate Formula.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Advanced Overview of Excel</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Building Blocks of Excel</a></li><li><a href="bolum_01.html#konu-2">2. Formula and Value Distinction</a></li><li><a href="bolum_01.html#konu-3">3. Relative, Absolute, and Mixed References</a></li><li><a href="bolum_01.html#konu-4">4. Named Ranges</a></li><li><a href="bolum_01.html#konu-5">5. Tables and Structured References</a></li><li><a href="bolum_01.html#konu-6">6. Menus: Which Task Is Where?</a></li><li><a href="bolum_01.html#konu-7">7. From Data to Decision: Layers</a></li><li><a href="bolum_01.html#konu-8">8. 3D References and Sheet Groups</a></li><li><a href="bolum_01.html#konu-9">9. Name Manager and Naming Discipline</a></li><li><a href="bolum_01.html#konu-10">10. The Complete Map of Structured References</a></li><li><a href="bolum_01.html#konu-11">11. Calculation Mode and File Opening</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Formula Basics and Debugging</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Formula Syntax</a></li><li><a href="bolum_02.html#konu-2">2. Order of Operations</a></li><li><a href="bolum_02.html#konu-3">3. Error Values</a></li><li><a href="bolum_02.html#konu-4">4. Step-by-Step Evaluation</a></li><li><a href="bolum_02.html#konu-5">5. Reference Corruption When Copying</a></li><li><a href="bolum_02.html#konu-6">6. Formula Writing Discipline</a></li><li><a href="bolum_02.html#konu-7">7. Checklist</a></li><li><a href="bolum_02.html#konu-8">8. Dynamic Arrays: FILTER, SORT, UNIQUE</a></li><li><a href="bolum_02.html#konu-9">9. Combining with HSTACK and VSTACK</a></li><li><a href="bolum_02.html#konu-10">10. Error Handling, LET, and Formula Readability</a></li><li><a href="bolum_02.html#konu-11">11. Array Calculations with MAP, REDUCE, and BYROW</a></li><li><a href="bolum_02.html#konu-12">12. Testing a Formula by Breaking It into Parts</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Logical Functions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. IF: Single Condition</a></li><li><a href="#" data-kilit="1">2. Nested IF and IFS</a></li><li><a href="#" data-kilit="1">3. AND, OR, NOT</a></li><li><a href="#" data-kilit="1">4. Tiered Premium Calculation</a></li><li><a href="#" data-kilit="1">5. Pitfalls in Text Comparisons</a></li><li><a href="#" data-kilit="1">6. Designing Error Paths</a></li><li><a href="#" data-kilit="1">7. Building a Decision Table</a></li><li><a href="#" data-kilit="1">8. IFERROR: Keeping Errors Visible</a></li><li><a href="#" data-kilit="1">9. LET: Doing the Calculation Once</a></li><li><a href="#" data-kilit="1">10. LAMBDA and Recursive Solutions</a></li><li><a href="#" data-kilit="1">11. IFS and Decision Table Discipline</a></li><li><a href="#" data-kilit="1">12. Pitfalls of Turkish Text and Empty Cells in Logic</a></li><li><a href="#" data-kilit="1">13. Workshop: Translating a Business Rule into a Formula</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Conditional Counting and Summing</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. COUNTIF and SUMIF</a></li><li><a href="#" data-kilit="1">2. Multi-Condition Versions</a></li><li><a href="#" data-kilit="1">3. Criteria Writing Formats</a></li><li><a href="#" data-kilit="1">4. Date and Number Ranges</a></li><li><a href="#" data-kilit="1">5. SUBTOTAL and Visible Rows</a></li><li><a href="#" data-kilit="1">6. Regional Sales Summary</a></li><li><a href="#" data-kilit="1">7. Performance and Limits</a></li><li><a href="#" data-kilit="1">8. The Whole Multi-Criteria Family</a></li><li><a href="#" data-kilit="1">9. CHOOSE: Conditional Calculation with Array Logic</a></li><li><a href="#" data-kilit="1">10. Criteria Design: Wildcards, Dates, and Dynamic References</a></li><li><a href="#" data-kilit="1">11. SUBTOTAL, AGGREGATE, and Visible Row Logic</a></li><li><a href="#" data-kilit="1">12. Scale and Performance in Conditional Counting</a></li><li><a href="#" data-kilit="1">13. Centralizing Criteria: Parameter Sheet</a></li><li><a href="#" data-kilit="1">14. Debugging Criteria Errors</a></li><li><a href="#" data-kilit="1">15. Report Delivery Check</a></li><li><a href="#" data-kilit="1">16. Criteria Library</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">VLOOKUP and Lookup Functions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Logic of VLOOKUP</a></li><li><a href="#" data-kilit="1">2. Approximate and Exact Match</a></li><li><a href="#" data-kilit="1">3. Lookup Direction Limitation</a></li><li><a href="#" data-kilit="1">4. XLOOKUP: The Modern Alternative</a></li><li><a href="#" data-kilit="1">5. When to Use VLOOKUP?</a></li><li><a href="#" data-kilit="1">6. HLOOKUP and Its Use Cases</a></li><li><a href="#" data-kilit="1">7. Debugging Lookup Errors</a></li><li><a href="#" data-kilit="1">8. Full Syntax of XLOOKUP</a></li><li><a href="#" data-kilit="1">9. XMATCH: Finding Position and Direction</a></li><li><a href="#" data-kilit="1">10. Multi-Criteria Lookup Patterns</a></li><li><a href="#" data-kilit="1">11. Date-Range Lookup and Price Lists</a></li><li><a href="#" data-kilit="1">12. Debugging Lookup Errors</a></li><li><a href="#" data-kilit="1">13. Validating Lookup Results</a></li><li><a href="#" data-kilit="1">14. Which Lookup Method? Decision Tree</a></li><li><a href="#" data-kilit="1">15. Version Compatibility and Backward Design</a></li><li><a href="#" data-kilit="1">16. Monitoring Lookup Results</a></li><li><a href="#" data-kilit="1">17. Lookup Table Maintenance</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">INDEX, MATCH, and Dynamic Reference</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. INDEX: Value from Position</a></li><li><a href="#" data-kilit="1">2. MATCH: Position from Value</a></li><li><a href="#" data-kilit="1">3. XMATCH and Next-Generation Lookup</a></li><li><a href="#" data-kilit="1">4. OFFSET: Dynamic Range</a></li><li><a href="#" data-kilit="1">5. INDIRECT and Security</a></li><li><a href="#" data-kilit="1">6. Dynamic Arrays</a></li><li><a href="#" data-kilit="1">7. Which Lookup Method?</a></li><li><a href="#" data-kilit="1">8. Four Uses of INDEX</a></li><li><a href="#" data-kilit="1">9. Multi-Criteria INDEX with MATCH</a></li><li><a href="#" data-kilit="1">10. INDIRECT: The Cost of Generating an Address</a></li><li><a href="#" data-kilit="1">11. OFFSET and the Volatile Range Trap</a></li><li><a href="#" data-kilit="1">12. Dynamic Arrays: FILTER, SORT, UNIQUE</a></li><li><a href="#" data-kilit="1">13. #SPILL! and Array Behavior</a></li><li><a href="#" data-kilit="1">14. Building a Dynamic Report Sheet</a></li><li><a href="#" data-kilit="1">15. Documenting the Reference Method</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Text Functions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Text Is Data</a></li><li><a href="#" data-kilit="1">2. First-Last Name Parsing</a></li><li><a href="#" data-kilit="1">3. Cleaning: TRIM, CLEAN, SUBSTITUTE</a></li><li><a href="#" data-kilit="1">4. Concatenation: &amp; and TEXTJOIN</a></li><li><a href="#" data-kilit="1">5. TEXT: Formatted Text</a></li><li><a href="#" data-kilit="1">6. Converting to Number and Date</a></li><li><a href="#" data-kilit="1">7. Address and Code Parsing</a></li><li><a href="#" data-kilit="1">8. TEXTSPLIT: Splitting by Delimiter</a></li><li><a href="#" data-kilit="1">9. CONCAT and TEXTJOIN</a></li><li><a href="#" data-kilit="1">10. SUBSTITUTE, REPLACE, and Position Difference</a></li><li><a href="#" data-kilit="1">11. MID, LEFT, RIGHT, and SEARCH</a></li><li><a href="#" data-kilit="1">12. The Turkish İ/ı Trap and Case Conversion</a></li><li><a href="#" data-kilit="1">13. Converting Number to Text and Text to Number</a></li><li><a href="#" data-kilit="1">14. Text Cleaning and Invisible Characters</a></li><li><a href="#" data-kilit="1">15. Quality Gate in Text Data</a></li><li><a href="#" data-kilit="1">16. Consequences of Delimiter Choice</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Date and Time Calculations</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. A Date Is Actually a Number</a></li><li><a href="#" data-kilit="1">2. DATE, YEAR, MONTH, DAY</a></li><li><a href="#" data-kilit="1">3. Working Day Calculations</a></li><li><a href="#" data-kilit="1">4. Maturity and Delay</a></li><li><a href="#" data-kilit="1">5. Age and Seniority Calculation</a></li><li><a href="#" data-kilit="1">6. Week Number and Period</a></li><li><a href="#" data-kilit="1">7. Date Formats and Printing</a></li><li><a href="#" data-kilit="1">8. WORKDAY and EDATE: Taking the Official Calendar into Account</a></li><li><a href="#" data-kilit="1">9. WORKDAY.INTL and Custom Week Patterns</a></li><li><a href="#" data-kilit="1">10. Time Calculations and Night Shift</a></li><li><a href="#" data-kilit="1">11. Date-Time Parsing and Timestamp</a></li><li><a href="#" data-kilit="1">12. Week, Quarter, and Period Calculations</a></li><li><a href="#" data-kilit="1">13. DAYS360, DATEVALUE, and Financial Calendar</a></li><li><a href="#" data-kilit="1">14. Diagnostic Guide for Date and Time Errors</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Mathematical and Rounding Functions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Four Rounding Functions</a></li><li><a href="#" data-kilit="1">2. Digits and Precision</a></li><li><a href="#" data-kilit="1">3. MOD and the Remainder</a></li><li><a href="#" data-kilit="1">4. Closing the Kuruş Difference</a></li><li><a href="#" data-kilit="1">5. SUMPRODUCT: Conditional Weighted Sum</a></li><li><a href="#" data-kilit="1">6. Integer and Absolute Value</a></li><li><a href="#" data-kilit="1">7. Rounding Policy</a></li><li><a href="#" data-kilit="1">8. Difference Between the Four Rounding Functions</a></li><li><a href="#" data-kilit="1">9. INT, TRUNC, and CEILING</a></li><li><a href="#" data-kilit="1">10. Kuruş Distribution and Invoice Rounding</a></li><li><a href="#" data-kilit="1">11. VAT, Discount, and Currency Rounding</a></li><li><a href="#" data-kilit="1">12. Measuring and Reporting Rounding Error</a></li><li><a href="#" data-kilit="1">13. Practice Questions and Solutions</a></li><li><a href="#" data-kilit="1">14. Sectoral Rounding Applications</a></li><li><a href="#" data-kilit="1">15. Kuruş Difference Policy</a></li><li><a href="#" data-kilit="1">16. Writing a Rounding Note</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Statistical Analysis</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Central Tendency</a></li><li><a href="#" data-kilit="1">2. Measures of Dispersion</a></li><li><a href="#" data-kilit="1">3. Percentiles and Quartiles</a></li><li><a href="#" data-kilit="1">4. Ranking and RANK</a></li><li><a href="#" data-kilit="1">5. Conditional Statistics</a></li><li><a href="#" data-kilit="1">6. Distribution and Histogram</a></li><li><a href="#" data-kilit="1">7. Analysis ToolPak and Its Limits</a></li><li><a href="#" data-kilit="1">8. Correlation and Simple Regression</a></li><li><a href="#" data-kilit="1">9. FREQUENCY, Histogram, and Distribution</a></li><li><a href="#" data-kilit="1">10. Finding Outliers</a></li><li><a href="#" data-kilit="1">11. Sample, Bias, and Limits of Interpretation</a></li><li><a href="#" data-kilit="1">12. Frequently Asked Questions</a></li><li><a href="#" data-kilit="1">13. Practice Workshop</a></li><li><a href="#" data-kilit="1">14. Metric Selection with Sector Examples</a></li><li><a href="#" data-kilit="1">15. How to Present Summary Statistics</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Financial Functions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Time Value of Money</a></li><li><a href="#" data-kilit="1">2. NPV: Net Present Value</a></li><li><a href="#" data-kilit="1">3. IRR</a></li><li><a href="#" data-kilit="1">4. Loan Installment: PMT</a></li><li><a href="#" data-kilit="1">5. Depreciation Functions</a></li><li><a href="#" data-kilit="1">6. Investment Comparison Table</a></li><li><a href="#" data-kilit="1">7. Interest and Inflation Distinction</a></li><li><a href="#" data-kilit="1">8. Loan Table: IPMT and PPMT Payments</a></li><li><a href="#" data-kilit="1">9. Depreciation Methods</a></li><li><a href="#" data-kilit="1">10. Cash Flow Layout and NPV/IRR Pitfalls</a></li><li><a href="#" data-kilit="1">11. Sensitivity and Scenario Analysis</a></li><li><a href="#" data-kilit="1">12. Real Return, Inflation, and the Fisher Equation</a></li><li><a href="#" data-kilit="1">13. Practice Questions and Solutions</a></li><li><a href="#" data-kilit="1">14. Financial Model Building Steps</a></li><li><a href="#" data-kilit="1">15. Defending Financial Assumptions</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Conditional Formatting</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Logic of Conditional Formatting</a></li><li><a href="#" data-kilit="1">2. Formula-Based Rules</a></li><li><a href="#" data-kilit="1">3. Data Bars and Color Scales</a></li><li><a href="#" data-kilit="1">4. Overdue Receivables Tracking</a></li><li><a href="#" data-kilit="1">5. Separating Format from Data</a></li><li><a href="#" data-kilit="1">6. Rule Management and Maintenance</a></li><li><a href="#" data-kilit="1">7. Reference Geometry in Formula Rules</a></li><li><a href="#" data-kilit="1">8. Data Bars, Icon Sets, and Custom Format</a></li><li><a href="#" data-kilit="1">9. Rule Management, Performance, and Accessibility</a></li><li><a href="#" data-kilit="1">10. Date, Text, and Duplicate Rule Patterns</a></li><li><a href="#" data-kilit="1">11. Rule Architecture in Large Files</a></li><li><a href="#" data-kilit="1">12. From Color to Signal: Status Column Design</a></li><li><a href="#" data-kilit="1">13. Rule Handover and Documentation</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Validation and Entry Control</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Data Validation?</a></li><li><a href="#" data-kilit="1">2. Building a Drop-Down List</a></li><li><a href="#" data-kilit="1">3. Dependent List</a></li><li><a href="#" data-kilit="1">4. Validation with a Custom Formula</a></li><li><a href="#" data-kilit="1">5. Input Message and Error Alert</a></li><li><a href="#" data-kilit="1">6. Scanning Existing Data</a></li><li><a href="#" data-kilit="1">7. Form Design and Order</a></li><li><a href="#" data-kilit="1">8. Source Selection in List Validation</a></li><li><a href="#" data-kilit="1">9. Dependent List: Three Methods</a></li><li><a href="#" data-kilit="1">10. Custom Formula Validation: TCKN, IBAN, and Date</a></li><li><a href="#" data-kilit="1">11. Input Message, Error Alert, and User Guidance</a></li><li><a href="#" data-kilit="1">12. Handing Over and Auditing Validation</a></li><li><a href="#" data-kilit="1">13. Frequently Asked Questions</a></li><li><a href="#" data-kilit="1">14. Practice Workshop</a></li><li><a href="#" data-kilit="1">15. Workflow Design with Validation</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sorting, Filtering, and Advanced Filter</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sorting</a></li><li><a href="#" data-kilit="1">2. AutoFilter</a></li><li><a href="#" data-kilit="1">3. Advanced Filter</a></li><li><a href="#" data-kilit="1">4. Text to Columns</a></li><li><a href="#" data-kilit="1">5. Remove Duplicates</a></li><li><a href="#" data-kilit="1">6. Slicer and Timeline</a></li><li><a href="#" data-kilit="1">7. Warehouse Stock List</a></li><li><a href="#" data-kilit="1">8. Multi-Level and Custom Sorting</a></li><li><a href="#" data-kilit="1">9. Calculated Criteria in Advanced Filter</a></li><li><a href="#" data-kilit="1">10. Managing and Repeating Advanced Filter</a></li><li><a href="#" data-kilit="1">11. Turkish Pitfalls in Text to Columns</a></li><li><a href="#" data-kilit="1">12. Records and Decisions in Remove Duplicates</a></li><li><a href="#" data-kilit="1">13. Filter Performance and Large Lists</a></li><li><a href="#" data-kilit="1">14. Handing Filtering Over to Formulas: FILTER and SORT</a></li><li><a href="#" data-kilit="1">15. Sorting and Filter Cleanup in Turkish Data</a></li><li><a href="#" data-kilit="1">16. Tying Filter and Sort to a Template</a></li><li><a href="#" data-kilit="1">17. Documenting Filter Decisions</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">PivotTables</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a PivotTable?</a></li><li><a href="#" data-kilit="1">2. Four Fields and Layout</a></li><li><a href="#" data-kilit="1">3. Grouping</a></li><li><a href="#" data-kilit="1">4. Calculated Field and Measure</a></li><li><a href="#" data-kilit="1">5. Percentage and Share Display</a></li><li><a href="#" data-kilit="1">6. Slicer and Connection</a></li><li><a href="#" data-kilit="1">7. PivotTable vs. Formula Comparison</a></li><li><a href="#" data-kilit="1">8. GETPIVOTDATA: Safe Reference to a PivotTable Cell</a></li><li><a href="#" data-kilit="1">9. Calculated Field, Calculated Item, and Measure</a></li><li><a href="#" data-kilit="1">10. Grouping: Dates, Numbers, and Custom Sets</a></li><li><a href="#" data-kilit="1">11. Pivot Cache, Source, and Refresh</a></li><li><a href="#" data-kilit="1">12. Pivot Performance and Big Data</a></li><li><a href="#" data-kilit="1">13. Frequently Asked Questions</a></li><li><a href="#" data-kilit="1">14. Seven Decisions in PivotTable Design</a></li><li><a href="#" data-kilit="1">15. Deciding Between PivotTable and Formula</a></li><li><a href="#" data-kilit="1">16. Understanding Refresh Order</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Tables and Named Ranges</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Range or Table?</a></li><li><a href="#" data-kilit="1">2. Structured References</a></li><li><a href="#" data-kilit="1">3. The @ Sign: This Row</a></li><li><a href="#" data-kilit="1">4. Named Range</a></li><li><a href="#" data-kilit="1">5. Dynamic Range and Table</a></li><li><a href="#" data-kilit="1">6. Multiple Tables and Relationships</a></li><li><a href="#" data-kilit="1">7. Maintenance and Handover</a></li><li><a href="#" data-kilit="1">8. Full Syntax of Structured References</a></li><li><a href="#" data-kilit="1">9. Name Manager: Scope, Formula Names, and Handover</a></li><li><a href="#" data-kilit="1">10. Table Design, Data Model, and the INDIRECT Trap</a></li><li><a href="#" data-kilit="1">11. Table Styles, Slicer, and Printing</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Charts and Visualization</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Question First, Chart Second</a></li><li><a href="#" data-kilit="1">2. Chart Creation Steps</a></li><li><a href="#" data-kilit="1">3. Axis and Scale</a></li><li><a href="#" data-kilit="1">4. Secondary Axis</a></li><li><a href="#" data-kilit="1">5. Sparklines</a></li><li><a href="#" data-kilit="1">6. Chart Cleanup</a></li><li><a href="#" data-kilit="1">7. Charts for Dashboards</a></li><li><a href="#" data-kilit="1">8. Choosing the Chart Type According to the Data</a></li><li><a href="#" data-kilit="1">9. PivotChart and Dashboard Architecture</a></li><li><a href="#" data-kilit="1">10. Conditional Charting: Threshold, Target, and Deviation</a></li><li><a href="#" data-kilit="1">11. Labels, Axes, and Accessible Charts</a></li><li><a href="#" data-kilit="1">12. Reusing Charts: Templates and Copying</a></li><li><a href="#" data-kilit="1">13. Data Gaps, Error Values, and Broken Axes</a></li><li><a href="#" data-kilit="1">14. Chart Audit and Dashboard Delivery</a></li><li><a href="#" data-kilit="1">15. Data Source Audit in Charts</a></li><li><a href="#" data-kilit="1">16. Chart Archive</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Getting Data with Power Query</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Power Query?</a></li><li><a href="#" data-kilit="1">2. Transformation Steps</a></li><li><a href="#" data-kilit="1">3. Type Conversion and Errors</a></li><li><a href="#" data-kilit="1">4. Combining Files from a Folder</a></li><li><a href="#" data-kilit="1">5. Merge and Append</a></li><li><a href="#" data-kilit="1">6. M Language: The Text of Steps</a></li><li><a href="#" data-kilit="1">7. Refresh and Performance</a></li><li><a href="#" data-kilit="1">8. Join Types and Key Discipline</a></li><li><a href="#" data-kilit="1">9. Grouping, All Rows, and List Functions</a></li><li><a href="#" data-kilit="1">10. Custom Column, Conditional Column, and Turkish Logic</a></li><li><a href="#" data-kilit="1">11. Parameters and Dynamic File Path</a></li><li><a href="#" data-kilit="1">12. Query Folding and Performance</a></li><li><a href="#" data-kilit="1">13. Debugging and the Data Quality Gate</a></li><li><a href="#" data-kilit="1">14. Query Management and Folder Organization</a></li><li><a href="#" data-kilit="1">15. Load Method: Table, Connection Only, Data Model</a></li><li><a href="#" data-kilit="1">16. Seven Common Transformation Patterns</a></li><li><a href="#" data-kilit="1">17. Naming Query Steps</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Introduction to Macros and VBA</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a Macro and When Is It Needed?</a></li><li><a href="#" data-kilit="1">2. Recording a Macro</a></li><li><a href="#" data-kilit="1">3. VBA Editor</a></li><li><a href="#" data-kilit="1">4. Object Model</a></li><li><a href="#" data-kilit="1">5. Loops and Cell Operations</a></li><li><a href="#" data-kilit="1">6. Event Procedures</a></li><li><a href="#" data-kilit="1">7. Error Handling</a></li><li><a href="#" data-kilit="1">8. Security and Sharing</a></li><li><a href="#" data-kilit="1">9. Object Model: Application, Workbook, Worksheet, Range</a></li><li><a href="#" data-kilit="1">10. Loops, Arrays, and Speed</a></li><li><a href="#" data-kilit="1">11. Error Handling and Clean Exit</a></li><li><a href="#" data-kilit="1">12. Events: Worksheet_Change and the EnableEvents Trap</a></li><li><a href="#" data-kilit="1">13. Macro Security, Signing, and Trust Center</a></li><li><a href="#" data-kilit="1">14. Protection Types: Sheet, Workbook, VBA, and Structure</a></li><li><a href="#" data-kilit="1">15. Practice Workshop</a></li><li><a href="#" data-kilit="1">16. Delivering and Maintaining a Macro Project</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">End-to-End Project: Sales Dashboard</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Project Definition</a></li><li><a href="#" data-kilit="1">2. Data Layer</a></li><li><a href="#" data-kilit="1">3. Model Layer</a></li><li><a href="#" data-kilit="1">4. Summary Layer</a></li><li><a href="#" data-kilit="1">5. Presentation Layer</a></li><li><a href="#" data-kilit="1">6. Delivery and Handover</a></li><li><a href="#" data-kilit="1">7. Closing: What You Have Learned</a></li><li><a href="#" data-kilit="1">8. Power Pivot and Relational Model</a></li><li><a href="#" data-kilit="1">9. DAX Basics: CALCULATE, FILTER, SUMX</a></li><li><a href="#" data-kilit="1">10. Form Controls and User Interface</a></li><li><a href="#" data-kilit="1">11. Co-Authoring and Version History</a></li><li><a href="#" data-kilit="1">12. Accessibility Checker and Publishing</a></li><li><a href="#" data-kilit="1">13. Practice Workshop</a></li><li><a href="#" data-kilit="1">14. Maintenance, Handover, and Publication Calendar</a></li><li><a href="#" data-kilit="1">15. Publishing Checklist</a></li><li><a href="#" data-kilit="1">16. Metadata Block Template</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Advanced Use of Excel</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

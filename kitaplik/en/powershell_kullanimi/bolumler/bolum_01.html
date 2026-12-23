@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="powershell_kullanimi" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 1 — Introduction to PowerShell and the Object Philosophy | Using PowerShell</title>
+<meta content="Introduces the place of the shell in the operating system, the birth of PowerShell, and the object stream that sets it apart from classic shells." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../powershell_kullanimi/indir/powershell_kullanimi_en.epub" data-pdf="../../../powershell_kullanimi/indir/powershell_kullanimi_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Using PowerShell</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 1</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 1 / 39</p>
+<h1>Introduction to PowerShell and the Object Philosophy</h1>
+<p class="bolum-baslik__ozet">Introduces the place of the shell in the operating system, the birth of PowerShell, and the object stream that sets it apart from classic shells.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Distinguish the concepts of shell, terminal, and command interpreter,</li>
+<li>Summarize PowerShell's evolution from the Monad project to the present day,</li>
+<li>List the differences between Windows PowerShell 5.1 and PowerShell 7,</li>
+<li>Explain why the object pipeline differs from the text pipeline,</li>
+<li>Find what type a command comes from using <code>Get-Command</code>,</li>
+<li>Automate a daily file cleanup task in a single line.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. What Is a Shell, and Where Does It Sit?</h2>
+<p>On a computer, three separate layers constantly talk to one another: the hardware, the kernel, and the user. For the user to talk directly to the kernel is neither safe nor practical; a translator is needed in between. This translator is called the <strong>shell</strong>. The shell takes the command a human types, translates it into system calls, and returns the result in a form a human can read again. <a class="footnote-ref" href="../dipnotlar.html#dn-01" id="ref-dn-01">[1]</a></p>
+<p>The shell and the <strong>terminal</strong> are often thought to be the same thing; in fact, they are different. The terminal is the window where the text appears: the cursor, color, scrollbar, and font are its business. The shell, on the other hand, is the program running inside that window. In Windows Terminal you can open PowerShell, Command Prompt, or the WSL shell; all three speak different languages in the same window. Knowing this distinction lets you tell the complaint "the shell crashed" apart from "the terminal closed."</p>
+<p>For many years in the Windows world, two shells lived side by side. <strong>cmd.exe</strong> is an MS-DOS legacy; it takes commands as text and returns them as text. <strong>PowerShell</strong>, by contrast, was designed in 2006 to take over the same job, but with a different assumption: that commands should produce <strong>objects</strong>, not text. This single decision turned the shell from a list of commands into a programming environment.</p>
+<p>Let us make concrete what the shell is good for. Consider the work done daily on a server: verifying that the nightly backup was taken, measuring disk usage, deleting old log files, adding new users to the directory service, checking certificate expiration. All of these can be done by clicking one by one; but when the same steps must be done in the same order on twenty servers every day, clicking does not scale. The shell is the tool of repeatability.</p>
+<p>A good shell has four characteristics, and PowerShell aims for all four:</p>
+<table>
+<caption>Table 1.1 — Four characteristics expected of a shell</caption>
+<thead>
+<tr><th>Characteristic</th><th>What does it mean?</th><th>In PowerShell</th></tr>
+</thead>
+<tbody>
+<tr><td>Discoverability</td><td>Being able to find a command without memorizing it</td><td><code>Get-Command</code>, <code>Get-Help</code>, tab completion</td></tr>
+<tr><td>Consistency</td><td>Doing the same task with the same pattern</td><td>Verb-Noun naming: <code>Get-Service</code>, <code>Stop-Service</code></td></tr>
+<tr><td>Composability</td><td>Building big jobs from small pieces</td><td>Pipeline: passing objects with <code>|</code></td></tr>
+<tr><td>Automation</td><td>Being able to run without a human</td><td>Scripts, scheduled tasks, remote sessions</td></tr>
+</tbody>
+</table>
+<p>These four characteristics feed one another. Without discoverability, consistency requires memorization; without composability, automation means writing a separate program for every task. In PowerShell's design documents this quartet is summarized by the sentence "the shell is a pipeline engine, not a command runner." Throughout the book we will unpack this sentence.</p>
+</section>
+<section id="konu-2">
+<h2>2. From Monad to Today: The Birth of PowerShell</h2>
+<p>In 2002 at Microsoft, Jeffrey Snover wrote a paper documenting the bottleneck of Windows administration: the <em>Monad Manifesto</em>. The problem was this. Every management tool in Windows brought its own interface; automating a task required learning that tool's scripting language, plus VBScript, plus WMI queries. A one-line job in the Unix world required combining three separate technologies on Windows.</p>
+<p>Snover's proposal was radical: commands should send structured objects instead of text. That way, when the output of one command becomes the input of another, parsing is not needed. This idea was developed under the code name Monad and was released in 2006 as <strong>Windows PowerShell 1.0</strong>.</p>
+<p>A brief history of the versions explains the reason for the compatibility questions you will encounter today:</p>
+<table>
+<caption>Table 1.2 — Milestones of PowerShell versions</caption>
+<thead>
+<tr><th>Version</th><th>Year</th><th>Introduced</th></tr>
+</thead>
+<tbody>
+<tr><td>1.0</td><td>2006</td><td>Cmdlet model, pipeline, providers; Windows only</td></tr>
+<tr><td>2.0</td><td>2009</td><td>Remote sessions (Remoting), modules, script debugging</td></tr>
+<tr><td>3.0</td><td>2012</td><td>Workflows, <code>Get-CimInstance</code>, advanced parameter validation</td></tr>
+<tr><td>4.0</td><td>2013</td><td>Desired State Configuration (DSC)</td></tr>
+<tr><td>5.0 / 5.1</td><td>2016</td><td>Classes, <code>Get-ChildItem -Depth</code>, JEA preview</td></tr>
+<tr><td>6.0</td><td>2018</td><td>Open source, cross-platform PowerShell Core</td></tr>
+<tr><td>7.x</td><td>2020–</td><td>Unified shell on .NET, ternary operator, parallel <code>ForEach-Object</code></td></tr>
+</tbody>
+</table>
+<p>In 2016 Microsoft moved PowerShell to GitHub as open source. Version 6.0, released in 2018, ran on Linux and macOS under the name <em>PowerShell Core</em>. With 7.0 the "Core" suffix was dropped; the product's name became simply <strong>PowerShell</strong>. Today two products live side by side: <strong>Windows PowerShell 5.1</strong>, which ships with Windows, and <strong>PowerShell 7</strong>, which is installed separately. Because both carry the name "PowerShell," confusion arises; that is why the documentation refers to them by version number.</p>
+<p>The practical consequence of this distinction is this: if, when you run <code>$PSVersionTable</code> on a server, you see <code>5.1.22621.2506</code>, you are in Windows PowerShell; if you see <code>7.4.6</code>, you are in PowerShell 7. The same command usually works in both, but module compatibility, default encoding, and some parameters differ. Throughout the book we will mark the differences where they occur.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>"PowerShell update" and "PowerShell 7 installation" are not the same thing. Windows Update updates Windows PowerShell 5.1; 5.1 is the <em>last</em> Windows PowerShell version, and PowerShell 7 takes its place. Installing 7 does not remove 5.1; the two live side by side, and <code>powershell.exe</code> and <code>pwsh.exe</code> are separate executables.</p>
+</div>
+</section>
+<section id="konu-3">
+<h2>3. The Object Philosophy: Objects, Not Text</h2>
+<p>In classic shells every command produces text and consumes text. When you want to find the five processes using the most memory, you first get the list, then cut the columns, compare the numbers, and sort. On Unix this is done with a pipeline like <code>ps aux | sort -k4 -n | tail -5</code>; it works, but the column number varies from tool to tool, and when the column header is lost the script silently gives the wrong result.</p>
+<p>In PowerShell the same job is written like this:</p>
+<div class="kod-blok" id="en_cok_bellek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bellek.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span>
+    <span class="kw">Sort-Object</span> WorkingSet64 <span class="op">-</span>Descending <span class="op">|</span>
+    <span class="kw">Select-Object</span> <span class="op">-</span>First <span class="num">5</span> Name, @{N<span class="op">=</span><span class="str">'MB'</span>; E<span class="op">=</span>{[math]::Round(<span class="op">$</span>_.WorkingSet64<span class="op">/</span><span class="num">1MB</span>,<span class="num">1</span>)}}</code></pre>
+</div>
+</div>
+<p>The critical point here is the <code>Sort-Object WorkingSet64</code> expression. <code>WorkingSet64</code> is not a text column but a <strong>property</strong> of the <code>System.Diagnostics.Process</code> object. The sort is numeric because the value is already a number. The lexicographic-ordering trap between "4" and "40" disappears.</p>
+<p>The object stream has three concrete benefits:</p>
+<ul>
+<li><strong>No parsing.</strong> There is no need to cut, split, or trim the output; it is accessed by field name.</li>
+<li><strong>Types are preserved.</strong> A date stays a date, a number stays a number; formatting is left to the very end.</li>
+<li><strong>Robustness.</strong> If a column name changes, the script errors out; it does not silently produce a wrong result.</li>
+</ul>
+<p><code>Get-Member</code> is used to see what is flowing through the pipeline. This cmdlet lists the type and members of the object it receives:</p>
+<div class="kod-blok" id="get_member">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">inceleme.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">-</span>Name pwsh <span class="op">|</span> <span class="kw">Get-Member</span> <span class="op">-</span>MemberType Property
+<span class="cm"># TypeName: System.Diagnostics.Process</span></code></pre>
+</div>
+</div>
+<p>In the output you see dozens of properties such as <code>Name</code>, <code>Id</code>, <code>WorkingSet64</code>, <code>StartTime</code>. This list is a map of what you can do with that object. When learning a new command, the first question should be "what does it return to me?"; <code>Get-Member</code> gives the answer.</p>
+<p>The object philosophy also has a limit, and it must be stated honestly: external programs still produce text. The output of tools such as <code>git</code>, <code>ping</code>, <code>robocopy</code> arrives in PowerShell as text. In that case you have to filter lines with <code>Select-String</code>. PowerShell does not hide this; the output of <code>Get-Command ping | Select-Object CommandType</code> says <code>Application</code>, meaning "this is not a PowerShell command but an external program."</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p>When you pass the output of a command into the pipeline, PowerShell carries objects <em>by reference</em>, not by copying. So if, after the <code>$liste = Get-Process</code> line, you change a property of an object, another variable holding the same object changes too. When a copy is needed, a new object is produced with <code>Select-Object *</code>.</p>
+</div>
+</section>
+<section id="konu-4">
+<h2>4. First Commands and the Anatomy of the Console</h2>
+<p>When you open PowerShell you see a prompt. The default prompt has this form:</p>
+<div class="kod-blok" id="istem">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">konsol</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1</div>
+<pre><code>PS C:\Users\serhat&gt; </code></pre>
+</div>
+</div>
+<p>The <code>PS</code> suffix shows that you are in PowerShell at that moment. Then comes the current directory. These two pieces of information prevent the mistake of running a command in the wrong shell. The prompt text can be changed with <code>function prompt { ... }</code>; we will use this in later chapters of the book.</p>
+<p>The first command to learn is <code>Get-Command</code>. This cmdlet lists and filters all commands defined in the system:</p>
+<div class="kod-blok" id="komut_ara">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kesif.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3</div>
+<pre><code><span class="kw">Get-Command</span> <span class="op">-</span>Verb Get <span class="op">-</span>Noun Service
+<span class="kw">Get-Command</span> <span class="op">*</span>Process<span class="op">*</span>
+<span class="kw">Get-Command</span> <span class="op">-</span>CommandType Cmdlet <span class="op">|</span> <span class="kw">Measure-Object</span></code></pre>
+</div>
+</div>
+<p>In the output you see four columns: <code>CommandType</code>, <code>Name</code>, <code>Version</code>, <code>Source</code>. These columns will be used often throughout the rest of the book. The first column tells the <em>type</em> of the command, and this type determines its behavior.</p>
+<table>
+<caption>Table 1.3 — Command types and their behavior</caption>
+<thead>
+<tr><th>CommandType</th><th>What?</th><th>Example</th><th>Priority</th></tr>
+</thead>
+<tbody>
+<tr><td>Alias</td><td>Short name for another command</td><td><code>ls</code> → <code>Get-ChildItem</code></td><td>1 (highest)</td></tr>
+<tr><td>Function</td><td>Function defined in the session</td><td><code>prompt</code></td><td>2</td></tr>
+<tr><td>Cmdlet</td><td>Compiled, .NET-based command</td><td><code>Get-Process</code></td><td>3</td></tr>
+<tr><td>ExternalScript</td><td>a <code>.ps1</code> file</td><td><code>.\yedek.ps1</code></td><td>4</td></tr>
+<tr><td>Application</td><td>External executable</td><td><code>ping.exe</code></td><td>5</td></tr>
+</tbody>
+</table>
+<p>The priority order determines which one runs when there are two things with the same name. For example, when you type <code>ls</code>, the alias takes effect; when you type <code>Get-ChildItem</code>, the cmdlet runs directly. That is why using the full name instead of an alias in scripts is a convention: alias definitions can vary from machine to machine, the full name does not.</p>
+<p>The help system should be learned on day one, because PowerShell's own documentation is right here:</p>
+<div class="kod-blok" id="yardim">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yardim.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-Help</span> Get-ChildItem
+<span class="kw">Get-Help</span> Get-ChildItem <span class="op">-</span>Examples
+<span class="kw">Get-Help</span> Get-ChildItem <span class="op">-</span>Parameter Path
+<span class="kw">Get-Help</span> about_Operators
+<span class="kw">Update-Help</span> <span class="op">-</span>Force</code></pre>
+</div>
+</div>
+<p>In Windows PowerShell 5.1, help files often do not come installed; <code>Update-Help</code> downloads them from the internet and requires administrator rights. In PowerShell 7, help can also be read from the online source. The <strong>SYNTAX</strong> block in the output of <code>Get-Help</code> shows all the parameters a command can take and their types; <strong>-Examples</strong> gives real usages.</p>
+<p>Tab completion is the fastest way to discover. Type <code>Get-Chi</code> and press <strong>Tab</strong>, and <code>Get-ChildItem</code> is completed. It also works for parameter names: type <code>Get-ChildItem -Rec</code> and Tab gives <code>-Recurse</code>. In PowerShell 7, <strong>Ctrl+Space</strong> lists all possibilities.</p>
+</section>
+<section id="konu-5">
+<h2>5. The First Real Task: Cleaning Up a Folder</h2>
+<p>Let us test the theory with a task. Aras Lojistik's file server has a <code>D:\Sevkiyat\Gunluk</code> folder, and delivery-note files land in it every day. The rule is: files older than 30 days will be moved to the archive, those older than 90 days will be deleted, and empty folders will be cleaned up. This job is repeated on the first of every month.</p>
+<p>First let us look at the state:</p>
+<div class="kod-blok" id="durum">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">incele.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="op">$</span>kaynak <span class="op">=</span> <span class="str">'D:\Sevkiyat\Gunluk'</span>
+<span class="op">$</span>esik <span class="op">=</span> (<span class="kw">Get-Date</span>).AddDays(<span class="op">-</span><span class="num">30</span>)
+
+<span class="kw">Get-ChildItem</span> <span class="op">-</span>Path <span class="op">$</span>kaynak <span class="op">-</span>File <span class="op">-</span>Recurse <span class="op">|</span>
+    <span class="kw">Where-Object</span> LastWriteTime <span class="op">-</span>lt <span class="op">$</span>esik <span class="op">|</span>
+    <span class="kw">Select-Object</span> Name, LastWriteTime, @{N<span class="op">=</span><span class="str">'KB'</span>;
+        E<span class="op">=</span>{[math]::Round(<span class="op">$</span>_.Length<span class="op">/</span><span class="num">1KB</span>)}} <span class="op">|</span>
+    <span class="kw">Sort-Object</span> LastWriteTime</code></pre>
+</div>
+</div>
+<p>This script changes nothing; it only shows <em>what will happen</em>. This is the first rule of automation: read first, write later. You can also test the same query with <code>-WhatIf</code>; cmdlets that support this parameter state what they will do but do not apply it.</p>
+<p>Then let us add the archiving step:</p>
+<div class="kod-blok" id="arsiv">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">arsivle.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="op">$</span>kaynak <span class="op">=</span> <span class="str">'D:\Sevkiyat\Gunluk'</span>
+<span class="op">$</span>arsiv  <span class="op">=</span> <span class="str">'D:\Sevkiyat\Arsiv'</span>
+<span class="op">$</span>ay     <span class="op">=</span> (<span class="kw">Get-Date</span>).AddMonths(<span class="op">-</span><span class="num">1</span>).ToString(<span class="str">'yyyy-MM'</span>)
+<span class="op">$</span>hedef  <span class="op">=</span> <span class="kw">Join-Path</span> <span class="op">$</span>arsiv <span class="op">$</span>ay
+
+<span class="kw">if</span> (<span class="op">-not</span> (<span class="kw">Test-Path</span> <span class="op">$</span>hedef)) {
+    <span class="kw">New-Item</span> <span class="op">-</span>ItemType Directory <span class="op">-</span>Path <span class="op">$</span>hedef <span class="op">|</span> <span class="kw">Out-Null</span>
+}
+
+<span class="kw">Get-ChildItem</span> <span class="op">-</span>Path <span class="op">$</span>kaynak <span class="op">-</span>File <span class="op">-</span>Recurse <span class="op">|</span>
+    <span class="kw">Where-Object</span> LastWriteTime <span class="op">-</span>lt (<span class="kw">Get-Date</span>).AddDays(<span class="op">-</span><span class="num">30</span>) <span class="op">|</span>
+    <span class="kw">Move-Item</span> <span class="op">-</span>Destination <span class="op">$</span>hedef <span class="op">-</span>Force
+
+<span class="kw">Write-Host</span> <span class="str">"Arşiv: $hedef"</span></code></pre>
+</div>
+</div>
+<p>When run, output of the following kind is expected:</p>
+<div class="kod-blok" id="arsiv_cikti">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">çıktı</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1</div>
+<pre><code>Arşiv: D:\Sevkiyat\Arsiv\2026-11</code></pre>
+</div>
+</div>
+<p>This script has three weak points, and they will be resolved one by one in later chapters of the book. First, <code>Move-Item</code> overwrites a file with the same name; <code>-Force</code> does this silently. Second, if an error occurs the script continues and leaves a partial archive. Third, it does not record what it did; the next day there is no answer to the question "which files were moved?" These three gaps are the subjects of chapters 12, 13, and 11, respectively.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>After writing a destructive command, make it a habit to add <code>-WhatIf</code> before running it. If supported, PowerShell lists each operation with a "What if: Performing the operation..." line. If not supported, <code>-Confirm</code> asks for confirmation at every step. If neither is available, simulate the command with <code>Get-ChildItem</code>: run the same filter and see only the list.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. Five Habits for the First Day</h2>
+<p>Most people learning PowerShell make the same mistakes in the first week. These mistakes stem not from the difficulty of the language but from a lack of habits. Five habits make the first month much easier.</p>
+<p><strong>First: <code>Get-Member</code> after every command.</strong> When you see the output, ask "what did this return?" <code>Get-Member</code> gives the answer. This habit lets you become familiar with objects instead of memorizing commands; once you learn the <code>Process</code> object, you can guess dozens of commands that depend on it.</p>
+<p><strong>Second: <code>-WhatIf</code> and <code>-Confirm</code>.</strong> For every command that makes changes, look for these two parameters first. If <code>Get-Command Move-Item -Parameter WhatIf</code> does not return empty, the command supports it. This habit prevents most of the accidents that happen on production servers.</p>
+<p><strong>Third: write the output to a file, not to the screen.</strong> Save the result with <code>Out-File</code>, <code>Export-Csv</code>, <code>ConvertTo-Json</code>. The screen scrolls and is lost; the file remains and becomes input in the next step.</p>
+<p><strong>Fourth: write the full cmdlet name.</strong> In scripts, write <code>Get-ChildItem</code>, <code>Get-Content</code>, <code>ForEach-Object</code> instead of aliases like <code>ls</code>, <code>cat</code>, <code>%</code>. Aliases are for interactive use; in shared code they reduce readability and can break in different environments.</p>
+<p><strong>Fifth: do not stay on one line.</strong> Write a long pipeline by breaking the line after the pipe character instead of using a backslash. PowerShell continues if the line ends with a pipe:</p>
+<div class="kod-blok" id="cok_satir">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">okunur.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>Path <span class="str">'D:\Sevkiyat\Gunluk'</span> <span class="op">-</span>File <span class="op">|</span>
+    <span class="kw">Where-Object</span> { <span class="op">$</span>_.Length <span class="op">-gt</span> <span class="num">10MB</span> } <span class="op">|</span>
+    <span class="kw">Group-Object</span> { <span class="op">$</span>_.Extension } <span class="op">|</span>
+    <span class="kw">Sort-Object</span> Count <span class="op">-</span>Descending <span class="op">|</span>
+    <span class="kw">Format-Table</span> Name, Count, @{N<span class="op">=</span><span class="str">'ToplamMB'</span>;
+        E<span class="op">=</span>{[math]::Round((<span class="op">$</span>_.Group <span class="op">|</span> <span class="kw">Measure-Object</span> Length <span class="op">-</span>Sum).Sum<span class="op">/</span><span class="num">1MB</span>)}}</code></pre>
+</div>
+</div>
+<p>This style makes a difference in code review. A person reading a single 300-character pipeline line cannot see the error; the version split into lines explains itself.</p>
+<p>One more habit can be added: <strong>writing comments</strong>. PowerShell comments start with <code>#</code>. Writing the purpose, author, date, and requirements at the top of the script is a note you leave for yourself six months later:</p>
+<div class="kod-blok" id="yorum">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">baslik.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="cm">&lt;#
+.SYNOPSIS
+    Gunluk sevkiyat dosyalarini arsivler.
+.DESCRIPTION
+    30 gunden eski dosyalari aylik arsiv klasorune tasir.
+.NOTES
+    Yazan: Serhat Nehir | Surum: 1.0 | PowerShell 7.2+
+#&gt;</span></code></pre>
+</div>
+</div>
+<p>This block is not an ordinary comment; it is a form of <strong>comment-based help</strong>. When you type <code>Get-Help .\baslik.ps1</code>, it displays this text properly. In other words, your script carries its own documentation.</p>
+</section>
+<section id="konu-7">
+<h2>7. Verb-Noun Naming and Parameter Binding</h2>
+<p>PowerShell's promise of consistency rests on a single rule: every cmdlet is named in the <strong>Verb-Noun</strong> form. <code>Get-Service</code> reads services, <code>Stop-Service</code> stops them, <code>Restart-Service</code> restarts them. The verb says what is being done; the noun says what it is being done to. When you learn the two parts separately, you can guess the function of a cmdlet you have never seen: you do not need to consult the documentation to know that <code>Suspend-Service</code> suspends a service.</p>
+<p>This rule is not decoration; Microsoft publishes the approved verb list, and module validation checks compliance with this list. The list is small and can be memorized. The most frequently used ones:</p>
+<table>
+<caption>Table 1.5 — Meaning map of approved verbs</caption>
+<thead>
+<tr><th>Verb</th><th>Meaning</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td>Get</td><td>Reads, does not change</td><td><code>Get-Process</code>, <code>Get-Content</code></td></tr>
+<tr><td>Set</td><td>Changes the current value</td><td><code>Set-ItemProperty</code></td></tr>
+<tr><td>New</td><td>Creates a new object</td><td><code>New-Item</code>, <code>New-ADUser</code></td></tr>
+<tr><td>Remove</td><td>Deletes permanently</td><td><code>Remove-Item</code></td></tr>
+<tr><td>Add / Clear</td><td>Adding and clearing</td><td><code>Add-Content</code>, <code>Clear-Host</code></td></tr>
+<tr><td>Copy / Move</td><td>Copying and moving</td><td><code>Copy-Item</code>, <code>Move-Item</code></td></tr>
+<tr><td>Start / Stop</td><td>Starting and stopping</td><td><code>Start-Process</code>, <code>Stop-Job</code></td></tr>
+<tr><td>Enable / Disable</td><td>Enabling and disabling</td><td><code>Enable-PSRemoting</code></td></tr>
+<tr><td>Import / Export</td><td>Format conversion</td><td><code>Import-Csv</code>, <code>Export-Clixml</code></td></tr>
+<tr><td>Test</td><td>Validation, returns true/false</td><td><code>Test-Path</code>, <code>Test-Connection</code></td></tr>
+<tr><td>Invoke</td><td>Calls, runs</td><td><code>Invoke-Command</code>, <code>Invoke-RestMethod</code></td></tr>
+<tr><td>Measure</td><td>Measures, counts</td><td><code>Measure-Object</code></td></tr>
+</tbody>
+</table>
+<p>Knowing this map speeds up reading documentation. Verbs like <code>Approve-</code>, <code>Build-</code>, <code>Compress-</code> are not on the list; if you see them in a module, you understand that the module was written by a non-Microsoft team. This is not a defect, but it should be known for portability.</p>
+<p>The noun side is systematic too. In most cmdlets the noun is <strong>singular</strong>: even if <code>Get-Service</code> returns multiple services, its name is singular. Commands with plural names (<code>Get-Services</code>) are not approved; if you see them in a module, it is a community module as well. This rule provides consistency in the pipeline: you understand from the object itself, not from the name, whether a single object or a collection has arrived.</p>
+<p>Now let us look at how a command runs. When you type a cmdlet and press Enter, four stages run in order:</p>
+<ol>
+<li><strong>Parsing:</strong> The line is split into tokens. Quotes, parentheses, and the pipe character are recognized at this stage.</li>
+<li><strong>Command lookup:</strong> The name is searched among command types in priority order.</li>
+<li><strong>Parameter binding:</strong> The parameters you typed are matched to the parameters declared by the cmdlet. Type conversion is also performed at this stage.</li>
+<li><strong>Execution:</strong> The cmdlet's <code>ProcessRecord</code> method is called for each input object.</li>
+</ol>
+<p>The second stage is the source of the "command not found" error. The third stage, however, is the most confusing. PowerShell lets you <strong>abbreviate</strong> parameter names: when you type <code>Get-ChildItem -Rec</code>, <code>-Recurse</code> is understood. This saves typing time but carries two dangers:</p>
+<ul>
+<li>If the abbreviation matches more than one parameter, you get an error: <em>Parameter cannot be processed because the parameter name 'R' is ambiguous.</em></li>
+<li>If a parameter starting with the same letters is added in a new version, a script that used to work suddenly becomes ambiguous.</li>
+</ul>
+<p>That is why <strong>in shared scripts parameter names are written in full</strong>; in the interactive console, abbreviation is fine.</p>
+<p>Parameter binding has another nice side: PowerShell supports positional parameters. When you type <code>Get-ChildItem C:\Windows</code>, the <code>C:\Windows</code> value goes to the <code>-Path</code> parameter because that parameter is defined in the first position. The <code>Position</code> line in the output of <code>Get-Help</code> tells which parameter is in which position. Positional usage is short but risky; for readability it is better to write the name.</p>
+<p>Finally, the concept of common parameters. Every cmdlet carries a group of standard parameters in addition to its own: <code>-Verbose</code>, <code>-Debug</code>, <code>-ErrorAction</code>, <code>-WarningAction</code>, <code>-OutVariable</code>, <code>-ErrorVariable</code>. These are listed in the <em>Common Parameters</em> section of <code>Get-Help</code> and do the same thing in every command. This commonality significantly reduces the learning burden: once you learn <code>-ErrorAction</code>, you can use it in hundreds of commands.</p>
+</section>
+<section id="konu-8">
+<h2>8. Using PowerShell in the Right Place</h2>
+<p>There is no right tool for every job; PowerShell is not the tool for every job either. Knowing where it shines and where it struggles prevents disappointment.</p>
+<table>
+<caption>Table 1.4 — Areas where PowerShell is strong and weak</caption>
+<thead>
+<tr><th>Area</th><th>Suitability</th><th>Rationale</th></tr>
+</thead>
+<tbody>
+<tr><td>System administration and inventory</td><td>Very suitable</td><td>WMI/CIM, services, processes, and Registry are directly accessible</td></tr>
+<tr><td>File and text processing</td><td>Suitable</td><td>Providers and the object stream; but streaming is needed for very large files</td></tr>
+<tr><td>Bulk configuration</td><td>Suitable</td><td>Hundreds of machines with Remoting and DSC</td></tr>
+<tr><td>Intensive numerical computation</td><td>Not suitable</td><td>Interpreted language; loop cost is high</td></tr>
+<tr><td>Applications with a user interface</td><td>Not suitable</td><td>Console-oriented; WPF is possible but out of scope</td></tr>
+<tr><td>Web server</td><td>Limited</td><td>Possible with <code>HttpListener</code>, but not for production</td></tr>
+</tbody>
+</table>
+<p>A comparison would be useful. Let us write the same job with three tools: sorting the files in a folder by size.</p>
+<p><strong>Command Prompt (cmd):</strong></p>
+<div class="kod-blok" id="cmd_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cmd</span>
+<span class="ide-dil">Batch</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1</div>
+<pre><code>dir /o-s /a-d</code></pre>
+</div>
+</div>
+<p><strong>PowerShell:</strong></p>
+<div class="kod-blok" id="ps_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sirala.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span> <span class="kw">Sort-Object</span> Length <span class="op">-</span>Descending</code></pre>
+</div>
+</div>
+<p><strong>Python:</strong></p>
+<div class="kod-blok" id="py_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sirala.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code><span class="kw">import</span> pathlib
+dosyalar <span class="op">=</span> [p <span class="kw">for</span> p <span class="kw">in</span> pathlib.Path(<span class="str">'.'</span>).iterdir() <span class="kw">if</span> p.is_file()]
+<span class="kw">for</span> p <span class="kw">in</span> <span class="kw">sorted</span>(dosyalar, key<span class="op">=</span><span class="kw">lambda</span> x: x.stat().st_size, reverse<span class="op">=</span><span class="kw">True</span>):
+    <span class="kw">print</span>(p.name)</code></pre>
+</div>
+</div>
+<p>All three are correct. The difference is in the <em>context</em>. In cmd the output is text; passing the sorted result to another command requires parsing. Python has a full programming language, but access to system objects requires separate libraries. PowerShell accesses system objects directly and connects that to the pipeline; that is why it is the shortest path for administrative tasks.</p>
+<p>A warning: PowerShell is an interpreted language, and every command turns into a .NET call. In a loop of millions of lines it can be slower than Python. In that case the right answer is not "give up PowerShell" but "hand the job off to <code>ForEach-Object -Parallel</code> or a compiled cmdlet." We will cover performance measurement in detail in chapter 6.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Certificate audit on 40 servers</p>
+<p>Nehir Bilişim has 40 application servers. When certificates approach expiration, a warning must be sent. The first solution was to connect to each server via Remote Desktop and open the certificate console: 8 minutes per server, 320 minutes once a month. The second solution was a single PowerShell session: <code>Invoke-Command -ComputerName $sunucular -ScriptBlock { Get-ChildItem Cert:\LocalMachine\My }</code>. The same job finished in 40 seconds and the result was saved as CSV. This book teaches the mechanism behind that one line.</p>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. Profile, History, and Session Persistence</h2>
+<p>PowerShell starts with a clean session every time it opens: variables, functions, and aliases are lost. This is a correct default from a security standpoint — an error left over from yesterday's session does not spoil today's work. But defining the same five functions by hand every day is also inefficient. The solution is the <strong>profile</strong>.</p>
+<p>The profile is a <code>.ps1</code> file that runs automatically every time a session opens. Its location varies by version and user; instead of guessing the correct path, ask PowerShell:</p>
+<div class="kod-blok" id="profil_yolu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">profil.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3</div>
+<pre><code><span class="op">$</span>PROFILE <span class="op">|</span> <span class="kw">Format-List</span> <span class="op">*</span>
+<span class="kw">Test-Path</span> <span class="op">$</span>PROFILE
+<span class="cm"># C:\Users\serhat\Documents\PowerShell\Microsoft.PowerShell_profile.ps1</span></code></pre>
+</div>
+</div>
+<p><code>$PROFILE</code> is not a string but an object with four separate paths. <code>AllUsersAllHosts</code> applies to all users and all hosts, <code>CurrentUserCurrentHost</code> only to your user and the console. For daily use the last one is sufficient. If the file does not exist, it is created:</p>
+<div class="kod-blok" id="profil_olustur">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">profil-kur.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">if</span> (<span class="op">-not</span> (<span class="kw">Test-Path</span> <span class="op">-</span>Path <span class="op">$</span>PROFILE)) {
+    <span class="kw">New-Item</span> <span class="op">-</span>Path <span class="op">$</span>PROFILE <span class="op">-</span>ItemType File <span class="op">-</span>Force
+}
+
+<span class="kw">Add-Content</span> <span class="op">-</span>Path <span class="op">$</span>PROFILE <span class="op">-</span>Value <span class="str">'
+Set-PSReadLineOption -PredictionSource History
+Set-PSReadLineOption -PredictionViewStyle ListView
+function prompt { "PS $($executionContext.SessionState.Path.CurrentLocation)$(''$'' * ($nestedPromptLevel + 1)) " }
+'</span></code></pre>
+</div>
+</div>
+<p>The two <code>Set-PSReadLineOption</code> lines here enable the prediction-from-history feature: when you start typing, similar recently used commands appear in gray and are accepted with the right arrow. This single setting noticeably shortens daily typing time.</p>
+<p>What should and should not be in the profile? A good profile should be <strong>fast</strong> and <strong>side-effect-free</strong>. Good content: shortcut functions, module paths, prompt format, encoding settings, preferred output width. Bad content: network calls, database connections, long-running inventory collection, unconditional <code>Import-Module</code>. Because the profile runs in every session, a network call made there locks the console for seconds if there is no connection.</p>
+<div class="kod-blok" id="profil_hiz">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">olcum.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="cm"># Profil yüklenme süresini ölçer (saniye)</span>
+<span class="op">$</span>sure <span class="op">=</span> <span class="kw">Measure-Command</span> {
+    <span class="kw">Start-Process</span> pwsh <span class="op">-</span>ArgumentList <span class="str">'-NoProfile -Command exit'</span> <span class="op">-</span>Wait
+}
+<span class="str">"Süre: {0:N2} sn"</span> <span class="op">-f</span> <span class="op">$</span>sure.TotalSeconds</code></pre>
+</div>
+</div>
+<p>A healthy profile loads in under 0.3 seconds. If it takes more than two seconds, some line is waiting for something; the culprit is found with <code>Set-PSDebug -Trace 1</code> or by commenting out the lines one by one.</p>
+<p>History is a separate matter. PowerShell keeps command history across sessions in the file at the path <code>(Get-PSReadLineOption).HistorySavePath</code>. By default 1,000 lines are kept; it is increased with <code>Set-PSReadLineOption -MaximumHistoryCount 5000</code>. History can be viewed within a session with <code>Get-History</code> and as a menu with <strong>F7</strong>. If you have typed sensitive information (a password, a token), <code>Clear-History</code> is not enough to delete it from history; the file must be cleaned too:</p>
+<div class="kod-blok" id="gecmis_temizle">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">gecmis.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3</div>
+<pre><code><span class="kw">Clear-History</span>
+<span class="kw">Remove-Item</span> (Get-PSReadLineOption).HistorySavePath
+<span class="kw">Clear-Host</span></code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Writing secrets (an API key, a connection string) to the command line leaves them permanently in the history file and in the process command line. The right way: request credentials with <code>Get-Credential</code>, use an environment variable, or store them in a vault with the <code>SecretManagement</code> module.</p>
+</div>
+<p>The profile also has a corporate side. If a consistent environment is required on hundreds of servers, instead of <code>CurrentUserCurrentHost</code> a <code>AllUsersAllHosts</code> profile is distributed and signed. This topic will be covered in chapter 18, together with the execution policy.</p>
+</section>
+<section id="konu-10">
+<h2>10. Roadmap and Resources</h2>
+<p>This book proceeds through twenty chapters, and each chapter builds on the previous one. The order is not arbitrary; the layers of the language require one another.</p>
+<p>The first five chapters build the <strong>surface of the language</strong>: cmdlet structure, help, pipeline, formatting. Starting to write scripts before these chapters are finished requires opening a dictionary on every line. From six to ten comes <strong>data and control</strong>: variables, types, collections, operators, loops, functions. From eleven to thirteen, <strong>resilience</strong>: script structure, error handling, logging. From fourteen to sixteen, <strong>system access</strong>: providers, text formats, WMI/CIM, remote management. From seventeen to nineteen, <strong>scale and security</strong>: modules, the Gallery, execution policy, JEA, Pester. The twentieth chapter combines everything in a single project.</p>
+<p>As the primary source, the documentation is <em>Microsoft Learn</em>'s PowerShell documentation (<code>learn.microsoft.com/tr-tr/powershell/</code>). This documentation is divided into three main sections: conceptual articles (<em>about_*</em>), cmdlet reference, and tutorials. Throughout the book, when you want to go deeper on a topic, we will suggest looking at the relevant <code>about_</code> page; these can also be read locally with <code>Get-Help about_Ad</code>.</p>
+<p>The second source is <strong>your own machine</strong>. PowerShell is a self-documenting environment. The trio <code>Get-Command</code>, <code>Get-Help</code>, <code>Get-Member</code> answers most questions without going to the internet. A person who makes these three commands a daily habit learns PowerShell not as "memorized commands" but as "a system to be discovered."</p>
+<p>The third source is <strong>the community</strong>: modules in the PowerShell Gallery, repositories on GitHub, and the <em>PowerShell Team</em> blog. However, before using community code, its signature, maintenance frequency, and permissions must be checked; this topic is covered in detail in chapter 17.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Running a script found on the internet directly with <code>iex (irm ...)</code> is giving administrator rights on your server to someone you do not know. <code>irm</code> downloads the text, <code>iex</code> runs it. The right way: download the content to a file first and read it, then check its signature, then run it. Chapter 18 details this flow.</p>
+</div>
+<p>One last word. The most efficient way to learn PowerShell is to automate a real task. While reading the book, have a goal in hand: choose a task you do by hand every day and turn it into a script chapter by chapter. By chapter fifteen that script will have become deployable to a server.</p>
+<p>In the next chapter we start with installation: which version we will install, from where, with which settings, and which three commands we will run in the first session.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What is the difference between a shell and a terminal?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The terminal is the window where text appears; the shell is the command interpreter running in that window. Different shells can be opened in the same terminal.</p>
+</details></div></div>
+<div class="soru"><p>2. What is the fundamental difference between PowerShell and classic shells?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Commands produce and consume objects instead of text; the pipeline carries objects, and no parsing is needed.</p>
+</details></div></div>
+<div class="soru"><p>3. What is the relationship between Windows PowerShell 5.1 and PowerShell 7?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> They are two separate products installed side by side. 5.1 ships with Windows and is the last Windows PowerShell version; 7 is open source and cross-platform. <code>powershell.exe</code> and <code>pwsh.exe</code> are separate files.</p>
+</details></div></div>
+<div class="soru"><p>4. What does <code>Get-Member</code> do?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It lists the type and properties/methods of the object coming from the pipeline; it is the way to discover what a command returns.</p>
+</details></div></div>
+<div class="soru"><p>5. What is the priority order of command types?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Alias, Function, Cmdlet, ExternalScript, Application. If the same name exists, the one with higher priority runs.</p>
+</details></div></div>
+<div class="soru"><p>6. What does <code>-WhatIf</code> do?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Without running the command, it lists the operations it would perform with "What if:" lines. It is the safe way to test destructive commands.</p>
+</details></div></div>
+<div class="soru"><p>7. Why is the full cmdlet name preferred over an alias in scripts?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Alias definitions can vary by environment; the full name remains readable and portable.</p>
+</details></div></div>
+<div class="soru"><p>8. Why is <code>iex (irm ...)</code> dangerous?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It runs remotely downloaded text without reading and checking it; malicious code can run with administrator rights.</p>
+</details></div></div>
+</section>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli acik"><a href="bolum_01.html">Introduction to PowerShell and the Object Philosophy</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. What Is a Shell, and Where Does It Sit?</a></li>
+<li><a href="bolum_01.html#konu-2">2. From Monad to Today: The Birth of PowerShell</a></li>
+<li><a href="bolum_01.html#konu-3">3. The Object Philosophy: Objects, Not Text</a></li>
+<li><a href="bolum_01.html#konu-4">4. First Commands and the Anatomy of the Console</a></li>
+<li><a href="bolum_01.html#konu-5">5. The First Real Task: Cleaning Up a Folder</a></li>
+<li><a href="bolum_01.html#konu-6">6. Five Habits for the First Day</a></li>
+<li><a href="bolum_01.html#konu-7">7. Verb-Noun Naming and Parameter Binding</a></li>
+<li><a href="bolum_01.html#konu-8">8. Using PowerShell in the Right Place</a></li>
+<li><a href="bolum_01.html#konu-9">9. Profile, History, and Session Persistence</a></li>
+<li><a href="bolum_01.html#konu-10">10. Roadmap and Resources</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_02.html">Installation, Versions, and the First Session</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Which Version Should I Choose?</a></li>
+<li><a href="bolum_02.html#konu-2">2. Installing on Windows</a></li>
+<li><a href="bolum_02.html#konu-3">3. Installing on Linux and macOS</a></li>
+<li><a href="bolum_02.html#konu-4">4. Side-by-Side Installation and Choosing the Right File</a></li>
+<li><a href="bolum_02.html#konu-5">5. Six Settings to Make in the First Session</a></li>
+<li><a href="bolum_02.html#konu-6">6. Working Environment: Terminal, VS Code, and ISE</a></li>
+<li><a href="bolum_02.html#konu-7">7. Enterprise Installation and Version Policy</a></li>
+<li><a href="bolum_02.html#konu-8">8. First Five Commands After Installation</a></li>
+<li><a href="bolum_02.html#konu-9">9. Containers and Cloud Shells</a></li>
+<li><a href="bolum_02.html#konu-10">10. Troubleshooting Installation Problems</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_03.html">Cmdlet Anatomy and the Help System</a>
+<ul class="alt-liste">
+<li><a href="bolum_03.html#konu-1">1. The Anatomy of a Cmdlet</a></li>
+<li><a href="bolum_03.html#konu-2">2. Parameter Types and Binding Rules</a></li>
+<li><a href="bolum_03.html#konu-3">3. Reading Get-Help Output</a></li>
+<li><a href="bolum_03.html#konu-4">4. Conceptual Help: about_ Topics</a></li>
+<li><a href="bolum_03.html#konu-5">5. Discovery: Searching with Get-Command</a></li>
+<li><a href="bolum_03.html#konu-6">6. Aliases: Convenience and Pitfalls</a></li>
+<li><a href="bolum_03.html#konu-7">7. Common Parameters</a></li>
+<li><a href="bolum_03.html#konu-8">8. Writing Your Own Help</a></li>
+<li><a href="bolum_03.html#konu-9">9. Parameter Validation and Error Messages</a></li>
+<li><a href="bolum_03.html#konu-10">10. Command Invocation Forms and Pitfalls</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_04.html">The Object Pipeline</a>
+<ul class="alt-liste">
+<li><a href="bolum_04.html#konu-1">1. How the Pipeline Works</a></li>
+<li><a href="bolum_04.html#konu-2">2. $_, $PSItem, and Automatic Variables</a></li>
+<li><a href="bolum_04.html#konu-3">3. Where-Object: Filtering</a></li>
+<li><a href="bolum_04.html#konu-4">4. ForEach-Object: Transformation</a></li>
+<li><a href="bolum_04.html#konu-5">5. Select-Object: Selecting, Calculating, Limiting</a></li>
+<li><a href="bolum_04.html#konu-6">6. Sorting, Grouping, Measuring</a></li>
+<li><a href="bolum_04.html#konu-7">7. Array Flattening and Collection Pitfalls</a></li>
+<li><a href="bolum_04.html#konu-8">8. Tee-Object and Seeing Intermediate Results</a></li>
+<li><a href="bolum_04.html#konu-9">9. Writing Long Pipelines Readably</a></li>
+<li><a href="bolum_04.html#konu-10">10. Testing the Pipeline</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Output Formatting and Display</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Where the Object Ends and Formatting Begins</a></li>
+<li><a href="#" data-kilit="1">2. Format-Table: Default and Most Common</a></li>
+<li><a href="#" data-kilit="1">3. Format-List and Format-Wide</a></li>
+<li><a href="#" data-kilit="1">4. Calculated Columns and Formatting Tips</a></li>
+<li><a href="#" data-kilit="1">5. Format Files: Permanent Appearance</a></li>
+<li><a href="#" data-kilit="1">6. File Output: Which Format, When?</a></li>
+<li><a href="#" data-kilit="1">7. Streams: Six Channels</a></li>
+<li><a href="#" data-kilit="1">8. Out-* Commands and Redirection</a></li>
+<li><a href="#" data-kilit="1">9. Console Width and Turkish Characters</a></li>
+<li><a href="#" data-kilit="1">10. A Real Report: End to End</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Variables, Types, and Scope</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is a Variable, and How Is It Declared?</a></li>
+<li><a href="#" data-kilit="1">2. Type Constraints and Type Conversion</a></li>
+<li><a href="#" data-kilit="1">3. Scope: Where Does a Variable Live?</a></li>
+<li><a href="#" data-kilit="1">4. Automatic Variables</a></li>
+<li><a href="#" data-kilit="1">5. Constants and Read-Only Variables</a></li>
+<li><a href="#" data-kilit="1">6. Environment Variables</a></li>
+<li><a href="#" data-kilit="1">7. Inspecting and Cleaning Up Variables</a></li>
+<li><a href="#" data-kilit="1">8. Patterns for Working with Variables</a></li>
+<li><a href="#" data-kilit="1">9. Strict Mode and Variable Safety</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Arrays, Collections, and Hash Tables</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Four Ways to Create an Array</a></li>
+<li><a href="#" data-kilit="1">2. Indexing and Slicing</a></li>
+<li><a href="#" data-kilit="1">3. Array Operations: Adding, Removing, Searching</a></li>
+<li><a href="#" data-kilit="1">4. Hash Tables: Key-Value Structure</a></li>
+<li><a href="#" data-kilit="1">5. Hash Table Patterns</a></li>
+<li><a href="#" data-kilit="1">6. PSCustomObject: Structured Records</a></li>
+<li><a href="#" data-kilit="1">7. Nested Structures and Depth</a></li>
+<li><a href="#" data-kilit="1">8. Performance: Which Collection, When?</a></li>
+<li><a href="#" data-kilit="1">9. Real Case: Group Report from CSV</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Operators and Expression Evaluation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Arithmetic Operators and Number Pitfalls</a></li>
+<li><a href="#" data-kilit="1">2. Comparison Operators</a></li>
+<li><a href="#" data-kilit="1">3. Logical Operators and Short-Circuiting</a></li>
+<li><a href="#" data-kilit="1">4. Precedence and Parentheses</a></li>
+<li><a href="#" data-kilit="1">5. Null Coalescing and Chaining</a></li>
+<li><a href="#" data-kilit="1">6. Wildcard and Regular Expression Operators</a></li>
+<li><a href="#" data-kilit="1">7. Assignment Operators and Compound Assignment</a></li>
+<li><a href="#" data-kilit="1">8. Operators in Type Conversion</a></li>
+<li><a href="#" data-kilit="1">9. Real Case: Input Validation</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Decision Structures and Loops</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. if / elseif / else</a></li>
+<li><a href="#" data-kilit="1">2. switch: Multi-Branch Selection</a></li>
+<li><a href="#" data-kilit="1">3. The foreach Loop</a></li>
+<li><a href="#" data-kilit="1">4. for, while, and do Loops</a></li>
+<li><a href="#" data-kilit="1">5. break, continue, return</a></li>
+<li><a href="#" data-kilit="1">6. Labeled Loops</a></li>
+<li><a href="#" data-kilit="1">7. Loop Pitfalls</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Batch Processing Engine</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Functions and Parameters</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. A Simple Function</a></li>
+<li><a href="#" data-kilit="1">2. Parameters</a></li>
+<li><a href="#" data-kilit="1">3. Parameter Validation</a></li>
+<li><a href="#" data-kilit="1">4. Advanced Function: CmdletBinding</a></li>
+<li><a href="#" data-kilit="1">5. Pipeline Input</a></li>
+<li><a href="#" data-kilit="1">6. Return Value and Output Management</a></li>
+<li><a href="#" data-kilit="1">7. Function Scope and Dot Sourcing</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Reusable Backup Function</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Error Handling and Logging</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Two Kinds of Error</a></li>
+<li><a href="#" data-kilit="1">2. try / catch / finally</a></li>
+<li><a href="#" data-kilit="1">3. $_ and the Error Object</a></li>
+<li><a href="#" data-kilit="1">4. throw, trap, and Raising Errors</a></li>
+<li><a href="#" data-kilit="1">5. The Retry Pattern</a></li>
+<li><a href="#" data-kilit="1">6. Structured Logging</a></li>
+<li><a href="#" data-kilit="1">7. Error Policy: Stop or Continue?</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Resilient Batch Script</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">File System and Providers</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Provider and Drive</a></li>
+<li><a href="#" data-kilit="1">2. Path Operations</a></li>
+<li><a href="#" data-kilit="1">3. File and Folder Operations</a></li>
+<li><a href="#" data-kilit="1">4. File Attributes and Timestamps</a></li>
+<li><a href="#" data-kilit="1">5. ACL: Reading and Copying Permissions</a></li>
+<li><a href="#" data-kilit="1">6. The Long Path Problem</a></li>
+<li><a href="#" data-kilit="1">7. Inventory in Large Folders</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Archive Engine</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Text Processing and Regular Expressions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. String Methods and Cmdlets</a></li>
+<li><a href="#" data-kilit="1">2. Splitting and Joining</a></li>
+<li><a href="#" data-kilit="1">3. Regular Expression Basics</a></li>
+<li><a href="#" data-kilit="1">4. Text Transformation with -replace</a></li>
+<li><a href="#" data-kilit="1">5. The Turkish Character Trap</a></li>
+<li><a href="#" data-kilit="1">6. Line-by-Line File Processing</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Log Parser</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Data Processing with JSON, XML, and CSV</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. CSV: The Difficult Format That Looks Simple</a></li>
+<li><a href="#" data-kilit="1">2. JSON: Preserving Structure</a></li>
+<li><a href="#" data-kilit="1">3. XML: Querying with XPath</a></li>
+<li><a href="#" data-kilit="1">4. Conversion Between Formats</a></li>
+<li><a href="#" data-kilit="1">5. Streaming Large Files</a></li>
+<li><a href="#" data-kilit="1">6. Data Validation</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Report from an API</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Process, Service, and CIM Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Processes</a></li>
+<li><a href="#" data-kilit="1">2. Windows Services</a></li>
+<li><a href="#" data-kilit="1">3. WMI and CIM: What Is the Difference?</a></li>
+<li><a href="#" data-kilit="1">4. Hardware Inventory</a></li>
+<li><a href="#" data-kilit="1">5. Event Log</a></li>
+<li><a href="#" data-kilit="1">6. Remote System Management</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Server Health Report</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">The Registry and Configuration</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Registry Drives</a></li>
+<li><a href="#" data-kilit="1">2. Safe Writing: Back Up First</a></li>
+<li><a href="#" data-kilit="1">3. Installed Software List</a></li>
+<li><a href="#" data-kilit="1">4. Configuration Files</a></li>
+<li><a href="#" data-kilit="1">5. Reversible Change</a></li>
+<li><a href="#" data-kilit="1">6. Group Policy and Policy Keys</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Settings Deployment</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">PowerShell Remoting</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Remoting, and Why Is It Needed?</a></li>
+<li><a href="#" data-kilit="1">2. Setting Up WinRM</a></li>
+<li><a href="#" data-kilit="1">3. Invoke-Command</a></li>
+<li><a href="#" data-kilit="1">4. Variables: $using and Parameters</a></li>
+<li><a href="#" data-kilit="1">5. Persistent Sessions (PSSession)</a></li>
+<li><a href="#" data-kilit="1">6. Authentication and the Double-Hop</a></li>
+<li><a href="#" data-kilit="1">7. The Serialization Boundary</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Fleet Report</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Modules and Package Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. From Function to Module</a></li>
+<li><a href="#" data-kilit="1">2. The Manifest: A Module's ID Card</a></li>
+<li><a href="#" data-kilit="1">3. Folder Structure and Loading Rules</a></li>
+<li><a href="#" data-kilit="1">4. Multi-File Module Layout</a></li>
+<li><a href="#" data-kilit="1">5. Installing from the Gallery</a></li>
+<li><a href="#" data-kilit="1">6. Internal Repository: Enterprise Module Source</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Module Development Cycle</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Security: Execution Policy, Signing, and Encryption</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Execution Policy: What It Does and Doesn't Do</a></li>
+<li><a href="#" data-kilit="1">2. Script Signing</a></li>
+<li><a href="#" data-kilit="1">3. Storing Credentials</a></li>
+<li><a href="#" data-kilit="1">4. Restricted Language Mode</a></li>
+<li><a href="#" data-kilit="1">5. Auditing and Logging</a></li>
+<li><a href="#" data-kilit="1">6. Dangerous Patterns</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Script Security Policy</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">JEA: Administration Without Full Privileges</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Problem: All or Nothing</a></li>
+<li><a href="#" data-kilit="1">2. The Role Capability File</a></li>
+<li><a href="#" data-kilit="1">3. Session Configuration</a></li>
+<li><a href="#" data-kilit="1">4. Virtual Account and Role Groups</a></li>
+<li><a href="#" data-kilit="1">5. Testing the JEA Session</a></li>
+<li><a href="#" data-kilit="1">6. Common JEA Errors and a Case</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Testing with Pester</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Test?</a></li>
+<li><a href="#" data-kilit="1">2. The First Test: Describe and It</a></li>
+<li><a href="#" data-kilit="1">3. Should Validators</a></li>
+<li><a href="#" data-kilit="1">4. Mocking</a></li>
+<li><a href="#" data-kilit="1">5. Data-Driven Tests</a></li>
+<li><a href="#" data-kilit="1">6. Code Coverage and CI</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Design Born from Testing</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Performance and Optimization</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Measure First, Then Change</a></li>
+<li><a href="#" data-kilit="1">2. Seven Improvements</a></li>
+<li><a href="#" data-kilit="1">3. Memory Measurement</a></li>
+<li><a href="#" data-kilit="1">4. Profiler: Where Is It Slow?</a></li>
+<li><a href="#" data-kilit="1">5. Disk and Network Cost</a></li>
+<li><a href="#" data-kilit="1">6. The Premature Optimization Trap</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: From 40 Minutes to 40 Seconds</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Cloud Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Is Cloud Shell Different?</a></li>
+<li><a href="#" data-kilit="1">2. Setup and Authentication</a></li>
+<li><a href="#" data-kilit="1">3. Resource Groups and Virtual Machines</a></li>
+<li><a href="#" data-kilit="1">4. Tag Strategy and Cost</a></li>
+<li><a href="#" data-kilit="1">5. Microsoft Graph: Identity and M365</a></li>
+<li><a href="#" data-kilit="1">6. Destructive Cloud Operations</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Cost Leak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Directory Service and User Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The AD Module and First Queries</a></li>
+<li><a href="#" data-kilit="1">2. LDAP Filters</a></li>
+<li><a href="#" data-kilit="1">3. Bulk User Operations</a></li>
+<li><a href="#" data-kilit="1">4. Group Membership Report</a></li>
+<li><a href="#" data-kilit="1">5. Local Users and Orphaned Accounts</a></li>
+<li><a href="#" data-kilit="1">6. Real Case: Departed Employee Audit</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Scheduled Tasks and Automation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Task Scheduler?</a></li>
+<li><a href="#" data-kilit="1">2. Creating a Task</a></li>
+<li><a href="#" data-kilit="1">3. Choosing an Identity</a></li>
+<li><a href="#" data-kilit="1">4. Diagnosis: Why Isn't the Task Running?</a></li>
+<li><a href="#" data-kilit="1">5. Task Inventory</a></li>
+<li><a href="#" data-kilit="1">6. Real Case: The Silent Task</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Debugging</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Three Classes of Bugs</a></li>
+<li><a href="#" data-kilit="1">2. Breakpoints</a></li>
+<li><a href="#" data-kilit="1">3. Variable Watching</a></li>
+<li><a href="#" data-kilit="1">4. The Silent Empty Result</a></li>
+<li><a href="#" data-kilit="1">5. Call Stack and a Step-by-Step Case</a></li>
+<li><a href="#" data-kilit="1">6. Debugging Habits</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Code Quality and Static Analysis</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Static Analysis?</a></li>
+<li><a href="#" data-kilit="1">2. Rule Categories</a></li>
+<li><a href="#" data-kilit="1">3. An Enterprise Rule Set</a></li>
+<li><a href="#" data-kilit="1">4. Formatting and Readability</a></li>
+<li><a href="#" data-kilit="1">5. Seven Signs in Code Review</a></li>
+<li><a href="#" data-kilit="1">6. Connecting to the CI Pipeline</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Frequently Asked Questions and Misconceptions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Version and Installation</a></li>
+<li><a href="#" data-kilit="1">2. Execution Policy and Security</a></li>
+<li><a href="#" data-kilit="1">3. Pipeline and Variables</a></li>
+<li><a href="#" data-kilit="1">4. Output and Formatting</a></li>
+<li><a href="#" data-kilit="1">5. Remote Management and Automation</a></li>
+<li><a href="#" data-kilit="1">6. Common Misconceptions</a></li>
+<li><a href="#" data-kilit="1">7. Learning Path</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Quick Reference</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Discovery and Help</a></li>
+<li><a href="#" data-kilit="1">2. Pipeline and Formatting</a></li>
+<li><a href="#" data-kilit="1">3. Files and System</a></li>
+<li><a href="#" data-kilit="1">4. Operators</a></li>
+<li><a href="#" data-kilit="1">5. Syntax Patterns</a></li>
+<li><a href="#" data-kilit="1">6. Exit Codes and Error Categories</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Closing Project: End-to-End Automation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Requirements: What Is Being Asked For?</a></li>
+<li><a href="#" data-kilit="1">2. Module Structure</a></li>
+<li><a href="#" data-kilit="1">3. Collection Function</a></li>
+<li><a href="#" data-kilit="1">4. Report and Email</a></li>
+<li><a href="#" data-kilit="1">5. Test and CI</a></li>
+<li><a href="#" data-kilit="1">6. Deployment and Rollback</a></li>
+<li><a href="#" data-kilit="1">7. Monitoring and Maintenance</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows PowerShell 5.1 vs. 7 Comparison</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Key Differences</a></li>
+<li><a href="#" data-kilit="1">2. Features Only in 7</a></li>
+<li><a href="#" data-kilit="1">3. Things That Work Only in 5.1</a></li>
+<li><a href="#" data-kilit="1">4. Behavioral Differences</a></li>
+<li><a href="#" data-kilit="1">5. Writing Compatible Code</a></li>
+<li><a href="#" data-kilit="1">6. Migration Plan</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Keyboard Shortcuts and Daily Tips</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Text Editing Shortcuts</a></li>
+<li><a href="#" data-kilit="1">2. History and Completion</a></li>
+<li><a href="#" data-kilit="1">3. PSReadLine Settings</a></li>
+<li><a href="#" data-kilit="1">4. Windows Terminal</a></li>
+<li><a href="#" data-kilit="1">5. Ten Habits</a></li>
+<li><a href="#" data-kilit="1">6. Console Settings</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Exercises and Solutions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Basic Commands (1-8)</a></li>
+<li><a href="#" data-kilit="1">2. Variables, Loops, Functions (9-16)</a></li>
+<li><a href="#" data-kilit="1">3. Errors, Files, Formatting (17-23)</a></li>
+<li><a href="#" data-kilit="1">4. Automation and Security (24-30)</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows Update and Software Deployment</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Update Sources</a></li>
+<li><a href="#" data-kilit="1">2. Querying Patches</a></li>
+<li><a href="#" data-kilit="1">3. Bulk Installation</a></li>
+<li><a href="#" data-kilit="1">4. Restart Management</a></li>
+<li><a href="#" data-kilit="1">5. Software Installation: MSI and Silent Switches</a></li>
+<li><a href="#" data-kilit="1">6. winget and MSIX</a></li>
+<li><a href="#" data-kilit="1">7. Inventory: What Is Installed?</a></li>
+<li><a href="#" data-kilit="1">8. Rollback and Evidence</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">REST API and Web Services</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The First Request</a></li>
+<li><a href="#" data-kilit="1">2. Authentication</a></li>
+<li><a href="#" data-kilit="1">3. Query Parameters and Body</a></li>
+<li><a href="#" data-kilit="1">4. Pagination</a></li>
+<li><a href="#" data-kilit="1">5. Error Handling</a></li>
+<li><a href="#" data-kilit="1">6. Sending Forms and Files</a></li>
+<li><a href="#" data-kilit="1">7. Caching Results</a></li>
+<li><a href="#" data-kilit="1">8. A Real Flow: Sending Inventory to the Center</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Logging, Auditing, and Compliance</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Log Levels</a></li>
+<li><a href="#" data-kilit="1">2. Structured Logs</a></li>
+<li><a href="#" data-kilit="1">3. Writing to the Event Log</a></li>
+<li><a href="#" data-kilit="1">4. Audit Policies</a></li>
+<li><a href="#" data-kilit="1">5. Script Block Logging</a></li>
+<li><a href="#" data-kilit="1">6. Log Rotation and Retention</a></li>
+<li><a href="#" data-kilit="1">7. Audit Trail and Compliance</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Bottleneck Analysis and Measurement</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Before Measuring</a></li>
+<li><a href="#" data-kilit="1">2. The Cost of the Pipeline</a></li>
+<li><a href="#" data-kilit="1">3. Seven Common Causes of Slowness</a></li>
+<li><a href="#" data-kilit="1">4. Memory and Streaming</a></li>
+<li><a href="#" data-kilit="1">5. Parallelism</a></li>
+<li><a href="#" data-kilit="1">6. Seeing External Factors with Counters</a></li>
+<li><a href="#" data-kilit="1">7. Measuring the Return on Optimization</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Code Review and Refactoring</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Does Review Look At?</a></li>
+<li><a href="#" data-kilit="1">2. Separating into Responsibilities</a></li>
+<li><a href="#" data-kilit="1">3. Removing Repetition</a></li>
+<li><a href="#" data-kilit="1">4. Magic Numbers and Strings</a></li>
+<li><a href="#" data-kilit="1">5. Naming and Comments</a></li>
+<li><a href="#" data-kilit="1">6. Refactoring Safely</a></li>
+<li><a href="#" data-kilit="1">7. Delivery and Handover</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Closing: Final Questions and Terms</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Installation and Versions</a></li>
+<li><a href="#" data-kilit="1">2. Execution Policy and Permissions</a></li>
+<li><a href="#" data-kilit="1">3. Pipeline and Objects</a></li>
+<li><a href="#" data-kilit="1">4. Errors and Output</a></li>
+<li><a href="#" data-kilit="1">5. Performance and Security</a></li>
+<li><a href="#" data-kilit="1">6. Learning Path</a></li>
+<li><a href="#" data-kilit="1">7. Short Glossary of Terms</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Using PowerShell</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../icindekiler.html">Contents</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

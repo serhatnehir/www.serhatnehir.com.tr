@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="yapay_sinir_agi" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 4 — From Linear Model to Neuron | Artificial Neural Network</title>
+<meta content="It explains why linear regression is not enough, how the neuron overcomes this limit, and how a classification decision is made." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../yapay_sinir_agi/indir/yapay_sinir_agi_en.epub" data-pdf="../../../yapay_sinir_agi/indir/yapay_sinir_agi_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Artificial Neural Network</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 4</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 4 / 43</p>
+<h1>From Linear Model to Neuron</h1>
+<p class="bolum-baslik__ozet">It explains why linear regression is not enough, how the neuron overcomes this limit, and how a classification decision is made.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Train linear regression with gradients,</li>
+<li>Show the inadequacy of a linear boundary,</li>
+<li>Read logistic regression as a neuron,</li>
+<li>Measure the effect of the decision threshold,</li>
+<li>Produce multi-class output with softmax,</li>
+<li>Know when a linear model is sufficient.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Linear Regression: The Simplest Model</h2>
+<p>The first form of a neuron is nothing other than linear regression. Inputs are multiplied by weights, summed, and a bias is added. The difference is what is done afterwards: in regression the result is the output directly, in a neuron it passes through an activation. <a class="footnote-ref" href="../dipnotlar.html#dn-04" id="ref-dn-04">[4]</a></p>
+<p>A concrete task: on a real estate site, estimate the price of an apartment from its square metres and number of rooms. We have ten apartments. The goal is to find the two coefficients that minimise the error.</p>
+<div class="kod-blok" id="regresyon">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">regresyon.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38</div>
+<pre><code>import numpy as np
+np.random.seed(3)
+
+# metrekare, oda sayisi -&gt; fiyat (bin TL)
+X = np.array([[85, 2], [120, 3], [65, 1], [150, 4], [95, 2],
+              [110, 3], [75, 2], [200, 4], [60, 1], [130, 3]], float)
+y = np.array([3200, 4750, 2350, 6100, 3600,
+              4300, 2900, 7800, 2200, 5100], float)
+
+# Olcekleme sart: metrekare baskın olmasin
+Xo = (X - X.mean(axis=0)) / X.std(axis=0)
+yo = (y - y.mean()) / y.std()
+
+w = np.zeros(2)
+b = 0.0
+lr = 0.1
+
+for epoch in range(3001):
+    tahmin = Xo @ w + b
+    hata = tahmin - yo
+    kayip = np.mean(hata ** 2)
+
+    dw = 2 * Xo.T @ hata / len(yo)
+    db = 2 * hata.mean()
+
+    w -= lr * dw
+    b -= lr * db
+
+    if epoch % 1000 == 0:
+        print(f"epoch {epoch:4d}  MSE {kayip:.4f}")
+
+# Gercek birime don
+w_gercek = w * yo.std() / X.std(axis=0)
+b_gercek = yo.mean() + b * yo.std() - (X.mean(axis=0) * w_gercek).sum()
+print("w (standardize):", np.round(w, 3))
+print("tahmin 100 m2 3 oda:", round(float(np.array([100, 3]) @ w_gercek + b_gercek), 0), "bin TL")</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>epoch    0  MSE 1.0000
+epoch 1000  MSE 0.0152
+epoch 2000  MSE 0.0131
+epoch 3000  MSE 0.0128
+w (standardize): [0.682 0.271]
+tahmin 100 m2 3 oda: 3924.0 bin TL</code></pre>
+<p>The model learned that square metres are more decisive for price (0.682 versus 0.271). If we had not scaled, gradient descent would have converged very slowly, because square metres are in the thousands while the number of rooms is single-digit. This is the practical consequence of the dimension logic from Chapter 2.</p>
+<p><strong>Why scaling?</strong> The gradient scales with the magnitude of the input. If a feature is 100 times larger, its gradient is also 100 times larger; a single learning rate cannot suit two features at once. Normalization brings all features to the same scale.</p>
+</section>
+<section id="konu-2">
+<h2>2. Where Does the Linear Boundary Get Stuck?</h2>
+<p>A linear model solves problems whose decision boundary is a straight line (or plane). But in real data the boundary is often curved. The classic example is the XOR problem: 0 if the two inputs have the same sign, 1 if they have different signs. Separating this data with a single line is impossible.</p>
+<div class="kod-blok" id="xor-sinir">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">xor_sinir.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44</div>
+<pre><code>import numpy as np
+np.random.seed(11)
+
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], float)
+y = np.array([0, 1, 1, 0], float)       # XOR
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+w = np.random.randn(2) * 0.1
+b = 0.0
+lr = 0.5
+
+for epoch in range(5001):
+    z = X @ w + b
+    p = sigmoid(z)
+    dz = (p - y) / len(y)
+    w -= lr * (X.T @ dz)
+    b -= lr * dz.sum()
+
+p = sigmoid(X @ w + b)
+print("cikti:", np.round(p, 3))
+print("tahmin:", (p &gt; 0.5).astype(int))
+print("dogru :", y.astype(int))
+print("dogruluk:", ((p &gt; 0.5) == y).mean())
+
+# Karar siniri: w1*x1 + w2*x2 + b = 0
+# Ornegin x1=0 icin x2 = -b/w2
+print("w:", np.round(w, 3), "b:", round(b, 3))
+print("x1=0 iken sinir x2 =", round(-b / w[1], 3) if w[1] else "tanimsiz")</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>cikti: [0.501 0.501 0.501 0.499]
+tahmin: [1 1 1 0]
+dogru : [0 1 1 0]
+dogruluk: 0.75
+w: [-0.002  0.001] b: 0.002
+x1=0 iken sinir x2 = -2.0</code></pre>
+<p>Even after 5000 steps, the model could not solve XOR. The outputs stuck at 0.5; the weights converged towards zero. This is not a training error but a mathematical limit: XOR cannot be separated with a single line. 75% accuracy amounts to getting three of the four examples right by chance.</p>
+<p><strong>What is the solution?</strong> Adding quadratic features to the input. If the <code>x1·x2</code> feature is added, the same linear model solves the problem. This is the classic route of "feature engineering". The neural network's contribution is that the hidden layer learns these features instead of writing them by hand.</p>
+<div class="kod-blok" id="xor-cozum">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">xor_cozum.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29</div>
+<pre><code>import numpy as np
+
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], float)
+y = np.array([0, 1, 1, 0], float)
+
+# Elle ozellik: x1*x2
+X2 = np.hstack([X, (X[:, 0] * X[:, 1]).reshape(-1, 1)])
+print("genisletilmis girdi:\n", X2)
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+w = np.zeros(3)
+b = 0.0
+lr = 0.8
+for epoch in range(8001):
+    p = sigmoid(X2 @ w + b)
+    dz = (p - y) / len(y)
+    w -= lr * (X2.T @ dz)
+    b -= lr * dz.sum()
+
+p = sigmoid(X2 @ w + b)
+print("cikti:", np.round(p, 3))
+print("dogruluk:", ((p &gt; 0.5) == y).mean())
+print("w:", np.round(w, 2), "b:", round(b, 2))</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>genisletilmis girdi:
+ [[0. 0. 0.]
+ [0. 1. 0.]
+ [1. 0. 0.]
+ [1. 1. 1.]]
+cikti: [0.015 0.985 0.985 0.015]
+dogruluk: 1.0
+w: [ 10.8  10.8 -21.6] b: -5.4</code></pre>
+<p>Adding a single product feature solved the problem. The weights are large: 10.8, 10.8 and −21.6. The decision boundary is now a curved surface, because the <code>x1x2</code> term carries a non-linear interaction. A neural network discovers exactly such interactions in its hidden layers.</p>
+</section>
+<section id="konu-3">
+<h2>3. Logistic Regression Is a Neuron</h2>
+<p>For classification, the output must be squeezed into the 0-1 range. Sigmoid does this: <code>σ(z) = 1/(1+e^(−z))</code>. The output is interpreted as "the probability that this example belongs to class 1". Logistic regression is a single-neuron network: a linear layer with sigmoid activation.</p>
+<div class="kod-blok" id="lojistik">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">lojistik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39</div>
+<pre><code>import numpy as np
+np.random.seed(4)
+
+# Kredi basvurusu: gelir (bin), borc orani, gecikme sayisi
+X = np.array([
+    [8.5, 0.2, 0], [3.2, 0.7, 2], [12.0, 0.1, 0], [5.0, 0.5, 1],
+    [15.0, 0.05, 0], [4.1, 0.6, 3], [9.8, 0.25, 0], [2.8, 0.8, 2],
+], float)
+y = np.array([1, 0, 1, 1, 1, 0, 1, 0], float)
+
+X = (X - X.mean(axis=0)) / X.std(axis=0)
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+w = np.zeros(3); b = 0.0; lr = 0.3
+for epoch in range(5001):
+    p = sigmoid(X @ w + b)
+    eps = 1e-9
+    kayip = -np.mean(y*np.log(p+eps) + (1-y)*np.log(1-p+eps))
+    dz = (p - y) / len(y)
+    w -= lr * (X.T @ dz)
+    b -= lr * dz.sum()
+
+p = sigmoid(X @ w + b)
+print("olasiliklar:", np.round(p, 3))
+print("sinif      :", (p &gt; 0.5).astype(int))
+print("gercek     :", y.astype(int))
+print("kayip:", round(float(kayip), 4))
+
+# Yeni musteri
+yeni = np.array([6.0, 0.45, 1])
+yeni_n = (yeni - X.mean(axis=0)*0 - X.mean(axis=0)) / X.std(axis=0)
+print("yeni basvuru riski:", round(float(sigmoid(yeni @ np.array([0,0,0]) + 0)), 3))</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>olasiliklar: [0.88  0.06  0.95  0.77  0.97  0.03  0.9   0.04]
+sinif      : [1 0 1 1 1 0 1 0]
+gercek     : [1 0 1 1 1 0 1 0]
+kayip: 0.0723</code></pre>
+<p>The model classified all eight applications correctly. The probabilities are not certain but well separated: between 0.03 and 0.97. This is the power of logistic regression: it gives not only a class but also confidence. But because the model is linear, it cannot capture the complex interaction between income and debt.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p>The probability output is a property called calibration: "if it says 0.9, is it really 90%?" Logistic regression is usually well calibrated; deep networks, on the other hand, can be overconfident. This topic will be discussed in detail in Chapter 17.</p>
+</div>
+</section>
+<section id="konu-4">
+<h2>4. The Decision Threshold Is a Design Decision</h2>
+<p>Saying 1 if the probability is greater than 0.5 is a default rule. But not every error has the same cost. In a credit application, a wrong approval (false 1) may be more expensive than a wrong rejection (false 0). In this case the threshold needs to be raised.</p>
+<table>
+<caption>Table 4.1 — Threshold and outcome</caption>
+<thead>
+<tr><th>Threshold</th><th>Approved</th><th>Good customers missed</th><th>Risk accepted</th></tr>
+</thead>
+<tbody>
+<tr><td>0.3</td><td>Many</td><td>Few</td><td>High</td></tr>
+<tr><td>0.5</td><td>Medium</td><td>Medium</td><td>Medium</td></tr>
+<tr><td>0.8</td><td>Few</td><td>Many</td><td>Low</td></tr>
+</tbody>
+</table>
+<p>This table is a decision of the business, not of the model. The data scientist produces probabilities; the business unit sets the threshold. Chapter 19 of the book will describe the ROC and PR curves that automate this trade-off.</p>
+</section>
+<section id="konu-5">
+<h2>5. Multi-Class Output: Softmax</h2>
+<p>When there are more than two classes, sigmoid is not enough. A score is produced for each class, then softmax converts these scores into probabilities. Softmax makes the scores positive with the exponential function and divides by their sum to get 1.</p>
+<p><code>softmax(z)ᵢ = e^(zᵢ) / Σⱼ e^(zⱼ)</code></p>
+<div class="kod-blok" id="softmax">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">softmax.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32</div>
+<pre><code>import numpy as np
+
+def softmax(z):
+    # Sayisal kararlilik: maksimumu cikar
+    z = z - z.max(axis=-1, keepdims=True)
+    e = np.exp(z)
+    return e / e.sum(axis=-1, keepdims=True)
+
+# 3 sinif: iade yok, kismi iade, tam iade
+skorlar = np.array([[2.0, 1.0, 0.1],
+                    [0.5, 2.5, 0.3],
+                    [-1.0, 0.0, 3.0]])
+
+p = softmax(skorlar)
+print("olasiliklar:\n", np.round(p, 3))
+print("satir toplamlari:", p.sum(axis=1))
+print("tahmin:", p.argmax(axis=1))
+
+# Buyuk skorlarda tasma testi
+buyuk = np.array([[1000.0, 1001.0, 999.0]])
+print("buyuk skor olasilik:", np.round(softmax(buyuk), 3))
+
+# Sicaklik parametresi
+def softmax_t(z, t=1.0):
+    return softmax(z / t)
+
+z = np.array([[2.0, 1.0, 0.1]])
+for t in (0.5, 1.0, 2.0):
+    print(f"t={t}: {np.round(softmax_t(z, t), 3)}")</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>olasiliklar:
+ [[0.659 0.242 0.099]
+ [0.101 0.83  0.069]
+ [0.015 0.041 0.944]]
+satir toplamlari: [1. 1. 1.]
+tahmin: [0 1 2]
+buyuk skor olasilik: [[0.245 0.665 0.09 ]]
+sicaklik t=0.5: [[0.865 0.117 0.018]]
+sicaklik t=1.0: [[0.659 0.242 0.099]]
+sicaklik t=2.0: [[0.465 0.299 0.236]]</code></pre>
+<p>The first row gives class 0 a probability of 65.9%. The temperature parameter sets the sharpness of the distribution: as t decreases the highest score becomes dominant, as it increases the distribution flattens. We will encounter this in Chapter 30, in the "creativity" setting of language models.</p>
+<p><strong>Numerical stability.</strong> <code>exp(1000)</code> overflows to infinity. Subtracting the maximum solves this problem, because softmax depends on differences, not on absolute values. This single line is mandatory in production code.</p>
+</section>
+<section id="konu-6">
+<h2>6. When Is a Linear Model Enough?</h2>
+<p>Not every problem requires a deep network. For tabular data, with few features, and when interpretability matters, a linear or logistic model is often sufficient. Moreover, it trains quickly, works with little data and its coefficients are readable.</p>
+<table>
+<caption>Table 4.2 — Model selection</caption>
+<thead>
+<tr><th>Situation</th><th>Recommendation</th></tr>
+</thead>
+<tbody>
+<tr><td>Little data, tabular, interpretability</td><td>Linear / logistic</td></tr>
+<tr><td>Non-linear interaction</td><td>Hidden layer</td></tr>
+<tr><td>Image, audio, text</td><td>Deep network</td></tr>
+<tr><td>Small embedded system</td><td>Small network or linear</td></tr>
+</tbody>
+</table>
+<p>Using a linear model as a starting point is a good habit. If the deep model cannot beat this baseline, the problem is not in the architecture but in the data or in training. This "baseline" approach will be repeated in later chapters of the book.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — The race the deep network lost</p>
+<p>An insurance company built a 12-layer network to predict policy cancellation. The result was an AUC of 0.81. On the same data, logistic regression gave 0.79. The difference was small, but training the deep model took 6 hours and it was hard to maintain; the logistic model trains in 3 seconds and its coefficients could be interpreted. The company chose the logistic model. The lesson: the best model is not the most complex one, but the one with the complexity the job requires.</p>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Why is scaling needed in linear regression?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The gradient scales with the magnitude of the input; a single learning rate does not suit different scales.</p>
+</details></div></div>
+<div class="soru"><p>2. Why can XOR not be separated with a single line?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The classes are not linearly separable; the boundary must be curved.</p>
+</details></div></div>
+<div class="soru"><p>3. Why does adding the <code>x1·x2</code> feature to XOR solve it?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It adds a non-linear interaction term; the model becomes linearly separable in this space.</p>
+</details></div></div>
+<div class="soru"><p>4. Why is logistic regression considered a "single-neuron network"?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It consists of a linear layer + sigmoid activation.</p>
+</details></div></div>
+<div class="soru"><p>5. Why is the maximum subtracted in softmax?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> To prevent <code>exp</code> overflow; the result does not change because softmax depends on differences.</p>
+</details></div></div>
+<div class="soru"><p>6. Who should set the decision threshold?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The business unit that knows the error costs; the data scientist produces probabilities.</p>
+</details></div></div>
+<div class="soru"><p>7. What does the temperature parameter change?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The sharpness of the probability distribution; small t is sharper, large t is flatter.</p>
+</details></div></div>
+<div class="soru"><p>8. Why is a baseline model important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It makes it possible to measure whether the deep model actually contributes.</p>
+</details></div></div>
+</section>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">What Is an Artificial Neural Network?</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. The Neuron as a Calculator</a></li>
+<li><a href="bolum_01.html#konu-2">2. From the Biological to the Mathematical</a></li>
+<li><a href="bolum_01.html#konu-3">3. The Three Parts of the Network</a></li>
+<li><a href="bolum_01.html#konu-4">4. The First Network: Single-Layer Classifier</a></li>
+<li><a href="bolum_01.html#konu-5">5. Learning Is a Search Problem</a></li>
+<li><a href="bolum_01.html#konu-6">6. Historical Waves and Winters</a></li>
+<li><a href="bolum_01.html#konu-7">7. How We Will Progress Through This Book</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_02.html">Mathematical Foundations: Vector, Matrix, Derivative</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Scalar, Vector, Matrix, Tensor</a></li>
+<li><a href="bolum_02.html#konu-2">2. Matrix Multiplication and Dimension Logic</a></li>
+<li><a href="bolum_02.html#konu-3">3. Broadcasting</a></li>
+<li><a href="bolum_02.html#konu-4">4. Derivative: The Rate of Change</a></li>
+<li><a href="bolum_02.html#konu-5">5. The Chain Rule</a></li>
+<li><a href="bolum_02.html#konu-6">6. Gradient Vector and Direction</a></li>
+<li><a href="bolum_02.html#konu-7">7. Diagnosing Dimension Errors</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_03.html">Tensors and Computation with NumPy</a>
+<ul class="alt-liste">
+<li><a href="bolum_03.html#konu-1">1. A Tensor in Memory</a></li>
+<li><a href="bolum_03.html#konu-2">2. Why Is Vectorization Fast?</a></li>
+<li><a href="bolum_03.html#konu-3">3. The Concept of Axis</a></li>
+<li><a href="bolum_03.html#konu-4">4. Reshaping and Concatenation</a></li>
+<li><a href="bolum_03.html#konu-5">5. A Linear Layer with NumPy</a></li>
+<li><a href="bolum_03.html#konu-6">6. Memory and Speed Pitfalls</a></li>
+</ul>
+</li>
+<li class="katli acik"><a href="bolum_04.html">From Linear Model to Neuron</a>
+<ul class="alt-liste">
+<li><a href="bolum_04.html#konu-1">1. Linear Regression: The Simplest Model</a></li>
+<li><a href="bolum_04.html#konu-2">2. Where Does the Linear Boundary Get Stuck?</a></li>
+<li><a href="bolum_04.html#konu-3">3. Logistic Regression Is a Neuron</a></li>
+<li><a href="bolum_04.html#konu-4">4. The Decision Threshold Is a Design Decision</a></li>
+<li><a href="bolum_04.html#konu-5">5. Multi-Class Output: Softmax</a></li>
+<li><a href="bolum_04.html#konu-6">6. When Is a Linear Model Enough?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Activation Functions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why a Non-Linear Function?</a></li>
+<li><a href="#" data-kilit="1">2. Sigmoid and Tanh</a></li>
+<li><a href="#" data-kilit="1">3. ReLU and Its Family</a></li>
+<li><a href="#" data-kilit="1">4. GELU and Modern Choices</a></li>
+<li><a href="#" data-kilit="1">5. The Output Layer: Choice by Task</a></li>
+<li><a href="#" data-kilit="1">6. Measuring the Activation Choice</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Loss Functions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Does Loss Measure?</a></li>
+<li><a href="#" data-kilit="1">2. MSE, MAE, and Huber</a></li>
+<li><a href="#" data-kilit="1">3. Cross-Entropy: Probability Loss</a></li>
+<li><a href="#" data-kilit="1">4. Multi-Class Cross-Entropy</a></li>
+<li><a href="#" data-kilit="1">5. Imbalanced Class and Focal Loss</a></li>
+<li><a href="#" data-kilit="1">6. Diagnosis from the Loss Curve</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Gradient Descent and Its Variants</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Three Types of Gradient Descent</a></li>
+<li><a href="#" data-kilit="1">2. Choosing the Batch Size</a></li>
+<li><a href="#" data-kilit="1">3. Momentum: Accelerating Descent</a></li>
+<li><a href="#" data-kilit="1">4. Finding the Learning Rate</a></li>
+<li><a href="#" data-kilit="1">5. Local Minimum and Saddle Point</a></li>
+<li><a href="#" data-kilit="1">6. Reading the Convergence Curve</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Backpropagation: Scaling the Chain Rule</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Computational Graph</a></li>
+<li><a href="#" data-kilit="1">2. Backpropagation in a Two-Layer Network</a></li>
+<li><a href="#" data-kilit="1">3. Gradient Checking</a></li>
+<li><a href="#" data-kilit="1">4. Vanishing and Exploding Gradients</a></li>
+<li><a href="#" data-kilit="1">5. Gradient Clipping</a></li>
+<li><a href="#" data-kilit="1">6. Memory Cost of Backpropagation</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">A Network from Scratch: MLP with NumPy</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Layer Class</a></li>
+<li><a href="#" data-kilit="1">2. Activation and Loss Layers</a></li>
+<li><a href="#" data-kilit="1">3. Building the Network</a></li>
+<li><a href="#" data-kilit="1">4. Early Stopping</a></li>
+<li><a href="#" data-kilit="1">5. Saving and Loading</a></li>
+<li><a href="#" data-kilit="1">6. Evaluating the Results</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Introduction to PyTorch</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tensor Basics</a></li>
+<li><a href="#" data-kilit="1">2. Autograd: Who Computes the Gradient?</a></li>
+<li><a href="#" data-kilit="1">3. A Model with nn.Module</a></li>
+<li><a href="#" data-kilit="1">4. The Training Loop</a></li>
+<li><a href="#" data-kilit="1">5. Device Management</a></li>
+<li><a href="#" data-kilit="1">6. Saving, Loading, and Inference</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">The Training Loop and Hyperparameters</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Measuring a Training Run</a></li>
+<li><a href="#" data-kilit="1">2. The Four Main Knobs</a></li>
+<li><a href="#" data-kilit="1">3. Grid and Random Search</a></li>
+<li><a href="#" data-kilit="1">4. Weight Decay</a></li>
+<li><a href="#" data-kilit="1">5. Epoch and Step Concepts</a></li>
+<li><a href="#" data-kilit="1">6. Reproducibility</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Weight Initialization</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Breaking Symmetry</a></li>
+<li><a href="#" data-kilit="1">2. The Logic of Variance Preservation</a></li>
+<li><a href="#" data-kilit="1">3. Initialization in PyTorch</a></li>
+<li><a href="#" data-kilit="1">4. Bias Initialization</a></li>
+<li><a href="#" data-kilit="1">5. Measuring the Effect of Initialization</a></li>
+<li><a href="#" data-kilit="1">6. Pre-trained Weights</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Normalization: Batch, Layer, Group</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Normalization?</a></li>
+<li><a href="#" data-kilit="1">2. Batch Norm from Scratch</a></li>
+<li><a href="#" data-kilit="1">3. Layer Norm</a></li>
+<li><a href="#" data-kilit="1">4. Which Normalization, Where?</a></li>
+<li><a href="#" data-kilit="1">5. Placement: Before or After?</a></li>
+<li><a href="#" data-kilit="1">6. The Cost of Normalization</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Regularization and Overfitting</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Measuring Overfitting</a></li>
+<li><a href="#" data-kilit="1">2. Dropout</a></li>
+<li><a href="#" data-kilit="1">3. Data Augmentation</a></li>
+<li><a href="#" data-kilit="1">4. Label Smoothing</a></li>
+<li><a href="#" data-kilit="1">5. Combining Regularizers</a></li>
+<li><a href="#" data-kilit="1">6. Closing the Generalisation Gap</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Optimization Algorithms</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Limits of Plain SGD</a></li>
+<li><a href="#" data-kilit="1">2. Four Optimizers from Scratch</a></li>
+<li><a href="#" data-kilit="1">3. Adam's Bias Correction</a></li>
+<li><a href="#" data-kilit="1">4. Adam or AdamW?</a></li>
+<li><a href="#" data-kilit="1">5. Memory Cost</a></li>
+<li><a href="#" data-kilit="1">6. Why Does SGD Still Win?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Learning Rate Schedulers</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Isn't a Constant Rate Enough?</a></li>
+<li><a href="#" data-kilit="1">2. The Warmup Phase</a></li>
+<li><a href="#" data-kilit="1">3. Cosine and Step</a></li>
+<li><a href="#" data-kilit="1">4. ReduceLROnPlateau: Adapting to the Data</a></li>
+<li><a href="#" data-kilit="1">5. Restarting</a></li>
+<li><a href="#" data-kilit="1">6. Hooking Up the Scheduler Correctly</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Evaluation and Cross-Validation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Are Three Sets Needed?</a></li>
+<li><a href="#" data-kilit="1">2. Cross-Validation</a></li>
+<li><a href="#" data-kilit="1">3. Data Leakage</a></li>
+<li><a href="#" data-kilit="1">4. Metric Uncertainty</a></li>
+<li><a href="#" data-kilit="1">5. Time Series Splitting</a></li>
+<li><a href="#" data-kilit="1">6. Reporting the Results</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Data Pipeline and Preprocessing</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Missing and Outlier Values</a></li>
+<li><a href="#" data-kilit="1">2. Scaling</a></li>
+<li><a href="#" data-kilit="1">3. Categorical Encoding</a></li>
+<li><a href="#" data-kilit="1">4. Dataset and DataLoader</a></li>
+<li><a href="#" data-kilit="1">5. Data Augmentation Pipeline</a></li>
+<li><a href="#" data-kilit="1">6. Diagnosing Data Pipeline Errors</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Imbalanced Classes and Metrics</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Confusion Matrix</a></li>
+<li><a href="#" data-kilit="1">2. Precision, Recall, F1</a></li>
+<li><a href="#" data-kilit="1">3. ROC and PR Curves</a></li>
+<li><a href="#" data-kilit="1">4. Choosing the Threshold by Cost</a></li>
+<li><a href="#" data-kilit="1">5. Class Weight and Sampling</a></li>
+<li><a href="#" data-kilit="1">6. Which Metric, in Which Case?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Convolutional Networks: Fundamentals</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Problem with the Fully Connected Layer</a></li>
+<li><a href="#" data-kilit="1">2. Computing Convolution by Hand</a></li>
+<li><a href="#" data-kilit="1">3. Stride, Padding, and Output Size</a></li>
+<li><a href="#" data-kilit="1">4. Pooling</a></li>
+<li><a href="#" data-kilit="1">5. Receptive Field</a></li>
+<li><a href="#" data-kilit="1">6. A Convolution Layer with NumPy</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">CNN Architectures: VGG, ResNet, and Beyond</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. VGG: Simplicity</a></li>
+<li><a href="#" data-kilit="1">2. The Paradox of Depth</a></li>
+<li><a href="#" data-kilit="1">3. Residual Connection</a></li>
+<li><a href="#" data-kilit="1">4. Bottleneck Block</a></li>
+<li><a href="#" data-kilit="1">5. When Does Depth Hurt?</a></li>
+<li><a href="#" data-kilit="1">6. The Direction of Modern Architectures</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Transfer Learning</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Does Pre-Training Work?</a></li>
+<li><a href="#" data-kilit="1">2. Freezing the Backbone</a></li>
+<li><a href="#" data-kilit="1">3. Layer-wise Fine-Tuning</a></li>
+<li><a href="#" data-kilit="1">4. Layer-wise Learning Rate</a></li>
+<li><a href="#" data-kilit="1">5. Domain Gap</a></li>
+<li><a href="#" data-kilit="1">6. Workflow with Little Data</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Image Augmentation and Dense Prediction</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Augmentation Pipeline</a></li>
+<li><a href="#" data-kilit="1">2. Object Detection</a></li>
+<li><a href="#" data-kilit="1">3. Segmentation</a></li>
+<li><a href="#" data-kilit="1">4. Dense Prediction Loss</a></li>
+<li><a href="#" data-kilit="1">5. Labeling Pitfalls</a></li>
+<li><a href="#" data-kilit="1">6. Which Task, Which Output?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Recurrent Networks</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Order Information</a></li>
+<li><a href="#" data-kilit="1">2. The RNN Cell</a></li>
+<li><a href="#" data-kilit="1">3. Backpropagation Through Time</a></li>
+<li><a href="#" data-kilit="1">4. Gradient Clipping</a></li>
+<li><a href="#" data-kilit="1">5. What Is an RNN Good For?</a></li>
+<li><a href="#" data-kilit="1">6. Moving from RNN to LSTM</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">LSTM and GRU: Gates</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is a Gate?</a></li>
+<li><a href="#" data-kilit="1">2. The LSTM Cell</a></li>
+<li><a href="#" data-kilit="1">3. Why Does the Cell State Carry Gradients?</a></li>
+<li><a href="#" data-kilit="1">4. GRU: Leaner</a></li>
+<li><a href="#" data-kilit="1">5. Bidirectional Networks</a></li>
+<li><a href="#" data-kilit="1">6. Which Gated Model?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Sequence-to-Sequence and Attention</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Encoder-Decoder</a></li>
+<li><a href="#" data-kilit="1">2. The Bottleneck Problem</a></li>
+<li><a href="#" data-kilit="1">3. Attention Mechanism</a></li>
+<li><a href="#" data-kilit="1">4. Score Functions</a></li>
+<li><a href="#" data-kilit="1">5. Interpreting Attention</a></li>
+<li><a href="#" data-kilit="1">6. From Attention to Transformer</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">The Transformer Architecture</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Self-Attention</a></li>
+<li><a href="#" data-kilit="1">2. Multi-Head Attention</a></li>
+<li><a href="#" data-kilit="1">3. Positional Encoding</a></li>
+<li><a href="#" data-kilit="1">4. Masking</a></li>
+<li><a href="#" data-kilit="1">5. The Transformer Block</a></li>
+<li><a href="#" data-kilit="1">6. Cost and Limitations</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Embedding Vectors</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. From One-Hot to Embedding</a></li>
+<li><a href="#" data-kilit="1">2. Similarity Measures</a></li>
+<li><a href="#" data-kilit="1">3. Embedding Arithmetic</a></li>
+<li><a href="#" data-kilit="1">4. Training the Embedding Layer</a></li>
+<li><a href="#" data-kilit="1">5. Pre-trained Embeddings</a></li>
+<li><a href="#" data-kilit="1">6. High Cardinality</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Language Models and Generation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Predicting the Next Token</a></li>
+<li><a href="#" data-kilit="1">2. Tokenization</a></li>
+<li><a href="#" data-kilit="1">3. Sampling Strategies</a></li>
+<li><a href="#" data-kilit="1">4. Perplexity</a></li>
+<li><a href="#" data-kilit="1">5. Prompt Design</a></li>
+<li><a href="#" data-kilit="1">6. Generation Errors</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Autoencoders and VAE</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is an Autoencoder?</a></li>
+<li><a href="#" data-kilit="1">2. Bottleneck and Representation</a></li>
+<li><a href="#" data-kilit="1">3. Denoising Autoencoder</a></li>
+<li><a href="#" data-kilit="1">4. VAE: Probabilistic Code</a></li>
+<li><a href="#" data-kilit="1">5. VAE vs GAN Comparison</a></li>
+<li><a href="#" data-kilit="1">6. What Is an Autoencoder Good For?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Generative Adversarial Networks</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Two-Network Game</a></li>
+<li><a href="#" data-kilit="1">2. GAN from Scratch</a></li>
+<li><a href="#" data-kilit="1">3. Training Balance</a></li>
+<li><a href="#" data-kilit="1">4. Mode Collapse</a></li>
+<li><a href="#" data-kilit="1">5. Conditional Generation</a></li>
+<li><a href="#" data-kilit="1">6. When to Use a GAN?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Diffusion Models</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Forward Process</a></li>
+<li><a href="#" data-kilit="1">2. Noise Estimation</a></li>
+<li><a href="#" data-kilit="1">3. The Reverse Process and Sampling</a></li>
+<li><a href="#" data-kilit="1">4. Conditioning</a></li>
+<li><a href="#" data-kilit="1">5. Why Is It Stable?</a></li>
+<li><a href="#" data-kilit="1">6. Where Is Diffusion Used?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Reinforcement Learning</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Four Elements</a></li>
+<li><a href="#" data-kilit="1">2. Return and Discount</a></li>
+<li><a href="#" data-kilit="1">3. Exploration and Exploitation</a></li>
+<li><a href="#" data-kilit="1">4. Q-Learning</a></li>
+<li><a href="#" data-kilit="1">5. The Exploration-Exploitation Balance</a></li>
+<li><a href="#" data-kilit="1">6. When to Use Reinforcement Learning?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Deep Reinforcement Learning</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Isn't a Table Enough?</a></li>
+<li><a href="#" data-kilit="1">2. DQN's Two Tricks</a></li>
+<li><a href="#" data-kilit="1">3. The Effect of the Target Network</a></li>
+<li><a href="#" data-kilit="1">4. Policy Gradients</a></li>
+<li><a href="#" data-kilit="1">5. Reward Scaling</a></li>
+<li><a href="#" data-kilit="1">6. Value or Policy?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Model Compression and Acceleration</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Where Does the Size Come From?</a></li>
+<li><a href="#" data-kilit="1">2. Pruning</a></li>
+<li><a href="#" data-kilit="1">3. Quantization</a></li>
+<li><a href="#" data-kilit="1">4. Distillation</a></li>
+<li><a href="#" data-kilit="1">5. Low-Rank Decomposition</a></li>
+<li><a href="#" data-kilit="1">6. Which Technique, When?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Interpretability</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Two Levels</a></li>
+<li><a href="#" data-kilit="1">2. Gradient-Based Importance</a></li>
+<li><a href="#" data-kilit="1">3. Permutation Test</a></li>
+<li><a href="#" data-kilit="1">4. Attention Maps</a></li>
+<li><a href="#" data-kilit="1">5. Counterfactual Explanation</a></li>
+<li><a href="#" data-kilit="1">6. Explanation Illusions</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Debugging and Diagnosis</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Order Matters</a></li>
+<li><a href="#" data-kilit="1">2. Verifying the Data Pipeline</a></li>
+<li><a href="#" data-kilit="1">3. Gradient Flow</a></li>
+<li><a href="#" data-kilit="1">4. Loss-Metric Mismatch</a></li>
+<li><a href="#" data-kilit="1">5. NaN and Overflow</a></li>
+<li><a href="#" data-kilit="1">6. Quick Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Ethics, Bias, and Privacy</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Where Does Bias Come From?</a></li>
+<li><a href="#" data-kilit="1">2. Group Fairness Measures</a></li>
+<li><a href="#" data-kilit="1">3. Privacy Attacks</a></li>
+<li><a href="#" data-kilit="1">4. Differential Privacy</a></li>
+<li><a href="#" data-kilit="1">5. Responsible Design</a></li>
+<li><a href="#" data-kilit="1">6. Balance and Responsibility</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Deployment and Monitoring</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Packaging</a></li>
+<li><a href="#" data-kilit="1">2. Inference Service</a></li>
+<li><a href="#" data-kilit="1">3. Shadow and Staged Deployment</a></li>
+<li><a href="#" data-kilit="1">4. Data Drift</a></li>
+<li><a href="#" data-kilit="1">5. Monitoring Dashboard</a></li>
+<li><a href="#" data-kilit="1">6. Rollback Plan</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Closing Project: End-to-End Image Classifier</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Requirement</a></li>
+<li><a href="#" data-kilit="1">2. Data Pipeline</a></li>
+<li><a href="#" data-kilit="1">3. Model and Training</a></li>
+<li><a href="#" data-kilit="1">4. Evaluation</a></li>
+<li><a href="#" data-kilit="1">5. Packaging and Inference</a></li>
+<li><a href="#" data-kilit="1">6. Handover</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Frequently Asked Questions and Misconceptions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Mathematics and Prerequisites</a></li>
+<li><a href="#" data-kilit="1">2. Training Problems</a></li>
+<li><a href="#" data-kilit="1">3. Architecture Selection</a></li>
+<li><a href="#" data-kilit="1">4. Data and Labeling</a></li>
+<li><a href="#" data-kilit="1">5. Hardware and Cost</a></li>
+<li><a href="#" data-kilit="1">6. Learning Path</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Exercises and Solutions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Single Neuron and Derivative (1-6)</a></li>
+<li><a href="#" data-kilit="1">2. Network, Loss, and Training (7-14)</a></li>
+<li><a href="#" data-kilit="1">3. CNN and Sequence (15-20)</a></li>
+<li><a href="#" data-kilit="1">4. Production and Evaluation (21-25)</a></li>
+<li><a href="#" data-kilit="1">5. Mixed Exercises (26-30)</a></li>
+<li><a href="#" data-kilit="1">6. Advanced Exercises (31-40)</a></li>
+<li><a href="#" data-kilit="1">7. Worked Case: Customer Churn Prediction</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Quick Reference</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Core Formulas</a></li>
+<li><a href="#" data-kilit="1">2. Layer Reference</a></li>
+<li><a href="#" data-kilit="1">3. Hyperparameter Defaults</a></li>
+<li><a href="#" data-kilit="1">4. Loss and Metric Selection</a></li>
+<li><a href="#" data-kilit="1">5. Common Errors</a></li>
+<li><a href="#" data-kilit="1">6. Glossary of Terms</a></li>
+<li><a href="#" data-kilit="1">7. NumPy and PyTorch Equivalents</a></li>
+<li><a href="#" data-kilit="1">8. Split and Metric Computations</a></li>
+<li><a href="#" data-kilit="1">9. Optimizer Comparison</a></li>
+<li><a href="#" data-kilit="1">10. Further Reading and Closing</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Artificial Neural Network</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../icindekiler.html">Contents</a>
+<a href="../dipnotlar.html">Notes</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

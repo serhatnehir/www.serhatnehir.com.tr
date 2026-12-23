@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="powershell_kullanimi" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 4 — The Object Pipeline | Using PowerShell</title>
+<meta content="Explains how objects flow between commands, filtering and transformation patterns, and stream errors." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../powershell_kullanimi/indir/powershell_kullanimi_en.epub" data-pdf="../../../powershell_kullanimi/indir/powershell_kullanimi_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Using PowerShell</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 4</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 4 / 39</p>
+<h1>The Object Pipeline</h1>
+<p class="bolum-baslik__ozet">Explains how objects flow between commands, filtering and transformation patterns, and stream errors.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Explain how the pipeline works at the object level,</li>
+<li>Write filtering patterns correctly with <code>Where-Object</code>,</li>
+<li>Transform objects with <code>ForEach-Object</code>,</li>
+<li>Produce calculated columns with <code>Select-Object</code>,</li>
+<li>Diagnose pipeline errors (loss of <code>$_</code>, array unrolling),</li>
+<li>Make long pipelines readable and testable.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. How the Pipeline Works</h2>
+<p>The pipeline (<code>|</code>) makes the output of one command the input of another. In classic shells this transfer happens through <em>text</em>: the first command prints lines, and the second reads the lines. In PowerShell the transfer happens through <em>objects</em>: the first command produces objects, and the second binds the object to its parameters. <a class="footnote-ref" href="../dipnotlar.html#dn-04" id="ref-dn-04">[4]</a></p>
+<p>Let us make this difference concrete. In a text pipeline:</p>
+<div class="kod-blok" id="metin_boru">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bash</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1</div>
+<pre><code>ps aux <span class="op">|</span> grep nginx <span class="op">|</span> awk <span class="str">'{print $2}'</span></code></pre>
+</div>
+</div>
+<p>Here <code>awk</code> takes the second column. If the number of columns changes with the tool version, the script silently gives the wrong result. The same task in PowerShell:</p>
+<div class="kod-blok" id="nesne_boru">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">nesne.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1</div>
+<pre><code><span class="kw">Get-Process</span> nginx <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>ExpandProperty Id</code></pre>
+</div>
+</div>
+<p>Here <code>Id</code> is a property name. Even if the column order changes, the script works; if the property is removed, it gives an error. A loud error rather than a silent wrong result is the preferred behavior in automation.</p>
+<p>The pipeline works in three stages, and these stages are <strong>concurrent</strong>:</p>
+<ol>
+<li>The left command produces the first object.</li>
+<li>The right command processes that object and emits its output.</li>
+<li>The left command produces the second object; the loop continues.</li>
+</ol>
+<p>This flow differs from the "collect everything first, then process" model. When processing a file with a million lines, the entire content is not loaded into memory; it streams line by line. That is why combining <code>Get-Content</code> with <code>Where-Object</code> does not bloat memory on large files.</p>
+<div class="kod-blok" id="akis">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">akis.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="cm"># 2 GB'lık günlükte hata satırlarını bulur; belleğe tamamını almaz</span>
+<span class="kw">Get-Content</span> .\buyuk.log <span class="op">-</span>ReadCount <span class="num">1000</span> <span class="op">|</span>
+    <span class="kw">Where-Object</span> { <span class="op">$_</span> <span class="op">-match</span> <span class="str">'ERROR|FATAL'</span> } <span class="op">|</span>
+    <span class="kw">Select-Object</span> <span class="op">-</span>Last <span class="num">50</span> <span class="op">|</span>
+    <span class="kw">Set-Content</span> .\hatalar.txt <span class="op">-</span>Encoding utf8</code></pre>
+</div>
+</div>
+<p><code>-ReadCount 1000</code> causes the file to be read in chunks of 1,000 lines. The default value is 1; that is, it reads line by line. Increasing the value reduces disk access but increases memory use. The right value is chosen according to the file size and available memory.</p>
+<table>
+<caption>Table 4.1 — Cost of the pipeline stages</caption>
+<thead>
+<tr><th>Stage</th><th>What does it do?</th><th>Cost</th></tr>
+</thead>
+<tbody>
+<tr><td>Production</td><td>The command creates the object</td><td>Disk/network/CPU</td></tr>
+<tr><td>Transfer</td><td>The object reference passes</td><td>Very low</td></tr>
+<tr><td>Processing</td><td>The right command processes the object</td><td>Script block cost</td></tr>
+</tbody>
+</table>
+</section>
+<section id="konu-2">
+<h2>2. $_, $PSItem, and Automatic Variables</h2>
+<p>In the pipeline, the object currently being processed is accessed through <code>$_</code>. This variable is defined automatically and updated for each object. Starting with PowerShell 3.0, <code>$PSItem</code> is the readable name for the same thing:</p>
+<div class="kod-blok" id="alt_cizgi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">altcizgi.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span>.CPU <span class="op">-gt</span> <span class="num">10</span> }
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$</span>PSItem.CPU <span class="op">-gt</span> <span class="num">10</span> }
+
+<span class="cm"># Aynı anlam; $_ kısa, $PSItem okunur.</span></code></pre>
+</div>
+</div>
+<p><code>$_</code> is valid only inside script blocks (<code>{ }</code>). Using it <em>outside</em> a command gives an undefined variable error. This is the most common mistake made by beginners:</p>
+<div class="kod-blok" id="alt_cizgi_hata">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hata.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="cm"># YANLIŞ — $_ burada boş</span>
+<span class="op">$</span>ad <span class="op">=</span> <span class="op">$_</span>.Name
+
+<span class="cm"># DOĞRU — nesneyi döngü değişkenine alın</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> {
+    <span class="op">$</span>ad <span class="op">=</span> <span class="op">$_</span>.Name
+    <span class="kw">Write-Host</span> <span class="op">$</span>ad
+}</code></pre>
+</div>
+</div>
+<p>There are other automatic variables in the pipeline as well. <code>$input</code> represents all input in the <code>begin/process/end</code> blocks of a function. <code>$MyInvocation</code> carries how the command was invoked. <code>$PSCmdlet</code> provides the cmdlet context in advanced functions. These will be covered in detail in chapter 10.</p>
+<p>One important detail: <code>$_</code> is <em>shadowed</em> in nested script blocks. In a two-level loop, the inner <code>$_</code> hides the outer one:</p>
+<div class="kod-blok" id="golge">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">golge.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="cm"># Her süreç için modüllerini listele</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> {
+    <span class="op">$</span>surec <span class="op">=</span> <span class="op">$_</span>          <span class="cm"># dış nesneyi sakla</span>
+    <span class="op">$</span>surec.Modules <span class="op">|</span> <span class="kw">ForEach-Object</span> {
+        [pscustomobject]@{
+            Surec  <span class="op">=</span> <span class="op">$</span>surec.Name   <span class="cm"># dış değişken</span>
+            Modul  <span class="op">=</span> <span class="op">$_</span>.ModuleName   <span class="cm"># iç nesne</span>
+        }
+    }
+}</code></pre>
+</div>
+</div>
+<p>Without <code>$surec</code>, the <code>$_</code> in the inner block shows only the module; accessing the process name becomes impossible. This pattern is almost always needed in nested pipelines.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>When writing a complex script block, run <code>$_ | Get-Member</code> first. <code>$_</code> expressions written without seeing the object's properties often produce <code>$null</code> and silently return an empty result.</p>
+</div>
+</section>
+<section id="konu-3">
+<h2>3. Where-Object: Filtering</h2>
+<p><code>Where-Object</code> filters the objects in the pipeline according to a condition. There are two syntax forms, and both do the same job.</p>
+<p><strong>Script block form:</strong> The most general form. Any kind of expression can be written.</p>
+<div class="kod-blok" id="where_blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">where1.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span>.WorkingSet64 <span class="op">-gt</span> <span class="num">500MB</span> }
+<span class="kw">Get-ChildItem</span> <span class="op">|</span> <span class="kw">Where-Object</span> {
+    <span class="op">$_</span>.Extension <span class="op">-eq</span> <span class="str">'.log'</span> <span class="op">-and</span> <span class="op">$_</span>.LastWriteTime <span class="op">-lt</span> (<span class="kw">Get-Date</span>).AddDays(<span class="op">-</span><span class="num">30</span>)
+}</code></pre>
+</div>
+</div>
+<p><strong>Simplified form:</strong> Starting with PowerShell 3.0, there is a shorthand for a single comparison:</p>
+<div class="kod-blok" id="where_kisa">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">where2.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> WorkingSet64 <span class="op">-gt</span> <span class="num">500MB</span>
+<span class="kw">Get-Service</span> <span class="op">|</span> <span class="kw">Where-Object</span> Status <span class="op">-eq</span> <span class="str">'Running'</span>
+<span class="kw">Get-ChildItem</span> <span class="op">|</span> <span class="kw">Where-Object</span> Name <span class="op">-like</span> <span class="str">'*.log'</span>
+
+<span class="cm"># İki koşul: virgülle dizi olarak verilir (AND)</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> CPU <span class="op">-gt</span> <span class="num">10</span>, WorkingSet64 <span class="op">-gt</span> <span class="num">200MB</span></code></pre>
+</div>
+</div>
+<p>The shorthand is readable and fast, but it has three limitations. First, only a single operator can be used. Second, complex expressions (function calls, arithmetic) cannot be written. Third, OR logic cannot be built. In these three cases, you return to the script block form.</p>
+<table>
+<caption>Table 4.2 — Where-Object operators</caption>
+<thead>
+<tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td><code>-eq</code> / <code>-ne</code></td><td>Equal / not equal</td><td><code>Status -eq 'Running'</code></td></tr>
+<tr><td><code>-gt</code> / <code>-ge</code></td><td>Greater than / greater than or equal</td><td><code>Length -gt 1MB</code></td></tr>
+<tr><td><code>-lt</code> / <code>-le</code></td><td>Less than / less than or equal</td><td><code>Days -le 7</code></td></tr>
+<tr><td><code>-like</code> / <code>-notlike</code></td><td>Wildcard match</td><td><code>Name -like '*tmp*'</code></td></tr>
+<tr><td><code>-match</code> / <code>-notmatch</code></td><td>Regular expression</td><td><code>Name -match '^log_\d{4}'</code></td></tr>
+<tr><td><code>-in</code> / <code>-notin</code></td><td>Is it in the list</td><td><code>Extension -in '.log','.txt'</code></td></tr>
+<tr><td><code>-contains</code></td><td>Does the collection contain it</td><td><code>@(1,2) -contains 2</code></td></tr>
+</tbody>
+</table>
+<p><code>-eq</code> and <code>-contains</code> are often confused. <code>-eq</code> compares the value on the left with the one on the right; <code>-contains</code>, on the other hand, checks whether the <em>collection</em> on the left contains the value on the right. An example:</p>
+<div class="kod-blok" id="eq_contains">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">karsilastir.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="op">$</span>liste <span class="op">=</span> <span class="str">'elma'</span>,<span class="str">'armut'</span>,<span class="str">'kiraz'</span>
+
+<span class="op">$</span>liste <span class="op">-eq</span> <span class="str">'armut'</span>      <span class="cm"># armut  (eşleşen öğe)</span>
+<span class="op">$</span>liste <span class="op">-contains</span> <span class="str">'armut'</span> <span class="cm"># True</span>
+<span class="str">'armut'</span> <span class="op">-in</span> <span class="op">$</span>liste      <span class="cm"># True  (ters yön)</span></code></pre>
+</div>
+</div>
+<p>Note that here <code>-eq</code> <em>filters</em> when it operates on an array: it returns the matching elements, not a single true/false value. This behavior is sometimes useful and sometimes a trap; the <code>if ($liste -eq 'armut')</code> condition is always true because the array is not empty.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Writing <code>Where-Object { $_.Name -eq "a", "b" }</code>. The comma makes the right side of the comparison an array, and the result is unexpected. If either of two values should match, <code>-in</code> is used: <code>$_.Name -in "a","b"</code>.</p>
+</div>
+</section>
+<section id="konu-4">
+<h2>4. ForEach-Object: Transformation</h2>
+<p><code>Where-Object</code> filters the object, <code>ForEach-Object</code> transforms the object. Together they form the backbone of the pipeline.</p>
+<p>There are three usage forms:</p>
+<p><strong>1. Processing with a script block:</strong></p>
+<div class="kod-blok" id="foreach1">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">foreach1.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span> <span class="kw">ForEach-Object</span> {
+    [pscustomobject]@{
+        Ad    <span class="op">=</span> <span class="op">$_</span>.Name
+        Boyut <span class="op">=</span> [math]::Round(<span class="op">$_</span>.Length <span class="op">/</span> <span class="num">1KB</span>, <span class="num">1</span>)
+    }
+}</code></pre>
+</div>
+</div>
+<p><strong>2. Shortcut with member access:</strong> If only one property is to be selected:</p>
+<div class="kod-blok" id="foreach2">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">foreach2.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> Name
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> CPU
+
+<span class="cm"># Çağrı ile de olur:</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="op">$</span>_.Kill() }</code></pre>
+</div>
+</div>
+<p><strong>3. Parallel execution (PowerShell 7):</strong> In network- or CPU-intensive tasks:</p>
+<div class="kod-blok" id="foreach_paralel">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">paralel.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="op">$</span>sunucular <span class="op">|</span> <span class="kw">ForEach-Object</span> <span class="op">-</span>Parallel {
+    [pscustomobject]@{
+        Sunucu <span class="op">=</span> <span class="op">$_</span>
+        Yanit  <span class="op">=</span> (<span class="kw">Test-Connection</span> <span class="op">-</span>TargetName <span class="op">$_</span> <span class="op">-</span>Count <span class="num">1</span> <span class="op">-</span>Quiet)
+    }
+} <span class="op">-</span>ThrottleLimit <span class="num">8</span></code></pre>
+</div>
+</div>
+<p><code>-Parallel</code> introduces three important limitations. First, each parallel block runs in a separate runspace; it cannot access outer variables directly, and the <code>$using:</code> prefix is required. Second, output order is not preserved. Third, shared state (a counter, a file) requires synchronization.</p>
+<div class="kod-blok" id="using">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">using.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="op">$</span>port <span class="op">=</span> <span class="num">443</span>
+<span class="op">$</span>sunucular <span class="op">|</span> <span class="kw">ForEach-Object</span> <span class="op">-</span>Parallel {
+    <span class="cm"># $port doğrudan görünmez; $using: gerekir</span>
+    <span class="kw">Test-NetConnection</span> <span class="op">-</span>ComputerName <span class="op">$_</span> <span class="op">-</span>Port <span class="op">$using:</span>port
+} <span class="op">-</span>ThrottleLimit <span class="num">16</span></code></pre>
+</div>
+</div>
+<p>The gain from parallel execution is measurable. If connecting to 40 servers sequentially takes 40 seconds, with 16 concurrent connections the time drops to about 3 seconds. But increasing the <code>-ThrottleLimit</code> value is not always good: the target server may impose a connection limit, or the network may saturate. Values between 8 and 16 are balanced in most environments.</p>
+<table>
+<caption>Table 4.3 — ForEach-Object forms</caption>
+<thead>
+<tr><th>Form</th><th>When?</th><th>Limit</th></tr>
+</thead>
+<tbody>
+<tr><td><code>{ }</code> block</td><td>General transformation</td><td>Slowest</td></tr>
+<tr><td><code>-MemberName</code></td><td>Single property selection</td><td>Property only</td></tr>
+<tr><td><code>-Parallel</code></td><td>Network/CPU-intensive tasks</td><td>Separate runspace</td></tr>
+</tbody>
+</table>
+</section>
+<section id="konu-5">
+<h2>5. Select-Object: Selecting, Calculating, Limiting</h2>
+<p><code>Select-Object</code> does three jobs at once: it selects properties, produces calculated columns, and limits the number of results. This trio is the key to making output reportable.</p>
+<p><strong>Property selection:</strong></p>
+<div class="kod-blok" id="select1">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">select1.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> Name, Id, CPU
+<span class="kw">Get-Service</span> <span class="op">|</span> <span class="kw">Select-Object</span> Name, Status, StartType
+
+<span class="cm"># Tüm özellikler (kopya üretir)</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">*</span></code></pre>
+</div>
+</div>
+<p><strong>Calculated column:</strong> The <code>@{Name='...'; Expression={...}}</code> pattern produces a new column. Its shorthand is <code>@{N='...'; E={...}}</code>:</p>
+<div class="kod-blok" id="select2">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">select2.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span> <span class="kw">Select-Object</span> Name,
+    @{N<span class="op">=</span><span class="str">'MB'</span>; E<span class="op">=</span>{[math]::Round(<span class="op">$</span>_.Length <span class="op">/</span> <span class="num">1MB</span>, <span class="num">2</span>)}},
+    @{N<span class="op">=</span><span class="str">'Yaş (gün)'</span>; E<span class="op">=</span>{(<span class="kw">New-TimeSpan</span> <span class="op">-</span>Start <span class="op">$</span>_.LastWriteTime).Days}}</code></pre>
+</div>
+</div>
+<p><strong>Limiting:</strong></p>
+<div class="kod-blok" id="select3">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">select3.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>First <span class="num">5</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>Last <span class="num">5</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>Skip <span class="num">10</span> <span class="op">-</span>First <span class="num">5</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>Unique Department</code></pre>
+</div>
+</div>
+<p>There is an important performance difference between <code>-First</code> and <code>-Last</code>. <code>-First 5</code> <em>stops the pipeline early</em>: once five objects have been produced, the source command is canceled. In a folder with a million files, <code>Get-ChildItem | Select-Object -First 5</code> takes milliseconds, not seconds. <code>-Last 5</code>, on the other hand, must process the entire list.</p>
+<p>Another powerful use is <code>-ExpandProperty</code>. It returns the property's value directly instead of the object:</p>
+<div class="kod-blok" id="expand">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">expand.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>ExpandProperty Name
+<span class="cm"># Düz dizeler döner, tablo değil</span>
+
+<span class="kw">Get-ChildItem</span> <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>ExpandProperty Name <span class="op">|</span>
+    <span class="kw">Where-Object</span> { <span class="op">$_</span> <span class="op">-like</span> <span class="str">'*.ps1'</span> }</code></pre>
+</div>
+</div>
+<p>This gives the same result as <code>ForEach-Object { $_.Name }</code> but is faster. It is preferred when a list of strings is needed.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p><code>Select-Object *</code> produces a <em>copy</em> of the object. This is used to break reference sharing: even if the original object changes, the copy is unaffected. But it has a cost; it should not be used unnecessarily on large collections.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. Sorting, Grouping, Measuring</h2>
+<p>The pipeline's reporting trio: <code>Sort-Object</code>, <code>Group-Object</code>, <code>Measure-Object</code>. These three commands turn a raw list of objects into summary information.</p>
+<p><strong>Sort-Object</strong> sorts by one or more keys:</p>
+<div class="kod-blok" id="sort">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sort.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Sort-Object</span> WorkingSet64 <span class="op">-</span>Descending
+
+<span class="cm"># Çok anahtarlı sıralama</span>
+<span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span>
+    <span class="kw">Sort-Object</span> Extension, @{E<span class="op">=</span>{<span class="op">$</span>_.Length}; Descending<span class="op">=</span><span class="op">$</span>true}
+
+<span class="cm"># Kültüre duyarlı sıralama (Türkçe)</span>
+<span class="kw">Get-ChildItem</span> <span class="op">|</span> <span class="kw">Sort-Object</span> Name <span class="op">-</span>Culture tr-TR</code></pre>
+</div>
+</div>
+<p>The last line is important. The default sort uses binary (ordinal) comparison, and in Turkish <code>ı</code> and <code>i</code> sort to different places. When <code>-Culture tr-TR</code> is given, language rules apply: the letters ç, ğ, ı, ö, ş, ü are sorted according to their place in the alphabet.</p>
+<p><strong>Group-Object</strong> groups by a property and counts:</p>
+<div class="kod-blok" id="group">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">group.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span> <span class="kw">Group-Object</span> Extension <span class="op">|</span>
+    <span class="kw">Sort-Object</span> Count <span class="op">-</span>Descending
+
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Group-Object</span> Company <span class="op">-</span>NoElement <span class="op">|</span>
+    <span class="kw">Select-Object</span> Name, Count</code></pre>
+</div>
+</div>
+<p>The output consists of objects with the properties <code>Count</code>, <code>Name</code>, and <code>Group</code>. <code>Group</code> holds the original objects in the group, so additional calculations can be done on the group:</p>
+<div class="kod-blok" id="group_hesap">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">group2.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span> <span class="kw">Group-Object</span> Extension <span class="op">|</span>
+    <span class="kw">Select-Object</span> Name, Count,
+        @{N<span class="op">=</span><span class="str">'ToplamMB'</span>; E<span class="op">=</span>{
+            [math]::Round((<span class="op">$</span>_.Group <span class="op">|</span> <span class="kw">Measure-Object</span> Length <span class="op">-</span>Sum).Sum <span class="op">/</span> <span class="num">1MB</span>, <span class="num">1</span>)
+        }} <span class="op">|</span>
+    <span class="kw">Sort-Object</span> ToplamMB <span class="op">-</span>Descending</code></pre>
+</div>
+</div>
+<p><strong>Measure-Object</strong> counts and produces statistics:</p>
+<div class="kod-blok" id="measure">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">measure.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>File <span class="op">|</span> <span class="kw">Measure-Object</span> Length <span class="op">-</span>Sum <span class="op">-</span>Average <span class="op">-</span>Maximum <span class="op">-</span>Minimum
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Measure-Object</span> <span class="op">-</span>Property CPU <span class="op">-</span>Sum
+
+<span class="cm"># Satır sayısı</span>
+<span class="kw">Get-Content</span> .\buyuk.log <span class="op">|</span> <span class="kw">Measure-Object</span> <span class="op">-</span>Line <span class="op">-</span>Word <span class="op">-</span>Character</code></pre>
+</div>
+</div>
+<p>The output carries six properties: <code>Count</code>, <code>Average</code>, <code>Sum</code>, <code>Maximum</code>, <code>Minimum</code>, <code>Property</code>. On an empty collection, <code>Count</code> returns zero and the others return empty; scripts need a <code>$null</code> check.</p>
+<table>
+<caption>Table 4.4 — Choosing from the reporting trio</caption>
+<thead>
+<tr><th>Need</th><th>Command</th></tr>
+</thead>
+<tbody>
+<tr><td>Largest/smallest</td><td><code>Sort-Object</code> + <code>Select-Object -First</code></td></tr>
+<tr><td>Count by category</td><td><code>Group-Object</code></td></tr>
+<tr><td>Sum/average</td><td><code>Measure-Object</code></td></tr>
+<tr><td>Unique list</td><td><code>Sort-Object -Unique</code></td></tr>
+</tbody>
+</table>
+</section>
+<section id="konu-7">
+<h2>7. Array Flattening and Collection Pitfalls</h2>
+<p>One of PowerShell's subtlest behaviors is the pipeline's <strong>unrolling</strong> of arrays. When a command returns an array, the pipeline processes it not as a single object but as its elements one by one:</p>
+<div class="kod-blok" id="yassilasma">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yassila.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="op">$</span>dizi <span class="op">=</span> <span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>
+
+<span class="op">$</span>dizi <span class="op">|</span> <span class="kw">Measure-Object</span>
+<span class="cm"># Count: 3   → her öğe ayrı geçti</span>
+
+,<span class="op">$</span>dizi <span class="op">|</span> <span class="kw">Measure-Object</span>
+<span class="cm"># Count: 1   → virgül diziyi tek nesne yaptı</span>
+
+<span class="op">$</span>dizi <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="op">$_</span> }
+<span class="cm"># 1 2 3</span></code></pre>
+</div>
+</div>
+<p>The leading comma is the unary array constructor operator. It is used to say "send the array as a single object." In practice it is needed in two places: passing an array as a parameter and serializing to JSON.</p>
+<p>Unrolling has one more consequence: a single-element result becomes an object, not an array.</p>
+<div class="kod-blok" id="tek_oge">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tek.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="op">$</span>a <span class="op">=</span> <span class="kw">Get-Process</span> <span class="op">-</span>Name pwsh
+<span class="op">$</span>a.GetType().Name      <span class="cm"># Process (dizi değil)</span>
+<span class="op">$</span>a.Count              <span class="cm"># 1 (PowerShell 3+ otomatik ekler)</span>
+
+<span class="cm"># Ama boş sonuçta:</span>
+<span class="op">$</span>b <span class="op">=</span> <span class="kw">Get-Process</span> <span class="op">-</span>Name yok <span class="op">-</span>ErrorAction SilentlyContinue
+<span class="op">$</span>b.Count              <span class="cm"># 0</span>
+<span class="op">$</span>b <span class="op">-eq</span> <span class="op">$</span>null         <span class="cm"># True</span></code></pre>
+</div>
+</div>
+<p>This behavior enables safe counting with <code>$b.Count</code>; this feature, added in PowerShell 3.0, made the old <code>@($b).Count</code> pattern unnecessary. Still, if compatibility with 5.1 is required, the <code>@()</code> wrapper is a safe habit.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Returning an array from a function and using <code>.Count</code> on the caller side. When the function writes <code>return $dizi</code>, the pipeline unrolls the array, and in the single-element case an object is returned. The solution: <code>return ,$dizi</code> (with a comma) or <code>Write-Output -NoEnumerate $dizi</code>.</p>
+</div>
+<p>The second trap is growing an array with <code>+=</code>. In PowerShell arrays are fixed-size; <code>$liste += $yeni</code> creates a <em>new array</em> each time and copies all elements. At 10,000 elements, this takes seconds:</p>
+<div class="kod-blok" id="artı_esit">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">performans.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="cm"># YAVAŞ — her adımda tam kopya</span>
+<span class="op">$</span>liste <span class="op">=</span> @()
+<span class="num">1</span>..<span class="num">10000</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="op">$</span>liste <span class="op">+=</span> <span class="op">$_</span> }
+
+<span class="cm"># HIZLI — ArrayList veya List[T]</span>
+<span class="op">$</span>liste <span class="op">=</span> [System.Collections.Generic.List[int]]::new()
+<span class="num">1</span>..<span class="num">10000</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="op">$</span>liste.Add(<span class="op">$_</span>) }
+
+<span class="cm"># EN HIZLI — boru hattının kendisi toplar</span>
+<span class="op">$</span>liste <span class="op">=</span> <span class="num">1</span>..<span class="num">10000</span> <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="op">$_</span> }</code></pre>
+</div>
+</div>
+<p>The third form is PowerShell's most elegant side: output left to the pipeline is collected automatically. Accumulating manually inside a loop is usually unnecessary.</p>
+</section>
+<section id="konu-8">
+<h2>8. Tee-Object and Seeing Intermediate Results</h2>
+<p>In a long pipeline it is hard to tell where it breaks. <code>Tee-Object</code> (like <code>tee</code> in Unix) splits the flow in two: one copy goes to a file or variable, and the other continues down the pipeline.</p>
+<div class="kod-blok" id="tee">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tee.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">Get-ChildItem</span> <span class="op">-</span>Recurse <span class="op">|</span>
+    <span class="kw">Tee-Object</span> <span class="op">-</span>Variable hepsi <span class="op">|</span>
+    <span class="kw">Where-Object</span> Length <span class="op">-gt</span> <span class="num">1MB</span> <span class="op">|</span>
+    <span class="kw">Tee-Object</span> <span class="op">-</span>FilePath .\buyukler.txt <span class="op">|</span>
+    <span class="kw">Measure-Object</span> Length <span class="op">-</span>Sum
+
+<span class="str">"Toplam dosya : {0}"</span> <span class="op">-f</span> <span class="op">$</span>hepsi.Count</code></pre>
+</div>
+</div>
+<p>This script produces three different views of the same flow: the whole list in a variable, the large files in a file, and the total on the screen. In debugging, <code>Tee-Object -Variable</code> is the most practical tool; you inspect an intermediate result without breaking the pipeline.</p>
+<p>An alternative is the <code>-PipelineVariable</code> common parameter. It does the same job but can be added to any command:</p>
+<div class="kod-blok" id="pipeline_var">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pvar.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="kw">Get-Process</span> <span class="op">|</span>
+    <span class="kw">Where-Object</span> CPU <span class="op">-gt</span> <span class="num">10</span> <span class="op">-</span>PipelineVariable yuklu <span class="op">|</span>
+    <span class="kw">Sort-Object</span> CPU <span class="op">-</span>Descending <span class="op">-</span>PipelineVariable sirali <span class="op">|</span>
+    <span class="kw">Select-Object</span> <span class="op">-</span>First <span class="num">3</span> Name, CPU
+
+<span class="str">"Süzülen: {0}, sıralanan: {1}"</span> <span class="op">-f</span> <span class="op">$</span>yuklu.Count, <span class="op">$</span>sirali.Count</code></pre>
+</div>
+</div>
+<p>Result: 12 filtered, 12 sorted, 3 displayed. These three numbers show how many objects there are at each stage of the pipeline and answer the question "why did it come back empty?" in a single run.</p>
+<table>
+<caption>Table 4.5 — Intermediate result tools</caption>
+<thead>
+<tr><th>Tool</th><th>Use</th><th>Advantage</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Tee-Object -Variable</code></td><td>Copy to a variable</td><td>Does not break the pipeline</td></tr>
+<tr><td><code>-PipelineVariable</code></td><td>Can be added to any command</td><td>Stage-by-stage tracing</td></tr>
+<tr><td><code>Set-PSDebug -Trace 1</code></td><td>Line-by-line tracing</td><td>Most detailed</td></tr>
+<tr><td><code>Out-GridView</code></td><td>Visual inspection</td><td>Quick scanning</td></tr>
+</tbody>
+</table>
+</section>
+<section id="konu-9">
+<h2>9. Writing Long Pipelines Readably</h2>
+<p>When a pipeline exceeds two lines, readability drops. Five rules make long pipelines manageable.</p>
+<p><strong>Rule 1: start a new line after every pipe.</strong> PowerShell continues if a line ends with the pipe character. A line-continuation character (<code>`</code>) is not needed.</p>
+<p><strong>Rule 2: let each line do one job.</strong> Filtering, sorting, and selecting should be on separate lines. Both filtering and calculating on one line makes debugging difficult.</p>
+<p><strong>Rule 3: name the intermediate result.</strong> If an intermediate step is needed in a long chain, use <code>Tee-Object</code> or <code>-PipelineVariable</code>.</p>
+<p><strong>Rule 4: do not keep the script block on one line.</strong> Split complex <code>Where-Object</code> conditions across lines:</p>
+<div class="kod-blok" id="okunur">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">okunur.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">Get-ChildItem</span> C:\Logs <span class="op">-</span>File <span class="op">-</span>Recurse <span class="op">|</span>
+    <span class="kw">Where-Object</span> {
+        <span class="op">$_</span>.Extension <span class="op">-eq</span> <span class="str">'.log'</span> <span class="op">-and</span>
+        <span class="op">$_</span>.Length <span class="op">-gt</span> <span class="num">0</span> <span class="op">-and</span>
+        <span class="op">$_</span>.LastWriteTime <span class="op">-lt</span> (<span class="kw">Get-Date</span>).AddDays(<span class="op">-</span><span class="num">7</span>)
+    } <span class="op">|</span>
+    <span class="kw">Measure-Object</span> Length <span class="op">-</span>Sum</code></pre>
+</div>
+</div>
+<p><strong>Rule 5: make the last step formatting.</strong> <code>Format-Table</code> and <code>Format-List</code> should always be at the end of the chain. When used in the middle, formatting produces formatting objects and subsequent commands behave unexpectedly:</p>
+<div class="kod-blok" id="format_tuzak">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tuzak.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="cm"># YANLIŞ — Format-Table sonrası nesne değil biçim gelir</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Format-Table</span> Name, CPU <span class="op">|</span>
+    <span class="kw">Where-Object</span> CPU <span class="op">-gt</span> <span class="num">10</span>   <span class="cm"># CPU özelliği yok!</span>
+
+<span class="cm"># DOĞRU — süz, sonra biçimlendir</span>
+<span class="kw">Get-Process</span> <span class="op">|</span> <span class="kw">Where-Object</span> CPU <span class="op">-gt</span> <span class="num">10</span> <span class="op">|</span>
+    <span class="kw">Format-Table</span> Name, CPU</code></pre>
+</div>
+</div>
+<p>This mistake is silent: the result comes back empty, with no error. The reason is that <code>Format-Table</code> turns the <code>Process</code> object into formatting objects such as <code>FormatStartData</code>. The subsequent <code>Where-Object</code> looks for <code>CPU</code> on these objects, does not find it, and filters them all out.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Disk report</p>
+<p>At Aras Logistics, the monthly disk report is collected from 80 servers. The first version connected to each server sequentially: 6 minutes. The second version used <code>-Parallel</code>: 40 seconds. In the third version the report became a single pipeline: objects coming from the remote session were filtered directly with <code>Where-Object</code> and grouped by server with <code>Group-Object</code>. The code went from 40 lines to 12, the time dropped to 35 seconds, and readability improved. Most of the gain came not from parallelism but from carrying data as objects.</p>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. Testing the Pipeline</h2>
+<p>After writing a pipeline, the question "does it work correctly?" is answered in three steps.</p>
+<p><strong>Step 1: verify the input.</strong> See what the source command produces:</p>
+<div class="kod-blok" id="adim1">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">adim1.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3</div>
+<pre><code><span class="kw">Get-ChildItem</span> C:\Logs <span class="op">-</span>File <span class="op">|</span> <span class="kw">Measure-Object</span>
+<span class="kw">Get-ChildItem</span> C:\Logs <span class="op">-</span>File <span class="op">|</span> <span class="kw">Select-Object</span> <span class="op">-</span>First <span class="num">1</span> <span class="op">|</span>
+    <span class="kw">Get-Member</span> <span class="op">-</span>MemberType Property</code></pre>
+</div>
+</div>
+<p><strong>Step 2: run each stage separately.</strong> Break the pipeline into pieces and try them in order. If the first stage gives 50 objects and the second gives 0, the problem is there.</p>
+<p><strong>Step 3: test edge cases.</strong> Empty collection, single item, very large collection, item containing <code>$null</code>. These four cases cover most of the errors that arise in production:</p>
+<div class="kod-blok" id="adim3">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sinir.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="cm"># Boş koleksiyon</span>
+@() <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span> } <span class="op">|</span> <span class="kw">Measure-Object</span>   <span class="cm"># Count 0</span>
+
+<span class="cm"># $null öğe</span>
+<span class="op">$</span>liste <span class="op">=</span> <span class="num">1</span>, <span class="op">$</span>null, <span class="num">3</span>
+<span class="op">$</span>liste <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span> <span class="op">-gt</span> <span class="num">2</span> }        <span class="cm"># 3</span>
+<span class="op">$</span>liste <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span> <span class="op">-eq</span> <span class="op">$</span>null }      <span class="cm"># $null</span></code></pre>
+</div>
+</div>
+<p>Seeing <code>$null</code> on the last line is confusing: did the filter find <code>$null</code> or not? Wrapping it with <code>@()</code> and looking at <code>.Count</code> gives the definitive answer.</p>
+<table>
+<caption>Table 4.6 — Pipeline debugging checklist</caption>
+<thead>
+<tr><th>Step</th><th>What to do?</th><th>Tool</th></tr>
+</thead>
+<tbody>
+<tr><td>Input</td><td>How many objects does the source produce?</td><td><code>Measure-Object</code></td></tr>
+<tr><td>Schema</td><td>Which properties exist?</td><td><code>Get-Member</code></td></tr>
+<tr><td>Stage</td><td>On which line does it disappear?</td><td><code>-PipelineVariable</code></td></tr>
+<tr><td>Edge</td><td>Empty/null/single item?</td><td><code>@()</code> + test</td></tr>
+</tbody>
+</table>
+<p>The pipeline is the heart of PowerShell. In the next chapter we move on to how this flow is <em>displayed</em>: <code>Format-Table</code>, <code>Format-List</code>, custom formatting files, and output redirection. After that we enter variables and the type system.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What does <code>$_</code> represent in the pipeline?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The object currently being processed. It is valid only inside script blocks; <code>$PSItem</code> is the readable name for the same thing.</p>
+</details></div></div>
+<div class="soru"><p>2. Why is <code>-First</code> faster than <code>-Last</code>?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> <code>-First</code> stops the pipeline early once it reaches the requested number; <code>-Last</code> has to process the entire collection.</p>
+</details></div></div>
+<div class="soru"><p>3. What is the difference between <code>-eq</code> and <code>-contains</code>?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> <code>-eq</code> compares values (returns matching elements in an array); <code>-contains</code> checks whether a collection contains a value.</p>
+</details></div></div>
+<div class="soru"><p>4. What is array unrolling?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The pipeline processing an array not as a single object but as its elements one by one. To send a single object, a comma is placed at the front: <code>,$dizi</code>.</p>
+</details></div></div>
+<div class="soru"><p>5. Why is <code>$liste += $x</code> slow?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Arrays are fixed-size; each addition creates a new array and copies all elements. <code>List[T]</code> or pipeline collection is faster.</p>
+</details></div></div>
+<div class="soru"><p>6. What happens if <code>Format-Table</code> is used in the middle of a pipeline?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The objects turn into formatting objects; subsequent commands cannot find the original properties, and an empty result is silently returned.</p>
+</details></div></div>
+<div class="soru"><p>7. When using <code>ForEach-Object -Parallel</code>, how is an outer variable accessed?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> With the <code>$using:</code> prefix: <code>$using:port</code>. Otherwise the variable is not visible.</p>
+</details></div></div>
+<div class="soru"><p>8. What are the two ways to see an intermediate result in the pipeline?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> <code>Tee-Object -Variable</code> and the common parameter <code>-PipelineVariable</code>.</p>
+</details></div></div>
+</section>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to PowerShell and the Object Philosophy</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. What Is a Shell, and Where Does It Sit?</a></li>
+<li><a href="bolum_01.html#konu-2">2. From Monad to Today: The Birth of PowerShell</a></li>
+<li><a href="bolum_01.html#konu-3">3. The Object Philosophy: Objects, Not Text</a></li>
+<li><a href="bolum_01.html#konu-4">4. First Commands and the Anatomy of the Console</a></li>
+<li><a href="bolum_01.html#konu-5">5. The First Real Task: Cleaning Up a Folder</a></li>
+<li><a href="bolum_01.html#konu-6">6. Five Habits for the First Day</a></li>
+<li><a href="bolum_01.html#konu-7">7. Verb-Noun Naming and Parameter Binding</a></li>
+<li><a href="bolum_01.html#konu-8">8. Using PowerShell in the Right Place</a></li>
+<li><a href="bolum_01.html#konu-9">9. Profile, History, and Session Persistence</a></li>
+<li><a href="bolum_01.html#konu-10">10. Roadmap and Resources</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_02.html">Installation, Versions, and the First Session</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Which Version Should I Choose?</a></li>
+<li><a href="bolum_02.html#konu-2">2. Installing on Windows</a></li>
+<li><a href="bolum_02.html#konu-3">3. Installing on Linux and macOS</a></li>
+<li><a href="bolum_02.html#konu-4">4. Side-by-Side Installation and Choosing the Right File</a></li>
+<li><a href="bolum_02.html#konu-5">5. Six Settings to Make in the First Session</a></li>
+<li><a href="bolum_02.html#konu-6">6. Working Environment: Terminal, VS Code, and ISE</a></li>
+<li><a href="bolum_02.html#konu-7">7. Enterprise Installation and Version Policy</a></li>
+<li><a href="bolum_02.html#konu-8">8. First Five Commands After Installation</a></li>
+<li><a href="bolum_02.html#konu-9">9. Containers and Cloud Shells</a></li>
+<li><a href="bolum_02.html#konu-10">10. Troubleshooting Installation Problems</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_03.html">Cmdlet Anatomy and the Help System</a>
+<ul class="alt-liste">
+<li><a href="bolum_03.html#konu-1">1. The Anatomy of a Cmdlet</a></li>
+<li><a href="bolum_03.html#konu-2">2. Parameter Types and Binding Rules</a></li>
+<li><a href="bolum_03.html#konu-3">3. Reading Get-Help Output</a></li>
+<li><a href="bolum_03.html#konu-4">4. Conceptual Help: about_ Topics</a></li>
+<li><a href="bolum_03.html#konu-5">5. Discovery: Searching with Get-Command</a></li>
+<li><a href="bolum_03.html#konu-6">6. Aliases: Convenience and Pitfalls</a></li>
+<li><a href="bolum_03.html#konu-7">7. Common Parameters</a></li>
+<li><a href="bolum_03.html#konu-8">8. Writing Your Own Help</a></li>
+<li><a href="bolum_03.html#konu-9">9. Parameter Validation and Error Messages</a></li>
+<li><a href="bolum_03.html#konu-10">10. Command Invocation Forms and Pitfalls</a></li>
+</ul>
+</li>
+<li class="katli acik"><a href="bolum_04.html">The Object Pipeline</a>
+<ul class="alt-liste">
+<li><a href="bolum_04.html#konu-1">1. How the Pipeline Works</a></li>
+<li><a href="bolum_04.html#konu-2">2. $_, $PSItem, and Automatic Variables</a></li>
+<li><a href="bolum_04.html#konu-3">3. Where-Object: Filtering</a></li>
+<li><a href="bolum_04.html#konu-4">4. ForEach-Object: Transformation</a></li>
+<li><a href="bolum_04.html#konu-5">5. Select-Object: Selecting, Calculating, Limiting</a></li>
+<li><a href="bolum_04.html#konu-6">6. Sorting, Grouping, Measuring</a></li>
+<li><a href="bolum_04.html#konu-7">7. Array Flattening and Collection Pitfalls</a></li>
+<li><a href="bolum_04.html#konu-8">8. Tee-Object and Seeing Intermediate Results</a></li>
+<li><a href="bolum_04.html#konu-9">9. Writing Long Pipelines Readably</a></li>
+<li><a href="bolum_04.html#konu-10">10. Testing the Pipeline</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Output Formatting and Display</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Where the Object Ends and Formatting Begins</a></li>
+<li><a href="#" data-kilit="1">2. Format-Table: Default and Most Common</a></li>
+<li><a href="#" data-kilit="1">3. Format-List and Format-Wide</a></li>
+<li><a href="#" data-kilit="1">4. Calculated Columns and Formatting Tips</a></li>
+<li><a href="#" data-kilit="1">5. Format Files: Permanent Appearance</a></li>
+<li><a href="#" data-kilit="1">6. File Output: Which Format, When?</a></li>
+<li><a href="#" data-kilit="1">7. Streams: Six Channels</a></li>
+<li><a href="#" data-kilit="1">8. Out-* Commands and Redirection</a></li>
+<li><a href="#" data-kilit="1">9. Console Width and Turkish Characters</a></li>
+<li><a href="#" data-kilit="1">10. A Real Report: End to End</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Variables, Types, and Scope</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is a Variable, and How Is It Declared?</a></li>
+<li><a href="#" data-kilit="1">2. Type Constraints and Type Conversion</a></li>
+<li><a href="#" data-kilit="1">3. Scope: Where Does a Variable Live?</a></li>
+<li><a href="#" data-kilit="1">4. Automatic Variables</a></li>
+<li><a href="#" data-kilit="1">5. Constants and Read-Only Variables</a></li>
+<li><a href="#" data-kilit="1">6. Environment Variables</a></li>
+<li><a href="#" data-kilit="1">7. Inspecting and Cleaning Up Variables</a></li>
+<li><a href="#" data-kilit="1">8. Patterns for Working with Variables</a></li>
+<li><a href="#" data-kilit="1">9. Strict Mode and Variable Safety</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Arrays, Collections, and Hash Tables</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Four Ways to Create an Array</a></li>
+<li><a href="#" data-kilit="1">2. Indexing and Slicing</a></li>
+<li><a href="#" data-kilit="1">3. Array Operations: Adding, Removing, Searching</a></li>
+<li><a href="#" data-kilit="1">4. Hash Tables: Key-Value Structure</a></li>
+<li><a href="#" data-kilit="1">5. Hash Table Patterns</a></li>
+<li><a href="#" data-kilit="1">6. PSCustomObject: Structured Records</a></li>
+<li><a href="#" data-kilit="1">7. Nested Structures and Depth</a></li>
+<li><a href="#" data-kilit="1">8. Performance: Which Collection, When?</a></li>
+<li><a href="#" data-kilit="1">9. Real Case: Group Report from CSV</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Operators and Expression Evaluation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Arithmetic Operators and Number Pitfalls</a></li>
+<li><a href="#" data-kilit="1">2. Comparison Operators</a></li>
+<li><a href="#" data-kilit="1">3. Logical Operators and Short-Circuiting</a></li>
+<li><a href="#" data-kilit="1">4. Precedence and Parentheses</a></li>
+<li><a href="#" data-kilit="1">5. Null Coalescing and Chaining</a></li>
+<li><a href="#" data-kilit="1">6. Wildcard and Regular Expression Operators</a></li>
+<li><a href="#" data-kilit="1">7. Assignment Operators and Compound Assignment</a></li>
+<li><a href="#" data-kilit="1">8. Operators in Type Conversion</a></li>
+<li><a href="#" data-kilit="1">9. Real Case: Input Validation</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Decision Structures and Loops</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. if / elseif / else</a></li>
+<li><a href="#" data-kilit="1">2. switch: Multi-Branch Selection</a></li>
+<li><a href="#" data-kilit="1">3. The foreach Loop</a></li>
+<li><a href="#" data-kilit="1">4. for, while, and do Loops</a></li>
+<li><a href="#" data-kilit="1">5. break, continue, return</a></li>
+<li><a href="#" data-kilit="1">6. Labeled Loops</a></li>
+<li><a href="#" data-kilit="1">7. Loop Pitfalls</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Batch Processing Engine</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Functions and Parameters</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. A Simple Function</a></li>
+<li><a href="#" data-kilit="1">2. Parameters</a></li>
+<li><a href="#" data-kilit="1">3. Parameter Validation</a></li>
+<li><a href="#" data-kilit="1">4. Advanced Function: CmdletBinding</a></li>
+<li><a href="#" data-kilit="1">5. Pipeline Input</a></li>
+<li><a href="#" data-kilit="1">6. Return Value and Output Management</a></li>
+<li><a href="#" data-kilit="1">7. Function Scope and Dot Sourcing</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Reusable Backup Function</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Error Handling and Logging</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Two Kinds of Error</a></li>
+<li><a href="#" data-kilit="1">2. try / catch / finally</a></li>
+<li><a href="#" data-kilit="1">3. $_ and the Error Object</a></li>
+<li><a href="#" data-kilit="1">4. throw, trap, and Raising Errors</a></li>
+<li><a href="#" data-kilit="1">5. The Retry Pattern</a></li>
+<li><a href="#" data-kilit="1">6. Structured Logging</a></li>
+<li><a href="#" data-kilit="1">7. Error Policy: Stop or Continue?</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Resilient Batch Script</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">File System and Providers</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Provider and Drive</a></li>
+<li><a href="#" data-kilit="1">2. Path Operations</a></li>
+<li><a href="#" data-kilit="1">3. File and Folder Operations</a></li>
+<li><a href="#" data-kilit="1">4. File Attributes and Timestamps</a></li>
+<li><a href="#" data-kilit="1">5. ACL: Reading and Copying Permissions</a></li>
+<li><a href="#" data-kilit="1">6. The Long Path Problem</a></li>
+<li><a href="#" data-kilit="1">7. Inventory in Large Folders</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Archive Engine</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Text Processing and Regular Expressions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. String Methods and Cmdlets</a></li>
+<li><a href="#" data-kilit="1">2. Splitting and Joining</a></li>
+<li><a href="#" data-kilit="1">3. Regular Expression Basics</a></li>
+<li><a href="#" data-kilit="1">4. Text Transformation with -replace</a></li>
+<li><a href="#" data-kilit="1">5. The Turkish Character Trap</a></li>
+<li><a href="#" data-kilit="1">6. Line-by-Line File Processing</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Log Parser</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Data Processing with JSON, XML, and CSV</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. CSV: The Difficult Format That Looks Simple</a></li>
+<li><a href="#" data-kilit="1">2. JSON: Preserving Structure</a></li>
+<li><a href="#" data-kilit="1">3. XML: Querying with XPath</a></li>
+<li><a href="#" data-kilit="1">4. Conversion Between Formats</a></li>
+<li><a href="#" data-kilit="1">5. Streaming Large Files</a></li>
+<li><a href="#" data-kilit="1">6. Data Validation</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Report from an API</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Process, Service, and CIM Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Processes</a></li>
+<li><a href="#" data-kilit="1">2. Windows Services</a></li>
+<li><a href="#" data-kilit="1">3. WMI and CIM: What Is the Difference?</a></li>
+<li><a href="#" data-kilit="1">4. Hardware Inventory</a></li>
+<li><a href="#" data-kilit="1">5. Event Log</a></li>
+<li><a href="#" data-kilit="1">6. Remote System Management</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Server Health Report</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">The Registry and Configuration</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Registry Drives</a></li>
+<li><a href="#" data-kilit="1">2. Safe Writing: Back Up First</a></li>
+<li><a href="#" data-kilit="1">3. Installed Software List</a></li>
+<li><a href="#" data-kilit="1">4. Configuration Files</a></li>
+<li><a href="#" data-kilit="1">5. Reversible Change</a></li>
+<li><a href="#" data-kilit="1">6. Group Policy and Policy Keys</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Settings Deployment</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">PowerShell Remoting</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Remoting, and Why Is It Needed?</a></li>
+<li><a href="#" data-kilit="1">2. Setting Up WinRM</a></li>
+<li><a href="#" data-kilit="1">3. Invoke-Command</a></li>
+<li><a href="#" data-kilit="1">4. Variables: $using and Parameters</a></li>
+<li><a href="#" data-kilit="1">5. Persistent Sessions (PSSession)</a></li>
+<li><a href="#" data-kilit="1">6. Authentication and the Double-Hop</a></li>
+<li><a href="#" data-kilit="1">7. The Serialization Boundary</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Fleet Report</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Modules and Package Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. From Function to Module</a></li>
+<li><a href="#" data-kilit="1">2. The Manifest: A Module's ID Card</a></li>
+<li><a href="#" data-kilit="1">3. Folder Structure and Loading Rules</a></li>
+<li><a href="#" data-kilit="1">4. Multi-File Module Layout</a></li>
+<li><a href="#" data-kilit="1">5. Installing from the Gallery</a></li>
+<li><a href="#" data-kilit="1">6. Internal Repository: Enterprise Module Source</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Module Development Cycle</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Security: Execution Policy, Signing, and Encryption</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Execution Policy: What It Does and Doesn't Do</a></li>
+<li><a href="#" data-kilit="1">2. Script Signing</a></li>
+<li><a href="#" data-kilit="1">3. Storing Credentials</a></li>
+<li><a href="#" data-kilit="1">4. Restricted Language Mode</a></li>
+<li><a href="#" data-kilit="1">5. Auditing and Logging</a></li>
+<li><a href="#" data-kilit="1">6. Dangerous Patterns</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Script Security Policy</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">JEA: Administration Without Full Privileges</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Problem: All or Nothing</a></li>
+<li><a href="#" data-kilit="1">2. The Role Capability File</a></li>
+<li><a href="#" data-kilit="1">3. Session Configuration</a></li>
+<li><a href="#" data-kilit="1">4. Virtual Account and Role Groups</a></li>
+<li><a href="#" data-kilit="1">5. Testing the JEA Session</a></li>
+<li><a href="#" data-kilit="1">6. Common JEA Errors and a Case</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Testing with Pester</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Test?</a></li>
+<li><a href="#" data-kilit="1">2. The First Test: Describe and It</a></li>
+<li><a href="#" data-kilit="1">3. Should Validators</a></li>
+<li><a href="#" data-kilit="1">4. Mocking</a></li>
+<li><a href="#" data-kilit="1">5. Data-Driven Tests</a></li>
+<li><a href="#" data-kilit="1">6. Code Coverage and CI</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Design Born from Testing</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Performance and Optimization</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Measure First, Then Change</a></li>
+<li><a href="#" data-kilit="1">2. Seven Improvements</a></li>
+<li><a href="#" data-kilit="1">3. Memory Measurement</a></li>
+<li><a href="#" data-kilit="1">4. Profiler: Where Is It Slow?</a></li>
+<li><a href="#" data-kilit="1">5. Disk and Network Cost</a></li>
+<li><a href="#" data-kilit="1">6. The Premature Optimization Trap</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: From 40 Minutes to 40 Seconds</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Cloud Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Is Cloud Shell Different?</a></li>
+<li><a href="#" data-kilit="1">2. Setup and Authentication</a></li>
+<li><a href="#" data-kilit="1">3. Resource Groups and Virtual Machines</a></li>
+<li><a href="#" data-kilit="1">4. Tag Strategy and Cost</a></li>
+<li><a href="#" data-kilit="1">5. Microsoft Graph: Identity and M365</a></li>
+<li><a href="#" data-kilit="1">6. Destructive Cloud Operations</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Cost Leak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Directory Service and User Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The AD Module and First Queries</a></li>
+<li><a href="#" data-kilit="1">2. LDAP Filters</a></li>
+<li><a href="#" data-kilit="1">3. Bulk User Operations</a></li>
+<li><a href="#" data-kilit="1">4. Group Membership Report</a></li>
+<li><a href="#" data-kilit="1">5. Local Users and Orphaned Accounts</a></li>
+<li><a href="#" data-kilit="1">6. Real Case: Departed Employee Audit</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Scheduled Tasks and Automation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Task Scheduler?</a></li>
+<li><a href="#" data-kilit="1">2. Creating a Task</a></li>
+<li><a href="#" data-kilit="1">3. Choosing an Identity</a></li>
+<li><a href="#" data-kilit="1">4. Diagnosis: Why Isn't the Task Running?</a></li>
+<li><a href="#" data-kilit="1">5. Task Inventory</a></li>
+<li><a href="#" data-kilit="1">6. Real Case: The Silent Task</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Debugging</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Three Classes of Bugs</a></li>
+<li><a href="#" data-kilit="1">2. Breakpoints</a></li>
+<li><a href="#" data-kilit="1">3. Variable Watching</a></li>
+<li><a href="#" data-kilit="1">4. The Silent Empty Result</a></li>
+<li><a href="#" data-kilit="1">5. Call Stack and a Step-by-Step Case</a></li>
+<li><a href="#" data-kilit="1">6. Debugging Habits</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Code Quality and Static Analysis</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Static Analysis?</a></li>
+<li><a href="#" data-kilit="1">2. Rule Categories</a></li>
+<li><a href="#" data-kilit="1">3. An Enterprise Rule Set</a></li>
+<li><a href="#" data-kilit="1">4. Formatting and Readability</a></li>
+<li><a href="#" data-kilit="1">5. Seven Signs in Code Review</a></li>
+<li><a href="#" data-kilit="1">6. Connecting to the CI Pipeline</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Frequently Asked Questions and Misconceptions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Version and Installation</a></li>
+<li><a href="#" data-kilit="1">2. Execution Policy and Security</a></li>
+<li><a href="#" data-kilit="1">3. Pipeline and Variables</a></li>
+<li><a href="#" data-kilit="1">4. Output and Formatting</a></li>
+<li><a href="#" data-kilit="1">5. Remote Management and Automation</a></li>
+<li><a href="#" data-kilit="1">6. Common Misconceptions</a></li>
+<li><a href="#" data-kilit="1">7. Learning Path</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Quick Reference</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Discovery and Help</a></li>
+<li><a href="#" data-kilit="1">2. Pipeline and Formatting</a></li>
+<li><a href="#" data-kilit="1">3. Files and System</a></li>
+<li><a href="#" data-kilit="1">4. Operators</a></li>
+<li><a href="#" data-kilit="1">5. Syntax Patterns</a></li>
+<li><a href="#" data-kilit="1">6. Exit Codes and Error Categories</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Closing Project: End-to-End Automation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Requirements: What Is Being Asked For?</a></li>
+<li><a href="#" data-kilit="1">2. Module Structure</a></li>
+<li><a href="#" data-kilit="1">3. Collection Function</a></li>
+<li><a href="#" data-kilit="1">4. Report and Email</a></li>
+<li><a href="#" data-kilit="1">5. Test and CI</a></li>
+<li><a href="#" data-kilit="1">6. Deployment and Rollback</a></li>
+<li><a href="#" data-kilit="1">7. Monitoring and Maintenance</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows PowerShell 5.1 vs. 7 Comparison</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Key Differences</a></li>
+<li><a href="#" data-kilit="1">2. Features Only in 7</a></li>
+<li><a href="#" data-kilit="1">3. Things That Work Only in 5.1</a></li>
+<li><a href="#" data-kilit="1">4. Behavioral Differences</a></li>
+<li><a href="#" data-kilit="1">5. Writing Compatible Code</a></li>
+<li><a href="#" data-kilit="1">6. Migration Plan</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Keyboard Shortcuts and Daily Tips</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Text Editing Shortcuts</a></li>
+<li><a href="#" data-kilit="1">2. History and Completion</a></li>
+<li><a href="#" data-kilit="1">3. PSReadLine Settings</a></li>
+<li><a href="#" data-kilit="1">4. Windows Terminal</a></li>
+<li><a href="#" data-kilit="1">5. Ten Habits</a></li>
+<li><a href="#" data-kilit="1">6. Console Settings</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Exercises and Solutions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Basic Commands (1-8)</a></li>
+<li><a href="#" data-kilit="1">2. Variables, Loops, Functions (9-16)</a></li>
+<li><a href="#" data-kilit="1">3. Errors, Files, Formatting (17-23)</a></li>
+<li><a href="#" data-kilit="1">4. Automation and Security (24-30)</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows Update and Software Deployment</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Update Sources</a></li>
+<li><a href="#" data-kilit="1">2. Querying Patches</a></li>
+<li><a href="#" data-kilit="1">3. Bulk Installation</a></li>
+<li><a href="#" data-kilit="1">4. Restart Management</a></li>
+<li><a href="#" data-kilit="1">5. Software Installation: MSI and Silent Switches</a></li>
+<li><a href="#" data-kilit="1">6. winget and MSIX</a></li>
+<li><a href="#" data-kilit="1">7. Inventory: What Is Installed?</a></li>
+<li><a href="#" data-kilit="1">8. Rollback and Evidence</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">REST API and Web Services</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The First Request</a></li>
+<li><a href="#" data-kilit="1">2. Authentication</a></li>
+<li><a href="#" data-kilit="1">3. Query Parameters and Body</a></li>
+<li><a href="#" data-kilit="1">4. Pagination</a></li>
+<li><a href="#" data-kilit="1">5. Error Handling</a></li>
+<li><a href="#" data-kilit="1">6. Sending Forms and Files</a></li>
+<li><a href="#" data-kilit="1">7. Caching Results</a></li>
+<li><a href="#" data-kilit="1">8. A Real Flow: Sending Inventory to the Center</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Logging, Auditing, and Compliance</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Log Levels</a></li>
+<li><a href="#" data-kilit="1">2. Structured Logs</a></li>
+<li><a href="#" data-kilit="1">3. Writing to the Event Log</a></li>
+<li><a href="#" data-kilit="1">4. Audit Policies</a></li>
+<li><a href="#" data-kilit="1">5. Script Block Logging</a></li>
+<li><a href="#" data-kilit="1">6. Log Rotation and Retention</a></li>
+<li><a href="#" data-kilit="1">7. Audit Trail and Compliance</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Bottleneck Analysis and Measurement</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Before Measuring</a></li>
+<li><a href="#" data-kilit="1">2. The Cost of the Pipeline</a></li>
+<li><a href="#" data-kilit="1">3. Seven Common Causes of Slowness</a></li>
+<li><a href="#" data-kilit="1">4. Memory and Streaming</a></li>
+<li><a href="#" data-kilit="1">5. Parallelism</a></li>
+<li><a href="#" data-kilit="1">6. Seeing External Factors with Counters</a></li>
+<li><a href="#" data-kilit="1">7. Measuring the Return on Optimization</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Code Review and Refactoring</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Does Review Look At?</a></li>
+<li><a href="#" data-kilit="1">2. Separating into Responsibilities</a></li>
+<li><a href="#" data-kilit="1">3. Removing Repetition</a></li>
+<li><a href="#" data-kilit="1">4. Magic Numbers and Strings</a></li>
+<li><a href="#" data-kilit="1">5. Naming and Comments</a></li>
+<li><a href="#" data-kilit="1">6. Refactoring Safely</a></li>
+<li><a href="#" data-kilit="1">7. Delivery and Handover</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Closing: Final Questions and Terms</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Installation and Versions</a></li>
+<li><a href="#" data-kilit="1">2. Execution Policy and Permissions</a></li>
+<li><a href="#" data-kilit="1">3. Pipeline and Objects</a></li>
+<li><a href="#" data-kilit="1">4. Errors and Output</a></li>
+<li><a href="#" data-kilit="1">5. Performance and Security</a></li>
+<li><a href="#" data-kilit="1">6. Learning Path</a></li>
+<li><a href="#" data-kilit="1">7. Short Glossary of Terms</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Using PowerShell</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../icindekiler.html">Contents</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

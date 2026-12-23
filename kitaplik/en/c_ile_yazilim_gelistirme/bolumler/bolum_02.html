@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="c_ile_yazilim_gelistirme" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Development Environment and Project Structure | Software Development with C#</title>
+<meta content="We examine working with Visual Studio and the .NET CLI, the solution/project structure, csproj settings and debugging." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../c_ile_yazilim_gelistirme/indir/c_ile_yazilim_gelistirme_en.epub" data-pdf="../../../c_ile_yazilim_gelistirme/indir/c_ile_yazilim_gelistirme_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Software Development with C#</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>Development Environment and Project Structure</h1>
+<p class="bolum-baslik__ozet">We examine working with Visual Studio and the .NET CLI, the solution/project structure, csproj settings and debugging.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Will be able to recognize the Visual Studio panels and their functions,</li>
+<li>Will be able to create projects and solutions with the .NET CLI,</li>
+<li>Will be able to set up a layered solution structure,</li>
+<li>Will be able to configure the basic settings in the csproj file,</li>
+<li>Will be able to use namespaces and using directives correctly,</li>
+<li>Will be able to debug with breakpoints and stepping.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Visual Studio Interface</h2>
+<p>A development environment is not just a window in which you write code. When compilation, debugging, testing and version control are brought under the same roof, the feedback loop gets shorter. <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img alt="UI mockup showing the on-screen layout of Visual Studio panels." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> The Visual Studio workspace: Solution Explorer, code editor, Properties and Error List panels. Each panel works in the same project context.</figcaption>
+</figure>
+<h3>Main panels</h3>
+<p><strong>Solution Explorer</strong> shows projects and files in a tree structure; adding files, managing references and building are done here. The <strong>code editor</strong> works with syntax highlighting, IntelliSense and inline suggestions. The <strong>Error List</strong> gathers compiler errors, warnings and static analysis findings in one place. The <strong>Properties</strong> window shows the configuration of the selected item.</p>
+<h3>IntelliSense and Roslyn</h3>
+<p>Completion in Visual Studio is based on Roslyn's semantic model. That is, it does not work by text matching alone but with type information: it suggests valid members, flags arguments of the wrong type and offers quick fixes.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>The <kbd>Ctrl</kbd> + <kbd>.</kbd> shortcut opens the possible fixes at the cursor position. It is the fastest way to add a missing <code>using</code> or rename a variable.</p>
+</div>
+</section>
+<section id="konu-2">
+<h2>2. Working with the .NET CLI</h2>
+<p>Visual Studio is a powerful tool, but it is not available in every environment. The .NET CLI lets you create, build and publish projects with the same commands on all platforms. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">cli.ps1</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code><span class="com"># Surum bilgisi</span>
+dotnet --info
+
+<span class="com"># Yeni proje ve cozum</span>
+dotnet <span class="kontrol">new</span> sln -n Sevkiyat
+dotnet <span class="kontrol">new</span> classlib -n Sevkiyat.Core -o src/Sevkiyat.Core
+dotnet <span class="kontrol">new</span> console  -n Sevkiyat.App  -o src/Sevkiyat.App
+dotnet sln Sevkiyat.sln add src/Sevkiyat.Core src/Sevkiyat.App
+
+<span class="com"># Referans ekleme</span>
+dotnet add src/Sevkiyat.App reference src/Sevkiyat.Core
+
+<span class="com"># Derleme ve calistirma</span>
+dotnet build
+dotnet run --project src/Sevkiyat.App
+
+<span class="com"># Test ve yayinlama</span>
+dotnet test
+dotnet publish src/Sevkiyat.App -c Release -o <span class="kw">out</span></code></pre>
+</div>
+</div>
+<h3>Why the CLI?</h3>
+<p>CI/CD pipelines, Docker images and remote servers have no graphical interface. Moreover, commands can be documented and repeated; this reduces the 'it worked on my machine' problem.</p>
+</section>
+<section id="konu-3">
+<h2>3. Solution and Project Concept</h2>
+<p>A <strong>solution</strong> (.sln) holds multiple projects together. A <strong>project</strong> (.csproj) is a single compilation unit: source files, references and output settings are defined here.</p>
+<figure id="sekil-2-2">
+<img alt="Tree diagram showing the solution, project and file hierarchy." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> Under the solution file, the application, core library and test projects. The application references the core; the test project exercises both.</figcaption>
+</figure>
+<h3>Layer separation starts at the solution level</h3>
+<p>A good solution contains at least three projects: <strong>application</strong> (UI), <strong>core</strong> (business rules) and <strong>test</strong>. This separation makes it possible to test business rules independently of the UI.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.1 — Project responsibilities</caption>
+<thead><tr><th>Project</th><th>Responsibility</th><th>Dependency direction</th></tr></thead>
+<tbody>
+<tr><td>Sevkiyat.App</td><td>UI, user interaction</td><td>→ Core</td></tr>
+<tr><td>Sevkiyat.Core</td><td>Business rules, models, services</td><td>Independent</td></tr>
+<tr><td>Sevkiyat.Data</td><td>Data access, SQL</td><td>→ Core</td></tr>
+<tr><td>Sevkiyat.Tests</td><td>Unit and integration tests</td><td>→ Core, Data</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="konu-4">
+<h2>4. The csproj File</h2>
+<p>In modern .NET, the project file has become shorter. Configuration that used to be hundreds of lines is now down to a few lines, because the SDK inherits the defaults. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Sevkiyat.App.csproj</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code>&lt;Project Sdk=<span class="str">"Microsoft.NET.Sdk"</span>&gt;
+
+  &lt;PropertyGroup&gt;
+    &lt;OutputType&gt;Exe&lt;/OutputType&gt;
+    &lt;TargetFramework&gt;net9.<span class="num">0</span>&lt;/TargetFramework&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;LangVersion&gt;latest&lt;/LangVersion&gt;
+    &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;
+    &lt;InvariantGlobalization&gt;false&lt;/InvariantGlobalization&gt;
+  &lt;/PropertyGroup&gt;
+
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include=<span class="str">"System.Text.Json"</span> Version=<span class="str">"9.0.0"</span> /&gt;
+  &lt;/ItemGroup&gt;
+
+  &lt;ItemGroup&gt;
+    &lt;ProjectReference Include=<span class="str">"..\Sevkiyat.Core\Sevkiyat.Core.csproj"</span> /&gt;
+  &lt;/ItemGroup&gt;
+
+&lt;/Project&gt;</code></pre>
+</div>
+</div>
+<h3>Important settings</h3>
+<p><code>Nullable</code> enables null checking. <code>ImplicitUsings</code> automatically adds common namespaces. <code>TreatWarningsAsErrors</code> turns warnings into errors and enforces code quality. <code>TargetFramework</code> sets the target runtime.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>When <code>TreatWarningsAsErrors</code> is on and a third-party package produces a warning, the build stops. In this case, instead of suppressing the warning, update the package or define an exception for a specific rule.</p>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Namespaces and using</h2>
+<p>A <strong>namespace</strong> divides types into logical groups and prevents name collisions. Two classes with the same name can coexist without problems in different namespaces.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Kargo.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">namespace</span> Sevkiyat.Core.Model;
+
+<span class="kw">public</span> <span class="kw">sealed</span> <span class="kw">class</span> Kargo
+{
+    <span class="kw">public</span> <span class="kw">required</span> <span class="type">string</span> No { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="kw">required</span> <span class="type">string</span> Alici { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="type">double</span> Agirlik { <span class="kw">get</span>; <span class="kw">init</span>; }
+}</code></pre>
+</div>
+</div>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Program.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code><span class="kontrol">using</span> Sevkiyat.Core.Model;
+<span class="kontrol">using</span> System.Text.Json;
+
+<span class="type">var</span> kargo = <span class="kontrol">new</span> Kargo
+{
+    No = <span class="str">"PK-1041"</span>,
+    Alici = <span class="str">"Ahmet Yilmaz"</span>,
+    Agirlik = <span class="num">4.2</span>
+};
+
+<span class="type">string</span> json = JsonSerializer.<span class="fn">Serialize</span>(kargo);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>(json);</code></pre>
+</div>
+</div>
+<h3>File-scoped namespace</h3>
+<p>The <code>namespace Sevkiyat.Core.Model;</code> syntax is the file-scoped form introduced in C# 10; it does not require curly braces and covers the whole file. It improves readability by reducing indentation.</p>
+<h3>Global using</h3>
+<p>To define frequently used namespaces in a single file, <code>global using</code> is used. When <code>ImplicitUsings</code> is on, common ones such as <code>System</code>, <code>System.Collections.Generic</code> and <code>System.Linq</code> are already added.</p>
+</section>
+<section id="konu-6">
+<h2>6. Build Configurations</h2>
+<p>There are two main configurations: <strong>Debug</strong> and <strong>Release</strong>. Their purposes differ, and mixing them up leads to serious problems.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.2 — Debug and Release</caption>
+<thead><tr><th>Feature</th><th>Debug</th><th>Release</th></tr></thead>
+<tbody>
+<tr><td>Symbols</td><td>Full</td><td>Partial</td></tr>
+<tr><td>Optimization</td><td>Off</td><td>On</td></tr>
+<tr><td>Debugging</td><td>Easy</td><td>Hard</td></tr>
+<tr><td>Performance</td><td>Low</td><td>High</td></tr>
+<tr><td>Use</td><td>Development</td><td>Production</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Conditional compilation</h3>
+<p><code>#if DEBUG</code> blocks define code that runs only in the development build. They are useful for logging and diagnostics; however, tying production logic to these blocks is risky.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">KosulluDerleme.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code>#<span class="kontrol">if</span> DEBUG
+<span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"[DEBUG] Uygulama gelistirme modunda."</span>);
+#endif
+
+<span class="type">int</span> sayac = <span class="num">0</span>;
+
+<span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">1000</span>; i++)
+{
+    sayac += i;
+}
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Sonuc: {sayac}"</span>);</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-7">
+<h2>7. Error List and Warnings</h2>
+<p>Compiler warnings are often harbingers of real bugs. Ignoring warnings is the fastest way for technical debt to accumulate.</p>
+<h3>Warning IDs</h3>
+<p>Every warning has a code: <code>CS0168</code> unused variable, <code>CS8602</code> possible null reference, <code>CS1998</code> async method lacking <code>await</code>. Searching for these codes speeds up finding the exact cause of a problem.</p>
+<figure id="sekil-2-3">
+<img alt="Flowchart showing the five steps of the debugging loop." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> The debugging loop: reproduce, isolate, test the hypothesis, fix, verify. If the bug does not close, return to the step above.</figcaption>
+</figure>
+<h3>Warning levels</h3>
+<p>The <code>WarningLevel</code> and <code>AnalysisLevel</code> settings determine which rules are active. In new projects, <code>AnalysisLevel</code> should be started at the highest level, and in existing projects it should be raised gradually.</p>
+</section>
+<section id="konu-8">
+<h2>8. Debugger Fundamentals</h2>
+<p>The debugger lets you pause and inspect the state of the program. It is the tool for proceeding with evidence instead of guessing. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+<h3>Basic concepts</h3>
+<p>A <strong>breakpoint</strong> is the line where the program stops. <strong>Stepping</strong> moves to the next line, <strong>step into</strong> enters the called method and <strong>step out</strong> leaves the current method. The <strong>Watch</strong> window shows variable values.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">HataAyiklama.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Collections.Generic;
+
+<span class="type">var</span> kargolar = <span class="kontrol">new</span> <span class="type">List</span>&lt;(<span class="type">string</span> No, <span class="type">double</span> Agirlik)&gt;
+{
+    (<span class="str">"PK-1041"</span>, <span class="num">4.2</span>),
+    (<span class="str">"PK-1042"</span>, <span class="num">1.8</span>),
+    (<span class="str">"PK-1043"</span>, <span class="num">12.5</span>)
+};
+
+<span class="type">double</span> toplam = <span class="num">0</span>;
+
+<span class="kontrol">foreach</span> (<span class="type">var</span> kargo <span class="kw">in</span> kargolar)
+{
+    toplam += kargo.Agirlik;        <span class="com">// kesme noktasi: her turda degerleri izle</span>
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"{kargo.No} -&gt; toplam {toplam}"</span>);
+}
+
+<span class="type">double</span> ortalama = toplam / kargolar.Count;
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Ortalama: {ortalama:F2} kg"</span>);</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Use a conditional breakpoint: 'stop when <code>kargo.Agirlik &gt; 10</code>'. That way you focus only on the case you care about among hundreds of iterations.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Team environment standard</p>
+<p>Nehir Bilişim A.Ş. had seven developers; each used a different SDK version, a different code style and a different folder layout. The sentence 'It works on my machine' was repeated several times a week.</p>
+<p>Team lead <strong>Kerem Şahin</strong> established a three-step standard. First: the SDK version was pinned with <code>global.json</code>. Second: the code style and analysis rules were defined with <code>.editorconfig</code>. Third: the solution structure was reduced to three projects.</p>
+<p>In the third week, the CI pipeline started checking formatting with <code>dotnet format --verify-no-changes</code>. On its first run it reported 340 files with formatting errors; they were fixed with automatic correction.</p>
+<p><strong>Result:</strong> Environment-related issues dropped from an average of 9 per month to 1. Kerem's note: 'Putting the standard in writing ends the debate.'</p>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistakes</p>
+<ul>
+<li><strong>Silencing warnings:</strong> turning them off with <code>#pragma warning disable</code> hides the problem.</li>
+<li><strong>Publishing in Debug mode:</strong> means losing performance and optimization.</li>
+<li><strong>Leaving breakpoints behind:</strong> they have no effect in the production build, but they build a habit.</li>
+<li><strong>Using a single project:</strong> writing tests becomes difficult without layer separation.</li>
+</ul>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. NuGet Package Management and Versioning</h2>
+<p>A .NET project rarely consists only of its own code. Needs such as logging, JSON processing, database drivers and testing frameworks are met with NuGet packages. Package management is much more than pressing the 'add a package' button: which version is chosen, which dependencies that version brings and whether the same build can be reproduced six months later are all parts of the same decision.</p>
+<p>NuGet treats dependencies as a directed graph. Packages the project adds directly are called <strong>direct dependencies</strong>, while packages those packages declare themselves are called <strong>transitive dependencies</strong>. A vulnerability often appears not in the package you added directly but in its dependency two levels down. Therefore, looking only at the <code>csproj</code> file is not enough; the entire resolved graph must be seen.</p>
+<h3>Semantic versioning</h3>
+<p>NuGet packages follow the <strong>SemVer 2.0.0</strong> scheme: <code>major.minor.patch</code>. A major version means a backward-incompatible change; a minor version adds backward-compatible new features; a patch version contains only bug fixes. Prereleases are separated by a hyphen in the form <code>9.0.0-rc.1</code> and precede stable versions. In a package that follows this rule, moving from version <code>8.2.5</code> to <code>8.3.0</code> is usually safe; moving to <code>9.0.0</code> carries the risk of build and behavior changes.</p>
+<p>However, SemVer is a contract, not a guarantee. Publishers sometimes change behavior in a minor version. Therefore, version upgrades should be verified by keeping the tests green. Pinning the exact version instead of writing a version range prevents unexpected surprises.</p>
+<div class="kod-blok" id="directory_packages_props">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Directory.Packages.props</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code>&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;ManagePackageVersionsCentrally&gt;true&lt;/ManagePackageVersionsCentrally&gt;
+  &lt;/PropertyGroup&gt;
+
+  &lt;ItemGroup&gt;
+    &lt;PackageVersion Include=<span class="str">"Microsoft.Extensions.Logging"</span> Version=<span class="str">"9.0.0"</span> /&gt;
+    &lt;PackageVersion Include=<span class="str">"System.Text.Json"</span> Version=<span class="str">"9.0.0"</span> /&gt;
+    &lt;PackageVersion Include=<span class="str">"xunit"</span> Version=<span class="str">"2.9.2"</span> /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre>
+</div>
+</div>
+<p>Central package management gathers the version number in a single file. All twenty projects in the solution use the same version of the same package; only the package name remains in project files. This arrangement eliminates version conflicts and silent inconsistencies such as '8.0 in one project, 9.0 in another'.</p>
+<div class="kod-blok" id="sevkiyat_app_csproj_paket">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Sevkiyat.App.csproj</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>&lt;Project Sdk=<span class="str">"Microsoft.NET.Sdk"</span>&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net9.0&lt;/TargetFramework&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include=<span class="str">"Microsoft.Extensions.Logging"</span> /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre>
+</div>
+</div>
+<h3>Inspecting the graph</h3>
+<p>The following commands show what a project actually pulls in and which version is selected. The <code>dotnet nuget why</code> command came with the .NET 8 SDK; it prints in tree form along which path a package came in.</p>
+<div class="kod-blok" id="nuget_denetim_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">nuget-denetim.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="com"># Doğrudan ve geçişli bağımlılıkları listele</span>
+dotnet list src/Sevkiyat.App package --include-transitive
+
+<span class="com"># Bilinen güvenlik açıklarını tara</span>
+dotnet list src/Sevkiyat.App package --vulnerable --include-transitive
+
+<span class="com"># Bir paketin neden geldiğini sor</span>
+dotnet nuget why src/Sevkiyat.App Microsoft.Extensions.Logging
+
+<span class="com"># Kullanımdan kaldırılmış paketleri bul</span>
+dotnet list src/Sevkiyat.App package --deprecated
+
+<span class="com"># Kilit dosyasını üret, sonra doğrula</span>
+dotnet restore --use-lock-file
+dotnet restore --locked-mode</code></pre>
+</div>
+</div>
+<p>The output of the first command has three columns: project name, package and resolved version. When the <code>--vulnerable</code> option finds a vulnerability, it appends a severity such as 'critical' or 'high' to the end of the line. <code>--locked-mode</code>, on the other hand, treats even a single deviation from the versions in the lock file as an error; this behavior is desired in a CI pipeline because it guarantees that the build uses the same inputs on every run.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Writing floating version ranges such as <code>Version="*"</code> or <code>Version="9.*"</code>. A build that works fine locally can break six weeks later because CI pulled a new patch version. Likewise, using prerelease packages in production means accepting the risk of backward-incompatible changes.</p>
+</div>
+<h3>Version pinning strategies</h3>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.3 — Methods of specifying package versions</caption>
+<thead><tr><th>Method</th><th>Example</th><th>When</th></tr></thead>
+<tbody>
+<tr><td>Exact version</td><td><code>9.0.0</code></td><td>Production; predictability first</td></tr>
+<tr><td>Lock file</td><td><code>packages.lock.json</code></td><td>Team and CI; pinned including transitive versions</td></tr>
+<tr><td>Central version</td><td><code>Directory.Packages.props</code></td><td>Multi-project solutions</td></tr>
+<tr><td>Range</td><td><code>[9.0.0,10.0.0)</code></td><td>Packages that publish a library</td></tr>
+<tr><td>Floating</td><td><code>*</code></td><td>For experimentation only</td></tr>
+</tbody>
+</table>
+</div>
+<p>If you are writing a library, the table is reversed: you are a producer, not a consumer. Keeping a library's dependency range narrow leads to version conflicts in projects that use it. Therefore, specifying a lower bound and leaving the upper bound open is a common balancing choice in libraries.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Pre-delivery checklist</p>
+<ul>
+<li>Is the <code>dotnet list package --vulnerable</code> output empty?</li>
+<li>Is the same package version used in all projects?</li>
+<li>Was <code>packages.lock.json</code> added to version control?</li>
+<li>Are prerelease packages only in the test project?</li>
+<li>Are the tests green after the package update?</li>
+</ul>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. Analyzers, Source Generators and .editorconfig</h2>
+<p>The compiler does not only check syntax; it loads your code into memory as a <strong>syntax tree</strong> and a <strong>semantic model</strong>. Roslyn exposes this model to plugins. An <strong>analyzer</strong> reads the tree and reports rule violations, while a <strong>source generator</strong> produces new C# source during compilation. Both are part of the compilation process; they incur no additional cost at runtime.</p>
+<p>This distinction is important. Scanning types at runtime with reflection is flexible but creates startup costs and trimming problems. A source generator does the same work at compile time: because the generated code is ordinary C# code, it is debuggable, readable and fast.</p>
+<h3>Configuring analyzers</h3>
+<p>The .NET SDK brings hundreds of code quality rules in the box. These are known by the <code>CA</code> (Code Analysis) and <code>IDE</code> (IDE style) prefixes. The severity of a rule is set in the <code>.editorconfig</code> file: <code>none</code>, <code>silent</code>, <code>suggestion</code>, <code>warning</code> or <code>error</code>.</p>
+<div class="kod-blok" id="editorconfig_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">.editorconfig</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+dotnet_diagnostic.CA1062.severity = error
+dotnet_diagnostic.CA2007.severity = warning
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning</code></pre>
+</div>
+</div>
+<p><code>CA1062</code> asks for null checking of arguments passed to public methods. <code>CA2007</code> reminds you to use <code>ConfigureAwait(false)</code> in library code. <code>IDE0005</code> flags unnecessary <code>using</code> lines. Even these three rules automate discussions that used to take hours in code review.</p>
+<p>Instead of writing rules one by one, a rule set can be enabled: <code>&lt;AnalysisMode&gt;Recommended&lt;/AnalysisMode&gt;</code> or the stricter <code>All</code>. Starting with <code>All</code> in a new project can be noisy; a gradual transition is more realistic in an existing project. First enable them as <code>warning</code>, then tighten to <code>error</code> as the debt is cleared.</p>
+<h3>Source generator: GeneratedRegex</h3>
+<p>The <code>[GeneratedRegex]</code> attribute introduced in .NET 7 turns the regular expression into a dedicated method at compile time. The classic <code>new Regex(...)</code> call parses the pattern at runtime; the generator does this at compile time and eliminates the parsing cost on every call. The following example validates the Turkish license plate format.</p>
+<div class="kod-blok" id="plaka_dogrulama_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Dogrulama.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="kontrol">using</span> System.Text.RegularExpressions;
+
+<span class="kw">namespace</span> Sevkiyat.Core;
+
+<span class="kw">public</span> <span class="kw">static</span> <span class="kw">partial</span> <span class="kw">class</span> <span class="type">Dogrulama</span>
+{
+    <span class="com">// Üretici, deseni derleme anında özel metoda çevirir.</span>
+    [<span class="type">GeneratedRegex</span>(<span class="str">@"^(0[1-9]|[1-7][0-9]|8[01])[A-Z]{1,3}[0-9]{2,5}$"</span>)]
+    <span class="kw">private</span> <span class="kw">static</span> <span class="kw">partial</span> <span class="type">Regex</span> <span class="fn">PlakaDeseni</span>();
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="type">bool</span> <span class="fn">PlakaGecerli</span>(<span class="type">string</span> plaka) =&gt;
+        <span class="fn">PlakaDeseni</span>().<span class="fn">IsMatch</span>(plaka.<span class="fn">Trim</span>().<span class="fn">ToUpperInvariant</span>());
+}</code></pre>
+</div>
+</div>
+<div class="kod-blok" id="plaka_program_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Program.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kontrol">using</span> Sevkiyat.Core;
+
+<span class="type">string</span>[] plakalar = [<span class="str">"34 ABC 123"</span>, <span class="str">"06 XY 42"</span>, <span class="str">"99 ZZ 999"</span>, <span class="str">"35 AB 12"</span>];
+
+<span class="kontrol">foreach</span> (<span class="type">string</span> plaka <span class="kw">in</span> plakalar)
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"{plaka,-12} -&gt; {Dogrulama.PlakaGecerli(plaka)}"</span>);
+}</code></pre>
+</div>
+</div>
+<p>The output is four lines: <code>34 ABC 123 -&gt; True</code>, <code>06 XY 42 -&gt; False</code>, <code>99 ZZ 999 -&gt; False</code>, <code>35 AB 12 -&gt; True</code>. The first group of the pattern restricts the province code to the range 01–81; <code>99</code> is rejected for this reason. In the second example, although the letter count is correct, the remaining length after removing the space does not match the pattern. Testing such edge cases with a real plate list catches a pattern that is too loose or too strict early.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Using the <code>[GeneratedRegex]</code> attribute in a regular (non-partial) class gives a compilation error: <code>CS9050</code>. The class must be <code>partial</code> and the method <code>partial</code>. Also, do not confuse the pattern with the static methods of the <code>Regex</code> class; the generated method is called only within the type where it is defined.</p>
+</div>
+<h3>Seeing the generated code</h3>
+<p>Source generator output is not written to disk; it is added to the compilation in memory. To see it, use the <code>EmitCompilerGeneratedFiles</code> setting:</p>
+<div class="kod-blok" id="uretilen_kod_csproj">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Sevkiyat.Core.csproj</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code>&lt;PropertyGroup&gt;
+  &lt;EmitCompilerGeneratedFiles&gt;true&lt;/EmitCompilerGeneratedFiles&gt;
+  &lt;CompilerGeneratedFilesOutputPath&gt;obj/uretilen&lt;/CompilerGeneratedFilesOutputPath&gt;
+&lt;/PropertyGroup&gt;</code></pre>
+</div>
+</div>
+<p>After compilation, <code>*.g.cs</code> files appear in the <code>obj/uretilen</code> folder. Do not add these files to version control; they are regenerated on every build. Open them only for inspection and debugging.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.4 — Compile-time plugins</caption>
+<thead><tr><th>Type</th><th>What it does</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Analyzer</td><td>Reports a rule violation</td><td>CA1062, IDE0005</td></tr>
+<tr><td>Code fix</td><td>Automatically fixes the violation</td><td>Removes an unnecessary using</td></tr>
+<tr><td>Source generator</td><td>Produces new C# source</td><td>GeneratedRegex, JSON context</td></tr>
+<tr><td>Incremental generator</td><td>Generates only for changed input</td><td>Fast builds in large solutions</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Pre-delivery checklist</p>
+<ul>
+<li>Is <code>.editorconfig</code> at the repository root and <code>root = true</code>?</li>
+<li>Are critical rules <code>error</code> and the rest <code>warning</code>?</li>
+<li>Is <code>dotnet format --verify-no-changes</code> clean?</li>
+<li>Are generated files in <code>.gitignore</code>?</li>
+<li>Are analyzer packages also enabled in the test project?</li>
+</ul>
+</div>
+</section>
+<section id="konu-11">
+<h2>11. CI Pipeline and Reproducible Builds</h2>
+<p>The most effective antidote to the sentence 'It worked on my machine' is to repeat the build automatically in a clean environment. A continuous integration (CI) pipeline runs the restore, build and test steps on every code change. The aim is to catch the error before code review, not on the developer's computer.</p>
+<p>Reproducible builds rest on three pillars: a pinned SDK, pinned packages and deterministic output. The SDK version is pinned with <code>global.json</code>, package versions with a lock file, and the output with the <code>Deterministic</code> and <code>ContinuousIntegrationBuild</code> settings.</p>
+<div class="kod-blok" id="global_json_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">global.json</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>{
+  <span class="str">"sdk"</span>: {
+    <span class="str">"version"</span>: <span class="str">"9.0.100"</span>,
+    <span class="str">"rollForward"</span>: <span class="str">"latestPatch"</span>,
+    <span class="str">"allowPrerelease"</span>: <span class="kontrol">false</span>
+  }
+}</code></pre>
+</div>
+</div>
+<p>The <code>rollForward</code> value determines which version is accepted when the requested version is not found. <code>latestPatch</code> accepts only patches within the same major.minor version. <code>latestFeature</code> is more flexible but open to unexpected behavior changes. In CI, <code>latestPatch</code> is a balanced choice.</p>
+<h3>Verification with a single command</h3>
+<p>The following script contains all the steps that will run on a CI worker. The <code>set -euo pipefail</code> line stops the script when any command fails; it also treats the use of an undefined variable as an error.</p>
+<div class="kod-blok" id="ci_betik_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ci-dogrula.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="com">#!/usr/bin/env bash</span>
+<span class="kontrol">set</span> -euo pipefail
+
+<span class="kw">export</span> DOTNET_CLI_TELEMETRY_OPTOUT=1
+<span class="kw">export</span> DOTNET_NOLOGO=1
+
+dotnet --version
+dotnet restore Sevkiyat.sln --locked-mode
+dotnet build Sevkiyat.sln -c Release --no-restore -warnaserror
+dotnet test Sevkiyat.sln -c Release --no-build \
+  --logger <span class="str">"trx;LogFileName=sonuc.trx"</span> \
+  --results-directory artifacts/test
+dotnet publish src/Sevkiyat.App -c Release --no-build -o artifacts/yayin</code></pre>
+</div>
+</div>
+<p>The script's output first shows the SDK version: <code>9.0.100</code>. Then come the restore, build and test summaries. If the <code>dotnet test</code> line succeeds, it writes a summary like 'Passed! - Failed: 0, Passed: 42'. The <code>--logger trx</code> option saves the results in an XML format that the CI interface can read; when a test fails, you can see from this file which test failed with which message.</p>
+<p>The <code>--no-restore</code> and <code>--no-build</code> options prevent unnecessary repetition. Restore is done once, the build uses its output, and the test runs the compiled binary without rebuilding. In a medium-sized solution, these three flags shorten pipeline time by minutes.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Forgetting to update the lock file when using <code>--locked-mode</code> in CI. When a new package is added, <code>dotnet restore</code> runs locally and updates the file; if this change is not added to version control, CI reports 'package version does not match the lock file'. The lock file must go into the same commit as the package change.</p>
+</div>
+<h3>Deterministic output</h3>
+<p>Producing a bit-for-bit identical build on two different machines with the same source and the same dependencies is valuable for security and auditing. The .NET SDK builds deterministically by default; however, factors such as path information and timestamps can change the output. The <code>ContinuousIntegrationBuild</code> setting normalizes paths.</p>
+<div class="kod-blok" id="deterministik_csproj">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Directory.Build.props</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;Deterministic&gt;true&lt;/Deterministic&gt;
+    &lt;ContinuousIntegrationBuild Condition=<span class="str">"'$(CI)' == 'true'"</span>&gt;true&lt;/ContinuousIntegrationBuild&gt;
+    &lt;DebugType&gt;embedded&lt;/DebugType&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</code></pre>
+</div>
+</div>
+<p>The <code>Directory.Build.props</code> file is imported automatically into all projects in the solution. This avoids writing the same setting into every <code>csproj</code> file. Setting <code>DebugType</code> to <code>embedded</code> embeds the symbol file in the assembly instead of shipping it separately; this reduces missing-pdb problems in deployment.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.5 — CI steps and purposes</caption>
+<thead><tr><th>Step</th><th>Command</th><th>Problem it catches</th></tr></thead>
+<tbody>
+<tr><td>SDK validation</td><td><code>dotnet --version</code></td><td>Wrong SDK</td></tr>
+<tr><td>Restore</td><td><code>restore --locked-mode</code></td><td>Version drift</td></tr>
+<tr><td>Build</td><td><code>build -warnaserror</code></td><td>Warning accumulation</td></tr>
+<tr><td>Test</td><td><code>test --no-build</code></td><td>Behavior regression</td></tr>
+<tr><td>Mode</td><td><code>format --verify-no-changes</code></td><td>Style inconsistency</td></tr>
+<tr><td>Publish</td><td><code>publish -c Release</code></td><td>Packaging error</td></tr>
+</tbody>
+</table>
+</div>
+<p>The pipeline must be fast; a slow pipeline makes developers wait and is eventually skipped. In a medium-sized solution, the target is three to five minutes with the restore cache enabled. Running tests in parallel, building only changed projects and sharing the NuGet cache shorten this time.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — The lock file decision</p>
+<p>At Nehir Bilişim A.Ş., a three-person shipping team was releasing the <em>KargoTakip</em> solution twice a week. One morning a serialization error began in production; there had been no code change. Investigation showed that the <code>System.Text.Json</code> package had been upgraded to a new patch version through a transitive dependency.</p>
+<p>Team lead <strong>Elif Karaca</strong> took two precautions: the lock file was enabled and <code>--locked-mode</code> was made mandatory in CI. Then all package versions were gathered in a single file with <code>Directory.Packages.props</code>. In the following six weeks the number of version-related incidents dropped to zero; moreover, release time fell from 11 minutes to 4 minutes because the cached restore was not repeated every time.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Pre-delivery checklist</p>
+<ul>
+<li>Does <code>global.json</code> pin the SDK version?</li>
+<li>Is the lock file up to date and under version control?</li>
+<li>Does the pipeline treat warnings as errors?</li>
+<li>Are test results saved in machine-readable form?</li>
+<li>Does the release output carry a version number?</li>
+<li>Is pipeline time under five minutes?</li>
+</ul>
+</div>
+</section>
+<section id="konu-12">
+<h2>12. dotnet new Templates and Project Scaffolding</h2>
+<p>Every new project starts with the same questions: which target framework, which testing framework, which folder layout, which shared settings? Answering these questions by hand every time is both a waste of time and a source of inconsistency. The <code>dotnet new</code> command generates a project skeleton from ready-made templates; by writing your own template, you can reduce your team's standard to a single command.</p>
+<h3>Built-in templates</h3>
+<p>Templates that come with the SDK are listed with <code>dotnet new list</code>. Console, class library, xUnit test project, ASP.NET Core empty web application and <code>.gitignore</code> are the most frequently used ones. The <code>-n</code> parameter after the template name sets the project name, and <code>-o</code> sets the output folder.</p>
+<div class="kod-blok" id="dotnet_new_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sablon.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="com"># Kullanılabilir şablonları listele</span>
+dotnet new list
+
+<span class="com"># Belirli bir şablonun seçeneklerini gör</span>
+dotnet new console --help
+
+<span class="com"># İskeleti üret, ama önce ne yazacağını göster</span>
+dotnet new console -n KargoTakip -o src/KargoTakip --dry-run
+
+<span class="com"># Gerçekten üret</span>
+dotnet new console -n KargoTakip -o src/KargoTakip -f net9.0
+
+<span class="com"># Var olan dosyaların üzerine yazmak için</span>
+dotnet new gitignore --force</code></pre>
+</div>
+</div>
+<p>The <code>--dry-run</code> option writes the list of operations without creating any files. When working in an existing folder, this preview prevents accidentally overwriting files. <code>--force</code>, on the other hand, explicitly means 'overwrite'; it should not be used in CI scripts.</p>
+<h3>Writing your own template</h3>
+<p>A template actually consists of a folder and the <code>.template.config/template.json</code> file inside it. The template engine packages this folder; it is installed with <code>dotnet new install</code>. The following definition generates a class library skeleton that conforms to the team standard.</p>
+<div class="kod-blok" id="template_json_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">template.json</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code>{
+  <span class="str">"$schema"</span>: <span class="str">"http://json.schemastore.org/template"</span>,
+  <span class="str">"author"</span>: <span class="str">"Nehir Bilisim"</span>,
+  <span class="str">"name"</span>: <span class="str">"Anadolu Sınıf Kitaplığı"</span>,
+  <span class="str">"shortName"</span>: <span class="str">"anadolu-lib"</span>,
+  <span class="str">"sourceName"</span>: <span class="str">"Anadolu.Template"</span>,
+  <span class="str">"tags"</span>: { <span class="str">"language"</span>: <span class="str">"C#"</span>, <span class="str">"type"</span>: <span class="str">"project"</span> },
+  <span class="str">"symbols"</span>: {
+    <span class="str">"projeAdi"</span>: {
+      <span class="str">"type"</span>: <span class="str">"parameter"</span>,
+      <span class="str">"datatype"</span>: <span class="str">"text"</span>,
+      <span class="str">"defaultValue"</span>: <span class="str">"Sevkiyat.Core"</span>
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<p><code>sourceName</code> is the placeholder name in the template. During generation this name is replaced with the project name; file names and namespaces are also updated automatically. The <code>symbols</code> section defines additional parameters taken from the user. In this way the template becomes a parameterized generator rather than a fixed skeleton.</p>
+<h3>Installing and using the template</h3>
+<p>Install the template folder with the <code>dotnet new install ./sablonlar/anadolu-lib</code> command. After installation, when you type <code>dotnet new anadolu-lib -n Sevkiyat.Core</code>, a library is created with <code>Nullable</code> and <code>TreatWarningsAsErrors</code> settings ready and a separate tests folder. Publishing the template version as a NuGet package within the team reduces a new developer's setup to a single command.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Confusing <code>sourceName</code> with the project name. The placeholder name must appear in all file and folder names in the template; otherwise renaming is silently skipped and the namespace remains the old name. After generation, run <code>dotnet build</code> and verify the namespaces.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Pre-delivery checklist</p>
+<ul>
+<li>Does the template appear in the <code>dotnet new list</code> output?</li>
+<li>Does <code>--dry-run</code> list the expected files?</li>
+<li>Does the generated project build without warnings?</li>
+<li>Is the template version tagged?</li>
+</ul>
+</div>
+<h3>Versioning the template</h3>
+<p>When the template changes, everyone on the team must generate the same skeleton. Turning the template folder into a NuGet package makes this possible: the <code>.nupkg</code> file produced with <code>dotnet pack</code> carries the template files under <code>content/</code> and the <code>content/.template.config/template.json</code> definition inside it. When the package is uploaded to a custom NuGet feed, it is installed with the <code>dotnet new install Anadolu.Sablonlar::1.2.0</code> command.</p>
+<p>The version number serves two purposes here: it records which skeleton was generated and provides a way to roll back. When a template bug is discovered, <code>dotnet new uninstall</code> followed by installing the previous version is enough. In the CI pipeline, pinning the template version alongside <code>global.json</code> prevents a developer starting a new job from generating a different skeleton. Thus the 'project creation' step also becomes a reproducible process.</p>
+</section>
+<section id="konu-13">
+<h2>13. Deployment Package with dotnet publish: RID, Single File and Trimming</h2>
+<p><code>dotnet build</code> produces a development output: dependencies as separate files, debug symbols alongside, and on the assumption that the .NET runtime is installed on the target machine. <code>dotnet publish</code>, by contrast, prepares a distributable package; you decide for which operating system and architecture, whether the runtime is included in the package, and how the files are packaged. This distinction eliminates most 'it worked on my machine' problems.</p>
+<p>Three axes determine the publish output: <strong>configuration</strong> (<code>-c Release</code>), <strong>runtime identifier</strong> (<code>-r win-x64</code>) and <strong>self-containment</strong> (<code>--self-contained</code>). When no RID is given, .NET produces a portable package; this package runs on all platforms but requires the appropriate .NET version to be installed on the target machine. When a RID is given, the output is specific to that platform only and native dependencies are included in the package as well.</p>
+<h3>A typical publish command</h3>
+<div class="kod-blok" id="dotnet_publish_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yayinla.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="com"># 1. Temiz bir Release derlemesi ve test</span>
+dotnet test Sevkiyat.sln -c Release
+
+<span class="com"># 2. Windows x64 için tek dosya, çalışma zamanı dahil</span>
+dotnet publish src/Sevkiyat.UI/Sevkiyat.UI.csproj \
+  -c Release \
+  -r win-x64 \
+  --self-contained <span class="kontrol">true</span> \
+  -p:PublishSingleFile=<span class="kontrol">true</span> \
+  -p:IncludeNativeLibrariesForSelfExtract=<span class="kontrol">true</span> \
+  -p:EnableCompressionInSingleFile=<span class="kontrol">true</span> \
+  -o C:/Yayin/Sevkiyat
+
+<span class="com"># 3. Çıktıyı denetle</span>
+<span class="fn">ls</span> -lh C:/Yayin/Sevkiyat</code></pre>
+</div>
+</div>
+<p>At the end of this command, <code>Sevkiyat.UI.exe</code> remains under <code>C:/Yayin/Sevkiyat</code> along with a few configuration files next to it. <code>PublishSingleFile</code> packages all managed assemblies into a single executable file; however, native libraries remain outside by default, so <code>IncludeNativeLibrariesForSelfExtract</code> is added. Compression typically reduces file size by 40–60%, at the cost of a few hundred milliseconds of extraction on first launch.</p>
+<h3>Trimming and reflection conflict</h3>
+<p><code>-p:PublishTrimmed=true</code> removes unused code paths and significantly reduces size, especially in self-contained packages. However, trimming is static: it cannot see types loaded via reflection (<code>Type.GetType</code>, <code>Activator.CreateInstance</code>). Entity Framework, serializers and some DI containers can therefore throw <code>MissingMethodException</code> at runtime after trimming or silently produce empty objects. If trimming is enabled, either root assemblies must be marked with <code>TrimmerRootAssembly</code> or reflection dependencies must be declared with the <code>DynamicDependency</code> attribute.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.6 — Effect of publish options</caption>
+<thead><tr><th>Option</th><th>Size</th><th>Startup time</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>Portable (no RID)</td><td>Smallest</td><td>Fast</td><td>Requires .NET on the machine</td></tr>
+<tr><td><code>--self-contained</code></td><td>60–90 MB</td><td>Fast</td><td>Platform-dependent</td></tr>
+<tr><td><code>PublishSingleFile</code></td><td>Medium</td><td>Extraction on first launch</td><td>Native libraries may be left out</td></tr>
+<tr><td><code>PublishTrimmed</code></td><td>Smallest</td><td>Fast</td><td>Reflection may break</td></tr>
+<tr><td><code>PublishReadyToRun</code></td><td>Grows</td><td>Noticeably fast</td><td>Platform-specific</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>PublishReadyToRun</code> compiles IL code to machine code ahead of time for the target platform. Because it reduces the JIT's work, it shortens cold start time; on the other hand, file size increases and build time grows. In a desktop application, startup can drop from 1.8 seconds to 1.1 seconds; in short-lived command-line tools the gain is more pronounced.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Taking the publish in the <code>Debug</code> configuration and copying the <code>bin/Release</code> folder by hand. If <code>.deps.json</code> or <code>runtimeconfig.json</code> is missing in a manually copied folder, the application will not open on the target machine. Also, publishing repeatedly to the same folder with <code>-o</code> does not clean up files left from the previous version; an old DLL can mix with the new version. The right approach is to use an empty folder for each release and to run <code>dotnet clean</code> before publishing.</p>
+</div>
+<h3>Verifying the publish package</h3>
+<p>Three checks are made before delivering the package. First, opening the application not on the target machine but in a clean virtual machine or user account; the presence of the SDK on the developer machine masks a missing runtime. Second, verifying that <code>.pdb</code> files in the <code>dotnet publish</code> output are not included in the production package; symbols are for debugging and leak source paths. Third, checking that the version number is embedded in the assembly: if <code>-p:Version=2.4.1</code> is not given, <code>1.0.0.0</code> appears in the file properties and the support team cannot tell which version is installed.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>Was the publish taken in <code>-c Release</code>?</li>
+<li>Were the target RID and <code>--self-contained</code> chosen deliberately?</li>
+<li>Are native libraries included in single-file mode?</li>
+<li>If trimming is enabled, were types that use reflection marked?</li>
+<li>Were <code>.pdb</code> files removed from the production package?</li>
+<li>Were the version number and file information embedded?</li>
+<li>Was the package opened on a clean machine?</li>
+</ul>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Explain the difference between a solution (.sln) and a project (.csproj).</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A solution holds multiple projects together and manages the build order. A project is a single compilation unit; it defines source files, references and output settings.</p>
+</details></div></div>
+<div class="soru"><p>2. Why is <code>TreatWarningsAsErrors</code> useful?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It prevents warnings from piling up and being ignored. Null safety warnings in particular are harbingers of crashes that may occur in production; turning them into errors forces early correction.</p>
+</details></div></div>
+<div class="soru"><p>3. Write the main difference between the Debug and Release configurations.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Debug contains symbols and has optimization off; debugging is easy but it is slow. Release is optimized and symbols are restricted; performance is high, and it is used in production.</p>
+</details></div></div>
+<div class="soru"><p>4. What does <code>ImplicitUsings</code> do?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It automatically adds common namespaces (such as <code>System</code>, <code>System.Collections.Generic</code>, <code>System.Linq</code>). Thus the <code>using</code> lines repeated in every file are not needed.</p>
+</details></div></div>
+<div class="soru"><p>5. When is a conditional breakpoint used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> When you want to stop inside a loop only when a certain condition is met. For example, the condition 'stop if weight is greater than 10' avoids stepping through hundreds of iterations one by one.</p>
+</details></div></div>
+<div class="soru"><p>6. What two benefits does moving business rules to a separate class library provide?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> First, testability: business rules can be tested without the UI. Second, reuse: the same rules can be called from a desktop, console or web UI.</p>
+</details></div></div>
+<div class="soru"><p>7. What is the Visual Studio Interface?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A development environment is not just a window in which you write code.</p>
+</details></div></div>
+<div class="soru"><p>8. Why is Working with the .NET CLI important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Visual Studio is a powerful tool, but it is not available in every environment.</p>
+</details></div></div>
+<div class="soru"><p>9. In which situation is the Solution and Project Concept used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A solution (.sln) holds multiple projects together.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be kept in mind about the csproj File?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In modern .NET, the project file has become shorter. Configuration that used to be hundreds of lines is now down to a few lines, because the SDK inherits the defaults. [7] Sevkiyat.App.csproj XML 1 2 3 4 5 6 7 8 9 10 11 12 13.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">.NET Ecosystem and Introduction to the C# Language</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Managed Code and the CLR</a></li><li><a href="bolum_01.html#konu-2">2. CIL, JIT and the Compilation Process</a></li><li><a href="bolum_01.html#konu-3">3. .NET Versions and Platforms</a></li><li><a href="bolum_01.html#konu-4">4. Design Principles of C#</a></li><li><a href="bolum_01.html#konu-5">5. Project Types</a></li><li><a href="bolum_01.html#konu-6">6. Garbage Collector and Memory Management</a></li><li><a href="bolum_01.html#konu-7">7. Ecosystem: NuGet, SDK and Tools</a></li><li><a href="bolum_01.html#konu-8">8. First Program and Top-Level Statements</a></li><li><a href="bolum_01.html#konu-9">9. Assembly Structure, Metadata and Reflection</a></li><li><a href="bolum_01.html#konu-10">10. Native AOT, Trimming and Single-File Deployment</a></li><li><a href="bolum_01.html#konu-11">11. Garbage Collector Generations and Server Mode</a></li><li><a href="bolum_01.html#konu-12">12. Reliable Measurement with BenchmarkDotNet</a></li><li><a href="bolum_01.html#konu-13">13. Allocation-Free Slicing with Span&lt;T&gt; and stackalloc</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Development Environment and Project Structure</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Visual Studio Interface</a></li><li><a href="bolum_02.html#konu-2">2. Working with the .NET CLI</a></li><li><a href="bolum_02.html#konu-3">3. Solution and Project Concept</a></li><li><a href="bolum_02.html#konu-4">4. The csproj File</a></li><li><a href="bolum_02.html#konu-5">5. Namespaces and using</a></li><li><a href="bolum_02.html#konu-6">6. Build Configurations</a></li><li><a href="bolum_02.html#konu-7">7. Error List and Warnings</a></li><li><a href="bolum_02.html#konu-8">8. Debugger Fundamentals</a></li><li><a href="bolum_02.html#konu-9">9. NuGet Package Management and Versioning</a></li><li><a href="bolum_02.html#konu-10">10. Analyzers, Source Generators and .editorconfig</a></li><li><a href="bolum_02.html#konu-11">11. CI Pipeline and Reproducible Builds</a></li><li><a href="bolum_02.html#konu-12">12. dotnet new Templates and Project Scaffolding</a></li><li><a href="bolum_02.html#konu-13">13. Deployment Package with dotnet publish: RID, Single File and Trimming</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Variables, Constants and the Type System</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Type System and Memory Model</a></li><li><a href="#" data-kilit="1">2. Value Types</a></li><li><a href="#" data-kilit="1">3. Reference Types</a></li><li><a href="#" data-kilit="1">4. var, const and readonly</a></li><li><a href="#" data-kilit="1">5. Nullable Types</a></li><li><a href="#" data-kilit="1">6. Type Conversions</a></li><li><a href="#" data-kilit="1">7. Formatting and Culture</a></li><li><a href="#" data-kilit="1">8. Console Input/Output</a></li><li><a href="#" data-kilit="1">9. Boxing and the Cost of Boxing</a></li><li><a href="#" data-kilit="1">10. Memory Alignment, Padding and Object Layout</a></li><li><a href="#" data-kilit="1">11. User-Defined Conversion Operators</a></li><li><a href="#" data-kilit="1">12. checked / unchecked Overflow and Monetary Calculation with decimal</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Operators and Expressions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Arithmetic Operators</a></li><li><a href="#" data-kilit="1">2. Assignment and Compound Assignment</a></li><li><a href="#" data-kilit="1">3. Comparison Operators</a></li><li><a href="#" data-kilit="1">4. Logical Operators</a></li><li><a href="#" data-kilit="1">5. Bitwise Operators</a></li><li><a href="#" data-kilit="1">6. Null-Coalescing and Conditional Access</a></li><li><a href="#" data-kilit="1">7. Precedence and Parentheses</a></li><li><a href="#" data-kilit="1">8. checked/unchecked and Overflow</a></li><li><a href="#" data-kilit="1">9. Evaluation Order, Side Effects and Short-Circuiting</a></li><li><a href="#" data-kilit="1">10. Operator Overloading and Consistency Rules</a></li><li><a href="#" data-kilit="1">11. ??=, ?. and is not null: Managing Null Flow the Short Way</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Decision Structures and Pattern Matching</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. if / else if / else</a></li><li><a href="#" data-kilit="1">2. Nested Decisions and Early Exit</a></li><li><a href="#" data-kilit="1">3. switch Statement</a></li><li><a href="#" data-kilit="1">4. Pattern Matching</a></li><li><a href="#" data-kilit="1">5. switch Expressions</a></li><li><a href="#" data-kilit="1">6. when Clauses</a></li><li><a href="#" data-kilit="1">7. Boundary Cases</a></li><li><a href="#" data-kilit="1">8. Defensive Validation</a></li><li><a href="#" data-kilit="1">9. List Patterns and Slice Patterns</a></li><li><a href="#" data-kilit="1">10. Type, null and Constant Pitfalls in Pattern Matching</a></li><li><a href="#" data-kilit="1">11. switch Expressions and when Guard Conditions</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Loops</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. for Loop</a></li><li><a href="#" data-kilit="1">2. foreach and IEnumerable</a></li><li><a href="#" data-kilit="1">3. while Loop</a></li><li><a href="#" data-kilit="1">4. do-while</a></li><li><a href="#" data-kilit="1">5. Nested Loops</a></li><li><a href="#" data-kilit="1">6. break, continue, goto</a></li><li><a href="#" data-kilit="1">7. Loop Patterns</a></li><li><a href="#" data-kilit="1">8. Infinite Loop and Invariant</a></li><li><a href="#" data-kilit="1">9. Loop Performance and Boundary Checking</a></li><li><a href="#" data-kilit="1">10. Labeled break, goto and State Machine Loops</a></li><li><a href="#" data-kilit="1">11. Lazy Generation with yield return and the Cost of foreach</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Methods and Parameter Management</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Method Definition and Call</a></li><li><a href="#" data-kilit="1">2. Return Values</a></li><li><a href="#" data-kilit="1">3. Passing by Value and by Reference</a></li><li><a href="#" data-kilit="1">4. ref, out, in</a></li><li><a href="#" data-kilit="1">5. Default and Named Arguments</a></li><li><a href="#" data-kilit="1">6. Overloading</a></li><li><a href="#" data-kilit="1">7. Local Functions and Expression-Bodied Members</a></li><li><a href="#" data-kilit="1">8. Testable Method Design</a></li><li><a href="#" data-kilit="1">9. Recursion, Stack Depth and Converting to Iteration</a></li><li><a href="#" data-kilit="1">10. params, Span Parameters and Argument Cost</a></li><li><a href="#" data-kilit="1">11. Local Functions and the Optional Parameter Trap</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Arrays and Memory Layout</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Array Concept and Contiguous Memory</a></li><li><a href="#" data-kilit="1">2. Declaration and Initialization</a></li><li><a href="#" data-kilit="1">3. Traversal and Boundary Checking</a></li><li><a href="#" data-kilit="1">4. Array Class Methods</a></li><li><a href="#" data-kilit="1">5. Searching and Sorting</a></li><li><a href="#" data-kilit="1">6. Two-Dimensional Arrays</a></li><li><a href="#" data-kilit="1">7. Jagged Arrays</a></li><li><a href="#" data-kilit="1">8. Span&lt;T&gt; and Memory&lt;T&gt;</a></li><li><a href="#" data-kilit="1">9. Buffer Reuse with ArrayPool</a></li><li><a href="#" data-kilit="1">10. In-Place Array Algorithms: Rotation, Shuffling, Partitioning</a></li><li><a href="#" data-kilit="1">11. ArraySegment, Memory&lt;T&gt; and Multidimensional Array Memory Layout</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Collections</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Choosing a Collection</a></li><li><a href="#" data-kilit="1">2. List&lt;T&gt;</a></li><li><a href="#" data-kilit="1">3. Dictionary&lt;TKey, TValue&gt;</a></li><li><a href="#" data-kilit="1">4. HashSet&lt;T&gt;</a></li><li><a href="#" data-kilit="1">5. Queue&lt;T&gt; and Stack&lt;T&gt;</a></li><li><a href="#" data-kilit="1">6. SortedList and SortedSet</a></li><li><a href="#" data-kilit="1">7. Non-Generic Collections</a></li><li><a href="#" data-kilit="1">8. Complexity Comparison</a></li><li><a href="#" data-kilit="1">9. PriorityQueue, LinkedList and Custom Collections</a></li><li><a href="#" data-kilit="1">10. Custom Comparison with IEqualityComparer and IComparer</a></li><li><a href="#" data-kilit="1">11. Dictionary Capacity and Resizing Cost</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">String and StringBuilder</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. string Immutability</a></li><li><a href="#" data-kilit="1">2. Basic Text Operations</a></li><li><a href="#" data-kilit="1">3. Searching, Replacing, Splitting</a></li><li><a href="#" data-kilit="1">4. Comparison and Culture</a></li><li><a href="#" data-kilit="1">5. StringBuilder</a></li><li><a href="#" data-kilit="1">6. Formatting and Interpolation</a></li><li><a href="#" data-kilit="1">7. Palindrome and Anagram</a></li><li><a href="#" data-kilit="1">8. Text Validation with Regex</a></li><li><a href="#" data-kilit="1">9. UTF-8, Rune and u8 Literals</a></li><li><a href="#" data-kilit="1">10. Unicode Normalization and Turkish Letter Conversion</a></li><li><a href="#" data-kilit="1">11. StringBuilder Capacity, string.Create and StringComparison</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Date, Time and Mathematics</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. DateTime and DateTimeOffset</a></li><li><a href="#" data-kilit="1">2. Formatting and Parsing</a></li><li><a href="#" data-kilit="1">3. Duration Calculation with TimeSpan</a></li><li><a href="#" data-kilit="1">4. Date Comparison</a></li><li><a href="#" data-kilit="1">5. The Math Class</a></li><li><a href="#" data-kilit="1">6. Rounding Strategies</a></li><li><a href="#" data-kilit="1">7. Randomness</a></li><li><a href="#" data-kilit="1">8. Time Zone and Daylight Saving Time</a></li><li><a href="#" data-kilit="1">9. DateOnly, TimeOnly, Half and Int128</a></li><li><a href="#" data-kilit="1">10. TimeProvider and Testable Time</a></li><li><a href="#" data-kilit="1">11. Monotonic Clock, Duration Measurement and the Drifting Clock Trap</a></li><li><a href="#" data-kilit="1">12. DateTimeOffset, TimeZoneInfo and TimeSpan Formatting</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Exception Management</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is an Exception?</a></li><li><a href="#" data-kilit="1">2. try/catch/finally</a></li><li><a href="#" data-kilit="1">3. Exception Types</a></li><li><a href="#" data-kilit="1">4. throw and Rethrowing</a></li><li><a href="#" data-kilit="1">5. Exception Filters</a></li><li><a href="#" data-kilit="1">6. Custom Exception Class</a></li><li><a href="#" data-kilit="1">7. using and IDisposable</a></li><li><a href="#" data-kilit="1">8. Logging and Error Reporting</a></li><li><a href="#" data-kilit="1">9. Exception Cost and the TryParse Pattern</a></li><li><a href="#" data-kilit="1">10. ExceptionDispatchInfo and Preserving the Stack Trace</a></li><li><a href="#" data-kilit="1">11. AggregateException and Collecting Concurrent Errors</a></li><li><a href="#" data-kilit="1">12. ExceptionDispatchInfo, the when Filter and Correct Rethrowing</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Fundamentals of Object-Oriented Programming</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Why Object-Oriented?</a></li><li><a href="#" data-kilit="1">2. Class and Object</a></li><li><a href="#" data-kilit="1">3. Constructors and Destructors</a></li><li><a href="#" data-kilit="1">4. Encapsulation and Access Modifiers</a></li><li><a href="#" data-kilit="1">5. Properties (property)</a></li><li><a href="#" data-kilit="1">6. static Members</a></li><li><a href="#" data-kilit="1">7. Object Initializers</a></li><li><a href="#" data-kilit="1">8. Class Design Principles</a></li><li><a href="#" data-kilit="1">9. Immutability, init Validation and Object Validity</a></li><li><a href="#" data-kilit="1">10. Factory Methods and the Object Pool</a></li><li><a href="#" data-kilit="1">11. record and record struct: Value Equality and Copying</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Inheritance, Polymorphism and Interfaces</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Inheritance Fundamentals</a></li><li><a href="#" data-kilit="1">2. virtual, override, sealed</a></li><li><a href="#" data-kilit="1">3. Abstract Classes</a></li><li><a href="#" data-kilit="1">4. Interfaces</a></li><li><a href="#" data-kilit="1">5. Polymorphism</a></li><li><a href="#" data-kilit="1">6. Choosing Between Composition and Inheritance</a></li><li><a href="#" data-kilit="1">7. is/as and Type Conversion</a></li><li><a href="#" data-kilit="1">8. Introduction to SOLID Principles</a></li><li><a href="#" data-kilit="1">9. Default Interface Methods and Breaking Changes</a></li><li><a href="#" data-kilit="1">10. The Virtual Call Table and the Cost of Polymorphism</a></li><li><a href="#" data-kilit="1">11. The Hiding Trap with abstract, virtual, sealed and new</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Structs, Enums, Records and Nullable</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. struct</a></li><li><a href="#" data-kilit="1">2. enum</a></li><li><a href="#" data-kilit="1">3. record and Value Equality</a></li><li><a href="#" data-kilit="1">4. record struct</a></li><li><a href="#" data-kilit="1">5. init and required</a></li><li><a href="#" data-kilit="1">6. Nullable Reference Types</a></li><li><a href="#" data-kilit="1">7. ValueTuple</a></li><li><a href="#" data-kilit="1">8. Type Selection Guide</a></li><li><a href="#" data-kilit="1">9. The Equals and GetHashCode Contract</a></li><li><a href="#" data-kilit="1">10. Nullable Flow Analysis and Managing null Warnings</a></li><li><a href="#" data-kilit="1">11. [Flags] Enum and Permission Checking with Bit Masks</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Generics, Extension Methods and LINQ</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Generic Types and Constraints</a></li><li><a href="#" data-kilit="1">2. Generic Methods</a></li><li><a href="#" data-kilit="1">3. Interface Constraints</a></li><li><a href="#" data-kilit="1">4. Extension Methods</a></li><li><a href="#" data-kilit="1">5. LINQ Query Syntax</a></li><li><a href="#" data-kilit="1">6. LINQ Method Syntax</a></li><li><a href="#" data-kilit="1">7. Deferred Execution</a></li><li><a href="#" data-kilit="1">8. Grouping and Joining</a></li><li><a href="#" data-kilit="1">9. Generic Math and static abstract Interface Members</a></li><li><a href="#" data-kilit="1">10. Expression Trees and the IQueryable Boundary</a></li><li><a href="#" data-kilit="1">11. The ToList Decision: Enumeration Cost and Memory Budget</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">File Operations and Serialization</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. File, Directory, Path</a></li><li><a href="#" data-kilit="1">2. Reading/Writing Text Files</a></li><li><a href="#" data-kilit="1">3. Stream and FileStream</a></li><li><a href="#" data-kilit="1">4. StreamReader/StreamWriter</a></li><li><a href="#" data-kilit="1">5. CSV Processing</a></li><li><a href="#" data-kilit="1">6. System.Text.Json</a></li><li><a href="#" data-kilit="1">7. Configuration Files</a></li><li><a href="#" data-kilit="1">8. Log File Implementation</a></li><li><a href="#" data-kilit="1">9. Atomic Writing, Locking and Concurrent File Access</a></li><li><a href="#" data-kilit="1">10. FileSystemWatcher and Event-Based File Monitoring</a></li><li><a href="#" data-kilit="1">11. FileStream Buffer, FileShare and Asynchronous Reading</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Asynchronous and Parallel Programming</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Difference Between Synchronous and Asynchronous</a></li><li><a href="#" data-kilit="1">2. Task and Task&lt;T&gt;</a></li><li><a href="#" data-kilit="1">3. async / await</a></li><li><a href="#" data-kilit="1">4. Cancellation (CancellationToken)</a></li><li><a href="#" data-kilit="1">5. Parallel and PLINQ</a></li><li><a href="#" data-kilit="1">6. Race Conditions and Locks</a></li><li><a href="#" data-kilit="1">7. async UI Patterns</a></li><li><a href="#" data-kilit="1">8. Asynchronous Testing</a></li><li><a href="#" data-kilit="1">9. Producer-Consumer Pipeline with Channel&lt;T&gt;</a></li><li><a href="#" data-kilit="1">10. Concurrent Collections and Lock Regions</a></li><li><a href="#" data-kilit="1">11. CancellationToken, Task.WhenAll and ConfigureAwait</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Desktop Application with Windows Forms</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Windows Forms Architecture</a></li><li><a href="#" data-kilit="1">2. Form and Lifecycle</a></li><li><a href="#" data-kilit="1">3. Basic Controls</a></li><li><a href="#" data-kilit="1">4. Layout and Responsiveness</a></li><li><a href="#" data-kilit="1">5. Event Management</a></li><li><a href="#" data-kilit="1">6. Dialog Windows</a></li><li><a href="#" data-kilit="1">7. Data Binding</a></li><li><a href="#" data-kilit="1">8. Validation and User Experience</a></li><li><a href="#" data-kilit="1">9. Data Binding Mechanism and BindingList</a></li><li><a href="#" data-kilit="1">10. Async UI, Progress and Cancellation Patterns</a></li><li><a href="#" data-kilit="1">11. Background Work and UI Updates in WinForms</a></li><li><a href="#" data-kilit="1">12. Invoke, BeginInvoke and the Windows Message Loop</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Database, Layered Architecture and Capstone Project</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Relational Model and SQL Summary</a></li><li><a href="#" data-kilit="1">2. ADO.NET Objects</a></li><li><a href="#" data-kilit="1">3. Parameterized Queries and Security</a></li><li><a href="#" data-kilit="1">4. Transactions (Transaction)</a></li><li><a href="#" data-kilit="1">5. Layered Architecture</a></li><li><a href="#" data-kilit="1">6. Project: Data Access Layer</a></li><li><a href="#" data-kilit="1">7. Project: Business Rules and Interface</a></li><li><a href="#" data-kilit="1">8. Testing, Deployment and Delivery</a></li><li><a href="#" data-kilit="1">9. Bulk Data Loading with SqlBulkCopy</a></li><li><a href="#" data-kilit="1">10. Connection Pooling and Parameters in Data Access</a></li><li><a href="#" data-kilit="1">11. Streaming Reads with SqlDataReader and SequentialAccess</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Software Development with C#</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

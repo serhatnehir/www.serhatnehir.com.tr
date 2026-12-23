@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="powershell_kullanimi" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Installation, Versions, and the First Session | Using PowerShell</title>
+<meta content="Explains which version to install where, the enterprise deployment paths, and the settings to make in the first session." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../powershell_kullanimi/indir/powershell_kullanimi_en.epub" data-pdf="../../../powershell_kullanimi/indir/powershell_kullanimi_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Using PowerShell</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 39</p>
+<h1>Installation, Versions, and the First Session</h1>
+<p class="bolum-baslik__ozet">Explains which version to install where, the enterprise deployment paths, and the settings to make in the first session.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Make a conscious choice between Windows PowerShell 5.1 and PowerShell 7,</li>
+<li>Perform the installation steps on Windows, Linux, and macOS,</li>
+<li>Plan version deployment in an enterprise environment,</li>
+<li>Verify version, encoding, and console settings in the first session,</li>
+<li>Set up a working environment with Windows Terminal and VS Code,</li>
+<li>Choose the correct executable in a side-by-side installation.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Which Version Should I Choose?</h2>
+<p>The first decision for those starting with PowerShell is which version to use. The answer varies by purpose, and this decision affects the entire book. There are three options: <a class="footnote-ref" href="../dipnotlar.html#dn-02" id="ref-dn-02">[2]</a></p>
+<p><strong>Windows PowerShell 5.1</strong> comes installed on Windows 10 and 11. There is nothing to download; open it by typing "Windows PowerShell" in the Start menu. Its executable is <code>powershell.exe</code>. It runs on .NET Framework. It is Windows-specific and receives no new features — Microsoft keeps 5.1 in maintenance mode.</p>
+<p><strong>PowerShell 7</strong> is installed separately. Its executable is <code>pwsh.exe</code> (on Linux and macOS, <code>pwsh</code>). It runs on .NET, is cross-platform, and is actively developed. New language features (<code>??</code>, <code>??=</code>, the ternary operator, <code>ForEach-Object -Parallel</code>) are found only here.</p>
+<p><strong>PowerShell Core 6.x</strong> is a historical version and should not be used. It came out in 6.0 under the name "Core," and in 7.0 the name was simplified. If you see "PowerShell Core" in a document, it is most likely an old text; its current equivalent is PowerShell 7.</p>
+<table>
+<caption>Table 2.1 — Comparison of the two products</caption>
+<thead>
+<tr><th>Criterion</th><th>Windows PowerShell 5.1</th><th>PowerShell 7.x</th></tr>
+</thead>
+<tbody>
+<tr><td>Executable</td><td><code>powershell.exe</code></td><td><code>pwsh.exe</code></td></tr>
+<tr><td>Runtime</td><td>.NET Framework 4.x</td><td>.NET 8/9</td></tr>
+<tr><td>Platform</td><td>Windows only</td><td>Windows, Linux, macOS</td></tr>
+<tr><td>Installation</td><td>Ships with the operating system</td><td>Installed separately</td></tr>
+<tr><td>Development</td><td>Maintenance mode</td><td>Active</td></tr>
+<tr><td>Default encoding</td><td>ANSI / system code page</td><td>UTF-8 (without BOM)</td></tr>
+<tr><td>Default policy</td><td>Restricted (client), RemoteSigned (server)</td><td>RemoteSigned on Windows</td></tr>
+<tr><td>Windows modules</td><td>All native</td><td>Bridged via Windows Compatibility</td></tr>
+</tbody>
+</table>
+<p>The decision rule is simple. <em>If you are writing something new, use PowerShell 7.</em> If you are maintaining an existing script tied to Windows, stay on 5.1. Keeping both on the same machine is entirely normal; most administrators do so.</p>
+<p>One exception: some Windows modules (<code>ActiveDirectory</code>, <code>GroupPolicy</code>, <code>DnsServer</code>) run natively only in 5.1. PowerShell 7 loads them through the <em>Windows Compatibility</em> layer; this layer calls <code>powershell.exe</code> in the background. The result is usually the same, but error messages may look different and performance drops slightly. If you work heavily with these modules, 5.1 produces fewer surprises.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p>The examples in this book were written targeting PowerShell 7.2 and above. Places that do not work in 5.1 are marked explicitly. If you want a script to run in both versions, use the <code>$PSVersionTable.PSVersion.Major</code> check instead of <code>#requires</code>; this topic will be covered in detail in chapter 11.</p>
+</div>
+</section>
+<section id="konu-2">
+<h2>2. Installing on Windows</h2>
+<p>There are four ways to install PowerShell 7 on Windows, and each answers a different need.</p>
+<p><strong>First: winget.</strong> The package manager that ships with Windows 10 1809 and later, as well as Windows 11. A single line is enough:</p>
+<div class="kod-blok" id="winget">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3</div>
+<pre><code>winget search Microsoft.PowerShell
+winget install <span class="op">--</span>id Microsoft.PowerShell <span class="op">--</span>source winget
+winget upgrade <span class="op">--</span>id Microsoft.PowerShell</code></pre>
+</div>
+</div>
+<p>This is the fastest path on a personal machine. Updating is done with the same command; there is no need to learn a separate update mechanism.</p>
+<p><strong>Second: MSI package.</strong> The <code>.msi</code> file is downloaded from the GitHub releases page. This path is preferred in enterprise deployment because the MSI allows silent installation with parameters:</p>
+<div class="kod-blok" id="msi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sessiz-kurulum.cmd</span>
+<span class="ide-dil">Batch</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code>msiexec.exe /package PowerShell-7.4.6-win-x64.msi /quiet ^
+  ADD_EXPLORER_CONTEXT_MENU_OPENPOWERSHELL=1 ^
+  ADD_FILE_CONTEXT_MENU_RUNPOWERSHELL=1 ^
+  ENABLE_PSREMOTING=1 ^
+  REGISTER_MANIFEST=1</code></pre>
+</div>
+</div>
+<p>These four feature switches determine what the installation will change:</p>
+<table>
+<caption>Table 2.2 — MSI feature switches</caption>
+<thead>
+<tr><th>Switch</th><th>Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ADD_EXPLORER_CONTEXT_MENU_OPENPOWERSHELL</code></td><td>Adds "Open in PowerShell" to the folder context menu</td></tr>
+<tr><td><code>ADD_FILE_CONTEXT_MENU_RUNPOWERSHELL</code></td><td>Adds "Run with PowerShell" to the file context menu</td></tr>
+<tr><td><code>ENABLE_PSREMOTING</code></td><td>Sets up the remote session listener (WinRM)</td></tr>
+<tr><td><code>REGISTER_MANIFEST</code></td><td>Registers the application manifest; fixes the default encoding</td></tr>
+</tbody>
+</table>
+<p><code>REGISTER_MANIFEST</code> is especially important. Without this switch, when some older programs call PowerShell, the code page is decoded incorrectly and Turkish characters are corrupted. Keep this switch on in enterprise installations.</p>
+<p><strong>Third: Microsoft Store.</strong> The Store version updates automatically and does not require administrator rights, but it runs in a restricted sandbox (app container). Although file system access is usually fine, some native modules and drives cannot be loaded in the Store version. Suitable for the home user, not for server management.</p>
+<p><strong>Fourth: ZIP archive.</strong> A portable version that requires no installation. It is carried on a USB stick, copied to the server, and <code>pwsh.exe</code> is run directly. In environments with restrictive policies where installation is forbidden, it is the only way out. Disadvantage: updates are manual, it is not added to PATH, and file associations are not set up.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>In an enterprise environment, use two channels: the <em>stable</em> channel for production servers and the <em>preview</em> channel for the test machine. Preview versions bring new language features early but also include behavioral changes. Using preview in production increases the risk of encountering an unexpected <code>Breaking Change</code>.</p>
+</div>
+</section>
+<section id="konu-3">
+<h2>3. Installing on Linux and macOS</h2>
+<p>PowerShell being cross-platform does not mean the same script runs on a Linux server; it means the <em>language</em> runs. Windows-specific concepts such as file paths, the Registry, and WMI do not exist on Linux. But the pipeline, object model, operators, and most cmdlets are the same.</p>
+<p><strong>On Ubuntu- and Debian-based distributions</strong>, Microsoft's package repository is added:</p>
+<div class="kod-blok" id="ubuntu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kur.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>sudo apt-get update
+sudo apt-get install -y wget apt-transport-https software-properties-common
+
+wget -q https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb
+sudo dpkg -i packages-microsoft-prod.deb
+
+sudo apt-get update
+sudo apt-get install -y powershell</code></pre>
+</div>
+</div>
+<p><strong>On RHEL, CentOS, and Fedora</strong>, the repository file is written directly:</p>
+<div class="kod-blok" id="rhel">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kur.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code>sudo dnf install -y https://github.com/PowerShell/PowerShell/releases/download/v7.4.6/powershell-7.4.6-1.rh.x86_64.rpm
+<span class="cm"># veya depo ile:</span>
+sudo dnf install -y powershell</code></pre>
+</div>
+</div>
+<p><strong>On macOS</strong>, Homebrew is the most practical way:</p>
+<div class="kod-blok" id="macos">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kur.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2</div>
+<pre><code>brew install <span class="op">--</span>cask powershell
+pwsh <span class="op">-</span>Command <span class="str">'$PSVersionTable.PSVersion'</span></code></pre>
+</div>
+</div>
+<p>There are three differences to watch out for on Linux. First, <strong>there is no Registry provider</strong>; the <code>HKLM:\</code> path does not open. Second, <strong>service management</strong> is done with <code>systemctl</code> instead of <code>Get-Service</code>; in PowerShell <code>Get-Service</code> works only partially on some distributions. Third, <strong>file permissions</strong> are POSIX models, not the Windows ACL model; <code>Get-Acl</code> gives different results.</p>
+<p>On the other hand, Linux has an area where PowerShell shines: <strong>text and JSON processing</strong>. The trio <code>Get-Content</code>, <code>ConvertFrom-Json</code>, <code>Select-Object</code>, <code>Where-Object</code> does most of the work done with <code>jq</code> and <code>awk</code> in a more readable way. To process a Kubernetes output:</p>
+<div class="kod-blok" id="kubectl">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pods.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code>kubectl get pods <span class="op">-</span>o json <span class="op">|</span>
+    <span class="kw">ConvertFrom-Json</span> <span class="op">|</span>
+    <span class="kw">ForEach-Object</span> { <span class="op">$</span>_.items } <span class="op">|</span>
+    <span class="kw">Select-Object</span> @{N<span class="op">=</span><span class="str">'Pod'</span>;E<span class="op">=</span>{<span class="op">$</span>_.metadata.name}}, @{N<span class="op">=</span><span class="str">'Durum'</span>;E<span class="op">=</span>{<span class="op">$</span>_.status.phase}}</code></pre>
+</div>
+</div>
+<p>The output does the work of a three-line <code>jq</code> expression, but the field names remain readable. This is PowerShell's platform-independent value: you see the structure of JSON as objects instead of wrestling with string indices.</p>
+</section>
+<section id="konu-4">
+<h2>4. Side-by-Side Installation and Choosing the Right File</h2>
+<p>If both 5.1 and 7 are installed, knowing which shell has opened becomes critical. The wrong shell can be opened from three different places:</p>
+<ul>
+<li>"Windows PowerShell" (5.1) and "PowerShell 7" (7) are separate entries in the Start menu.</li>
+<li>The default profile in Windows Terminal may be 5.1; this is changed in <code>defaultProfile</code> inside <code>settings.json</code>.</li>
+<li>A call to <code>powershell</code> from a script starts 5.1; a call to <code>pwsh</code> starts 7.</li>
+</ul>
+<p>The definitive way to tell which shell you are in is a single command:</p>
+<div class="kod-blok" id="surum">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">surum.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code><span class="op">$</span>PSVersionTable
+
+Name                           Value
+<span class="op">----</span>                           <span class="op">-----</span>
+PSVersion                      7.4.6
+PSEdition                      Core
+OS                             Microsoft Windows 10.0.22631</code></pre>
+</div>
+</div>
+<p>The <code>PSEdition</code> field makes the decision: if <code>Core</code>, PowerShell 7; if <code>Desktop</code>, Windows PowerShell 5.1. <code>PSVersion</code> alone is not enough, because 5.1 also appears in <code>5.1.x</code> form but <code>PSEdition</code> is different.</p>
+<p>To automate this check in scripts:</p>
+<div class="kod-blok" id="surum_denetim">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">denetim.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">if</span> (<span class="op">$</span>PSVersionTable.PSEdition <span class="op">-eq</span> <span class="str">'Desktop'</span>) {
+    <span class="kw">Write-Warning</span> <span class="str">'Windows PowerShell 5.1 üzerinde çalışıyorsunuz.'</span>
+}
+<span class="kw">if</span> (<span class="op">$</span>PSVersionTable.PSVersion.Major <span class="op">-lt</span> <span class="num">7</span>) {
+    <span class="kw">throw</span> <span class="str">'Bu betik PowerShell 7 veya üzeri gerektirir.'</span>
+}</code></pre>
+</div>
+</div>
+<p>The <code>#requires</code> statement is a cleaner way and sits at the very top of the script:</p>
+<div class="kod-blok" id="requires">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">baslik.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3</div>
+<pre><code><span class="cm">#requires -Version 7.2</span>
+<span class="cm">#requires -PSEdition Core</span>
+<span class="cm">#requires -Modules Az.Accounts</span></code></pre>
+</div>
+</div>
+<p>If <code>#requires</code> is not met, the script does not start at all and gives a clear error. This is better than work that stops halfway and leaves partial changes.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>When setting up a PowerShell script in Task Scheduler, writing <code>powershell</code> in the "Program/script" field calls Windows PowerShell 5.1. For a PowerShell 7 script the full path is required: <code>C:\Program Files\PowerShell\7\pwsh.exe</code>. This single detail is the most common cause of "it worked on my machine" errors.</p>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Six Settings to Make in the First Session</h2>
+<p>After installation, the console opens with default settings, and these defaults cause several problems for the Turkish user. Six settings fix day one.</p>
+<p><strong>1. Encoding.</strong> Windows PowerShell 5.1 uses the system code page when writing files; on Turkish Windows this is <code>windows-1254</code>. PowerShell 7 uses UTF-8 by default. If the same script produces different files in the two versions, the Turkish characters written are corrupted. The solution is to specify the encoding explicitly:</p>
+<div class="kod-blok" id="kodlama">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kodlama.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="cm"># 5.1 için kalıcı çözüm (profilde tutulur)</span>
+<span class="op">$</span>OutputEncoding <span class="op">=</span> [System.Text.Encoding]::UTF8
+[Console]::OutputEncoding <span class="op">=</span> [System.Text.Encoding]::UTF8
+
+<span class="cm"># Dosya yazarken her zaman açık kodlama verin</span>
+<span class="str">'Türkçe metin'</span> <span class="op">|</span> <span class="kw">Out-File</span> <span class="op">-</span>Path .\cikti.txt <span class="op">-</span>Encoding utf8</code></pre>
+</div>
+</div>
+<p><strong>2. Execution policy.</strong> The default policy prevents unsigned scripts from running. This topic is the main subject of chapter 18, but it needs to be set once on day one:</p>
+<div class="kod-blok" id="ilke">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ilke.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3</div>
+<pre><code><span class="kw">Get-ExecutionPolicy</span> <span class="op">-</span>List
+<span class="kw">Set-ExecutionPolicy</span> <span class="op">-</span>Scope CurrentUser <span class="op">-</span>ExecutionPolicy RemoteSigned</code></pre>
+</div>
+</div>
+<p>Using <code>-Scope CurrentUser</code> does not change the machine-wide policy and does not require administrator rights. <code>RemoteSigned</code> requires scripts downloaded from the internet to be signed; local scripts you write yourself run unsigned. This is the balance between security and practicality.</p>
+<p><strong>3. Console width and output format.</strong> The default table width is 80 characters; long outputs are split across lines. To widen it:</p>
+<div class="kod-blok" id="genislik">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">genislik.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3</div>
+<pre><code><span class="op">$</span>Host.UI.RawUI.WindowSize <span class="op">=</span> <span class="kw">New-Object</span> System.Management.Automation.Host.Size(<span class="num">150</span>, <span class="num">40</span>)
+<span class="op">$</span>PSDefaultParameterValues[<span class="str">'Out-File:Width'</span>] <span class="op">=</span> <span class="num">200</span>
+<span class="op">$</span>PSDefaultParameterValues[<span class="str">'Format-Table:AutoSize'</span>] <span class="op">=</span> <span class="op">$</span>true</code></pre>
+</div>
+</div>
+<p><code>$PSDefaultParameterValues</code> is a mechanism that will be used often in this book: it assigns default values instead of writing a parameter for every command individually. The last two lines provide a width of 200 characters when writing to a file and automatic column width in tables.</p>
+<p><strong>4. Scrollback buffer.</strong> The default history line count is 900; the output of a long command is lost. In Windows Terminal this setting is made through the interface: <em>Settings → Profiles → Advanced → History size</em>.</p>
+<p><strong>5. Default shell.</strong> To open Windows Terminal with PowerShell 7, the <code>defaultProfile</code> field in <code>settings.json</code> is set equal to the GUID of the PowerShell 7 profile. It can also be done by selecting <em>Default profile</em> from the Terminal interface.</p>
+<p><strong>6. Context menu.</strong> Adding "Open in PowerShell 7" to the folder context menu is the detail that saves the most time in daily work. In the MSI installation, the <code>ADD_EXPLORER_CONTEXT_MENU_OPENPOWERSHELL=1</code> switch does this. In the ZIP installation the registration is added by hand; this will be covered in chapter 17 under enterprise deployment.</p>
+<table>
+<caption>Table 2.3 — Settings to keep in the profile and their rationale</caption>
+<thead>
+<tr><th>Setting</th><th>Line</th><th>Why?</th></tr>
+</thead>
+<tbody>
+<tr><td>Encoding</td><td><code>$OutputEncoding = [Text.Encoding]::UTF8</code></td><td>Prevents corruption of Turkish characters</td></tr>
+<tr><td>Prediction</td><td><code>Set-PSReadLineOption -PredictionSource History</code></td><td>Completion from history</td></tr>
+<tr><td>History</td><td><code>-MaximumHistoryCount 5000</code></td><td>So it is not lost in long sessions</td></tr>
+<tr><td>Table</td><td><code>$PSDefaultParameterValues['Format-Table:AutoSize']</code></td><td>Prevents truncated columns</td></tr>
+<tr><td>Prompt</td><td><code>function prompt { ... }</code></td><td>Shows path and branch information</td></tr>
+</tbody>
+</table>
+</section>
+<section id="konu-6">
+<h2>6. Working Environment: Terminal, VS Code, and ISE</h2>
+<p>The console is not the only tool for writing PowerShell. Three environments are common, and each has its own place.</p>
+<p><strong>Windows Terminal</strong> is the modern console host. It brings tabs, panes, Unicode support, GPU-accelerated rendering, and theme support. It keeps multiple shells (PowerShell 7, 5.1, cmd, WSL, Azure Cloud Shell) in tabs in the same window. Pane shortcuts change the workflow: <strong>Alt+Shift+D</strong> for a vertical pane, <strong>Alt+Shift+Plus</strong> for a horizontal pane. Running a script in one pane while watching the log in the other becomes possible on a single screen.</p>
+<p><strong>Visual Studio Code</strong> is the most powerful environment for writing scripts. The PowerShell extension brings: syntax highlighting, IntelliSense (parameter completion), a debugger (breakpoints, step-by-step execution, variable watching), and code analysis and formatting with PSScriptAnalyzer. Installation:</p>
+<div class="kod-blok" id="vscode">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code>code <span class="op">--</span>install-extension ms-vscode.PowerShell
+code <span class="op">--</span>install-extension EditorConfig.EditorConfig
+
+<span class="cm"># Kod denetleyicisi (isteğe bağlı ama önerilir)</span>
+<span class="kw">Install-Module</span> PSScriptAnalyzer <span class="op">-</span>Scope CurrentUser</code></pre>
+</div>
+</div>
+<p>Debugging in VS Code starts by clicking on a script line and setting a breakpoint with <strong>F9</strong>. <strong>F5</strong> runs the script and stops at the breakpoint. Variables, the call stack, and watched expressions appear in the left panel. Debugging with <code>Set-PSBreakpoint</code> in the console is also possible, but the visual environment is much faster.</p>
+<p><strong>PowerShell ISE</strong> (Integrated Scripting Environment) is the old editor that ships with Windows PowerShell. It is still present in 5.1, but Microsoft has marked it as <em>deprecated</em>, and it is not in PowerShell 7. The reasons are technical: 32/64-bit confusion, weak Unicode support, a limited extension model, and the inability to edit remotely. It should not be used for new work.</p>
+<table>
+<caption>Table 2.4 — Comparison of the three environments</caption>
+<thead>
+<tr><th>Characteristic</th><th>Terminal</th><th>VS Code</th><th>ISE</th></tr>
+</thead>
+<tbody>
+<tr><td>Debugging</td><td>Via commands</td><td>Visual, full</td><td>Limited</td></tr>
+<tr><td>IntelliSense</td><td>Partial with PSReadLine</td><td>Full</td><td>Partial</td></tr>
+<tr><td>Remote editing</td><td>None</td><td>Yes</td><td>None</td></tr>
+<tr><td>PowerShell 7</td><td>Yes</td><td>Yes</td><td>None</td></tr>
+<tr><td>Speed</td><td>Fastest startup</td><td>Heavy but rich</td><td>Moderate</td></tr>
+</tbody>
+</table>
+<p>Practical rule: Terminal for <em>exploring</em>, VS Code for <em>writing and debugging</em>. Opening VS Code to try a command is unnecessary overhead; writing a hundred-line script in the console is torture. Using both together is normal.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>When you open a <code>.ps1</code> file in VS Code, the bottom right shows which PowerShell session is being used. If 5.1 is selected there, the PowerShell 7-specific code you write will not run. To change it, in the command palette: <em>PowerShell: Show Session Menu</em> → <em>PowerShell 7</em>.</p>
+</div>
+</section>
+<section id="konu-7">
+<h2>7. Enterprise Installation and Version Policy</h2>
+<p>Installation on a single machine is simple. Installation on a hundred machines is a policy, and one wrongly installed version breaks thousands of lines of scripts six months later. In an enterprise environment four decisions are made together.</p>
+<p><strong>First decision: which version?</strong> For production servers a fixed <em>minor</em> version is chosen (for example 7.4.x) and only security patches are taken. Installing "whatever is latest" with <code>winget upgrade</code> means unpredictability in production.</p>
+<p><strong>Second decision: how to deploy?</strong> Three common paths:</p>
+<ul>
+<li><strong>Intune / Configuration Manager:</strong> The MSI package is published as an application, and the detection rule is tied to the version number.</li>
+<li><strong>Group Policy + startup script:</strong> The MSI is deployed with silent parameters.</li>
+<li><strong>Ansible / Chef / Puppet:</strong> Through the package manager on Linux fleets.</li>
+</ul>
+<p><strong>Third decision: how is the profile managed?</strong> The user profile is personal space; enterprise settings are written to the <code>AllUsersAllHosts</code> profile and signed. Thus every session opens with the same encoding, the same module paths, and the same prompt.</p>
+<p><strong>Fourth decision: is remote management enabled?</strong> <code>Enable-PSRemoting</code> sets up the WinRM listener and adds a firewall rule. This is the subject of chapter 16, but it must be decided at the installation stage: if the listener is not set up, scripts cannot be sent to the server remotely.</p>
+<p>A one-line inventory script is enough to verify deployment:</p>
+<div class="kod-blok" id="envanter">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">envanter.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">Invoke-Command</span> <span class="op">-</span>ComputerName <span class="op">$</span>sunucular <span class="op">-</span>ScriptBlock {
+    [pscustomobject]@{
+        Makine  <span class="op">=</span> <span class="op">$</span>env:COMPUTERNAME
+        Sürüm   <span class="op">=</span> <span class="op">$</span>PSVersionTable.PSVersion.ToString()
+        SürümTipi <span class="op">=</span> <span class="op">$</span>PSVersionTable.PSEdition
+    }
+} <span class="op">|</span> <span class="kw">Export-Csv</span> .\surum-envanter.csv <span class="op">-</span>NoTypeInformation <span class="op">-</span>Encoding utf8</code></pre>
+</div>
+</div>
+<p>The output gives which version is installed on which server in a single file. This file is the starting point for patch planning.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Version chaos</p>
+<p>Kent Perakende's 27 store servers had three different PowerShell versions: 5.1, 7.2, and 7.3. The backup script was written in 7.2 and used <code>-Parallel</code>. On the six servers where 5.1 was installed, the script ran silently one by one; the backup time rose from 4 hours to 11 hours, but it did not error. The problem was seen when the inventory script was run. The solution was three steps: version pinning (7.4.x), running the inventory script monthly, and adding the <code>#requires -Version 7.2</code> line to all scripts. The third step prevented the problem from ever forming silently again.</p>
+</div>
+</section>
+<section id="konu-8">
+<h2>8. First Five Commands After Installation</h2>
+<p>Five commands are enough to see that installation is correct. Run them in order and compare the output.</p>
+<p><strong>1. Version:</strong> <code>$PSVersionTable</code>. Expected: <code>PSEdition Core</code>, <code>PSVersion 7.2</code>, or higher.</p>
+<p><strong>2. Module path:</strong> <code>$env:PSModulePath -split ';'</code>. Expected: at least three paths — user modules, all users, system modules. If <code>Documents\PowerShell\Modules</code> does not appear among the paths, the profile or environment variable is broken.</p>
+<p><strong>3. Execution policy:</strong> <code>Get-ExecutionPolicy -List</code>. Expected: <code>RemoteSigned</code> within the <code>CurrentUser</code> scope.</p>
+<p><strong>4. Encoding:</strong></p>
+<div class="kod-blok" id="kodlama_test">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">test.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="str">'ÇĞİÖŞÜ çğıöşü'</span>
+[Console]::OutputEncoding.WebName
+<span class="cm"># Beklenen çıktı:</span>
+<span class="cm"># ÇĞİÖŞÜ çğıöşü</span>
+<span class="cm"># utf-8</span></code></pre>
+</div>
+</div>
+<p>If the characters look corrupted (like <code>Ã‡</code>), the code page is wrong. The console font must also support them; Consolas and Cascadia Code support Turkish characters.</p>
+<p><strong>5. Remote management (optional):</strong> <code>Test-WSMan -ComputerName localhost</code>. If it succeeds, WinRM is ready.</p>
+<table>
+<caption>Table 2.5 — Post-installation checklist</caption>
+<thead>
+<tr><th>Check</th><th>Command</th><th>Expected</th></tr>
+</thead>
+<tbody>
+<tr><td>Version</td><td><code>$PSVersionTable.PSEdition</code></td><td><code>Core</code></td></tr>
+<tr><td>Module path</td><td><code>$env:PSModulePath</code></td><td>User and system paths present</td></tr>
+<tr><td>Policy</td><td><code>Get-ExecutionPolicy -List</code></td><td>RemoteSigned</td></tr>
+<tr><td>Encoding</td><td><code>[Console]::OutputEncoding.WebName</code></td><td><code>utf-8</code></td></tr>
+<tr><td>WinRM</td><td><code>Test-WSMan localhost</code></td><td>No errors</td></tr>
+</tbody>
+</table>
+<p>If all five are as expected, the environment is ready. In the next chapter we go into command structure, the help system, and parameter usage; from there on, every chapter will work on the environment established by the previous chapter.</p>
+</section>
+<section id="konu-9">
+<h2>9. Containers and Cloud Shells</h2>
+<p>PowerShell does not run only on an installed machine. Three additional environments are common today: the Docker container, Azure Cloud Shell, and the GitHub Actions runner. Each solves a different problem.</p>
+<p><strong>Docker container</strong> is the fastest way to test a script in a clean environment. The official image is at <code>mcr.microsoft.com/powershell</code>:</p>
+<div class="kod-blok" id="docker">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">docker.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>docker run <span class="op">--</span>rm <span class="op">-</span>it mcr.microsoft.com/powershell:lts-ubuntu-22.04
+
+<span class="cm"># Yerel betiği konteynerde çalıştırmak:</span>
+docker run <span class="op">--</span>rm <span class="op">-</span>v <span class="str">"${PWD}:/is"</span> mcr.microsoft.com/powershell <span class="op">-</span>File /is/betik.ps1
+
+<span class="cm"># Sürüm sabitlemek (üretimde önerilir):</span>
+docker run <span class="op">--</span>rm mcr.microsoft.com/powershell:7.4.6-ubuntu-22.04 <span class="op">-</span>Command <span class="str">'$PSVersionTable.PSVersion'</span></code></pre>
+</div>
+</div>
+<p>The value of the container is that it eliminates the "it works on my machine" problem. To verify that a script also runs on Linux, there is no need to rent a separate server; the image is pulled, the script is mounted, and the result is seen. The same approach is used to test version compatibility: run it in the 7.2 image, run it in the 7.4 image, see the difference.</p>
+<p><strong>Azure Cloud Shell</strong> is a shell that opens in the browser with authentication already set up. The PowerShell tab runs PowerShell 7, and the <code>Az</code> module is installed. A persistent disk (<code>~/clouddrive</code>) is provided; scripts are stored there. It is practical for the administrator who does not want to install the Azure module on the local machine. Its limits: the session closes after 20 minutes of inactivity, and network access is restricted.</p>
+<p><strong>GitHub Actions</strong> tests scripts automatically on every push. There is a ready-made runner for PowerShell, and <code>pwsh</code> is installed in all three of <code>ubuntu-latest</code>, <code>windows-latest</code>, <code>macos-latest</code>:</p>
+<div class="kod-blok" id="actions">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ci.yml</span>
+<span class="ide-dil">YAML</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code>name: PowerShell CI
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      <span class="op">-</span> uses: actions/checkout@v4
+      <span class="op">-</span> name: Sürüm
+        shell: pwsh
+        run: $PSVersionTable.PSVersion
+      <span class="op">-</span> name: Pester
+        shell: pwsh
+        run: |
+          Install-Module Pester <span class="op">-</span>Force <span class="op">-</span>Scope CurrentUser
+          Invoke-Pester <span class="op">-</span>CI</code></pre>
+</div>
+</div>
+<p>This file verifies on every commit that the script runs on both operating systems. The subject of Pester is the main topic of chapter 19; here it is enough to know that the infrastructure is ready.</p>
+<table>
+<caption>Table 2.6 — Additional working environments</caption>
+<thead>
+<tr><th>Environment</th><th>For what?</th><th>Limit</th></tr>
+</thead>
+<tbody>
+<tr><td>Docker</td><td>Version and platform compatibility testing</td><td>Windows-specific cmdlets are absent</td></tr>
+<tr><td>Cloud Shell</td><td>Cloud management, quick trials</td><td>Session timeout, restricted network</td></tr>
+<tr><td>GitHub Actions</td><td>Continuous testing</td><td>Runner time and quota</td></tr>
+</tbody>
+</table>
+</section>
+<section id="konu-10">
+<h2>10. Troubleshooting Installation Problems</h2>
+<p>Installation does not always go smoothly. The following six symptoms cover the vast majority of problems encountered, and each has a definite solution.</p>
+<p><strong>Symptom 1: "<code>pwsh</code> is not recognized".</strong> The installation succeeded but PATH has not been updated. Open a new terminal; if that does not work, verify the path manually:</p>
+<div class="kod-blok" id="path">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">path.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="op">$env:Path</span> <span class="op">-split</span> <span class="str">';'</span> <span class="op">|</span> <span class="kw">Where-Object</span> { <span class="op">$_</span> <span class="op">-like</span> <span class="str">'*PowerShell*'</span> }
+<span class="kw">Test-Path</span> <span class="str">'C:\Program Files\PowerShell\7\pwsh.exe'</span>
+
+<span class="cm"># Kalıcı ekleme (kullanıcı kapsamı)</span>
+<span class="op">$</span>yol <span class="op">=</span> <span class="str">'C:\Program Files\PowerShell\7'</span>
+[Environment]::SetEnvironmentVariable(
+    <span class="str">'Path'</span>, <span class="str">"$([Environment]::GetEnvironmentVariable('Path','User'));$yol"</span>, <span class="str">'User'</span>)</code></pre>
+</div>
+</div>
+<p><strong>Symptom 2: the script does not run, "cannot be loaded because running scripts is disabled".</strong> The execution policy is blocking it. Use <code>Get-ExecutionPolicy -List</code> to see which scope is blocking; if <em>MachinePolicy</em> or <em>UserPolicy</em> is populated, this is a Group Policy and <code>Set-ExecutionPolicy</code> cannot change it. The solution is to talk to the team that manages the policy; the local workaround is <code>pwsh -ExecutionPolicy Bypass -File betik.ps1</code>.</p>
+<p><strong>Symptom 3: the module does not load.</strong> Check which version the module was compiled for. If a module written for 5.1 does not work in 7, the <code>Import-Module -UseWindowsPowerShell</code> bridge is tried. Alternatively, read the <code>CompatiblePSEditions</code> field:</p>
+<div class="kod-blok" id="modul_uyum">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">uyum.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code><span class="kw">Get-Module</span> <span class="op">-</span>ListAvailable Az.Accounts <span class="op">|</span>
+    <span class="kw">Select-Object</span> Name, Version, CompatiblePSEditions, PowerShellVersion
+
+<span class="cm"># Core desteği yoksa köprü:</span>
+<span class="kw">Import-Module</span> ActiveDirectory <span class="op">-</span>UseWindowsPowerShell</code></pre>
+</div>
+</div>
+<p><strong>Symptom 4: Turkish characters are corrupted.</strong> There can be two separate sources: the console code page and the file encoding. For the console, <code>[Console]::OutputEncoding</code> is set; for the file, <code>-Encoding utf8</code> is supplied. 5.1 sometimes misreads a UTF-8 file without a BOM; <code>Out-File -Encoding utf8BOM</code> is the solution in that case.</p>
+<p><strong>Symptom 5: the remote session does not open.</strong> Three things are checked in order: is the WinRM service running (<code>Get-Service WinRM</code>), is the listener set up (<code>winrm enumerate winrm/config/listener</code>), is the firewall rule open (<code>Get-NetFirewallRule -DisplayGroup 'Windows Remote Management'</code>). If all three are correct, the problem is in the authentication method; this will be covered in chapter 16.</p>
+<p><strong>Symptom 6: the console does not open because of the profile.</strong> If the profile throws an error, every session opens broken. It needs to be opened without a profile and fixed:</p>
+<div class="kod-blok" id="profilsiz">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">acilis.ps1</span>
+<span class="ide-dil">PowerShell</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code>pwsh <span class="op">-</span>NoProfile
+<span class="cm"># Açılınca profili yorum satırına alarak düzeltin:</span>
+<span class="kw">Get-Content</span> <span class="op">$</span>PROFILE <span class="op">|</span> <span class="kw">ForEach-Object</span> { <span class="str">"# $_"</span> } <span class="op">|</span>
+    <span class="kw">Set-Content</span> <span class="op">$</span>PROFILE <span class="op">-</span>Encoding utf8</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Uninstalling and reinstalling PowerShell with a "reset everything" approach often does not solve an installation problem, because the problem is usually in the profile, policy, or PATH, that is, outside the installation. First open it with <code>pwsh -NoProfile -NoLogo</code> and separate whether the problem is profile-related. This single step prevents a half-hour uninstall-reinstall loop.</p>
+</div>
+<p>The installation and environment topic ends here. In the next chapter we move on to the internal structure of commands, the help system, and parameter usage; from now on everything will be tried on a ready shell.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What is the executable name of PowerShell 7?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> <code>pwsh.exe</code> (Windows) or <code>pwsh</code> (Linux/macOS). Windows PowerShell 5.1, on the other hand, is <code>powershell.exe</code>.</p>
+</details></div></div>
+<div class="soru"><p>2. What does the <code>PSEdition</code> field tell you?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> If <code>Core</code>, you are on PowerShell 7; if <code>Desktop</code>, you are on Windows PowerShell 5.1.</p>
+</details></div></div>
+<div class="soru"><p>3. What does the <code>REGISTER_MANIFEST</code> switch do in the MSI installation?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It registers the application manifest; it fixes the default encoding and prevents older programs from decoding the code page incorrectly when calling PowerShell.</p>
+</details></div></div>
+<div class="soru"><p>4. Why is the Store version not suitable for server management?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It runs in a sandbox (app container) environment; some native modules and drives cannot be loaded.</p>
+</details></div></div>
+<div class="soru"><p>5. What is the benefit of the <code>#requires -Version 7.2</code> line?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> If the version is not suitable, the script does not start at all; it prevents work that stops halfway and leaves partial changes.</p>
+</details></div></div>
+<div class="soru"><p>6. Why are Turkish characters corrupted in Windows PowerShell 5.1?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The default encoding is the system code page (windows-1254 in Turkish); UTF-8 must be set explicitly.</p>
+</details></div></div>
+<div class="soru"><p>7. How is a PowerShell 7 script run in Task Scheduler?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In the Program field, the full path <code>C:\Program Files\PowerShell\7\pwsh.exe</code> is written, not <code>powershell</code>.</p>
+</details></div></div>
+<div class="soru"><p>8. Why should PowerShell ISE not be used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It is deprecated; it is not in PowerShell 7, and its Unicode and remote editing support is weak.</p>
+</details></div></div>
+</section>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to PowerShell and the Object Philosophy</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. What Is a Shell, and Where Does It Sit?</a></li>
+<li><a href="bolum_01.html#konu-2">2. From Monad to Today: The Birth of PowerShell</a></li>
+<li><a href="bolum_01.html#konu-3">3. The Object Philosophy: Objects, Not Text</a></li>
+<li><a href="bolum_01.html#konu-4">4. First Commands and the Anatomy of the Console</a></li>
+<li><a href="bolum_01.html#konu-5">5. The First Real Task: Cleaning Up a Folder</a></li>
+<li><a href="bolum_01.html#konu-6">6. Five Habits for the First Day</a></li>
+<li><a href="bolum_01.html#konu-7">7. Verb-Noun Naming and Parameter Binding</a></li>
+<li><a href="bolum_01.html#konu-8">8. Using PowerShell in the Right Place</a></li>
+<li><a href="bolum_01.html#konu-9">9. Profile, History, and Session Persistence</a></li>
+<li><a href="bolum_01.html#konu-10">10. Roadmap and Resources</a></li>
+</ul>
+</li>
+<li class="katli acik"><a href="bolum_02.html">Installation, Versions, and the First Session</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Which Version Should I Choose?</a></li>
+<li><a href="bolum_02.html#konu-2">2. Installing on Windows</a></li>
+<li><a href="bolum_02.html#konu-3">3. Installing on Linux and macOS</a></li>
+<li><a href="bolum_02.html#konu-4">4. Side-by-Side Installation and Choosing the Right File</a></li>
+<li><a href="bolum_02.html#konu-5">5. Six Settings to Make in the First Session</a></li>
+<li><a href="bolum_02.html#konu-6">6. Working Environment: Terminal, VS Code, and ISE</a></li>
+<li><a href="bolum_02.html#konu-7">7. Enterprise Installation and Version Policy</a></li>
+<li><a href="bolum_02.html#konu-8">8. First Five Commands After Installation</a></li>
+<li><a href="bolum_02.html#konu-9">9. Containers and Cloud Shells</a></li>
+<li><a href="bolum_02.html#konu-10">10. Troubleshooting Installation Problems</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_03.html">Cmdlet Anatomy and the Help System</a>
+<ul class="alt-liste">
+<li><a href="bolum_03.html#konu-1">1. The Anatomy of a Cmdlet</a></li>
+<li><a href="bolum_03.html#konu-2">2. Parameter Types and Binding Rules</a></li>
+<li><a href="bolum_03.html#konu-3">3. Reading Get-Help Output</a></li>
+<li><a href="bolum_03.html#konu-4">4. Conceptual Help: about_ Topics</a></li>
+<li><a href="bolum_03.html#konu-5">5. Discovery: Searching with Get-Command</a></li>
+<li><a href="bolum_03.html#konu-6">6. Aliases: Convenience and Pitfalls</a></li>
+<li><a href="bolum_03.html#konu-7">7. Common Parameters</a></li>
+<li><a href="bolum_03.html#konu-8">8. Writing Your Own Help</a></li>
+<li><a href="bolum_03.html#konu-9">9. Parameter Validation and Error Messages</a></li>
+<li><a href="bolum_03.html#konu-10">10. Command Invocation Forms and Pitfalls</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_04.html">The Object Pipeline</a>
+<ul class="alt-liste">
+<li><a href="bolum_04.html#konu-1">1. How the Pipeline Works</a></li>
+<li><a href="bolum_04.html#konu-2">2. $_, $PSItem, and Automatic Variables</a></li>
+<li><a href="bolum_04.html#konu-3">3. Where-Object: Filtering</a></li>
+<li><a href="bolum_04.html#konu-4">4. ForEach-Object: Transformation</a></li>
+<li><a href="bolum_04.html#konu-5">5. Select-Object: Selecting, Calculating, Limiting</a></li>
+<li><a href="bolum_04.html#konu-6">6. Sorting, Grouping, Measuring</a></li>
+<li><a href="bolum_04.html#konu-7">7. Array Flattening and Collection Pitfalls</a></li>
+<li><a href="bolum_04.html#konu-8">8. Tee-Object and Seeing Intermediate Results</a></li>
+<li><a href="bolum_04.html#konu-9">9. Writing Long Pipelines Readably</a></li>
+<li><a href="bolum_04.html#konu-10">10. Testing the Pipeline</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Output Formatting and Display</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Where the Object Ends and Formatting Begins</a></li>
+<li><a href="#" data-kilit="1">2. Format-Table: Default and Most Common</a></li>
+<li><a href="#" data-kilit="1">3. Format-List and Format-Wide</a></li>
+<li><a href="#" data-kilit="1">4. Calculated Columns and Formatting Tips</a></li>
+<li><a href="#" data-kilit="1">5. Format Files: Permanent Appearance</a></li>
+<li><a href="#" data-kilit="1">6. File Output: Which Format, When?</a></li>
+<li><a href="#" data-kilit="1">7. Streams: Six Channels</a></li>
+<li><a href="#" data-kilit="1">8. Out-* Commands and Redirection</a></li>
+<li><a href="#" data-kilit="1">9. Console Width and Turkish Characters</a></li>
+<li><a href="#" data-kilit="1">10. A Real Report: End to End</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Variables, Types, and Scope</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is a Variable, and How Is It Declared?</a></li>
+<li><a href="#" data-kilit="1">2. Type Constraints and Type Conversion</a></li>
+<li><a href="#" data-kilit="1">3. Scope: Where Does a Variable Live?</a></li>
+<li><a href="#" data-kilit="1">4. Automatic Variables</a></li>
+<li><a href="#" data-kilit="1">5. Constants and Read-Only Variables</a></li>
+<li><a href="#" data-kilit="1">6. Environment Variables</a></li>
+<li><a href="#" data-kilit="1">7. Inspecting and Cleaning Up Variables</a></li>
+<li><a href="#" data-kilit="1">8. Patterns for Working with Variables</a></li>
+<li><a href="#" data-kilit="1">9. Strict Mode and Variable Safety</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Arrays, Collections, and Hash Tables</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Four Ways to Create an Array</a></li>
+<li><a href="#" data-kilit="1">2. Indexing and Slicing</a></li>
+<li><a href="#" data-kilit="1">3. Array Operations: Adding, Removing, Searching</a></li>
+<li><a href="#" data-kilit="1">4. Hash Tables: Key-Value Structure</a></li>
+<li><a href="#" data-kilit="1">5. Hash Table Patterns</a></li>
+<li><a href="#" data-kilit="1">6. PSCustomObject: Structured Records</a></li>
+<li><a href="#" data-kilit="1">7. Nested Structures and Depth</a></li>
+<li><a href="#" data-kilit="1">8. Performance: Which Collection, When?</a></li>
+<li><a href="#" data-kilit="1">9. Real Case: Group Report from CSV</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Operators and Expression Evaluation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Arithmetic Operators and Number Pitfalls</a></li>
+<li><a href="#" data-kilit="1">2. Comparison Operators</a></li>
+<li><a href="#" data-kilit="1">3. Logical Operators and Short-Circuiting</a></li>
+<li><a href="#" data-kilit="1">4. Precedence and Parentheses</a></li>
+<li><a href="#" data-kilit="1">5. Null Coalescing and Chaining</a></li>
+<li><a href="#" data-kilit="1">6. Wildcard and Regular Expression Operators</a></li>
+<li><a href="#" data-kilit="1">7. Assignment Operators and Compound Assignment</a></li>
+<li><a href="#" data-kilit="1">8. Operators in Type Conversion</a></li>
+<li><a href="#" data-kilit="1">9. Real Case: Input Validation</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Decision Structures and Loops</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. if / elseif / else</a></li>
+<li><a href="#" data-kilit="1">2. switch: Multi-Branch Selection</a></li>
+<li><a href="#" data-kilit="1">3. The foreach Loop</a></li>
+<li><a href="#" data-kilit="1">4. for, while, and do Loops</a></li>
+<li><a href="#" data-kilit="1">5. break, continue, return</a></li>
+<li><a href="#" data-kilit="1">6. Labeled Loops</a></li>
+<li><a href="#" data-kilit="1">7. Loop Pitfalls</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Batch Processing Engine</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Functions and Parameters</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. A Simple Function</a></li>
+<li><a href="#" data-kilit="1">2. Parameters</a></li>
+<li><a href="#" data-kilit="1">3. Parameter Validation</a></li>
+<li><a href="#" data-kilit="1">4. Advanced Function: CmdletBinding</a></li>
+<li><a href="#" data-kilit="1">5. Pipeline Input</a></li>
+<li><a href="#" data-kilit="1">6. Return Value and Output Management</a></li>
+<li><a href="#" data-kilit="1">7. Function Scope and Dot Sourcing</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Reusable Backup Function</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Error Handling and Logging</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Two Kinds of Error</a></li>
+<li><a href="#" data-kilit="1">2. try / catch / finally</a></li>
+<li><a href="#" data-kilit="1">3. $_ and the Error Object</a></li>
+<li><a href="#" data-kilit="1">4. throw, trap, and Raising Errors</a></li>
+<li><a href="#" data-kilit="1">5. The Retry Pattern</a></li>
+<li><a href="#" data-kilit="1">6. Structured Logging</a></li>
+<li><a href="#" data-kilit="1">7. Error Policy: Stop or Continue?</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Resilient Batch Script</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">File System and Providers</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Provider and Drive</a></li>
+<li><a href="#" data-kilit="1">2. Path Operations</a></li>
+<li><a href="#" data-kilit="1">3. File and Folder Operations</a></li>
+<li><a href="#" data-kilit="1">4. File Attributes and Timestamps</a></li>
+<li><a href="#" data-kilit="1">5. ACL: Reading and Copying Permissions</a></li>
+<li><a href="#" data-kilit="1">6. The Long Path Problem</a></li>
+<li><a href="#" data-kilit="1">7. Inventory in Large Folders</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Archive Engine</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Text Processing and Regular Expressions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. String Methods and Cmdlets</a></li>
+<li><a href="#" data-kilit="1">2. Splitting and Joining</a></li>
+<li><a href="#" data-kilit="1">3. Regular Expression Basics</a></li>
+<li><a href="#" data-kilit="1">4. Text Transformation with -replace</a></li>
+<li><a href="#" data-kilit="1">5. The Turkish Character Trap</a></li>
+<li><a href="#" data-kilit="1">6. Line-by-Line File Processing</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Log Parser</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Data Processing with JSON, XML, and CSV</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. CSV: The Difficult Format That Looks Simple</a></li>
+<li><a href="#" data-kilit="1">2. JSON: Preserving Structure</a></li>
+<li><a href="#" data-kilit="1">3. XML: Querying with XPath</a></li>
+<li><a href="#" data-kilit="1">4. Conversion Between Formats</a></li>
+<li><a href="#" data-kilit="1">5. Streaming Large Files</a></li>
+<li><a href="#" data-kilit="1">6. Data Validation</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Report from an API</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Process, Service, and CIM Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Processes</a></li>
+<li><a href="#" data-kilit="1">2. Windows Services</a></li>
+<li><a href="#" data-kilit="1">3. WMI and CIM: What Is the Difference?</a></li>
+<li><a href="#" data-kilit="1">4. Hardware Inventory</a></li>
+<li><a href="#" data-kilit="1">5. Event Log</a></li>
+<li><a href="#" data-kilit="1">6. Remote System Management</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Server Health Report</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">The Registry and Configuration</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Registry Drives</a></li>
+<li><a href="#" data-kilit="1">2. Safe Writing: Back Up First</a></li>
+<li><a href="#" data-kilit="1">3. Installed Software List</a></li>
+<li><a href="#" data-kilit="1">4. Configuration Files</a></li>
+<li><a href="#" data-kilit="1">5. Reversible Change</a></li>
+<li><a href="#" data-kilit="1">6. Group Policy and Policy Keys</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Settings Deployment</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">PowerShell Remoting</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Remoting, and Why Is It Needed?</a></li>
+<li><a href="#" data-kilit="1">2. Setting Up WinRM</a></li>
+<li><a href="#" data-kilit="1">3. Invoke-Command</a></li>
+<li><a href="#" data-kilit="1">4. Variables: $using and Parameters</a></li>
+<li><a href="#" data-kilit="1">5. Persistent Sessions (PSSession)</a></li>
+<li><a href="#" data-kilit="1">6. Authentication and the Double-Hop</a></li>
+<li><a href="#" data-kilit="1">7. The Serialization Boundary</a></li>
+<li><a href="#" data-kilit="1">8. Real Case: Fleet Report</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Modules and Package Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. From Function to Module</a></li>
+<li><a href="#" data-kilit="1">2. The Manifest: A Module's ID Card</a></li>
+<li><a href="#" data-kilit="1">3. Folder Structure and Loading Rules</a></li>
+<li><a href="#" data-kilit="1">4. Multi-File Module Layout</a></li>
+<li><a href="#" data-kilit="1">5. Installing from the Gallery</a></li>
+<li><a href="#" data-kilit="1">6. Internal Repository: Enterprise Module Source</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Module Development Cycle</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Security: Execution Policy, Signing, and Encryption</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Execution Policy: What It Does and Doesn't Do</a></li>
+<li><a href="#" data-kilit="1">2. Script Signing</a></li>
+<li><a href="#" data-kilit="1">3. Storing Credentials</a></li>
+<li><a href="#" data-kilit="1">4. Restricted Language Mode</a></li>
+<li><a href="#" data-kilit="1">5. Auditing and Logging</a></li>
+<li><a href="#" data-kilit="1">6. Dangerous Patterns</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Script Security Policy</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">JEA: Administration Without Full Privileges</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Problem: All or Nothing</a></li>
+<li><a href="#" data-kilit="1">2. The Role Capability File</a></li>
+<li><a href="#" data-kilit="1">3. Session Configuration</a></li>
+<li><a href="#" data-kilit="1">4. Virtual Account and Role Groups</a></li>
+<li><a href="#" data-kilit="1">5. Testing the JEA Session</a></li>
+<li><a href="#" data-kilit="1">6. Common JEA Errors and a Case</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Testing with Pester</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Test?</a></li>
+<li><a href="#" data-kilit="1">2. The First Test: Describe and It</a></li>
+<li><a href="#" data-kilit="1">3. Should Validators</a></li>
+<li><a href="#" data-kilit="1">4. Mocking</a></li>
+<li><a href="#" data-kilit="1">5. Data-Driven Tests</a></li>
+<li><a href="#" data-kilit="1">6. Code Coverage and CI</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Design Born from Testing</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Performance and Optimization</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Measure First, Then Change</a></li>
+<li><a href="#" data-kilit="1">2. Seven Improvements</a></li>
+<li><a href="#" data-kilit="1">3. Memory Measurement</a></li>
+<li><a href="#" data-kilit="1">4. Profiler: Where Is It Slow?</a></li>
+<li><a href="#" data-kilit="1">5. Disk and Network Cost</a></li>
+<li><a href="#" data-kilit="1">6. The Premature Optimization Trap</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: From 40 Minutes to 40 Seconds</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Cloud Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Is Cloud Shell Different?</a></li>
+<li><a href="#" data-kilit="1">2. Setup and Authentication</a></li>
+<li><a href="#" data-kilit="1">3. Resource Groups and Virtual Machines</a></li>
+<li><a href="#" data-kilit="1">4. Tag Strategy and Cost</a></li>
+<li><a href="#" data-kilit="1">5. Microsoft Graph: Identity and M365</a></li>
+<li><a href="#" data-kilit="1">6. Destructive Cloud Operations</a></li>
+<li><a href="#" data-kilit="1">7. Real Case: Cost Leak</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Directory Service and User Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The AD Module and First Queries</a></li>
+<li><a href="#" data-kilit="1">2. LDAP Filters</a></li>
+<li><a href="#" data-kilit="1">3. Bulk User Operations</a></li>
+<li><a href="#" data-kilit="1">4. Group Membership Report</a></li>
+<li><a href="#" data-kilit="1">5. Local Users and Orphaned Accounts</a></li>
+<li><a href="#" data-kilit="1">6. Real Case: Departed Employee Audit</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Scheduled Tasks and Automation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Task Scheduler?</a></li>
+<li><a href="#" data-kilit="1">2. Creating a Task</a></li>
+<li><a href="#" data-kilit="1">3. Choosing an Identity</a></li>
+<li><a href="#" data-kilit="1">4. Diagnosis: Why Isn't the Task Running?</a></li>
+<li><a href="#" data-kilit="1">5. Task Inventory</a></li>
+<li><a href="#" data-kilit="1">6. Real Case: The Silent Task</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Debugging</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Three Classes of Bugs</a></li>
+<li><a href="#" data-kilit="1">2. Breakpoints</a></li>
+<li><a href="#" data-kilit="1">3. Variable Watching</a></li>
+<li><a href="#" data-kilit="1">4. The Silent Empty Result</a></li>
+<li><a href="#" data-kilit="1">5. Call Stack and a Step-by-Step Case</a></li>
+<li><a href="#" data-kilit="1">6. Debugging Habits</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Code Quality and Static Analysis</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Static Analysis?</a></li>
+<li><a href="#" data-kilit="1">2. Rule Categories</a></li>
+<li><a href="#" data-kilit="1">3. An Enterprise Rule Set</a></li>
+<li><a href="#" data-kilit="1">4. Formatting and Readability</a></li>
+<li><a href="#" data-kilit="1">5. Seven Signs in Code Review</a></li>
+<li><a href="#" data-kilit="1">6. Connecting to the CI Pipeline</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Frequently Asked Questions and Misconceptions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Version and Installation</a></li>
+<li><a href="#" data-kilit="1">2. Execution Policy and Security</a></li>
+<li><a href="#" data-kilit="1">3. Pipeline and Variables</a></li>
+<li><a href="#" data-kilit="1">4. Output and Formatting</a></li>
+<li><a href="#" data-kilit="1">5. Remote Management and Automation</a></li>
+<li><a href="#" data-kilit="1">6. Common Misconceptions</a></li>
+<li><a href="#" data-kilit="1">7. Learning Path</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Quick Reference</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Discovery and Help</a></li>
+<li><a href="#" data-kilit="1">2. Pipeline and Formatting</a></li>
+<li><a href="#" data-kilit="1">3. Files and System</a></li>
+<li><a href="#" data-kilit="1">4. Operators</a></li>
+<li><a href="#" data-kilit="1">5. Syntax Patterns</a></li>
+<li><a href="#" data-kilit="1">6. Exit Codes and Error Categories</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Closing Project: End-to-End Automation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Requirements: What Is Being Asked For?</a></li>
+<li><a href="#" data-kilit="1">2. Module Structure</a></li>
+<li><a href="#" data-kilit="1">3. Collection Function</a></li>
+<li><a href="#" data-kilit="1">4. Report and Email</a></li>
+<li><a href="#" data-kilit="1">5. Test and CI</a></li>
+<li><a href="#" data-kilit="1">6. Deployment and Rollback</a></li>
+<li><a href="#" data-kilit="1">7. Monitoring and Maintenance</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows PowerShell 5.1 vs. 7 Comparison</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Key Differences</a></li>
+<li><a href="#" data-kilit="1">2. Features Only in 7</a></li>
+<li><a href="#" data-kilit="1">3. Things That Work Only in 5.1</a></li>
+<li><a href="#" data-kilit="1">4. Behavioral Differences</a></li>
+<li><a href="#" data-kilit="1">5. Writing Compatible Code</a></li>
+<li><a href="#" data-kilit="1">6. Migration Plan</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Keyboard Shortcuts and Daily Tips</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Text Editing Shortcuts</a></li>
+<li><a href="#" data-kilit="1">2. History and Completion</a></li>
+<li><a href="#" data-kilit="1">3. PSReadLine Settings</a></li>
+<li><a href="#" data-kilit="1">4. Windows Terminal</a></li>
+<li><a href="#" data-kilit="1">5. Ten Habits</a></li>
+<li><a href="#" data-kilit="1">6. Console Settings</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Exercises and Solutions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Basic Commands (1-8)</a></li>
+<li><a href="#" data-kilit="1">2. Variables, Loops, Functions (9-16)</a></li>
+<li><a href="#" data-kilit="1">3. Errors, Files, Formatting (17-23)</a></li>
+<li><a href="#" data-kilit="1">4. Automation and Security (24-30)</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Windows Update and Software Deployment</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Update Sources</a></li>
+<li><a href="#" data-kilit="1">2. Querying Patches</a></li>
+<li><a href="#" data-kilit="1">3. Bulk Installation</a></li>
+<li><a href="#" data-kilit="1">4. Restart Management</a></li>
+<li><a href="#" data-kilit="1">5. Software Installation: MSI and Silent Switches</a></li>
+<li><a href="#" data-kilit="1">6. winget and MSIX</a></li>
+<li><a href="#" data-kilit="1">7. Inventory: What Is Installed?</a></li>
+<li><a href="#" data-kilit="1">8. Rollback and Evidence</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">REST API and Web Services</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The First Request</a></li>
+<li><a href="#" data-kilit="1">2. Authentication</a></li>
+<li><a href="#" data-kilit="1">3. Query Parameters and Body</a></li>
+<li><a href="#" data-kilit="1">4. Pagination</a></li>
+<li><a href="#" data-kilit="1">5. Error Handling</a></li>
+<li><a href="#" data-kilit="1">6. Sending Forms and Files</a></li>
+<li><a href="#" data-kilit="1">7. Caching Results</a></li>
+<li><a href="#" data-kilit="1">8. A Real Flow: Sending Inventory to the Center</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Logging, Auditing, and Compliance</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Log Levels</a></li>
+<li><a href="#" data-kilit="1">2. Structured Logs</a></li>
+<li><a href="#" data-kilit="1">3. Writing to the Event Log</a></li>
+<li><a href="#" data-kilit="1">4. Audit Policies</a></li>
+<li><a href="#" data-kilit="1">5. Script Block Logging</a></li>
+<li><a href="#" data-kilit="1">6. Log Rotation and Retention</a></li>
+<li><a href="#" data-kilit="1">7. Audit Trail and Compliance</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Bottleneck Analysis and Measurement</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Before Measuring</a></li>
+<li><a href="#" data-kilit="1">2. The Cost of the Pipeline</a></li>
+<li><a href="#" data-kilit="1">3. Seven Common Causes of Slowness</a></li>
+<li><a href="#" data-kilit="1">4. Memory and Streaming</a></li>
+<li><a href="#" data-kilit="1">5. Parallelism</a></li>
+<li><a href="#" data-kilit="1">6. Seeing External Factors with Counters</a></li>
+<li><a href="#" data-kilit="1">7. Measuring the Return on Optimization</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Code Review and Refactoring</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Does Review Look At?</a></li>
+<li><a href="#" data-kilit="1">2. Separating into Responsibilities</a></li>
+<li><a href="#" data-kilit="1">3. Removing Repetition</a></li>
+<li><a href="#" data-kilit="1">4. Magic Numbers and Strings</a></li>
+<li><a href="#" data-kilit="1">5. Naming and Comments</a></li>
+<li><a href="#" data-kilit="1">6. Refactoring Safely</a></li>
+<li><a href="#" data-kilit="1">7. Delivery and Handover</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Closing: Final Questions and Terms</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Installation and Versions</a></li>
+<li><a href="#" data-kilit="1">2. Execution Policy and Permissions</a></li>
+<li><a href="#" data-kilit="1">3. Pipeline and Objects</a></li>
+<li><a href="#" data-kilit="1">4. Errors and Output</a></li>
+<li><a href="#" data-kilit="1">5. Performance and Security</a></li>
+<li><a href="#" data-kilit="1">6. Learning Path</a></li>
+<li><a href="#" data-kilit="1">7. Short Glossary of Terms</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Using PowerShell</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../icindekiler.html">Contents</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

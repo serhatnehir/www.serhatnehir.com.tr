@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="dogal_dil_isleme_ve_diyalog_sistemleri" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Foundations of Linguistics: Phonetics, Morphology, Syntax and Semantics | Natural Language Processing and Dialogue Systems</title>
+<meta content="Explains the layers of linguistics extending from sounds to discourse with Turkish examples and shows how each layer guides natural language processing methods." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../dogal_dil_isleme_ve_diyalog_sistemleri/indir/dogal_dil_isleme_ve_diyalog_sistemleri_en.epub" data-pdf="../../../dogal_dil_isleme_ve_diyalog_sistemleri/indir/dogal_dil_isleme_ve_diyalog_sistemleri_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Natural Language Processing and Dialogue Systems</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>Foundations of Linguistics: Phonetics, Morphology, Syntax and Semantics</h1>
+<p class="bolum-baslik__ozet">Explains the layers of linguistics extending from sounds to discourse with Turkish examples and shows how each layer guides natural language processing methods.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Distinguishes phonetics from phonology and explains the computational consequences of Turkish vowel harmony and consonant changes,</li>
+<li>Splits Turkish words into their morphemes using the concepts of root, stem, and suffix,</li>
+<li>Classifies nominal inflectional and derivational suffixes according to their functions,</li>
+<li>Parses sentences according to phrase structure and dependency relations,</li>
+<li>Distinguishes lexical meaning, semantic roles, and types of inference with examples,</li>
+<li>Interprets the speaker's intent through the concepts of pragmatics and discourse and transfers it to an intent recognition task,</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Why Is Linguistics the Foundation of Natural Language Processing?</h2>
+<p>Natural language processing is often thought of as an engineering field, and at first glance the knowledge linguists have accumulated over centuries may seem like an unnecessary detail to the engineer. Yet every system that processes text operates, knowingly or not, with certain assumptions about language. A tokenizer makes a morphological assumption when it decides whether to count the expression "Ankara'ya" as one piece or three pieces. A parser relies on a syntactic rule when it determines who saw whom in the sentence "Ali Ayşe'yi gördü" (Ali saw Ayşe). If a sentiment analysis model counts the sentence "Harika, yine mi geciktiniz?" (Great, are you late again?) as positive, it has failed to take pragmatics, that is, sarcasm, into account. Turkish is an agglutinative language; multiple inflectional and derivational suffixes can be attached to a root, and this situation requires methods different from English for tokenization and stemming. Therefore, becoming acquainted with linguistics makes it possible to see the problem itself correctly before choosing a model. <a class="footnote-ref" href="../dipnotlar.html#dn-02" id="ref-dn-02">[02]</a></p>
+<p>Ferdinand de Saussure, regarded as the founder of modern linguistics, defined language as a system of signs with two faces: on one side the sound image, on the other the concept. The link between these two is not natural but conventional; the fact that the sound sequence "kitap" in Turkish denotes the concept of book rests on the shared agreement of the community. Saussure also distinguished the changing aspect of language over time from its state at a particular moment. Today's natural language processing applications are mostly concerned with language use at a particular moment, that is, with current patterns extracted from a corpus. However, it is important to know that these patterns change over time: a model trained five years ago cannot recognize a new slang word that appears today. This historical sensitivity of linguistics is the theoretical reason why models in production need to be monitored and updated regularly.</p>
+<p>Linguists divide language into layers in order to explain it: phonology, morphology, syntax, semantics, pragmatics, and discourse. This division shows that language operates by different rules at different levels; carrying a rule from one level to another often gives wrong results. For example, vowel harmony in Turkish is a phonological rule; saying "evler" when the plural suffix is added to the root "ev," and "kitaplar" when it is added to the root "kitap," is a result of this rule. The syntactic consequence of the same phenomenon is that the features carried by suffixes establish agreement relations in the sentence. Thus there is no sharp line between the layers; on the contrary, a choice at one layer becomes visible at the others. Natural language processing methods also reflect this interwovenness: while classical methods process the layers in order, deep learning models try to learn these layers automatically from data.</p>
+<p>Another fundamental distinction is the competence-performance distinction put forward by Chomsky. Competence is the speaker's mental knowledge of the rules of their language; performance is the use of this knowledge in actual speech and writing, which can be impaired by factors such as memory limits, distraction, and fatigue. Every sentence we see in a corpus is an instance of performance: unfinished sentences, spelling errors, repetitions, expressions intended to be said but deleted. As a model tries to learn competence from this data, it runs the risk of learning the noise as well. Therefore, the linguist's perspective helps to distinguish which part of the examples the model sees is genuine linguistic regularity and which part is incidental noise. For example, in a sentiment model trained on social media data, the fact that words such as "kral" (king) or "efsane" (legend) carry a sense of praise is a linguistic pattern; the fact that the same words occur frequently only in a particular user group is a property of the dataset.</p>
+<p>The aim in this chapter is not to write a linguistics textbook but to show the linguistic logic behind the concepts you will encounter in natural language processing. We will define each layer and make it concrete with examples from Turkish, and then indicate how that layer corresponds to a processing task. At the end of the chapter, you will be able to retrace the journey from the surface characters of a sentence to the speaker's intent, knowing what happens at each stop. This perspective will also make it clear why the topics you will see in later chapters, such as tokenization, stemming, parsing, semantic analysis, and intent recognition, are designed the way they are.</p>
+</section>
+<section id="konu-2">
+<h2>2. Phonetics and Phonology: The Raw Material of Speech</h2>
+<p>When we think of the smallest unit of language, sounds come to mind first. Phonetics examines the physical production, acoustic properties, and perception by the ear of speech sounds. Phonology, in turn, investigates how these sounds are organized as meaning-distinguishing units in a given language. In Turkish, "kar" (snow) and "kâr" (profit) differ in spelling and meaning; in spoken language, the difference lies in whether the "k" sound is velar or palatal and in the length of the vowel. The difference between "kal" (stay!) and "kel" (bald), by contrast, arises from the quality of the vowel and forms two separate words. The smallest sound unit that distinguishes meaning in a language is called a phoneme. Turkish has eight vowel phonemes: a, e, ı, i, o, ö, u, ü. This set of eight is arranged according to three criteria: whether the tongue is front or back, the openness of the mouth, and the rounding of the lips. "a" is a back and unrounded vowel, "o" a back and rounded vowel, "ö" a front and rounded vowel, and "e" a front and unrounded vowel.</p>
+<p>This arrangement of vowels gives rise to the most distinctive phonological phenomenon of Turkish, vowel harmony. Backness harmony (major vowel harmony) is the agreement of the suffix vowel in a word with the last vowel of the root in terms of backness and frontness: since "kitap" has a back vowel, it becomes "kitaplar," and since "ev" has a front vowel, it becomes "evler." Rounding harmony (minor vowel harmony), in turn, regulates agreement in terms of roundedness: the suffix added to the root "okul" (school) is not rounded, and it becomes "okullar"; however, in some forms such as "güllük" derived from the root "gül" (rose), the rounded vowel narrows to "ü" and is written with "ü." These rules allow us to predict how an inflected form of a word that we encounter for the first time is written or pronounced. A Turkish spelling checker or text-to-speech system cannot produce the correct form without knowing these harmony rules. Especially in text-to-speech conversion, such rules are used to add the stress and intonation information that is not indicated in the written text.</p>
+<p>Let us clarify the difference between phonetics and phonology with an analogy. The keys on a piano are the subject of phonetics: each key has a particular frequency and a particular timbre. Which keys, at which intervals, form a meaningful melody in a piece is the domain of phonology; pressing the same key with different intensities does not change the note of the melody. A phoneme is like the note itself; the different ways of pronouncing the same phoneme, that is, allophones, are like the same note played on different instruments. In Turkish, the "n" sound is pronounced with the tip of the tongue against the alveolar ridge in the word "pencere" (window), and between the palate and the throat in the word "ankara"; these two sounds are physically different, but since they do not distinguish meaning, they are regarded as allophones of the same phoneme. This distinction is important for a speech recognition system: the acoustic model must group the variants of the same phoneme that occur under different conditions into a single class. Otherwise, in noisy environments the same word is recognized in different ways and the error rate rises.</p>
+<p>The sound changes of Turkish are regularities we frequently encounter in computational processing. Consonant softening (lenition) is the change of some words ending in "p, ç, t, k" into "b, c, d, ğ" when they take a suffix beginning with a vowel: the root "kitap" becomes "kitabı," "ağaç" (tree) becomes "ağacı," and "renk" (colour) becomes "rengi." Consonant assimilation is the change of a suffix beginning with "c, d, g" into "ç, t, k" when it is added to a word ending in a voiceless consonant: when the locative case suffix is added to "kitap," it becomes "kitapta," not "kitapda." Vowel deletion (syncope) is the loss of a narrow vowel in the second syllable of some words when they take a suffix: the root "ağız" (mouth) becomes "ağzı," "burun" (nose) becomes "burnu," and "oğul" (son) becomes "oğlu." Consonant gemination, in turn, gives rise to forms such as "hissi" from the root "his" (feeling), "affı" from "af" (pardon), and "hakkı" from "hak" (right). Buffer consonants, finally, prevent two vowels from coming together: when the accusative case suffix is added to "araba" (car), a "y" enters between them to give "arabayı," and when a possessive suffix is added to "kapı" (door), the form "kapısı" is formed.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Sound changes in Turkish and the problem they create for stemming</caption>
+<thead>
+<tr><th>Sound change</th><th>Example</th><th>Difference between root and surface form</th><th>Computational consequence</th></tr>
+</thead>
+<tbody>
+<tr><td>Consonant softening</td><td>kitap → kitabı</td><td>p → b</td><td>The root is looked up as "kitap" in the dictionary, but "kitab" is found on the surface</td></tr>
+<tr><td>Consonant assimilation</td><td>kitap → kitapta</td><td>d → t</td><td>The suffix allomorph must be predicted; a fixed suffix list fails</td></tr>
+<tr><td>Vowel deletion</td><td>ağız → ağzı</td><td>ı is dropped</td><td>The root appears to be missing one letter on the surface</td></tr>
+<tr><td>Consonant gemination</td><td>his → hissi</td><td>s is doubled</td><td>A consonant that is not in the root appears on the surface</td></tr>
+<tr><td>Buffer consonant</td><td>kapı → kapısı</td><td>y, s, n are inserted</td><td>The suffix boundary may be placed incorrectly</td></tr>
+<tr><td>Vowel harmony</td><td>ev → evler, kitap → kitaplar</td><td>e / a, i / ı alternation</td><td>The same suffix has eight different surface forms</td></tr>
+</tbody>
+</table>
+</div>
+<p>The regularities seen in this table explain why a Turkish stemmer cannot work with a simple "strip suffixes from the end" procedure. If you strip the final "ı" from the word "kitabı" and look up the remaining sequence "kitab" in the dictionary, you will not find it, because the dictionary lists "kitap." Instead, a back-transformation rule is needed that also takes into account that the "p" sound may have turned into "b." Similarly, if you strip "ı" from "ağzı" you get "ağz"; this form is not in the dictionary, because the root is "ağız" and the "ı" has been dropped. For this reason, serious Turkish morphological analyzers use finite-state machines or rule-based transition networks to model the surface forms of suffixes and root changes together. On the text-to-speech side, these phenomena flow in reverse: to produce the correct pronunciation from the written form "kitabı," one must know that "b" is pronounced soft and "ı" short and unstressed. In speech recognition, too, the acoustic model must tolerate these variations, because in real speech vowels shorten, consonants blur into one another, and word boundaries fade.</p>
+</section>
+<section id="konu-3">
+<h2>3. Morphology: The Internal Structure of Words</h2>
+<p>Morphology examines how words are formed, what parts they consist of, and by what rules these parts come together. The smallest unit of language that carries meaning is called a morpheme. Consider the word "kitaplarımızdan" (from our books): it consists of four morphemes: the root "kitap," the plural suffix "-lar," the possessive suffix "-ımız," and the ablative case suffix "-dan." The root is the part that carries the core meaning of the word and can also be used independently. Suffixes, in turn, are morphemes that do not carry meaning on their own and attach to a root or stem. When a derivational suffix is added to a root, a new stem is born; when the derivational suffix "-çı" is added to the root "kitap," the stem "kitapçı" (bookseller) is formed, and inflectional suffixes can later be added to this stem: "kitapçılar," "kitapçıdan," "kitapçıymış."</p>
+<p>Suffixes are divided into two major functional groups. Inflectional suffixes determine a word's role in the sentence, its plurality, tense, mood, or person, but do not derive a new word. "Ev" (house) and "evler" (houses) are different forms of the same concept; "evler" is not considered a new dictionary entry in its own right. Derivational suffixes, in turn, create a new concept or part of speech: when "-lik" is added to the root "ev," one moves to a completely different semantic field, "evlilik" (marriage); when "-cü" is added to the root "göz" (eye), "gözcü" (observer) is born, and when "-lemek" is added, "gözlemek" (to observe). This distinction is not always sharp in Turkish, because some suffixes such as "-ki" both function as a relative pronoun and derive permanent words: in forms such as "benimki" (mine), "yarınki" (tomorrow's), and "akşamki" (the evening's), it behaves like an inflectional suffix, whereas in forms such as "dünkü" (yesterday's) it has become lexicalized. Such borderline cases show why morphological analyzers must be careful when classifying suffixes.</p>
+<p>In Turkish, the ordering of suffixes is not random; there is a morphotactic order that determines which suffix comes in which order after the root. The general tendency is for derivational suffixes to be closer to the root and inflectional suffixes to the stem; however, in some cases a derivational suffix can again follow a derivational suffix. The word "gözlemcilik" (observership) is formed in the order of the root "göz," the verbal derivational suffix "-le," the deverbal noun-forming suffix "-im," the denominal noun-forming suffix "-ci," and the derivational suffix "-lik." In addition, multiple inflectional suffixes can come on a stem at once: in the form "Okullarımızdakilerden" (from those in our schools), the suffixes are ordered as the root "okul," plural "-lar," possessive "-ımız," locative "-da," relative "-ki," plural "-ler," and ablative "-den." Such long forms contain within a single word most of the information a sentence would carry. For a machine, this is both an opportunity and a difficulty: an opportunity because most of the relations in the sentence are encoded within the word itself; a difficulty because there are many layers that need to be parsed within a single token.</p>
+<pre><code>Girdi:  "Çocuklarınızın oyuncaklarından bazılarını tamir ettim."
+Biçimbirim çözümlemesi (kavramsal):
+  Çocuk   + lar + ınız + ın   -&gt; isim, çoğul, 2. çoğul iyelik, ilgi durumu
+  oyuncak + lar + ı + mız + dan -&gt; isim, çoğul, 3. tekil iyelik, ayrılma
+  bazı    + lar + ı + nı     -&gt; belgisiz sıfat, çoğul, 3. tekil iyelik, belirtme
+  tamir   + et + ti + m       -&gt; eylem, geçmiş zaman, 1. tekil kişi</code></pre>
+<p>The point to note when reading the output is that each suffix is not limited to a single function. The suffix "-ı" appears as a possessive suffix in some contexts, as an accusative case marker in others, and as a derivational suffix in still others: in "kapıyı" (the door, accusative) it marks the accusative, in "kapısı" (its door) the possessive, and in "yazı" (writing) it functions as a noun-forming suffix. Such multifunctionality is called morphological ambiguity and explains why stemming algorithms often produce several probabilistic candidates rather than a single correct analysis. A useful analyzer gives each candidate a probability score; the next syntactic step chooses the one that fits the sentence from among these candidates. For example, the word "yazı" on its own can be the noun "yazı" (writing) or the imperative of the verb "yaz-mak" (to write); however, in the sentence "Yazı çok güzel olmuş" (The writing has turned out very nice) the noun reading dominates, while in "Yazı hemen getir" (Bring the writing at once) the verb imperative reading dominates.</p>
+<p>There are several ways of deriving new words in Turkish. Derivation is making a new word by adding a derivational suffix to a root: from the root "temiz" (clean), "temizlik" (cleanliness), "temizle" (clean!), and "temizleyici" (cleanser) are derived. Compounding is the coming together of two or more words to form a new concept: "hanımeli" (honeysuckle), "başkent" (capital), "denizaltı" (submarine), "cumartesi" (Saturday). Some of these compound words undergo a sound change ("cumartesi" is actually "cuma ertesi," the day after Friday; in the compound "hanımeli," a suffix is dropped), and some become fixed expressions with a loss of meaning (in "hanımeli," the word "balık" does not denote a real fish but the species of the flower). Abbreviation is formed by bringing together the initial letters of words: "TÜBİTAK," "SGK," "MEB." Borrowing, in turn, is the taking of words from other languages, and in Turkish, alongside equivalents such as "telefon" and "bilgisayar" (computer), established foreign words such as "check-in" and "online" also appear in everyday use. These different formation paths show that the tokenizer must count some abbreviations as a single token while splitting others as they are written.</p>
+</section>
+<section id="konu-4">
+<h2>4. Syntax: The Architecture of Sentences</h2>
+<p>Syntax examines how words are organized in a sentence, which words form phrases together, and what roles these phrases take on within the sentence. Rather than seeing a sentence as a flat sequence of words, one must think of it as a hierarchical structure. In the sentence "Küçük çocuk bahçedeki kırmızı topu aldı" (The little child took the red ball in the garden), "küçük çocuk" (little child) is a noun phrase and the subject of the sentence; "bahçedeki kırmızı topu" (the red ball in the garden) is another noun phrase and the object of the sentence; and "aldı" (took) is the predicate of the sentence and at the same time its head. When we look at the internal structure of the phrases, "bahçedeki" (in the garden) is a participial phrase, "kırmızı" (red) is an adjective, and "topu" (ball) is a noun that forms the head of the phrase. This hierarchy shows how meaning is constructed differently from the flat word order of the sentence.</p>
+<p>There are two common representations of syntactic analysis. Phrase structure parsing shows the sentence as nested phrase boxes, and each box has a type: noun phrase, verb phrase, prepositional phrase, adjective phrase. Dependency parsing, in turn, takes words as nodes and labels the binary relations between them: subject, object, modifier, adverbial complement, conjunction. The two representations look at the same sentence from different angles; phrase structure emphasizes hierarchy and composition, while dependency structure brings direct relations between words to the fore. In natural language processing, dependency parsing has gained wide acceptance because it can be annotated more easily for supervised learning and is better suited to cross-linguistic comparison. The output of a dependency parser is a table showing which word each word attaches to and the type of that link.</p>
+<pre><code>Cümle: "Ali dün akşam yeni aldığı kitabı kütüphaneye götürdü."
+Bağımlılık ilişkileri (kavramsal):
+  götürdü   -&gt; kök (yüklem, geçmiş zaman, 3. tekil)
+  Ali       -&gt; özne        (götürdü)
+  dün       -&gt; zarf tümleci (götürdü)
+  akşam     -&gt; zarf tümleci (dün)
+  kitabı    -&gt; nesne       (götürdü)
+  aldığı    -&gt; sıfat-fiil  (kitabı)
+  yeni      -&gt; belirleyici (aldığı)
+  kütüphaneye -&gt; yönelme tümleci (götürdü)</code></pre>
+<p>This output contains information that can be used directly by a question answering system: the answer to the question "Ali neyi nereye götürdü?" (What did Ali take where?) is derived from the links of the object "kitabı" (the book) and the dative complement "kütüphaneye" (to the library) to the predicate "götürdü" (took). It seems plausible at first glance to think that the adjective "yeni" (new) should attach to "kitabı" rather than to "aldığı" (that he bought); however, since "yeni aldığı" (that he has just bought) is a fixed expression, "yeni" modifies the participle and reports not whether the book is new but that the act of purchasing is recent. In Turkish, participles, gerundives, and converbs establish subordinate clauses within the sentence; these structures make analysis difficult because they carry a subject shared with the subject of the main predicate. In the sentence "Ali yeni aldığı kitabı götürdü" (Ali took the book he had just bought), the subject of the subordinate clause "aldığı" is also Ali; determining this requires a semantic inference as well as a syntactic one.</p>
+<p>The most debated of Turkish's syntactic features is word order. The basic order is subject-object-verb, that is, the verb is at the end; however, the speaker can change this order freely according to context and emphasis. The sentences "Ali kitabı okudu," "Kitabı Ali okudu," and "Ali okudu kitabı" describe the same event but have different information structures: the element close to the verb is emphasized, while the element at the beginning of the sentence usually carries given information. This flexibility explains why simple rules based on word order are insufficient in Turkish. In return, case suffixes in Turkish largely determine who takes on which roles: although the sentence "Ali'yi kitap okudu" (The book read Ali) is odd, since "Ali'yi" is in the accusative case it is read as the object, and "kitap" is in the nominative case and is read as the subject. This feature makes Turkish a "case-marked" language and enables dependency parsers to make strong use of suffix information. It is therefore a common design choice for a Turkish parser to take suffix features, case, and person information as input alongside word embedding representations.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Claims language in insurance policies</p>
+<p>An insurance company transfers claim applications for individual accident policies into a contract management system. The applications mostly consist of freely written statements: "Gece park hâlindeyken aracımın sağ ön kapısına sürtmüşler, aynasını da kırmışlar." (While the car was parked at night, someone scraped its front right door and broke its mirror too.), "Merdivenler ıslaktı, düştüm, sol bileğim çatladı, hastanede iki gün kaldım." (The stairs were wet, I fell, my left wrist fractured, and I stayed in hospital for two days.) The company wants to extract from these statements which coverage will apply and how serious the damage is.</p>
+<p>In this task, syntactic analysis works together with entity recognition. In the sentence "Aracımın sağ ön kapısına sürtmüşler" (Someone scraped the front right door of my car), the word "kapısına" (to its door) is attached to the vehicle part with the dative case; the agent of the action is unclear, because "sürtmüşler" (they scraped) is conjugated in the third person plural and the subject is hidden. This detail affects whether the damage is counted as a "collision" or an "external event outside an accident." The expression "iki gün" (two days) in the sentence "Hastanede iki gün kaldım" (I stayed in hospital for two days) is an adverbial of duration, indicates the length of the hospital stay, and is used in calculating the disability coverage. A system working with side-effect rules can extract this information by looking at the locative link that the verb "kaldım" (I stayed) establishes with "hastane" (hospital).</p>
+<p>However, the real difficulty arises when the event is written from the perspective of who was looking. In the statement "Aracıma arkadan çarptılar" (They hit my car from behind), the agent is hidden and unclear; in "arkadan çarptım" (I hit [something] from behind), the agent is the speaker themself. Since policy terms tie these two situations to different coverage scopes, the parser must read correctly not only the subject of the sentence but also the voice and person suffixes. The company has been able to bring 60 percent of applications into automatic pre-triage with rules based on syntactic analyzer outputs and a lightweight classifier, leaving the rest to expert review. Thus, with a concrete example, it is seen how linguistic knowledge directly changes the accuracy of a business process.</p>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Semantics: The Layers of Meaning</h2>
+<p>Semantics examines the meaning of linguistic expressions and carries out this examination at two levels: lexical semantics at the word level and compositional semantics at the sentence level. Lexical semantics investigates the meaning relations among words. Synonymy is two words carrying the same or very close meaning: "konuşmak" (to talk) and "söylemek" (to say) can replace each other in most contexts, but while one says "onunla konuştum" (I talked with him), one does not say "onunla söyledim"; that is, synonymy is not absolute and varies with context. Antonymy is opposition of meaning: "sıcak" (hot) and "soğuk" (cold), "aç" (hungry) and "tok" (full). However, not every opposition is of the same kind; there is a gradation between "sıcak" and "soğuk," whereas there is no gradation between "var" (present) and "yok" (absent). Hyponymy is one concept being a subtype of another: "kedi" (cat) is a "hayvan" (animal), "gül" (rose) is a "çiçek" (flower), "elma" (apple) is a "meyve" (fruit). This hierarchical relation forms the basis of information extraction and ontology-building tasks.</p>
+<p>The pair most often confused among meaning relations is homonymy and polysemy. Homonymy is the same sound sequence denoting two different meanings that are completely unrelated to each other: in Turkish, "yüz" (hundred), "yüz" (face), and "yüz" (imperative of the verb "yüzmek," to swim) are examples of this; there is no historical or logical link among these meanings. Polysemy, in turn, is the same word acquiring closely related meanings that derive from one another over time: the word "baş" (head) has expanded beyond the organ meaning to meanings such as "the beginning of something," "leader," and "important"; traces of this semantic expansion are seen in words such as "başkan" (president), "başlangıç" (beginning), and "başlıca" (principal). This distinction is important for word embedding models: if the model learns a single vector for the word "yüz," it conflates the meanings of number, organ, and swimming at the same point. Contextual embedding models try to solve this problem by producing different vectors according to the context in use.</p>
+<p>Semantics at the sentence level begins with the principle of compositionality: the meaning of a sentence arises from the meanings of its parts and the syntactic way these parts combine. The sentences "Köpek çocuğu ısırdı" (The dog bit the child) and "çocuk köpeği ısırdı" (the child bit the dog) consist of the same words but describe completely different events because the syntactic roles are swapped. An interesting exception to the principle of compositionality is idioms: in idioms such as "dil dökmek" (to pour out one's heart), "göz atmak" (to glance at), and "kafa yormak" (to rack one's brains), the meaning of the sentence does not follow from the individual meanings of the words. In the sentence "Sınava çok kafa yordum" (I racked my brains a lot for the exam), there is no literal act of tiring a head; the meaning as a whole is "I studied a lot, I thought a lot." If a translation system translates the expression "kafa yormak" word for word, it produces a meaningless result like "I tired a head." Therefore, recognizing multiword expressions as separate units in dictionaries is critical for idiom recognition and translation quality.</p>
+<p>A powerful tool for examining sentence meaning is semantic roles. In traditional grammar we think in terms of syntactic concepts such as subject, object, and complement; however, the same subject can take on different semantic roles with different verbs. In the sentence "Ali camı kırdı" (Ali broke the glass), Ali has the role of agent (the one who performs the action) and the glass has the role of patient (the one affected). In "Ali düştü" (Ali fell), Ali is the theme (the one to whom something happens); in "Ali üşüdü" (Ali got cold), the experiencer; and in "Ali'ye kitap verildi" (A book was given to Ali), the recipient. Semantic roles change according to the meaning of the verb and determine how many obligatory participants the verb requires, that is, its argument structure. The verb "vermek" (to give) requires three participants—giver, thing given, and receiver—whereas "gitmek" (to go) requires two participants—the one who goes and the place gone to. If one of these obligatory participants is missing in a sentence, the sentence appears grammatically incomplete; if there is an extra participant, it sounds semantically odd.</p>
+<p>Another dimension of semantic analysis is the logical relations between sentences. If the truth of one sentence forces another sentence to be true, the first sentence entails the second; the sentence "Ayşe evlendi" (Ayşe got married) entails the proposition "Ayşe has a spouse." If the truth of a sentence presupposes in advance that a second proposition contained in it is true, this is a presupposition; the sentence "Ayşe'nin kardeşi geldi" (Ayşe's sibling came) presupposes that Ayşe has a sibling. Contradiction, in turn, is the impossibility of two parts of the same sentence being true at the same time: the sentence "Hem hiç uyumadım hem de bütün gece uyudum" (I did not sleep at all and I slept all night) is contradictory. These concepts are used directly in question answering and natural language inference tasks. If a system can infer "Mehmet'in bir bisikleti vardı" (Mehmet had a bicycle) from the sentence "Mehmet bisikletini tamir etti" (Mehmet repaired his bicycle), it has grasped the presupposition relation. Large-scale language models often make such inferences intuitively, but they can behave inconsistently in edge cases; therefore inference tasks are a good tool for testing the model's logical consistency.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>When working with semantic roles, grouping argument structures rather than dealing with verbs one by one is very useful. For example, the verbs "kırmak, yakmak, açmak, kapatmak" (to break, burn, open, close) require two participants, an agent and a patient, whereas the verbs "almak, satmak, vermek, göndermek" (to take, sell, give, send) require three participants: the one who takes or receives, the one who gives or sells, and the object. Drawing up such an argument table for the 50 most frequent verbs in texts from your own domain both clarifies your annotation guide and allows you to support your model with a rule-based inference layer. Do not forget to test this table against labelled data, because in real use verbs may appear with roles you did not anticipate.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. Pragmatics and Discourse: Meaning in Use</h2>
+<p>Knowing what a sentence means is not the same as knowing what the speaker wants to do. Pragmatics examines the meaning of language in use, that is, the acts the speaker performs with an utterance and how these acts are interpreted according to context. The philosopher of language John Austin and his student John Searle showed, with speech act theory, that saying something is doing something. Saying "Sana bu kitabı ödünç veriyorum" (I am lending you this book) is an act of promising as much as it is saying something; saying "Toplantı saat üçte başlayacak" (The meeting will start at three) is an assertion, "Pencereyi kapatır mısın?" (Could you close the window?) is a request, and "Yarın erken kalkacağım" (I will get up early tomorrow) is an act of committing oneself. The same surface form can perform different acts depending on context: the sentence "Burada hava gerçekten soğuk" (It is really cold in here) can be a request to close a window.</p>
+<p>In order to infer the meaning a speaker intends beyond what they say, H. Paul Grice's cooperative principle and the four maxims underlying it are invoked: quantity, quality, relation, and manner. The maxim of quantity says that an utterance should contain as much information as required; after saying "Bana iki kitap getir" (Bring me two books), bringing three books or bringing none violates this maxim. The maxim of quality requires not saying what is false or for which one lacks evidence. The maxim of relation requires the utterance to be relevant to the context; the answer "Dışarıda yağmur başladı" (It has started raining outside) to the question "Akşam yemeği ne zaman?" (When is dinner?) is irrelevant, and if the speaker has deliberately violated this maxim, one must look for an implicature behind it. The maxim of manner, in turn, advises avoiding ambiguity, complexity, and disorder. The violation of one or more of these maxims gives rise to conversational implicature. The sentence "Bu rapor oldukça uzun" (This report is quite long) may carry the implicature "not just long, unnecessarily long"; the speaker has implied that a long report is bad without saying so directly.</p>
+<p>In Turkish, pragmatic cues are frequently carried by suffixes and fixed expressions. The suffix "-miş," alongside evidentiality, also establishes a sarcastic distance: the sentence "Bugün de geç kalmışız" (So we are late again today) implies that the speaker does not accept the situation and carries a reproach. The question "-acak mısın?" (will you?) can be a plain question as well as a request or a threat: the sentence "Bunu bir daha yapacak mısın?" (Will you do this again?) means, depending on context, a genuine request for information or a firm warning. Expressions such as "canım" (dear), "bir zahmet" (if you would be so kind), "mümkünse" (if possible), and "tabii ya" (of course) carry attitudes such as politeness, reluctance, or sarcasm. For this reason, intent recognition in a dialogue system must be handled not only through word patterns but together with the previous turns of the conversation and the user's attitude. Otherwise the system may mistake the reproach in "Harika, yine mi arıza?" (Great, a breakdown again?) for positive sentiment.</p>
+<p>The discourse level examines how sentences are connected to one another and the coherence of the text. A text is not a heap of sentences; connections are established among sentences by means of devices such as reference, repetition, ellipsis, and conjunction. Reference is an expression pointing to an entity mentioned earlier or later: in "Ayşe yeni bir telefon aldı. Onu dün akşam denedi." (Ayşe bought a new phone. She tried it out yesterday evening.), the pronoun "onu" (it) points to the phone, and the adverb "dün akşam" (yesterday evening) points to the time of trying it out, not the time of purchase. In "Ali, kendisine güvenen arkadaşını aradı" (Ali called his friend who trusted him), the reflexive pronoun "kendisine" (himself) refers to Ali, while the expression "arkadaşını" (his friend) denotes a separate person. Resolving such reference relations is an important part of summarization, question answering, and information extraction tasks. For example, when a document says "Şirket 2024'te kuruldu. O yıl 12 çalışanı vardı." (The company was founded in 2024. In that year it had 12 employees.), knowing that "o yıl" (that year) is 2024 is essential for extracting a date.</p>
+<p>In Turkish, discourse connections are established through conjunctions and discourse markers: "ama" (but), "ancak" (however), "oysa" (whereas), "çünkü" (because), "dolayısıyla" (therefore), "öte yandan" (on the other hand), "ne yazık ki" (unfortunately), "işte" (there you go), "yani" (that is). These markers explicitly state the logical relation between sentences and offer strong cues for automatic summarization or argument mining. For example, the parts before and after the conjunction "ama" in a product review generally carry different sentiment polarities: "Kargo çok hızlıydı ama ürün beklentimi karşılamadı." (The shipping was very fast, but the product did not meet my expectations.) A system that recognizes this pattern can separate the shipping and product dimensions instead of giving a single sentiment label for the whole review. Discourse structure also helps summarization in long documents choose which sentences are important, because the first sentence of a paragraph often introduces the topic and the last sentence contains a conclusion or an evaluation. These tendencies vary by language and genre; therefore discourse features should be used together with data-driven methods, not as rigid rules.</p>
+</section>
+<section id="konu-7">
+<h2>7. Translating the Linguistic Perspective into Practice</h2>
+<p>Each of the layers we have introduced throughout this chapter corresponds to an application area of natural language processing. Phonology and phonetics feed the acoustic and lexical layers of speech recognition and synthesis; morphology is the foundation of tokenization, stemming, and part-of-speech tagging in agglutinative languages such as Turkish; syntax builds the structural skeleton of parsing, entity recognition, and question answering; semantics provides the conceptual vocabulary of semantic role labelling, inference, and entity linking; and pragmatics and discourse draw the semantic framework of intent recognition, dialogue state management, summarization, and argument analysis. Not all of these layers are explicitly coded in a system, but when a problem arises, knowing at which layer it lies speeds up diagnosis.</p>
+<p>Let us show this relationship with a concrete example. An educational platform is developing a system that evaluates short summaries written by students. One of the incoming summaries is as follows: "Osmanlı'nın son döneminde eğitim kurumları Batı örnek alınarak yeniden düzenlendi; ancak bu reformlar taşrada aynı hızda yayılmadı, çünkü öğretmen ve bina eksikliği vardı." (In the late Ottoman period, educational institutions were reorganized on the Western model; however, these reforms did not spread at the same pace in the provinces, because there was a shortage of teachers and buildings.) To evaluate this summary, tokenization and morphological analysis are first performed; the voice, negation, and tense information of verbs such as "düzenlendi" (was reorganized), "yayılmadı" (did not spread), and "vardı" (there was) are extracted. Syntactic analysis shows that the conjunction "ancak" (however) joins two contrasting sentences, while "çünkü" (because) adds a justification to the second sentence. At the semantic level, the synonymy between "reform" and "yeniden düzenleme" (reorganization) and the opposition between "taşra" (province) and "merkez" (center) are sensed. At the pragmatic level, it is noticed that the summary not only conveys information but also makes an evaluation in the form "the reform remained inadequate." The cues emerging from all these layers are used to decide whether the summary covers the main idea.</p>
+<p>As a practical roadmap, you can follow the steps below:</p>
+<ol>
+<li>Determine the genre and source of the text; is it spoken or written language, and with the terminology of which field is it written?</li>
+<li>Check whether the tools you have are suitable for your language for tokenization and morphological analysis.</li>
+<li>Write down which layer of information the target task relies on: is it role, intent, sentiment, or reference?</li>
+<li>Add linguistic definitions to your annotation guide, each with an example.</li>
+<li>Write decision rules for ambiguous cases and have different people apply them, then measure consistency.</li>
+<li>Examine the model's errors by breaking them down into layers: is it a tokenization error, a parsing error, or a pragmatic error?</li>
+<li>Define a fallback rule for conflicts between layers; for example, if a pragmatic cue and lexical sentiment conflict, send it to human review.</li>
+</ol>
+<div class="callout callout-warn">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>The most common misconception is to mistake stemming for morphological analysis. Stemming roughly chops off the suffixes at the end of a word and returns the remainder; obtaining "kitap" from "kitaplarımızdan" seems sufficient. Yet in a dialogue system the singular-plural difference between the sentences "kitabımı getir" (Bring my book) and "kitaplarımı getir" (Bring my books) directly changes the order quantity. When reduced only to the root, this information is lost. Morphological analysis, by contrast, preserves the function of each suffix while splitting the word into its root and suffixes. Therefore stemming is useful in tasks such as fast search and keyword extraction, but it is inadequate in tasks that require slot filling, number extraction, and grammatical agreement. Choose the level of analysis that the linguistic information your task requires demands.</p>
+</div>
+<p>The most valuable contribution of the linguistic perspective is that it instils the habit of questioning a model's output. When a classifier finds the sentence "Bu ürün harika değil" (This product is not great) positive, we can say that this is not merely an error but that it has missed a semantic structure related to the scope of negation in the sentence. When a translation model roughly renders the sentence "Doktorun odasına girdim" (I entered the doctor's office) as "I entered the room of the doctor" instead of "I entered the doctor's room," we see that this is a naturalness problem related to how frequently the possessive construction is used in the language. When a chatbot says "Tabii, hemen hallederim" (Sure, I'll take care of it right away) and then does nothing, we diagnose a mismatch between the speech act and the action. Such diagnoses not only increase accuracy; they also give you a vocabulary with which you can explain to the user why a wrong answer was given.</p>
+<p>In the next chapter, we will turn the knowledge of morphology and sound changes introduced abstractly in this chapter into concrete text preprocessing steps. We will see why normalization, tokenization, and stemming require special attention for Turkish, how different tokenizers split the same sentence into different pieces, and how these choices affect model performance. Before this transition, the single question you should ask yourself as you move back and forth among the layers of language is this: "Which linguistic information is essential for this task, and which is ornament?" The answer to this question will determine both the tools you will use and your annotation scheme.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Explain the difference between phonetics and phonology and define the concept of the phoneme with an example.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Phonetics examines the physical production, acoustic properties, and perception of speech sounds; phonology, in turn, investigates how these sounds are organized as meaning-distinguishing units in a language. A phoneme is the smallest sound unit that distinguishes meaning in a language. In Turkish, the a and e sounds that create the difference in meaning between "kal" and "kel" are separate phonemes; the different ways the same phoneme is pronounced under different conditions are counted as allophones.</p>
+</details></div></div>
+<div class="soru"><p>2. Why does a simple stemmer that strips the final suffix from the words "kitabı" and "ağzı" and searches the dictionary fail? Explain separately for the two words.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> When the suffix is stripped from the word "kitabı," "kitab" remains; yet the root is listed as "kitap" in the dictionary, and the p sound has turned into b because of consonant softening. From the word "ağzı," in turn, "ağz" remains; the root is "ağız," and the letter ı has been lost because of vowel deletion. Therefore the stemmer needs rules that undo the sound changes or a morphological analyzer.</p>
+</details></div></div>
+<div class="soru"><p>3. Explain the difference between an inflectional suffix and a derivational suffix with examples. Why is this distinction important for Turkish natural language processing?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Inflectional suffixes determine a word's role in the sentence, its plurality, tense, or person, but do not derive a new dictionary word; "ev" and "evler" are forms of the same concept. Derivational suffixes, in turn, create a new concept or part of speech; "evlilik" is derived from the root "ev," and "gözlemek" from the root "göz." This distinction is important because it determines how morphemes are grouped and which suffixes are stripped during stemming and which are counted as a new dictionary entry.</p>
+</details></div></div>
+<div class="soru"><p>4. In the sentence "Ali dün akşam yeni aldığı kitabı kütüphaneye götürdü" (Ali took the book he had just bought to the library yesterday evening), which word should "yeni" (new) attach to, and why is this important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The adjective "yeni" attaches not to "kitabı" (the book) but to the participle "aldığı" (that he bought) and indicates that the act of purchasing is recent, not whether the book is new. This distinction directly affects the meaning of the sentence and the answer a question answering system would give to the question "kitap yeni mi?" (Is the book new?). If the parser establishes this link incorrectly, it leads to wrong inferences.</p>
+</details></div></div>
+<div class="soru"><p>5. Explain the difference between homonymy and polysemy through the words "yüz" and "baş."</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Homonymy is the same sound sequence denoting unrelated meanings; the word "yüz" denotes different concepts with no semantic link between them: a number, an organ, and the imperative of the verb to swim. Polysemy, in turn, is the same word acquiring related meanings over time; the word "baş," starting from the organ meaning, has expanded to related meanings such as beginning, leader, and important. This distinction affects how word representations are handled according to context.</p>
+</details></div></div>
+<div class="soru"><p>6. Explain with an example why idioms constitute an exception to the principle of compositionality and state the consequence of this for machine translation.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> According to the principle of compositionality, the meaning of a sentence arises from the meanings of its parts; in idioms, however, the individual meanings of the words do not give the meaning of the sentence. The idiom "kafa yormak" (to rack one's brains) expresses thinking a lot, not a literal act of tiring a head. If a translation system translates this expression word for word, it produces a meaningless result; therefore idioms must be recognized as multiword units in the dictionary.</p>
+</details></div></div>
+<div class="soru"><p>7. Name two of the maxims of Grice's cooperative principle and show with an example how a conversational implicature arises.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The maxims are quantity (giving as much information as required), quality (speaking truthfully and with evidence), relation (being relevant to the topic), and manner (speaking clearly and orderly). In the sentence "Bu rapor oldukça uzun" (This report is quite long), the speaker, observing the maxims of quantity and manner, states only the length; however, the listener infers the implicature that the report is unnecessarily long. The implicature arises from thinking about why what is meant is not stated exactly in the context.</p>
+</details></div></div>
+<div class="soru"><p>8. In the text "Ayşe yeni bir telefon aldı. Onu dün akşam denedi." (Ayşe bought a new phone. She tried it out yesterday evening.), explain the reference of the expressions "onu" and "dün akşam" and state why this is important for a question answering system.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The pronoun "onu" (it) refers to the phone, and the expression "dün akşam" (yesterday evening) indicates the time when the phone was tried out, not the time of purchase. A question answering system must resolve this reference correctly when answering the question "Telefon ne zaman denendi?" (When was the phone tried out?). Otherwise it links the pronoun to the wrong entity or associates the time expression with the purchase event, producing a wrong answer.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Back</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Natural Language Processing and Dialogue Systems</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. What Is Natural Language and Why Is It Difficult?</a></li>
+<li><a href="bolum_01.html#konu-2">2. A Brief History of Natural Language Processing: From Rules to Learning</a></li>
+<li><a href="bolum_01.html#konu-3">3. Layers of Language and the Processing Pipeline</a></li>
+<li><a href="bolum_01.html#konu-4">4. Main Tasks of Natural Language Processing</a></li>
+<li><a href="bolum_01.html#konu-5">5. Dialogue Systems: Machines That Understand by Talking</a></li>
+<li><a href="bolum_01.html#konu-6">6. Computational Challenges of Turkish</a></li>
+<li><a href="bolum_01.html#konu-7">7. Starting a Natural Language Processing Project</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_02.html">Foundations of Linguistics: Phonetics, Morphology, Syntax and Semantics</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Why Is Linguistics the Foundation of Natural Language Processing?</a></li>
+<li><a href="bolum_02.html#konu-2">2. Phonetics and Phonology: The Raw Material of Speech</a></li>
+<li><a href="bolum_02.html#konu-3">3. Morphology: The Internal Structure of Words</a></li>
+<li><a href="bolum_02.html#konu-4">4. Syntax: The Architecture of Sentences</a></li>
+<li><a href="bolum_02.html#konu-5">5. Semantics: The Layers of Meaning</a></li>
+<li><a href="bolum_02.html#konu-6">6. Pragmatics and Discourse: Meaning in Use</a></li>
+<li><a href="bolum_02.html#konu-7">7. Translating the Linguistic Perspective into Practice</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Text Preprocessing: Normalization, Tokenization and Stemming</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Preprocessing Pipeline and Why It Is Necessary</a></li>
+<li><a href="#" data-kilit="1">2. Normalization: Unicode, Lowercasing and Turkish Pitfalls</a></li>
+<li><a href="#" data-kilit="1">3. Tokenization: Word, Sentence and Subword Level</a></li>
+<li><a href="#" data-kilit="1">4. Stop Words, Punctuation and Sentiment Signals</a></li>
+<li><a href="#" data-kilit="1">5. Stemming and Morphological Analysis</a></li>
+<li><a href="#" data-kilit="1">6. A Task-Adapted Preprocessing Pipeline</a></li>
+<li><a href="#" data-kilit="1">7. Implementation Steps, Checklist and Common Mistakes</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Language Models and Statistical Foundations: N-gram, Entropy and Perplexity</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is a Language Model? From Probability to Sentence</a></li>
+<li><a href="#" data-kilit="1">2. N-gram Models: Unigram, Bigram and Trigram</a></li>
+<li><a href="#" data-kilit="1">3. Sparsity and Smoothing: Laplace, Backoff, Kneser-Ney</a></li>
+<li><a href="#" data-kilit="1">4. Entropy, Cross-Entropy and Perplexity</a></li>
+<li><a href="#" data-kilit="1">5. Pitfalls in Evaluation: Train-Test Split, Unknown Words and Comparability</a></li>
+<li><a href="#" data-kilit="1">6. From Statistical Models to Neural Language Models</a></li>
+<li><a href="#" data-kilit="1">7. Implementation, Checklist and Common Mistakes</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Distributed Representations: Bag of Words, TF-IDF, Word2Vec, GloVe and FastText</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Representation Problem: Turning Words into Numbers</a></li>
+<li><a href="#" data-kilit="1">2. Bag of Words: The Power and Limits of Counting</a></li>
+<li><a href="#" data-kilit="1">3. TF-IDF: The Weight of a Rare Word</a></li>
+<li><a href="#" data-kilit="1">4. The Distributional Hypothesis and Word2Vec: Learning Meaning from Neighbours</a></li>
+<li><a href="#" data-kilit="1">5. GloVe: Producing Representations from Global Co-occurrence Statistics</a></li>
+<li><a href="#" data-kilit="1">6. FastText and Subword Representations: Why They Matter for Turkish</a></li>
+<li><a href="#" data-kilit="1">7. Representation Choice, Evaluation and Common Mistakes</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Text Classification: Sentiment Analysis, Spam Detection and Toxicity</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Classification Problem: From Label to Decision Boundary</a></li>
+<li><a href="#" data-kilit="1">2. Sentiment Analysis: From Polarity to Target and Context</a></li>
+<li><a href="#" data-kilit="1">3. Spam Detection: Cost Trade-off in Imbalanced Data</a></li>
+<li><a href="#" data-kilit="1">4. Toxicity Detection: The Fine Line, Context and Disagreement</a></li>
+<li><a href="#" data-kilit="1">5. From Features to Models: TF-IDF, Linear Models and Language Models</a></li>
+<li><a href="#" data-kilit="1">6. Evaluation: From Confusion Matrix to Macro F1</a></li>
+<li><a href="#" data-kilit="1">7. Classifiers in Production: Drift, Feedback and Human Oversight</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Named Entity Recognition and Sequence Labelling</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is an Entity and Where Does a Label Begin?</a></li>
+<li><a href="#" data-kilit="1">2. Sequence Labelling Formats: BIO, BIOES and Transition Rules</a></li>
+<li><a href="#" data-kilit="1">3. Annotation Guidelines, Annotation and Data Reliability</a></li>
+<li><a href="#" data-kilit="1">4. From Statistical Sequence Labelling to Conditional Random Fields</a></li>
+<li><a href="#" data-kilit="1">5. Neural Sequence Labelling: From BiLSTM-CRF to Contextual Models</a></li>
+<li><a href="#" data-kilit="1">6. Challenges and Practical Solutions for Turkish</a></li>
+<li><a href="#" data-kilit="1">7. Evaluation, Error Analysis and Entity Recognition in Production</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Syntactic Parsing and Dependency Analysis</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Is Parsing Necessary? Structure and Ambiguity</a></li>
+<li><a href="#" data-kilit="1">2. Constituent Parsing: Phrases, Grammar Rules and Trees</a></li>
+<li><a href="#" data-kilit="1">3. Dependency Grammar: Head, Dependents and Universal Labels</a></li>
+<li><a href="#" data-kilit="1">4. Transition-Based and Graph-Based Parsers</a></li>
+<li><a href="#" data-kilit="1">5. Neural Parsing and Contextual Language Models</a></li>
+<li><a href="#" data-kilit="1">6. CoNLL-U Representation and Reading Information from Trees</a></li>
+<li><a href="#" data-kilit="1">7. Challenges of Dependency Parsing in Turkish</a></li>
+<li><a href="#" data-kilit="1">8. Evaluation, Error Analysis and Deployment Checks</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Semantic Analysis: Entity Linking, Role Labelling and Inference</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Making Meaning Computable</a></li>
+<li><a href="#" data-kilit="1">2. Word Sense Disambiguation: Polysemy and Context</a></li>
+<li><a href="#" data-kilit="1">3. Entity Linking: Linking a Mention to a Knowledge Base</a></li>
+<li><a href="#" data-kilit="1">4. Role Labelling: Who Did What to Whom?</a></li>
+<li><a href="#" data-kilit="1">5. Textual Entailment: Does One Sentence Entail Another?</a></li>
+<li><a href="#" data-kilit="1">6. Integrating Semantic Analysis: From Pipeline to Graph</a></li>
+<li><a href="#" data-kilit="1">7. Common Mistakes, Evaluation and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Question Answering Systems: Open Domain, Multiple Choice and Information Extraction</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Question Answering: Question Types and System Components</a></li>
+<li><a href="#" data-kilit="1">2. Information Retrieval-Based Question Answering: Finding the Right Passage</a></li>
+<li><a href="#" data-kilit="1">3. Machine Reading: Extracting the Answer Span from a Passage</a></li>
+<li><a href="#" data-kilit="1">4. Open-Domain Question Answering: Combining Retrieval and Reading</a></li>
+<li><a href="#" data-kilit="1">5. Multiple-Choice Questions and Exam-Style Reasoning</a></li>
+<li><a href="#" data-kilit="1">6. Information Extraction and Question Answering over Knowledge Bases</a></li>
+<li><a href="#" data-kilit="1">7. Generative Question Answering, Evaluation and Common Mistakes</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Text Summarization: Extractive and Generative Approaches</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Introduction to Summarization: Why, When, Which Type?</a></li>
+<li><a href="#" data-kilit="1">2. Extractive Summarization: Sentence Selection and Scoring</a></li>
+<li><a href="#" data-kilit="1">3. Generative Summarization: Abstraction, Rewriting and Faithfulness</a></li>
+<li><a href="#" data-kilit="1">4. The Modern Line: Summarization with Attention, Transformers and Large Language Models</a></li>
+<li><a href="#" data-kilit="1">5. Evaluation: ROUGE, Semantic Metrics and Human Judgement</a></li>
+<li><a href="#" data-kilit="1">6. Domain Applications: From News to Health, from Meetings to Product Reviews</a></li>
+<li><a href="#" data-kilit="1">7. Fallacies, Ethics and Implementation Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Machine Translation and Cross-Lingual Transfer</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Introduction to Machine Translation: Why It Is Hard, A Brief History</a></li>
+<li><a href="#" data-kilit="1">2. Rule-Based and Statistical Translation: Word Alignment and Phrase-Based Models</a></li>
+<li><a href="#" data-kilit="1">3. Neural Machine Translation: Encoder-Decoder, Attention and Subword Tokenization</a></li>
+<li><a href="#" data-kilit="1">4. The Transformer Era: Multilingual Models and Translation Quality</a></li>
+<li><a href="#" data-kilit="1">5. Challenges Specific to Turkish: Agglutinative Structure, Word Order and Morphology</a></li>
+<li><a href="#" data-kilit="1">6. Cross-Lingual Transfer: Zero-Shot, Low-Resource Languages and Transfer Learning</a></li>
+<li><a href="#" data-kilit="1">7. Evaluation, Errors and Implementation Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Speech Recognition and Speech Synthesis</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Route from Speech to Text: The Physical Journey of Sound</a></li>
+<li><a href="#" data-kilit="1">2. From Signal to Feature: Sampling, Spectrogram and the Mel Scale</a></li>
+<li><a href="#" data-kilit="1">3. From Acoustic Models to End-to-End Learning</a></li>
+<li><a href="#" data-kilit="1">4. Language Model, Decoder and Error Measurement</a></li>
+<li><a href="#" data-kilit="1">5. From Text to Speech: The Layers of Speech Synthesis</a></li>
+<li><a href="#" data-kilit="1">6. Design Decisions for Turkish</a></li>
+<li><a href="#" data-kilit="1">7. Implementation Checklist, Evaluation and Ethical Boundaries</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">From Deep Learning to the Transformer: RNN, LSTM, Attention and BERT</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Learning Sequences: Why Were Recurrent Networks Needed?</a></li>
+<li><a href="#" data-kilit="1">2. RNN: Recurrent Neural Networks and Backpropagation Through Time</a></li>
+<li><a href="#" data-kilit="1">3. LSTM and GRU: Gates Managing Memory</a></li>
+<li><a href="#" data-kilit="1">4. The Attention Mechanism: Overcoming the Limit of a Fixed Vector</a></li>
+<li><a href="#" data-kilit="1">5. The Transformer: Working in Parallel with Self-Attention</a></li>
+<li><a href="#" data-kilit="1">6. BERT: Bidirectional Pre-Training and Fine-Tuning</a></li>
+<li><a href="#" data-kilit="1">7. Deep Models for Turkish, Comparison and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Introduction to Dialogue Systems: Types, Building Blocks and History</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Dialogue? From Single-Turn Tasks to Multi-Turn Conversation</a></li>
+<li><a href="#" data-kilit="1">2. Types of Dialogue Systems: Rule-Based, Task-Oriented, Open-Domain and Hybrid</a></li>
+<li><a href="#" data-kilit="1">3. Building Blocks I: Understanding, Intent, Slot and Context</a></li>
+<li><a href="#" data-kilit="1">4. Building Blocks II: Policy, Generation and Knowledge Sources</a></li>
+<li><a href="#" data-kilit="1">5. A Brief History: From ELIZA to Large Language Models</a></li>
+<li><a href="#" data-kilit="1">6. The Design Journey of a Dialogue System: Step-by-Step Implementation</a></li>
+<li><a href="#" data-kilit="1">7. Evaluation Metrics, Common Mistakes and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Intent Recognition, Slot Filling and Dialogue State Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Core of Natural Language Understanding: Intent, Slot and Frame</a></li>
+<li><a href="#" data-kilit="1">2. Intent Recognition: Classification, Data Design and Few-Shot Cases</a></li>
+<li><a href="#" data-kilit="1">3. Slot Filling: Sequence Labelling, Span Extraction and Value Normalization</a></li>
+<li><a href="#" data-kilit="1">4. Intent and Slots in Turkish: Suffixes, Inverted Sentences and Ellipsis</a></li>
+<li><a href="#" data-kilit="1">5. Dialogue State: Belief State, Slot Tracking and Uncertainty</a></li>
+<li><a href="#" data-kilit="1">6. Policy and Trajectory: Choosing the Next Move</a></li>
+<li><a href="#" data-kilit="1">7. End-to-End Implementation, Error Analysis and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Rule-Based and Open-Domain Chatbots</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Overview of Chatbot Types: From Rules to the Open Domain</a></li>
+<li><a href="#" data-kilit="1">2. Anatomy of Rule-Based Chatbots</a></li>
+<li><a href="#" data-kilit="1">3. Writing Rules, Pattern Matching and the Challenges of Turkish</a></li>
+<li><a href="#" data-kilit="1">4. State Machines and Multi-Turn Task Flows</a></li>
+<li><a href="#" data-kilit="1">5. Open-Domain Chatbots: Flexibility and Its Cost</a></li>
+<li><a href="#" data-kilit="1">6. Comparison and Hybrid Design: Bringing Two Worlds Together</a></li>
+<li><a href="#" data-kilit="1">7. Implementation Steps and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Natural Language Generation in Dialogue and Personality Design</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Place of Natural Language Generation and the Classical Pipeline</a></li>
+<li><a href="#" data-kilit="1">2. Classical Natural Language Generation: From Content to Surface and Turkish Suffix Harmony</a></li>
+<li><a href="#" data-kilit="1">3. Control in Generative Models: Decoding, Constraints and Structured Output</a></li>
+<li><a href="#" data-kilit="1">4. Personality Design: Persona Card, Tone and Boundaries</a></li>
+<li><a href="#" data-kilit="1">5. Contextual Coherence, Memory and Multi-Turn Consistency</a></li>
+<li><a href="#" data-kilit="1">6. Measuring Response Quality, Pitfalls and the Fine-Tuning Decision</a></li>
+<li><a href="#" data-kilit="1">7. Workshop: Steps for Writing a Persona Card and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">RAG, Large Language Models and Modern Dialogue Systems</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Parametric Knowledge, Its Limits and the Idea of Retrieval-Augmented Generation</a></li>
+<li><a href="#" data-kilit="1">2. RAG Architecture: The Pipeline from Document to Response</a></li>
+<li><a href="#" data-kilit="1">3. Chunking, Embedding and Retrieval: Details That Determine Quality</a></li>
+<li><a href="#" data-kilit="1">4. Building Context, Attributed Response Generation and Hallucination Control</a></li>
+<li><a href="#" data-kilit="1">5. Modern Dialogue Systems: Tool Use, Agents, Memory and Routing</a></li>
+<li><a href="#" data-kilit="1">6. Cost, Latency, Risks and Evaluation</a></li>
+<li><a href="#" data-kilit="1">7. Steps for Building RAG and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Evaluation, Safety, Ethics and the Future</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why One Metric Is Not Enough: The Multidimensional Nature of Evaluation</a></li>
+<li><a href="#" data-kilit="1">2. Task Success, Dialogue Quality and Measurement Pitfalls</a></li>
+<li><a href="#" data-kilit="1">3. Safety: Prompt Injection, Jailbreak, Data Leakage and Defence Layers</a></li>
+<li><a href="#" data-kilit="1">4. Privacy, Data Protection and the Legal Framework</a></li>
+<li><a href="#" data-kilit="1">5. Bias, Fairness and Accessibility</a></li>
+<li><a href="#" data-kilit="1">6. Ethical Decision-Making: Stakeholders, Harms and Trade-offs</a></li>
+<li><a href="#" data-kilit="1">7. The Future: Trends, Opportunities and the Agenda for Turkish</a></li>
+<li><a href="#" data-kilit="1">8. Chapter Summary, Pre-Release Checklist and Closing of the Book</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Natural Language Processing and Dialogue Systems</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../icindekiler.html">Contents</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

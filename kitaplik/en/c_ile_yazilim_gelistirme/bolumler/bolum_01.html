@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="c_ile_yazilim_gelistirme" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 1 — .NET Ecosystem and Introduction to the C# Language | Software Development with C#</title>
+<meta content="We examine what managed code is, the CIL/JIT compilation chain, the .NET platforms and the first program." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../c_ile_yazilim_gelistirme/indir/c_ile_yazilim_gelistirme_en.epub" data-pdf="../../../c_ile_yazilim_gelistirme/indir/c_ile_yazilim_gelistirme_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Software Development with C#</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 1</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 1 / 20</p>
+<h1>.NET Ecosystem and Introduction to the C# Language</h1>
+<p class="bolum-baslik__ozet">We examine what managed code is, the CIL/JIT compilation chain, the .NET platforms and the first program.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Will be able to explain the difference between managed code and unmanaged code,</li>
+<li>Will be able to define the CIL and JIT stages in order,</li>
+<li>Will be able to make an informed choice among .NET platforms,</li>
+<li>Will be able to choose project templates according to their purpose,</li>
+<li>Will be able to explain the generational model of the garbage collector,</li>
+<li>Will be able to handle input safely in a console application.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Managed Code and the CLR</h2>
+<p>A program you write in C# does not run directly on top of the operating system. In between there is a layer that loads, verifies and runs the code: the <strong>Common Language Runtime</strong> (CLR). Code managed by this layer is called <strong>managed code</strong>. <a class="footnote-ref" href="../dipnotlar.html#dn-01" id="ref-dn-01">[1]</a></p>
+<p>What does being managed mean? Type checking is performed before memory is allocated, array bounds are checked, object lifetimes are tracked by the garbage collector and security policies are enforced. The cost of these checks is a small overhead; in return, memory corruption and pointer errors largely disappear.</p>
+<h3>What managed code gives you</h3>
+<p><strong>Type safety:</strong> trying to convert an object to the wrong type is caught at runtime. <strong>Memory safety:</strong> an exception occurs when an array bound is exceeded; neighboring memory is not corrupted. <strong>Automatic cleanup:</strong> objects that are not released are collected by the garbage collector. <strong>Platform independence:</strong> the same assembly runs on every platform that has a runtime.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> When to use unmanaged code?</p>
+<p>Operating system calls, drivers and high-performance native libraries are unmanaged code. C# can access them through <code>DllImport</code> and <code>unsafe</code> blocks; however, this means stepping outside the safety nets and requires a deliberate decision.</p>
+</div>
+</section>
+<section id="konu-2">
+<h2>2. CIL, JIT and the Compilation Process</h2>
+<p>Compilation does not happen in a single step. There is a two-stage model, and this model strikes the balance between portability and performance. <a class="footnote-ref" href="../dipnotlar.html#dn-02" id="ref-dn-02">[2]</a></p>
+<figure id="sekil-1-1">
+<img alt="Flow showing source code passing through the Roslyn, CIL and JIT stages to become machine code." height="420" loading="lazy" src="../gorseller/sekil_1_2.svg" width="760"/>
+<figcaption><strong>Figure 1.1.</strong> Source code is translated into CIL by Roslyn; CIL and metadata are stored in a portable executable file. At runtime, the JIT compiler translates methods into machine code.</figcaption>
+</figure>
+<h3>First stage: CIL generation</h3>
+<p>The <code>dotnet build</code> command runs the Roslyn compiler. Roslyn parses the source code, builds a syntax tree, performs semantic checks and ultimately produces <strong>CIL</strong> (Common Intermediate Language). CIL is a stack-based intermediate language; it is platform-independent. <a class="footnote-ref" href="../dipnotlar.html#dn-03" id="ref-dn-03">[3]</a></p>
+<p>The generated file does not contain only CIL; it also carries <strong>metadata</strong>: which types exist, which methods take which parameters, which assemblies are referenced. This metadata lets the runtime discover types and perform reflection.</p>
+<h3>Second stage: JIT compilation</h3>
+<p>When the program is run, the CLR loads the assembly. The first time a method is called, the <strong>JIT</strong> (Just-In-Time) compiler translates that method's CIL into the platform's machine code. The result is cached; subsequent calls execute the machine code directly.</p>
+<p>The advantage of this design is that the JIT knows the execution environment: it can optimize with regard to the processor's instruction set, the number of cores and the memory layout. The disadvantage is the cost of the first run. The <strong>ReadyToRun</strong> and <strong>Native AOT</strong> options reduce this cost.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Program.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="com">// Program.cs</span>
+<span class="kontrol">using</span> System;
+
+<span class="kw">namespace</span> IlkUygulama;
+
+<span class="kw">internal</span> <span class="kw">static</span> <span class="kw">class</span> Program
+{
+    <span class="kw">private</span> <span class="kw">static</span> <span class="type">void</span> <span class="fn">Main</span>(<span class="type">string</span>[] args)
+    {
+        <span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"Merhaba, dunya!"</span>);
+        <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Arguman sayisi: {args.Length}"</span>);
+    }
+}</code></pre>
+</div>
+</div>
+<p>When this file is compiled, <code>IlkUygulama.dll</code> is produced. Even though the file name is <code>.dll</code>, this is not a Windows library but a .NET assembly; it also runs on Linux and macOS.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">komutlar.ps1</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code>dotnet <span class="kontrol">new</span> console -n IlkUygulama -o IlkUygulama
+cd IlkUygulama
+dotnet run
+dotnet build -c Release
+dotnet publish -c Release -r win-x64 --self-contained <span class="kw">false</span></code></pre>
+</div>
+</div>
+<h3>What is inside an assembly?</h3>
+<p>A .NET assembly consists of three parts: metadata tables, CIL code and resources. Metadata lets the assembly describe itself. That is why you can inspect the contents of an assembly with tools such as <code>ildasm</code> or <code>dotnet-ildasm</code>.</p>
+<figure id="sekil-1-2">
+<img alt="Stack diagram showing the .NET layers from application code down to hardware." height="420" loading="lazy" src="../gorseller/sekil_1_1.svg" width="760"/>
+<figcaption><strong>Figure 1.2.</strong> The .NET layers stretching from application code down to hardware. Each layer hides the complexity beneath it; the layer above knows only the contract.</figcaption>
+</figure>
+</section>
+<section id="konu-3">
+<h2>3. .NET Versions and Platforms</h2>
+<p>The .NET ecosystem does not consist of a single product; it consists of parts that complement one another. Choosing the right part determines the long-term maintainability of the project.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 1.1 — .NET platforms</caption>
+<thead><tr><th>Platform</th><th>Use</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>.NET Framework 4.8</td><td>Legacy Windows applications</td><td>Maintenance only</td></tr>
+<tr><td>.NET (5–9)</td><td>New applications, all platforms</td><td>Active development</td></tr>
+<tr><td>.NET Standard 2.0</td><td>Shared libraries</td><td>Compatibility bridge</td></tr>
+<tr><td>.NET MAUI</td><td>Mobile and desktop UI</td><td>Active</td></tr>
+<tr><td>ASP.NET Core</td><td>Web applications and APIs</td><td>Active</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Which version?</h3>
+<p>For a new project, an <strong>LTS</strong> (Long-Term Support) version should be chosen; it typically receives support for three years. STS versions have a shorter lifetime but introduce new language features earlier. LTS makes sense for production systems, STS for experimental projects.</p>
+<h3>Runtime vs. SDK</h3>
+<p>The <strong>runtime</strong> is required to run a compiled application. The <strong>SDK</strong>, on the other hand, contains the build tools, templates and CLI. Only the runtime is installed on a server; the developer machine has the SDK.</p>
+</section>
+<section id="konu-4">
+<h2>4. Design Principles of C#</h2>
+<p>C# was designed in 2000 by a team led by Anders Hejlsberg. The goal was to keep the power of C++ while eliminating the problems of memory management and type safety.</p>
+<h3>The language's stance</h3>
+<p><strong>Familiar syntax:</strong> developers of C, C++, Java and JavaScript adapt quickly. <strong>Modern features:</strong> LINQ, async/await, pattern matching, record types. <strong>Single platform:</strong> with one language you can write web, desktop, mobile, game and cloud applications.</p>
+<h3>Version evolution</h3>
+<p>C# 2.0 brought generics, 3.0 LINQ, 5.0 async/await, 7.0 pattern matching, 8.0 nullable reference types, 9.0 records and top-level statements, 10.0 global using, 11.0 raw string literals, and 12.0 primary constructors. Each version is added without breaking previous code.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Program.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="com">// C# 9 ve sonrasi: top-level statements</span>
+<span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Collections.Generic;
+<span class="kontrol">using</span> System.Linq;
+
+<span class="type">var</span> kargolar = <span class="kontrol">new</span> <span class="type">List</span>&lt;<span class="type">string</span>&gt; { <span class="str">"PK-1041"</span>, <span class="str">"PK-1042"</span>, <span class="str">"PK-1043"</span> };
+
+<span class="kontrol">foreach</span> (<span class="type">var</span> kargo <span class="kw">in</span> kargolar.<span class="fn">Where</span>(k =&gt; k.<span class="fn">EndsWith</span>(<span class="str">'1'</span>)))
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Secilen: {kargo}"</span>);
+}
+
+<span class="type">int</span> <span class="fn">Topla</span>(<span class="type">int</span> a, <span class="type">int</span> b) =&gt; a + b;
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Toplam: {Topla(3, 5)}"</span>);</code></pre>
+</div>
+</div>
+<p>This single file has no <code>Main</code> method; the compiler generates it automatically. It is ideal for small examples and prototypes. In large projects, an explicit <code>Program</code> class is preferred.</p>
+</section>
+<section id="konu-5">
+<h2>5. Project Types</h2>
+<p>The same language is used with different project templates for different targets. Choosing the right template saves you from unnecessary configuration.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sablonlar.ps1</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>dotnet <span class="kontrol">new</span> list
+dotnet <span class="kontrol">new</span> console      -n KonsolUygulamasi
+dotnet <span class="kontrol">new</span> classlib     -n IsKurallari
+dotnet <span class="kontrol">new</span> xunit        -n Testler
+dotnet <span class="kontrol">new</span> winforms     -n MasaustuUygulama
+dotnet <span class="kontrol">new</span> webapi       -n ServisApi
+dotnet <span class="kontrol">new</span> sln          -n Cozum
+dotnet sln add KonsolUygulamasi IsKurallari Testler</code></pre>
+</div>
+</div>
+<div class="table-sarmal">
+<table>
+<caption>Table 1.2 — Common project templates</caption>
+<thead><tr><th>Template</th><th>Output</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td><code>console</code></td><td>Console application</td><td>Tools, scripts, learning</td></tr>
+<tr><td><code>classlib</code></td><td>Class library</td><td>Business rules, shared code</td></tr>
+<tr><td><code>xunit</code></td><td>Test project</td><td>Unit tests</td></tr>
+<tr><td><code>winforms</code></td><td>Windows desktop</td><td>Internal enterprise application</td></tr>
+<tr><td><code>webapi</code></td><td>HTTP service</td><td>API that feeds a front end</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. Garbage Collector and Memory Management</h2>
+<p>The greatest gain from managed code is that memory management becomes automatic. But automatic does not mean cost-free. <a class="footnote-ref" href="../dipnotlar.html#dn-04" id="ref-dn-04">[4]</a></p>
+<figure id="sekil-1-3">
+<img alt="Diagram showing how the garbage collector moves objects among the generation 0, 1 and 2 heaps." height="420" loading="lazy" src="../gorseller/sekil_1_3.svg" width="760"/>
+<figcaption><strong>Figure 1.3.</strong> Generational model: new objects start in generation 0, survivors are promoted to generations 1 and 2. The frequency of collection decreases as the generation rises.</figcaption>
+</figure>
+<h3>Generational model</h3>
+<p>The garbage collector divides objects into three generations. <strong>Generation 0</strong> holds new objects and is collected frequently; this collection is very fast because most objects die young. Survivors are promoted to <strong>generation 1</strong> and from there to <strong>generation 2</strong>. Long-lived objects are inspected rarely.</p>
+<h3>Large Object Heap</h3>
+<p>Objects larger than 85,000 bytes are kept in a separate heap (Large Object Heap). These objects go directly into generation 2 and can cause fragmentation. That is why repeatedly allocating very large arrays hurts performance.</p>
+<h3>When should you intervene?</h3>
+<p>Almost never. A call to <code>GC.Collect()</code> disrupts the collector's own balance. If you are having a memory problem, the problem is usually in the design: large objects, long-lived subscriptions or retained references.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">BellekOlcumu.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Diagnostics;
+
+<span class="type">var</span> sure = Stopwatch.<span class="fn">StartNew</span>();
+
+<span class="type">long</span> toplam = <span class="num">0</span>;
+<span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5_000_000</span>; i++)
+{
+    toplam += i;
+}
+
+sure.<span class="fn">Stop</span>();
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Dongu suresi: {sure.ElapsedMilliseconds} ms"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Toplam: {toplam}"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Bellek: {GC.GetTotalMemory(false) / 1024} KB"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Nesil 0 toplama: {GC.CollectionCount(0)}"</span>);</code></pre>
+</div>
+</div>
+<p>This measurement shows how much the garbage collector is working. What matters is not the absolute number but the difference between two versions that do the same job.</p>
+</section>
+<section id="konu-7">
+<h2>7. Ecosystem: NuGet, SDK and Tools</h2>
+<p>The strength of a language lies not only in its syntax but in its ecosystem. .NET's ecosystem is supported by tens of thousands of open-source packages and a mature toolchain.</p>
+<h3>NuGet</h3>
+<p>NuGet is .NET's package manager. Adding a package means adding one line to the <code>.csproj</code> file. The package version should be pinned; otherwise unexpected updates can break the build.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">nuget.ps1</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code>dotnet add package System.Text.Json --version <span class="num">9.0.0</span>
+dotnet add package Dapper --version <span class="num">2.1.35</span>
+dotnet list package
+dotnet list package --outdated
+dotnet list package --vulnerable</code></pre>
+</div>
+</div>
+<h3>Toolchain</h3>
+<p><strong>Editor:</strong> Visual Studio (Windows/macOS) or Visual Studio Code (all platforms). <strong>Formatting:</strong> <code>dotnet format</code>. <strong>Analysis:</strong> built-in Roslyn analyzers and <code>StyleCop</code>. <strong>Testing:</strong> xUnit, NUnit or MSTest. <strong>Coverage:</strong> Coverlet. <strong>Packaging:</strong> <code>dotnet pack</code>.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Add the <code>dotnet list package --vulnerable</code> command to your pipeline. Seeing known vulnerabilities early is much cheaper than experiencing an incident in production.</p>
+</div>
+</section>
+<section id="konu-8">
+<h2>8. First Program and Top-Level Statements</h2>
+<p>Let us combine what we have learned into a single working program. The program takes two numbers from the console and produces a result according to the operation selected.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Program.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Globalization;
+
+<span class="type">Console</span>.OutputEncoding = System.Text.Encoding.UTF8;
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"Basit Hesap Makinesi"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"--------------------"</span>);
+
+<span class="type">Console</span>.<span class="fn">Write</span>(<span class="str">"Birinci sayi : "</span>);
+<span class="type">string</span>? birinciMetin = <span class="type">Console</span>.<span class="fn">ReadLine</span>();
+
+<span class="type">Console</span>.<span class="fn">Write</span>(<span class="str">"Ikinci sayi  : "</span>);
+<span class="type">string</span>? ikinciMetin = <span class="type">Console</span>.<span class="fn">ReadLine</span>();
+
+<span class="kontrol">if</span> (!<span class="type">double</span>.<span class="fn">TryParse</span>(birinciMetin, NumberStyles.Float, CultureInfo.InvariantCulture, <span class="kw">out</span> <span class="type">double</span> a))
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"Birinci sayi gecersiz."</span>);
+    <span class="kontrol">return</span>;
+}
+
+<span class="kontrol">if</span> (!<span class="type">double</span>.<span class="fn">TryParse</span>(ikinciMetin, NumberStyles.Float, CultureInfo.InvariantCulture, <span class="kw">out</span> <span class="type">double</span> b))
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"Ikinci sayi gecersiz."</span>);
+    <span class="kontrol">return</span>;
+}
+
+<span class="type">Console</span>.<span class="fn">Write</span>(<span class="str">"Islem (+, -, *, /): "</span>);
+<span class="type">string</span> islem = <span class="type">Console</span>.<span class="fn">ReadLine</span>() ?? <span class="str">"+"</span>;
+
+<span class="type">double</span> sonuc = islem <span class="kontrol">switch</span>
+{
+    <span class="str">"+"</span> =&gt; a + b,
+    <span class="str">"-"</span> =&gt; a - b,
+    <span class="str">"*"</span> =&gt; a * b,
+    <span class="str">"/"</span> <span class="kw">when</span> b != <span class="num">0</span> =&gt; a / b,
+    <span class="str">"/"</span> =&gt; <span class="type">double</span>.NaN,
+    _ =&gt; <span class="type">double</span>.NaN
+};
+
+<span class="kontrol">if</span> (<span class="type">double</span>.<span class="fn">IsNaN</span>(sonuc))
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>(<span class="str">"Islem gecersiz veya sifira bolme."</span>);
+}
+<span class="kontrol">else</span>
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Sonuc: {sonuc}"</span>);
+}</code></pre>
+</div>
+</div>
+<p>This program demonstrates many of the constructs we will use throughout the book: console input, safe conversion with <code>TryParse</code>, the <code>switch</code> statement, <code>double.IsNaN</code> checking and culture-independent number parsing.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Using <code>double.Parse</code> throws an exception on invalid input and terminates the program. For every value coming from the user, <code>TryParse</code> should be preferred; exception handling is expensive and disrupts the flow.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Migrating from VB6 to .NET</p>
+<p>Mutlu Sağlık Group's laboratory module was written in VB6 in 2003. When moving to Windows 11, the module stopped working because the VB6 runtime was no longer supported. The module had 14,000 lines and nobody knew exactly what it did.</p>
+<p>Software manager <strong>Serhat Aksoy</strong> first identified the module's actual functionality: 47 screens, 3 reports, 2 external integrations. He then rewrote the most critical part — the sample acceptance screen — in .NET and ran it side by side. The two systems ran in parallel for two weeks; the results were compared.</p>
+<p>In the first week, three differences were found: rounding behavior, date format and handling of empty fields. All three were peculiar behaviors of VB6. Serhat documented them explicitly and pinned them down with tests.</p>
+<p><strong>Result:</strong> The module was migrated gradually over six months; there was no downtime. Serhat's note: 'Writing the new system without testing the old system's behavior means writing it twice.'</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Before you close this chapter</p>
+<ul>
+<li>Managed code delegates memory and type safety to the runtime.</li>
+<li>Two-stage compilation (CIL + JIT) provides portability.</li>
+<li>Choose an LTS version and the SDK for a new project.</li>
+<li>Do not interfere with the garbage collector; fix the design.</li>
+</ul>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. Assembly Structure, Metadata and Reflection</h2>
+<p>A compiled .NET file does not carry only machine instructions. It contains a definition table called <strong>metadata</strong>, CIL instructions and a resource pool. Metadata stores the names of types, their fields, method signatures, attributes and references to other assemblies. The runtime loads this table to resolve types, and the JIT compiler compiles method bodies according to these definitions.</p>
+<p>The practical result of this structure is that a program running on .NET can inspect itself. The <strong>reflection</strong> API lets you get a list of types, create instances, call methods and read attributes at runtime. But this flexibility is not free: reflection calls are slower than direct calls and create incompatibilities with trimming.</p>
+<h3>Inspecting an assembly</h3>
+<div class="kod-blok" id="yansima_inceleme_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">DerlemeIncele.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Linq;
+<span class="kontrol">using</span> System.Reflection;
+
+<span class="type">Assembly</span> asm = <span class="type">typeof</span>(<span class="type">Kargo</span>).Assembly;
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Derleme : {asm.GetName().Name}"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Sürüm   : {asm.GetName().Version}"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Konum   : {asm.Location}"</span>);
+
+<span class="kontrol">foreach</span> (<span class="type">Type</span> t <span class="kw">in</span> asm.<span class="fn">GetTypes</span>().<span class="fn">Where</span>(t =&gt; t.IsPublic).<span class="fn">OrderBy</span>(t =&gt; t.Name))
+{
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Tür: {t.FullName}"</span>);
+
+    <span class="kontrol">foreach</span> (<span class="type">PropertyInfo</span> p <span class="kw">in</span> t.<span class="fn">GetProperties</span>())
+        <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"   özellik {p.Name} : {p.PropertyType.Name}"</span>);
+
+    <span class="kontrol">foreach</span> (<span class="type">MethodInfo</span> m <span class="kw">in</span> t.<span class="fn">GetMethods</span>(<span class="type">BindingFlags</span>.Public | <span class="type">BindingFlags.Instance | BindingFlags.DeclaredOnly</span>))
+        <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"   metot   {m.Name}({string.Join(", ", m.GetParameters().Select(x =&gt; x.ParameterType.Name))})"</span>);
+}
+
+<span class="kw">public</span> <span class="kw">sealed</span> <span class="kw">class</span> <span class="type">Kargo</span>
+{
+    <span class="kw">public</span> <span class="type">string</span> No { <span class="kw">get</span>; <span class="kw">init</span>; } = <span class="str">""</span>;
+    <span class="kw">public</span> <span class="type">double</span> Agirlik { <span class="kw">get</span>; <span class="kw">init</span>; }
+    <span class="kw">public</span> <span class="type">bool</span> <span class="fn">AgirMi</span>() =&gt; Agirlik &gt; <span class="num">30</span>;
+}</code></pre>
+</div>
+</div>
+<p>The output lists the assembly name and version, followed by two properties and one method of type <code>Kargo</code>. The <code>BindingFlags.DeclaredOnly</code> flag excludes members inherited from type <code>object</code>, such as <code>ToString</code> and <code>Equals</code>; otherwise the same four methods would be repeated for every type.</p>
+<p>The real power of reflection is that it can work without knowing the type at compile time. Loading all <code>.dll</code> files in a plugin folder and finding the types that implement a particular interface is the classic use of this capability. The following example finds and runs the classes that implement the <code>IKural</code> interface.</p>
+<div class="kod-blok" id="eklenti_yukleme_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">EklentiYukleyici.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Collections.Generic;
+<span class="kontrol">using</span> System.IO;
+<span class="kontrol">using</span> System.Reflection;
+
+<span class="kw">public</span> <span class="kw">interface</span> <span class="type">IKural</span>
+{
+    <span class="type">string</span> <span class="fn">Ad</span> { <span class="kw">get</span>; }
+    <span class="type">bool</span> <span class="fn">Uygula</span>(<span class="type">double</span> agirlik);
+}
+
+<span class="kontrol">static</span> <span class="type">List</span>&lt;<span class="type">IKural</span>&gt; <span class="fn">Yukle</span>(<span class="type">string</span> klasor)
+{
+    <span class="type">var</span> sonuc = <span class="kontrol">new</span> <span class="type">List</span>&lt;<span class="type">IKural</span>&gt;();
+
+    <span class="kontrol">foreach</span> (<span class="type">string</span> dosya <span class="kw">in</span> <span class="type">Directory</span>.<span class="fn">EnumerateFiles</span>(klasor, <span class="str">"*.dll"</span>))
+    {
+        <span class="type">Assembly</span> asm = <span class="type">Assembly</span>.<span class="fn">LoadFrom</span>(dosya);
+
+        <span class="kontrol">foreach</span> (<span class="type">Type</span> t <span class="kw">in</span> asm.<span class="fn">GetTypes</span>())
+        {
+            <span class="kontrol">if</span> (!t.IsAbstract &amp;&amp; <span class="type">typeof</span>(<span class="type">IKural</span>).<span class="fn">IsAssignableFrom</span>(t))
+                sonuc.<span class="fn">Add</span>((<span class="type">IKural</span>)<span class="type">Activator</span>.<span class="fn">CreateInstance</span>(t)!);
+        }
+    }
+
+    <span class="kontrol">return</span> sonuc;
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Using the <code>Assembly.GetTypes()</code> call without protection. If one of the loaded assembly's dependencies is missing, this method throws <code>ReflectionTypeLoadException</code> and the entire listing stops because of a single missing type. Inside <code>try/catch</code>, you need to collect the entries that are not <code>null</code> via <code>ex.Types</code>. Also, <code>Activator.CreateInstance</code> gives <code>MissingMethodException</code> if there is no parameterless constructor; adding a factory method to the interface contract is safer.</p>
+</div>
+<h3>Cost of reflection</h3>
+<p><code>MethodInfo.Invoke</code> packs the arguments into an <code>object[]</code> array, boxes them, validates the target and unboxes the result again. When called millions of times in a hot loop, this overhead becomes measurable. In .NET, compiled delegates (<code>Delegate.CreateDelegate</code>) or source generators eliminate this cost.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 1.3 — Reflection access paths</caption>
+<thead><tr><th>Path</th><th>Relative speed</th><th>Trimming compatibility</th></tr></thead>
+<tbody>
+<tr><td>Direct call</td><td>1×</td><td>Full</td></tr>
+<tr><td>Compiled delegate</td><td>~1.5×</td><td>Partial</td></tr>
+<tr><td><code>MethodInfo.Invoke</code></td><td>~100×</td><td>Weak</td></tr>
+<tr><td>Source generator</td><td>1×</td><td>Full</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>Is reflection used only at startup or on a hot path?</li>
+<li>Is there <code>GetTypes()</code> error handling?</li>
+<li>Is interface compatibility checked with <code>IsAssignableFrom</code>?</li>
+<li>Are attributes cached?</li>
+<li>If trimming is enabled, are the types used via reflection preserved?</li>
+</ul>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. Native AOT, Trimming and Single-File Deployment</h2>
+<p>Traditional .NET deployment ships the runtime and required libraries together with the application code. This model is flexible, but it is costly in terms of startup time, memory footprint and file size. <strong>Native AOT</strong> (Ahead-of-Time) changes this equation: CIL code is translated to platform-specific machine code at build time, unused code is discarded and a single executable file is produced.</p>
+<p>This gain requires giving up some capabilities. Generating code at runtime (<code>Reflection.Emit</code>), dynamic compilation and unrestricted reflection are not compatible with AOT. <strong>Trimming</strong> reduces size by discarding unused code; however, members accessed via reflection may be considered 'unused' and discarded. That is why trimming and AOT require discipline about how code describes itself.</p>
+<h3>Publish modes</h3>
+<div class="kod-blok" id="aot_yayinla_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yayinla.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code><span class="com"># 1) Tek dosya, çalışma zamanı hariç (framework-dependent)</span>
+dotnet publish src/Sevkiyat.App -c Release \
+  -p:PublishSingleFile=<span class="kontrol">true</span> \
+  -p:SelfContained=<span class="kontrol">false</span> -o out/tek
+
+<span class="com"># 2) Kendi kendine yeterli, tek dosya</span>
+dotnet publish src/Sevkiyat.App -c Release \
+  -r linux-x64 --self-contained <span class="kontrol">true</span> \
+  -p:PublishSingleFile=<span class="kontrol">true</span> \
+  -p:EnableCompressionInSingleFile=<span class="kontrol">true</span> -o out/linux
+
+<span class="com"># 3) Kesilmiş (trimmed)</span>
+dotnet publish src/Sevkiyat.App -c Release \
+  -r linux-x64 -p:PublishTrimmed=<span class="kontrol">true</span> -o out/trim
+
+<span class="com"># 4) Native AOT</span>
+dotnet publish src/Sevkiyat.App -c Release \
+  -r linux-x64 -p:PublishAot=<span class="kontrol">true</span> -o out/aot
+
+<span class="com"># Boyutları karşılaştır</span>
+du -sh out/tek out/linux out/trim out/aot</code></pre>
+</div>
+</div>
+<p>In a typical console application, sizes are roughly: framework-dependent single file a few hundred kilobytes, self-contained single file 60–80 MB, trimmed version 15–25 MB, and Native AOT 2–6 MB. Startup time shortens similarly; a cold start that drops to the 5–15 ms range with AOT provides a distinct advantage in serverless environments.</p>
+<p>However, these numbers vary greatly from application to application. Desktop frameworks such as Windows Forms or WPF do not support AOT because they use XAML parsing and reflection at runtime. ASP.NET Core minimal APIs are AOT-compatible, but MVC controllers are not.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Enabling trimming and forgetting to preserve types accessed via reflection. The application works in development but throws <code>MissingMethodException</code> or <code>NullReferenceException</code> in the published version. The solution is to mark places that use reflection with the <code>DynamicDependency</code> attribute or to use a source-generated context (<code>JsonSerializerContext</code>) for JSON serialization. Treat trimming warnings (<code>IL2026</code>, <code>IL3050</code>) as errors.</p>
+</div>
+<h3>AOT-compatible JSON</h3>
+<p>The area that most often conflicts with AOT and trimming is serialization. The <code>JsonSerializer.Serialize(kargo)</code> call discovers the type's properties at runtime through reflection. A source-generated context moves this discovery to compile time.</p>
+<div class="kod-blok" id="json_baglam_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">SevkiyatJsonContext.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="kontrol">using</span> System.Text.Json.Serialization;
+
+<span class="kw">namespace</span> Sevkiyat.Core;
+
+<span class="kw">public</span> <span class="kw">sealed</span> <span class="kw">record</span> <span class="type">KargoOzeti</span>(<span class="type">string</span> No, <span class="type">string</span> Alici, <span class="type">double</span> Agirlik);
+
+[<span class="type">JsonSerializable</span>(<span class="type">typeof</span>(<span class="type">KargoOzeti</span>))]
+[<span class="type">JsonSourceGenerationOptions</span>(<span class="type">PropertyNamingPolicy</span> = <span class="type">JsonKnownNamingPolicy</span>.CamelCase)]
+<span class="kw">public</span> <span class="kw">partial</span> <span class="kw">class</span> <span class="type">SevkiyatJsonContext</span> : <span class="type">JsonSerializerContext</span>
+{
+}
+
+<span class="com">// Kullanım:</span>
+<span class="com">// string json = JsonSerializer.Serialize(kargo, SevkiyatJsonContext.Default.KargoOzeti);</span>
+<span class="com">// KargoOzeti? k = JsonSerializer.Deserialize(json, SevkiyatJsonContext.Default.KargoOzeti);</span></code></pre>
+</div>
+</div>
+<p>The generated <code>Default</code> property carries a pre-prepared serializer for each type. There is no reflection, trimming is safe and it is measurably faster. The same approach applies to configuration binding and logging templates.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 1.4 — Publish modes</caption>
+<thead><tr><th>Mode</th><th>Size</th><th>Startup</th><th>Constraint</th></tr></thead>
+<tbody>
+<tr><td>Framework-dependent</td><td>Smallest</td><td>Normal</td><td>Requires runtime</td></tr>
+<tr><td>Self-contained</td><td>60–80 MB</td><td>Normal</td><td>Platform-specific</td></tr>
+<tr><td>Trimmed</td><td>15–25 MB</td><td>Somewhat fast</td><td>Reflection risk</td></tr>
+<tr><td>Native AOT</td><td>2–6 MB</td><td>Very fast</td><td>No dynamic code</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Cold start budget</p>
+<p>Nehir Bilişim moved its cargo status query to a serverless function. The first version was published framework-dependent on .NET; cold start was measured at 780 ms and memory at 210 MB. Because the provider's billing unit is 100 ms, every cold call counted as eight units.</p>
+<p>Developer <strong>Zeynep Arslan</strong> switched to Native AOT and added a source-generated context for JSON. Result: a 34 MB single file, 11 ms cold start, 28 MB memory. The savings calculated across 4.2 million calls per month amounted to 61% of the infrastructure cost. In return, the team was asked for two things: not to use dynamic code and to keep trimming warnings at zero.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>Does the target framework support AOT?</li>
+<li>Are trimming warnings zero?</li>
+<li>Is there a source-generated context for JSON?</li>
+<li>Are the places that need <code>DynamicDependency</code> marked?</li>
+<li>Were cold start and memory measured?</li>
+<li>Was the published binary tested on the target platform?</li>
+</ul>
+</div>
+</section>
+<section id="konu-11">
+<h2>11. Garbage Collector Generations and Server Mode</h2>
+<p>.NET's garbage collector uses a generational approach. Newly allocated objects start in <strong>generation 0</strong>. They are assumed to be short-lived, so generation 0 collections are frequent and fast. Surviving objects are promoted to generation 1 and from there to generation 2. A generation 2 collection scans the entire heap, is the most expensive and is usually referred to as a full collection.</p>
+<p>This hierarchy rests on the <strong>weak generational hypothesis</strong>: most objects die young. Temporary arrays, strings and objects produced by code handling a web request become garbage within a few milliseconds. A generation 0 collection is fast because it scans only this small region; the few objects that survive are promoted.</p>
+<h3>Collection types</h3>
+<div class="table-sarmal">
+<table>
+<caption>Table 1.5 — Garbage collection types</caption>
+<thead><tr><th>Type</th><th>Scanned</th><th>Duration</th><th>Trigger</th></tr></thead>
+<tbody>
+<tr><td>Generation 0</td><td>New objects</td><td>Microseconds</td><td>When budget is exhausted</td></tr>
+<tr><td>Generation 1</td><td>0 + 1</td><td>Microseconds–ms</td><td>Generation 0 promotions</td></tr>
+<tr><td>Generation 2 (blocking)</td><td>All</td><td>10–500 ms</td><td>Memory pressure</td></tr>
+<tr><td>Generation 2 (background)</td><td>All</td><td>Long, concurrent</td><td>LOH pressure</td></tr>
+</tbody>
+</table>
+</div>
+<p>The generation 0 budget is tuned to the processor's cache size. Collection is triggered when the budget is exhausted. Knowing this budget explains why allocation rate matters: an application allocating 500 MB per second performs generation 0 collections several times per second. Reducing allocations directly lowers collection frequency.</p>
+<h3>Workstation and server mode</h3>
+<p>The garbage collector has two main operating modes. <strong>Workstation</strong> mode is designed for single-core or few-core environments; collection is performed on a single thread. <strong>Server</strong> mode creates a separate heap and collection thread for each core; it is markedly faster on multi-core servers but memory consumption is high.</p>
+<div class="kod-blok" id="gc_ayarlari_csproj">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Sevkiyat.Api.csproj</span>
+<span class="ide-dil">XML</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>&lt;PropertyGroup&gt;
+  &lt;ServerGarbageCollection&gt;true&lt;/ServerGarbageCollection&gt;
+  &lt;ConcurrentGarbageCollection&gt;true&lt;/ConcurrentGarbageCollection&gt;
+  &lt;TieredCompilation&gt;true&lt;/TieredCompilation&gt;
+  &lt;TieredPGO&gt;true&lt;/TieredPGO&gt;
+&lt;/PropertyGroup&gt;
+
+&lt;!-- Alternatif: çalışma zamanı yapılandırması --&gt;
+&lt;!-- System.GC.Server = true --&gt;</code></pre>
+</div>
+</div>
+<p><code>ServerGarbageCollection</code> enables server mode. <code>ConcurrentGarbageCollection</code> turns on background collection; this prevents long-running generation 2 collections from pausing the application. <code>TieredPGO</code> turns on profile-guided optimization and compiles hot paths better.</p>
+<p>The choice of setting should be made by measurement. In a four-core container, server mode allocates a heap for each core, so it may exceed the memory limit and result in <code>OOMKilled</code>. In this case, <code>DOTNET_GCConserveMemory</code> or workstation mode may be safer.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Calling <code>GC.Collect()</code> to 'clean memory'. This forces short-lived objects in generations 0 and 1 to be promoted, increases total collection time and disrupts the collector's own budget logic. It is used only in memory leak diagnostic tests before measurement. In production code, <code>GC.Collect</code> is almost never right.</p>
+</div>
+<h3>LOH and fragmentation</h3>
+<p>Objects larger than 85,000 bytes go to the <strong>Large Object Heap</strong>. Objects there count as generation 2 and are not compacted by default because moving them is expensive. Over time gaps form, and if no space can be found for a new large object, a full collection is triggered. The <code>GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce</code> setting forces compaction on the next collection, but it is costly.</p>
+<div class="kod-blok" id="gc_istatistik_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">GcDurum.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="kontrol">using</span> System;
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Sunucu modu : {System.Runtime.GCSettings.IsServerGC}"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Gecikme modu: {System.Runtime.GCSettings.LatencyMode}"</span>);
+
+<span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">5</span>; i++)
+{
+    <span class="type">byte</span>[] kucuk = <span class="kontrol">new</span> <span class="type">byte</span>[<span class="num">1_000</span>];
+    <span class="type">byte</span>[] buyuk = <span class="kontrol">new</span> <span class="type">byte</span>[<span class="num">100_000</span>];
+    kucuk[<span class="num">0</span>] = buyuk[<span class="num">0</span>] = <span class="num">1</span>;
+}
+
+<span class="kontrol">for</span> (<span class="type">int</span> g = <span class="num">0</span>; g &lt;= <span class="type">GC</span>.MaxGeneration; g++)
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Nesil {g} toplaması: {GC.CollectionCount(g)}"</span>);
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Yönetilen bellek: {GC.GetTotalMemory(false) / 1024:N0} KB"</span>);
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Toplam ayırma   : {GC.GetTotalAllocatedBytes(true) / 1024:N0} KB"</span>);</code></pre>
+</div>
+</div>
+<p>The output shows whether server mode is enabled, how many collections occurred in each generation and the total bytes allocated. The allocated bytes counter keeps increasing after collection because it is cumulative. The managed memory value, by contrast, reflects the objects alive after collection.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Memory limit in a container</p>
+<p>Nehir Bilişim's shipping API ran on an 8-core node with server mode enabled. When the application was moved to a container with a 2 GB memory limit, it kept restarting with <code>OOMKilled</code> because server mode allocated a separate heap for each core.</p>
+<p>Developer <strong>Kerem Şahin</strong> first set a limit with <code>DOTNET_GCHeapHardLimit</code>, then switched to workstation mode. Memory stabilized at 1.6 GB; p99 latency rose from 12 ms to 19 ms. Kerem measured the two configurations side by side for a week and decided according to the hour in which the workload dominates: server mode for batch jobs at night, workstation for the API during the day.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>Was the allocation rate measured?</li>
+<li>Does server mode fit within the memory limit?</li>
+<li>Is <code>GC.Collect</code> present in production?</li>
+<li>Is LOH pressure monitored?</li>
+<li>Does the container define a hard memory limit?</li>
+<li>Are generation counters written to the log?</li>
+</ul>
+</div>
+</section>
+<section id="konu-12">
+<h2>12. Reliable Measurement with BenchmarkDotNet</h2>
+<p>Making a few measurements with <code>Stopwatch</code> is not enough to say 'this code is faster'. The JIT compiler runs in interpreted mode on first calls and then optimizes; the garbage collector kicks in during measurement; the operating system runs background work. These factors drown a single measurement in noise.</p>
+<p><strong>BenchmarkDotNet</strong> addresses these problems systematically: warm-up rounds, many iterations, statistical summary, memory allocation measurement and reporting of JIT behavior. The result table gives the standard deviation and median alongside the mean, so you can tell whether a difference is real or noise.</p>
+<h3>Comparison benchmark</h3>
+<div class="kod-blok" id="benchmark_ornek_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">DizeBirlestirmeBenchmark.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Text;
+<span class="kontrol">using</span> BenchmarkDotNet.Attributes;
+<span class="kontrol">using</span> BenchmarkDotNet.Running;
+
+[<span class="type">MemoryDiagnoser</span>]
+[<span class="type">SimpleJob</span>(warmupCount: <span class="num">3</span>, iterationCount: <span class="num">10</span>)]
+<span class="kw">public</span> <span class="kw">class</span> <span class="type">DizeBirlestirmeBenchmark</span>
+{
+    <span class="kw">private</span> <span class="type">string</span>[] _parcalar = <span class="type">Array</span>.Empty&lt;<span class="type">string</span>&gt;();
+
+    [<span class="type">Params</span>(<span class="num">10</span>, <span class="num">100</span>, <span class="num">1000</span>)]
+    <span class="kw">public</span> <span class="type">int</span> Adet;
+
+    [<span class="type">GlobalSetup</span>]
+    <span class="kw">public</span> <span class="type">void</span> <span class="fn">Hazirla</span>()
+    {
+        _parcalar = <span class="kontrol">new</span> <span class="type">string</span>[Adet];
+
+        <span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; Adet; i++)
+            _parcalar[i] = $<span class="str">"PK-{i:D5};Ayşe Demir;34ABC123"</span>;
+    }
+
+    [<span class="type">Benchmark</span>(Baseline = <span class="kontrol">true</span>)]
+    <span class="kw">public</span> <span class="type">string</span> <span class="fn">Artı</span>()
+    {
+        <span class="type">string</span> s = <span class="str">""</span>;
+
+        <span class="kontrol">foreach</span> (<span class="type">string</span> p <span class="kw">in</span> _parcalar) s += p + <span class="str">"\n"</span>;
+
+        <span class="kontrol">return</span> s;
+    }
+
+    [<span class="type">Benchmark</span>]
+    <span class="kw">public</span> <span class="type">string</span> <span class="fn">Birlestir</span>() =&gt; <span class="type">string</span>.<span class="fn">Join</span>(<span class="str">'\n'</span>, _parcalar);
+
+    [<span class="type">Benchmark</span>]
+    <span class="kw">public</span> <span class="type">string</span> <span class="fn">StringBuilder</span>()
+    {
+        <span class="type">var</span> sb = <span class="kontrol">new</span> <span class="type">StringBuilder</span>();
+
+        <span class="kontrol">foreach</span> (<span class="type">string</span> p <span class="kw">in</span> _parcalar) sb.<span class="fn">Append</span>(p).<span class="fn">Append</span>(<span class="str">'\n'</span>);
+
+        <span class="kontrol">return</span> sb.<span class="fn">ToString</span>();
+    }
+}
+
+<span class="type">BenchmarkRunner</span>.<span class="fn">Run</span>&lt;<span class="type">DizeBirlestirmeBenchmark</span>&gt;();</code></pre>
+</div>
+</div>
+<p>The output table shows mean time, standard deviation and allocated memory for each method. For 1,000 items, the <code>Artı</code> method typically shows 400–900 µs and 4–8 MB of allocations; <code>Birlestir</code> stays around 15–25 µs and 130 KB; <code>StringBuilder</code> gives 20–35 µs and 140 KB. The difference comes from the <code>+=</code> operator allocating a new string on every round.</p>
+<p>The <code>Baseline = true</code> attribute sets the comparison baseline; the report shows ratios such as '1.00×' and '42.3×' on each row. Without <code>MemoryDiagnoser</code>, allocation information is invisible; it is the most valuable column of performance analysis.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Running the benchmark in the <code>Debug</code> configuration. Optimizations are disabled in a Debug build and measurements are misleading. Also, leaving benchmark code inside the application adds an unnecessary dependency to the production build; the benchmark should be in a separate console project. Finally, deciding from a single measurement: the number of iterations BenchmarkDotNet recommends is necessary to filter out noise.</p>
+</div>
+<div class="kod-blok" id="benchmark_calistir_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">benchmark.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="com"># Benchmark projesi oluştur</span>
+dotnet <span class="kontrol">new</span> console -n Sevkiyat.Benchmarks -o benchmarks/Sevkiyat.Benchmarks
+<span class="kontrol">cd</span> benchmarks/Sevkiyat.Benchmarks
+
+dotnet add package BenchmarkDotNet --version <span class="num">0.14.0</span>
+dotnet add reference ../../src/Sevkiyat.Core
+
+<span class="com"># Her zaman Release ile çalıştır</span>
+dotnet run -c Release -- --filter <span class="str">"*DizeBirlestirme*"</span>
+
+<span class="com"># Sonuçlar: BenchmarkDotNet.Artifacts/results/*.md</span></code></pre>
+</div>
+</div>
+<p>Result files are produced in Markdown, HTML and CSV formats; ideal for sharing within the team and comparing across versions. Running the same benchmark on every release and saving the results makes the performance trend over time visible.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 1.6 — Measurement tools</caption>
+<thead><tr><th>Tool</th><th>What it measures</th><th>Reliability</th></tr></thead>
+<tbody>
+<tr><td><code>Stopwatch</code></td><td>Wall clock</td><td>Low</td></tr>
+<tr><td><code>BenchmarkDotNet</code></td><td>Time + memory</td><td>High</td></tr>
+<tr><td><code>dotnet-counters</code></td><td>Live counters</td><td>Medium</td></tr>
+<tr><td><code>dotnet-trace</code></td><td>Event tracing</td><td>High</td></tr>
+<tr><td><code>dotnet-gcdump</code></td><td>Heap snapshot</td><td>High</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>Is the measurement in the Release configuration?</li>
+<li>Is <code>MemoryDiagnoser</code> enabled?</li>
+<li>Is a baseline defined?</li>
+<li>Are input sizes set with <code>Params</code>?</li>
+<li>Are the results under version control?</li>
+<li>Is the benchmark code separate from the production project?</li>
+</ul>
+</div>
+</section>
+<section id="konu-13">
+<h2>13. Allocation-Free Slicing with Span&lt;T&gt; and stackalloc</h2>
+<p>Calling <code>Substring</code> just to read three characters from the middle of a string means allocating a new <code>string</code> object on every call. When you do the same operation on tens of thousands of lines per second, the garbage collector (GC) fills up with short-lived objects and application pauses grow. <code>Span&lt;T&gt;</code> is a value type that carries a <em>view</em> of memory: it does not hold its own data, only a start pointer and a length. Slicing is therefore not a copy but a new start and length calculation.</p>
+<p><code>stackalloc</code>, by contrast, allocates space on the stack. Stack allocation is an area the garbage collector does not see and that is reclaimed automatically when the method returns. It is ideal for small, short-lived buffers; however, its size must be kept limited at compile time or runtime, because stack space is typically around 1 MB and overflowing it terminates the process with <code>StackOverflowException</code>.</p>
+<h3>Two approaches in record parsing</h3>
+<p>The following program parses three-field shipping records separated by semicolons. Even converting the plate field to uppercase produces no new string; the result is written to a buffer on the stack. The amount field is read directly via <code>ReadOnlySpan&lt;char&gt;</code> with the <code>decimal.Parse</code> slice overload.</p>
+<div class="kod-blok" id="span_ayristirma_cs">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">SpanAyristirma.cs</span>
+<span class="ide-dil">C#</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40</div>
+<pre><code><span class="kontrol">using</span> System;
+<span class="kontrol">using</span> System.Globalization;
+
+<span class="type">string</span>[] kayitlar =
+{
+    <span class="str">"34ABC123;Ayşe Demir;1250,50"</span>,
+    <span class="str">"06DEF456;Mehmet Kaya;899,90"</span>,
+    <span class="str">"35GHI789;Zeynep Ak;4320,00"</span>
+};
+
+<span class="type">var</span> tr = <span class="type">CultureInfo</span>.<span class="fn">GetCultureInfo</span>(<span class="str">"tr-TR"</span>);
+<span class="type">decimal</span> toplam = <span class="num">0m</span>;
+<span class="type">int</span> gecerli = <span class="num">0</span>;
+
+<span class="kontrol">foreach</span> (<span class="type">string</span> kayit <span class="kw">in</span> kayitlar)
+{
+    <span class="type">ReadOnlySpan</span>&lt;<span class="type">char</span>&gt; span = kayit.<span class="fn">AsSpan</span>();
+
+    <span class="type">int</span> i1 = span.<span class="fn">IndexOf</span>(<span class="str">';'</span>);
+    <span class="kontrol">if</span> (i1 &lt;= <span class="num">0</span>) <span class="kontrol">continue</span>;
+
+    <span class="type">int</span> i2 = span[(i1 + <span class="num">1</span>)..].<span class="fn">IndexOf</span>(<span class="str">';'</span>) + i1 + <span class="num">1</span>;
+    <span class="kontrol">if</span> (i2 &lt;= i1) <span class="kontrol">continue</span>;
+
+    <span class="type">ReadOnlySpan</span>&lt;<span class="type">char</span>&gt; plaka = span[..i1];
+    <span class="type">ReadOnlySpan</span>&lt;<span class="type">char</span>&gt; ad = span[(i1 + <span class="num">1</span>)..i2];
+    <span class="type">ReadOnlySpan</span>&lt;<span class="type">char</span>&gt; tutarMetni = span[(i2 + <span class="num">1</span>)..];
+
+    <span class="type">Span</span>&lt;<span class="type">char</span>&gt; tampon = <span class="kontrol">stackalloc</span> <span class="type">char</span>[<span class="num">16</span>];
+    <span class="type">int</span> uzunluk = <span class="type">Math</span>.<span class="fn">Min</span>(plaka.Length, tampon.Length);
+    plaka[..uzunluk].<span class="fn">ToUpperInvariant</span>(tampon);
+
+    <span class="type">decimal</span> tutar = <span class="type">decimal</span>.<span class="fn">Parse</span>(tutarMetni, <span class="type">NumberStyles</span>.Number, tr);
+
+    toplam += tutar;
+    gecerli++;
+    <span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"{tampon[..uzunluk].ToString()} | {ad.ToString()} | {tutar:C2}"</span>);
+}
+
+<span class="type">Console</span>.<span class="fn">WriteLine</span>($<span class="str">"Geçerli kayıt: {gecerli}, toplam: {toplam:C2}"</span>);</code></pre>
+</div>
+</div>
+<p>The output consists of three lines and a summary: <code>34ABC123 | Ayşe Demir | ₺1.250,50</code>, followed by the other two records and, on the last line, <code>Geçerli kayıt: 3, toplam: ₺6.470,40</code>. The point to note is that there is not a single <code>string</code> allocation in the loop body: no <code>Substring</code>, no <code>ToUpper</code>, no intermediate arrays. Only <code>Console.WriteLine</code> creates strings when producing output, and that is unavoidable anyway.</p>
+<p>The slice expression <code>span[..i1]</code> returns a new <code>Span&lt;T&gt;</code> over <code>Span&lt;T&gt;</code>. This object is a <code>ref struct</code> that lives on the stack; therefore it cannot be stored in a class field, cannot cross the <code>await</code> boundary inside a <code>async</code> method, and cannot be added to a collection such as <code>List&lt;Span&lt;char&gt;&gt;</code>. These restrictions are not arbitrary: a span may point to a buffer on the stack; if the span were still alive when the method returned and the buffer became invalid, it would lead to memory corruption. The compiler therefore prevents escape statically.</p>
+<h3>When span, when string</h3>
+<p>Span is not a cure-all. If you will store the result in a collection, hand it off to another thread or use it after <code>await</code>, you need to convert it to a string or a <code>Memory&lt;T&gt;</code>. Slicing pays off only for work done <em>in between</em>: validation, parsing, comparison, hash computation.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 1.7 — Cost of text slicing methods</caption>
+<thead><tr><th>Method</th><th>Allocation</th><th>Lifetime limit</th><th>Suitable use</th></tr></thead>
+<tbody>
+<tr><td><code>Substring</code></td><td>New string on every call</td><td>None</td><td>If you will store the result</td></tr>
+<tr><td><code>ReadOnlySpan&lt;char&gt;</code></td><td>None</td><td>Stack frame</td><td>Parsing, validation</td></tr>
+<tr><td><code>Memory&lt;T&gt;</code></td><td>Object header (small)</td><td>None</td><td><code>async</code> methods</td></tr>
+<tr><td><code>stackalloc</code></td><td>Stack, outside GC</td><td>Method return</td><td>Small buffers (&lt; 1 KB)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Tying the size of <code>stackalloc</code> to user input. When <code>stackalloc char[girdi.Length]</code> is written, a long input overflows the stack and the process closes unrecoverably; <code>StackOverflowException</code> cannot be caught. The right approach is to limit the size with a fixed upper bound (<code>Math.Min</code>) or, when the threshold is exceeded, to use memory from a pool instead of the stack with <code>ArrayPool&lt;char&gt;.Shared.Rent</code>. The second common mistake is trying to use a span inside an <code>Task</code>; the compiler already rejects this, but calling <code>.ToString()</code> inside a loop silently destroys the gain.</p>
+</div>
+<h3>Measurable gain</h3>
+<p>In a benchmark that validates only the plate field of a 10,000-line file, the <code>Split(';')</code>-based version allocates about 4 strings and 1 array per line; nearly 50,000 objects accumulate in total. In the span version, allocations per line are zero; only the final report produces strings. The GC's young-generation collection count typically drops from 3–5 to 0 in this example. This difference becomes pronounced under load, where per-request latency on the server side turns into queue length.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>Is the slice result used after <code>await</code> or on another thread? If so, choose <code>Memory&lt;T&gt;</code> or a string.</li>
+<li>Is the size of <code>stackalloc</code> fixed or protected by an upper bound?</li>
+<li>Is there an unnoticed <code>ToString()</code>, <code>Substring</code> or LINQ call inside the loop?</li>
+<li>Do the <code>ReadOnlySpan&lt;char&gt;</code> parameters leave the caller's data unchanged?</li>
+<li>Is <code>CultureInfo</code> explicitly specified in culture-sensitive parsing?</li>
+</ul>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Explain the difference between managed code and unmanaged code.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Managed code is loaded by the CLR, type and memory safety are checked, and memory is managed by the garbage collector. Unmanaged code works directly with the operating system; memory management is up to the programmer and there are no safety nets.</p>
+</details></div></div>
+<div class="soru"><p>2. What is CIL and why is machine code not produced directly?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> CIL is a platform-independent intermediate language. Producing machine code directly requires a separate compilation for each platform. The CIL + JIT model provides portability with a single build and lets the JIT optimize for the execution environment.</p>
+</details></div></div>
+<div class="soru"><p>3. Why is the garbage collector's generational model necessary?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Most objects become unreachable at a young age. Collecting generation 0 frequently and quickly is much more efficient than scanning the whole heap. Long-lived objects are inspected rarely in generation 2.</p>
+</details></div></div>
+<div class="soru"><p>4. Write the difference between the SDK and the runtime.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The SDK contains the build tools, templates and CLI; it is on the developer machine. The runtime only runs the compiled application; that is sufficient on a server.</p>
+</details></div></div>
+<div class="soru"><p>5. Why should <code>GC.Collect()</code> normally not be called?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The collector establishes its own balance according to the allocation distribution. Forced collection disrupts this balance, creates unnecessary pauses and usually does not solve the problem. A memory problem stems from the design.</p>
+</details></div></div>
+<div class="soru"><p>6. Why should user input in a console application be read with <code>TryParse</code>?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> <code>Parse</code> throws an exception on invalid input and disrupts the flow. <code>TryParse</code> reports success with a boolean, so the error becomes part of the normal flow and a clear message can be given to the user.</p>
+</details></div></div>
+<div class="soru"><p>7. What are Managed Code and the CLR?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A program you write in C# does not run directly on top of the operating system.</p>
+</details></div></div>
+<div class="soru"><p>8. Why are CIL, JIT and the Compilation Process important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Compilation does not happen in a single step. There is a two-stage model, and this model strikes the balance between portability and performance. [2] Figure 1.1. Source code is translated into CIL by Roslyn; CIL and.</p>
+</details></div></div>
+<div class="soru"><p>9. In which situation are .NET Versions and Platforms used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The .NET ecosystem does not consist of a single product; it consists of parts that complement one another.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be kept in mind regarding C#'s Design Principles?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> C# was designed in 2000 by a team led by Anders Hejlsberg.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="../icindekiler.html"><span>← Back</span><strong>Contents</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Next chapter →</span><strong>Chapter 2</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">.NET Ecosystem and Introduction to the C# Language</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Managed Code and the CLR</a></li><li><a href="bolum_01.html#konu-2">2. CIL, JIT and the Compilation Process</a></li><li><a href="bolum_01.html#konu-3">3. .NET Versions and Platforms</a></li><li><a href="bolum_01.html#konu-4">4. Design Principles of C#</a></li><li><a href="bolum_01.html#konu-5">5. Project Types</a></li><li><a href="bolum_01.html#konu-6">6. Garbage Collector and Memory Management</a></li><li><a href="bolum_01.html#konu-7">7. Ecosystem: NuGet, SDK and Tools</a></li><li><a href="bolum_01.html#konu-8">8. First Program and Top-Level Statements</a></li><li><a href="bolum_01.html#konu-9">9. Assembly Structure, Metadata and Reflection</a></li><li><a href="bolum_01.html#konu-10">10. Native AOT, Trimming and Single-File Deployment</a></li><li><a href="bolum_01.html#konu-11">11. Garbage Collector Generations and Server Mode</a></li><li><a href="bolum_01.html#konu-12">12. Reliable Measurement with BenchmarkDotNet</a></li><li><a href="bolum_01.html#konu-13">13. Allocation-Free Slicing with Span&lt;T&gt; and stackalloc</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Development Environment and Project Structure</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Visual Studio Interface</a></li><li><a href="bolum_02.html#konu-2">2. Working with the .NET CLI</a></li><li><a href="bolum_02.html#konu-3">3. Solution and Project Concept</a></li><li><a href="bolum_02.html#konu-4">4. The csproj File</a></li><li><a href="bolum_02.html#konu-5">5. Namespaces and using</a></li><li><a href="bolum_02.html#konu-6">6. Build Configurations</a></li><li><a href="bolum_02.html#konu-7">7. Error List and Warnings</a></li><li><a href="bolum_02.html#konu-8">8. Debugger Fundamentals</a></li><li><a href="bolum_02.html#konu-9">9. NuGet Package Management and Versioning</a></li><li><a href="bolum_02.html#konu-10">10. Analyzers, Source Generators and .editorconfig</a></li><li><a href="bolum_02.html#konu-11">11. CI Pipeline and Reproducible Builds</a></li><li><a href="bolum_02.html#konu-12">12. dotnet new Templates and Project Scaffolding</a></li><li><a href="bolum_02.html#konu-13">13. Deployment Package with dotnet publish: RID, Single File and Trimming</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Variables, Constants and the Type System</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Type System and Memory Model</a></li><li><a href="#" data-kilit="1">2. Value Types</a></li><li><a href="#" data-kilit="1">3. Reference Types</a></li><li><a href="#" data-kilit="1">4. var, const and readonly</a></li><li><a href="#" data-kilit="1">5. Nullable Types</a></li><li><a href="#" data-kilit="1">6. Type Conversions</a></li><li><a href="#" data-kilit="1">7. Formatting and Culture</a></li><li><a href="#" data-kilit="1">8. Console Input/Output</a></li><li><a href="#" data-kilit="1">9. Boxing and the Cost of Boxing</a></li><li><a href="#" data-kilit="1">10. Memory Alignment, Padding and Object Layout</a></li><li><a href="#" data-kilit="1">11. User-Defined Conversion Operators</a></li><li><a href="#" data-kilit="1">12. checked / unchecked Overflow and Monetary Calculation with decimal</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Operators and Expressions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Arithmetic Operators</a></li><li><a href="#" data-kilit="1">2. Assignment and Compound Assignment</a></li><li><a href="#" data-kilit="1">3. Comparison Operators</a></li><li><a href="#" data-kilit="1">4. Logical Operators</a></li><li><a href="#" data-kilit="1">5. Bitwise Operators</a></li><li><a href="#" data-kilit="1">6. Null-Coalescing and Conditional Access</a></li><li><a href="#" data-kilit="1">7. Precedence and Parentheses</a></li><li><a href="#" data-kilit="1">8. checked/unchecked and Overflow</a></li><li><a href="#" data-kilit="1">9. Evaluation Order, Side Effects and Short-Circuiting</a></li><li><a href="#" data-kilit="1">10. Operator Overloading and Consistency Rules</a></li><li><a href="#" data-kilit="1">11. ??=, ?. and is not null: Managing Null Flow the Short Way</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Decision Structures and Pattern Matching</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. if / else if / else</a></li><li><a href="#" data-kilit="1">2. Nested Decisions and Early Exit</a></li><li><a href="#" data-kilit="1">3. switch Statement</a></li><li><a href="#" data-kilit="1">4. Pattern Matching</a></li><li><a href="#" data-kilit="1">5. switch Expressions</a></li><li><a href="#" data-kilit="1">6. when Clauses</a></li><li><a href="#" data-kilit="1">7. Boundary Cases</a></li><li><a href="#" data-kilit="1">8. Defensive Validation</a></li><li><a href="#" data-kilit="1">9. List Patterns and Slice Patterns</a></li><li><a href="#" data-kilit="1">10. Type, null and Constant Pitfalls in Pattern Matching</a></li><li><a href="#" data-kilit="1">11. switch Expressions and when Guard Conditions</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Loops</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. for Loop</a></li><li><a href="#" data-kilit="1">2. foreach and IEnumerable</a></li><li><a href="#" data-kilit="1">3. while Loop</a></li><li><a href="#" data-kilit="1">4. do-while</a></li><li><a href="#" data-kilit="1">5. Nested Loops</a></li><li><a href="#" data-kilit="1">6. break, continue, goto</a></li><li><a href="#" data-kilit="1">7. Loop Patterns</a></li><li><a href="#" data-kilit="1">8. Infinite Loop and Invariant</a></li><li><a href="#" data-kilit="1">9. Loop Performance and Boundary Checking</a></li><li><a href="#" data-kilit="1">10. Labeled break, goto and State Machine Loops</a></li><li><a href="#" data-kilit="1">11. Lazy Generation with yield return and the Cost of foreach</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Methods and Parameter Management</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Method Definition and Call</a></li><li><a href="#" data-kilit="1">2. Return Values</a></li><li><a href="#" data-kilit="1">3. Passing by Value and by Reference</a></li><li><a href="#" data-kilit="1">4. ref, out, in</a></li><li><a href="#" data-kilit="1">5. Default and Named Arguments</a></li><li><a href="#" data-kilit="1">6. Overloading</a></li><li><a href="#" data-kilit="1">7. Local Functions and Expression-Bodied Members</a></li><li><a href="#" data-kilit="1">8. Testable Method Design</a></li><li><a href="#" data-kilit="1">9. Recursion, Stack Depth and Converting to Iteration</a></li><li><a href="#" data-kilit="1">10. params, Span Parameters and Argument Cost</a></li><li><a href="#" data-kilit="1">11. Local Functions and the Optional Parameter Trap</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Arrays and Memory Layout</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Array Concept and Contiguous Memory</a></li><li><a href="#" data-kilit="1">2. Declaration and Initialization</a></li><li><a href="#" data-kilit="1">3. Traversal and Boundary Checking</a></li><li><a href="#" data-kilit="1">4. Array Class Methods</a></li><li><a href="#" data-kilit="1">5. Searching and Sorting</a></li><li><a href="#" data-kilit="1">6. Two-Dimensional Arrays</a></li><li><a href="#" data-kilit="1">7. Jagged Arrays</a></li><li><a href="#" data-kilit="1">8. Span&lt;T&gt; and Memory&lt;T&gt;</a></li><li><a href="#" data-kilit="1">9. Buffer Reuse with ArrayPool</a></li><li><a href="#" data-kilit="1">10. In-Place Array Algorithms: Rotation, Shuffling, Partitioning</a></li><li><a href="#" data-kilit="1">11. ArraySegment, Memory&lt;T&gt; and Multidimensional Array Memory Layout</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Collections</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Choosing a Collection</a></li><li><a href="#" data-kilit="1">2. List&lt;T&gt;</a></li><li><a href="#" data-kilit="1">3. Dictionary&lt;TKey, TValue&gt;</a></li><li><a href="#" data-kilit="1">4. HashSet&lt;T&gt;</a></li><li><a href="#" data-kilit="1">5. Queue&lt;T&gt; and Stack&lt;T&gt;</a></li><li><a href="#" data-kilit="1">6. SortedList and SortedSet</a></li><li><a href="#" data-kilit="1">7. Non-Generic Collections</a></li><li><a href="#" data-kilit="1">8. Complexity Comparison</a></li><li><a href="#" data-kilit="1">9. PriorityQueue, LinkedList and Custom Collections</a></li><li><a href="#" data-kilit="1">10. Custom Comparison with IEqualityComparer and IComparer</a></li><li><a href="#" data-kilit="1">11. Dictionary Capacity and Resizing Cost</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">String and StringBuilder</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. string Immutability</a></li><li><a href="#" data-kilit="1">2. Basic Text Operations</a></li><li><a href="#" data-kilit="1">3. Searching, Replacing, Splitting</a></li><li><a href="#" data-kilit="1">4. Comparison and Culture</a></li><li><a href="#" data-kilit="1">5. StringBuilder</a></li><li><a href="#" data-kilit="1">6. Formatting and Interpolation</a></li><li><a href="#" data-kilit="1">7. Palindrome and Anagram</a></li><li><a href="#" data-kilit="1">8. Text Validation with Regex</a></li><li><a href="#" data-kilit="1">9. UTF-8, Rune and u8 Literals</a></li><li><a href="#" data-kilit="1">10. Unicode Normalization and Turkish Letter Conversion</a></li><li><a href="#" data-kilit="1">11. StringBuilder Capacity, string.Create and StringComparison</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Date, Time and Mathematics</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. DateTime and DateTimeOffset</a></li><li><a href="#" data-kilit="1">2. Formatting and Parsing</a></li><li><a href="#" data-kilit="1">3. Duration Calculation with TimeSpan</a></li><li><a href="#" data-kilit="1">4. Date Comparison</a></li><li><a href="#" data-kilit="1">5. The Math Class</a></li><li><a href="#" data-kilit="1">6. Rounding Strategies</a></li><li><a href="#" data-kilit="1">7. Randomness</a></li><li><a href="#" data-kilit="1">8. Time Zone and Daylight Saving Time</a></li><li><a href="#" data-kilit="1">9. DateOnly, TimeOnly, Half and Int128</a></li><li><a href="#" data-kilit="1">10. TimeProvider and Testable Time</a></li><li><a href="#" data-kilit="1">11. Monotonic Clock, Duration Measurement and the Drifting Clock Trap</a></li><li><a href="#" data-kilit="1">12. DateTimeOffset, TimeZoneInfo and TimeSpan Formatting</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Exception Management</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is an Exception?</a></li><li><a href="#" data-kilit="1">2. try/catch/finally</a></li><li><a href="#" data-kilit="1">3. Exception Types</a></li><li><a href="#" data-kilit="1">4. throw and Rethrowing</a></li><li><a href="#" data-kilit="1">5. Exception Filters</a></li><li><a href="#" data-kilit="1">6. Custom Exception Class</a></li><li><a href="#" data-kilit="1">7. using and IDisposable</a></li><li><a href="#" data-kilit="1">8. Logging and Error Reporting</a></li><li><a href="#" data-kilit="1">9. Exception Cost and the TryParse Pattern</a></li><li><a href="#" data-kilit="1">10. ExceptionDispatchInfo and Preserving the Stack Trace</a></li><li><a href="#" data-kilit="1">11. AggregateException and Collecting Concurrent Errors</a></li><li><a href="#" data-kilit="1">12. ExceptionDispatchInfo, the when Filter and Correct Rethrowing</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Fundamentals of Object-Oriented Programming</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Why Object-Oriented?</a></li><li><a href="#" data-kilit="1">2. Class and Object</a></li><li><a href="#" data-kilit="1">3. Constructors and Destructors</a></li><li><a href="#" data-kilit="1">4. Encapsulation and Access Modifiers</a></li><li><a href="#" data-kilit="1">5. Properties (property)</a></li><li><a href="#" data-kilit="1">6. static Members</a></li><li><a href="#" data-kilit="1">7. Object Initializers</a></li><li><a href="#" data-kilit="1">8. Class Design Principles</a></li><li><a href="#" data-kilit="1">9. Immutability, init Validation and Object Validity</a></li><li><a href="#" data-kilit="1">10. Factory Methods and the Object Pool</a></li><li><a href="#" data-kilit="1">11. record and record struct: Value Equality and Copying</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Inheritance, Polymorphism and Interfaces</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Inheritance Fundamentals</a></li><li><a href="#" data-kilit="1">2. virtual, override, sealed</a></li><li><a href="#" data-kilit="1">3. Abstract Classes</a></li><li><a href="#" data-kilit="1">4. Interfaces</a></li><li><a href="#" data-kilit="1">5. Polymorphism</a></li><li><a href="#" data-kilit="1">6. Choosing Between Composition and Inheritance</a></li><li><a href="#" data-kilit="1">7. is/as and Type Conversion</a></li><li><a href="#" data-kilit="1">8. Introduction to SOLID Principles</a></li><li><a href="#" data-kilit="1">9. Default Interface Methods and Breaking Changes</a></li><li><a href="#" data-kilit="1">10. The Virtual Call Table and the Cost of Polymorphism</a></li><li><a href="#" data-kilit="1">11. The Hiding Trap with abstract, virtual, sealed and new</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Structs, Enums, Records and Nullable</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. struct</a></li><li><a href="#" data-kilit="1">2. enum</a></li><li><a href="#" data-kilit="1">3. record and Value Equality</a></li><li><a href="#" data-kilit="1">4. record struct</a></li><li><a href="#" data-kilit="1">5. init and required</a></li><li><a href="#" data-kilit="1">6. Nullable Reference Types</a></li><li><a href="#" data-kilit="1">7. ValueTuple</a></li><li><a href="#" data-kilit="1">8. Type Selection Guide</a></li><li><a href="#" data-kilit="1">9. The Equals and GetHashCode Contract</a></li><li><a href="#" data-kilit="1">10. Nullable Flow Analysis and Managing null Warnings</a></li><li><a href="#" data-kilit="1">11. [Flags] Enum and Permission Checking with Bit Masks</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Generics, Extension Methods and LINQ</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Generic Types and Constraints</a></li><li><a href="#" data-kilit="1">2. Generic Methods</a></li><li><a href="#" data-kilit="1">3. Interface Constraints</a></li><li><a href="#" data-kilit="1">4. Extension Methods</a></li><li><a href="#" data-kilit="1">5. LINQ Query Syntax</a></li><li><a href="#" data-kilit="1">6. LINQ Method Syntax</a></li><li><a href="#" data-kilit="1">7. Deferred Execution</a></li><li><a href="#" data-kilit="1">8. Grouping and Joining</a></li><li><a href="#" data-kilit="1">9. Generic Math and static abstract Interface Members</a></li><li><a href="#" data-kilit="1">10. Expression Trees and the IQueryable Boundary</a></li><li><a href="#" data-kilit="1">11. The ToList Decision: Enumeration Cost and Memory Budget</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">File Operations and Serialization</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. File, Directory, Path</a></li><li><a href="#" data-kilit="1">2. Reading/Writing Text Files</a></li><li><a href="#" data-kilit="1">3. Stream and FileStream</a></li><li><a href="#" data-kilit="1">4. StreamReader/StreamWriter</a></li><li><a href="#" data-kilit="1">5. CSV Processing</a></li><li><a href="#" data-kilit="1">6. System.Text.Json</a></li><li><a href="#" data-kilit="1">7. Configuration Files</a></li><li><a href="#" data-kilit="1">8. Log File Implementation</a></li><li><a href="#" data-kilit="1">9. Atomic Writing, Locking and Concurrent File Access</a></li><li><a href="#" data-kilit="1">10. FileSystemWatcher and Event-Based File Monitoring</a></li><li><a href="#" data-kilit="1">11. FileStream Buffer, FileShare and Asynchronous Reading</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Asynchronous and Parallel Programming</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Difference Between Synchronous and Asynchronous</a></li><li><a href="#" data-kilit="1">2. Task and Task&lt;T&gt;</a></li><li><a href="#" data-kilit="1">3. async / await</a></li><li><a href="#" data-kilit="1">4. Cancellation (CancellationToken)</a></li><li><a href="#" data-kilit="1">5. Parallel and PLINQ</a></li><li><a href="#" data-kilit="1">6. Race Conditions and Locks</a></li><li><a href="#" data-kilit="1">7. async UI Patterns</a></li><li><a href="#" data-kilit="1">8. Asynchronous Testing</a></li><li><a href="#" data-kilit="1">9. Producer-Consumer Pipeline with Channel&lt;T&gt;</a></li><li><a href="#" data-kilit="1">10. Concurrent Collections and Lock Regions</a></li><li><a href="#" data-kilit="1">11. CancellationToken, Task.WhenAll and ConfigureAwait</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Desktop Application with Windows Forms</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Windows Forms Architecture</a></li><li><a href="#" data-kilit="1">2. Form and Lifecycle</a></li><li><a href="#" data-kilit="1">3. Basic Controls</a></li><li><a href="#" data-kilit="1">4. Layout and Responsiveness</a></li><li><a href="#" data-kilit="1">5. Event Management</a></li><li><a href="#" data-kilit="1">6. Dialog Windows</a></li><li><a href="#" data-kilit="1">7. Data Binding</a></li><li><a href="#" data-kilit="1">8. Validation and User Experience</a></li><li><a href="#" data-kilit="1">9. Data Binding Mechanism and BindingList</a></li><li><a href="#" data-kilit="1">10. Async UI, Progress and Cancellation Patterns</a></li><li><a href="#" data-kilit="1">11. Background Work and UI Updates in WinForms</a></li><li><a href="#" data-kilit="1">12. Invoke, BeginInvoke and the Windows Message Loop</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Database, Layered Architecture and Capstone Project</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Relational Model and SQL Summary</a></li><li><a href="#" data-kilit="1">2. ADO.NET Objects</a></li><li><a href="#" data-kilit="1">3. Parameterized Queries and Security</a></li><li><a href="#" data-kilit="1">4. Transactions (Transaction)</a></li><li><a href="#" data-kilit="1">5. Layered Architecture</a></li><li><a href="#" data-kilit="1">6. Project: Data Access Layer</a></li><li><a href="#" data-kilit="1">7. Project: Business Rules and Interface</a></li><li><a href="#" data-kilit="1">8. Testing, Deployment and Delivery</a></li><li><a href="#" data-kilit="1">9. Bulk Data Loading with SqlBulkCopy</a></li><li><a href="#" data-kilit="1">10. Connection Pooling and Parameters in Data Access</a></li><li><a href="#" data-kilit="1">11. Streaming Reads with SqlDataReader and SequentialAccess</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Software Development with C#</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

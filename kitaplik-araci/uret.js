@@ -16,6 +16,38 @@ const DEST = path.join(SITE, "kitaplik");
 
 const kitaplar = JSON.parse(fs.readFileSync(path.join(SRC, "ortak", "kitaplar.json"), "utf8")).kitaplar;
 const magazaDosya = JSON.parse(fs.readFileSync(path.join(SRC, "ortak", "magaza.json"), "utf8"));
+
+// ---------------- İngilizce kitaplar ----------------
+// Kaynakta en/<slug>/ altında her kitabın İngilizce baskısı bulunur.
+// Ad, kategori ve bölüm bilgisi en/index.html kartlarından okunur.
+function enKitaplarOku() {
+  const harita = {};
+  const dosya = path.join(SRC, "en", "index.html");
+  if (!fs.existsSync(dosya)) return harita;
+  const h = fs.readFileSync(dosya, "utf8");
+  const re = /<a class="kitap-kart"([\s\S]*?)>/g;
+  let m;
+  while ((m = re.exec(h))) {
+    const blok = m[1];
+    const oz = function (ad) {
+      const x = blok.match(new RegExp("\\b" + ad + '="([^"]*)"'));
+      return x ? varlikCoz(x[1]) : "";
+    };
+    const slug = oz("data-slug");
+    if (!slug) continue;
+    harita[slug] = {
+      slug,
+      ad: oz("data-kitap"),
+      kategori: oz("data-kategori"),
+      alt: oz("data-altbaslik"),
+      aciklama: oz("data-aciklama"),
+      bolum: Number(oz("data-bolum")) || 0
+    };
+  }
+  return harita;
+}
+const enKitaplar = enKitaplarOku();
+
 // Ana index.html'deki bilinen mağaza bağlantıları
 const magazaEk = {
   programlamaya_giris_algoritmalar: {
@@ -271,7 +303,7 @@ function kopyala() {
         // bu sitede kullanilmaz; yayina tasinmaz.
         if (rel === "ceviri" || rel.startsWith("ceviri/")) return false;
         if (/^(bolum_plan|kaynakca|notlar|sozluk)\.json$/i.test(rel)) return false;
-        if (/^gorseller\/kapak_en/i.test(rel)) return false;
+        if (/^gorseller\/kapak_(en|epub)/i.test(rel)) return false;
         // Kitap klasöründeki üretim betikleri ve derlenmiş dosyalar siteye taşınmaz.
         if (rel.split("/").includes("__pycache__")) return false;
         if (/\.(py|pyc)$/i.test(src)) return false;
@@ -281,9 +313,41 @@ function kopyala() {
       }
     });
   }
+
+  // İngilizce baskılar: en/<slug>/ → kitaplik/en/<slug>/
+  // Aynı önizleme kuralı uygulanır: ilk %10 dışındaki bölüm metni kopyalanmaz.
+  const enKaynak = path.join(SRC, "en");
+  if (fs.existsSync(enKaynak)) {
+    for (const k of kitaplar) {
+      const kaynak = path.join(enKaynak, k.slug);
+      if (!fs.existsSync(kaynak)) {
+        console.warn("İngilizce klasör yok, atlandı:", k.slug);
+        continue;
+      }
+      const hedef = path.join(DEST, "en", k.slug);
+      const ucretsiz = ucretsizSayisi(k.bolum);
+      fs.cpSync(kaynak, hedef, {
+        recursive: true,
+        filter(src) {
+          const rel = path.relative(kaynak, src).replace(/\\/g, "/");
+          if (rel === "indir" || rel.startsWith("indir/")) return false;
+          if (rel === "tam" || rel.startsWith("tam/")) return false;
+          if (rel === "ceviri" || rel.startsWith("ceviri/")) return false;
+          if (rel.split("/").includes("__pycache__")) return false;
+          if (/\.(py|pyc)$/i.test(src)) return false;
+          if (path.basename(src) === ".hazir") return false;
+          if (/^gorseller\/kapak_epub/i.test(rel)) return false;
+          const m = rel.match(/bolum_(\d+)\.html$/);
+          if (m && Number(m[1]) > ucretsiz) return false;
+          return true;
+        }
+      });
+    }
+  }
 }
 
 // ---------------- Veri ----------------
+
 function kitapVerisi(k) {
   const ucretsiz = ucretsizSayisi(k.bolum);
   const magaza = magazaBirlestir(k.slug);
@@ -298,14 +362,17 @@ function kitapVerisi(k) {
     ucretsiz,
     yuzde: Math.round((ucretsiz / (Number(k.bolum) || 1)) * 100),
     dil: k.dil || "Türkçe",
+    adEn: enKitaplar[k.slug] ? enKitaplar[k.slug].ad : "",
     kapak: "gorseller/kapak.jpg",
     magaza,
     satisVar: satisVarMi(magaza)
   };
 }
 
-function icindekilerOku(slug) {
-  const yol = path.join(SRC, slug, "icindekiler.html");
+function icindekilerOku(slug, dil) {
+  const yol = dil === "en"
+    ? path.join(SRC, "en", slug, "icindekiler.html")
+    : path.join(SRC, slug, "icindekiler.html");
   if (!fs.existsSync(yol)) return [];
   const html = fs.readFileSync(yol, "utf8");
   const liste = [];
@@ -361,7 +428,48 @@ function kilitliBolumYerTutucu(k, veri) {
   }
 }
 
+// ---------------- İngilizce kilitli bölümler için yer tutucu ----------------
+function kilitliBolumYerTutucuEn(slug, ad, ucretsiz, bolum) {
+  const klasor = path.join(DEST, "en", slug, "bolumler");
+  for (let i = ucretsiz + 1; i <= bolum; i += 1) {
+    const no = String(i).padStart(2, "0");
+    const dosya = path.join(klasor, "bolum_" + no + ".html");
+    const sayfa =
+`<!DOCTYPE html>
+<html data-dil="en" data-dil-kok="${slug}" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter ${i} — ${htmlKacis(ad)} | Serhat Nehir</title>
+<meta name="robots" content="noindex, follow">
+<link rel="stylesheet" href="../../../ortak/style.css?v=20261130">
+<script src="../../../ortak/tema.js?v=20261130" defer></script>
+</head>
+<body>
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img class="marka-logo" src="../../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Breadcrumb">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">${htmlKacis(ad)}</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter ${i}</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik"></main>
+</div>
+</body>
+</html>`;
+    fs.writeFileSync(dosya, sayfa, "utf8");
+  }
+}
+
 // ---------------- tema.js erişim modülü ----------------
+
 function erisimModulu(veri) {
   const json = JSON.stringify(veri);
   return `
@@ -378,7 +486,10 @@ window.__SN_KITAPLAR = ${json};
     if (Object.prototype.hasOwnProperty.call(K, P[i])) { slug = P[i]; break; }
   }
   if (!slug) { return; }
+  var EN = (document.documentElement.getAttribute("lang") || "").toLowerCase().indexOf("en") === 0;
+  function T(tr, en) { return EN ? en : tr; }
   var kitap = K[slug];
+  var kitapAd = (EN && kitap.adEn) ? kitap.adEn : kitap.ad;
   var magaza = kitap.magaza || {};
   var satis = !!kitap.satisVar;
   var dosya = (P[P.length - 1] || "").split("?")[0];
@@ -408,9 +519,9 @@ window.__SN_KITAPLAR = ${json};
   function satinDugme(ekSinif) {
     if (satis && satin) {
       return '<a class="buton buton--birincil' + (ekSinif || "") + '" href="' + satin +
-        '" target="_blank" rel="noopener noreferrer">Kitabı Satın Al</a>';
+        '" target="_blank" rel="noopener noreferrer">' + T("Kitabı Satın Al", "Buy the Book") + '</a>';
     }
-    return '<span class="satin-yok" role="note">Satın alma bağlantısı henüz eklenmedi</span>';
+    return '<span class="satin-yok" role="note">' + T("Satın alma bağlantısı henüz eklenmedi", "Purchase link not added yet") + '</span>';
   }
 
   function stilEkle() {
@@ -444,9 +555,12 @@ window.__SN_KITAPLAR = ${json};
     if (!main || document.querySelector(".onizleme-serit")) { return; }
     var d = document.createElement("div");
     d.className = "onizleme-serit";
-    d.innerHTML = '<div><strong>Ücretsiz önizleme:</strong> İlk ' + kitap.ucretsiz +
-      " bölüm (" + kitap.yuzde + "%) açıktır. Kitabın geri kalan " +
-      (kitap.bolum - kitap.ucretsiz) + " bölümü satın alma sonrası açılır.</div>" +
+    d.innerHTML = '<div><strong>' + T("Ücretsiz önizleme:", "Free preview:") + '</strong> ' +
+      T("İlk ", "The first ") + kitap.ucretsiz +
+      T(" bölüm (", " chapters (") + kitap.yuzde +
+      T("%) açıktır. Kitabın geri kalan ", "%) are open. The remaining ") +
+      (kitap.bolum - kitap.ucretsiz) +
+      T(" bölümü satın alma sonrası açılır.", " chapters open after purchase.") + "</div>" +
       satinDugme(" buton--kucuk");
     main.insertBefore(d, main.firstChild);
   }
@@ -457,7 +571,7 @@ window.__SN_KITAPLAR = ${json};
     a.classList.add("kilitli-baglanti");
     a.setAttribute("href", "#");
     a.setAttribute("aria-disabled", "true");
-    a.setAttribute("title", "Bu bölümü okumak için kitabı satın alın");
+    a.setAttribute("title", T("Bu bölümü okumak için kitabı satın alın", "Buy the book to read this chapter"));
     if (!a.querySelector(".kilit-rozet")) {
       var r = document.createElement("span");
       r.className = "kilit-rozet";
@@ -486,7 +600,8 @@ window.__SN_KITAPLAR = ${json};
         a.setAttribute("href", satin || "#");
         a.removeAttribute("aria-disabled");
         a.removeAttribute("title");
-        a.innerHTML = "<span>Devamını oku</span><strong>Kitabı satın al →</strong>";
+        a.innerHTML = T("<span>Devamını oku</span><strong>Kitabı satın al →</strong>",
+          "<span>Continue reading</span><strong>Buy the book →</strong>");
       });
     }
   }
@@ -494,7 +609,7 @@ window.__SN_KITAPLAR = ${json};
   function kilitSayfasi() {
     var main = document.querySelector("main.icerik") || document.querySelector("main");
     if (!main) { return; }
-    var toc = kitap.icindekiler || [];
+    var toc = EN ? (kitap.icindekilerEn || kitap.icindekiler || []) : (kitap.icindekiler || []);
     var liste = "";
     if (toc.length) {
       liste = '<ol class="icindekiler-liste">' + toc.map(function (x) {
@@ -507,10 +622,13 @@ window.__SN_KITAPLAR = ${json};
           '.html">' + x.ad + '</a></li>';
       }).join("") + '</ol>';
     }
-    main.innerHTML = '<div class="onizleme-kilit-kutu"><p class="bolum-baslik__ust">Önizleme dışı</p>' +
-      "<h1>" + kitap.ad + "</h1><p>Bu bölüm ücretsiz önizleme kapsamında değildir. Kitabın tamamını satın alarak okumaya devam edebilirsiniz.</p>" +
+    main.innerHTML = '<div class="onizleme-kilit-kutu"><p class="bolum-baslik__ust">' +
+      T("Önizleme dışı", "Out of preview") + '</p>' +
+      "<h1>" + kitapAd + "</h1><p>" +
+      T("Bu bölüm ücretsiz önizleme kapsamında değildir. Kitabın tamamını satın alarak okumaya devam edebilirsiniz.",
+        "This chapter is outside the free preview. Purchase the full book to keep reading.") + "</p>" +
       '<p>' + satinDugme("") +
-      ' <a class="buton" href="../index.html">Kitap ana sayfası</a></p>' + liste + "</div>";
+      ' <a class="buton" href="../index.html">' + T("Kitap ana sayfası", "Book home") + '</a></p>' + liste + "</div>";
     seritEkle(main);
   }
 
@@ -543,7 +661,7 @@ window.__SN_KITAPLAR = ${json};
       var grup = document.querySelector(".buton-grubu");
       if (grup) {
         Array.prototype.forEach.call(grup.querySelectorAll("a"), function (a) {
-          if ((a.textContent || "").trim().indexOf("Okumaya") === 0) {
+          if (/^(Okumaya|Start Reading)/i.test((a.textContent || "").trim())) {
             a.setAttribute("href", onizleme);
           }
         });
@@ -558,21 +676,25 @@ window.__SN_KITAPLAR = ${json};
           b.href = satin;
           b.target = "_blank";
           b.rel = "noopener noreferrer";
-          b.textContent = "Kitabı Satın Al";
+          b.textContent = T("Kitabı Satın Al", "Buy the Book");
           grup.appendChild(b);
         }
         if (!satis && !document.querySelector(".onizleme-not")) {
           var y = document.createElement("p");
           y.className = "onizleme-not";
-          y.innerHTML = "<strong>Ücretsiz önizleme:</strong> İlk " + kitap.ucretsiz +
-            " bölüm (" + kitap.yuzde + "%) açıktır. <strong>Satın alma bağlantısı henüz eklenmedi.</strong>";
+          y.innerHTML = "<strong>" + T("Ücretsiz önizleme:", "Free preview:") + "</strong> " +
+            T("İlk ", "The first ") + kitap.ucretsiz + T(" bölüm (", " chapters (") + kitap.yuzde +
+            T("%) açıktır. <strong>Satın alma bağlantısı henüz eklenmedi.</strong>",
+              "%) are open. <strong>Purchase link not added yet.</strong>");
           grup.insertAdjacentElement("afterend", y);
         }
         if (satis && !document.querySelector(".onizleme-not")) {
           var n = document.createElement("p");
           n.className = "onizleme-not";
-          n.innerHTML = "<strong>Ücretsiz önizleme:</strong> İlk " + kitap.ucretsiz +
-            " bölüm (" + kitap.yuzde + "%) açıktır. Kitabın tamamı için satın alın.";
+          n.innerHTML = "<strong>" + T("Ücretsiz önizleme:", "Free preview:") + "</strong> " +
+            T("İlk ", "The first ") + kitap.ucretsiz + T(" bölüm (", " chapters (") + kitap.yuzde +
+            T("%) açıktır. Kitabın tamamı için satın alın.",
+              "%) are open. Purchase the book to read the rest.");
           grup.insertAdjacentElement("afterend", n);
         }
       }
@@ -598,8 +720,9 @@ window.__SN_KITAPLAR = ${json};
         var makale = m2.querySelector("article") || m2;
         var son = document.createElement("div");
         son.className = "onizleme-son";
-        son.innerHTML = "<h2>Önizleme burada bitiyor</h2><p>Kitabın geri kalan " +
-          (kitap.bolum - kitap.ucretsiz) + " bölümünü okumak için satın alın.</p>" +
+        son.innerHTML = "<h2>" + T("Önizleme burada bitiyor", "The preview ends here") + "</h2><p>" +
+          T("Kitabın geri kalan ", "Buy the book to read the remaining ") +
+          (kitap.bolum - kitap.ucretsiz) + T(" bölümünü okumak için satın alın.", " chapters.") + "</p>" +
           satinDugme("");
         makale.appendChild(son);
       }
@@ -612,8 +735,6 @@ window.__SN_KITAPLAR = ${json};
 function erisimEkle(veri) {
   const yol = path.join(DEST, "ortak", "tema.js");
   let js = fs.readFileSync(yol, "utf8");
-  // Bu sitede İngilizce sayfalar yok: TR|EN dil seçimi eklenmesin.
-  js = js.replace(/\n\s*dilSecimKur\(\);/g, "\n    /* dil secimi bu sitede kapali */");
   js += "\n" + erisimModulu(veri);
   fs.writeFileSync(yol, js, "utf8");
 }
@@ -621,14 +742,18 @@ function erisimEkle(veri) {
 // ---------------- Bölüm sayısı düzeltmesi ----------------
 // Kaynak şablonlarında "Bölüm 1 / 20" gibi sabit bir toplam kalabiliyor.
 // Gerçek bölüm sayısıyla değiştirilir.
-function bolumSayisiDuzelt(slug, bolum) {
-  const klasor = path.join(DEST, slug, "bolumler");
+function bolumSayisiDuzelt(slug, bolum, dil) {
+  const klasor = dil === "en"
+    ? path.join(DEST, "en", slug, "bolumler")
+    : path.join(DEST, slug, "bolumler");
   if (!fs.existsSync(klasor)) return;
   for (const e of fs.readdirSync(klasor, { withFileTypes: true })) {
     if (!e.isFile() || !/\.html$/i.test(e.name)) continue;
     const f = path.join(klasor, e.name);
     const eski = fs.readFileSync(f, "utf8");
-    const yeni = eski.replace(/Bölüm (\d+) \/ \d+/g, "Bölüm $1 / " + bolum);
+    const yeni = dil === "en"
+      ? eski.replace(/Chapter (\d+) \/ \d+/g, "Chapter $1 / " + bolum)
+      : eski.replace(/Bölüm (\d+) \/ \d+/g, "Bölüm $1 / " + bolum);
     if (yeni !== eski) fs.writeFileSync(f, yeni, "utf8");
   }
 }
@@ -637,8 +762,10 @@ function bolumSayisiDuzelt(slug, bolum) {
 // Kaynak şablonlarda ana içerik <main> ile sarılmamış; erişilebilirlik ve
 // SEO için tek bir ana bölge eklenir. Şablon değişse bile çalışır:
 // <div class="kapak-alani"> ... <footer class="site-footer"> arası sarılır.
-function kitapMainEkle(slug) {
-  const dosya = path.join(DEST, slug, "index.html");
+function kitapMainEkle(slug, dil) {
+  const dosya = dil === "en"
+    ? path.join(DEST, "en", slug, "index.html")
+    : path.join(DEST, slug, "index.html");
   if (!fs.existsSync(dosya)) return;
   let h = fs.readFileSync(dosya, "utf8");
   if (/<main[\s>]/i.test(h)) return;
@@ -663,8 +790,8 @@ function onizlemeBasliklari(html) {
 }
 
 // ---------------- Kilitli bağlantıları etkisizleştir ----------------
-function kilitliLinkTemizle(slug, ucretsiz) {
-  const kok = path.join(DEST, slug);
+function kilitliLinkTemizle(slug, ucretsiz, dil) {
+  const kok = dil === "en" ? path.join(DEST, "en", slug) : path.join(DEST, slug);
   const dosyalar = [];
   (function gez(d) {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
@@ -824,7 +951,144 @@ ${satinUrl ? `<a href="${htmlKacis(satinUrl)}" target="_blank" rel="noopener nor
   fs.writeFileSync(path.join(DEST, k.slug, "onizleme.html"), sayfa, "utf8");
 }
 
+// ---------------- İngilizce önizleme sayfası ----------------
+function onizlemeUretEn(k, veri, toc) {
+  const ucretsiz = veri.ucretsiz;
+  const satinUrl = ilkMagazaUrl(veri.magaza);
+  const dipnotScript = fs.existsSync(path.join(SRC, "en", k.slug, "dipnot-veri.js"))
+    ? '<script src="dipnot-veri.js?v=20261130" defer></script>'
+    : "";
+  const bolumler = [];
+  for (let i = 1; i <= ucretsiz; i += 1) {
+    const dosya = path.join(SRC, "en", k.slug, "bolumler", "bolum_" + String(i).padStart(2, "0") + ".html");
+    if (!fs.existsSync(dosya)) continue;
+    const ham = fs.readFileSync(dosya, "utf8");
+    const makale = ham.match(/<article[^>]*>([\s\S]*?)<\/article>/);
+    let icerik = makale ? makale[1] : "";
+    icerik = icerik
+      .replace(/src="\.\.\/gorseller\//g, 'src="gorseller/')
+      .replace(/href="\.\.\/gorseller\//g, 'href="gorseller/')
+      .replace(/src="\.\.\/\.\.\/ortak\//g, 'src="../ortak/')
+      .replace(/href="\.\.\/\.\.\/ortak\//g, 'href="../ortak/')
+      .replace(/href="(bolum_\d+\.html(?:#[^"]*)?)"/g, 'href="bolumler/$1"')
+      .replace(/href="\.\.\/(dipnotlar|icindekiler|kaynakca|sozluk)\.html/g, 'href="$1.html')
+      .replace(/id="konu-/g, 'id="b' + i + '-konu-')
+      .replace(/href="#konu-/g, 'href="#b' + i + '-konu-')
+      .replace(/Chapter (\d+) \/ \d+/g, 'Chapter $1 / ' + veri.bolum);
+    bolumler.push(
+      '<section class="onizleme-bolum" id="onizleme-bolum-' + i + '">' +
+      onizlemeBasliklari(icerik) + "</section>"
+    );
+  }
+
+  const tocSatirlari = toc.map(function (x) {
+    const acik = x.no <= ucretsiz;
+    if (acik) {
+      return '<li><a href="bolumler/bolum_' + String(x.no).padStart(2, "0") + '.html">' + htmlKacis(x.ad) + '</a></li>';
+    }
+    return '<li class="kilitli"><span class="onizleme-no">' + String(x.no).padStart(2, "0") + '</span>' +
+      '<span class="onizleme-ad">' + htmlKacis(x.ad) + '</span>' +
+      '<span class="kilit-rozet" aria-hidden="true">🔒</span>' +
+      '<span class="kilit-not">After purchase</span></li>';
+  }).join("\n");
+
+  const sayfa =
+`<!DOCTYPE html>
+<html data-dil="en" data-dil-kok="${k.slug}" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — ${htmlKacis(veri.ad)} | Serhat Nehir</title>
+<meta name="description" content="${htmlKacis(veri.aciklama)}">
+<link rel="stylesheet" href="../../ortak/style.css?v=20261130">
+<style>
+.onizleme-kapak{display:flex;gap:1.6rem;flex-wrap:wrap;align-items:flex-start;margin:0 0 2rem}
+.onizleme-kapak img{width:220px;max-width:100%;border-radius:12px;box-shadow:0 18px 40px rgba(15,23,42,.18)}
+.onizleme-kapak__bilgi{flex:1;min-width:260px}
+.onizleme-kapak__bilgi h1{margin:.15rem 0 .5rem}
+.onizleme-kapak__bilgi p{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-rozet{display:inline-block;background:var(--renk-vurgu-acik,#eef4ff);color:var(--renk-vurgu-koyu,#1d4ed8);border-radius:999px;padding:.28rem .7rem;font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.onizleme-bolum{border-top:1px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem;margin-top:2.2rem}
+.onizleme-bolum h2{margin-top:0}
+.onizleme-toc{margin-top:3rem;border-top:2px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem}
+.onizleme-toc .icindekiler-liste>li{display:flex;align-items:baseline;gap:.55rem;padding:.6rem .2rem;border-bottom:1px solid var(--renk-cizgi,#eef0f4)}
+.onizleme-toc .icindekiler-liste>li>a{flex:1}
+.onizleme-toc .icindekiler-liste>li.kilitli{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-no{font-family:var(--yazi-kod,monospace);font-size:.78rem;color:var(--renk-vurgu,#2f6fed);min-width:1.7rem}
+.onizleme-ad{flex:1}
+.onizleme-son{margin:2.4rem 0 1rem;padding:1.3rem 1.4rem;border:1px dashed color-mix(in srgb,var(--renk-vurgu,#2f6fed) 40%,transparent);border-radius:14px;background:color-mix(in srgb,var(--renk-vurgu-acik,#eef4ff) 70%,transparent)}
+.onizleme-son h2{margin:.1rem 0 .5rem;font-size:1.2rem}
+.onizleme-son p{margin:0 0 .9rem}
+.satin-yok{display:inline-block;font-size:.86rem;color:var(--renk-metin-soluk,#5b6472);background:var(--renk-yuzey-2,#f3f5f9);border:1px dashed var(--renk-cizgi,#dfe3ea);border-radius:8px;padding:.55rem .85rem}
+</style>
+${dipnotScript}
+<script src="../../ortak/tema.js?v=20261130" defer></script>
+</head>
+<body>
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Breadcrumb">
+<ol>
+<li><a href="../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="index.html">${htmlKacis(veri.ad)}</a></li>
+<li aria-current="page">Preview</li>
+</ol>
+</nav>
+<div class="duzen" style="grid-template-columns:minmax(0,1fr)">
+<main class="icerik icerik--genis" id="icerik">
+<div class="onizleme-kapak">
+<img src="gorseller/kapak.jpg" alt="${htmlKacis(veri.ad)} cover" width="600" height="900">
+<div class="onizleme-kapak__bilgi">
+<p class="bolum-baslik__ust">${htmlKacis(veri.kategori)}</p>
+<h1>${htmlKacis(veri.ad)}</h1>
+<p>${htmlKacis(veri.alt)}</p>
+<p><span class="onizleme-rozet">Free preview · First %${veri.yuzde}</span></p>
+<p>This page opens the first <strong>${ucretsiz} chapters</strong> of the book. The remaining <strong>${veri.bolum - ucretsiz} chapters</strong> appear in the contents list below; purchase the book to read them.</p>
+<p>${satinUrl
+  ? `<a class="buton buton--birincil" href="${htmlKacis(satinUrl)}" target="_blank" rel="noopener noreferrer">Buy the Book</a>`
+  : `<span class="satin-yok">Purchase link not added yet</span>`}
+<a class="buton" href="index.html">Book Home</a>
+<a class="buton" href="icindekiler.html">Contents</a></p>
+</div>
+</div>
+${bolumler.join("\n")}
+<section class="onizleme-toc">
+<h2>Full Table of Contents</h2>
+<p>The first ${ucretsiz} chapters are included in the free preview. Locked chapters open after purchase.</p>
+<ol class="icindekiler-liste">
+${tocSatirlari}
+</ol>
+</section>
+<div class="onizleme-son">
+<h2>Want to read the rest?</h2>
+<p>Use the button below to get the complete “${htmlKacis(veri.ad)}” book.</p>
+${satinUrl
+  ? `<a class="buton buton--birincil" href="${htmlKacis(satinUrl)}" target="_blank" rel="noopener noreferrer">Buy the Book</a>`
+  : `<span class="satin-yok">Purchase link not added yet</span>`}
+</div>
+</main>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>${htmlKacis(veri.ad)}</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../index.html#kitaplarim">Main Library</a>
+<a href="index.html">Book Home</a>
+<a href="icindekiler.html">Contents</a>
+${satinUrl ? `<a href="${htmlKacis(satinUrl)}" target="_blank" rel="noopener noreferrer">Buy</a>` : ""}
+</nav>
+</div>
+</footer>
+</body>
+</html>`;
+  fs.writeFileSync(path.join(DEST, "en", k.slug, "onizleme.html"), sayfa, "utf8");
+}
+
 // ---------------- Ana index.html kartları ----------------
+
 // Kategori filtresi: eski kitapların mevcut filtreleri korunur.
 const FILTRE = {
   web_tasarimi_ve_kodlama: "Type 1",
@@ -894,6 +1158,30 @@ function kartHtml(v) {
             </div>`;
 }
 
+function enKartHtml(v) {
+  const en = enKitaplar[v.slug];
+  if (!en) return "";
+  const ad = htmlKacis(en.ad);
+  const slug = v.slug;
+  return `
+            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+              <article class="thumbnail thumbnail-classic thumbnail-xs">
+                <div class="thumbnail-classic-figure">
+                  <a href="kitaplik/en/${slug}/index.html" aria-label="${ad} kitabını aç">
+                    <img src="kitaplik/en/${slug}/gorseller/kapak.jpg" alt="${ad}" width="640" height="905" loading="lazy"/>
+                  </a>
+                </div>
+                <div class="thumbnail-classic-caption">
+                  <div class="thumbnail-classic-title-wrap">
+                    <h5 class="thumbnail-classic-title">
+                      <a href="kitaplik/en/${slug}/onizleme.html">Preview</a>
+                    </h5>
+                  </div>
+                </div>
+              </article>
+            </div>`;
+}
+
 function anaIndexGuncelle() {
   const yol = path.join(SITE, "index.html");
   let h = fs.readFileSync(yol, "utf8").replace(/\r\n/g, "\n");
@@ -914,6 +1202,17 @@ function anaIndexGuncelle() {
   h = h.slice(0, govdeBas) +
     "\n<!-- KITAPLIK-BASLANGIC -->\n" + kartlar + "\n<!-- KITAPLIK-BITIS -->\n            " +
     h.slice(j);
+
+  // İngilizce kitaplar bölümü (ana sayfadaki ENGLISH BOOKS ızgarası)
+  const enListe = veriListe.filter(function (v) { return !!enKitaplar[v.slug]; });
+  const enBas = "<!-- KITAPLIK-EN-BASLANGIC -->";
+  const enBit = "<!-- KITAPLIK-EN-BITIS -->";
+  const ei = h.indexOf(enBas);
+  const ej = h.indexOf(enBit, ei + 1);
+  if (ei !== -1 && ej !== -1) {
+    h = h.slice(0, ei + enBas.length) + "\n" + enListe.map(enKartHtml).join("\n") + "\n" + h.slice(ej);
+    h = h.replace(/(<span id="en-kitap-sayisi">)\d+(<\/span>)/, "$1" + enListe.length + "$2");
+  }
 
   // Sayaçlar
   const sayilar = {
@@ -1394,6 +1693,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem 1.1rem 4rem}
 function portalBaglantilariDuzelt() {
   const portal = path.resolve(DEST, "index.html");
   const portalKlasor = path.resolve(DEST);
+  const portalEn = path.resolve(DEST, "en", "index.html");
   const anaSayfa = path.join(SITE, "index.html");
   const dosyalar = [];
 
@@ -1426,7 +1726,7 @@ function portalBaglantilariDuzelt() {
       } catch (e) {
         return tam;
       }
-      if (cozulen === portal || cozulen === portalKlasor) {
+      if (cozulen === portal || cozulen === portalKlasor || cozulen === portalEn) {
         const yeni = path.relative(path.dirname(dosya), anaSayfa).replace(/\\/g, "/");
         return "href=" + tirnak + yeni + "#kitaplarim" + tirnak;
       }
@@ -1497,8 +1797,12 @@ function sitemapGuncelle() {
   x = x.replace(/[ \t]*<url>\s*<loc>https:\/\/www\.serhatnehir\.com\.tr\/kitaplik\/<\/loc>[\s\S]*?<\/url>\s*/g, "");
 
   const tarih = "2026-11-30";
-  const girisler = veriListe.map(function (v) {
-    return { yer: "https://www.serhatnehir.com.tr/kitaplik/" + v.slug + "/", oncelik: "0.7" };
+  const girisler = [];
+  veriListe.forEach(function (v) {
+    girisler.push({ yer: "https://www.serhatnehir.com.tr/kitaplik/" + v.slug + "/", oncelik: "0.7" });
+    if (enKitaplar[v.slug]) {
+      girisler.push({ yer: "https://www.serhatnehir.com.tr/kitaplik/en/" + v.slug + "/", oncelik: "0.6" });
+    }
   });
   const eksik = girisler.filter(function (g) { return !x.includes("<loc>" + g.yer + "</loc>"); });
   if (eksik.length) {
@@ -1601,6 +1905,7 @@ const veriListe = [];
 for (const k of kitaplar) {
   const v = kitapVerisi(k);
   v.icindekiler = icindekilerOku(k.slug);
+  v.icindekilerEn = icindekilerOku(k.slug, "en");
   veriMap[k.slug] = v;
   veriListe.push(v);
   kilitliLinkTemizle(k.slug, v.ucretsiz);
@@ -1608,7 +1913,30 @@ for (const k of kitaplar) {
   kitapMainEkle(k.slug);
   kilitliBolumYerTutucu(k, v);
   onizlemeUret(k, v, v.icindekiler);
-  console.log(k.slug, "->", v.bolum, "bölüm, ücretsiz:", v.ucretsiz, "(%" + v.yuzde + ")");
+
+  // İngilizce baskı (en/<slug>/): aynı %10 önizleme kuralı.
+  const en = enKitaplar[k.slug];
+  if (en && fs.existsSync(path.join(DEST, "en", k.slug, "index.html"))) {
+    const veBolum = Number(en.bolum) || v.bolum;
+    const ve = {
+      slug: k.slug,
+      ad: en.ad,
+      alt: en.alt,
+      kategori: en.kategori,
+      aciklama: en.aciklama,
+      bolum: veBolum,
+      ucretsiz: ucretsizSayisi(veBolum),
+      magaza: v.magaza,
+      satisVar: v.satisVar
+    };
+    ve.yuzde = Math.round((ve.ucretsiz / (veBolum || 1)) * 100);
+    kilitliLinkTemizle(k.slug, ve.ucretsiz, "en");
+    bolumSayisiDuzelt(k.slug, veBolum, "en");
+    kitapMainEkle(k.slug, "en");
+    kilitliBolumYerTutucuEn(k.slug, en.ad, ve.ucretsiz, veBolum);
+    onizlemeUretEn(k, ve, v.icindekilerEn);
+    console.log("  EN", k.slug, "->", veBolum, "chapters, free:", ve.ucretsiz, "(%" + ve.yuzde + ")");
+  }
 }
 
 fontYoluDuzelt();

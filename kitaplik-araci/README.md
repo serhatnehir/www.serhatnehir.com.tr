@@ -39,3 +39,17 @@ node kitaplik-araci/kontrol.js
 - `uret.js` her çalıştığında `kitaplik/` klasörünü sıfırdan üretir; `index.html` kart ızgarasını da baştan yazar. Bu yüzden tekrar çalıştırmak mükerrer kart oluşturmaz.
 - Kitap kaynakları: `C:\dev\book\kitaplik\<slug>\` (eski konum `C:\book\kitaplik` de desteklenir; `uret.js` hangisi varsa onu kullanır). Yeni kitap eklemek için kaynak klasörü ve `ortak/kitaplar.json` kaydı gerekir.
 - Kitapların PDF/EPUB/DOCX dosyaları (`indir/`) ve kilitli bölüm metinleri bilinçli olarak siteye kopyalanmaz.
+
+
+## İngilizce baskılar
+
+Kaynakta `en/<slug>/` altında kitapların İngilizce sürümleri bulunur. Üretim bunları
+`kitaplik/en/<slug>/` altına taşır; **aynı %10 önizleme kuralı** uygulanır
+(ilk %10 dışındaki bölüm metni kopyalanmaz, kilitli bölümler için yer tutucu üretilir).
+
+- Ana sayfada **ENGLISH BOOKS** bölümü (`#kitaplarim-en`) 37 İngilizce kartı listeler.
+  Kartlar ``Preview`` → `kitaplik/en/<slug>/onizleme.html` ve kapak → kitap sayfası.
+- Her TR/EN sayfasında sağ üstte **TR | EN** dil düğmesi vardır; aynı sayfanın karşılığına geçer.
+- `en/` için ana sayfa `main` etiketi, önizleme sayfaları ve kilitli bölüm yer tutucuları
+  `kitaplik-araci/uret.js` tarafından üretilir (`onizlemeUretEn`, `kilitliBolumYerTutucuEn`).
+- İngilizce kaynak içindeki `indir/`, `tam/` (tam metin) ve `ceviri/` klasörleri siteye kopyalanmaz.

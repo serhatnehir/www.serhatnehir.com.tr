@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="python_ile_veri_bilimi" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — The Python Environment and Tools | Python for Data Science</title>
+<meta content="We examine the package ecosystem, the virtual environment, the notebook-script distinction, the initial data check, and the project layout." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../python_ile_veri_bilimi/indir/python_ile_veri_bilimi_en.epub" data-pdf="../../../python_ile_veri_bilimi/indir/python_ile_veri_bilimi_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Python for Data Science</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>The Python Environment and Tools</h1>
+<p class="bolum-baslik__ozet">We examine the package ecosystem, the virtual environment, the notebook-script distinction, the initial data check, and the project layout.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Set up a virtual environment for a project,</li>
+<li>Pin dependencies to a requirements file,</li>
+<li>Know when to use a notebook versus a script,</li>
+<li>Check size, types, and missing values on the initial load,</li>
+<li>Set up a reproducible folder layout,</li>
+<li>Put analysis code under version control.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. The Python Ecosystem</h2>
+<p>The packages needed for data science fall into a few families: numerical computing, tabular data, visualization, and modeling. <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img alt="The Python data science toolchain." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> Language, package manager, notebook, and version control.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">paketler.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+<span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+<span class="kontrol">import</span> matplotlib.pyplot <span class="kw">as</span> <span class="type">plt</span>
+<span class="kontrol">import</span> seaborn <span class="kw">as</span> <span class="type">sns</span>
+
+<span class="fn">print</span>(<span class="type">np</span>.__version__, <span class="type">pd</span>.__version__)</code></pre>
+</div>
+</div>
+<h3>Version matters</h3>
+<p>There are behavioral differences between pandas 2.x and 1.x (such as copy/view warnings). The team must use the same version.</p>
+</section>
+<section id="konu-2">
+<h2>2. Virtual Environment</h2>
+<p>Each project must have its own set of packages. Otherwise, updating one project breaks another. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+<figure id="sekil-2-2">
+<img alt="Virtual environment setup." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> Steps for creating, activating, and installing packages.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ortam.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">python</span> -m venv .venv
+
+<span class="com"># Windows</span>
+.venv\Scripts\<span class="kw">activate</span>
+<span class="com"># macOS / Linux</span>
+source .venv/bin/<span class="kw">activate</span>
+
+<span class="kw">pip</span> <span class="kw">install</span> pandas numpy matplotlib seaborn jupyterlab
+<span class="kw">pip</span> freeze &gt; requirements.txt</code></pre>
+</div>
+</div>
+<h3>The conda alternative</h3>
+<p>For scientific packages (especially those requiring compilation), conda causes fewer problems. The choice depends on the ecosystem; do not mix the two in the same project.</p>
+</section>
+<section id="konu-3">
+<h2>3. Notebook and Script</h2>
+<p>A notebook is suitable for exploration, and a script for production. The transition between the two should be deliberate. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-3">
+<img alt="Comparison of notebook and script." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> Strengths and weaknesses of the two ways of working.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">defter.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code># not defterinde hücre sırası gizli durum üretir
+# teslimden önce: Kernel → Restart &amp; Run All
+
+# betikte her şey baştan çalışır
+python analiz.py &gt; cikti.log</code></pre>
+</div>
+</div>
+<h3>Hidden state</h3>
+<p>Skipping the top cell in a notebook and running the one below leads you to use a variable that does not exist or to work with an old value. "Restart and run all" catches this.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Delivering a notebook as "it works." If the other party does not run it in the same order, the result changes. Before delivery, verify that it runs from start to finish in a single pass.</p>
+</div>
+</section>
+<section id="konu-4">
+<h2>4. First Install and Check</h2>
+<p>Every work session begins with getting to know the data. Knowing what is there in the first five minutes saves the hours that follow. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tanima.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>df = <span class="type">pd</span>.<span class="fn">read_csv</span>(<span class="str">"veri.csv"</span>)
+
+<span class="fn">print</span>(df.shape)              <span class="com"># kaç satır, kaç sütun</span>
+<span class="fn">print</span>(df.dtypes)             <span class="com"># tipler</span>
+<span class="fn">print</span>(df.<span class="fn">isna</span>().<span class="fn">mean</span>().<span class="fn">round</span>(<span class="num">3</span>))   <span class="com"># eksik oranı</span>
+<span class="fn">print</span>(df.<span class="fn">duplicated</span>().<span class="fn">sum</span>()) <span class="com"># tam tekrar</span>
+<span class="fn">print</span>(df.<span class="fn">describe</span>(include=<span class="str">"all"</span>).T) <span class="com"># özet</span></code></pre>
+</div>
+</div>
+<h3>Compare with the expectation</h3>
+<p>Ask the question "How many rows should there have been?" If the source system says 100,000 rows and you read 87,000, there is a delimiter or encoding error.</p>
+</section>
+<section id="konu-5">
+<h2>5. Project Layout</h2>
+<p>The folder structure ensures that the analysis is reproducible. A messy folder means lost files.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">duzen.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code>proje/
+  veri/
+    ham/           değiştirilmez
+    islenmis/      temiz çıktı
+  src/
+    oku.py
+    temizle.py
+    analiz.py
+  cikti/
+    grafikler/
+    tablolar/
+  raporlar/
+  <span class="num">README</span>.md</code></pre>
+</div>
+</div>
+<h3>Raw data is untouchable</h3>
+<p>The raw file is never overwritten. Cleaning is written to a separate file, so that you can go back if there is an error.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Add a date to file names: <code>siparisler_2026-11-01.csv</code>. This eliminates the question "Which file was the latest?" and accidental overwriting.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. Version Control</h2>
+<p>Analysis code is software too. Versioning it with Git answers the question "Why did this number change?"</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">git.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kw">git</span> init
+<span class="kw">git</span> add src/ <span class="num">README</span>.md requirements.txt
+<span class="kw">git</span> commit -m <span class="str">"ilk analiz: kategori bazında iade oranı"</span>
+
+<span class="com"># .gitignore</span>
+.venv/
+veri/ham/
+cikti/</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — The lost analysis</p>
+<p>In one team, an analysis existed only in one person's notebook. When that person left, the question "How was last month's report produced?" remained unanswered.</p>
+<p>The new analyst <strong>Kerem Şahin</strong> tried to reproduce it for three days by running the cells in order; two numbers never matched. The cause was a manual Excel fix.</p>
+<p>Solution: all transformations were moved into functions, the data source was pinned, the script was made runnable with a single command, and it was added to Git.</p>
+<p><strong>Result:</strong> The report can now be reproduced in 4 minutes. Kerem's note: "An analysis is delivered together with its code."</p>
+</div>
+</section>
+<section id="konu-7">
+<h2>7. Version Pinning and Reproducible Environment</h2>
+<p>The sentence "It works on my machine" is one of the most expensive sentences in data projects. When the same code runs on a different machine with a different pandas version, the result can change silently. Some behaviors that were default in pandas 1.x changed in 2.x; the default of the <code>observed</code> parameter in <code>groupby</code> results, the behavior of the grouping column in <code>apply</code>, and copy warnings are examples. A version difference that produces different numbers without throwing an error is the hardest kind of bug to find.</p>
+<p>Reproducibility consists of three layers: the version of the Python interpreter, the versions of direct dependencies, and the pinning of transitive dependencies. Pinning only the <code>pandas</code> version is not enough; the <code>numpy</code> and <code>python-dateutil</code> versions used by pandas can also affect the result. That is why modern projects use two files together: <code>pyproject.toml</code>, which declares intent, and a lock file that freezes the exact solution.</p>
+<div class="kod-blok" id="b02_pyproject_toml">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">pyproject.toml</span>
+<span class="ide-dil">TOML</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code>[project]
+name = <span class="str">"veri-analizi"</span>
+version = <span class="str">"0.1.0"</span>
+requires-python = <span class="str">"&gt;=3.12,&lt;3.13"</span>
+dependencies = [
+    <span class="str">"pandas==2.2.3"</span>,
+    <span class="str">"numpy==1.26.4"</span>,
+    <span class="str">"matplotlib==3.9.2"</span>,
+    <span class="str">"scikit-learn==1.5.2"</span>,
+    <span class="str">"jupyterlab==4.2.5"</span>,
+]</code></pre>
+</div>
+</div>
+<p>The <code>==</code> sign in this file requires an exact version; <code>&gt;=</code> sets a lower bound. A lower bound makes sense for a team library, because it reduces conflicts with other projects. For an analysis project, an exact version is safer: the same number must come out on the day the report is produced and six months later. The <code>requires-python</code> line prevents an upgrade to Python 3.13 without checking whether the packages are ready.</p>
+<h3>Verifying installed versions</h3>
+<p>Even with a lock file, it must be verified that the virtual environment actually contains those versions. The script below reads the expected versions through <code>importlib.metadata</code> and reports missing or mismatched packages one by one. When run as the first step of a CI pipeline, this script catches environment drift before the code runs.</p>
+<div class="kod-blok" id="b02_surum_kontrol_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">surum_kontrol.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="kontrol">from</span> importlib.metadata <span class="kontrol">import</span> version, <span class="type">PackageNotFoundError</span>
+
+beklenen = {
+    <span class="str">"pandas"</span>: <span class="str">"2.2.3"</span>,
+    <span class="str">"numpy"</span>: <span class="str">"1.26.4"</span>,
+    <span class="str">"matplotlib"</span>: <span class="str">"3.9.2"</span>,
+    <span class="str">"scikit-learn"</span>: <span class="str">"1.5.2"</span>,
+}
+
+<span class="kontrol">for</span> paket, istenen <span class="kw">in</span> beklenen.<span class="fn">items</span>():
+    <span class="kontrol">try</span>:
+        kurulu = <span class="fn">version</span>(paket)
+    <span class="kontrol">except</span> <span class="type">PackageNotFoundError</span>:
+        <span class="fn">print</span>(<span class="str">f"{paket}: KURULU DEĞİL"</span>)
+        <span class="kontrol">continue</span>
+    durum = <span class="str">"ok"</span> <span class="kontrol">if</span> kurulu == istenen <span class="kontrol">else</span> <span class="str">"FARKLI"</span>
+    <span class="fn">print</span>(<span class="str">f"{paket}: {kurulu} ({durum})"</span>)</code></pre>
+</div>
+</div>
+<p>In a healthy environment the output is four lines, and each line ends with <code>ok</code>. If <code>FARKLI</code> appears on a line, there are two possibilities: the environment was not installed from the lock file, or another tool (conda, system pip) got in the way. The second case is common when there are multiple Python installations on the same machine. The <code>python -c "import sys; print(sys.executable)"</code> command is enough to see which interpreter is being used.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Version specification styles and their risks</caption>
+<thead><tr><th>Style</th><th>Example</th><th>Flexibility</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>Exact pin</td><td><code>pandas==2.2.3</code></td><td>None</td><td>Does not receive security patches</td></tr>
+<tr><td>Compatible release</td><td><code>pandas~=2.2.3</code></td><td>Patch level</td><td>Small differences can accumulate</td></tr>
+<tr><td>Lower bound</td><td><code>pandas&gt;=2.2</code></td><td>High</td><td>Breaking changes may arrive</td></tr>
+<tr><td>Lock file</td><td><code>uv.lock</code></td><td>Intent + resolution</td><td>Requires update discipline</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Sharing the output of <code>pip freeze &gt; requirements.txt</code> directly. This file lists everything installed on the machine at that moment, including OS-specific packages, and breaks installation on another machine. Writing direct dependencies by hand and leaving transitive ones to a lock file is cleaner.</p>
+</div>
+</section>
+<section id="konu-8">
+<h2>8. Debugging and Performance Measurement</h2>
+<p>Debugging data code follows a different order from traditional software. First shape and type are checked, then the result is verified on a small sample, and performance is measured last. This is because most bugs are not logic errors but data assumption errors: an expected column is missing, a date is text, the group key contains <code>NaN</code>. The fastest way to make these assumptions visible is to print <code>shape</code>, <code>dtypes</code>, and a few sample rows at the start of the run.</p>
+<p>Performance measurement, on the other hand, is not done by guesswork. The feeling that "this loop is slow" is often misleading; the bottleneck can appear in an unexpected place, for example inside a <code>apply</code> or when doing <code>groupby</code> on a non-categorical column. Two tools are enough for measurement: <code>%timeit</code> for short code snippets and <code>cProfile</code> to see where a whole script spends its time. <code>df.memory_usage(deep=True)</code> is used for memory.</p>
+<div class="kod-blok" id="b02_profil_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">profil.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code><span class="kontrol">import</span> cProfile
+<span class="kontrol">import</span> pstats
+<span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+df = pd.<span class="fn">read_csv</span>(<span class="str">"buyuk_veri.csv"</span>, dtype={<span class="str">"kategori"</span>: <span class="str">"category"</span>})
+
+prof = cProfile.<span class="type">Profile</span>()
+prof.<span class="fn">enable</span>()
+sonuc = (
+    df.<span class="fn">groupby</span>(<span class="str">"kategori"</span>, observed=<span class="kw">True</span>)[<span class="str">"tutar"</span>]
+      .<span class="fn">agg</span>([<span class="str">"mean"</span>, <span class="str">"sum"</span>, <span class="str">"count"</span>])
+      .<span class="fn">sort_values</span>(<span class="str">"sum"</span>, ascending=<span class="kw">False</span>)
+)
+prof.<span class="fn">disable</span>()
+
+istatistik = pstats.<span class="type">Stats</span>(prof)
+istatistik.<span class="fn">sort_stats</span>(<span class="str">"cumulative"</span>).<span class="fn">print_stats</span>(<span class="num">5</span>)
+<span class="fn">print</span>(sonuc.<span class="fn">head</span>())</code></pre>
+</div>
+</div>
+<p>The output of <code>print_stats(5)</code> ranks the five functions with the most cumulative time. Here the expected table shows that <code>groupby</code> and <code>agg</code> calls take up most of the total time, while the reading line appears under <code>read_csv</code>. If <code>groupby</code> is slower than expected, the first thing to check is whether the category column is actually of <code>category</code> type. On a text column, a hash is computed for every row; converting to category provides a noticeable speedup with repeated values.</p>
+<h3>Reading an error message correctly</h3>
+<p><code>ModuleNotFoundError</code> and <code>ImportError</code> should not be confused. The first says the package is not installed; the second says that even though the package is installed, a name inside it cannot be found. In a notebook, the most common cause of the "I installed it but it can't find it" situation is that the installation went into one virtual environment while the kernel is bound to another interpreter. The solution is to match the kernel with the environment and to check which Python is running with <code>import sys; print(sys.executable)</code>.</p>
+<p>A second common error is the <code>SettingWithCopyWarning</code> warning. This warning indicates that a modification was made on a copy of a slice and that the original table may not have been affected. The solution is not to suppress the warning but to reduce chained indexing to a single step with <code>.loc</code>: <code>df.loc[df["tutar"] &gt; 100, "segment"] = "yuksek"</code>. Silencing the warning is the same as hiding the error.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Which tool for which question</caption>
+<thead><tr><th>Question</th><th>Tool</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td>How long does this row take?</td><td><code>%timeit</code></td><td>Mean duration, deviation</td></tr>
+<tr><td>Where is the script slow?</td><td><code>cProfile</code></td><td>Time by function</td></tr>
+<tr><td>Where is memory going?</td><td><code>memory_usage(deep=True)</code></td><td>Bytes per column</td></tr>
+<tr><td>Why is the value wrong?</td><td>Small sample + <code>assert</code></td><td>Exact location of the violation</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Measurement discipline</p>
+<p>Average at least three runs; the first run is slower because of caching. Repeat the same measurement after optimization and write the gain as a percentage. Unmeasured optimization is a habit that complicates code and gains nothing.</p>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. Problems Encountered in Package Installation</h2>
+<p>Installation errors usually come from three sources: compiling the package from source, network and certificate obstacles, and multiple package managers mixing the same environment. Python packages are distributed in two forms: wheel (<code>.whl</code>) and source archive (<code>.tar.gz</code>). A wheel contains the compiled binary and installation takes seconds. A source archive, on the other hand, requires a C compiler during installation; on Windows, without Visual C++ Build Tools, installation stops with an <code>error: Microsoft Visual
+C++ 14.0 or greater is required</code> message.</p>
+<p>That is why it is checked first whether a wheel is available. The <code>pip install --only-binary=:all:</code> option rejects installation outright if there is no wheel and prevents a compilation attempt that takes hours. If the error message says "no wheel for this platform," there are two paths: downgrade to a supported version of the package or install the build tools. A third path is not to use the package at all; there is often a pure Python alternative that does the same job.</p>
+<div class="kod-blok" id="b02_kurulum_komutlari">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.txt</span>
+<span class="ide-dil">Kabuk</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>python -m venv .venv
+.venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install --only-binary=:all: pandas==2.2.3
+python -m pip check
+python -m pip download -r requirements.txt -d wheelhouse
+python -m pip install --no-index --find-links wheelhouse -r requirements.txt
+python -c <span class="str">"import pandas, sys; print(pandas.__version__, sys.executable)"</span></code></pre>
+</div>
+</div>
+<p>The order of the lines is not coincidental. First a clean virtual environment is created, then <code>pip</code> itself is updated; old pip versions do not recognize new wheel formats. The <code>pip check</code> command lists version conflicts among installed packages, and an empty output means "no conflicts." The last two lines show how to pre-download wheels and install from a local folder for a machine without internet access. The final line verifies in one go which interpreter the installation went to; this is the fastest diagnosis for the "I installed it but it can't find it" problem.</p>
+<h3>Mixing conda and pip</h3>
+<p>Running <code>pip install</code> in a conda environment is not forbidden, but the order matters: first install what can be installed with conda, then add the rest with pip. A <code>numpy</code> installed with pip in the reverse order confuses conda's library resolver, and a later conda installation can silently pull the package to another version. In such an environment, the output of <code>conda list</code> shows the same package coming from both the <code>pypi</code> and <code>conda-forge</code> channels; this is a sign that the environment is no longer managed by a single resolver.</p>
+<p>On the network side there are two common obstacles: a corporate proxy server and SSL certificate verification. The <code>HTTPS_PROXY</code> environment variable is defined for the proxy. If the institution has its own certificate authority, the certificate file is introduced with the <code>REQUESTS_CA_BUNDLE</code> and <code>PIP_CERT</code> variables. Turning off certificate verification with <code>--trusted-host</code> is a last resort; it means giving up verifying the source of the downloaded package and carries supply chain risk.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Reading the last line of the error message and skipping the first line. In pip output, the real cause is usually at the top, in the block that starts with <code>ERROR:</code>; the "failed building wheel" below is only the result. Reading the installation log from start to finish is faster than fiddling with the wrong package for hours.</p>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. Environment Health Check and Smoke Test</h2>
+<p>On a new machine or in a new virtual environment, the first task is not to write analysis code but to prove that the environment is healthy. This is called a smoke test: it checks all the basic assumptions at once by running a small but end-to-end execution. If the smoke test does not pass, there is no point in writing analysis code, because the error is not in the data code but in the environment.</p>
+<p>A good smoke test checks four things: can the libraries be imported, can the sample file be read, are the expected columns and types present, and do critical operations such as date conversion and sorting work? These four checks catch almost all the problems a newcomer to the project will face on their first day. The test can also be run after every installation in the continuous integration pipeline.</p>
+<div class="kod-blok" id="b02_duman_testi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">duman_testi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+<span class="kontrol">def</span> <span class="fn">ortam_kontrolu</span>() -&gt; <span class="kw">None</span>:
+    df = pd.<span class="fn">read_csv</span>(<span class="str">"ornek_veri.csv"</span>)
+    <span class="kontrol">assert</span> <span class="kontrol">not</span> df.empty, <span class="str">"Örnek veri boş"</span>
+    <span class="kontrol">assert</span> {<span class="str">"tarih"</span>, <span class="str">"tutar"</span>} &lt;= <span class="fn">set</span>(df.columns), <span class="str">"Beklenen sütun yok"</span>
+    <span class="kontrol">assert</span> df[<span class="str">"tutar"</span>].dtype.kind == <span class="str">"f"</span>, <span class="str">"tutar sayısal değil"</span>
+    df[<span class="str">"tarih"</span>] = pd.<span class="fn">to_datetime</span>(df[<span class="str">"tarih"</span>], errors=<span class="str">"raise"</span>)
+    <span class="kontrol">assert</span> df[<span class="str">"tarih"</span>].<span class="fn">is_monotonic_increasing</span>, <span class="str">"Tarihler sıralı değil"</span>
+    <span class="fn">print</span>(<span class="str">f"Satır: {</span><span class="fn">len</span>(df)<span class="str">:,} | Sütun: {df.shape[1]}"</span>)
+    <span class="fn">print</span>(df.dtypes.<span class="fn">to_string</span>())
+
+<span class="kontrol">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="fn">ortam_kontrolu</span>()</code></pre>
+</div>
+</div>
+<p>When the test passes, the output is two blocks: <code>Satır: 1.200 | Sütun: 5</code> and, below it, the type list of five columns. If an <code>AssertionError</code> is seen, the message itself states the problem: "Expected column missing" means the file schema has changed; "amount is not numeric" means the decimal separator may be a comma or the column contains currency text; "Dates are not sorted" means the data source has broken the sorting contract.</p>
+<p>Another benefit of the smoke test is that it establishes a common language within the team. The test file is the working form of the project's data contract. A newcomer runs the test before reading the code and learns what the data should look like. When the contract changes, the test is updated first, so the change is discussed at the level of expectations rather than in lines of code.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> New machine checklist</p>
+<ul>
+<li>Is the interpreter version 3.12; does <code>sys.executable</code> show the virtual environment?</li>
+<li>Are the versions in the lock file conflict-free according to <code>pip check</code>?</li>
+<li>Does the sample file load and does the schema test pass?</li>
+<li>Are date and number conversions error-free?</li>
+<li>Is the notebook kernel bound to the correct environment?</li>
+<li>Is the test added to version control and runnable with a single command?</li>
+</ul>
+</div>
+</section>
+<section id="konu-11">
+<h2>11. Notebook Hygiene and Rerunnability</h2>
+<p>The Jupyter notebook is the most productive workspace for data analysis, but the same flexibility also produces the most insidious reproducibility problems. When you run a cell and then change a cell above it, the result visible on the screen is no longer the product of the code in the file but of the state in memory. When you save and close the notebook, that state disappears; running the same file from the start produces a different number. This is the most common cause of discussions like "Last night the report said 4,126, today it says 3,980."</p>
+<p>The symptom is small but definitive: the execution counter to the left of code cells. In a healthy notebook the counters increase from top to bottom as 1, 2, 3. A sequence with gaps such as <code>[17]</code>, <code>[3]</code>, <code>[18]</code> shows that the cells were run in a random order. Delivering this notebook does not tell the reader "you can reproduce this result" but "I saw this result once." Before delivery, the first thing to do must be <em>Kernel → Restart &amp; Run All</em>.</p>
+<h3>Checking counters programmatically</h3>
+<p>Looking by hand is not enough in a project with dozens of notebooks. The <code>.ipynb</code> file is actually JSON; the execution counters of the cells can be read. The script below lists the counters in order and says whether they are increasing. Added to the continuous integration pipeline, this check prevents a notebook with out-of-order cells from entering the repository.</p>
+<div class="kod-blok" id="b02_defter_sayac_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">defter_sayac.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="kontrol">import</span> json
+<span class="kontrol">from</span> pathlib <span class="kontrol">import</span> <span class="type">Path</span>
+
+nb = json.loads(<span class="type">Path</span>(<span class="str">"analiz.ipynb"</span>).<span class="fn">read_text</span>(encoding=<span class="str">"utf-8"</span>))
+sayaclar = [
+    hucre.<span class="fn">get</span>(<span class="str">"execution_count"</span>)
+    <span class="kontrol">for</span> hucre <span class="kw">in</span> nb[<span class="str">"cells"</span>]
+    <span class="kontrol">if</span> hucre[<span class="str">"cell_type"</span>] == <span class="str">"code"</span>
+]
+<span class="fn">print</span>(<span class="str">"Yürütme sırası:"</span>, sayaclar)
+<span class="fn">print</span>(<span class="str">"Sıralı mı:"</span>, sayaclar == <span class="fn">sorted</span>(x <span class="kontrol">for</span> x <span class="kw">in</span> sayaclar <span class="kontrol">if</span> x <span class="kontrol">is not</span> <span class="kw">None</span>))</code></pre>
+</div>
+</div>
+<p>If the output is in the form <code>Yürütme sırası: [1, 2, 3, 7, 4, 5, 6]</code> and <code>Sıralı mı: False</code>, the notebook was not produced in the visible order. <code>None</code> values are cells that were never run; they are filtered out, because including them in the ordering causes a comparison error. This two-line check is the cheapest way to guarantee that every chart in the report is actually produced by the code in the file.</p>
+<h3>Automating execution</h3>
+<p>Running a notebook from the command line instead of opening and running it by hand makes both repetition and auditing easier. <code>nbconvert</code> runs the notebook from the start and writes it to a new file; if there is an error, the command returns with a non-zero code and you see the error. A conversion made without <code>--execute</code> carries only the old outputs, meaning it provides no verification.</p>
+<div class="kod-blok" id="b02_nbconvert_komutlari">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">defter_komutlari.txt</span>
+<span class="ide-dil">Kabuk</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code>jupyter nbconvert --to notebook --execute analiz.ipynb --output analiz_calisan.ipynb
+jupyter nbconvert --to html --execute analiz.ipynb --output rapor.html
+jupytext --to py:percent analiz.ipynb
+nbstripout --install
+python defter_sayac.py</code></pre>
+</div>
+</div>
+<p>The second line produces the report directly as HTML; it is ideal for sharing because the reader does not need to install Python. The third line converts the notebook into a percent-format <code>.py</code> file; this file is readable line by line in version control and can be code-reviewed. The fourth line installs a Git hook that automatically clears outputs on save, so megabytes of embedded images do not accumulate in the repository. The last line catches a notebook that remained out of order despite the cleanup.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Notebook versus script: when to use which</caption>
+<thead><tr><th>Criterion</th><th>Notebook</th><th>Script</th></tr></thead>
+<tbody>
+<tr><td>Exploration and visual inspection</td><td>Strong</td><td>Cumbersome</td></tr>
+<tr><td>Code review</td><td>Difficult (JSON diff)</td><td>Easy</td></tr>
+<tr><td>Scheduled job</td><td>Not suitable</td><td>Suitable</td></tr>
+<tr><td>Testability</td><td>Limited</td><td>High</td></tr>
+<tr><td>Reporting results</td><td>Strong</td><td>Weak</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Modifying the <code>df</code> variable in place between cells (<code>df.drop(..., inplace=True)</code>) and forgetting that this change also affects the cells above. When the same cell is run twice, the result comes out differently the second time. Rule: every cell reads its inputs explicitly and writes its output to a new variable; <code>inplace</code> is not used.</p>
+</div>
+</section>
+<section id="konu-12">
+<h2>12. Logging and Configuration Discipline</h2>
+<p>When an analysis script is run by hand once, <code>print</code> is enough. When the same script runs as an overnight scheduled job, however, <code>print</code> is not enough: the output accumulates not in a terminal but in a file or an aggregation system, and the answer to "What happened in which run?" is lost. Logging makes this question answerable by adding a timestamp, severity level, and source module to each line.</p>
+<p>Severity levels are a priority order: <code>DEBUG</code> detailed diagnostics, <code>INFO</code> normal flow, <code>WARNING</code> an unexpected but recoverable condition, <code>ERROR</code> a situation where part of the job has failed, <code>CRITICAL</code> a situation where the job has stopped completely. In production the default threshold is <code>INFO</code>; in development <code>DEBUG</code> is enabled. Reading the threshold from an environment variable instead of hard-coding it in the code makes it possible to run the same script in two modes.</p>
+<div class="kod-blok" id="b02_gunluk_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">gunluk.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">import</span> logging
+<span class="kontrol">import</span> os
+
+seviye = os.environ.<span class="fn">get</span>(<span class="str">"LOG_LEVEL"</span>, <span class="str">"INFO"</span>).<span class="fn">upper</span>()
+logging.<span class="fn">basicConfig</span>(
+    level=seviye,
+    format=<span class="str">"%(asctime)s | %(levelname)s | %(name)s | %(message)s"</span>,
+    handlers=[
+        logging.<span class="type">FileHandler</span>(<span class="str">"calisma.log"</span>, encoding=<span class="str">"utf-8"</span>),
+        logging.<span class="type">StreamHandler</span>(),
+    ],
+)
+gunluk = logging.<span class="fn">getLogger</span>(<span class="str">"veri.rapor"</span>)
+
+gunluk.<span class="fn">info</span>(<span class="str">"Rapor üretimi başladı"</span>)
+gunluk.<span class="fn">warning</span>(<span class="str">"Eksik değer oranı eşiği aştı: %.1f%%"</span>, <span class="num">12.4</span>)
+<span class="kontrol">try</span>:
+    gunluk.<span class="fn">info</span>(<span class="str">"Satır sayısı: %d"</span>, <span class="num">41208</span>)
+<span class="kontrol">except</span> <span class="type">Exception</span>:
+    gunluk.<span class="fn">exception</span>(<span class="str">"Rapor üretilemedi"</span>)</code></pre>
+</div>
+</div>
+<p>When run, three lines are written to the <code>calisma.log</code> file and the same lines also appear in the terminal. A sample line is as follows: <code>2026-11-26 02:14:07,512 | WARNING | veri.rapor |
+Eksik değer oranı eşiği aştı: 12.4%</code>. The four parts of this line are enough to diagnose a problem on their own: when, how serious, which module, and exactly what happened. The percent sign must be written as <code>%%</code>, because the log formatter treats the percent sign as a special character; writing a single <code>%</code> results in <code>ValueError</code>.</p>
+<p>The <code>gunluk.exception</code> call appends the full traceback next to the error message. It should not be confused with <code>gunluk.error</code>: the latter only writes the message and does not show where the error came from. In a job that runs at night, this file is the only source of information in the morning, so debugging without a traceback is nearly impossible.</p>
+<h3>Separating configuration from code</h3>
+<p>When file paths, database addresses, and thresholds are hard-coded, the script runs on only one machine. To run the same script in test and production environments, the values must come from outside. The simplest method is environment variables: reading with a default such as <code>os.environ.get("VERI_YOLU", "./veri")</code> allows both local execution and overriding in production.</p>
+<p>Passwords and access keys are never written into code or the repository. If a local <code>.env</code> file is used, this file is added to <code>.gitignore</code>; only a template with empty values such as <code>.env.example</code> enters the repository. In production, values are injected from a secrets management service. This separation is far cheaper than having to clean up the entire history after an accident that happened once.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — The silently idle job</p>
+<p>In a retail team, the inventory report that ran at 03:00 at night came back empty three days in a row. The script was not throwing an error, because when the source file could not be found, the <code>try/except</code> block swallowed the error and wrote an empty table.</p>
+<p>Data engineer <strong>Zeynep Arslan</strong> first added logging, then stopped swallowing the error: if the file did not exist, a record was written at <code>ERROR</code> level and the job terminated with a non-zero code. The next morning there was a single line in the log: the separator character in the file path was wrong. Three days of silence ended with a one-line record.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Pre-publication check</p>
+<ul>
+<li>Does every script write to a timestamped log file?</li>
+<li>Are error conditions not swallowed, and is the traceback recorded with <code>exception</code>?</li>
+<li>Can the severity level be set from an environment variable?</li>
+<li>Are paths and thresholds separated from the code?</li>
+<li>Are secret values absent from the repository, with <code>.env</code> ignored?</li>
+<li>Does a failed run end with a non-zero exit code?</li>
+</ul>
+</div>
+</section>
+<section id="konu-13">
+<h2>13. File Paths and Cross-Platform Compatibility</h2>
+<p>If a script works on your own machine but says "file not found" on another machine, the problem is usually in the path, not in the data. Windows uses backslashes, while Linux and macOS use forward slashes; moreover, the directory from which the script is run does not have to be the same as the directory where the script is located. A relative path such as <code>"veri/siparis.csv"</code> is resolved against the working directory; in a scheduled job this directory can be somewhere completely different. That is why paths are not joined by hand but constructed with <code>pathlib</code>.</p>
+<p>The <code>Path(__file__).resolve().parent</code> expression gives the actual location of the script, and all relative paths are derived from this root. Thus the script finds the same files no matter which directory it is called from. <code>pathlib</code> also translates the <code>/</code> operator into the correct separator for the platform; the backslash character does not appear in the code and the Windows-Linux transition stops being a problem.</p>
+<div class="kod-blok" id="b02_yol_yonetimi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yol_yonetimi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kontrol">from</span> pathlib <span class="kontrol">import</span> <span class="type">Path</span>
+<span class="kontrol">import</span> pandas <span class="kw">as</span> <span class="type">pd</span>
+
+kok = <span class="type">Path</span>(__file__).<span class="fn">resolve</span>().parent
+veri = kok / <span class="str">"veri"</span> / <span class="str">"siparisler.csv"</span>
+cikti = kok / <span class="str">"cikti"</span>
+cikti.<span class="fn">mkdir</span>(exist_ok=<span class="kw">True</span>)
+
+<span class="kontrol">if</span> <span class="kontrol">not</span> veri.<span class="fn">exists</span>():
+    <span class="kontrol">raise</span> <span class="type">FileNotFoundError</span>(<span class="str">f"Veri bulunamadı: {veri}"</span>)
+
+df = pd.<span class="fn">read_csv</span>(veri, encoding=<span class="str">"utf-8"</span>)
+df.<span class="fn">to_csv</span>(cikti / <span class="str">"ozet.csv"</span>, index=<span class="kw">False</span>, encoding=<span class="str">"utf-8-sig"</span>)
+<span class="fn">print</span>(<span class="str">f"{</span><span class="fn">len</span>(df)<span class="str">:,} satır yazıldı -&gt; {cikti / 'ozet.csv'}"</span>)</code></pre>
+</div>
+</div>
+<p>The output gives the full path and the number of lines together: <code>41.208 satır yazıldı -&gt;
+C:\proje\cikti\ozet.csv</code>. Two encoding distinctions matter here. Reading is done with <code>utf-8</code>, because the source file is in this encoding. Writing, on the other hand, is done with <code>utf-8-sig</code>; this adds a byte order mark to the beginning of the file and ensures that Excel displays Turkish characters correctly. If the same file is to be read by another Python script, reading with <code>utf-8-sig</code> is also safe, because the mark is discarded if present.</p>
+<p>Another trap is the presence of Turkish characters and spaces in file names. A path that works flawlessly locally can break on a server because of different locale settings. Preferring ASCII letters in file and folder names prevents <code>i/ı</code> and <code>ş/s</code> confusion from the start. In unavoidable cases, <code>pathlib</code> handles the path correctly, but strings are not concatenated by hand.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Changing the working directory inside the script with <code>os.chdir()</code>. This call affects the entire process; another function running in the same process resolves relative paths incorrectly. Instead, absolute paths are derived with <code>Path</code> and <code>chdir</code> is never used.</p>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Why is a virtual environment mandatory?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It prevents package version conflicts between projects. Updating one project does not break another; each project has its own set of dependencies.</p>
+</details></div></div>
+<div class="soru"><p>2. How are dependencies pinned?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Exact versions are written with pip freeze &gt; requirements.txt. The environment folder (.venv) is not added to version control; the requirements file is added.</p>
+</details></div></div>
+<div class="soru"><p>3. When is a notebook used and when is a script used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A notebook for exploration and presentation; a script for production, automation, and testing. Notebooks carry the risk of hidden state; they must be run from the start before delivery.</p>
+</details></div></div>
+<div class="soru"><p>4. Which checks are performed on the initial load?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Size (shape), types (dtypes), missing rate, number of full duplicates, and summary statistics. The row count is compared with the source expectation.</p>
+</details></div></div>
+<div class="soru"><p>5. Why is raw data untouchable?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> If a mistake is made during cleaning, a way back is needed. If the raw file is not modified, you can always start over; cleaning is written to a separate file.</p>
+</details></div></div>
+<div class="soru"><p>6. Why is analysis code kept under version control?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It answers the question "Why did this number change?", ensures reproducibility, and prevents loss of knowledge when the team changes.</p>
+</details></div></div>
+<div class="soru"><p>7. What is the Python Ecosystem?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The packages needed for data science fall into a few families: numerical computing, tabular data, visualization, and modeling.</p>
+</details></div></div>
+<div class="soru"><p>8. Why is a Virtual Environment important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Each project must have its own set of packages.</p>
+</details></div></div>
+<div class="soru"><p>9. When are Notebooks and Scripts used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A notebook is suitable for exploration, and a script for production.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be noted about the Initial Load and Checks?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Every work session begins with getting to know the data. Knowing what is there in the first five minutes saves the hours that follow. [8] tanima.py Python 1 2 3 4 5 6 7 df = pd . read_csv ( "veri.csv" ) print (df.shape) # how many.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Data Science</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. What Is Data Science?</a></li><li><a href="bolum_01.html#konu-2">2. Three Disciplines</a></li><li><a href="bolum_01.html#konu-3">3. Roles and Responsibilities</a></li><li><a href="bolum_01.html#konu-4">4. Way of Working</a></li><li><a href="bolum_01.html#konu-5">5. Tool Selection</a></li><li><a href="bolum_01.html#konu-6">6. Initial Analysis</a></li><li><a href="bolum_01.html#konu-7">7. Making the Question Measurable: The Analysis Brief</a></li><li><a href="bolum_01.html#konu-8">8. Data Types and Measurement Scales</a></li><li><a href="bolum_01.html#konu-9">9. Ethics, Privacy, and Personal Data</a></li><li><a href="bolum_01.html#konu-10">10. Analytical Question Types and Maturity Levels</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">The Python Environment and Tools</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. The Python Ecosystem</a></li><li><a href="bolum_02.html#konu-2">2. Virtual Environment</a></li><li><a href="bolum_02.html#konu-3">3. Notebook and Script</a></li><li><a href="bolum_02.html#konu-4">4. First Install and Check</a></li><li><a href="bolum_02.html#konu-5">5. Project Layout</a></li><li><a href="bolum_02.html#konu-6">6. Version Control</a></li><li><a href="bolum_02.html#konu-7">7. Version Pinning and Reproducible Environment</a></li><li><a href="bolum_02.html#konu-8">8. Debugging and Performance Measurement</a></li><li><a href="bolum_02.html#konu-9">9. Problems Encountered in Package Installation</a></li><li><a href="bolum_02.html#konu-10">10. Environment Health Check and Smoke Test</a></li><li><a href="bolum_02.html#konu-11">11. Notebook Hygiene and Rerunnability</a></li><li><a href="bolum_02.html#konu-12">12. Logging and Configuration Discipline</a></li><li><a href="bolum_02.html#konu-13">13. File Paths and Cross-Platform Compatibility</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Numerical Data with NumPy</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. ndarray</a></li><li><a href="#" data-kilit="1">2. Vectorized Operations and Broadcasting</a></li><li><a href="#" data-kilit="1">3. Slicing and Masking</a></li><li><a href="#" data-kilit="1">4. Reshaping</a></li><li><a href="#" data-kilit="1">5. Randomness and Seed</a></li><li><a href="#" data-kilit="1">6. Computation with NumPy</a></li><li><a href="#" data-kilit="1">7. dtype, Memory, and Overflow</a></li><li><a href="#" data-kilit="1">8. View and Copy: Memory Sharing</a></li><li><a href="#" data-kilit="1">9. Axis Logic and keepdims</a></li><li><a href="#" data-kilit="1">10. Working with NaN and Missing Values</a></li><li><a href="#" data-kilit="1">11. Linear Algebra: Least Squares</a></li><li><a href="#" data-kilit="1">12. The Modern Random Number Generator</a></li><li><a href="#" data-kilit="1">13. Conditional Selection and Vectorization</a></li><li><a href="#" data-kilit="1">14. Memory Mapping and Structured Arrays</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">pandas: DataFrame</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. DataFrame Structure</a></li><li><a href="#" data-kilit="1">2. Selection: loc and iloc</a></li><li><a href="#" data-kilit="1">3. New Columns and Transformation</a></li><li><a href="#" data-kilit="1">4. Filtering and Sorting</a></li><li><a href="#" data-kilit="1">5. Group Counts and Uniqueness</a></li><li><a href="#" data-kilit="1">6. Index Management</a></li><li><a href="#" data-kilit="1">7. Index Alignment and Its Side Effects</a></li><li><a href="#" data-kilit="1">8. map, apply, and Vectorized Operations</a></li><li><a href="#" data-kilit="1">9. Chained Indexing and the Copy Warning</a></li><li><a href="#" data-kilit="1">10. Memory and Speed with Categorical Columns</a></li><li><a href="#" data-kilit="1">11. The Trap of Summary Statistics</a></li><li><a href="#" data-kilit="1">12. Column Names and Schema Management</a></li><li><a href="#" data-kilit="1">13. Row-Wise Iteration and the iterrows Trap</a></li><li><a href="#" data-kilit="1">14. Alignment When Assigning a New Column</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Reading and Writing Data</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. File Formats</a></li><li><a href="#" data-kilit="1">2. Reading Parameters</a></li><li><a href="#" data-kilit="1">3. Writing and Provenance</a></li><li><a href="#" data-kilit="1">4. Large File Strategies</a></li><li><a href="#" data-kilit="1">5. Reading from a Database</a></li><li><a href="#" data-kilit="1">6. Data Contract</a></li><li><a href="#" data-kilit="1">7. All read_csv Parameters</a></li><li><a href="#" data-kilit="1">8. Reading in Chunks with chunksize</a></li><li><a href="#" data-kilit="1">9. Excel Files and Multi-Sheet Work</a></li><li><a href="#" data-kilit="1">10. JSON and Nested Data</a></li><li><a href="#" data-kilit="1">11. Parquet and Columnar Reading</a></li><li><a href="#" data-kilit="1">12. Encoding Issues and Mojibake</a></li><li><a href="#" data-kilit="1">13. Verifying the Data Contract in Code</a></li><li><a href="#" data-kilit="1">14. Write Options and Sharing Format</a></li><li><a href="#" data-kilit="1">15. Reading from a Database in Pages</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Cleaning</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Cleaning Cycle</a></li><li><a href="#" data-kilit="1">2. Text Cleaning</a></li><li><a href="#" data-kilit="1">3. Duplicates and Type Conversion</a></li><li><a href="#" data-kilit="1">4. Range and Consistency Checks</a></li><li><a href="#" data-kilit="1">5. Transformation Log</a></li><li><a href="#" data-kilit="1">6. Testing the Cleaning</a></li><li><a href="#" data-kilit="1">7. Text Normalization and the Turkish Letter Trap</a></li><li><a href="#" data-kilit="1">8. Finding Duplicates and Making a Decision</a></li><li><a href="#" data-kilit="1">9. Silent Losses in Type Conversion</a></li><li><a href="#" data-kilit="1">10. Merging Categorical Values</a></li><li><a href="#" data-kilit="1">11. Range and Business Rule Checks</a></li><li><a href="#" data-kilit="1">12. Cleaning Log and Change Trail</a></li><li><a href="#" data-kilit="1">13. Testing Cleaning with Dirty Data</a></li><li><a href="#" data-kilit="1">14. Placeholder Values and Hidden Missingness</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Missing and Outlier Values</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Missing Data Pattern</a></li><li><a href="#" data-kilit="1">2. Imputation Methods</a></li><li><a href="#" data-kilit="1">3. Deletion Decision</a></li><li><a href="#" data-kilit="1">4. Outlier Detection</a></li><li><a href="#" data-kilit="1">5. What to Do with an Outlier?</a></li><li><a href="#" data-kilit="1">6. Missing and Outlier Report</a></li><li><a href="#" data-kilit="1">7. Missingness Mechanisms: MCAR, MAR, MNAR</a></li><li><a href="#" data-kilit="1">8. Visualizing the Missingness Pattern</a></li><li><a href="#" data-kilit="1">9. Group-Based and Time-Aware Imputation</a></li><li><a href="#" data-kilit="1">10. Outlier Detection: IQR, z-Score, and MAD</a></li><li><a href="#" data-kilit="1">11. What to Do with an Outlier?</a></li><li><a href="#" data-kilit="1">12. Leakage in Modelling with Missing Data</a></li><li><a href="#" data-kilit="1">13. Turning the Missingness Indicator into a Feature</a></li><li><a href="#" data-kilit="1">14. Outlier Report and Sensitivity Analysis</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Grouping and Summarizing</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. groupby Logic</a></li><li><a href="#" data-kilit="1">2. Aggregation Functions</a></li><li><a href="#" data-kilit="1">3. Pivot Table</a></li><li><a href="#" data-kilit="1">4. Transformation: transform</a></li><li><a href="#" data-kilit="1">5. Percentage Share</a></li><li><a href="#" data-kilit="1">6. Pitfalls in Grouping</a></li><li><a href="#" data-kilit="1">7. How groupby Works Inside: Split, Apply, Combine</a></li><li><a href="#" data-kilit="1">8. Named Aggregation with agg</a></li><li><a href="#" data-kilit="1">9. Shape Differences Between agg, transform, and apply</a></li><li><a href="#" data-kilit="1">10. Group-Level Filtering with filter</a></li><li><a href="#" data-kilit="1">11. pivot_table in Depth</a></li><li><a href="#" data-kilit="1">12. crosstab and Proportion Tables</a></li><li><a href="#" data-kilit="1">13. Percentage Share and Denominator Choice</a></li><li><a href="#" data-kilit="1">14. Performance and Memory in Grouping</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Merging and Reshaping</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Merge Types</a></li><li><a href="#" data-kilit="1">2. Long and Wide Format</a></li><li><a href="#" data-kilit="1">3. Concat</a></li><li><a href="#" data-kilit="1">4. Key Issues</a></li><li><a href="#" data-kilit="1">5. Checklist</a></li><li><a href="#" data-kilit="1">6. Relationship Model</a></li><li><a href="#" data-kilit="1">7. merge Types and indicator</a></li><li><a href="#" data-kilit="1">8. The Many-to-Many Join Trap</a></li><li><a href="#" data-kilit="1">9. The Difference Between join, merge, and concat</a></li><li><a href="#" data-kilit="1">10. MultiIndex: Setup and Level Selection</a></li><li><a href="#" data-kilit="1">11. stack and unstack: Between Index and Columns</a></li><li><a href="#" data-kilit="1">12. Turning a Wide Table into Long Format with melt</a></li><li><a href="#" data-kilit="1">13. concat: Axis, keys, and Schema Compatibility</a></li><li><a href="#" data-kilit="1">14. Post-Merge Validation</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Time Series</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Time Series Preparation</a></li><li><a href="#" data-kilit="1">2. Resampling</a></li><li><a href="#" data-kilit="1">3. Rolling Window</a></li><li><a href="#" data-kilit="1">4. Seasonality and Trend</a></li><li><a href="#" data-kilit="1">5. Gaps and Missing Periods</a></li><li><a href="#" data-kilit="1">6. Time Series Check</a></li><li><a href="#" data-kilit="1">7. DatetimeIndex, Frequency, and Time Zone</a></li><li><a href="#" data-kilit="1">8. resample Rules: label, closed, and agg</a></li><li><a href="#" data-kilit="1">9. Rolling Window, Expanding Window, and EWMA</a></li><li><a href="#" data-kilit="1">10. shift, diff, and pct_change: Lagged Features</a></li><li><a href="#" data-kilit="1">11. Seasonality and Trend Decomposition</a></li><li><a href="#" data-kilit="1">12. Business Day Calendar and Holiday Effect</a></li><li><a href="#" data-kilit="1">13. Gaps, Blanks, and asfreq</a></li><li><a href="#" data-kilit="1">14. Train/Test Split in Time Series</a></li><li><a href="#" data-kilit="1">15. Multi-Series Analysis and Indexing</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Exploratory Data Analysis</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Exploratory Analysis</a></li><li><a href="#" data-kilit="1">2. Single Variable</a></li><li><a href="#" data-kilit="1">3. Two Variables</a></li><li><a href="#" data-kilit="1">4. Target Variable</a></li><li><a href="#" data-kilit="1">5. Quality Signals</a></li><li><a href="#" data-kilit="1">6. From Exploration to Report</a></li><li><a href="#" data-kilit="1">7. Exploratory Analysis Plan</a></li><li><a href="#" data-kilit="1">8. Single Variable: Histogram, Box, and Bin Selection</a></li><li><a href="#" data-kilit="1">9. Two Variables: Scatter, Density, and Correlation</a></li><li><a href="#" data-kilit="1">10. Target Variable and Class Balance</a></li><li><a href="#" data-kilit="1">11. Quality Signals: Constant Column and Suspicion of Leakage</a></li><li><a href="#" data-kilit="1">12. Segmentation and Comparative Summary</a></li><li><a href="#" data-kilit="1">13. From Observation to Hypothesis: Connecting EDA to Testing</a></li><li><a href="#" data-kilit="1">14. Structure of the EDA Report</a></li><li><a href="#" data-kilit="1">15. EDA Pitfalls: Simpson's Paradox and Multiple Comparisons</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Visualization with Matplotlib</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Figure and Axes</a></li><li><a href="#" data-kilit="1">2. Choosing a Chart Type</a></li><li><a href="#" data-kilit="1">3. Readability</a></li><li><a href="#" data-kilit="1">4. Turkish and Formatting</a></li><li><a href="#" data-kilit="1">5. Saving and Sharing</a></li><li><a href="#" data-kilit="1">6. Subplot Layout</a></li><li><a href="#" data-kilit="1">7. Color Choice and Accessibility</a></li><li><a href="#" data-kilit="1">8. Axis Scales and the Dual-Axis Trap</a></li><li><a href="#" data-kilit="1">9. Title, Label, and Direct Annotation</a></li><li><a href="#" data-kilit="1">10. Time Series Chart and Date Formatting</a></li><li><a href="#" data-kilit="1">11. Distribution Comparison: Box, Violin, and Strip</a></li><li><a href="#" data-kilit="1">12. Multivariate Charts: Color and Size</a></li><li><a href="#" data-kilit="1">13. Small Multiples and Subplot Layout</a></li><li><a href="#" data-kilit="1">14. Saving: Resolution, Format, and Clipping</a></li><li><a href="#" data-kilit="1">15. Chart Type Selection and Publication Check</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Visualization with Seaborn</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Seaborn?</a></li><li><a href="#" data-kilit="1">2. Distribution Charts</a></li><li><a href="#" data-kilit="1">3. Relationships and Facets</a></li><li><a href="#" data-kilit="1">4. Heat Map</a></li><li><a href="#" data-kilit="1">5. Using Color</a></li><li><a href="#" data-kilit="1">6. Style and Theme</a></li><li><a href="#" data-kilit="1">7. Figure-Level and Axes-Level Functions</a></li><li><a href="#" data-kilit="1">8. hue, size, and style: Multiple Encoding</a></li><li><a href="#" data-kilit="1">9. catplot Types and the Right Choice</a></li><li><a href="#" data-kilit="1">10. Heat Map: Correlation and Clustered Layout</a></li><li><a href="#" data-kilit="1">11. Color Palettes and Accessible Choice</a></li><li><a href="#" data-kilit="1">12. FacetGrid and Paneled Comparison</a></li><li><a href="#" data-kilit="1">13. Using Seaborn and Matplotlib Together</a></li><li><a href="#" data-kilit="1">14. Statistical Charts: regplot and Confidence Band</a></li><li><a href="#" data-kilit="1">15. Seaborn Pitfalls and Publication Check</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Statistical Foundations</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Central Tendency</a></li><li><a href="#" data-kilit="1">2. Measures of Spread</a></li><li><a href="#" data-kilit="1">3. Sample and Population</a></li><li><a href="#" data-kilit="1">4. Confidence Interval</a></li><li><a href="#" data-kilit="1">5. Distribution Shape</a></li><li><a href="#" data-kilit="1">6. Summary Table</a></li><li><a href="#" data-kilit="1">7. Sampling Distribution and Standard Error</a></li><li><a href="#" data-kilit="1">8. Confidence Interval with Bootstrap</a></li><li><a href="#" data-kilit="1">9. Mean, Median, and Trimmed Mean</a></li><li><a href="#" data-kilit="1">10. Measures of Spread and Unit Sensitivity</a></li><li><a href="#" data-kilit="1">11. Skewness, Kurtosis, and Normality</a></li><li><a href="#" data-kilit="1">12. Uncertainty of Correlation</a></li><li><a href="#" data-kilit="1">13. Effect Size: Cohen d and Practical Meaning</a></li><li><a href="#" data-kilit="1">14. Sample Size and Power Intuition</a></li><li><a href="#" data-kilit="1">15. Statistical Summary Table and Reporting</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Probability and Distributions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Probability Rules</a></li><li><a href="#" data-kilit="1">2. Distribution Families</a></li><li><a href="#" data-kilit="1">3. Central Limit Theorem</a></li><li><a href="#" data-kilit="1">4. Sampling Methods</a></li><li><a href="#" data-kilit="1">5. Simulation</a></li><li><a href="#" data-kilit="1">6. Communicating Uncertainty</a></li><li><a href="#" data-kilit="1">7. Conditional Probability and Bayesian Logic</a></li><li><a href="#" data-kilit="1">8. Independence, Combinations, and Permutations</a></li><li><a href="#" data-kilit="1">9. Binomial and Poisson Distributions</a></li><li><a href="#" data-kilit="1">10. Normal Distribution and z Transformation</a></li><li><a href="#" data-kilit="1">11. Lognormal and Exponential Distribution</a></li><li><a href="#" data-kilit="1">12. Central Limit Theorem</a></li><li><a href="#" data-kilit="1">13. Risk Simulation with Monte Carlo</a></li><li><a href="#" data-kilit="1">14. Sampling Bias and Survival</a></li><li><a href="#" data-kilit="1">15. Communicating Uncertainty: Probability, Ratio, and Percentage</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hypothesis Tests</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Logic of Hypothesis Testing</a></li><li><a href="#" data-kilit="1">2. Test Selection</a></li><li><a href="#" data-kilit="1">3. Type I and Type II Error</a></li><li><a href="#" data-kilit="1">4. Effect Size</a></li><li><a href="#" data-kilit="1">5. Multiple Comparisons</a></li><li><a href="#" data-kilit="1">6. Test Report</a></li><li><a href="#" data-kilit="1">7. What the p-Value Is Not</a></li><li><a href="#" data-kilit="1">8. One-Sample and Paired Tests</a></li><li><a href="#" data-kilit="1">9. Two-Proportion Test and A/B Comparison</a></li><li><a href="#" data-kilit="1">10. ANOVA: Comparing More Than Two Groups</a></li><li><a href="#" data-kilit="1">11. Chi-Square Test of Independence</a></li><li><a href="#" data-kilit="1">12. Nonparametric Tests</a></li><li><a href="#" data-kilit="1">13. Assumption Checks and What to Do When Violated</a></li><li><a href="#" data-kilit="1">14. Multiple Comparison Correction</a></li><li><a href="#" data-kilit="1">15. Test Report and Decision Framework</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Correlation and Regression</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Correlation</a></li><li><a href="#" data-kilit="1">2. Simple Regression</a></li><li><a href="#" data-kilit="1">3. Residual Analysis</a></li><li><a href="#" data-kilit="1">4. Multicollinearity</a></li><li><a href="#" data-kilit="1">5. Model Comparison</a></li><li><a href="#" data-kilit="1">6. Interpretability</a></li><li><a href="#" data-kilit="1">7. Regression Assumptions and Checks</a></li><li><a href="#" data-kilit="1">8. Interpreting Coefficients and Unit Change</a></li><li><a href="#" data-kilit="1">9. R², Adjusted R², and Model Comparison</a></li><li><a href="#" data-kilit="1">10. Residual Analysis: A Chart Looking for Structure</a></li><li><a href="#" data-kilit="1">11. Multicollinearity and VIF</a></li><li><a href="#" data-kilit="1">12. Interaction Terms and Dummy Variables</a></li><li><a href="#" data-kilit="1">13. Logistic Regression and Odds Interpretation</a></li><li><a href="#" data-kilit="1">14. Regularization: Ridge and Lasso Intuition</a></li><li><a href="#" data-kilit="1">15. Regression Report and Interpretation Check</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Feature Engineering</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Feature Engineering</a></li><li><a href="#" data-kilit="1">2. Derivation Examples</a></li><li><a href="#" data-kilit="1">3. Categorical Encoding</a></li><li><a href="#" data-kilit="1">4. Scaling</a></li><li><a href="#" data-kilit="1">5. Feature Selection</a></li><li><a href="#" data-kilit="1">6. Feature Store</a></li><li><a href="#" data-kilit="1">7. Leakage Examples</a></li><li><a href="#" data-kilit="1">8. Deriving Features from Date and Time</a></li><li><a href="#" data-kilit="1">9. Text Features: TF-IDF Intuition</a></li><li><a href="#" data-kilit="1">10. Numerical Transformations: Log, Box-Cox, and Binning</a></li><li><a href="#" data-kilit="1">11. Ratio and Interaction Features</a></li><li><a href="#" data-kilit="1">12. Target Encoding and Leakage Risk</a></li><li><a href="#" data-kilit="1">13. High Cardinality: Frequency and Hybrid Encoding</a></li><li><a href="#" data-kilit="1">14. Feature Selection and Permutation Importance</a></li><li><a href="#" data-kilit="1">15. End-to-End Preprocessing with ColumnTransformer</a></li><li><a href="#" data-kilit="1">16. Training-Serving Consistency and Feature Store</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">From Analysis to Report and Automation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. From Analysis to Product</a></li><li><a href="#" data-kilit="1">2. Report Structure</a></li><li><a href="#" data-kilit="1">3. Automation</a></li><li><a href="#" data-kilit="1">4. Chart Generation</a></li><li><a href="#" data-kilit="1">5. Sharing and Access</a></li><li><a href="#" data-kilit="1">6. Quality Control</a></li><li><a href="#" data-kilit="1">7. Target Audience and Executive Summary</a></li><li><a href="#" data-kilit="1">8. From Notebook to Report: nbconvert and papermill</a></li><li><a href="#" data-kilit="1">9. Scheduled Jobs and Error Notification</a></li><li><a href="#" data-kilit="1">10. Templating Chart Generation</a></li><li><a href="#" data-kilit="1">11. Quality Gates: Before the Report Is Published</a></li><li><a href="#" data-kilit="1">12. Distribution Channels and Access</a></li><li><a href="#" data-kilit="1">13. Versioning and Report Archive</a></li><li><a href="#" data-kilit="1">14. Reproducibility Record</a></li><li><a href="#" data-kilit="1">15. Pre-Delivery Report Review</a></li><li><a href="#" data-kilit="1">16. Resilience in Automation: Rerunnable and Safe</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">End-to-End Project</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Project Question</a></li><li><a href="#" data-kilit="1">2. Layers</a></li><li><a href="#" data-kilit="1">3. Step-by-Step Analysis</a></li><li><a href="#" data-kilit="1">4. Findings</a></li><li><a href="#" data-kilit="1">5. Limits and Uncertainty</a></li><li><a href="#" data-kilit="1">6. Delivery</a></li><li><a href="#" data-kilit="1">7. Data Collection and Source Inventory</a></li><li><a href="#" data-kilit="1">8. Data Contract and Quality Report</a></li><li><a href="#" data-kilit="1">9. Exploration: Target, Segment, and Time</a></li><li><a href="#" data-kilit="1">10. Feature Preparation and Leakage Control</a></li><li><a href="#" data-kilit="1">11. Baseline Model</a></li><li><a href="#" data-kilit="1">12. Model Comparison and Cross-Validation</a></li><li><a href="#" data-kilit="1">13. Threshold Selection and Business Cost</a></li><li><a href="#" data-kilit="1">14. Writing Findings: Evidence, Interpretation, Recommendation</a></li><li><a href="#" data-kilit="1">15. Sensitivity and Uncertainty Analysis</a></li><li><a href="#" data-kilit="1">16. Delivery Package and Folder Layout</a></li><li><a href="#" data-kilit="1">17. Presentation and Q&amp;A Preparation</a></li><li><a href="#" data-kilit="1">18. Production Transition Checklist</a></li><li><a href="#" data-kilit="1">19. Measuring Business Impact Retrospectively</a></li><li><a href="#" data-kilit="1">20. Project Closure and Knowledge Transfer</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Python for Data Science</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

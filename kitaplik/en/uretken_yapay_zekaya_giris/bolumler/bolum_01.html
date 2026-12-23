@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="uretken_yapay_zekaya_giris" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 1 — Introduction to Generative AI: Concept and Position | Introduction to Generative AI</title>
+<meta content="Explains with examples what it means for a model to generate new content from the probabilistic patterns of the data it was trained on, where this approach differs from classical machine learning, and which layers it must be considered alongside in a production environment." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../uretken_yapay_zekaya_giris/indir/uretken_yapay_zekaya_giris_en.epub" data-pdf="../../../uretken_yapay_zekaya_giris/indir/uretken_yapay_zekaya_giris_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Introduction to Generative AI</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 1</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 1 / 20</p>
+<h1>Introduction to Generative AI: Concept and Position</h1>
+<p class="bolum-baslik__ozet">Explains with examples what it means for a model to generate new content from the probabilistic patterns of the data it was trained on, where this approach differs from classical machine learning, and which layers it must be considered alongside in a production environment.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Defines in their own words the fundamental difference that sets generative AI apart from discriminative models,</li>
+<li>Explains through probabilistic sampling why a model's output is not the same every time,</li>
+<li>Lists the roles of the data, model, alignment, inference and evaluation layers in a system,</li>
+<li>Shows with examples why limitations such as hallucination, the cutoff date and the context limit arise,</li>
+<li>Carries out a preliminary assessment of whether a business need is suitable for generative AI,</li>
+<li>Matches the book's three-ring progression with the question each subsequent chapter answers,</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. What Generative AI Is and Is Not</h2>
+<p>Imagine arriving at work one morning to find two different reports on your desk. The first looks at last month's sales figures and predicts which customer segment is likely to use a discount coupon this month. The second, using the same figures, writes a persuasive three-paragraph campaign announcement addressed to the marketing team. Both are the output of a model that has learned from data; however, while the first model classifies an existing label, the second creates from scratch a text that has never been written before. Generative AI is precisely the general name for the approaches that center on this second kind of output, that is, the sampling of new content. Put briefly, generative AI is the family of models that approximately learn the distribution of the examples they see during training and, at inference time, sample new text, images, audio, video or code from that distribution; every word of this definition carries within it distinctions we are about to unpack. <a class="footnote-ref" href="../dipnotlar.html#dn-01" id="ref-dn-01">[01]</a></p>
+<p>To make this definition more concrete, we can liken the model's work to a jazz musician's improvisation. Before taking the stage, the musician has accumulated thousands of hours of listening and practice; they intuitively know which chord sounds pleasing after which degree, how a phrase can hang suspended and then resolve. On stage they do not copy notes; in their own idiom they choose, in the moment, one among the possible continuations. The audience hears a different improvisation each evening; yet this improvisation is not random, it depends on the harmonic rules and style the musician has learned. A language model, too, when it receives a prompt, draws on the statistical texture of the billions of sentences it saw in training to choose the next word, and then the next. The resulting text is original; but originality does not mean independence from the source. The model brings together a weighted mixture of the patterns in the training data in a new sequence.</p>
+<p>At this point we should also clarify what generative AI is not. First, the model is not a database. It does not pull rows from a table where a particular sentence is stored; it computes from a numerical matrix called its weights. Second, the model is not a search engine. When answering a question it does not connect to the internet and scan documents; it has the linguistic and factual patterns left over from its training. Third, the model is not a deterministic calculator. When you send the same prompt twice, there is no guarantee you will get the same answer word for word, because during output generation the model samples over probabilities. Fourth, the model has no intention, belief or experience of the world. The chatbot saying "I understand" does not mean it understands what you feel; it means that in the training data, contexts where this expression frequently appears have an appropriate response pattern.</p>
+<p>Let us see these distinctions in an example. Suppose a café owner has two years of order records. You could ask a classical classification model, "Will a customer who comes in the evening after the market, buys more than three items and whose last visit was more than two weeks ago come back tomorrow?" The model says yes or no and gives you a probability value. When the same owner asks a generative model, "I have this campaign: a second coffee is thirty percent off on weekdays between 15.00 and 16.00. Could you write it as an Instagram post in a friendly tone?" the model produces a post text. In the first case the output is a decision, in the second a creation. Of course the two models can work side by side in the same business and even feed into each other; the order-prediction model tells you whom to target, and the generative model writes the message aimed at that target.</p>
+<p>The appeal of generative AI comes from its ability to approach productive activities once thought to be exclusively human. Writing code, drafting ideas, translating between languages, summarizing a document, extracting decisions from a meeting recording, designing a simple interface or turning a voice-over script into audio can now be tried within seconds. Yet this ease comes with an impression of correctness. Chatbots have seen fluent, self-confident phrasing intensively during training; therefore a model that has not been specifically steered to use expressions like "I think" or "I am not sure" can present fabricated information with great confidence. The main purpose of this book is to teach this dual nature together: impressive capability alongside systematic limitations.</p>
+<p>The table below summarizes the difference between discriminative and generative models with examples from everyday business contexts. As you examine the table, keep this question in mind: Is the problem I want to solve one of marking one among existing options, or one of producing a piece of content that did not exist before?</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Comparison of discriminative and generative models</caption>
+<thead>
+<tr><th>Criterion</th><th>Discriminative model</th><th>Generative model</th></tr>
+</thead>
+<tbody>
+<tr><td>Learned quantity</td><td>The relationship between input and label, that is, conditional probability</td><td>The joint distribution of the inputs themselves, that is, what the content looks like</td></tr>
+<tr><td>Typical question</td><td>Is this invoice fake?</td><td>Could you turn this invoice into an objection petition?</td></tr>
+<tr><td>Output type</td><td>A class label, a number or a probability</td><td>A text, image, audio recording, code file or structured data</td></tr>
+<tr><td>Evaluation</td><td>Accuracy, precision, recall, area under the curve</td><td>Human preference, task-specific rubric, automated similarity metrics, factual verification</td></tr>
+<tr><td>Typical error</td><td>Misclassification, high confidence in the wrong class</td><td>Fabricated information, disregarding instructions, inconsistency, going beyond the source</td></tr>
+<tr><td>Workload</td><td>Collecting labeled data and feature engineering</td><td>Large-scale raw data, computation and alignment, prompt design</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p>A model being generative does not mean it is smarter; it only says that the type of its output is different. A well-calibrated model that predicts customer churn can be far more valuable to a business than a chatbot. Model selection is made according to the shape of the problem, not fashion.</p>
+</div>
+</section>
+<section id="konu-2">
+<h2>2. From Discriminative Models to Generative Models</h2>
+<p>In classical machine learning training, students are usually introduced with this sentence: The model learns to predict the target label from the input features. Think of an email spam filter. The input consists of features such as the presence of words in the email, the sender's history and the number of links. The target is the label "spam" or "normal". The model draws a decision boundary in the training data between the features of messages marked as spam and those of normal messages. What it learns while drawing this boundary is the probability of the input given the label, or the probability of the label given the input. In statistical language this is conditional probability and is written as P(label | input).</p>
+<p>A generative model, by contrast, tries to learn how the inputs themselves are distributed, that is, the value of P(input), or the way a segment depends on the segments preceding it. For a language model this becomes P(next token | previous tokens). This distinction may sound abstract; so let us make it concrete with a numerical example. Suppose we have a small vocabulary consisting of only four words and the model is predicting which word will come after the expression "The weather today is very". Suppose that in the training texts, wherever this expression occurred, the model learned a distribution like this: 42 percent for "nice", 23 percent for "hot", 16 percent for "cold", 13 percent for "windy", and the remaining 6 percent spread over other words.</p>
+<p>At this point two different behaviors are possible. A system that always chooses the highest-probability word says "The weather today is very nice" every time; this is called greedy decoding and, though it looks reliable, it becomes monotonous over time. A system that samples randomly according to the probabilities says "nice" most of the time but sometimes says "cold" or "windy". This sampling mechanism is precisely what lies behind chatbots giving different answers to the same question. The model does not recall the "correct" answer from somewhere; at each step it draws one from the distribution of possible continuations, and this draw changes the course of the entire sentence. Because the chosen word forms the condition for the next step; when "cold" is chosen, a continuation that talks about taking your coat becomes far more likely.</p>
+<p>The historical antecedents of this mechanism had been studied for decades in the field called language modeling. The first generation of chatbots were programs like ELIZA, developed in the 1960s, and they worked with hand-written rules and pattern matching. When the user said "my mother doesn't understand me", the program would route to a ready-made pattern such as "Would you like to tell me more about your family?" This approach quickly created an impressive illusion, but it collapsed when the topic changed or the sentence was constructed in an unexpected way. The next generation moved to statistical language models in the 1990s. These models were n-gram tables that predicted the next word by looking at the two or three words before it. Transition counts were extracted from large texts, and smoothing methods were applied for unseen sequences.</p>
+<p>N-gram models showed the power of the probabilistic approach but had an important weakness: because they could only look at the last few words, they could not follow long-range meaning. In a sentence beginning "Ali went to the hospital yesterday because...", looking only at the last two words is insufficient to predict why Ali went to the hospital. Moreover, as the vocabulary grew, the number of unseen combinations exploded. These two problems, remembering long context and sparsity, led to the birth of the modern approach. In 2014 two separate ideas took the stage: Generative Adversarial Networks tried to produce realistic images by pitting a generator against a discriminator; Variational Autoencoders, meanwhile, learned to map data into a compressed latent space and to generate back from it.</p>
+<p>The most decisive of these developments was the Transformer architecture proposed in 2017. This architecture, able to look at each word's relationship to the other words in a sentence by weighting them, offered a practical way to process long context and lent itself to large-scale parallel training. This architecture, whose details we will explore in the next chapter, paved the way for turning language models from tools that could only complete sentences into assistants that can follow instructions. In the visual domain, another approach came to the fore, called diffusion models: these models start from random noise and create an image by reducing the noise step by step, and they form the basis of most of today's image generators.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Two different models, one question</p>
+<p>The customer service manager of a mid-sized furniture company is looking for an answer to the question "Which of our customers tend to open assembly requests?" The data team trains a classification model on past orders and support requests. The model estimates the probability of a request arriving within 72 hours of delivery on a scale from 0 to 100 percent and recommends sending an assembly guide to high-probability customers. When the same manager turns to a generative model this time with "Could you prepare the email to be written to customers for a new assembly service announcement in three different tones?", the model produces three drafts: formal, friendly and short. The first model says which customer to focus on, the second writes what to say to that customer. When the two are used together, the business process is completed end to end; neither replaces the other.</p>
+</div>
+<p>The lesson to draw from this example is this: Generative models are designed not to make decisions but to create or transform content. Using the output of a generative model directly as a decision rule, for example inferring a customer's credit score from a paragraph the model wrote, is objectionable both statistically and legally. Instead, the generative model should be positioned as a draft producer, a transformer or a brainstorming partner; and the final decision should be tied to a rule, a measurement or human approval. The boundary between discriminative and generative models is not the boundary of a fashion but of an engineering choice.</p>
+</section>
+<section id="konu-3">
+<h2>3. A Brief History: From Idea to Product</h2>
+<p>Generative AI is not an invention that appeared all of a sudden. To interpret the behavior of today's systems correctly, one must know which stops the idea passed through and what each stop solved. Read this history not as a memorized chronology but as the answer to the question "Which problem was overcome with which tool?" Because most of the difficulties we experience today amount to problems solved in the past re-emerging at a new scale.</p>
+<h3>From Pen and Paper to Statistics</h3>
+<p>The best-known starting point of the idea of artificial intelligence is Alan Turing's 1950 paper, in which he discussed whether machines can think through a game. Rather than trying to define the concept of "thinking", Turing proposed as a criterion the situation in which an interrogator cannot tell, through a written conversation, whether the entity on the other side is a human or a machine. This approach points to a trap still felt today when evaluating chatbots: speaking fluently and convincingly may not mean truly understanding. Among the first chat programs, ELIZA became famous for anecdotes in which its reflection techniques, developed in 1966, made users feel misunderstood or genuinely listened to. These experiments showed that wherever rules remain limited, people tend to attribute intention to the model.</p>
+<p>From the late 1980s onward, researchers turned to extracting statistics from data instead of writing rules by hand. In fields such as speech recognition and machine translation, hidden Markov models and later neural networks were used. The most important lesson of this period was this: the regularity of language can be captured not by rules but by probabilistic regularity in large amounts of text. In the 2000s statistical machine translation produced translations using phrase correspondence tables; the outputs were far from fluent, but the scalability of the approach had been seen. In 2012, a convolutional neural network markedly lowering the error rate in an image recognition competition signaled that the era of hand-designing representations was beginning to close.</p>
+<h3>Transformer and Scaling</h3>
+<p>In 2014, the attention mechanism emerged as a method that enabled looking at different parts of a sentence with weights in machine translation. The 2017 paper titled "Attention Is All You Need" placed the attention mechanism at the center of an architecture designed from scratch rather than repeated, and introduced the Transformer. The most practical gain of this architecture was that training could be parallelized across the sequence; that is, it became possible to produce models trainable with larger datasets and more computation. In 2018 two different directions were born: BERT, using only an encoder, focused on understanding sentences with bidirectional context; the GPT family, using only a decoder, focused on generating by predicting the next token. Most of today's chatbots are descendants of the latter.</p>
+<p>The scaling laws published in 2020 showed that as model size, data volume and computation increase, the loss value falls in a predictable way. This finding determined the direction of research: scaling up the same architecture and feeding it quality data produced a general-purpose model capable of performing many tasks through prompts. In 2021 and 2022, diffusion models generating images from text prompts met broad audiences. The release of a language model with a chat interface at the end of 2022 carried generative AI from specialist laboratories into everyday workflows. After this date the model-development race advanced along two axes: on one side closed and very large models, on the other relatively small models whose weights are openly shared and can run on a single server.</p>
+<h3>The Multimodal and Agent Era</h3>
+<p>From 2023 onward the topic discussed was not only larger language models but the combination of different modalities. Multimodal models able to process text, images and audio in the same context began doing things a text-only assistant could not: extracting line items from a photo of an invoice and tabulating them, separating a meeting recording by speaker and listing the decisions, writing code by looking at a screenshot of an interface. In the same period, agent architectures came onto the agenda, in which models can not only produce responses but call tools, plan step by step and check the result. In 2024 and beyond, approaches called "thinking" or "reasoning" raised success in multi-step tasks such as mathematics and code by enabling the model to produce intermediate steps before giving the answer.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>As you read the history, match each turning point with the question "Which bottleneck did it open?" N-grams partly overcame sparsity but lost context; the Transformer made processing context easier but increased computational cost; alignment models made models more useful but added a new layer of responsibility. We do the same today when designing a system: every choice opens one bottleneck and imposes a cost somewhere else.</p>
+</div>
+</section>
+<section id="konu-4">
+<h2>4. Layers of a Generative AI System</h2>
+<p>When you think of generative AI as a product, what the user sees is a text box and a response appearing beneath it. Beneath this surface, however, there are at least six interconnected layers: data, architecture and pre-training, alignment, inference, orchestration and evaluation. Knowing these layers separately lets us see at which stage the problems we attribute to a single box called "model output" actually arise. For example, the model occasionally forming broken sentences in Turkish is mostly related to the small share of Turkish in the data layer, its not knowing a current event to the absence of an information source in the inference layer, and its using a rude expression to a deficiency in the alignment layer.</p>
+<h3>Data and Pre-training</h3>
+<p>The first layer is data. For language models this layer is a huge pile of text compiled from web pages, books, academic texts, open-source code repositories and licensed content. Yet quality is more decisive than quantity: if repetitive, badly encoded or harmful content is not filtered out, the model learns these defects. Operations such as deduplication, quality filtering and removal of personal data during data cleaning prevent problems that are very hard to fix later. During the pre-training stage the model plays the game of predicting the next token at every position in the text billions of times. This game looks simple, but it is enough for the model to learn grammar, part of world knowledge, reasoning patterns and even the syntax of programming languages. The output of this stage is a structure called a "base model", one that can continue a text but does not yet behave like an assistant.</p>
+<h3>Alignment and Instruction Following</h3>
+<p>The second layer is alignment, which turns the base model into a useful helper. When you ask a base model "What is the capital of Turkey?", its most likely answer is something like: "What is the capital of Turkey? Someone who asks what the capital of Turkey is..." Because the model saw this expression in the training data not as a question but as a piece of text, and it tries to complete it. In the alignment stage the model is shown thousands of example dialogues: it is taught how to answer when a question comes, how to carry out an instruction when one is given, and how to politely refuse when a harmful request comes. This is the subject of instruction tuning and reinforcement learning from human feedback, which we will cover in detail in the fifth chapter. To understand the importance of alignment it is enough to remember this: what a model knows and how it will say it are two separate skills, and the second can overshadow the first.</p>
+<h3>Inference, Orchestration and Evaluation</h3>
+<p>The third layer is inference: the stage where the trained weights are run on a server and turn the prompt into a response. Here parameters such as temperature, the number of highest-probability tokens and maximum length come into play, and these are the subject of the sixth chapter. The fourth layer is orchestration, that is, the system built around the model. When a user question arrives, the relevant institutional documents are first searched, the pieces found are added to the prompt, the model's response goes through format checking, a tool is called if necessary, and the result is presented to the user. All the headings we call RAG, tool use and agents live in this layer. The fifth layer is evaluation: regularly measuring the system's accuracy, safety and cost, recording and examining errors, and comparing each version with the previous one.</p>
+<p>The conceptual code snippet below shows how an application lines up some of these layers. The snippet represents a provider-independent flow; it is based not on a real library but on general steps.</p>
+<pre><code>def yanitla(soru: str, gecmis: list[dict]) -&gt; str:
+    # 1. Düzenleme: kurum belgelerinden ilgili parçaları getir
+    parcalar = belge_ara(soru, adet=4)
+    baglam = "\n---\n".join(p.metin for p in parcalar)
+
+    # 2. İstem: rol, görev, bağlam ve biçim kısıtını bir arada ver
+    istem = [
+        {"rol": "sistem", "icerik": "Yalnızca verilen bağlama dayan. Bağlamda yoksa bilmiyorum de."},
+        {"rol": "kullanici", "icerik": f"Bağlam:\n{baglam}\n\nSoru: {soru}"}
+    ]
+
+    # 3. Çıkarım: ölçülü örnekleme ile yanıt üret
+    yanit = model_uret(istem, sicaklik=0.2, azami_belirtec=500)
+
+    # 4. Değerlendirme: boş yanıt ve kaynak gösterimi denetimi
+    if not yanit.strip():
+        return "Şu anda yanıt üretilemedi, lütfen tekrar deneyin."
+    return yanit</code></pre>
+<p>The output of this snippet is not a single fixed text but a response that changes according to the documents used. When the question is "How many days is the return period?" and one of the four retrieved pieces contains the sentence "The unconditional return period is 14 days from delivery", the model produces a response like "You can make an unconditional return within 14 days of delivery". If the question concerns a topic that does not appear in the documents at all, the system is steered, by its role definition, to say "This information is not in the provided documents". As you read the output, notice this detail: the model took the return period not from its own memory but from the context added to the prompt. This shows why the orchestration layer enables something the model cannot do on its own. Still, if the context brings the wrong pieces, the model gives the wrong answer; that is, responsibility can shift from the model to the search that prepares the context.</p>
+<p>This separation of layers saves lives during debugging. When a user says "the model gave the wrong answer", the first question to ask is: Is the wrong information in the model's weights, in the context added to the prompt, in the prompt itself, or in a format conversion applied afterward? To answer this question, the prompt, the context, the response and the parameters used must be recorded. Debugging a generative AI application with no logging is like trying to catch a leaf flying in the wind by chasing it.</p>
+</section>
+<section id="konu-5">
+<h2>5. Capabilities and Limits: Hallucination, the Cutoff Date and Context</h2>
+<p>The capabilities and limits of generative models arise from the same mechanism. Because the model probabilistically chooses the next word, it can both write a fluent paragraph and construct a sentence that is grammatically flawless but factually wrong. Therefore the first step in evaluating models is to see them not as humans but as statistical tools with a particular pattern of success. When asking a human expert for information on a subject, we ask "Is this person competent in this field?" When asking a model for information, we should ask "What is this model's track record of reliability on this kind of question?" This second question usually requires an evaluation record, and we will address this in detail in the thirty-eighth chapter.</p>
+<p>Perhaps the most talked-about limit is hallucination. The term describes a model presenting information not found in sources or contrary to reality in a fluent and self-confident style. For example, when you ask a model "Could you recommend an academic article published in 2022 on tokenization in Turkish texts?", the model can produce a highly convincing-looking citation complete with author name, journal name and volume number; yet this article may never have existed. This is not the model lying, because it has no intention. The model is trained to produce "a string that looks like a journal name" and "a string that looks like an author name", and it has no ability to check whether these correspond to anything in the real world. The most dangerous form of hallucination occurs on little-known or entirely unknown subjects: instead of admitting it does not know, the model fabricates an answer consistent with general patterns on that subject.</p>
+<p>The second limit is the knowledge cutoff date. The model's weights reflect the data as of the moment training was completed; it does not know what happened after this date. A regulatory change announced yesterday, a price list published today or a newly founded company is invisible to the model. The practical consequence of this limit is this: in work where currency is critical, the model's own knowledge is not relied upon; instead current documents are given to the model as context or the model is given access to a search tool. On the other hand, the model's knowledge from before the cutoff date is not always correct either; rarely occurring information may be misremembered. Therefore the knowledge cutoff date should be read not as the model's limit of reliability but only as a temporal limit.</p>
+<p>The third limit is the context window. Every model has a limited number of tokens it can process at one time; a token can roughly be thought of as a part of a word or a short word. Some models keep this limit very wide while others are relatively narrow. When the context window fills up, the model either forgets the information at the beginning or the prompt is truncated. Moreover, a large window does not mean the model will use the information in the middle with the same care; it is known that details left in the middle in long contexts can be overlooked. The fourth limit is the probabilistic nature of inference: the same prompt produces different responses with different temperature settings. This means that running a test once and having it pass is not enough; evaluation must be done over many samples.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Main limitations of generative models and their practical counterparts</caption>
+<thead>
+<tr><th>Limit</th><th>How does it arise?</th><th>Practical counterpart</th></tr>
+</thead>
+<tbody>
+<tr><td>Hallucination</td><td>The model fabricates fluent content consistent with patterns on a subject it does not know</td><td>Verify fact-requiring responses with sources, provide context, define a role in which it can say "I don't know"</td></tr>
+<tr><td>Cutoff date</td><td>Developments after training are not in the model's weights</td><td>Add current documents to the context, use a search tool, state the date of the response</td></tr>
+<tr><td>Context limit</td><td>In a long document, details in the middle weaken; when the window fills, information is cut off</td><td>Chunk documents, surface the most relevant pieces, summarize and place critical information at the beginning or the end</td></tr>
+<tr><td>Probabilistic variation</td><td>The same prompt produces different forms across different runs</td><td>Use low temperature, force format with a schema, run tests over many samples</td></tr>
+<tr><td>Instruction conflict</td><td>Text in the context can overshadow the system instruction</td><td>Mark the input as data, keep instructions separate, keep output within authorization boundaries</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warn">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Taking a model's giving a correct answer on a subject as proof that it is reliable on that subject. A model can perform brilliantly on easy and frequently occurring questions while making systematic errors on rare, local or new information. The sentence "This model has been right so far" is not a safety justification; a measured error rate and information on which question types raise this error rate are needed.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. Business Value, Risk and the Decision on the Right Use</h2>
+<p>When a generative AI project comes onto the agenda in an organization, the first reaction is usually enthusiasm and the second is skepticism. Enthusiasm is fed by the model's ability to produce drafts in a few seconds; skepticism by the uncertainty of the correctness, safety and legal consequences of these drafts. A healthy approach is to keep these two reactions apart, examine the business process step by step, and write clearly at which step the model will create what value and what risk it will introduce. As we noted at the beginning of this chapter, generative AI is not a decision mechanism but a tool for content and transformation. Where it is valuable is usually in processes where the repetitive and time-consuming part of human labor can be separated from the part requiring original judgment.</p>
+<p>To make this concrete, let us consider two different business examples. In the first, a hospital appointments unit wants to set up a draft system that answers written questions from patients. Here most questions come in similar patterns: "How do I cancel my appointment?", "Where can I get my test results?", "How much is the examination fee?" Ready-made answers for these questions are kept in a knowledge base, and the generative model only expresses the pieces in this knowledge base in a polite tone appropriate to the patient's question. The risk is that the model gives a fabricated answer on a subject not in the knowledge base and that this leads to misdirection on a health matter. This risk can be largely reduced by the model relying only on the given context, showing the source of every response, and directing questions containing medical advice straight to a human.</p>
+<p>In the second example, a law firm wants to use a model to prepare contract drafts at the initial stage. Here the work divides into two parts: producing the first draft of standard clauses is a transformation task the model can do very well. However, adapting the draft to the client's particular situation, assessing risks and final approval are the responsibility of the lawyer. What is critical in this example is that the model's output is clearly labeled as a "draft" and is in no way presented as legal opinion. In addition, the confidentiality of client information depends on the data-processing conditions of the environment where the model is hosted; therefore many organizations prefer models running on their own servers to cloud services for sensitive documents. The cost of this preference is lower capability, while its return is auditability and data sovereignty.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Summarizing petitions at a municipality</p>
+<p>A district municipality with a population of 400 thousand receives about 3,200 petitions a month. Some of the petitions distributed to the municipal police, public works, parks and gardens, and social assistance units are a few lines long, while others are handwritten and touch on multiple subjects. In a pilot study, the municipality begins using a model that suggests a summary, a subject and the relevant unit for each petition. In the first month of the pilot, 400 petitions are selected and a clerk compares each summary with the original petition. The result is as follows: 88 percent of the summaries capture the subject correctly, in 7 percent the wrong unit is suggested, and in 5 percent a detail in the petition is omitted or misrepresented. In social assistance petitions the error rate comes out twice as high as in unrelated subjects. Based on this finding, the municipality turns off automatic suggestion in the social assistance unit, and in other units continues to use the suggestion only as a draft accepted with the clerk's approval. Measuring the pilot showed where the system is reliable and where human oversight must remain mandatory.</p>
+</div>
+<p>The lesson from this scenario is to apply the following five-step checklist before deploying a generative AI feature. Writing an answer for each step as you adapt them to your own project largely prevents disputes that will arise later.</p>
+<ol>
+<li><strong>Define the task:</strong> Write down the type of output the model will produce, whom it will go to and which decision it will feed into. Is the output a draft, a suggestion, or an action applied directly? If it is an action applied directly, it must not be used without human approval.</li>
+<li><strong>Rate the cost of error:</strong> Is the cost of a wrong response correctable or irreversible? A typo in a product description can be corrected; correcting a wrong medication dose or wrong information about a legal deadline is not equally easy.</li>
+<li><strong>Determine the information source:</strong> Which documents will the model's response rely on? Are these documents current, who has access rights, by whom have they been approved? Define in advance how the system will behave on questions with no source.</li>
+<li><strong>Position human oversight:</strong> Will the reviewer see the response before it is sent, after it is sent, or only in risky cases? For the reviewer to do their work quickly, they need to see the source pieces together with the response.</li>
+<li><strong>Plan measurement and rollback:</strong> Determine from the start the success criteria, the error-rate threshold and who will hold the authority to turn off the feature when this threshold is exceeded. Evaluate the pilot's results in light of these criteria.</li>
+</ol>
+<p>This assessment process also has legal and ethical dimensions. Headings such as compliance with relevant legislation in processing documents containing personal data, the explainability of automated decisions directed at consumers, the use of copyrighted content and whether outputs contain discrimination should be on the agenda not only of the legal unit but also of the product team. A model's output can silently reproduce biases in the training data; for example, expressions evoking a particular gender being chosen more often in job advertisement drafts. Such tendencies are not visible in a single run, but become clear when hundreds of examples are examined. Therefore responsible use is not a technical patch added on later but a framework to be considered from the beginning of design.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>When you frame a generative AI feature not as "replacing a human" but as a helper that "prepares a human's first draft", both risk and user resistance decrease. Showing users which part of the response came from the model and which from the source, and leaving editing authority with them, markedly increases adoption of the system. Measure: the rate at which the model's suggestions are accepted, the frequency of corrections and the reduction in task completion time are the most honest indicators of value.</p>
+</div>
+</section>
+<section id="konu-7">
+<h2>7. The Map of This Book and How to Study It</h2>
+<p>The book progresses in three rings. The first ring, the first five chapters, explains what generative models are, how they learn and how they work. In the second chapter we will take up the mathematics of probability and learning, in the third the architecture of language models, in the fourth tokenization, embeddings and the context window, and in the fifth training, alignment and instruction following. When these five chapters are finished, you will be able to explain conceptually why a model answers a question in a particular way, where it can be mistaken, and which levers exist to reduce this error. The second ring, from the sixth chapter to the eleventh, covers inference parameters and text, image, audio, video and multimodal generation. The third ring, from the twelfth chapter onward, builds the backbone of organizational use: RAG and vector search, fine-tuning, agents, local models, evaluation, security, cost, latency, monitoring and governance.</p>
+<p>We can liken this structure to constructing a building. The foundation and load-bearing columns are laid in the first ring; walls, rooms and plumbing are added in the second ring; only in the third ring does the building get its occupancy permit and can take people in. It is of course possible to start only with the applications in the third ring; many developers do their first job with a code example. But building without knowing what the foundation is makes it hard to interpret which wall cracked in the first storm. This book is designed for you to try the concepts in your own environment. The review questions at the end of each chapter are not only a check of knowledge; most ask you to make a design decision and write your justification. I recommend answering the questions on your own first, then reading the explanation.</p>
+<p>The code snippets in the book are written assuming Python 3.12. We took care that the code be provider-independent: instead of a real application programming interface, we use steps representing concepts such as role, prompt, context, temperature and maximum tokens. Model names and parameter values are instructional; they should be adapted to current documentation in your own environment. After each code snippet you will find an expected output and an explanation of why this output occurs. Even if you do not run the code blocks, reading the output and asking "which parameter might have influenced this result?" contributes to lasting learning of the chapter.</p>
+<p>One final warning: the field of generative AI is changing rapidly; a model released today may give way to another version within a few months. The terms and building blocks of this book, however, have a longer life. Concepts such as token, embedding, context, probability distribution, temperature, the retrieve-augment-generate loop, alignment and evaluation form the unchanging ground on which new model families are built. When this ground is laid solidly, the announcement of a new model becomes not a confusion but a new example added on top of existing understanding.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. A bank's call center is going to set up a model to assign the calling customer's conversation to one of five categories. Is a discriminative model or a generative model more suitable for this job? Justify your answer.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> This task is a classification job; a single category is expected to be produced for each call. Therefore a discriminative model is more suitable, because the output must be precise, its evaluation can be done with accuracy and a confusion matrix, and it must give the same result for the same input. A generative model can be used only as support in secondary tasks such as summarizing the call or writing a draft response to the customer along with the category.</p>
+</details></div></div>
+<div class="soru"><p>2. A user who sends the same prompt twice gets two different responses from the model. Explain the reason for this situation using the concept of probabilistic sampling and say what measure you would recommend for a job requiring consistency.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The model samples from the distribution of possible next tokens at each step; because the chosen token changes the condition of the next step, two runs can lead to different sentences. In jobs requiring consistency, it is necessary to sharpen the distribution by lowering the temperature, constrain the output with a schema, and still put the result through a verification step. No setting alone guarantees determinism.</p>
+</details></div></div>
+<div class="soru"><p>3. A model was asked for a bibliography on political history; the model gave three article citations that do not actually exist. Evaluate this event in terms of intention and mechanism.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> This is a hallucination; the model has no intention to lie, because it is not a bearer of intentions. The model learned how a bibliography pattern looks in the training data and produced author, journal and volume information consistent with this pattern; it does not check the reality of the citation produced. Such outputs can be reduced by providing context with the bibliography or by giving the model access to a search tool, but every citation must still be verified.</p>
+</details></div></div>
+<div class="soru"><p>4. Explain the difference between a base model and an aligned model through the question "What is the capital of Turkey?"</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The base model has only learned text completion; it sees the question not as a prompt but as a piece of text to be continued, and may repeat the question and continue with a sentence asking another question. The aligned model, on the other hand, has learned the behavior "when a question is asked, answer it" through instruction tuning and feedback, and gives the answer "Ankara" directly. This difference concerns not so much what the model knows as how it will say it.</p>
+</details></div></div>
+<div class="soru"><p>5. A company wants to set up a model that answers employees' questions about the leave policy. The policy is updated every year and the model's knowledge cutoff date is six months before this. What architectural measure would you take?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Instead of relying on the model's own knowledge, the current policy text should be given as context at inference time. This is a RAG setup in which documents are searched and relevant pieces are added to the prompt. The model should be steered to rely only on the given context, to say it does not know if the answer is not in the context, and to show the source clause along with the response. When the policy changes, only the document store is updated; the model does not need to be retrained.</p>
+</details></div></div>
+<div class="soru"><p>6. Which of the following tasks are more suitable for generative AI and which are not? Justify briefly: (a) labeling customer complaints by subject, (b) writing drafts of a product description in three different tones, (c) automatically approving a credit application, (d) turning a long meeting recording into a list of decisions.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> (a) It is a classification job; a discriminative model or a rule-based classifier is more suitable. (b) Very suitable for a generative model; transformation and tone change are its natural work, but the output must pass through human approval. (c) It is a high-risk decision and should not be left directly to a generative model; it requires transparent rules, a discriminative model and human review. (d) Suitable; however, since detail may be lost in a long context, the output should be checked against the original.</p>
+</details></div></div>
+<div class="soru"><p>7. In a municipality's petition-summarization pilot, the error rate came out higher in social assistance petitions than in others. Explain this finding with three possible causes and propose a measure for each.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The first possible cause is that these petitions are longer, written in emotional language and touch on more than one subject; the solution could be splitting such documents into smaller pieces and multi-step summarization. The second cause is inadequate coverage of social assistance language in training or prompt examples; the solution is expanding the evaluation set with domain-specific examples and enriching the prompt with domain knowledge. The third cause is that oversight remains insufficient because the consequences of errors are severe; the solution is turning off automatic suggestion in this unit and moving to human-approved use only.</p>
+</details></div></div>
+<div class="soru"><p>8. A team says, "Our model achieved 95 percent accuracy on our test set, we can now put it into production." Evaluate this statement and state the criteria you find missing for a decision to go into production.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A single accuracy rate does not show on which questions the model makes errors, or the cost and distribution of these errors. For going into production, results broken down by error type, a consistency measurement when the same prompt is repeated, latency and cost data, safety and misuse tests, the effectiveness of the human oversight flow and a plan for withdrawing the feature when a certain threshold is exceeded are needed. It should also be examined whether the test set represents the real user distribution.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="../icindekiler.html"><span>← Back</span><strong>Contents</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Next chapter →</span><strong>Chapter 2</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Generative AI: Concept and Position</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. What Generative AI Is and Is Not</a></li>
+<li><a href="bolum_01.html#konu-2">2. From Discriminative Models to Generative Models</a></li>
+<li><a href="bolum_01.html#konu-3">3. A Brief History: From Idea to Product</a></li>
+<li><a href="bolum_01.html#konu-4">4. Layers of a Generative AI System</a></li>
+<li><a href="bolum_01.html#konu-5">5. Capabilities and Limits: Hallucination, the Cutoff Date and Context</a></li>
+<li><a href="bolum_01.html#konu-6">6. Business Value, Risk and the Decision on the Right Use</a></li>
+<li><a href="bolum_01.html#konu-7">7. The Map of This Book and How to Study It</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_02.html">The Mathematics of Generative Models: Probability and Learning</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Why Probability? The Language of Uncertainty</a></li>
+<li><a href="bolum_02.html#konu-2">2. Language Modeling: The Probability of the Next Token</a></li>
+<li><a href="bolum_02.html#konu-3">3. From Sampling to Learning: Loss Function and Gradient Descent</a></li>
+<li><a href="bolum_02.html#konu-4">4. Neural Networks and Representations: From Embedding Tables to Logits</a></li>
+<li><a href="bolum_02.html#konu-5">5. Overfitting, Generalization and Scaling Laws</a></li>
+<li><a href="bolum_02.html#konu-6">6. What Probability Means in Production: Calibration, Sampling and Evaluation</a></li>
+<li><a href="bolum_02.html#konu-7">7. Chapter Summary: A Checklist That Turns Intuition into Numbers</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Language Models and the Transformer Architecture</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. From Language to Sequences: The Idea of a Language Model</a></li>
+<li><a href="#" data-kilit="1">2. The Attention Mechanism: Words Looking at Each Other</a></li>
+<li><a href="#" data-kilit="1">3. Anatomy of the Transformer Block</a></li>
+<li><a href="#" data-kilit="1">4. Autoregressive Generation and the Decoder Architecture</a></li>
+<li><a href="#" data-kilit="1">5. The Context Window and Computational Cost</a></li>
+<li><a href="#" data-kilit="1">6. Architectural Families: Encoder, Decoder, Encoder-Decoder</a></li>
+<li><a href="#" data-kilit="1">7. Chapter Summary and Checklist for Reading Architectures</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Tokenization, Embeddings and the Context Window</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tokenization: Preparing Text for the Model</a></li>
+<li><a href="#" data-kilit="1">2. Turkish and Token Economics</a></li>
+<li><a href="#" data-kilit="1">3. Embeddings: The Coordinates of Meaning</a></li>
+<li><a href="#" data-kilit="1">4. Similarity Metrics and the Foundations of Vector Search</a></li>
+<li><a href="#" data-kilit="1">5. Managing the Context Window: Budget, Chunking and Compression</a></li>
+<li><a href="#" data-kilit="1">6. Prompt Caching, Latency and Token Economics</a></li>
+<li><a href="#" data-kilit="1">7. Chapter Summary and Checklist from Token to Context</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Training, Alignment and Instruction Following</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Pre-training: Learning the Next Token</a></li>
+<li><a href="#" data-kilit="1">2. Supervised Fine-Tuning and Instruction Tuning</a></li>
+<li><a href="#" data-kilit="1">3. Reinforcement Learning from Human Feedback</a></li>
+<li><a href="#" data-kilit="1">4. Preference Optimization Today: DPO, Synthetic Feedback and Reasoning</a></li>
+<li><a href="#" data-kilit="1">5. The Instruction Hierarchy and Instruction Conflicts</a></li>
+<li><a href="#" data-kilit="1">6. Dilemmas of Alignment: Sycophancy, Over-Refusal and Value Conflicts</a></li>
+<li><a href="#" data-kilit="1">7. Chapter Summary and Alignment Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Inference Parameters: Temperature, Top-p and Sampling</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. From Probability to Choice: The Basic Logic of Inference</a></li>
+<li><a href="#" data-kilit="1">2. Temperature: Adjusting the Sharpness of the Distribution</a></li>
+<li><a href="#" data-kilit="1">3. Top-p, Top-k and Tail-Pruning Strategies</a></li>
+<li><a href="#" data-kilit="1">4. Penalty Settings: Putting the Brakes on Repetition</a></li>
+<li><a href="#" data-kilit="1">5. Choosing Settings by Task, Cost and Latency</a></li>
+<li><a href="#" data-kilit="1">6. Setting Up a Reproducible Inference Experiment</a></li>
+<li><a href="#" data-kilit="1">7. Common Misconceptions and Managing Settings in Production</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Text Generation: Summarization, Writing and Translation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Framework of Text Generation: Task, Source, Audience and Format</a></li>
+<li><a href="#" data-kilit="1">2. Summarization: The Balance Between Faithfulness and Conciseness</a></li>
+<li><a href="#" data-kilit="1">3. Corporate and Creative Writing: Tone, Structure and Brand Voice</a></li>
+<li><a href="#" data-kilit="1">4. Translation and Localization: Carrying Meaning, Preserving Terminology</a></li>
+<li><a href="#" data-kilit="1">5. The Evaluation Setup: Measuring and Comparing Text</a></li>
+<li><a href="#" data-kilit="1">6. Common Mistakes, Fabrication and Copyright Boundaries</a></li>
+<li><a href="#" data-kilit="1">7. The Production Pipeline: Draft, Review and Publication</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Image Generation: Diffusion Models and Control Tools</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Logic of Image Generation: From Pixels to Noise</a></li>
+<li><a href="#" data-kilit="1">2. The Two Directions of Diffusion: Forward Noise and Reverse Denoising</a></li>
+<li><a href="#" data-kilit="1">3. From Text to Image: The Text Encoder and Guidance Scale</a></li>
+<li><a href="#" data-kilit="1">4. Control Tools: Keeping Composition, Pose and Form Under Control</a></li>
+<li><a href="#" data-kilit="1">5. Prompt Engineering: Negative Prompts, Weighting and Iteration</a></li>
+<li><a href="#" data-kilit="1">6. Consistency, Editing and Field Cases</a></li>
+<li><a href="#" data-kilit="1">7. Cost, Latency, Copyright and Ethical Boundaries</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Audio, Music and Video Generation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Digitalization of Sound: Sampling, Waveform and Tokens</a></li>
+<li><a href="#" data-kilit="1">2. Speech Synthesis: From Text to Natural Speech</a></li>
+<li><a href="#" data-kilit="1">3. Speech Recognition: The Ears of Voice Assistants</a></li>
+<li><a href="#" data-kilit="1">4. Music and Sound Effect Generation: From Text to Music</a></li>
+<li><a href="#" data-kilit="1">5. Video Generation: Consistency in the Time Dimension</a></li>
+<li><a href="#" data-kilit="1">6. End-to-End Production Pipeline: Dubbing, Subtitles and Promotional Film</a></li>
+<li><a href="#" data-kilit="1">7. Rights, Ethics and Oversight: Voice Cloning and Deepfake Limits</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Multimodal Models: Seeing, Hearing and Understanding</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Meaning of Multimodality: Multiple Senses in One Model</a></li>
+<li><a href="#" data-kilit="1">2. Seeing: Understanding Images and Reasoning over Images</a></li>
+<li><a href="#" data-kilit="1">3. Hearing: Understanding Audio and Speech</a></li>
+<li><a href="#" data-kilit="1">4. Reading Documents, Tables and Charts: Screenshots and PDFs</a></li>
+<li><a href="#" data-kilit="1">5. Video and Multimodal Context: Understanding over Time and Managing Long Context</a></li>
+<li><a href="#" data-kilit="1">6. Multimodal Prompt Design and Field Cases</a></li>
+<li><a href="#" data-kilit="1">7. Limits, Safety and Evaluation</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Introduction to Prompt Design: Context, Task and Format</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Is Prompting a Design Problem?</a></li>
+<li><a href="#" data-kilit="1">2. Context: How Much and What to Give the Model?</a></li>
+<li><a href="#" data-kilit="1">3. Task: Writing a Single, Clear Instruction</a></li>
+<li><a href="#" data-kilit="1">4. Format: Binding the Output to a Schema</a></li>
+<li><a href="#" data-kilit="1">5. Examples, Steps and Iteration: Techniques That Strengthen the Prompt</a></li>
+<li><a href="#" data-kilit="1">6. Testing Prompts, Versioning Them and Protecting Safety Boundaries</a></li>
+<li><a href="#" data-kilit="1">7. Prompt Patterns: From a Single Prompt to a Multi-Step Flow</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Retrieval-Augmented Generation: Generation with Institutional Knowledge</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is RAG and What Problem Does It Solve?</a></li>
+<li><a href="#" data-kilit="1">2. RAG Architecture: The Indexing and Query Pipeline</a></li>
+<li><a href="#" data-kilit="1">3. Document Chunking and Index Design</a></li>
+<li><a href="#" data-kilit="1">4. The Retrieval Layer: Search, Reranking and Context Assembly</a></li>
+<li><a href="#" data-kilit="1">5. Grounded Response Generation: The Prompt Template and Interpreting the Output</a></li>
+<li><a href="#" data-kilit="1">6. RAG Evaluation: Measuring Retrieval and Generation Separately</a></li>
+<li><a href="#" data-kilit="1">7. Common Mistakes, Security and the Production Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Vector Databases and Search Architectures</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Does Vector Search Require a Separate Infrastructure?</a></li>
+<li><a href="#" data-kilit="1">2. Similarity Metrics, Embedding Models and Choosing Dimensions</a></li>
+<li><a href="#" data-kilit="1">3. Indexing Algorithms: HNSW, Inverted File and Product Quantization</a></li>
+<li><a href="#" data-kilit="1">4. The Approximate Search Trade-off: Recall, Latency, Memory and Cost</a></li>
+<li><a href="#" data-kilit="1">5. Metadata Filtering, Hybrid Search and Multimodal Indexes</a></li>
+<li><a href="#" data-kilit="1">6. The Index Lifecycle: Updating, Re-embedding, Versioning and Monitoring</a></li>
+<li><a href="#" data-kilit="1">7. Database Selection, Scaling and Common Mistakes</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Fine-Tuning, LoRA and Parameter-Efficient Training</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Fine-Tuning and When Is It Needed?</a></li>
+<li><a href="#" data-kilit="1">2. Data Preparation: Instruction-Data Sets, Quality and Splitting</a></li>
+<li><a href="#" data-kilit="1">3. The Hardware Mathematics of Full Fine-Tuning</a></li>
+<li><a href="#" data-kilit="1">4. LoRA: Low-Rank Adaptation</a></li>
+<li><a href="#" data-kilit="1">5. QLoRA and Quantization: Fine-Tuning with Four Bits</a></li>
+<li><a href="#" data-kilit="1">6. The Training Loop, Hyperparameters, Evaluation and Merging</a></li>
+<li><a href="#" data-kilit="1">7. Common Mistakes, Legal Boundaries and the Decision Framework</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Comparing RAG and Fine-Tuning</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Different Ways the Two Approaches Learn</a></li>
+<li><a href="#" data-kilit="1">2. Decision Criteria: Freshness, Style, Task, Traceability, Cost</a></li>
+<li><a href="#" data-kilit="1">3. Using Them Together: RAG and Fine-Tuning Patterns</a></li>
+<li><a href="#" data-kilit="1">4. Cost and Latency: A Numerical Comparison</a></li>
+<li><a href="#" data-kilit="1">5. Case Analyses: Law, Customer Support and Finance</a></li>
+<li><a href="#" data-kilit="1">6. The Decision Process and Pilot Design</a></li>
+<li><a href="#" data-kilit="1">7. Common Mistakes and Executive Summary</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">AI Agents and Tool Use</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. From Chatbot to Agent: The Difference in Authority and Loop</a></li>
+<li><a href="#" data-kilit="1">2. Anatomy of an Agent: Model, Tool, Memory and Execution Loop</a></li>
+<li><a href="#" data-kilit="1">3. Function Calling: How the Model Talks to Tools</a></li>
+<li><a href="#" data-kilit="1">4. Retrieval, Thinking, Action and Observation: Tracing the Loop Step by Step</a></li>
+<li><a href="#" data-kilit="1">5. Multi-Agent Systems: When They Help and When They Harm</a></li>
+<li><a href="#" data-kilit="1">6. Safety and Oversight: Not Giving the Agent Unlimited Authority</a></li>
+<li><a href="#" data-kilit="1">7. Measuring and Improving the Agent: Success, Steps and Cost</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Working with Local and Open-Source Models</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Local and Open Source? A Map of Trade-offs</a></li>
+<li><a href="#" data-kilit="1">2. Model Families, Weight Formats and Licenses</a></li>
+<li><a href="#" data-kilit="1">3. Hardware, Quantization and Memory Accounting</a></li>
+<li><a href="#" data-kilit="1">4. Local Inference Tools and the First Run</a></li>
+<li><a href="#" data-kilit="1">5. Adapting Local Models: Prompting, RAG and Fine-Tuning</a></li>
+<li><a href="#" data-kilit="1">6. Privacy, Compliance and Organizational Local Deployment</a></li>
+<li><a href="#" data-kilit="1">7. Hybrid Architecture and the Decision Table</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Evaluation, Safety and Preventing Misuse</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Core Questions of Evaluation and the Golden Dataset</a></li>
+<li><a href="#" data-kilit="1">2. Automated Metrics: Reference-Based, Reference-Free and Similarity-Based Methods</a></li>
+<li><a href="#" data-kilit="1">3. The Model Judge and Its Pitfalls</a></li>
+<li><a href="#" data-kilit="1">4. Online Evaluation: Shadow Release, Canary and A/B Testing</a></li>
+<li><a href="#" data-kilit="1">5. Threat Model: Prompt Injection, Jailbreak and Data Leakage</a></li>
+<li><a href="#" data-kilit="1">6. Output Safety and Red-Team Work</a></li>
+<li><a href="#" data-kilit="1">7. Preventing Misuse: Layered Defense</a></li>
+<li><a href="#" data-kilit="1">8. Institutionalizing Evaluation and Safety</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Cost, Latency and Production Architecture</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Cost Anatomy of a Request: Input, Output and Hidden Items</a></li>
+<li><a href="#" data-kilit="1">2. Token Budget and Cost Calculation</a></li>
+<li><a href="#" data-kilit="1">3. Latency: Time to First Token, Generation Speed and Queueing</a></li>
+<li><a href="#" data-kilit="1">4. Caching: From Exact Match to Semantic Cache</a></li>
+<li><a href="#" data-kilit="1">5. Model Routing, Failover and Batch Processing</a></li>
+<li><a href="#" data-kilit="1">6. Scalable Production Architecture</a></li>
+<li><a href="#" data-kilit="1">7. Managing the Balance of Cost, Latency and Quality</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Monitoring, Governance and Future Trends</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Three Layers of Monitoring: System, Model and Product</a></li>
+<li><a href="#" data-kilit="1">2. The Trace, Log and Evaluation Pipeline: A Mechanism That Learns in Production</a></li>
+<li><a href="#" data-kilit="1">3. Data Governance: Privacy, Retention and Compliance with Regulations</a></li>
+<li><a href="#" data-kilit="1">4. Model Lifecycle and Change Management</a></li>
+<li><a href="#" data-kilit="1">5. Accountability: Roles, Decision Rights and Organizational Structure</a></li>
+<li><a href="#" data-kilit="1">6. Incident Response and Transparency</a></li>
+<li><a href="#" data-kilit="1">7. Adoption, Competency and Change Management</a></li>
+<li><a href="#" data-kilit="1">8. Future Trends and Closing</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Introduction to Generative AI</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../icindekiler.html">Contents</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

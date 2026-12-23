@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="react_ile_web_gelistirme" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 1 — Introduction to React | Web Development with React</title>
+<meta content="We examine the problem React solves, its declarative model, the virtual DOM, and project setup." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../react_ile_web_gelistirme/indir/react_ile_web_gelistirme_en.epub" data-pdf="../../../react_ile_web_gelistirme/indir/react_ile_web_gelistirme_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Web Development with React</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 1</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 1 / 20</p>
+<h1>Introduction to React</h1>
+<p class="bolum-baslik__ozet">We examine the problem React solves, its declarative model, the virtual DOM, and project setup.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Will be able to explain React's state–UI relationship,</li>
+<li>Will be able to compare the imperative and declarative approaches,</li>
+<li>Will know what the virtual DOM and reconciliation do,</li>
+<li>Will be able to set up a project with Vite and run the first component,</li>
+<li>Will be able to establish a file and folder structure,</li>
+<li>Will be able to evaluate whether a project needs React.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. What Is React?</h2>
+<p>React is a JavaScript library that lets you build user interfaces from components. You do not change the DOM by hand; you change the state, and the UI follows it. <a class="footnote-ref" href="../dipnotlar.html#dn-01" id="ref-dn-01">[1]</a></p>
+<figure id="sekil-1-1">
+<img alt="React's three core ideas." height="420" loading="lazy" src="../gorseller/sekil_1_1.svg" width="760"/>
+<figcaption><strong>Figure 1.1.</strong> The component, state, and re-render cycle.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Sayac.jsx</span>
+<span class="ide-dil">JSX</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">function</span> Sayac() {
+  <span class="kw">const</span> [sayi, setSayi] = React.<span class="fn">useState</span>(<span class="num">0</span>);
+
+  <span class="kontrol">return</span> (
+    &lt;button onClick={() =&gt; <span class="fn">setSayi</span>(sayi + <span class="num">1</span>)}&gt;
+      Tıklama: {sayi}
+    &lt;/button&gt;
+  );
+}</code></pre>
+</div>
+</div>
+<h3>Library or framework?</h3>
+<p>React manages only the view layer. Routing, data fetching, and state management are chosen separately. This flexibility is powerful, but it leaves every decision to you.</p>
+</section>
+<section id="konu-2">
+<h2>2. Declarative Interface</h2>
+<p>In the imperative approach you say "do this first, then that." In the declarative approach you say "if the state is this, the UI should look like that." <a class="footnote-ref" href="../dipnotlar.html#dn-02" id="ref-dn-02">[2]</a></p>
+<figure id="sekil-1-2">
+<img alt="Imperative and declarative UI." height="420" loading="lazy" src="../gorseller/sekil_1_2.svg" width="760"/>
+<figcaption><strong>Figure 1.2.</strong> The steps of doing the same job with two approaches.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yaklasim.jsx</span>
+<span class="ide-dil">JSX</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="com">// Buyurgan: adımları elle yönet</span>
+<span class="kw">const</span> kutu = document.<span class="fn">querySelector</span>(<span class="str">".kutu"</span>);
+kutu.textContent = <span class="str">"Merhaba"</span>;
+kutu.classList.<span class="fn">add</span>(<span class="str">"aktif"</span>);
+
+<span class="com">// Bildirimsel: sonucu tarif et</span>
+<span class="kw">function</span> Kutu({ aktif }) {
+  <span class="kontrol">return</span> &lt;div className={aktif ? <span class="str">"kutu aktif"</span> : <span class="str">"kutu"</span>}&gt;Merhaba&lt;/div&gt;;
+}</code></pre>
+</div>
+</div>
+<h3>Why does this difference matter?</h3>
+<p>In declarative code there is no question of "which step did I skip?" There is the question "what is the state?" Debugging reduces to inspecting the state.</p>
+</section>
+<section id="konu-3">
+<h2>3. Virtual DOM and Reconciliation</h2>
+<p>On every render React produces a new virtual tree, compares it with the previous one, and applies only the difference to the real DOM.</p>
+<figure id="sekil-1-3">
+<img alt="Virtual DOM and the reconciliation flow." height="420" loading="lazy" src="../gorseller/sekil_1_3.svg" width="760"/>
+<figcaption><strong>Figure 1.3.</strong> From state to the virtual DOM, from the diff to the real DOM.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">akis.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="num">1.</span> setState çağrılır
+<span class="num">2.</span> bileşen fonksiyonu yeniden çalışır
+<span class="num">3.</span> yeni sanal ağaç üretilir
+<span class="num">4.</span> eski ağaçla karşılaştırılır (diff)
+<span class="num">5.</span> fark gerçek <span class="num">DOM</span><span class="str">'a uygulanır</span>
+<span class="num">6.</span> effect<span class="str">'ler çalışır</span></code></pre>
+</div>
+</div>
+<h3>The role of the key</h3>
+<p>In lists, <code>key</code> lets React understand which item has stayed the same. If the key is wrong, the diff is computed incorrectly and state is attached to the wrong component.</p>
+</section>
+<section id="konu-4">
+<h2>4. Setup and First Application</h2>
+<p>A React application needs a build tool. With its fast development server and simple configuration, Vite is the most common starting point. <a class="footnote-ref" href="../dipnotlar.html#dn-03" id="ref-dn-03">[3]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="com"># proje oluştur</span>
+npm create vite@latest uygulama -- --template react
+
+<span class="kw">cd</span> uygulama
+npm <span class="kw">install</span>
+npm <span class="kw">run</span> dev</code></pre>
+</div>
+</div>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">main.jsx</span>
+<span class="ide-dil">JSX</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code><span class="kontrol">import</span> { createRoot } <span class="kontrol">from</span> <span class="str">"react-dom/client"</span>;
+<span class="kontrol">import</span> App <span class="kontrol">from</span> <span class="str">"./App.jsx"</span>;
+
+<span class="fn">createRoot</span>(document.<span class="fn">getElementById</span>(<span class="str">"root"</span>)).<span class="fn">render</span>(&lt;App /&gt;);</code></pre>
+</div>
+</div>
+<h3>The first file</h3>
+<p><code>App.jsx</code> is the root component. By putting a heading and a counter inside it, you get the first working version.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Adding React to a single file via a CDN and trying to build a large application loses the benefits that a build step provides (JSX transformation, module resolution, hot reload). Use a build tool in a real project.</p>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Project Structure</h2>
+<p>In a small project everything fits in a few files; as it grows, the decision of how to organize folders becomes critical. Setting up a simple structure early on is easier than moving things later.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yapi.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>src/
+  main.jsx          giriş
+  App.jsx           kök bileşen
+  bilesenler/       paylaşılan arayüz parçaları
+  ozellikler/       iş alanına göre gruplar
+  kancalar/         özel hook<span class="str">'lar</span>
+  servisler/        <span class="num">API</span> çağrıları
+  stiller/          global <span class="num">CSS</span>, belirteçler</code></pre>
+</div>
+</div>
+<h3>Two schools of organization</h3>
+<p>Layer-based organization (components, hooks, services) is fast in a small project. Feature-based organization keeps related files together and is easy to delete in a large team.</p>
+</section>
+<section id="konu-6">
+<h2>6. When to Use React?</h2>
+<p>React is not the right tool for every site. For a static promotional page it can add more complexity than necessary. <a class="footnote-ref" href="../dipnotlar.html#dn-04" id="ref-dn-04">[4]</a></p>
+<div class="table-sarmal">
+<table>
+<caption>Table 1.1 — When to use React?</caption>
+<thead><tr><th>Situation</th><th>Suitable?</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Highly interactive UI</td><td>Yes</td><td>Strong state management</td></tr>
+<tr><td>Reusable components</td><td>Yes</td><td>Easy composition</td></tr>
+<tr><td>Static blog</td><td>Not needed</td><td>HTML is enough</td></tr>
+<tr><td>Simple form page</td><td>Not needed</td><td>Server-side is enough</td></tr>
+<tr><td>Multi-page corporate site</td><td>With server components</td><td>SEO and speed</td></tr>
+</tbody>
+</table>
+</div>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">karar.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code>Karar soruları:
+  <span class="num">1.</span> Ekranda sık değişen durum var mı?
+  <span class="num">2.</span> Aynı arayüz parçası birden çok yerde mi kullanılıyor?
+  <span class="num">3.</span> Ekip bileşen modelini biliyor mu?
+
+Üçü de <span class="str">"hayır"</span> ise daha basit çözüm muhtemelen yeterli.</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Appointment panel</p>
+<p>A clinic was running its appointment management with Excel and the phone. 140 appointments a day, three secretaries, constant conflicts.</p>
+<p>Developer <strong>Deniz Aksoy</strong> first tried a simple server-side form; however, the calendar screen refreshed the entire page on every operation, and the secretaries lost their scroll position.</p>
+<p>Moving to React split the calendar into components: a day cell, an appointment card, a filter bar. State was kept in one place; when an appointment moved, only two cells re-rendered.</p>
+<p><strong>Result:</strong> The number of conflicting appointments fell from 60 a month to 4. Deniz's note: "The page refresh was erasing the user's context."</p>
+</div>
+</section>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip — Draw the state first</p>
+<p>Before writing a new screen, draw on paper which data will change and where it will come from. If the state map is clear, the component boundaries emerge on their own.</p>
+<p>If a value appears in two places, feed it from a single source. A copied value diverges on the first update, and it becomes unclear which one is correct.</p>
+</div>
+<section id="konu-7">
+<h2>7. Designing the Component Tree</h2>
+<p>A React application is a tree not of the boxes you see on screen, but of the functions that produce those boxes. Every node in the browser is part of the JSX returned by a component function. For this reason, splitting the UI into the right pieces is not merely an aesthetic choice; it is an architectural decision that determines the maintenance cost of the application. A wrong boundary makes itself felt with every new feature: you keep the same data in three places, and to change one button you open four files.</p>
+<p>When determining a component boundary, the first question to ask should not be "what does this piece show?" but "for what reason does this piece change?" If the price formatting changes because of currency decimal handling, and the cart button changes because of business rules, they are two separate components. The single responsibility principle in React is not a strict rule but a criterion: if, when describing a component, you state two independent tasks connected by "and," the boundary is in the wrong place.</p>
+<h3>Static mockup first, then data, state last</h3>
+<p>Experienced developers split a screen into three passes. In the first pass only the visual hierarchy is considered: which box is inside which? In this pass, data, events, or state are not considered; nested rectangles drawn on paper are enough. In the second pass, which data flows into each box is written down. In the third pass, which data changes over time—that is, which is state—is marked. This order is not accidental: placing state before the data flow is clear almost always results in keeping state in the wrong place.</p>
+<p>Consider a shopping screen. Let there be a search box at the top, a product grid in the middle, and pagination at the bottom. At first glance three components seem enough. However, a product card contains an image, a title, a price, and an "add to cart" button within itself. Each of these four parts does not have to be a separate component; the card can stay in a single file. The boundary is drawn according to whether the parts inside the card change independently. If price display is formatted with the same rule across the whole application, a helper function represents it well enough; opening a separate component creates unnecessary file clutter.</p>
+<h3>Who owns the state?</h3>
+<p>The basic rule of state placement is to keep data in the nearest common ancestor of the components that use it. If the search text is used both in the filtering logic and in the "no results found" message, this text must live in the common ancestor of the two sibling components. The practical extension of the rule is this: if only one component reads a value, that value should stay inside that component. State lifted unnecessarily high re-renders the entire tree and lengthens the props chain.</p>
+<p>On the other hand, keeping a value that is read in multiple places at once down below produces copies. If two sibling components each keep the same list internally, an update made in one is not reflected in the other; the user sees two different realities. Therefore, the "nearest common ancestor" rule is the cheapest way to avoid duplication. However, if the common ancestor is very high up, props must be passed through dozens of intermediate components. At this point Context or component composition comes into play; which one to choose depends on how often the value changes.</p>
+<h3>Container and presentational component separation</h3>
+<p>In the classic separation, the container component fetches data and manages state; the presentational component only receives props and returns JSX. The value of this separation is the testability of the presentational component: there is no network request, and it renders instantly with mock data. However, making the separation a dogma leads to opening two files for every screen and unnecessary abstraction. In a small application a single component can both fetch and render the data; as the code grows and the same view starts to be used with different data sources, separating them makes sense.</p>
+<p>In modern React, composition has largely taken the place of this separation. The parent component prepares the data and gives the child component ready-made props. The child component does not know where the data came from. This means the parent layer can change while the presentational component stays the same. The decision criterion is simple: if the child component contains <code>fetch</code>, <code>localStorage</code>, or a routing call, that component is no longer a presentational component, and testing it has become harder.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 1.2 — Component boundary smells and solutions</caption>
+<thead><tr><th>Symptom</th><th>Underlying problem</th><th>Solution</th></tr></thead>
+<tbody>
+<tr><td>The same data is kept in two components</td><td>State is in the wrong place</td><td>Move it to the nearest common ancestor and supply it via props</td></tr>
+<tr><td>The component has exceeded 300 lines</td><td>Multiple responsibilities</td><td>Extract visual blocks into separate components</td></tr>
+<tr><td>9 of 12 props come from the same object</td><td>Raw data leak</td><td>Pass the object as a whole or split the component</td></tr>
+<tr><td>Three-line components multiplied</td><td>Over-fragmentation</td><td>Separate only the part that repeats or changes independently</td></tr>
+<tr><td>Dozens of fake props are needed for a test</td><td>The component knows too much</td><td>Move data preparation to the parent layer</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Naming makes the boundary visible</h3>
+<p>A component's name gives away whether the boundary is right. Names like <code>UrunKartiVeFiyatVeSepet</code> show that three responsibilities have been loaded onto one component. <code>UrunKarti</code> can house a price and a cart button, because the card is a coherent unit representing the product itself. The criterion is whether the name requires an "and" at the end. Naming also determines the file structure: when the card folder is opened, files such as <code>UrunKarti.tsx</code>, <code>UrunGorseli.tsx</code>, <code>FiyatEtiketi.tsx</code> stand together.</p>
+<p>Before you start splitting a screen, you can apply the following practical steps. First, take a screenshot and draw rectangles on it. Second, write a one-sentence task for each rectangle. Third, merge rectangles that do the same task. Fourth, mark the data flow with arrows; if an arrow is bidirectional, there is a state ownership problem there. Fifth, for each rectangle answer the question "in which state should this piece re-render?" These five steps take less than half an hour on most screens and prevent big relocations later.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake — Creating a component for every div</p>
+<p>Increasing the number of files should not be mistaken for architectural maturity. Moving a single-use, one-line <code>div</code> wrapper into a separate component adds props, import, and test overhead and reduces readability. The justification for creating a component should be reuse, independent change, or the need for testing.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist — Component boundary</p>
+<ul>
+<li>Does its name describe a single concept, or does it require "and"?</li>
+<li>Does it contain a network, storage, or routing call; if so, is this layer the right one?</li>
+<li>Is the state in the nearest common ancestor that uses it?</li>
+<li>Do the props carry raw data, or ready-made values the component needs?</li>
+<li>Will the same view be used on another screen; if so, is the boundary right today?</li>
+</ul>
+</div>
+<h3>Frequently asked questions</h3>
+<p><strong>Should I open a separate folder for every screen?</strong> The number of screens and the team size are decisive. In a project with ten screens and a single developer, opening a folder per screen lengthens the file path. The criterion for opening a folder is that the screen becomes a portable unit together with its own subcomponents, styles, and tests. If you can copy a screen to another project, the boundary is right.</p>
+<p><strong>How many lines should a component be?</strong> There is no exact number; however, JSX files over 200 lines generally require scrolling while reading and house multiple responsibilities. Look not at the number but at how many different tasks you see when you open the file. If the visual variations of a single card are long, this may be formatting detail rather than an excess of responsibility; in that case small helper components are enough.</p>
+<p><strong>When should I move state to context?</strong> If the props chain goes beyond three or four layers and the intermediate components do not use the value, context can be considered. However, if the value changes often, all context consumers re-render. Values that change rarely, such as theme, language, and session, are suitable for context; values that change several times a second, such as a form draft, are not.</p>
+<p><strong>Should I split components for testing first?</strong> Testability naturally follows from a good boundary, but testing should not be the only goal. If you set up dozens of fake props to test a component, it means the component knows too much. In this case, what makes the test difficult is not the test tool but the boundary; moving data preparation to the parent layer simplifies both the test and the code.</p>
+</section>
+<section id="konu-8">
+<h2>8. Type-Safe Components with TypeScript</h2>
+<p>When React 19 and TypeScript 5.x are used together, the component contract becomes written into the code. Which props a component accepts, which states it holds, and which events it listens to are checked by the compiler. This check catches a significant portion of "cannot read undefined" errors that would surface at runtime already in the editor. The type system also makes renaming and moving safe: when a prop name changes, all files that use it are flagged by the compiler.</p>
+<p>With Vite 6, a type-enabled React project is set up with two commands. The template generates the <code>tsconfig.json</code> file with <code>strict</code> enabled. The <code>strict</code> flag turns on a series of checks such as <code>noImplicitAny</code>, <code>strictNullChecks</code>, and <code>strictFunctionTypes</code> together. Turning this off in a new project means giving up half of the protection TypeScript provides. If you are migrating an existing JavaScript project, you can gradually rename files to the <code>.tsx</code> extension and allow a transition period with <code>allowJs</code>.</p>
+<div class="kod-blok" id="tip_guvenli_kurulum_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code>npm create vite@latest uygulama -- --template react-ts
+<span class="kw">cd</span> uygulama
+npm <span class="kw">install</span>
+npm <span class="kw">run</span> dev</code></pre>
+</div>
+</div>
+<h3>Defining the props contract</h3>
+<p>The props type is the component's contract with the outside world. In small components an inline definition with <code>type</code> is enough; if the same type will be shared across multiple files, <code>interface</code> may be preferred. The difference between the two has little practical significance in most React components; setting a team rule is the fastest way to end the debate. What matters is not glossing over the props with <code>any</code>.</p>
+<div class="kod-blok" id="urun_karti_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">UrunKarti.tsx</span>
+<span class="ide-dil">TSX</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42</div>
+<pre><code><span class="kontrol">import</span> <span class="kw">type</span> { ReactNode } <span class="kontrol">from</span> <span class="str">"react"</span>;
+
+<span class="kw">export</span> <span class="kw">interface</span> <span class="type">Urun</span> {
+  id: <span class="type">string</span>;
+  ad: <span class="type">string</span>;
+  fiyatKurus: <span class="type">number</span>;
+  stokta: <span class="type">boolean</span>;
+}
+
+<span class="kw">interface</span> <span class="type">UrunKartiProps</span> {
+  urun: <span class="type">Urun</span>;
+  vurgu?: <span class="type">boolean</span>;
+  altBilgi?: ReactNode;
+  sepeteEkle: (id: <span class="type">string</span>) =&gt; <span class="type">void</span>;
+}
+
+<span class="kw">export function</span> <span class="fn">UrunKarti</span>({
+  urun,
+  vurgu = <span class="kw">false</span>,
+  altBilgi,
+  sepeteEkle,
+}: <span class="type">UrunKartiProps</span>) {
+  <span class="kw">const</span> fiyat = (urun.fiyatKurus / <span class="num">100</span>).<span class="fn">toLocaleString</span>(<span class="str">"tr-TR"</span>, {
+    style: <span class="str">"currency"</span>,
+    currency: <span class="str">"TRY"</span>,
+  });
+
+  <span class="kontrol">return</span> (
+    &lt;article className={vurgu ? <span class="str">"kart kart--vurgu"</span> : <span class="str">"kart"</span>}&gt;
+      &lt;h3&gt;{urun.ad}&lt;/h3&gt;
+      &lt;p&gt;{fiyat}&lt;/p&gt;
+      {altBilgi}
+      &lt;button
+        type=<span class="str">"button"</span>
+        disabled={!urun.stokta}
+        onClick={() =&gt; <span class="fn">sepeteEkle</span>(urun.id)}
+      &gt;
+        {urun.stokta ? <span class="str">"Sepete ekle"</span> : <span class="str">"Stokta yok"</span>}
+      &lt;/button&gt;
+    &lt;/article&gt;
+  );
+}</code></pre>
+</div>
+</div>
+<p>In this example, three type decisions stand out. First, the price is kept in kuruş as <code>number</code>; no floating-point money arithmetic is performed. Second, <code>vurgu</code> and <code>altBilgi</code> are optional and have default values. Third, the signature of the <code>sepeteEkle</code> function is written explicitly; the component knows not how the call is made but only what it expects. Thanks to the type definition, passing props with a wrong field name gives a build error.</p>
+<h3>Modeling state with a union type</h3>
+<p>If a screen has multiple states, keeping them in separate booleans opens the door to invalid combinations: <code>yukleniyor</code> and <code>hata</code> can be <code>true</code> at the same time. TypeScript's discriminated union type makes invalid states unrepresentable. Each state carries its own fields; the compiler warns when a branch is missing in <code>switch</code>.</p>
+<div class="kod-blok" id="durum_birligi_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">durumBirligi.ts</span>
+<span class="ide-dil">TypeScript</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code><span class="kw">type</span> <span class="type">ListeDurumu</span> =
+  | { tur: <span class="str">"bos"</span> }
+  | { tur: <span class="str">"yukleniyor"</span> }
+  | { tur: <span class="str">"hata"</span>; mesaj: <span class="type">string</span> }
+  | { tur: <span class="str">"hazir"</span>; kayitlar: <span class="type">string</span>[] };
+
+<span class="kw">function</span> <span class="fn">Liste</span>({ durum }: { durum: <span class="type">ListeDurumu</span> }) {
+  <span class="kontrol">switch</span> (durum.tur) {
+    <span class="kontrol">case</span> <span class="str">"bos"</span>:
+      <span class="kontrol">return</span> &lt;p&gt;Henüz kayıt yok.&lt;/p&gt;;
+    <span class="kontrol">case</span> <span class="str">"yukleniyor"</span>:
+      <span class="kontrol">return</span> &lt;p aria-live=<span class="str">"polite"</span>&gt;Yükleniyor…&lt;/p&gt;;
+    <span class="kontrol">case</span> <span class="str">"hata"</span>:
+      <span class="kontrol">return</span> &lt;p role=<span class="str">"alert"</span>&gt;{durum.mesaj}&lt;/p&gt;;
+    <span class="kontrol">case</span> <span class="str">"hazir"</span>:
+      <span class="kontrol">return</span> &lt;ul&gt;{durum.kayitlar.<span class="fn">map</span>((k) =&gt; &lt;li key={k}&gt;{k}&lt;/li&gt;)}&lt;/ul&gt;;
+  }
+}</code></pre>
+</div>
+</div>
+<p>In type <code>ListeDurumu</code>, in the <code>hazir</code> state the <code>kayitlar</code> field is required; in the <code>hata</code> state, <code>mesaj</code> is present. Writing the <code>durum.kayitlar</code> expression in the <code>hata</code> branch is a build error. This approach eliminates errors such as the loading indicator and the error message appearing at the same time. Using a union type is useful not only when there are more than three states, but anywhere the states are mutually exclusive.</p>
+<h3>Why does StrictMode run twice?</h3>
+<p>The Vite template wraps the root component with <code>&lt;StrictMode&gt;</code>. In development mode React calls component functions twice and sets up effects once, immediately cleans them up, and then sets them up again. This behavior is not a bug but an intentional check: it is designed to test the purity of the component and the correctness of effect cleanup. In a production build there is no double call; therefore removing StrictMode because "two requests are going out in development" does nothing but hide a real bug.</p>
+<p>The double call makes two kinds of bugs visible. First, performing side effects during render: incrementing a counter in the component body, adding an element to an array at module level, or mutating the DOM directly. Second, failing to leave cleanup in an effect: if a subscription, timer, or event listener is set up and not removed, a double listener forms on the second setup. A correct effect returns a function that cleans up every resource it sets up. This topic will be covered in detail later; what matters here is knowing that StrictMode is not an obstacle but an inspector.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake — The <code>React.FC</code> and <code>any</code> habit</p>
+<p>Using <code>React.FC</code> implicitly adds the <code>children</code> type and reduces flexibility in generic components. Instead, type the props object explicitly. <code>any</code>, on the other hand, turns off type checking completely at that point; for unknown external data, use <code>unknown</code> and narrow it.</p>
+</div>
+<h3>Narrowing external data</h3>
+<p>The shape of JSON coming from the server is unknown to the compiler. The return type of the <code>fetch</code> call should be treated as <code>unknown</code>, not <code>any</code>, and then narrowed with a validation function. Writing <code>as Urun[]</code> is practical in the short term, but when a field name changes the error moves to runtime. A small type guard function moves this risk to build time.</p>
+<div class="kod-blok" id="tip_koruyucu_ts">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dogrula.ts</span>
+<span class="ide-dil">TypeScript</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">interface</span> <span class="type">Urun</span> {
+  id: <span class="type">string</span>;
+  ad: <span class="type">string</span>;
+  fiyatKurus: <span class="type">number</span>;
+}
+
+<span class="kw">function</span> <span class="fn">urunMu</span>(deger: <span class="type">unknown</span>): deger <span class="kw">is</span> <span class="type">Urun</span> {
+  <span class="kontrol">if</span> (<span class="kw">typeof</span> deger !== <span class="str">"object"</span> || deger === <span class="kw">null</span>) <span class="kontrol">return</span> <span class="kw">false</span>;
+  <span class="kw">const</span> u = deger <span class="kw">as</span> <span class="type">Record</span>&lt;<span class="type">string</span>, <span class="type">unknown</span>&gt;;
+  <span class="kontrol">return</span> (
+    <span class="kw">typeof</span> u.id === <span class="str">"string"</span> &amp;&amp;
+    <span class="kw">typeof</span> u.ad === <span class="str">"string"</span> &amp;&amp;
+    <span class="kw">typeof</span> u.fiyatKurus === <span class="str">"number"</span>
+  );
+}
+
+<span class="kw">export function</span> <span class="fn">listeyiDogrula</span>(veri: <span class="type">unknown</span>): <span class="type">Urun</span>[] {
+  <span class="kontrol">if</span> (!Array.<span class="fn">isArray</span>(veri)) <span class="kontrol">throw new</span> <span class="type">Error</span>(<span class="str">"Liste bekleniyordu"</span>);
+  <span class="kontrol">return</span> veri.<span class="fn">filter</span>(urunMu);
+}</code></pre>
+</div>
+</div>
+<p>Thanks to the type guard's return type, the <code>filter(urunMu)</code> call narrows the <code>unknown[]</code> array to a <code>Urun[]</code> array. Invalid records are silently filtered out; this behavior may not always be the desired one. Where an audit trail must be kept, additionally reporting the filtered-out records prevents silent data loss. Which policy to apply is a product decision; the type system only ensures that the decision is applied consistently.</p>
+<p>Type narrowing has one limit: it does not catch all runtime rules. For example, a price not being negative is not a type rule but a business rule. Such checks should be done in the validation layer or in a schema library. Replacing business rules with TypeScript gives a sense of safety while leaving a gap. A sound approach is to use types for structural correctness and schemas for business rules.</p>
+</section>
+<section id="konu-9">
+<h2>9. The First Real Component: Task List</h2>
+<p>Let's combine the concepts covered so far into a single working example. The application will be a small list that can add tasks, complete them, and filter them. The goal is to see the skeleton of a real application: state design, derived data, form submission, list keys, the empty state, and accessible feedback. The code is written in TypeScript and works as is.</p>
+<p>Let's start with state design. Each task carries an id, text, and completion information. <code>crypto.randomUUID()</code> is used for the id; it is built into modern browsers and Node.js 19 and above. The filter is a union type with three values: all, open, completed. The list itself is derived data; it is not kept separately in state. This distinction prevents errors of the "the list didn't update when the filter changed" kind from the start.</p>
+<div class="kod-blok" id="gorev_listesi_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">GorevListesi.tsx</span>
+<span class="ide-dil">TSX</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51
+52
+53
+54
+55
+56
+57
+58
+59
+60
+61
+62
+63
+64
+65
+66
+67
+68
+69
+70
+71
+72
+73
+74
+75
+76
+77
+78
+79
+80
+81
+82
+83
+84
+85
+86
+87
+88
+89
+90
+91
+92
+93
+94
+95
+96</div>
+<pre><code><span class="kontrol">import</span> { useState } <span class="kontrol">from</span> <span class="str">"react"</span>;
+
+<span class="kw">type</span> <span class="type">Filtre</span> = <span class="str">"tumu"</span> | <span class="str">"acik"</span> | <span class="str">"tamam"</span>;
+
+<span class="kw">interface</span> <span class="type">Gorev</span> {
+  id: <span class="type">string</span>;
+  metin: <span class="type">string</span>;
+  tamam: <span class="type">boolean</span>;
+}
+
+<span class="kw">export function</span> <span class="fn">GorevListesi</span>() {
+  <span class="kw">const</span> [gorevler, setGorevler] = useState&lt;<span class="type">Gorev</span>[]&gt;([]);
+  <span class="kw">const</span> [metin, setMetin] = useState(<span class="str">""</span>);
+  <span class="kw">const</span> [filtre, setFiltre] = useState&lt;<span class="type">Filtre</span>&gt;(<span class="str">"tumu"</span>);
+
+  <span class="kw">function</span> <span class="fn">gorevEkle</span>(olay: React.<span class="type">FormEvent</span>&lt;<span class="type">HTMLFormElement</span>&gt;) {
+    olay.<span class="fn">preventDefault</span>();
+    <span class="kw">const</span> temiz = metin.<span class="fn">trim</span>();
+    <span class="kontrol">if</span> (!temiz) <span class="kontrol">return</span>;
+
+    setGorevler((onceki) =&gt; [
+      ...onceki,
+      { id: crypto.<span class="fn">randomUUID</span>(), metin: temiz, tamam: <span class="kw">false</span> },
+    ]);
+    <span class="fn">setMetin</span>(<span class="str">""</span>);
+  }
+
+  <span class="kw">function</span> <span class="fn">durumDegistir</span>(id: <span class="type">string</span>) {
+    setGorevler((onceki) =&gt;
+      onceki.<span class="fn">map</span>((g) =&gt;
+        g.id === id ? { ...g, tamam: !g.tamam } : g
+      )
+    );
+  }
+
+  <span class="kw">const</span> gorunen = gorevler.<span class="fn">filter</span>((g) =&gt; {
+    <span class="kontrol">if</span> (filtre === <span class="str">"acik"</span>) <span class="kontrol">return</span> !g.tamam;
+    <span class="kontrol">if</span> (filtre === <span class="str">"tamam"</span>) <span class="kontrol">return</span> g.tamam;
+    <span class="kontrol">return</span> <span class="kw">true</span>;
+  });
+
+  <span class="kw">const</span> kalan = gorevler.<span class="fn">filter</span>((g) =&gt; !g.tamam).length;
+
+  <span class="kontrol">return</span> (
+    &lt;section aria-labelledby=<span class="str">"gorev-baslik"</span>&gt;
+      &lt;h2 id=<span class="str">"gorev-baslik"</span>&gt;Görevler&lt;/h2&gt;
+
+      &lt;form onSubmit={gorevEkle}&gt;
+        &lt;label htmlFor=<span class="str">"yeni-gorev"</span>&gt;Yeni görev&lt;/label&gt;
+        &lt;input
+          id=<span class="str">"yeni-gorev"</span>
+          value={metin}
+          onChange={(e) =&gt; <span class="fn">setMetin</span>(e.target.value)}
+          placeholder=<span class="str">"Örneğin: raporu bitir"</span>
+        /&gt;
+        &lt;button type=<span class="str">"submit"</span>&gt;Ekle&lt;/button&gt;
+      &lt;/form&gt;
+
+      &lt;p aria-live=<span class="str">"polite"</span>&gt;{kalan} görev açık&lt;/p&gt;
+
+      &lt;div role=<span class="str">"group"</span> aria-label=<span class="str">"Filtre"</span>&gt;
+        {([<span class="str">"tumu"</span>, <span class="str">"acik"</span>, <span class="str">"tamam"</span>] <span class="kw">as const</span>).<span class="fn">map</span>((f) =&gt; (
+          &lt;button
+            key={f}
+            type=<span class="str">"button"</span>
+            aria-pressed={filtre === f}
+            onClick={() =&gt; <span class="fn">setFiltre</span>(f)}
+          &gt;
+            {f === <span class="str">"tumu"</span> ? <span class="str">"Tümü"</span> : f === <span class="str">"acik"</span> ? <span class="str">"Açık"</span> : <span class="str">"Tamamlanan"</span>}
+          &lt;/button&gt;
+        ))}
+      &lt;/div&gt;
+
+      {gorunen.length === <span class="num">0</span> ? (
+        &lt;p&gt;{gorevler.length === <span class="num">0</span> ? <span class="str">"Henüz görev yok."</span> : <span class="str">"Bu filtreye uyan görev yok."</span>}&lt;/p&gt;
+      ) : (
+        &lt;ul&gt;
+          {gorunen.<span class="fn">map</span>((g) =&gt; (
+            &lt;li key={g.id}&gt;
+              &lt;label&gt;
+                &lt;input
+                  type=<span class="str">"checkbox"</span>
+                  checked={g.tamam}
+                  onChange={() =&gt; <span class="fn">durumDegistir</span>(g.id)}
+                /&gt;
+                &lt;span style={{ textDecoration: g.tamam ? <span class="str">"line-through"</span> : <span class="str">"none"</span> }}&gt;
+                  {g.metin}
+                &lt;/span&gt;
+              &lt;/label&gt;
+            &lt;/li&gt;
+          ))}
+        &lt;/ul&gt;
+      )}
+    &lt;/section&gt;
+  );
+}</code></pre>
+</div>
+</div>
+<p>Let's examine the critical points of the code in order. The <code>gorevEkle</code> function stops the form's default behavior with <code>preventDefault</code>; otherwise the browser refreshes the page and all state is lost. The text is cleared with <code>trim</code>; a task consisting only of whitespace is not added. The new task is added to the existing array by copying; <code>push</code> is not used, because React expects the reference of the state to change.</p>
+<p>The <code>durumDegistir</code> function produces a new array with <code>map</code> and copies only the object of the target task. The references of the other tasks are preserved; this is useful in list components that will later be optimized with <code>memo</code>. The <code>gorunen</code> and <code>kalan</code> values are derived from the filter on every render. Keeping them in separate state would bring two separate updates on every task change and the risk of inconsistency.</p>
+<p><code>g.id</code> is used as the list key. If the array index were used, when a task was deleted the keys of the following items would shift and React could attach the checkbox state to the wrong row. An id-based key preserves the identity of the items. In the form, the <code>label</code>–<code>input</code> association is established via <code>htmlFor</code> and <code>id</code>; the screen reader announces the name of the field.</p>
+<p><code>aria-pressed</code> is used on the filter buttons. This attribute tells the screen reader whether the button is selected; visual styling alone is not enough. The number of remaining tasks is shown in a paragraph carrying <code>aria-live="polite"</code>; when the number changes the screen reader announces it without interrupting the user. The empty-state text distinguishes between "there are no tasks at all" and "none match the filter"; it explains to the user what happened.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Workshop job tracking</p>
+<p>A three-person furniture workshop in İzmir kept its work orders in a paper notebook. Of 22 daily work orders, an average of 3 went missing and delivery dates were missed.</p>
+<p>The developer, <strong>Selin Yıldırım</strong>, prepared a list based on the skeleton in this chapter: adding work orders, marking them as completed, and an "open jobs" filter. In the first version, she kept the list in a separate state; when the filter changed, the old list continued to appear. When she turned the list into derived data, the problem disappeared.</p>
+<p><strong>Result:</strong> The number of lost work orders fell from 3 to 0 in the first month; delivery date delays dropped by 40 percent. Selin's note: "The problem wasn't in React; it was that I kept two truths separately."</p>
+</div>
+<h3>Exercises to extend the example</h3>
+<p>Three small extensions on this skeleton make the learning stick. First, add a delete-task button; the delete operation should produce a new array with <code>filter</code>. Second, store the tasks in <code>localStorage</code>; use a lazy initializer that reads the initial state, and move the write operation into an effect. Third, add a "clear all" button and show it only when there is a completed task. The rule is the same in all three: do not mutate the state directly, produce a new value.</p>
+<p>One trap to watch for in the extensions is doing the <code>localStorage</code> write during render. Render must be pure: it must return the same output for the same input and must not modify the outside world. Writing to storage twice in a render that StrictMode runs twice creates unnecessary side effects even if the data isn't corrupted. The write should be done inside an effect with the dependency array given correctly. This distinction forms the basis of side-effect management in later chapters.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Pre-delivery checklist</p>
+<ul>
+<li>Does form submission call <code>preventDefault</code>?</li>
+<li>Is the list key a stable id?</li>
+<li>Are the filtered list and the counters derived data?</li>
+<li>Do the empty state and the error state give separate messages?</li>
+<li>Does every input field have an accessible name?</li>
+<li>Are dynamically changing counters announced with <code>aria-live</code>?</li>
+</ul>
+</div>
+<h3>Preparing the component for testing</h3>
+<p>The test for this component can be written through the texts the user sees. Typing text into the field labeled "New task" and pressing the "Add" button should create a new row in the list. The test should look at the role and text visible on screen, not at class names or internal state variables. This preference prevents the test from breaking when styling or internal structure changes.</p>
+<p>The first difficulty encountered when writing tests is that the <code>crypto.randomUUID</code> call produces a different value on every run. The test doesn't have to know this, because the key isn't visible to the user. However, if a test needs to select a specific task, finding the row by its text is the most robust way. Selecting by id creates a dependency on an internal detail of the production code.</p>
+<p>The second difficulty is that state updates are asynchronous. The test tool must wait for the screen to update after the click. Instead of a short delay, a "wait until the text appears" approach should be used; fixed-duration waits become fragile on slow machines. This topic will be covered in detail in the testing chapter; what matters here is seeing that a component's testability comes from its design.</p>
+<p>The third point is that the component has no external dependencies. In this example there is no network request, routing, or global state, so the component can be rendered on its own. If <code>localStorage</code> is added later, the store must be mocked in the test or the component must be split so that it receives a store interface. Injecting external dependencies through props is the simplest way to make testing easier.</p>
+<h3>Why is there no separate "visible list" state?</h3>
+<p>Beginners often also keep the filtered list with <code>useState</code> and forget to update it when the filter changes. Derived data is a value computed from the source data on every render; it does not create a second reality. If the computation cost is high it can be cached with <code>useMemo</code>, but that is a performance decision, not a correctness one. In this example the list consists of a few dozen tasks, so no extra cache is needed.</p>
+<p>The same principle applies to the counter. The <code>kalan</code> value is derived from the tasks; it updates by itself when completion changes. If two separate states were kept, when a task was completed and the counter wasn't updated, contradictory information would appear on screen. The rule is clear: if a value can be computed from another state, it should not be kept as separate state.</p>
+<p>The only exception to this rule is when the computation is measurably expensive and the input does not change often. Even then, measurement should come first, and caching added afterwards. Caching added early produces new sources of bugs together with dependency array errors. Not optimizing without measuring is a valid principle in React as well as in software in general.</p>
+</section>
+<section id="konu-10">
+<h2>10. StrictMode and the Double Render Warning</h2>
+<p><code>StrictMode</code> is a check wrapper with which React intentionally renders components twice during development. In a production build this behavior disappears completely; the user never sees double work. The aim is to reveal whether the render function is pure: code that produces a different result when called twice with the same props and state also breaks during concurrent rendering.</p>
+<p>The concurrent features introduced with React 18 can start a render, abandon it halfway, and restart it. For this reason, incrementing a counter, adding an element to an array, or making a network request inside render is not safe. StrictMode makes these violations visible before they reach production. The rule for effects is different: React sets up each effect once, cleans it up immediately, and sets it up again. Because cleanup runs between the two setups, a correctly written effect leaves a single listener.</p>
+<div class="kod-blok" id="strictmode_baglanti_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">BaglantiDurumu.tsx</span>
+<span class="ide-dil">TSX</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">import</span> { useEffect, useState } <span class="kw">from</span> <span class="str">"react"</span>;
+
+<span class="kw">export function</span> <span class="fn">BaglantiDurumu</span>() {
+  <span class="kw">const</span> [cevrimici, setCevrimici] = <span class="fn">useState</span>(navigator.onLine);
+
+  <span class="fn">useEffect</span>(() =&gt; {
+    <span class="kw">const</span> <span class="fn">guncelle</span> = () =&gt; <span class="fn">setCevrimici</span>(navigator.onLine);
+    window.<span class="fn">addEventListener</span>(<span class="str">"online"</span>, guncelle);
+    window.<span class="fn">addEventListener</span>(<span class="str">"offline"</span>, guncelle);
+    console.<span class="fn">log</span>(<span class="str">"dinleyici eklendi"</span>);
+
+    <span class="kontrol">return</span> () =&gt; {
+      window.<span class="fn">removeEventListener</span>(<span class="str">"online"</span>, guncelle);
+      window.<span class="fn">removeEventListener</span>(<span class="str">"offline"</span>, guncelle);
+      console.<span class="fn">log</span>(<span class="str">"dinleyici kaldırıldı"</span>);
+    };
+  }, []);
+
+  <span class="kontrol">return</span> &lt;p&gt;{cevrimici ? <span class="str">"Bağlantı var"</span> : <span class="str">"Çevrimdışı"</span>}&lt;/p&gt;;
+}</code></pre>
+</div>
+</div>
+<p>The sequence in the development console takes the form <code>dinleyici eklendi → dinleyici kaldırıldı → dinleyici eklendi</code>. In a production build only the first line appears. Mistaking the two "added" lines in the console for an error and removing the effect is a common mistake; the real criterion is the presence of the cleanup function. Without cleanup two listeners remain, and on every online event the state is updated twice.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake: hiding the double render</p>
+<p>Because the developer sees two requests in the console, they put a flag such as <code>if (istekAtildi) return;</code> inside <code>useEffect</code>. This reverses the purpose of StrictMode: it hides a real race condition. The correct solution is to make the request cancellable with <code>AbortController</code> and call <code>abort()</code> in cleanup. A mutation made inside render, on the other hand, should be moved to the event handler, not to the effect.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>In the <code>main.tsx</code> file, is the application wrapped with <code>&lt;StrictMode&gt;</code>?</li>
+<li>Is there any external variable, DOM, or store mutation in the render body?</li>
+<li>Does every effect have a cleanup function?</li>
+<li>Is the double-running operation prevented by a cancellation mechanism rather than a flag?</li>
+<li>Was it verified that no double log appears in the production build?</li>
+</ul>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What is the fundamental problem React solves?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Treating the UI as a function of state. Instead of updating the DOM by hand, you change the state; React decides which node to update.</p>
+</details></div></div>
+<div class="soru"><p>2. What is the difference between the imperative and declarative approaches?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The imperative approach tells the steps one by one (select, change, add a class). The declarative approach describes the result (if the state is this, the UI should look like that); React manages the steps.</p>
+</details></div></div>
+<div class="soru"><p>3. What is the virtual DOM?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A representation of the UI in JavaScript objects. On every render React produces a new tree, compares it with the previous one, and applies only the difference to the real DOM.</p>
+</details></div></div>
+<div class="soru"><p>4. Is React a library or a framework?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It is a library; it manages only the view layer. Routing, data fetching, and state management are chosen separately.</p>
+</details></div></div>
+<div class="soru"><p>5. In which cases might React be unnecessary?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> On pages with little interaction and no state, such as a static promotional page or a simple form page, a simpler solution is enough.</p>
+</details></div></div>
+<div class="soru"><p>6. Why is Vite preferred?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In development it serves modules directly to the browser (fast startup, hot reload), and in production it produces a minified bundle. Its configuration is simple.</p>
+</details></div></div>
+<div class="soru"><p>7. What is React?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> React is a JavaScript library that lets you build user interfaces from components.</p>
+</details></div></div>
+<div class="soru"><p>8. Why is Declarative UI important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In the imperative approach you say "do this first, then that."</p>
+</details></div></div>
+<div class="soru"><p>9. In which situations are the Virtual DOM and Reconciliation used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> On every render React produces a new virtual tree, compares it with the previous one, and applies only the difference to the real DOM.</p>
+</details></div></div>
+<div class="soru"><p>10. What should one pay attention to regarding Setup and the First Application?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A React application needs a build tool.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="../icindekiler.html"><span>← Back</span><strong>Contents</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Next chapter →</span><strong>Chapter 2</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to React</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. What Is React?</a></li><li><a href="bolum_01.html#konu-2">2. Declarative Interface</a></li><li><a href="bolum_01.html#konu-3">3. Virtual DOM and Reconciliation</a></li><li><a href="bolum_01.html#konu-4">4. Setup and First Application</a></li><li><a href="bolum_01.html#konu-5">5. Project Structure</a></li><li><a href="bolum_01.html#konu-6">6. When to Use React?</a></li><li><a href="bolum_01.html#konu-7">7. Designing the Component Tree</a></li><li><a href="bolum_01.html#konu-8">8. Type-Safe Components with TypeScript</a></li><li><a href="bolum_01.html#konu-9">9. The First Real Component: Task List</a></li><li><a href="bolum_01.html#konu-10">10. StrictMode and the Double Render Warning</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Setup and Tools</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Node.js and npm</a></li><li><a href="bolum_02.html#konu-2">2. Project Skeleton</a></li><li><a href="bolum_02.html#konu-3">3. npm Scripts</a></li><li><a href="bolum_02.html#konu-4">4. Dependency Management</a></li><li><a href="bolum_02.html#konu-5">5. Environment Variables</a></li><li><a href="bolum_02.html#konu-6">6. First Page and Configuration</a></li><li><a href="bolum_02.html#konu-7">7. Vite 6 Configuration and Build Pipeline</a></li><li><a href="bolum_02.html#konu-8">8. TypeScript and Code Quality Tools</a></li><li><a href="bolum_02.html#konu-9">9. Package Management and Supply Chain Security</a></li><li><a href="bolum_02.html#konu-10">10. Node.js Version and Workspaces</a></li><li><a href="bolum_02.html#konu-11">11. Enforcing the Rules of Hooks with ESLint</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">JSX and Components</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. JSX Syntax</a></li><li><a href="#" data-kilit="1">2. Component Definition</a></li><li><a href="#" data-kilit="1">3. Component Tree and Composition</a></li><li><a href="#" data-kilit="1">4. Props</a></li><li><a href="#" data-kilit="1">5. Conditional and List Rendering</a></li><li><a href="#" data-kilit="1">6. File Layout and Naming</a></li><li><a href="#" data-kilit="1">7. JSX Rules and Pitfalls</a></li><li><a href="#" data-kilit="1">8. Component Identity, key, and Preserving State</a></li><li><a href="#" data-kilit="1">9. Reusable Component APIs</a></li><li><a href="#" data-kilit="1">10. Component Library Selection and Wrapping</a></li><li><a href="#" data-kilit="1">11. JSX Spread Operator and Props Leaking to the DOM</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Props and Composition</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. One-Way Data Flow</a></li><li><a href="#" data-kilit="1">2. Composition with children</a></li><li><a href="#" data-kilit="1">3. Prop Validation</a></li><li><a href="#" data-kilit="1">4. Prop Drilling and Its Solution</a></li><li><a href="#" data-kilit="1">5. Component API Design</a></li><li><a href="#" data-kilit="1">6. Component Boundaries</a></li><li><a href="#" data-kilit="1">7. Anatomy of Props and Default Values</a></li><li><a href="#" data-kilit="1">8. Composition Patterns and Their Limits</a></li><li><a href="#" data-kilit="1">9. Runtime Contracts and Discriminated Props</a></li><li><a href="#" data-kilit="1">10. Evolving the Component Contract</a></li><li><a href="#" data-kilit="1">11. The ref Prop in React 19 and the Retirement of forwardRef</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">State and Events</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. useState</a></li><li><a href="#" data-kilit="1">2. Event Handling</a></li><li><a href="#" data-kilit="1">3. Update Queue</a></li><li><a href="#" data-kilit="1">4. State Types</a></li><li><a href="#" data-kilit="1">5. The Relationship Between State and Rendering</a></li><li><a href="#" data-kilit="1">6. State Design</a></li><li><a href="#" data-kilit="1">7. useState or useReducer?</a></li><li><a href="#" data-kilit="1">8. Timing of State Updates</a></li><li><a href="#" data-kilit="1">9. The Event System in Depth</a></li><li><a href="#" data-kilit="1">10. State Modeling Mistakes and Fixes</a></li><li><a href="#" data-kilit="1">11. A State Machine with useReducer</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Conditional and List Rendering</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Conditional Rendering</a></li><li><a href="#" data-kilit="1">2. Lists and Keys</a></li><li><a href="#" data-kilit="1">3. Fragment</a></li><li><a href="#" data-kilit="1">4. Rendering Patterns</a></li><li><a href="#" data-kilit="1">5. Empty States</a></li><li><a href="#" data-kilit="1">6. Render Performance</a></li><li><a href="#" data-kilit="1">7. Advanced Conditional Rendering Patterns</a></li><li><a href="#" data-kilit="1">8. List Operations: Sorting, Filtering, Grouping</a></li><li><a href="#" data-kilit="1">9. Empty, Error, and Partial Data States</a></li><li><a href="#" data-kilit="1">10. List Rendering with Server Data</a></li><li><a href="#" data-kilit="1">11. Infinite Scroll and Visibility Observation</a></li><li><a href="#" data-kilit="1">12. Keeping the List Behind with useDeferredValue</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Forms and Input</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Controlled Component</a></li><li><a href="#" data-kilit="1">2. Form Submission</a></li><li><a href="#" data-kilit="1">3. Multi-Field State</a></li><li><a href="#" data-kilit="1">4. Validation</a></li><li><a href="#" data-kilit="1">5. Uncontrolled Component</a></li><li><a href="#" data-kilit="1">6. Accessible Form</a></li><li><a href="#" data-kilit="1">7. React 19 Form Actions and useActionState</a></li><li><a href="#" data-kilit="1">8. Large Forms with react-hook-form and Zod</a></li><li><a href="#" data-kilit="1">9. Input Components and Value Transformation</a></li><li><a href="#" data-kilit="1">10. Form State, Dirty Data, and Loss Warning</a></li><li><a href="#" data-kilit="1">11. Form Accessibility and Error Announcement</a></li><li><a href="#" data-kilit="1">12. Accessible and Unique Form Fields with useId</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Side Effects and useEffect</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a Side Effect?</a></li><li><a href="#" data-kilit="1">2. Dependency Array</a></li><li><a href="#" data-kilit="1">3. Infinite Loop</a></li><li><a href="#" data-kilit="1">4. Effect Patterns</a></li><li><a href="#" data-kilit="1">5. Server vs. Client Difference</a></li><li><a href="#" data-kilit="1">6. Before Writing Your Own Effect</a></li><li><a href="#" data-kilit="1">7. The Effect Lifecycle and Cleanup</a></li><li><a href="#" data-kilit="1">8. Race Conditions and Request Cancellation</a></li><li><a href="#" data-kilit="1">9. Dependency Array and Hidden Dependencies</a></li><li><a href="#" data-kilit="1">10. Tools That Can Replace an Effect</a></li><li><a href="#" data-kilit="1">11. Testing Effects and Finding Leaks</a></li><li><a href="#" data-kilit="1">12. Cross-Tab Cart with useSyncExternalStore</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Refs and Hooks</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. useRef</a></li><li><a href="#" data-kilit="1">2. useMemo</a></li><li><a href="#" data-kilit="1">3. useCallback</a></li><li><a href="#" data-kilit="1">4. Custom Hook</a></li><li><a href="#" data-kilit="1">5. Rules of Hooks</a></li><li><a href="#" data-kilit="1">6. When Should You Write Your Own Hook?</a></li><li><a href="#" data-kilit="1">7. Two Faces of useRef: DOM and Persistent Value</a></li><li><a href="#" data-kilit="1">8. When Are useMemo and useCallback Unnecessary?</a></li><li><a href="#" data-kilit="1">9. Custom Hook Design and Testing</a></li><li><a href="#" data-kilit="1">10. Rules of Hooks and Why Order Matters</a></li><li><a href="#" data-kilit="1">11. React 19's New Hooks</a></li><li><a href="#" data-kilit="1">12. DOM Measurement and Overflow Detection with ref</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Context and State Management</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Context?</a></li><li><a href="#" data-kilit="1">2. Provider and Default</a></li><li><a href="#" data-kilit="1">3. useReducer</a></li><li><a href="#" data-kilit="1">4. State Placement</a></li><li><a href="#" data-kilit="1">5. Context Performance</a></li><li><a href="#" data-kilit="1">6. Choosing a State Library</a></li><li><a href="#" data-kilit="1">7. Reducer-Based Context Architecture</a></li><li><a href="#" data-kilit="1">8. Preventing Unnecessary Re-renders in Context</a></li><li><a href="#" data-kilit="1">9. External State Libraries and Selection Criteria</a></li><li><a href="#" data-kilit="1">10. Separating Server State from Client State</a></li><li><a href="#" data-kilit="1">11. Testing and Debugging Context</a></li><li><a href="#" data-kilit="1">12. Undo / Redo: Keeping History in State</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Fetching</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. States of Data Fetching</a></li><li><a href="#" data-kilit="1">2. Race Condition</a></li><li><a href="#" data-kilit="1">3. Cache and Revalidation</a></li><li><a href="#" data-kilit="1">4. Loading and Skeleton</a></li><li><a href="#" data-kilit="1">5. Mutation and Optimistic Update</a></li><li><a href="#" data-kilit="1">6. Data Fetching Checklist</a></li><li><a href="#" data-kilit="1">7. Query Management with TanStack Query</a></li><li><a href="#" data-kilit="1">8. Mutations, Optimistic Updates, and Invalidation</a></li><li><a href="#" data-kilit="1">9. Pagination and Infinite Queries</a></li><li><a href="#" data-kilit="1">10. Error Handling, Retries, and Offline State</a></li><li><a href="#" data-kilit="1">11. Testing Data Fetching: Network Mocking with MSW</a></li><li><a href="#" data-kilit="1">12. Live Stock with Server-Sent Events</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Performance</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Measure First</a></li><li><a href="#" data-kilit="1">2. Unnecessary Re-renders</a></li><li><a href="#" data-kilit="1">3. Code Splitting</a></li><li><a href="#" data-kilit="1">4. List Virtualization</a></li><li><a href="#" data-kilit="1">5. Image and Asset Optimization</a></li><li><a href="#" data-kilit="1">6. Performance Budget</a></li><li><a href="#" data-kilit="1">7. Measuring with React Profiler</a></li><li><a href="#" data-kilit="1">8. The Right Ways to Reduce Unnecessary Renders</a></li><li><a href="#" data-kilit="1">9. Code Splitting and Loading Strategy</a></li><li><a href="#" data-kilit="1">10. Large Lists and Virtualization</a></li><li><a href="#" data-kilit="1">11. Performance Budget and Continuous Monitoring</a></li><li><a href="#" data-kilit="1">12. React Compiler and Automatic Memoization</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Routing</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Routing?</a></li><li><a href="#" data-kilit="1">2. Route Parameters</a></li><li><a href="#" data-kilit="1">3. Nested Routes</a></li><li><a href="#" data-kilit="1">4. Route Protection</a></li><li><a href="#" data-kilit="1">5. Server and Client State</a></li><li><a href="#" data-kilit="1">6. Routing Checklist</a></li><li><a href="#" data-kilit="1">7. Data APIs of React Router</a></li><li><a href="#" data-kilit="1">8. Protected Routes and Authorization</a></li><li><a href="#" data-kilit="1">9. URL State, History, and Scrolling</a></li><li><a href="#" data-kilit="1">10. Route-Based Code Splitting and Pending State</a></li><li><a href="#" data-kilit="1">11. Routing Testing and Accessibility</a></li><li><a href="#" data-kilit="1">12. Next.js App Router Folder Structure</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Testing and Quality</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Pyramid</a></li><li><a href="#" data-kilit="1">2. Component Testing</a></li><li><a href="#" data-kilit="1">3. Reducer and Pure Function Testing</a></li><li><a href="#" data-kilit="1">4. Mocking Network Requests</a></li><li><a href="#" data-kilit="1">5. End-to-End Testing</a></li><li><a href="#" data-kilit="1">6. Testing Strategy</a></li><li><a href="#" data-kilit="1">7. Vitest Configuration and Test Environment</a></li><li><a href="#" data-kilit="1">8. Testing Library Queries and User Events</a></li><li><a href="#" data-kilit="1">9. End-to-End Testing with Playwright</a></li><li><a href="#" data-kilit="1">10. Visual Regression and Accessibility Testing</a></li><li><a href="#" data-kilit="1">11. Repairing Fragile Tests and Test Maintenance</a></li><li><a href="#" data-kilit="1">12. Coverage Threshold and Meaningful Test Measurement</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Styling and Design</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Styling Methods</a></li><li><a href="#" data-kilit="1">2. Design Tokens</a></li><li><a href="#" data-kilit="1">3. Responsive Design</a></li><li><a href="#" data-kilit="1">4. Accessibility Fundamentals</a></li><li><a href="#" data-kilit="1">5. Animation and Transitions</a></li><li><a href="#" data-kilit="1">6. Theme and Dark Mode</a></li><li><a href="#" data-kilit="1">7. Encapsulated Styles with CSS Modules</a></li><li><a href="#" data-kilit="1">8. The Utility-First Approach</a></li><li><a href="#" data-kilit="1">9. Runtime and Zero-Runtime Styles</a></li><li><a href="#" data-kilit="1">10. Responsive Design and Container Queries</a></li><li><a href="#" data-kilit="1">11. Animation, Transitions, and Reduced Motion</a></li><li><a href="#" data-kilit="1">12. Auditing Tailwind's Production CSS</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Server Components</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Server Components</a></li><li><a href="#" data-kilit="1">2. Client Boundary</a></li><li><a href="#" data-kilit="1">3. Hydration</a></li><li><a href="#" data-kilit="1">4. Data Fetching Patterns</a></li><li><a href="#" data-kilit="1">5. Cache and Revalidation</a></li><li><a href="#" data-kilit="1">6. When to Use a Server Component?</a></li><li><a href="#" data-kilit="1">7. Data Flow and Serialization in Server Components</a></li><li><a href="#" data-kilit="1">8. Drawing the Client Boundary Correctly</a></li><li><a href="#" data-kilit="1">9. Server Actions and Form Flow</a></li><li><a href="#" data-kilit="1">10. Server-Side Cache and Revalidation</a></li><li><a href="#" data-kilit="1">11. Understanding, Testing, and Debugging Server Components</a></li><li><a href="#" data-kilit="1">12. The Security Boundary of a Server Action</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Going Live</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Build and Release</a></li><li><a href="#" data-kilit="1">2. Environment Variables</a></li><li><a href="#" data-kilit="1">3. Error Tracking</a></li><li><a href="#" data-kilit="1">4. Environment and Version</a></li><li><a href="#" data-kilit="1">5. CI/CD Pipeline</a></li><li><a href="#" data-kilit="1">6. Rollback</a></li><li><a href="#" data-kilit="1">7. Build Output and Static Serving</a></li><li><a href="#" data-kilit="1">8. Containerization and Server Configuration</a></li><li><a href="#" data-kilit="1">9. Continuous Integration and Deployment Pipeline</a></li><li><a href="#" data-kilit="1">10. Error Tracking and Real User Monitoring</a></li><li><a href="#" data-kilit="1">11. Release Strategies, Feature Flags, and Rollback</a></li><li><a href="#" data-kilit="1">12. Bundle Size Analysis and Budget</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Accessibility</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Why Accessibility?</a></li><li><a href="#" data-kilit="1">2. Semantic HTML</a></li><li><a href="#" data-kilit="1">3. Using ARIA Correctly</a></li><li><a href="#" data-kilit="1">4. Form Accessibility</a></li><li><a href="#" data-kilit="1">5. Color and Contrast</a></li><li><a href="#" data-kilit="1">6. Accessibility Testing</a></li><li><a href="#" data-kilit="1">7. Focus Management and Focus Traps</a></li><li><a href="#" data-kilit="1">8. Keyboard Interaction Patterns</a></li><li><a href="#" data-kilit="1">9. Live Regions and Dynamic Content Announcements</a></li><li><a href="#" data-kilit="1">10. Meaningful Text, Image Alternatives, and Tables</a></li><li><a href="#" data-kilit="1">11. Accessibility Audit and Team Process</a></li><li><a href="#" data-kilit="1">12. Accessible Autocomplete (Combobox) Pattern</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Architecture and Team</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Folder Layout</a></li><li><a href="#" data-kilit="1">2. Component API</a></li><li><a href="#" data-kilit="1">3. Naming Conventions</a></li><li><a href="#" data-kilit="1">4. Documentation</a></li><li><a href="#" data-kilit="1">5. Code Review</a></li><li><a href="#" data-kilit="1">6. Delivery Checklist</a></li><li><a href="#" data-kilit="1">7. Module Boundaries and Feature-Based Architecture</a></li><li><a href="#" data-kilit="1">8. Monorepo, Multiple Packages, and Versioning</a></li><li><a href="#" data-kilit="1">9. Technical Debt and Gradual Rewriting</a></li><li><a href="#" data-kilit="1">10. Team Workflow and Code Review</a></li><li><a href="#" data-kilit="1">11. Scaling, Documentation, and Architectural Decisions</a></li><li><a href="#" data-kilit="1">12. Technical Leadership and Decision-Making</a></li><li><a href="#" data-kilit="1">13. Automating Dependency Updates</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">End-to-End Project</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Project Definition</a></li><li><a href="#" data-kilit="1">2. State Architecture</a></li><li><a href="#" data-kilit="1">3. Cart Reducer</a></li><li><a href="#" data-kilit="1">4. Persistence</a></li><li><a href="#" data-kilit="1">5. Payment Form</a></li><li><a href="#" data-kilit="1">6. End-to-End Flow</a></li><li><a href="#" data-kilit="1">7. Product Catalog and Filtering</a></li><li><a href="#" data-kilit="1">8. Cart Rules and Stock Consistency</a></li><li><a href="#" data-kilit="1">9. Coupon, Discount, and Price Calculation</a></li><li><a href="#" data-kilit="1">10. Payment Step and Order Creation</a></li><li><a href="#" data-kilit="1">11. End-to-End Test Scenarios</a></li><li><a href="#" data-kilit="1">12. Going Live, Monitoring, and Rollback</a></li><li><a href="#" data-kilit="1">13. After Delivery: Feedback and Roadmap</a></li><li><a href="#" data-kilit="1">14. Handover and Sustainability</a></li><li><a href="#" data-kilit="1">15. Taking the Project Further</a></li><li><a href="#" data-kilit="1">16. Multilingual Price, Date, and Quantity Formatting</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Web Development with React</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

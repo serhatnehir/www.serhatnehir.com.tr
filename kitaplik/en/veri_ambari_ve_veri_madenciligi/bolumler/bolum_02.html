@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="veri_ambari_ve_veri_madenciligi" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Warehouse Architecture and Approaches | Data Warehousing and Data Mining</title>
+<meta content="Compares Inmon and Kimball approaches, layer contracts and the lakehouse model." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../veri_ambari_ve_veri_madenciligi/indir/veri_ambari_ve_veri_madenciligi_en.epub" data-pdf="../../../veri_ambari_ve_veri_madenciligi/indir/veri_ambari_ve_veri_madenciligi_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Data Warehousing and Data Mining</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>Warehouse Architecture and Approaches</h1>
+<p class="bolum-baslik__ozet">Compares Inmon and Kimball approaches, layer contracts and the lakehouse model.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Explain Inmon's enterprise core approach.</li>
+<li>Explain Kimball's dimensional model approach.</li>
+<li>Compare the two approaches in terms of delivery speed and maintenance cost.</li>
+<li>Write layer contracts.</li>
+<li>Choose between a data lake, a warehouse and a lakehouse.</li>
+<li>Document the architecture with a decision record.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Two Schools</h2>
+<p>There are two historical approaches in warehouse architecture. The <strong>Inmon</strong> approach first builds an enterprise, normalized core; data marts are derived from this core. The goal is a single source of truth. Setup takes a long time, change is slow, and maintenance requires discipline.</p>
+<p>The <strong>Kimball</strong> approach begins with the business unit: first a star schema is built, then dimensions are conformed. Value is produced quickly; enterprise consistency is achieved through shared dimension discipline. The two approaches are not rivals but different starting points. <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img alt="Two warehouse approaches." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> Setup sequence and delivery speed of an enterprise core versus business-unit-focused marts.</figcaption>
+</figure>
+<p>In practice most organizations follow a hybrid path: critical dimensions (customer, product, date) are kept centralized, and marts share these dimensions. This achieves both speed and consistency. The choice depends on the organization's maturity and the urgency of the first delivery.</p>
+</section>
+<section id="konu-2">
+<h2>2. Layer Contracts</h2>
+<p>An architecture stands not by the names of its layers but by their contracts. Each layer has three questions: what does it carry, which rule does it follow, who owns it? When these three are not written down, the layers blur into one another and a situation arises in which "everything is read from everywhere".</p>
+<figure id="sekil-2-2">
+<img alt="Layer contracts." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> Layer, the data it carries and the rule it follows: the contract of four layers.</figcaption>
+</figure>
+<p>A sample contract: the core layer keeps the business key unique; there is a single current row for the same customer number. The mart layer does not reapply this rule; it trusts the core. A rule violation is caught by a test, not by a meeting. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+<div class="kod-blok" id="sozlesme_testi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sozlesme_testi.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="com">-- Katman sözleşmesini test eden sorgu: güncel satır tekilliği</span>
+<span class="kw">select</span> musteri_no,
+       <span class="fn">count</span>(*) <span class="kw">filter</span> (<span class="kw">where</span> guncel) <span class="kw">as</span> guncel_satir
+<span class="kontrol">from</span>   cekirdek.musteri
+<span class="kw">group</span>  <span class="kw">by</span> musteri_no
+<span class="kw">having</span> count(*) <span class="kw">filter</span> (<span class="kw">where</span> guncel) &lt;&gt; <span class="num">1</span>;
+
+<span class="com">-- Sonuç boş dönmelidir. Dönerse çekirdek sözleşmesi bozulmuştur.</span></code></pre>
+</div>
+</div>
+<p>This query becomes part of a test suite and runs after every load. A contract lives not in a document but in a running check.</p>
+</section>
+<section id="konu-3">
+<h2>3. Lake, Warehouse and Lakehouse</h2>
+<p>A <strong>data lake</strong> stores raw files cheaply; the schema is applied at read time. It is flexible but offers no consistency guarantee. A <strong>data warehouse</strong> models the data; the schema is applied at write time, and queries are fast and consistent. A <strong>lakehouse</strong> combines the two: it stores files in the lake and adds a table and transaction layer on top.</p>
+<figure id="sekil-2-3">
+<img alt="Lake, warehouse and lakehouse." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> Schema timing and guarantee levels of the lake, warehouse and lakehouse.</figcaption>
+</figure>
+<p>The choice depends on the maturity of the data. Raw data in the discovery phase stays in the lake; data that matures and whose definition becomes clear is moved to the warehouse. The lakehouse offers a middle path for organizations that want to keep both on the same platform. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<div class="kod-blok" id="gol_evi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">gol_evi.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</div>
+<pre><code><span class="com">-- Göl evinde tablo katmanı: dosya + şema + işlem</span>
+<span class="kw">create</span> <span class="kw">table</span> mart.satis
+<span class="kw">using</span> delta
+partitioned <span class="kw">by</span> (yil, ay)
+<span class="kw">as</span>
+<span class="kw">select</span> s.siparis_no,
+       s.tarih,
+       d.musteri_sk,
+       u.urun_sk,
+       s.adet,
+       s.birim_fiyat,
+       s.adet * s.birim_fiyat <span class="kw">as</span> brut_tutar,
+       <span class="fn">year</span>(s.tarih) <span class="kw">as</span> yil,
+       <span class="fn">month</span>(s.tarih) <span class="kw">as</span> ay
+<span class="kontrol">from</span>   staging.siparis s
+<span class="kw">join</span>   cekirdek.musteri d <span class="kw">on</span> d.musteri_no = s.musteri_no <span class="kw">and</span> d.guncel
+<span class="kw">join</span>   cekirdek.urun    u <span class="kw">on</span> u.urun_no    = s.urun_no    <span class="kw">and</span> u.guncel;</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-4">
+<h2>4. Documenting the Architecture</h2>
+<p>Architecture decisions must be in writing: why this approach, under which constraint, and at what cost. Six months later, the answer to "why are there two separate marts?" must be found in the document. Otherwise the same debate repeats with every new team.</p>
+<p>A decision record should be short: context, decision, consequence, review date. One page is enough. Long documents are not read; short records survive.</p>
+<div class="kod-blok" id="adr-001_md">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">adr-001.md</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code># Karar Kaydı <span class="num">001</span> — Ambar yaklaşımı
+
+Tarih: <span class="num">2026</span>-<span class="num">11</span>-<span class="num">20</span>
+Durum: Kabul edildi
+
+## Bağlam
+İlk teslim <span class="num">8</span> hafta içinde iki raporu doğru üretmeli.
+Kurumsal veri sözlüğü henüz yok.
+
+## Karar
+Kimball yaklaşımı: önce satış yıldızı, ortak boyutlar
+(musteri, urun, tarih) merkezî tutulacak.
+
+## Sonuç
+Hızlı değer üretilir. Bedel: boyut disiplini zorunlu;
+ortak boyut değişikliği tüm martları etkiler.
+
+Gözden geçirme: <span class="num">2027</span>-<span class="num">05</span></code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>Keep shared dimensions centralized from day one and set the marts free. Dimension chaos is the most expensive mistake of warehouse projects; merging them later takes months.</p>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. The Hybrid Path</h2>
+<p>In the real world a pure approach is rare. The common hybrid pattern is this: raw data from source systems is stored in the lake; core dimensions and facts are modelled in the warehouse; business unit reports are assembled in marts; exploratory work is done on the lake.</p>
+<p>In this pattern the critical question is which copy of the data is "correct". The answer must be in writing: the warehouse for reporting, the lake for exploration. When the two sources conflict, it must be known which one wins.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Building two layers with the same table names. If the lake and the warehouse share the same name, whoever writes a query connects to the wrong layer without realizing it. Schema names must clearly state the layer: <code>gol.</code>, <code>cek.</code>, <code>mart.</code></p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Real-world scenario — Insurance company</p>
+<p>An insurance company keeps policy and claims data in the warehouse and call records in the lake. In the first period the two sources produce different "customer counts"; meetings are spent arguing.</p>
+<p>The team centralizes the customer dimension and links the lake-side queries to this dimension as well. The definition stays in one place; both sides produce the same number. The technical change is small, its impact is large. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+</div>
+<p>An architecture is not a decision made once and forgotten. Every new source, every new report tests the contract. When the contract is in writing, the test becomes easier.</p>
+</section>
+<section id="konu-6">
+<h2>6. Team and Ownership</h2>
+<p>Architecture also draws the boundaries between teams. The source system team is responsible for the accuracy of its own data; the warehouse team for transformation; the business unit for the definition. When these three responsibilities are not written down, everyone points at everyone else when an error occurs.</p>
+<p>The healthy arrangement is this: every layer has an owner, every measure has a definition owner, every source has a technical owner. Even if names change, roles remain. Role definitions ensure continuity when teams change.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>Let every layer have an owner, every measure a definition owner, and every source a technical owner. When these three are in writing, the contact person is clear when an error occurs and the discussion is shorter. Dependence on individuals turns into institutional memory within two quarters.</p>
+</div>
+</section>
+<section id="konu-7">
+<h2>7. NoSQL and Polyglot Persistence Architecture</h2>
+<p>In modern organizations a single type of database cannot meet all needs. Order records may be kept in a document database, session information in a key-value store, event streams in a wide-column table, and relationship networks in a graph database. This choice is called a <strong>polyglot persistence architecture</strong>: each workload runs on an engine suited to its access pattern. The warehouse is not outside this picture; on the contrary, it becomes the common analytical language of all these sources.</p>
+<p>The relational database retains its place in areas that require consistency, such as accounting and inventory, thanks to its strong schema and transactional guarantees. Document databases stand out in product catalogs and content management because they keep nested and variable records in a single object. Key-value stores are used where millisecond-level session reads are required. Wide-column stores are efficient for event records with many columns and sparse data. Graph databases, in turn, are faster than relational joins for multi-step relationships such as "who knows whom, which product is connected to which product".</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — NoSQL families and how they feed the warehouse</caption>
+<thead><tr><th>Family</th><th>Typical use</th><th>Warehouse feeding</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>Document</td><td>Product, order, content</td><td>Flattening JSON fields</td><td>Schema drift</td></tr>
+<tr><td>Key-value</td><td>Session, cart, cache</td><td>Daily snapshot</td><td>No history</td></tr>
+<tr><td>Wide column</td><td>Event, log, sensor</td><td>Batch or stream</td><td>Duplicate events</td></tr>
+<tr><td>Graph</td><td>Relationship, fraud network</td><td>Node and edge tables</td><td>Missing time dimension</td></tr>
+</tbody>
+</table>
+</div>
+<p>The most important consequence of this variety for the warehouse is the change in when the schema is applied. In a relational source the schema is applied at write time; in a document store it is interpreted at read time. The warehouse must fix this structure, which is interpreted at read time; otherwise every report produces a different result depending on the current state of the JSON fields. This fixing process is called a <strong>schema registry</strong>: it records which field has which type, in which version it was added and when it was retired.</p>
+<p>The warehouse's role here is not to "copy everything" but to bind analytically necessary fields to a contract. In an order document, customer, date, channel and line items are analytically necessary; shipping label print status, internal notes and session ID are generally not necessary. Moving unnecessary fields to the warehouse both increases cost and expands personal data obligations.</p>
+<div class="kod-blok" id="json_siparis_acma">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">json_siparis_acma.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="com">-- Belge deposundaki iç içe sipariş satırlarını ilişkisel biçime açma</span>
+<span class="kw">select</span> s.siparis_id,
+       s.musteri_id,
+       s.olusturma_tarihi,
+       j.urun_kodu,
+       j.adet,
+       j.birim_fiyat
+<span class="kontrol">from</span>   ham.siparis_json s
+<span class="kw">cross</span>  <span class="kw">join</span> <span class="fn">lateral</span> <span class="fn">jsonb_to_recordset</span>(s.satirlar)
+       <span class="kw">as</span> j(urun_kodu <span class="type">text</span>, adet <span class="type">int</span>, birim_fiyat <span class="type">numeric</span>)
+<span class="kw">where</span>  s.olusturma_tarihi &gt;= <span class="fn">current_date</span> - <span class="kw">interval</span> <span class="str">'7'</span> <span class="kw">day</span>;</code></pre>
+</div>
+</div>
+<p>This flattening operation translates the flexibility of the document model into the stability of the analytical model. However, the point to watch is row explosion: a single order document can expand into thirty rows, and millions of documents produce billions of rows. Therefore flattening is done in the raw layer, and only the required grain is written to the warehouse. In addition, row counts are checked on every flattening operation; if the average number of rows per document changes abruptly, either a new product type has arrived or there is a data error.</p>
+<p>The most common mistake in a polyglot persistence architecture is to think of the warehouse as the meeting point of all engines. Yet the warehouse is not a meeting point but a common unit of measurement. If the same customer appears as "cari_no" in the document store, "musteri_id" in the relational system and "uid" in the key-value store, the warehouse's first task is to link these three identities to a single key. Any analysis performed without this link counts the same customer as three separate people.</p>
+<p>Measurable rule: for every new NoSQL source, an "identity mapping table" and a "field dictionary" are delivered. The identity mapping table keeps the source system, source identity and warehouse key together; if the unmatched record rate exceeds 1 percent, the pipeline raises an alert. The field dictionary records each field's type, example and personal data class. Without these two documents, a polyglot persistence architecture turns into a collection of unconnected islands.</p>
+<p>Finally, engine choice is a matter of measurement, not fashion. A team's abandoning a relational table on the grounds that "a document database is more modern" can increase monthly reporting costs. The decision is made by evaluating access pattern, consistency requirement and team competence together. On the warehouse side, the criterion is clear: whatever engine the source uses, the analytical output must be tied to the same definition and the same key.</p>
+</section>
+<section id="konu-8">
+<h2>8. Semantic Layer, Ontology and Data Catalogue</h2>
+<p>Semantics is concerned with the meaning of data more than its form. A table may have a column named "amount"; if it is not written whether this column includes VAT, which currency it is in and whether returns are deducted, the analyst makes a different assumption in every query. The semantic layer gathers these assumptions into a single definition and places it above queries. Its technical counterpart is usually a measure layer, a business glossary and a catalog.</p>
+<p>The semantic web tradition takes this idea further. In the resource description framework, information is written as subject-predicate-object triples: "Order 4471 belongs to customer 9021", "customer 9021 is in the İzmir region". These triples are supported by an ontology, that is, a definition of concepts and the relationships between them. Thanks to the ontology, the machine knows which subconcepts the concept "region" covers; queries are written against concepts, not against column names in the data model.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Three components of the semantic layer</caption>
+<thead><tr><th>Component</th><th>What it does</th><th>Example</th><th>Maintainer</th></tr></thead>
+<tbody>
+<tr><td>Business glossary</td><td>Defines the term</td><td>Active customer: transacted in the last 90 days</td><td>Data owner</td></tr>
+<tr><td>Measure layer</td><td>Codes the formula</td><td>net_ciro = brut - iade</td><td>Analytics engineer</td></tr>
+<tr><td>Ontology</td><td>Defines relationships</td><td>Region &gt; province &gt; store</td><td>Data architect</td></tr>
+</tbody>
+</table>
+</div>
+<p>The evolution of the Web explains the background to this approach. Web 1.0 consisted of static pages that people only read. Web 2.0 brought user-generated content and interaction; data volume grew, but meaning was still limited for machines. The contribution that stands out in the Web 3.0 debate is tagging data in a form that machines can also interpret. For the enterprise warehouse, the practical equivalent is defining reports and dashboards by business concept rather than by column name.</p>
+<p>The most concrete benefit of the semantic layer is that the same measure yields the same result in different tools. If a dashboard tool calculates "active customer" with its own filter and a SQL user with their own query, the two numbers inevitably diverge. When the measure layer comes into play, both tools call the same definition. This is not a technical nicety but an operational necessity that prevents hours being lost in meetings.</p>
+<p>Building an ontology means defining a class and relationships for every concept. In a retail model, the classes "product", "category", "brand" and "supplier" are defined, along with the relationships "a product belongs to a category" and "a category is linked to a parent category". Once these definitions are written, the query "sales in all subcategories of the electronics category" no longer depends on a hard-coded category list. When a new subcategory is added, the report updates automatically.</p>
+<p>However, ontology work often falls into the trap of over-engineering. A model is produced that defines hundreds of classes and relationships and that no report uses. The right approach is to work backward from the questions that are needed: first ten reporting questions are written, then the smallest set of concepts that will answer these questions is defined. The model grows with the questions, not with speculative concepts.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Having only the technical team fill in the business glossary leaves the semantic layer on paper. If finance, marketing and customer service interpret the definition of "active customer" differently, the technical team cannot choose the correct definition. A glossary entry is published with the approval of the relevant business unit; an unapproved entry is marked "draft" and cannot be used in a dashboard.</p>
+</div>
+<p>The data catalog is the visible face of the semantic layer. It contains tables, columns, owners, freshness information, data quality scores and sample values. The catalog must be searchable: when an analyst types "return", they should see both the returns table and the return rate measure, as well as the owner of this measure. If the catalog only lists items, users go back to guessing table names the old way.</p>
+<p>Measurable rule: every measure published on a dashboard has an identity, a definition, an owner and a test in the catalog. If one of these four is missing, the measure is in a "cannot be published" state. The quarterly audit targets 95 percent of measures in use having these four fields completed. This ratio is the clearest indicator that the semantic layer is infrastructure, not decoration.</p>
+<p>In conclusion, the semantic layer is a contract layer that sits on top of the warehouse. It does not change the data; it fixes its meaning. Without this fixing, even the best-modelled warehouse produces different numbers; with it, a relatively plain model carries the organization's common language.</p>
+</section>
+<section id="konu-9">
+<h2>9. Cloud Warehouse: Separation of Storage and Compute</h2>
+<p>In traditional warehouse architecture, storage and compute are on the same server. As data grows, the server is scaled up, that is, scaled vertically; this is both expensive and disruptive. In a cloud warehouse these two resources are separated: data resides in object storage, and compute runs in a separate cluster. When a query arrives the cluster starts, and when the work is done it shuts down. This separation fundamentally changes the balance between cost and flexibility.</p>
+<p>The first consequence of the separation is that concurrent workloads do not block one another. The nightly loading batch, morning dashboards and the data scientist's heavy modelling query run on different clusters. In traditional architecture these three share the same resource and one makes the others wait. In the cloud, workload isolation is provided through resource tags and separate compute pools.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Comparison of traditional and cloud warehouses</caption>
+<thead><tr><th>Dimension</th><th>Traditional</th><th>Cloud</th></tr></thead>
+<tbody>
+<tr><td>Scaling</td><td>Vertical, with downtime</td><td>Horizontal, within seconds</td></tr>
+<tr><td>Cost model</td><td>Licenses and hardware</td><td>Pay-per-use</td></tr>
+<tr><td>Idle cost</td><td>Paid while the server is running</td><td>Low apart from storage</td></tr>
+<tr><td>Isolation</td><td>Limited</td><td>At cluster and pool level</td></tr>
+<tr><td>Data sharing</td><td>Through copying</td><td>Direct sharing</td></tr>
+</tbody>
+</table>
+</div>
+<p>When the cost model changes, management habits must change too. In pay-per-use pricing the biggest risk is the uncontrolled query: one analyst scanning the entire table with `select *` can single-handedly double the monthly bill. Therefore, in a cloud warehouse, query cost must be visible, budget alerts must be set up, and a review workflow must be defined for expensive queries.</p>
+<p>Separating storage and compute also makes data sharing easier. An organization can share read-only data with another organization without copying its own warehouse. This offers a major advantage in supplier and dealer analytics; however, access and personal data controls become even more critical. Row-level filter and masking rules must be written into the shared view.</p>
+<p>The most discussed risk of the cloud is vendor lock-in. Data is portable if it is kept in object storage in a standard format; however, compute-layer-specific functions, stored procedures and queuing mechanisms make migration difficult. The balance is to write critical transformations in standard SQL and gather engine-specific features in a thin layer. Thus, if migration is required, only this layer is rewritten.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario</p>
+<p>An e-commerce company used to quadruple its compute cluster during campaign periods and shrink it in normal periods. The bill rose by 60 percent in the first quarter of the year. An investigation showed that most of the increase came from 14 reports that ran every night and scanned the entire annual table. These reports were redirected to summary tables and partition pruning was added; in the same period cost fell by 38 percent and report times dropped from 6 minutes to 20 seconds.</p>
+</div>
+<p>Measurable rule: in a cloud warehouse every workload is classified with a tag — loading, dashboard, discovery, modelling. Whichever of these four tags accounts for 80 percent of monthly cost, improvement starts there. If the share of untagged queries exceeds 5 percent, cost control is not possible; first, tagging is made mandatory.</p>
+<p>In conclusion, a cloud warehouse is not a technical product but an operating model. Flexibility combined with discipline produces cost advantage; combined with a lack of discipline it produces uncontrolled spending. Therefore, when making the architecture decision, the question should not be "what features exist" but "which disciplines can we establish".</p>
+</section>
+<section id="konu-10">
+<h2>10. Data Mart and Subject Area Boundary</h2>
+<p>A data mart is a small, focused structure that answers the questions of a specific business unit. A sales mart, a finance mart and a supply chain mart can be built separately. However, building marts independently of one another gains speed in the short term while producing definition conflicts in the long term. If the same customer is modelled as "buyer" in the sales mart and as "account" in the finance mart, enterprise reporting becomes impossible.</p>
+<p>Therefore the mart boundary is drawn with two principles. The first is the <strong>conformed dimension</strong> principle: customer, product, date and organization dimensions are used in all marts with the same key and the same attributes. The second is the <strong>single reality</strong> principle: a measure is produced in only one mart; other marts do not copy this measure, they reference it. If revenue is produced in the sales mart, the finance mart does not calculate its own revenue.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Mart boundary decision criteria</caption>
+<thead><tr><th>Question</th><th>If yes</th><th>If no</th></tr></thead>
+<tbody>
+<tr><td>Are the same dimensions used?</td><td>A single mart is sufficient</td><td>A separate mart is considered</td></tr>
+<tr><td>Is the measure definition shared?</td><td>Single point of creation</td><td>Definitions are unified first</td></tr>
+<tr><td>Is the freshness requirement the same?</td><td>Shared pipeline</td><td>Separate pipeline</td></tr>
+<tr><td>Is the audience the same?</td><td>Shared view</td><td>Row-level security</td></tr>
+</tbody>
+</table>
+</div>
+<p>The subject area boundary is more important than the number of marts. A subject area contains the measures of the same business process and the dimensions that describe this process. The order process covers order, order line, shipment and return events. Each of these events may be a separate fact table, but all are related to the same dimensions. Drawing the boundary incorrectly leads either to gathering everything in one giant table or to splitting the same process into seven small tables.</p>
+<p>In practice a "business question list" is used to draw boundaries. At least ten questions are written for each mart; if 80 percent of these questions use the same dimensions, the mart boundary is correct. If the questions are distributed across different sets of dimensions, either the mart is too broad or two separate marts are needed. This list also forms the basis of acceptance tests; each question is written as a query and run in every release.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Giving every department a separate mart produces satisfaction in the short term and five versions of the same measure in the long term. The sentence "this is how revenue is calculated in our mart" is a sign that enterprise reporting has collapsed. A request for a new mart is accepted with a commitment to comply with the conformed dimension contract.</p>
+</div>
+<p>The most effective tool for maintaining consistency across marts is the dimension database. Shared dimensions are kept in one place with a single key; marts connect to these dimensions through foreign keys. Thus, when a customer name changes, all marts show the correct name at the same time. Without a dimension database, each mart carries its own customer list, and updates inevitably fall behind.</p>
+<p>Measurable rule: every measure with the same name across marts has a single production table; the duplicate production rate must be zero. In the quarterly audit, the number of "measures with the same name and different formulas" is reported. If this number is greater than one, either the definition is unified or one of the measures is renamed. A naming collision is not a technical aesthetic problem but a risk of wrong decisions.</p>
+<p>Finally, reducing the number of marts is not a goal in itself. The aim is for each mart to cover a single business process end to end and to be linked through shared dimensions. A small number of consistent marts is always more valuable than a large number of disconnected marts.</p>
+</section>
+<section id="konu-11">
+<h2>11. Architecture Decision Record and Technology Selection</h2>
+<p>Architecture decisions are often lost in meeting minutes. Six months later nobody can answer the question "why was this done this way", and the same debate starts from scratch. To break this cycle, an <strong>architecture decision record</strong> is used: context, options, decision and consequences are written on a single page. The record is a document of the decision, not of the person who made it; it remains readable even if the team changes.</p>
+<p>A good record consists of four sections. Context explains which problem is being solved and the constraints. Options lists at least two alternatives with their pros and cons. Decision gives the chosen option and its rationale in a single paragraph. Consequences state the new constraints this decision creates and the cost of reversing it. The last section is the most frequently skipped but the most valuable.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Sample summary of an architecture decision record</caption>
+<thead><tr><th>Field</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td>Context</td><td>40 million events per day, 15-minute freshness requirement</td></tr>
+<tr><td>Option A</td><td>Nightly batch load: simple, cheap, freshness inadequate</td></tr>
+<tr><td>Option B</td><td>Micro-batch: every 10 minutes, moderate cost</td></tr>
+<tr><td>Decision</td><td>Option B; freshness target is met, the team is competent</td></tr>
+<tr><td>Consequence</td><td>Small-file problem; hourly compaction mandatory</td></tr>
+</tbody>
+</table>
+</div>
+<p>The most common mistake in technology selection is comparing feature lists. Yet when both products say "supported", the difference emerges in operating cost and team skill. Therefore evaluation criteria are weighted: functional fit 30 percent, ease of operation 25 percent, cost 20 percent, team competence 15 percent, vendor risk 10 percent, for example. The weights vary by project, but putting them in writing turns the debate into numbers.</p>
+<p>Asking for evidence is also a critical step. The claim "this product can query 10 billion rows" must be verified with a trial run on your own data. This trial is called a <strong>proof of concept</strong> and runs at least three real queries with real data volume and real concurrency. A proof of concept does not replace the vendor presentation; it tests it.</p>
+<p>The cost of reversing a decision is the hidden bill of that decision. If 200 engine-specific stored procedures have been written in a cloud warehouse, migrating to another platform can take six months. If this cost is not written down at the time of the decision, management asks "why are we so locked in" two years later. The record must clearly state the dependency and the exit plan.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Architecture decision checklist</p>
+<ul>
+<li>Was the measurable problem that triggered the decision written down?</li>
+<li>Are there at least two alternatives and a rationale for rejecting them?</li>
+<li>Was the cost of reversing the decision estimated?</li>
+<li>Are the owner of the decision and the review date clear?</li>
+<li>Was the decision tied to a test or acceptance criterion?</li>
+</ul>
+</div>
+<p>Measurable rule: at least four architecture decision records are produced per year and each is tied to an acceptance test. If the number of records is low, either the team is keeping decisions secret or the architecture is not being discussed. Both situations are risky, because an unwritten decision is debated again in a new team and often reversed.</p>
+<p>In conclusion, architecture is not the sum of decisions made once but the institutionalized form of how decisions are made. A team that keeps records can reproduce the right decision by the same method even if the technology changes. A team that keeps no records repeats the same mistakes with every new technology.</p>
+</section>
+<section id="konu-12">
+<h2>12. Balancing the Number of Layers</h2>
+<p>Every architecture presentation boasts about its number of layers: raw, cleaned, core, mart, semantic, service. Yet the number of layers is not a goal; each layer adds a contract, a storage cost and a latency. Too many layers slow data down and make debugging difficult. Too few layers, on the other hand, connect raw data directly to reports and leave quality to chance.</p>
+<p>There are three criteria that determine the number of layers. The first is <strong>separation of responsibilities</strong>: each layer should have a single job. The second is <strong>usage</strong>: the output of a layer should be read by at least two consumers. The third is <strong>cost</strong>: the storage and latency a layer adds should be proportional to the benefit it provides. A layer that does not meet these three is merged.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Decision to add a layer</caption>
+<thead><tr><th>Question</th><th>Yes</th><th>No</th></tr></thead>
+<tbody>
+<tr><td>Does it have a single responsibility?</td><td>The layer can stay</td><td>Merge</td></tr>
+<tr><td>Do two consumers read it?</td><td>The layer can stay</td><td>A view is sufficient</td></tr>
+<tr><td>Does it measurably improve quality?</td><td>The layer can stay</td><td>Remove</td></tr>
+<tr><td>Does it fit within the latency budget?</td><td>The layer can stay</td><td>Simplify</td></tr>
+</tbody>
+</table>
+</div>
+<p>In practice four layers are sufficient for most organizations: raw, cleaned, core and presentation. The raw layer keeps an immutable copy of the source; it is needed for reprocessing. The cleaned layer performs type and format corrections. The core layer stores dimension and fact tables consistently. The presentation layer contains the marts and summary tables. The semantic layer adds measure definitions on top of these; it is not a separate physical copy.</p>
+<p>The most common rationale for adding a layer is "let data scientists access raw data". This need is real, but instead of a new layer, controlled read permission can be granted on the raw layer. Opening a new layer can mean copying the same data a third time and slowing it down a third time. The decision is made by looking at whether the access need is permanent.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p>As the number of layers increases, data freshness decreases. Each layer adds its own load window; a four-layer pipeline can produce a five-hour delay at the top. When setting a freshness target, layer latencies are summed and written into the budget.</p>
+</div>
+<p>Measurable rule: for every layer, write down "which problem it solves, which two consumers read it, how many minutes of latency it adds". If one of these three fields is empty, the layer is reviewed. In the annual architecture audit, any layer that is never read is removed; any two layers that can be merged are merged.</p>
+<p>In conclusion, the maturity of an architecture is measured not by the number of its layers but by how well each layer can be justified. Fewer layers with a rationale are more durable than many layers with unclear purpose.</p>
+</section>
+<section id="konu-13">
+<h2>13. Data Mesh and the Central Warehouse</h2>
+<p>Data mesh proposes the opposite of a model in which a central team owns all data: the team that produces the data presents it as a product. Each domain defines its own data product, is responsible for its quality and publishes it in compliance with standards. The central warehouse team, in turn, provides the platform, standards and shared dimensions.</p>
+<p>The advantage of this model is scalability. A central team becomes a bottleneck because it cannot model every source one by one. Domain teams know their own context better, so definition quality increases. The disadvantage is the risk to consistency: if every domain produces its own definition, the same KPI can mean different things.</p>
+<p>The balance is established through shared contracts. Shared dimensions (customer, product, date), measure definitions and quality thresholds are set centrally. Domain teams publish their own data products in compliance with these contracts. The central team audits compliance and operates the platform.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Centralized warehouse and data mesh</caption>
+<thead><tr><th>Dimension</th><th>Centralized warehouse</th><th>Data mesh</th></tr></thead>
+<tbody>
+<tr><td>Ownership</td><td>Central team</td><td>Domain teams</td></tr>
+<tr><td>Consistency</td><td>High</td><td>Through contracts</td></tr>
+<tr><td>Scale</td><td>Limited</td><td>High</td></tr>
+<tr><td>Velocity</td><td>Bottleneck</td><td>Domain speed</td></tr>
+</tbody>
+</table>
+</div>
+<p>In practice most organizations operate hybrid: shared dimensions and KPIs are central, domain data is distributed. This preserves both consistency and speed. The choice depends on the organization's maturity and the number of teams. In a small organization the central model is more efficient.</p>
+<p>Measurable rule: every domain data product has an owner, a contract and a quality test. The number of products that deviate from the shared KPI definition must be zero. The central team leaves everything other than the platform and standards to the domain teams.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What is the main characteristic of the Inmon approach?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It first builds an enterprise, normalized core; data marts are derived from it. It provides a single source of truth, and setup takes a long time.</p>
+</details></div></div>
+<div class="soru"><p>2. Why does the Kimball approach produce value quickly?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It begins with the business unit: a star schema is built and dimensions are conformed later. The first delivery arrives in a short time.</p>
+</details></div></div>
+<div class="soru"><p>3. What are the three questions of a layer contract?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> What does it carry, which rule does it follow, who owns it? When these three are not written down, the layers blur into one another.</p>
+</details></div></div>
+<div class="soru"><p>4. What is the fundamental difference between a lake and a warehouse?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In a lake the schema is applied at read time and raw files are stored; in a warehouse the schema is applied at write time and data is modelled.</p>
+</details></div></div>
+<div class="soru"><p>5. Which problem does the lakehouse solve?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It combines the flexibility of file storage in a lake with the schema and transaction guarantees of a warehouse on the same platform.</p>
+</details></div></div>
+<div class="soru"><p>6. Why should architecture decisions be written down?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> If the rationale is lost, the same debate repeats with every new team. A short decision record carries the context, decision, consequence and review date.</p>
+</details></div></div>
+<div class="soru"><p>7. What is "Two Schools"?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> There are two historical approaches in warehouse architecture.</p>
+</details></div></div>
+<div class="soru"><p>8. Why are "Layer Contracts" important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> An architecture stands not by the names of its layers but by their contracts.</p>
+</details></div></div>
+<div class="soru"><p>9. When is "Lake, Warehouse and Lakehouse" used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A data lake stores raw files cheaply; the schema is applied at read time.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be kept in mind regarding "Documenting the Architecture"?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Architecture decisions must be in writing: why this approach, under which constraint, and at what cost.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to the Data Warehouse</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Why a Separate System?</a></li><li><a href="bolum_01.html#konu-2">2. The Problems the Warehouse Solves</a></li><li><a href="bolum_01.html#konu-3">3. Layered Architecture</a></li><li><a href="bolum_01.html#konu-4">4. What Does the Warehouse Not Solve?</a></li><li><a href="bolum_01.html#konu-5">5. The First Step</a></li><li><a href="bolum_01.html#konu-6">6. Measuring Success</a></li><li><a href="bolum_01.html#konu-7">7. From Data to Wisdom: The DIKW Chain</a></li><li><a href="bolum_01.html#konu-8">8. Components of Big Data and the Limit of the Warehouse</a></li><li><a href="bolum_01.html#konu-9">9. The Economics of the Warehouse: Cost and Benefit</a></li><li><a href="bolum_01.html#konu-10">10. Single Source of Truth and the KPI Contract</a></li><li><a href="bolum_01.html#konu-11">11. The First 90 Days of a Warehouse Project</a></li><li><a href="bolum_01.html#konu-12">12. Difference Between Warehouse, Business Intelligence and Analytics</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Warehouse Architecture and Approaches</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Two Schools</a></li><li><a href="bolum_02.html#konu-2">2. Layer Contracts</a></li><li><a href="bolum_02.html#konu-3">3. Lake, Warehouse and Lakehouse</a></li><li><a href="bolum_02.html#konu-4">4. Documenting the Architecture</a></li><li><a href="bolum_02.html#konu-5">5. The Hybrid Path</a></li><li><a href="bolum_02.html#konu-6">6. Team and Ownership</a></li><li><a href="bolum_02.html#konu-7">7. NoSQL and Polyglot Persistence Architecture</a></li><li><a href="bolum_02.html#konu-8">8. Semantic Layer, Ontology and Data Catalogue</a></li><li><a href="bolum_02.html#konu-9">9. Cloud Warehouse: Separation of Storage and Compute</a></li><li><a href="bolum_02.html#konu-10">10. Data Mart and Subject Area Boundary</a></li><li><a href="bolum_02.html#konu-11">11. Architecture Decision Record and Technology Selection</a></li><li><a href="bolum_02.html#konu-12">12. Balancing the Number of Layers</a></li><li><a href="bolum_02.html#konu-13">13. Data Mesh and the Central Warehouse</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dimensional Modelling</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Fact and Dimension</a></li><li><a href="#" data-kilit="1">2. Star Schema</a></li><li><a href="#" data-kilit="1">3. Snowflake Schema</a></li><li><a href="#" data-kilit="1">4. The Grain Decision</a></li><li><a href="#" data-kilit="1">5. Measure Types</a></li><li><a href="#" data-kilit="1">6. An End-to-End Model</a></li><li><a href="#" data-kilit="1">7. Choosing the Grain: The Smallest Meaningful Row</a></li><li><a href="#" data-kilit="1">8. Measure Types and Semi-additivity</a></li><li><a href="#" data-kilit="1">9. Bridge Tables and Multivalued Dimensions</a></li><li><a href="#" data-kilit="1">10. Role-Playing Dimensions and Junk Dimension</a></li><li><a href="#" data-kilit="1">11. Star or Snowflake? Decision Criteria</a></li><li><a href="#" data-kilit="1">12. Measure Dimension and Calculated Members</a></li><li><a href="#" data-kilit="1">13. Naming and Dictionary Discipline in Dimensional Modelling</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dimensions and Keys</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Key Types</a></li><li><a href="#" data-kilit="1">2. Slowly Changing Dimension</a></li><li><a href="#" data-kilit="1">3. Validity Range</a></li><li><a href="#" data-kilit="1">4. Protecting the Fact Table</a></li><li><a href="#" data-kilit="1">5. Small Dimensions and Special Cases</a></li><li><a href="#" data-kilit="1">6. Dimension Maintenance</a></li><li><a href="#" data-kilit="1">7. SCD Types 0, 3 and 6: Edge Cases</a></li><li><a href="#" data-kilit="1">8. Surrogate Key Generation and Key Pool</a></li><li><a href="#" data-kilit="1">9. Late-Arriving Dimension and Inferred Member</a></li><li><a href="#" data-kilit="1">10. Dimension Quality: Uniqueness, Consistency, Completeness</a></li><li><a href="#" data-kilit="1">11. Key Operations and Re-mapping</a></li><li><a href="#" data-kilit="1">12. Segmentation Table Design</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Slowly Changing Dimensions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Five Types</a></li><li><a href="#" data-kilit="1">2. Type 2 Load Flow</a></li><li><a href="#" data-kilit="1">3. Validity Range Query</a></li><li><a href="#" data-kilit="1">4. Deletion and Merging</a></li><li><a href="#" data-kilit="1">5. Which Type for Which Attribute?</a></li><li><a href="#" data-kilit="1">6. Maintenance and Archiving</a></li><li><a href="#" data-kilit="1">7. Type 4 Mini-Dimension and Type 7 Dual Dimension</a></li><li><a href="#" data-kilit="1">8. Tests and Reconciliation in SCD Loading</a></li><li><a href="#" data-kilit="1">9. Multi-Source Dimension Integration</a></li><li><a href="#" data-kilit="1">10. As-Of Query: Joining as It Was in the Past</a></li><li><a href="#" data-kilit="1">11. SCD Performance and Archiving</a></li><li><a href="#" data-kilit="1">12. SCD, Right to Erasure and Preserving History</a></li><li><a href="#" data-kilit="1">13. SCD Operations: Holidays, Outages and Peak Periods</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Extraction</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Full and Incremental</a></li><li><a href="#" data-kilit="1">2. Change Data Capture</a></li><li><a href="#" data-kilit="1">3. High-Water Mark</a></li><li><a href="#" data-kilit="1">4. Late-Arriving and Deleted</a></li><li><a href="#" data-kilit="1">5. Extraction Errors</a></li><li><a href="#" data-kilit="1">6. Testing the Pipeline</a></li><li><a href="#" data-kilit="1">7. Log-Based Change Data Capture</a></li><li><a href="#" data-kilit="1">8. Time Zone, Late-Arriving Data and Correction</a></li><li><a href="#" data-kilit="1">9. Source Contract and Schema Evolution</a></li><li><a href="#" data-kilit="1">10. Parallel and Incremental Extraction Performance</a></li><li><a href="#" data-kilit="1">11. Extraction Quality Controls</a></li><li><a href="#" data-kilit="1">12. Source Load and Extraction Cost</a></li><li><a href="#" data-kilit="1">13. Checklist for the Extraction Contract</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Transformation and Loading</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Transformation Order</a></li><li><a href="#" data-kilit="1">2. Dimension Matching</a></li><li><a href="#" data-kilit="1">3. Derived Measures</a></li><li><a href="#" data-kilit="1">4. Unknown Member</a></li><li><a href="#" data-kilit="1">5. Rule Versioning</a></li><li><a href="#" data-kilit="1">6. Loading Strategy</a></li><li><a href="#" data-kilit="1">7. Transformation Rule Catalogue</a></li><li><a href="#" data-kilit="1">8. Masking and Tokenisation</a></li><li><a href="#" data-kilit="1">9. MERGE, Delete-Insert and Partition Overwrite</a></li><li><a href="#" data-kilit="1">10. Unit, Currency and Rounding</a></li><li><a href="#" data-kilit="1">11. Data Type and Character Set Conversion</a></li><li><a href="#" data-kilit="1">12. Test Strategy in Transformation</a></li><li><a href="#" data-kilit="1">13. Error Handling in Transformation</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">ETL/ELT Pipelines</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. ETL or ELT?</a></li><li><a href="#" data-kilit="1">2. Incremental Loading</a></li><li><a href="#" data-kilit="1">3. Idempotency</a></li><li><a href="#" data-kilit="1">4. Batch and Scheduling</a></li><li><a href="#" data-kilit="1">5. Error and Retry</a></li><li><a href="#" data-kilit="1">6. Traceability</a></li><li><a href="#" data-kilit="1">7. Orchestration and Directed Acyclic Graph</a></li><li><a href="#" data-kilit="1">8. Idempotent Loading Patterns</a></li><li><a href="#" data-kilit="1">9. Observability and Data SLA</a></li><li><a href="#" data-kilit="1">10. Dependency Management and Rerunning</a></li><li><a href="#" data-kilit="1">11. Secret and Configuration Management</a></li><li><a href="#" data-kilit="1">12. Pipeline Capacity and Cost Plan</a></li><li><a href="#" data-kilit="1">13. Pipeline Documentation and Ownership</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Quality</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Four Dimensions</a></li><li><a href="#" data-kilit="1">2. Quarantine</a></li><li><a href="#" data-kilit="1">3. Threshold and Alerting</a></li><li><a href="#" data-kilit="1">4. Automating Tests</a></li><li><a href="#" data-kilit="1">5. Root Cause</a></li><li><a href="#" data-kilit="1">6. Dashboard</a></li><li><a href="#" data-kilit="1">7. Data Quality Dimensions Catalogue</a></li><li><a href="#" data-kilit="1">8. Rule Catalogue and Quarantine Design</a></li><li><a href="#" data-kilit="1">9. Outlier Detection</a></li><li><a href="#" data-kilit="1">10. Cost of Data Quality: The 1-10-100 Rule</a></li><li><a href="#" data-kilit="1">11. Root Cause Analysis and Corrective Action</a></li><li><a href="#" data-kilit="1">12. Quality Dashboard and Maturity Levels</a></li><li><a href="#" data-kilit="1">13. Prioritising Quality Rules</a></li><li><a href="#" data-kilit="1">14. Data Quality and Customer Trust</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Performance and Query Optimisation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Aggregate Tables</a></li><li><a href="#" data-kilit="1">2. Query Routing</a></li><li><a href="#" data-kilit="1">3. Partitioning</a></li><li><a href="#" data-kilit="1">4. Clustering</a></li><li><a href="#" data-kilit="1">5. Reading the Plan</a></li><li><a href="#" data-kilit="1">6. Measurement-Driven Improvement</a></li><li><a href="#" data-kilit="1">7. Partitioning Types and Pruning</a></li><li><a href="#" data-kilit="1">8. Statistics, Indexes and Reading the Plan</a></li><li><a href="#" data-kilit="1">9. Aggregate Table Maintenance and Incremental Refresh</a></li><li><a href="#" data-kilit="1">10. Clustering and Sort Keys</a></li><li><a href="#" data-kilit="1">11. Concurrency and Resource Management</a></li><li><a href="#" data-kilit="1">12. Cache, View and Result Reuse</a></li><li><a href="#" data-kilit="1">13. Query Antipatterns</a></li><li><a href="#" data-kilit="1">14. Query Cost Awareness</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">OLAP and Cube Logic</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a Cube?</a></li><li><a href="#" data-kilit="1">2. Slicing and Drill-Down</a></li><li><a href="#" data-kilit="1">3. Grouping Sets</a></li><li><a href="#" data-kilit="1">4. Distinguishing the Total Row</a></li><li><a href="#" data-kilit="1">5. Cube or Summary?</a></li><li><a href="#" data-kilit="1">6. The Limit of the Cube</a></li><li><a href="#" data-kilit="1">7. KPI Tree and Measure Dictionary</a></li><li><a href="#" data-kilit="1">8. Semi-additive Measures and the Average Trap</a></li><li><a href="#" data-kilit="1">9. Cube Security and Row-Level Access</a></li><li><a href="#" data-kilit="1">10. MOLAP, ROLAP and HOLAP</a></li><li><a href="#" data-kilit="1">11. Drill-Through and Detail Access</a></li><li><a href="#" data-kilit="1">12. Metrics Layer (Semantic Layer)</a></li><li><a href="#" data-kilit="1">13. OLAP Performance and Antipatterns</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Advanced SQL and Analytical Queries</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Window Functions</a></li><li><a href="#" data-kilit="1">2. Readability with CTEs</a></li><li><a href="#" data-kilit="1">3. Joining with SCD</a></li><li><a href="#" data-kilit="1">4. Deriving Patterns</a></li><li><a href="#" data-kilit="1">5. Testing the Query</a></li><li><a href="#" data-kilit="1">6. A Real Report</a></li><li><a href="#" data-kilit="1">7. Window Function Patterns: Running Total and Gaps</a></li><li><a href="#" data-kilit="1">8. Date Table and Time Series Completion</a></li><li><a href="#" data-kilit="1">9. Window Frames and Performance</a></li><li><a href="#" data-kilit="1">10. Pivot, Unpivot and Conditional Aggregation</a></li><li><a href="#" data-kilit="1">11. Testing the Query and Measuring Cost</a></li><li><a href="#" data-kilit="1">12. SQL Code Review and Query Contract</a></li><li><a href="#" data-kilit="1">13. Date, Time Zone and Period Boundaries</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Introduction to Data Mining</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Where the Field Stands</a></li><li><a href="#" data-kilit="1">2. The Five-Step Pipeline</a></li><li><a href="#" data-kilit="1">3. CRISP-DM</a></li><li><a href="#" data-kilit="1">4. Exploratory Analysis</a></li><li><a href="#" data-kilit="1">5. Data Leakage</a></li><li><a href="#" data-kilit="1">6. Translating the Problem</a></li><li><a href="#" data-kilit="1">7. Data Types and Levels of Measurement</a></li><li><a href="#" data-kilit="1">8. Data Preprocessing: Integration and Sampling</a></li><li><a href="#" data-kilit="1">9. Dimensionality Reduction and Feature Selection</a></li><li><a href="#" data-kilit="1">10. Discretisation, Normalisation and Standardisation</a></li><li><a href="#" data-kilit="1">11. Text Mining and TF-IDF</a></li><li><a href="#" data-kilit="1">12. Outputs of the CRISP-DM Phases</a></li><li><a href="#" data-kilit="1">13. Data Leakage and Experimental Design</a></li><li><a href="#" data-kilit="1">14. Exploratory Analysis Checklist</a></li><li><a href="#" data-kilit="1">15. Statistical Tests and the p-Value</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Association Rules and Clustering</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Market Basket Analysis</a></li><li><a href="#" data-kilit="1">2. Apriori</a></li><li><a href="#" data-kilit="1">3. k-means</a></li><li><a href="#" data-kilit="1">4. Hierarchical Clustering</a></li><li><a href="#" data-kilit="1">5. Translating the Result into Business Language</a></li><li><a href="#" data-kilit="1">6. Which Method?</a></li><li><a href="#" data-kilit="1">7. Support, Confidence and Lift Calculation</a></li><li><a href="#" data-kilit="1">8. Apriori Steps and Candidate Generation</a></li><li><a href="#" data-kilit="1">9. Limits of Association: Rare Products and Seasonality</a></li><li><a href="#" data-kilit="1">10. k-Means: Steps and Initialisation Choice</a></li><li><a href="#" data-kilit="1">11. Number of Clusters: Elbow and Silhouette</a></li><li><a href="#" data-kilit="1">12. Hierarchical Clustering and the Dendrogram</a></li><li><a href="#" data-kilit="1">13. Segment Interpretation and Business Action</a></li><li><a href="#" data-kilit="1">14. Monitoring Clustering Results</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Classification and Regression</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Two Tasks</a></li><li><a href="#" data-kilit="1">2. Confusion Matrix</a></li><li><a href="#" data-kilit="1">3. Imbalanced Class</a></li><li><a href="#" data-kilit="1">4. Regression Measures</a></li><li><a href="#" data-kilit="1">5. Cross-Validation</a></li><li><a href="#" data-kilit="1">6. Threshold Selection</a></li><li><a href="#" data-kilit="1">7. Decision Tree: Entropy and Gini Calculation</a></li><li><a href="#" data-kilit="1">8. Tree Pruning and Overfitting</a></li><li><a href="#" data-kilit="1">9. Probability Calculation with Naive Bayes</a></li><li><a href="#" data-kilit="1">10. Logistic Regression: Logit and Odds</a></li><li><a href="#" data-kilit="1">11. k-Nearest Neighbours and Scaling</a></li><li><a href="#" data-kilit="1">12. Support Vector Machines and the Concept of the Boundary</a></li><li><a href="#" data-kilit="1">13. Imbalanced Class and Cost-Sensitive Threshold</a></li><li><a href="#" data-kilit="1">14. Classification Report and Interpretation</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Evaluation and Interpretation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Three Sets</a></li><li><a href="#" data-kilit="1">2. Overfitting</a></li><li><a href="#" data-kilit="1">3. Feature Importance</a></li><li><a href="#" data-kilit="1">4. Explainability</a></li><li><a href="#" data-kilit="1">5. Model Card</a></li><li><a href="#" data-kilit="1">6. Drift Monitoring</a></li><li><a href="#" data-kilit="1">7. ROC Curve and AUC</a></li><li><a href="#" data-kilit="1">8. Precision–Recall Curve and PR-AUC</a></li><li><a href="#" data-kilit="1">9. Translating the Model into Business Value</a></li><li><a href="#" data-kilit="1">10. SHAP and Permutation Feature Importance</a></li><li><a href="#" data-kilit="1">11. Partial Dependence and Counterfactual Analysis</a></li><li><a href="#" data-kilit="1">12. Fairness and Bias Audit</a></li><li><a href="#" data-kilit="1">13. Probability Calibration</a></li><li><a href="#" data-kilit="1">14. Model Card and Governance</a></li><li><a href="#" data-kilit="1">15. Monitoring, Drift and Retraining</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Project: Warehouse Setup</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Narrowing the Scope</a></li><li><a href="#" data-kilit="1">2. Five Phases</a></li><li><a href="#" data-kilit="1">3. Acceptance Criteria</a></li><li><a href="#" data-kilit="1">4. Risk Register</a></li><li><a href="#" data-kilit="1">5. Stakeholder Communication</a></li><li><a href="#" data-kilit="1">6. After Handover</a></li><li><a href="#" data-kilit="1">7. Requirements Gathering and Stakeholder Matrix</a></li><li><a href="#" data-kilit="1">8. KPI Tree and Scope Contract</a></li><li><a href="#" data-kilit="1">9. MVP and Phasing</a></li><li><a href="#" data-kilit="1">10. Business Plan and Resource Estimation</a></li><li><a href="#" data-kilit="1">11. Risk Register and Mitigation Plan</a></li><li><a href="#" data-kilit="1">12. Data Ownership and RACI</a></li><li><a href="#" data-kilit="1">13. Acceptance Test Design</a></li><li><a href="#" data-kilit="1">14. Handover and Operations Manual</a></li><li><a href="#" data-kilit="1">15. Post-Handover Measurement</a></li><li><a href="#" data-kilit="1">16. Project Closure and Lessons Learned</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Real-Time and Streaming</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Streaming Pipeline</a></li><li><a href="#" data-kilit="1">2. Event Time and Processing Time</a></li><li><a href="#" data-kilit="1">3. Window Types</a></li><li><a href="#" data-kilit="1">4. Lambda and Kappa</a></li><li><a href="#" data-kilit="1">5. Exactly Once</a></li><li><a href="#" data-kilit="1">6. Testing the Pipeline</a></li><li><a href="#" data-kilit="1">7. Watermark and Late-Arriving Events</a></li><li><a href="#" data-kilit="1">8. Window Types and Triggering</a></li><li><a href="#" data-kilit="1">9. Deduplication in Streams</a></li><li><a href="#" data-kilit="1">10. Exactly-Once Processing</a></li><li><a href="#" data-kilit="1">11. Schema Registry and Schema Evolution</a></li><li><a href="#" data-kilit="1">12. Latency and Quality Measurement in Streams</a></li><li><a href="#" data-kilit="1">13. Lambda and Kappa Architectures</a></li><li><a href="#" data-kilit="1">14. Integrating Stream and Warehouse</a></li><li><a href="#" data-kilit="1">15. Backpressure and Resource Management</a></li><li><a href="#" data-kilit="1">16. Testing the Streaming Pipeline</a></li><li><a href="#" data-kilit="1">17. State Management and Resilience</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Governance and Data Dictionary</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Three Roles</a></li><li><a href="#" data-kilit="1">2. Data Dictionary</a></li><li><a href="#" data-kilit="1">3. Access Matrix</a></li><li><a href="#" data-kilit="1">4. Personal Data</a></li><li><a href="#" data-kilit="1">5. Maintaining the Dictionary</a></li><li><a href="#" data-kilit="1">6. Maturity Levels</a></li><li><a href="#" data-kilit="1">7. Lineage and Impact Analysis</a></li><li><a href="#" data-kilit="1">8. Data Contracts</a></li><li><a href="#" data-kilit="1">9. Masking Techniques</a></li><li><a href="#" data-kilit="1">10. k-Anonymity</a></li><li><a href="#" data-kilit="1">11. l-Diversity and t-Closeness</a></li><li><a href="#" data-kilit="1">12. Differential Privacy</a></li><li><a href="#" data-kilit="1">13. KVKK Basic Principles and the Warehouse</a></li><li><a href="#" data-kilit="1">14. Data Breach Response</a></li><li><a href="#" data-kilit="1">15. Access Review</a></li><li><a href="#" data-kilit="1">16. Retention and Destruction Policy</a></li><li><a href="#" data-kilit="1">17. Open Data and Licensing</a></li><li><a href="#" data-kilit="1">18. Governance Metrics</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sustainable Warehouse</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Indicators</a></li><li><a href="#" data-kilit="1">2. Test Pyramid</a></li><li><a href="#" data-kilit="1">3. Documentation Routine</a></li><li><a href="#" data-kilit="1">4. Cost and Usage</a></li><li><a href="#" data-kilit="1">5. Technology Migration</a></li><li><a href="#" data-kilit="1">6. Carrying Knowledge into the Organisation</a></li><li><a href="#" data-kilit="1">7. Cost Model and Tagging</a></li><li><a href="#" data-kilit="1">8. Usage Analytics and Value Measurement</a></li><li><a href="#" data-kilit="1">9. RPO, RTO and Disaster Recovery</a></li><li><a href="#" data-kilit="1">10. Backup and Restore Testing</a></li><li><a href="#" data-kilit="1">11. Technology Debt and Renewal</a></li><li><a href="#" data-kilit="1">12. CI/CD and Version Management</a></li><li><a href="#" data-kilit="1">13. Test Pyramid and Data Tests</a></li><li><a href="#" data-kilit="1">14. Team Maturity and Competence</a></li><li><a href="#" data-kilit="1">15. Knowledge Transfer and Documentation</a></li><li><a href="#" data-kilit="1">16. Vendor and Platform Management</a></li><li><a href="#" data-kilit="1">17. Roadmap and Investment Priority</a></li><li><a href="#" data-kilit="1">18. Sustainability Checklist</a></li><li><a href="#" data-kilit="1">19. Data Storytelling</a></li><li><a href="#" data-kilit="1">20. Big Data in Healthcare and the Warehouse</a></li><li><a href="#" data-kilit="1">21. Semantic Web and Knowledge Graph</a></li><li><a href="#" data-kilit="1">22. Artificial Intelligence-Assisted Analytics</a></li><li><a href="#" data-kilit="1">23. Closing: Warehouse Maturity in Eight Questions</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Data Warehousing and Data Mining</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

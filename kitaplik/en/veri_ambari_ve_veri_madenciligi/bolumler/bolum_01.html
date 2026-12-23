@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="veri_ambari_ve_veri_madenciligi" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 1 — Introduction to the Data Warehouse | Data Warehousing and Data Mining</title>
+<meta content="Separates transactional systems from analytical systems, shows why the warehouse emerged and what it does not solve." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../veri_ambari_ve_veri_madenciligi/indir/veri_ambari_ve_veri_madenciligi_en.epub" data-pdf="../../../veri_ambari_ve_veri_madenciligi/indir/veri_ambari_ve_veri_madenciligi_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Data Warehousing and Data Mining</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 1</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 1 / 20</p>
+<h1>Introduction to the Data Warehouse</h1>
+<p class="bolum-baslik__ozet">Separates transactional systems from analytical systems, shows why the warehouse emerged and what it does not solve.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Distinguish OLTP and OLAP workloads.</li>
+<li>Explain the three fundamental problems the warehouse solves.</li>
+<li>Evaluate the difference between a warehouse, a lake and a lakehouse.</li>
+<li>List the responsibilities of the layered architecture.</li>
+<li>Recognize the problems the warehouse does not solve.</li>
+<li>Plan the first step in an organization.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Why a Separate System?</h2>
+<p>An organization's order system performs thousands of small transactions during the day: reduce stock, record an order, issue an invoice. Running the question "what is the profit margin by region compared with the same month last year?" on the same database slows down the transactions. The query scans millions of rows, holds locks for a long time, and users wait.</p>
+<p>Therefore the analytical workload is moved to a separate system. The goal is not only speed: analysis wants data in a different form. The transactional system preserves <em>the current correct state</em>; the analytical system asks about <em>the trend over time</em>. <a class="footnote-ref" href="../dipnotlar.html#dn-01" id="ref-dn-01">[1]</a></p>
+<figure id="sekil-1-1">
+<img alt="OLTP and OLAP." height="420" loading="lazy" src="../gorseller/sekil_1_1.svg" width="760"/>
+<figcaption><strong>Figure 1.1.</strong> Comparison of transactional and analytical workloads in terms of row access, schema and number of users.</figcaption>
+</figure>
+<p>This distinction gives the definition of a warehouse: <strong>a subject-oriented, time-stamped, non-volatile and integrated data store for analysis</strong>. Four words, four design decisions. Subject-oriented: customer, product, sales; not application-oriented. Time-stamped: every record carries a date. Non-volatile: loaded data is not updated; a new version is added. Integrated: the same customer is represented by the same key across all sources.</p>
+</section>
+<section id="konu-2">
+<h2>2. The Problems the Warehouse Solves</h2>
+<p>The warehouse solves three concrete problems. The first is <strong>consistency</strong>: if the same definition of "active customer" is calculated differently in marketing, finance and operations, meetings are spent arguing over definitions. The warehouse enforces a single definition.</p>
+<p>The second is <strong>historical accumulation</strong>: the transactional system archives or deletes old records. The warehouse preserves the past so that it can answer the question "what are customers who bought this product three years ago buying now?" The third is <strong>performance separation</strong>: analytical queries do not slow down the transactional system.</p>
+<figure id="sekil-1-2">
+<img alt="Latency distribution." height="420" loading="lazy" src="../gorseller/sekil_1_3.svg" width="760"/>
+<figcaption><strong>Figure 1.2.</strong> Duration distribution of transactional and analytical queries; a long tail in analytics.</figcaption>
+</figure>
+<p>Unless these three are provided, the warehouse is no more than a "copy database". The success of the project depends on definitional discipline more than on technical infrastructure. <a class="footnote-ref" href="../dipnotlar.html#dn-02" id="ref-dn-02">[2]</a></p>
+<div class="kod-blok" id="tanim_farki">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tanim_farki.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="com">-- Aynı soru, iki farklı tanımla iki farklı sayı üretir</span>
+<span class="com">-- Tanım A: son 30 günde en az bir sipariş</span>
+<span class="kw">select</span> count(<span class="kw">distinct</span> musteri_no) <span class="kw">as</span> aktif_a
+<span class="kontrol">from</span>   siparis
+<span class="kw">where</span>  tarih &gt;= current_date - interval <span class="str">'30 day'</span>;
+
+<span class="com">-- Tanım B: son 30 günde iptal edilmemiş en az bir sipariş</span>
+<span class="kw">select</span> count(<span class="kw">distinct</span> musteri_no) <span class="kw">as</span> aktif_b
+<span class="kontrol">from</span>   siparis
+<span class="kw">where</span>  tarih &gt;= current_date - interval <span class="str">'30 day'</span>
+  <span class="kw">and</span>  durum &lt;&gt; <span class="str">'IPTAL'</span>;</code></pre>
+</div>
+</div>
+<p>Both queries are correct; the question is not the same. The warehouse keeps this definition in one place: a view or a measure definition. Reports use this definition, not their own.</p>
+</section>
+<section id="konu-3">
+<h2>3. Layered Architecture</h2>
+<p>The warehouse is not a single table but a pipeline made of layers. The <strong>source</strong> layer consists of transactional systems and files. The <strong>staging</strong> layer holds the raw copy taken from the source; transformation starts here and debugging is done here. The <strong>core</strong> layer carries integrated data, normalized or organized according to the dimensional model. A <strong>data mart</strong>, by contrast, is a view narrowed to the needs of a single business unit.</p>
+<figure id="sekil-1-3">
+<img alt="Layered warehouse architecture." height="420" loading="lazy" src="../gorseller/sekil_1_2.svg" width="760"/>
+<figcaption><strong>Figure 1.3.</strong> Four layers from source to staging and from core to data mart, and the ETL pipeline between them.</figcaption>
+</figure>
+<p>The benefit of layers is that they show where an error is located. If a report is wrong, three questions are asked: is the source correct, is the staging correct, is the transformation correct? When each layer has its own tests, these three questions are answered within minutes. <a class="footnote-ref" href="../dipnotlar.html#dn-03" id="ref-dn-03">[3]</a></p>
+<div class="kod-blok" id="katmanlar">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">katmanlar.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code><span class="com">-- Katman şemaları ayrı tutulur; yetkiler de ayrı verilir</span>
+<span class="kw">create</span> <span class="kw">schema</span> <span class="kontrol">if</span> <span class="kw">not</span> <span class="kw">exists</span> staging;
+<span class="kw">create</span> <span class="kw">schema</span> <span class="kontrol">if</span> <span class="kw">not</span> <span class="kw">exists</span> cekirdek;
+<span class="kw">create</span> <span class="kw">schema</span> <span class="kontrol">if</span> <span class="kw">not</span> <span class="kw">exists</span> mart;
+
+<span class="com">-- Hazırlık: ham kopya + yükleme izi</span>
+<span class="kw">create</span> <span class="kw">table</span> staging.siparis_ham (
+    kaynak_id      <span class="type">bigint</span>,
+    ham_veri       <span class="type">jsonb</span>        <span class="kw">not</span> null,
+    yukleme_zamani <span class="type">timestamptz</span>  <span class="kw">not</span> null <span class="kw">default</span> now(),
+    parti_no       <span class="type">integer</span>      <span class="kw">not</span> null
+);
+
+<span class="com">-- Çekirdek: iş anahtarı ve geçerlilik</span>
+<span class="kw">create</span> <span class="kw">table</span> cekirdek.musteri (
+    musteri_sk   <span class="type">bigserial</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    musteri_no   <span class="type">varchar</span>(<span class="num">20</span>) <span class="kw">not</span> null,
+    ad           <span class="type">varchar</span>(<span class="num">120</span>) <span class="kw">not</span> null,
+    gecerli_bas  <span class="type">date</span> <span class="kw">not</span> null,
+    gecerli_bit  <span class="type">date</span> <span class="kw">not</span> null <span class="kw">default</span> <span class="type">date</span> <span class="str">'9999-12-31'</span>,
+    guncel       <span class="type">boolean</span> <span class="kw">not</span> null <span class="kw">default</span> true
+);</code></pre>
+</div>
+</div>
+<p>Schema separation is not only a matter of organization but a security decision. The report user reads the <code>mart</code> schema and cannot access the <code>staging</code> schema. Thus no report can accidentally be written on the basis of raw data.</p>
+</section>
+<section id="konu-4">
+<h2>4. What Does the Warehouse Not Solve?</h2>
+<p>The warehouse is not a cure-all. If real-time operational decisions are required (directing stock within seconds), the warehouse's nightly-load structure is inadequate; stream processing is needed. If data quality is poor at the source, the warehouse cannot fix it; it only makes it visible.</p>
+<p>Moreover, a warehouse cannot be established without an organizational agreement. If there is no consensus on the definition of "active customer", even a technically flawless warehouse will not end the debate. The most common cause of failure is not technology but a lack of ownership. <a class="footnote-ref" href="../dipnotlar.html#dn-04" id="ref-dn-04">[4]</a></p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Starting the warehouse as a "collect all reports in one place" project. This goal is unmeasurable and unbounded. Instead, choose three concrete questions: "monthly profit by region", "customer churn rate", "inventory turnover rate". Let the first delivery answer these three questions correctly.</p>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. The First Step</h2>
+<p>In an organization, warehouse work begins with three steps. The first is a <strong>question inventory</strong>: which decisions are made with which data? The second is a <strong>definition glossary</strong>: one-sentence definitions of measures and dimensions. The third is a <strong>source map</strong>: which system and which rule does each field come from?</p>
+<p>These three documents come before the technical setup. One week of work prevents six months of redesign. The choice of technology (cloud, open source, commercial) becomes meaningful after these documents.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Real-world scenario — Retail chain</p>
+<p>A retail chain with forty branches is managed each month through fifteen separate Excel reports. The same "daily revenue" arrives as three different numbers; half of every meeting is spent arguing about which number is correct.</p>
+<p>The team first writes a definition glossary: revenue, returns, gross profit, average basket. It then connects three sources (point of sale, e-commerce, accounting) to a single dimensional model. The first delivery covers only two reports, but the numbers are consistent. The arguing ends; trust begins.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. Measuring Success</h2>
+<p>The success of a warehouse project is measured by usage, not by the number of tables built. There are three healthy indicators: what share of reports are produced from the warehouse, how much the response time for new questions has shortened, and whether complaints about inconsistent numbers have decreased.</p>
+<p>The first indicator shows whether shadow Excel reports are still circulating. The second measures the flexibility of the model: does adding a new dimension take weeks or hours? The third is an indicator of trust. All three must be read together; none is sufficient on its own.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>In the first six months, log every report request: who asked, which question, and how many minutes it took to answer. This record demonstrates the value of the project in concrete terms and provides the justification for the next investment.</p>
+</div>
+<p>The warehouse is a system that puts decisions, not data, at the center. When this perspective is maintained, technical details follow the right questions.</p>
+</section>
+<section id="konu-7">
+<h2>7. From Data to Wisdom: The DIKW Chain</h2>
+<p>When investing in a data warehouse, the question asked is often framed incorrectly: "how many terabytes will we store?" Yet the output of a warehouse is not bytes but decision quality. Therefore the warehouse must be read as the infrastructure of a chain that runs from data to wisdom. Each link in the chain answers a different question, and each link depends on the correctness of the previous one.</p>
+<p><strong>Data</strong> is a raw record that has not yet gained meaning: "2025-03-14 09:41, İzmir branch, 1,250 TL". On its own it is a transaction row; it does not say who bought something or why. <strong>Information</strong> is data placed in context: "In March, İzmir branch revenue was 1.2 million TL". Here aggregation, grouping and the time axis come into play; the question is "what, who, when, where". <strong>Knowledge</strong> establishes the why and how of information: "İzmir revenue fell because two large dealers changed their stock policy at the beginning of March". At this stage the warehouse alone is not enough; source systems, field knowledge and analyst interpretation are needed.</p>
+<p><strong>Understanding</strong> turns knowledge into a rule: "When dealer stock policy changes, revenue falls by 12 percent within two weeks". There is now a causal claim and a repeatable observation. <strong>Wisdom</strong>, in turn, carries the rule to a new situation: "Let us require a minimum stock commitment in the new dealer contract; this prevents margin loss". Wisdom is not produced inside the warehouse; it is the decision a human makes with the evidence the warehouse provides.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Warehouse counterparts of the DIKW chain</caption>
+<thead><tr><th>Level</th><th>Question</th><th>Warehouse object</th><th>Verification</th></tr></thead>
+<tbody>
+<tr><td>Data</td><td>What was recorded?</td><td>Raw table, transaction row</td><td>Row count and key uniqueness</td></tr>
+<tr><td>Information</td><td>What happened?</td><td>Summary table, KPI view</td><td>Reconciliation with source</td></tr>
+<tr><td>Knowledge</td><td>Why did it happen?</td><td>Dimension breakdown, comparison</td><td>Elimination of alternative explanations</td></tr>
+<tr><td>Understanding</td><td>Which rule holds?</td><td>Segment analysis, model</td><td>Out-of-time test</td></tr>
+<tr><td>Wisdom</td><td>What should be done?</td><td>Decision record, scenario</td><td>Post-decision measurement</td></tr>
+</tbody>
+</table>
+</div>
+<p>The practical consequence of the chain is this: the warehouse team is responsible for building the first three levels and works jointly with business units on the last two. When this division of labor is not written down, two extreme errors arise. First, the team tries to interpret everything itself and establishes false causality because it does not know the business context. Second, the business unit reads the raw table directly and produces its own definition; the same KPI becomes two different numbers in two departments.</p>
+<div class="kod-blok" id="dikw_kpi_sorgusu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dikw_kpi_sorgusu.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code><span class="com">-- Enformasyon düzeyi: aylık ciro ve önceki aya göre değişim</span>
+<span class="kw">with</span> aylik <span class="kw">as</span> (
+  <span class="kw">select</span> tarih_yil,
+         tarih_ay,
+         <span class="fn">sum</span>(tutar) <span class="kw">as</span> ciro
+  <span class="kontrol">from</span>   ambar.f_satis
+  <span class="kw">group</span>  <span class="kw">by</span> tarih_yil, tarih_ay
+)
+<span class="kw">select</span> tarih_yil, tarih_ay, ciro,
+       <span class="fn">round</span>(<span class="num">100</span> * (ciro - <span class="fn">lag</span>(ciro) <span class="kw">over</span> (<span class="kw">order</span> <span class="kw">by</span> tarih_ay)) / <span class="fn">lag</span>(ciro) <span class="kw">over</span> (<span class="kw">order</span> <span class="kw">by</span> tarih_ay), <span class="num">1</span>) <span class="kw">as</span> degisim_yuzde
+<span class="kontrol">from</span>   aylik
+<span class="kw">order</span>  <span class="kw">by</span> tarih_ay;</code></pre>
+</div>
+</div>
+<p>The output of the query says "March revenue is 1.2 million, down 8 percent compared with February". This is information, not knowledge. To move to knowledge, one looks at where the same decline is concentrated by channel, product group and dealer. If the decline is only at two dealers and only in one product group, the explanation is local; if there is a similar decline across all channels, a macro cause is sought. Saying "revenue fell, let's run a campaign" without making this distinction is skipping the third link of the chain.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Defining the warehouse as "the place that stores all data" is getting stuck at the first link of the DIKW chain. Teams that add every new source to the model and connect none of them to any KPI end up two years later with thousands of tables and not a single reliable report. A proposal for a new table should not be accepted without a written answer to the question "which decision will it change?"</p>
+</div>
+<p>The measurable rule is this: every mart table is linked to at least one approved KPI definition, and this link is written in the data dictionary. If, at the end of a quarter, the share of mart tables not queried in the last 90 days exceeds 15 percent, the model has bloated; the tables are archived or merged. This single criterion is the cheapest control for preventing the warehouse from turning into a data dump.</p>
+<p>One final warning: the chain is not one-way. A decision made at the wisdom stage produces new data; the outcome of a campaign returns to the warehouse as a new transaction row. If this feedback loop is not established, the organization repeats the same mistake every quarter. Therefore, after every important decision, the question "what was the expected impact and what actually happened" is measured in the warehouse and entered in the decision record.</p>
+</section>
+<section id="konu-8">
+<h2>8. Components of Big Data and the Limit of the Warehouse</h2>
+<p>Big data is not a single technology but a problem of scale and variety. The three components most often cited in the literature are <strong>volume</strong>, <strong>velocity</strong> and <strong>variety</strong>; later <strong>veracity</strong> and <strong>value</strong> are added to make five. These components directly affect warehouse design because each forces a different architectural decision.</p>
+<p><strong>Volume</strong> means data that does not fit on a single machine. On the warehouse side this is met through partitioning, columnar storage and summary tables. <strong>Velocity</strong> is the need to process data the moment it is produced; a logistics sensor generating thousands of events per second requires a different pipeline from a file loaded at night. <strong>Variety</strong>, in turn, is the coexistence in the same organization of structured tables, semi-structured JSON, and unstructured text and images.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Warehouse counterpart of big data components</caption>
+<thead><tr><th>Component</th><th>Symptom</th><th>Warehouse decision</th><th>Wrong decision</th></tr></thead>
+<tbody>
+<tr><td>Volume</td><td>Billions of rows in one table</td><td>Partitioning, columnar storage, aggregation</td><td>Keeping all data in one table</td></tr>
+<tr><td>Velocity</td><td>Need for decisions within seconds</td><td>Streaming pipeline, micro-batch</td><td>Loading everything at night</td></tr>
+<tr><td>Variety</td><td>JSON, logs, text, images</td><td>Raw in the lake, modelled in the warehouse</td><td>Forcing every format into a relational table</td></tr>
+<tr><td>Veracity</td><td>Missing, contradictory records</td><td>Rule catalogue, quarantine</td><td>Silently fixing the error</td></tr>
+<tr><td>Value</td><td>Data exists, no decision</td><td>KPI linkage, usage measurement</td><td>Treating accumulation as success</td></tr>
+</tbody>
+</table>
+</div>
+<p>The critical distinction here is this: big data technologies are designed to process raw data, whereas a data warehouse is designed to answer defined questions consistently. An organization needs both, but not in the same layer. Raw events are kept in the lake or in a streaming store; their cleaned, keyed and defined form is written to the warehouse. Without this distinction, the warehouse turns into a slow file system on which semi-structured files are queried.</p>
+<p>One aspect of variety is non-relational sources. Document databases, key-value stores and wide-column tables do not replace the warehouse; they become its feeders. Keeping an order system in a document database makes sense because the order schema varies by customer. Moving the same orders to the warehouse for monthly revenue analysis also makes sense because the analytical schema is fixed. The decision criterion is the access pattern: a system that reads a single record by its identity works in a document store; an analysis that groups millions of records works in the warehouse.</p>
+<div class="kod-blok" id="veri_profili_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">veri_profili.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.read_csv(<span class="str">"siparisler.csv"</span>, parse_dates=[<span class="str">"tarih"</span>])
+
+profil = pd.DataFrame({
+    <span class="str">"tip"</span>: df.dtypes.astype(<span class="fn">str</span>),
+    <span class="str">"eksik_oran"</span>: df.isna().mean().<span class="fn">round</span>(<span class="num">3</span>),
+    <span class="str">"tekil"</span>: df.nunique(),
+    <span class="str">"satir"</span>: <span class="fn">len</span>(df),
+})
+profil[<span class="str">"tekil_oran"</span>] = (profil[<span class="str">"tekil"</span>] / profil[<span class="str">"satir"</span>]).<span class="fn">round</span>(<span class="num">3</span>)
+
+<span class="com"># Ambar anahtarı olabilecek sütunlar: tekil_oran = 1.0</span>
+adaylar = profil[profil[<span class="str">"tekil_oran"</span>] == <span class="num">1.0</span>].index.tolist()
+<span class="fn">print</span>(profil.sort_values(<span class="str">"eksik_oran"</span>, ascending=<span class="kw">False</span>))
+<span class="fn">print</span>(<span class="str">"Anahtar adayları:"</span>, adaylar)</code></pre>
+</div>
+</div>
+<p>This profile output shows whether a raw file is suitable for the warehouse. A column with a high missing rate is not a candidate for a dimension attribute; a column with a uniqueness ratio of 1.0, by contrast, is a candidate natural key. However, uniqueness alone is not enough: the business meaning of the key must also be verified. A date column may be technically unique but cannot be the key of a customer dimension.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario</p>
+<p>A retail chain wants to add the visitor count from store sensors to the warehouse. The sensor data generates 400 events per second and accumulates 34 million rows per day. The team tries to add this data directly to the f_satis table; within three months the table grows to 900 million rows and reports stretch from 40 seconds to 6 minutes. The solution is to keep raw events in the lake, reduce them to hourly aggregates and write only 12 thousand rows at store-day level to the warehouse. Report time drops to 3 seconds and storage cost falls by 70 percent.</p>
+</div>
+<p>Measurable rule: for every new source entering the warehouse, the "lowest useful grain" is written down. In the sensor example this grain is store-day, not the event. If raw events are needed, they are read from the lake. If this rule is not written down, the warehouse turns into a slow copy of the lake and big data's speed advantage is lost.</p>
+</section>
+<section id="konu-9">
+<h2>9. The Economics of the Warehouse: Cost and Benefit</h2>
+<p>Warehouse projects can be technically successful and economically unsuccessful. The reason is often that cost is visible while benefit is invisible. The storage bill arrives monthly, but the fact that "reporting time dropped from 3 days to 2 hours" sits on nobody's screen. To eliminate this asymmetry, the warehouse must be managed like an investment, like an asset whose return is measured.</p>
+<p>The cost side consists of four items. <strong>Infrastructure</strong> covers storage and compute units; the amount paid per query in a cloud warehouse belongs here. <strong>People</strong> is the time of data engineers, analysts and data owners; in most projects it is larger than infrastructure. <strong>Change</strong> is the maintenance work that every schema change in source systems imposes on the pipeline. <strong>Opportunity cost</strong>, finally, is the revenue lost by decisions made with wrong or late data; it is the hardest item to measure but the largest.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Warehouse cost items and measurement method</caption>
+<thead><tr><th>Item</th><th>Example unit</th><th>Measurement</th><th>Reduction path</th></tr></thead>
+<tbody>
+<tr><td>Storage</td><td>TB/month</td><td>Catalog report</td><td>Partition archiving, compression</td></tr>
+<tr><td>Compute</td><td>Query hour</td><td>Workload repository</td><td>Summary table, pruning</td></tr>
+<tr><td>People</td><td>Person-day</td><td>Work log</td><td>Automation, template</td></tr>
+<tr><td>Change</td><td>Hours per change</td><td>Change log</td><td>Contract, schema test</td></tr>
+<tr><td>Opportunity</td><td>Lost revenue</td><td>Decision journal</td><td>Data SLA, freshness</td></tr>
+</tbody>
+</table>
+</div>
+<p>Three measures can be used on the benefit side. The first is <strong>time saved</strong>: the difference between the time an analyst takes to prepare a report and the time after the warehouse, measured in person-hours. The second is <strong>decision speed</strong>: the time from when a question is asked to when it is answered. The third is <strong>decision accuracy</strong>: the share of decisions made with warehouse data that met their target according to a predefined success criterion. The third is the most valuable but the last to be measured; therefore the measurement method must also be written down when the project begins.</p>
+<div class="kod-blok" id="kullanim_maliyet_sorgusu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kullanim_maliyet.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="com">-- Son 30 günde tablo bazlı sorgu sayısı ve taranan veri</span>
+<span class="kw">select</span> tablo_adi,
+       <span class="fn">count</span>(*) <span class="kw">as</span> sorgu_sayisi,
+       <span class="fn">sum</span>(taranan_bayt) / <span class="num">1024</span> / <span class="num">1024</span> / <span class="num">1024</span> <span class="kw">as</span> taranan_gb,
+       <span class="fn">max</span>(calisma_zamani_ms) <span class="kw">as</span> en_uzun_ms
+<span class="kontrol">from</span>   yonetim.sorgu_gunlugu
+<span class="kw">where</span>  calisma_zamani &gt;= <span class="fn">current_date</span> - <span class="kw">interval</span> <span class="str">'30'</span> <span class="kw">day</span>
+<span class="kw">group</span>  <span class="kw">by</span> tablo_adi
+<span class="kw">order</span>  <span class="kw">by</span> taranan_gb <span class="kw">desc</span>;
+
+<span class="com">-- Hiç sorgulanmayan tablolar: arşiv adayı</span>
+<span class="kw">select</span> t.tablo_adi
+<span class="kontrol">from</span>   katalog.tablolar t
+<span class="kw">left</span> <span class="kw">join</span> yonetim.sorgu_gunlugu g <span class="kw">on</span> g.tablo_adi = t.tablo_adi
+<span class="kw">where</span>  g.tablo_adi <span class="kw">is null</span>;</code></pre>
+</div>
+</div>
+<p>These two queries take the cost discussion out of emotion and put it into numbers. Tables with high gigabytes scanned and few queries are generally poorly designed: either they are wider than necessary or a summary table is missing. Tables that are never queried are either forgotten or nobody knows they exist; either way they cost money.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Pre-delivery checklist</p>
+<ul>
+<li>Does every mart table have a KPI owner and a freshness target in writing?</li>
+<li>Is the share of tables not queried in the last 90 days below 15 percent?</li>
+<li>Does the total cost of the 10 most expensive queries exceed 30 percent of the budget?</li>
+<li>Is the answer to "which decision will it change" recorded for every report?</li>
+<li>Were baseline values for benefit measurement captured at the start of the project?</li>
+</ul>
+</div>
+<p>Finally, economic review should not be an annual ceremony but a continuous habit. A ten-minute monthly review archives three tables and updates one summary table. A big annual cleanup is usually too late, because by then nobody remembers why any given table exists. Small, frequent review is the only way to extend the economic life of a warehouse.</p>
+</section>
+<section id="konu-10">
+<h2>10. Single Source of Truth and the KPI Contract</h2>
+<p>The phrase "single source of truth" is misunderstood in most presentations. What is meant is not that there is a single table in the organization, but that the same question is answered with a single definition. Concepts such as revenue, active customer and return rate must each have a single owner, a single formula and a single currency rule. Otherwise two departments come to the same meeting with two different revenue figures, the discussion drifts to data accuracy, and the actual decision is postponed.</p>
+<p>The KPI contract is the document that puts this uniqueness in writing. It contains five fields: definition, formula, source tables, ownership and freshness target. The definition is written in business language: "Revenue is the sales amount excluding VAT, net of returns, excluding orders cancelled on the same day." The formula is written technically and explicitly states which rows are excluded. The source field says which physical table and which date dimension are used. Ownership states who is responsible for the accuracy of the number; freshness states by when the number must have been updated at the latest.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Sample KPI contract fields</caption>
+<thead><tr><th>Field</th><th>Example value</th><th>Problem if left blank</th></tr></thead>
+<tbody>
+<tr><td>Definition</td><td>Net sales excluding VAT, less returns</td><td>Gross and net revenue get mixed up</td></tr>
+<tr><td>Formula</td><td>sum(tutar) - sum(iade_tutar)</td><td>The analyst writes their own formula</td></tr>
+<tr><td>Source</td><td>f_satis, d_tarih, d_kanal</td><td>Different table versions are used</td></tr>
+<tr><td>Ownership</td><td>Finance Control Manager</td><td>No one is authorized to correct it</td></tr>
+<tr><td>Freshness</td><td>By 07:00 every day</td><td>At 10:00 yesterday's data is still shown</td></tr>
+</tbody>
+</table>
+</div>
+<p>The most frequently omitted field of the contract is exceptions. Returns, cancellations, gift vouchers, exchange-rate differences and reissued invoices change the definition of revenue. If these exceptions are not written down, two different results emerge for the same month, and the difference usually surfaces at month-end closing. In a good contract, the list of "exclusions" is as long as the list of "inclusions".</p>
+<div class="kod-blok" id="kpi_sozlesmesi_kontrol">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kpi_sozlesmesi_kontrol.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="com">-- KPI sözleşmesindeki istisnaların gerçekten uygulandığını denetler</span>
+<span class="kw">select</span> <span class="fn">count</span>(*) <span class="kw">as</span> ihlal_sayisi
+<span class="kontrol">from</span>   ambar.f_satis f
+<span class="kw">join</span>   ambar.d_durum d <span class="kw">on</span> d.durum_sk = f.durum_sk
+<span class="kw">where</span>  <span class="num">20250101</span> &lt;= f.tarih_sk <span class="kw">and</span> <span class="num">20251231</span> &gt;= f.tarih_sk
+  <span class="kw">and</span>  (
+        (d.durum_adi = <span class="str">'IPTAL'</span> <span class="kw">and</span> f.net_tutar &lt;&gt; <span class="num">0</span>)
+     <span class="kw">or</span> (d.durum_adi = <span class="str">'IADE'</span> <span class="kw">and</span> f.net_tutar &gt; <span class="num">0</span>)
+     <span class="kw">or</span> (f.kdv_dahil_mi <span class="kw">and</span> f.net_tutar = f.brut_tutar)
+  );
+
+<span class="com">-- Beklenen sonuç: 0. Sıfırdan farklı her satır sözleşme ihlalidir.</span>
+<span class="com">-- Denetim, her gece yüklemeden sonra test paketinde çalışır.</span></code></pre>
+</div>
+</div>
+<p>This audit proves that the contract has not remained on paper. If the number of violations is not zero, there are two possibilities: either the transformation rule is being applied incorrectly or the contract does not cover the actual business flow. The second case is more common; one speaks with the contract owner and updates the exception list. In this way the document and the code evolve in the same direction.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p>A KPI contract is not a document written once and archived. It is reviewed every quarter; when the business rule changes, the version number is increased and the old version is retained. Thus the question "why is last year's revenue different" can be answered as a change of definition rather than a data error.</p>
+</div>
+<p>Measurable rule: for every approved KPI, the completion rate of the contract fields must be 100 percent; a KPI without a definition cannot be published on a dashboard. When a request for a new dashboard arrives, the first question is "does this measure have a contract?" If not, the contract is written first, then the query. If this order is reversed, the dashboard turns into a showcase of undefined numbers.</p>
+</section>
+<section id="konu-11">
+<h2>11. The First 90 Days of a Warehouse Project</h2>
+<p>Most warehouse projects start with enthusiasm in the first six months and struggle with maintenance debt in the second year. To break this curve, the first 90 days must be divided into three phases and each phase's output must be put in writing. The first 30 days are discovery, the second 30 days pilot, and the final 30 days production and handover.</p>
+<p><strong>In the discovery phase</strong> the goal is not to choose technology but to clarify the question. Three interviews are held: with the manager who makes the decision, the analyst who prepares the report, and the owner of the source system that produces the data. The manager is asked "which decisions do you make and how often"; the analyst "how do you calculate this number today"; the source owner "in which fields and under which rule is the data kept". If the three answers contradict one another, the real project is to resolve the contradiction.</p>
+<p>The discovery output consists of four items: a one-page scope, three KPIs to be measured, a list of data sources, and acceptance criteria. The scope also includes a "what will not be done" section; without this section the project expands with a new request every week. Acceptance criteria are numerical: "the daily load finishes before 07:00", "the row difference from the source is less than one in a thousand", "the dashboard opens in 5 seconds".</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Phases and outputs of the first 90 days</caption>
+<thead><tr><th>Phase</th><th>Duration</th><th>Main work</th><th>Written output</th></tr></thead>
+<tbody>
+<tr><td>Discovery</td><td>Days 1-30</td><td>Stakeholder interviews, source inventory</td><td>Scope and acceptance criteria</td></tr>
+<tr><td>Pilot</td><td>Days 31-60</td><td>Single subject area, end-to-end pipeline</td><td>Working pipeline and test suite</td></tr>
+<tr><td>Production</td><td>Days 61-90</td><td>Scheduling, alerting, handover</td><td>Operations manual and ownership</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>In the pilot phase</strong>, instead of covering the whole organization, a single subject area is chosen: sales, inventory or finance. The selection criterion is the maturity of the data and the accessibility of the decision owner. The purpose of the pilot is not to prove the technology but to establish the team's rhythm: a weekly demo, daily pipeline runs, and clarity about who does what when a test fails. When the pilot ends, what is delivered is not a single report but a repeatable pipeline and its tests.</p>
+<div class="kod-blok" id="kabul_olcutu_kontrol">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kabul_olcutu_kontrol.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="com">-- Kabul ölçütü 1: kaynak ve ambar satır sayısı farkı</span>
+<span class="kw">with</span> kaynak <span class="kw">as</span> (
+  <span class="kw">select</span> <span class="fn">count</span>(*) <span class="kw">as</span> adet <span class="kontrol">from</span> ham.siparis
+  <span class="kw">where</span>  tarih &gt;= <span class="fn">current_date</span> - <span class="kw">interval</span> <span class="str">'1'</span> <span class="kw">day</span>
+), ambar <span class="kw">as</span> (
+  <span class="kw">select</span> <span class="fn">count</span>(*) <span class="kw">as</span> adet <span class="kontrol">from</span> ambar.f_satis
+  <span class="kw">where</span>  tarih_sk = <span class="fn">to_char</span>(<span class="fn">current_date</span> - <span class="num">1</span>, <span class="str">'YYYYMMDD'</span>)::<span class="type">int</span>
+)
+<span class="kw">select</span> k.adet <span class="kw">as</span> kaynak_adet,
+       a.adet <span class="kw">as</span> ambar_adet,
+       <span class="fn">abs</span>(k.adet - a.adet)::<span class="type">numeric</span> / <span class="fn">nullif</span>(k.adet, <span class="num">0</span>) <span class="kw">as</span> fark_orani
+<span class="kontrol">from</span>   kaynak k <span class="kw">cross</span> <span class="kw">join</span> ambar a;
+
+<span class="com">-- Kabul: fark_orani &lt; 0.001 (binde bir)</span></code></pre>
+</div>
+</div>
+<p><strong>In the production phase</strong>, three things are done: connecting the pipeline to a scheduler, setting up alerts for failures, and writing the operations manual. The manual is the answer to the question "what is done when the pipeline breaks": who runs it, which logs they look at, in which case they retry, and in which case they call the source team. Without this document the project remains dependent on the phone of the team that built it and is not sustainable.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario</p>
+<p>A public institution wants to bring budget data from 14 separate units into a single warehouse. The team that tries to cover all units in the first 90 days struggles with 11 different date formats and 4 different institution code schemas; the first delivery is delayed by 9 months. On the second attempt, only two units are selected as a pilot, a common date and institution code standard is written, and the other units are migrated to this standard. The pilot goes into production in 7 weeks, and the remaining units are added over 5 months.</p>
+</div>
+<p>Measurable rule: if three objects do not exist at the end of day 90, the project is stopped and the scope is redefined. These are a working pipeline, a written acceptance test and a named operations owner. If all three exist, the project continues to live even if the team changes; if one is missing, the organization loses the warehouse along with the consultant when the consultant leaves.</p>
+<p>Final note: the first 90 days do not aim for perfection. The goal is a small, reliable core that answers the right question with the right definition. Once this core is built, new subject areas are added using the same pattern; each addition is low-risk as long as it passes the previous tests. The value of a warehouse lies not in the breadth of its scope but in its repeatability.</p>
+</section>
+<section id="konu-12">
+<h2>12. Difference Between Warehouse, Business Intelligence and Analytics</h2>
+<p>These three concepts are used interchangeably in everyday language, yet they have different responsibilities. A <strong>data warehouse</strong> collects, cleans, models and stores data; its responsibility is for the data to be accurate, consistent and accessible. <strong>Business intelligence</strong> turns this data into reports, dashboards and indicators; its responsibility is to answer the question in an understandable way. <strong>Analytics</strong>, in turn, produces models, segments and predictions from data; its responsibility is to reduce uncertainty.</p>
+<p>This distinction is useful in budgeting and team planning. When the warehouse layer breaks, all reports are wrong; when the business intelligence layer breaks, reports are correct but incomprehensible; when the analytics layer breaks, decisions go in the wrong direction. Therefore the tests of the three layers differ: the warehouse is checked with row and key tests, business intelligence with definition and visual consistency tests, and analytics with validation tests spread over time.</p>
+<p>In practice, the most visible benefit of this distinction is knowing who owns a problem. When a complaint arrives that "revenue shows 0" on a dashboard, the first question is whether the problem is in the source or in the display. If there are rows in the warehouse table, the problem is in a business intelligence filter; if the table is empty, the problem is in the pipeline. Without this distinction, the team looks at all three layers at once and fixes none of them.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Layer responsibilities</p>
+<ul>
+<li>Warehouse: definition, key, validity, freshness.</li>
+<li>Business intelligence: filter, aggregation, label, visualization.</li>
+<li>Analytics: sample, model, threshold, business value.</li>
+<li>Data owner: business meaning of the definition and access approval.</li>
+</ul>
+</div>
+<p>In conclusion, the warehouse is the factory of an organization's data supply chain; reports and models are the products of this factory. If the factory's output is not standard, no packaging can save the product. That is why mature organizations invest first in warehouse contracts and only then in dashboard aesthetics.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What is the fundamental difference between OLTP and OLAP?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> OLTP maintains the current state through short transactions; it touches few rows and uses a normalized schema. OLAP scans millions of rows to look for trends; it uses a dimensional model and does not perform updates.</p>
+</details></div></div>
+<div class="soru"><p>2. What are the four characteristics in the definition of a warehouse?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Subject-oriented, time-stamped, non-volatile and integrated. Each corresponds to a design decision.</p>
+</details></div></div>
+<div class="soru"><p>3. Why is the staging layer kept separate?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It preserves the raw copy, makes it easier to isolate transformation errors and allows reloading. Also, report users do not access this layer.</p>
+</details></div></div>
+<div class="soru"><p>4. Which problem does the warehouse not solve?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Real-time operational decision-making (stream processing is needed) and data quality that is poor at the source. Without agreement on definitions, even a technical solution is inadequate.</p>
+</details></div></div>
+<div class="soru"><p>5. Why should the first delivery have a narrow scope?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> So that it is measurable and verifiable. Correct answers to three concrete questions build more trust than carrying forty reports.</p>
+</details></div></div>
+<div class="soru"><p>6. Why is schema separation a security decision?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The report user reads only the mart schema and cannot write an incorrect report based on raw data. Authority is granted together with the layer boundary.</p>
+</details></div></div>
+<div class="soru"><p>7. What is "Why a Separate System?"</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> An organization's order system performs thousands of small transactions during the day: reduce stock, record an order, issue an invoice.</p>
+</details></div></div>
+<div class="soru"><p>8. Why is "Problems the Warehouse Solves" important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The warehouse solves three concrete problems. The first is consistency:</p>
+</details></div></div>
+<div class="soru"><p>9. When is "Layered Architecture" used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The warehouse is not a single table but a pipeline made of layers.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be kept in mind regarding "What the Warehouse Does Not Solve"?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The warehouse is not a cure-all. If real-time operational decisions are required (directing stock within seconds), the warehouse's nightly-load structure is inadequate; stream processing is needed. Data quality at the source.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="../icindekiler.html"><span>← Back</span><strong>Contents</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Next chapter →</span><strong>Chapter 2</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to the Data Warehouse</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Why a Separate System?</a></li><li><a href="bolum_01.html#konu-2">2. The Problems the Warehouse Solves</a></li><li><a href="bolum_01.html#konu-3">3. Layered Architecture</a></li><li><a href="bolum_01.html#konu-4">4. What Does the Warehouse Not Solve?</a></li><li><a href="bolum_01.html#konu-5">5. The First Step</a></li><li><a href="bolum_01.html#konu-6">6. Measuring Success</a></li><li><a href="bolum_01.html#konu-7">7. From Data to Wisdom: The DIKW Chain</a></li><li><a href="bolum_01.html#konu-8">8. Components of Big Data and the Limit of the Warehouse</a></li><li><a href="bolum_01.html#konu-9">9. The Economics of the Warehouse: Cost and Benefit</a></li><li><a href="bolum_01.html#konu-10">10. Single Source of Truth and the KPI Contract</a></li><li><a href="bolum_01.html#konu-11">11. The First 90 Days of a Warehouse Project</a></li><li><a href="bolum_01.html#konu-12">12. Difference Between Warehouse, Business Intelligence and Analytics</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Warehouse Architecture and Approaches</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Two Schools</a></li><li><a href="bolum_02.html#konu-2">2. Layer Contracts</a></li><li><a href="bolum_02.html#konu-3">3. Lake, Warehouse and Lakehouse</a></li><li><a href="bolum_02.html#konu-4">4. Documenting the Architecture</a></li><li><a href="bolum_02.html#konu-5">5. The Hybrid Path</a></li><li><a href="bolum_02.html#konu-6">6. Team and Ownership</a></li><li><a href="bolum_02.html#konu-7">7. NoSQL and Polyglot Persistence Architecture</a></li><li><a href="bolum_02.html#konu-8">8. Semantic Layer, Ontology and Data Catalogue</a></li><li><a href="bolum_02.html#konu-9">9. Cloud Warehouse: Separation of Storage and Compute</a></li><li><a href="bolum_02.html#konu-10">10. Data Mart and Subject Area Boundary</a></li><li><a href="bolum_02.html#konu-11">11. Architecture Decision Record and Technology Selection</a></li><li><a href="bolum_02.html#konu-12">12. Balancing the Number of Layers</a></li><li><a href="bolum_02.html#konu-13">13. Data Mesh and the Central Warehouse</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dimensional Modelling</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Fact and Dimension</a></li><li><a href="#" data-kilit="1">2. Star Schema</a></li><li><a href="#" data-kilit="1">3. Snowflake Schema</a></li><li><a href="#" data-kilit="1">4. The Grain Decision</a></li><li><a href="#" data-kilit="1">5. Measure Types</a></li><li><a href="#" data-kilit="1">6. An End-to-End Model</a></li><li><a href="#" data-kilit="1">7. Choosing the Grain: The Smallest Meaningful Row</a></li><li><a href="#" data-kilit="1">8. Measure Types and Semi-additivity</a></li><li><a href="#" data-kilit="1">9. Bridge Tables and Multivalued Dimensions</a></li><li><a href="#" data-kilit="1">10. Role-Playing Dimensions and Junk Dimension</a></li><li><a href="#" data-kilit="1">11. Star or Snowflake? Decision Criteria</a></li><li><a href="#" data-kilit="1">12. Measure Dimension and Calculated Members</a></li><li><a href="#" data-kilit="1">13. Naming and Dictionary Discipline in Dimensional Modelling</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dimensions and Keys</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Key Types</a></li><li><a href="#" data-kilit="1">2. Slowly Changing Dimension</a></li><li><a href="#" data-kilit="1">3. Validity Range</a></li><li><a href="#" data-kilit="1">4. Protecting the Fact Table</a></li><li><a href="#" data-kilit="1">5. Small Dimensions and Special Cases</a></li><li><a href="#" data-kilit="1">6. Dimension Maintenance</a></li><li><a href="#" data-kilit="1">7. SCD Types 0, 3 and 6: Edge Cases</a></li><li><a href="#" data-kilit="1">8. Surrogate Key Generation and Key Pool</a></li><li><a href="#" data-kilit="1">9. Late-Arriving Dimension and Inferred Member</a></li><li><a href="#" data-kilit="1">10. Dimension Quality: Uniqueness, Consistency, Completeness</a></li><li><a href="#" data-kilit="1">11. Key Operations and Re-mapping</a></li><li><a href="#" data-kilit="1">12. Segmentation Table Design</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Slowly Changing Dimensions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Five Types</a></li><li><a href="#" data-kilit="1">2. Type 2 Load Flow</a></li><li><a href="#" data-kilit="1">3. Validity Range Query</a></li><li><a href="#" data-kilit="1">4. Deletion and Merging</a></li><li><a href="#" data-kilit="1">5. Which Type for Which Attribute?</a></li><li><a href="#" data-kilit="1">6. Maintenance and Archiving</a></li><li><a href="#" data-kilit="1">7. Type 4 Mini-Dimension and Type 7 Dual Dimension</a></li><li><a href="#" data-kilit="1">8. Tests and Reconciliation in SCD Loading</a></li><li><a href="#" data-kilit="1">9. Multi-Source Dimension Integration</a></li><li><a href="#" data-kilit="1">10. As-Of Query: Joining as It Was in the Past</a></li><li><a href="#" data-kilit="1">11. SCD Performance and Archiving</a></li><li><a href="#" data-kilit="1">12. SCD, Right to Erasure and Preserving History</a></li><li><a href="#" data-kilit="1">13. SCD Operations: Holidays, Outages and Peak Periods</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Extraction</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Full and Incremental</a></li><li><a href="#" data-kilit="1">2. Change Data Capture</a></li><li><a href="#" data-kilit="1">3. High-Water Mark</a></li><li><a href="#" data-kilit="1">4. Late-Arriving and Deleted</a></li><li><a href="#" data-kilit="1">5. Extraction Errors</a></li><li><a href="#" data-kilit="1">6. Testing the Pipeline</a></li><li><a href="#" data-kilit="1">7. Log-Based Change Data Capture</a></li><li><a href="#" data-kilit="1">8. Time Zone, Late-Arriving Data and Correction</a></li><li><a href="#" data-kilit="1">9. Source Contract and Schema Evolution</a></li><li><a href="#" data-kilit="1">10. Parallel and Incremental Extraction Performance</a></li><li><a href="#" data-kilit="1">11. Extraction Quality Controls</a></li><li><a href="#" data-kilit="1">12. Source Load and Extraction Cost</a></li><li><a href="#" data-kilit="1">13. Checklist for the Extraction Contract</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Transformation and Loading</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Transformation Order</a></li><li><a href="#" data-kilit="1">2. Dimension Matching</a></li><li><a href="#" data-kilit="1">3. Derived Measures</a></li><li><a href="#" data-kilit="1">4. Unknown Member</a></li><li><a href="#" data-kilit="1">5. Rule Versioning</a></li><li><a href="#" data-kilit="1">6. Loading Strategy</a></li><li><a href="#" data-kilit="1">7. Transformation Rule Catalogue</a></li><li><a href="#" data-kilit="1">8. Masking and Tokenisation</a></li><li><a href="#" data-kilit="1">9. MERGE, Delete-Insert and Partition Overwrite</a></li><li><a href="#" data-kilit="1">10. Unit, Currency and Rounding</a></li><li><a href="#" data-kilit="1">11. Data Type and Character Set Conversion</a></li><li><a href="#" data-kilit="1">12. Test Strategy in Transformation</a></li><li><a href="#" data-kilit="1">13. Error Handling in Transformation</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">ETL/ELT Pipelines</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. ETL or ELT?</a></li><li><a href="#" data-kilit="1">2. Incremental Loading</a></li><li><a href="#" data-kilit="1">3. Idempotency</a></li><li><a href="#" data-kilit="1">4. Batch and Scheduling</a></li><li><a href="#" data-kilit="1">5. Error and Retry</a></li><li><a href="#" data-kilit="1">6. Traceability</a></li><li><a href="#" data-kilit="1">7. Orchestration and Directed Acyclic Graph</a></li><li><a href="#" data-kilit="1">8. Idempotent Loading Patterns</a></li><li><a href="#" data-kilit="1">9. Observability and Data SLA</a></li><li><a href="#" data-kilit="1">10. Dependency Management and Rerunning</a></li><li><a href="#" data-kilit="1">11. Secret and Configuration Management</a></li><li><a href="#" data-kilit="1">12. Pipeline Capacity and Cost Plan</a></li><li><a href="#" data-kilit="1">13. Pipeline Documentation and Ownership</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Quality</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Four Dimensions</a></li><li><a href="#" data-kilit="1">2. Quarantine</a></li><li><a href="#" data-kilit="1">3. Threshold and Alerting</a></li><li><a href="#" data-kilit="1">4. Automating Tests</a></li><li><a href="#" data-kilit="1">5. Root Cause</a></li><li><a href="#" data-kilit="1">6. Dashboard</a></li><li><a href="#" data-kilit="1">7. Data Quality Dimensions Catalogue</a></li><li><a href="#" data-kilit="1">8. Rule Catalogue and Quarantine Design</a></li><li><a href="#" data-kilit="1">9. Outlier Detection</a></li><li><a href="#" data-kilit="1">10. Cost of Data Quality: The 1-10-100 Rule</a></li><li><a href="#" data-kilit="1">11. Root Cause Analysis and Corrective Action</a></li><li><a href="#" data-kilit="1">12. Quality Dashboard and Maturity Levels</a></li><li><a href="#" data-kilit="1">13. Prioritising Quality Rules</a></li><li><a href="#" data-kilit="1">14. Data Quality and Customer Trust</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Performance and Query Optimisation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Aggregate Tables</a></li><li><a href="#" data-kilit="1">2. Query Routing</a></li><li><a href="#" data-kilit="1">3. Partitioning</a></li><li><a href="#" data-kilit="1">4. Clustering</a></li><li><a href="#" data-kilit="1">5. Reading the Plan</a></li><li><a href="#" data-kilit="1">6. Measurement-Driven Improvement</a></li><li><a href="#" data-kilit="1">7. Partitioning Types and Pruning</a></li><li><a href="#" data-kilit="1">8. Statistics, Indexes and Reading the Plan</a></li><li><a href="#" data-kilit="1">9. Aggregate Table Maintenance and Incremental Refresh</a></li><li><a href="#" data-kilit="1">10. Clustering and Sort Keys</a></li><li><a href="#" data-kilit="1">11. Concurrency and Resource Management</a></li><li><a href="#" data-kilit="1">12. Cache, View and Result Reuse</a></li><li><a href="#" data-kilit="1">13. Query Antipatterns</a></li><li><a href="#" data-kilit="1">14. Query Cost Awareness</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">OLAP and Cube Logic</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a Cube?</a></li><li><a href="#" data-kilit="1">2. Slicing and Drill-Down</a></li><li><a href="#" data-kilit="1">3. Grouping Sets</a></li><li><a href="#" data-kilit="1">4. Distinguishing the Total Row</a></li><li><a href="#" data-kilit="1">5. Cube or Summary?</a></li><li><a href="#" data-kilit="1">6. The Limit of the Cube</a></li><li><a href="#" data-kilit="1">7. KPI Tree and Measure Dictionary</a></li><li><a href="#" data-kilit="1">8. Semi-additive Measures and the Average Trap</a></li><li><a href="#" data-kilit="1">9. Cube Security and Row-Level Access</a></li><li><a href="#" data-kilit="1">10. MOLAP, ROLAP and HOLAP</a></li><li><a href="#" data-kilit="1">11. Drill-Through and Detail Access</a></li><li><a href="#" data-kilit="1">12. Metrics Layer (Semantic Layer)</a></li><li><a href="#" data-kilit="1">13. OLAP Performance and Antipatterns</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Advanced SQL and Analytical Queries</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Window Functions</a></li><li><a href="#" data-kilit="1">2. Readability with CTEs</a></li><li><a href="#" data-kilit="1">3. Joining with SCD</a></li><li><a href="#" data-kilit="1">4. Deriving Patterns</a></li><li><a href="#" data-kilit="1">5. Testing the Query</a></li><li><a href="#" data-kilit="1">6. A Real Report</a></li><li><a href="#" data-kilit="1">7. Window Function Patterns: Running Total and Gaps</a></li><li><a href="#" data-kilit="1">8. Date Table and Time Series Completion</a></li><li><a href="#" data-kilit="1">9. Window Frames and Performance</a></li><li><a href="#" data-kilit="1">10. Pivot, Unpivot and Conditional Aggregation</a></li><li><a href="#" data-kilit="1">11. Testing the Query and Measuring Cost</a></li><li><a href="#" data-kilit="1">12. SQL Code Review and Query Contract</a></li><li><a href="#" data-kilit="1">13. Date, Time Zone and Period Boundaries</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Introduction to Data Mining</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Where the Field Stands</a></li><li><a href="#" data-kilit="1">2. The Five-Step Pipeline</a></li><li><a href="#" data-kilit="1">3. CRISP-DM</a></li><li><a href="#" data-kilit="1">4. Exploratory Analysis</a></li><li><a href="#" data-kilit="1">5. Data Leakage</a></li><li><a href="#" data-kilit="1">6. Translating the Problem</a></li><li><a href="#" data-kilit="1">7. Data Types and Levels of Measurement</a></li><li><a href="#" data-kilit="1">8. Data Preprocessing: Integration and Sampling</a></li><li><a href="#" data-kilit="1">9. Dimensionality Reduction and Feature Selection</a></li><li><a href="#" data-kilit="1">10. Discretisation, Normalisation and Standardisation</a></li><li><a href="#" data-kilit="1">11. Text Mining and TF-IDF</a></li><li><a href="#" data-kilit="1">12. Outputs of the CRISP-DM Phases</a></li><li><a href="#" data-kilit="1">13. Data Leakage and Experimental Design</a></li><li><a href="#" data-kilit="1">14. Exploratory Analysis Checklist</a></li><li><a href="#" data-kilit="1">15. Statistical Tests and the p-Value</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Association Rules and Clustering</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Market Basket Analysis</a></li><li><a href="#" data-kilit="1">2. Apriori</a></li><li><a href="#" data-kilit="1">3. k-means</a></li><li><a href="#" data-kilit="1">4. Hierarchical Clustering</a></li><li><a href="#" data-kilit="1">5. Translating the Result into Business Language</a></li><li><a href="#" data-kilit="1">6. Which Method?</a></li><li><a href="#" data-kilit="1">7. Support, Confidence and Lift Calculation</a></li><li><a href="#" data-kilit="1">8. Apriori Steps and Candidate Generation</a></li><li><a href="#" data-kilit="1">9. Limits of Association: Rare Products and Seasonality</a></li><li><a href="#" data-kilit="1">10. k-Means: Steps and Initialisation Choice</a></li><li><a href="#" data-kilit="1">11. Number of Clusters: Elbow and Silhouette</a></li><li><a href="#" data-kilit="1">12. Hierarchical Clustering and the Dendrogram</a></li><li><a href="#" data-kilit="1">13. Segment Interpretation and Business Action</a></li><li><a href="#" data-kilit="1">14. Monitoring Clustering Results</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Classification and Regression</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Two Tasks</a></li><li><a href="#" data-kilit="1">2. Confusion Matrix</a></li><li><a href="#" data-kilit="1">3. Imbalanced Class</a></li><li><a href="#" data-kilit="1">4. Regression Measures</a></li><li><a href="#" data-kilit="1">5. Cross-Validation</a></li><li><a href="#" data-kilit="1">6. Threshold Selection</a></li><li><a href="#" data-kilit="1">7. Decision Tree: Entropy and Gini Calculation</a></li><li><a href="#" data-kilit="1">8. Tree Pruning and Overfitting</a></li><li><a href="#" data-kilit="1">9. Probability Calculation with Naive Bayes</a></li><li><a href="#" data-kilit="1">10. Logistic Regression: Logit and Odds</a></li><li><a href="#" data-kilit="1">11. k-Nearest Neighbours and Scaling</a></li><li><a href="#" data-kilit="1">12. Support Vector Machines and the Concept of the Boundary</a></li><li><a href="#" data-kilit="1">13. Imbalanced Class and Cost-Sensitive Threshold</a></li><li><a href="#" data-kilit="1">14. Classification Report and Interpretation</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Evaluation and Interpretation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Three Sets</a></li><li><a href="#" data-kilit="1">2. Overfitting</a></li><li><a href="#" data-kilit="1">3. Feature Importance</a></li><li><a href="#" data-kilit="1">4. Explainability</a></li><li><a href="#" data-kilit="1">5. Model Card</a></li><li><a href="#" data-kilit="1">6. Drift Monitoring</a></li><li><a href="#" data-kilit="1">7. ROC Curve and AUC</a></li><li><a href="#" data-kilit="1">8. Precision–Recall Curve and PR-AUC</a></li><li><a href="#" data-kilit="1">9. Translating the Model into Business Value</a></li><li><a href="#" data-kilit="1">10. SHAP and Permutation Feature Importance</a></li><li><a href="#" data-kilit="1">11. Partial Dependence and Counterfactual Analysis</a></li><li><a href="#" data-kilit="1">12. Fairness and Bias Audit</a></li><li><a href="#" data-kilit="1">13. Probability Calibration</a></li><li><a href="#" data-kilit="1">14. Model Card and Governance</a></li><li><a href="#" data-kilit="1">15. Monitoring, Drift and Retraining</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Project: Warehouse Setup</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Narrowing the Scope</a></li><li><a href="#" data-kilit="1">2. Five Phases</a></li><li><a href="#" data-kilit="1">3. Acceptance Criteria</a></li><li><a href="#" data-kilit="1">4. Risk Register</a></li><li><a href="#" data-kilit="1">5. Stakeholder Communication</a></li><li><a href="#" data-kilit="1">6. After Handover</a></li><li><a href="#" data-kilit="1">7. Requirements Gathering and Stakeholder Matrix</a></li><li><a href="#" data-kilit="1">8. KPI Tree and Scope Contract</a></li><li><a href="#" data-kilit="1">9. MVP and Phasing</a></li><li><a href="#" data-kilit="1">10. Business Plan and Resource Estimation</a></li><li><a href="#" data-kilit="1">11. Risk Register and Mitigation Plan</a></li><li><a href="#" data-kilit="1">12. Data Ownership and RACI</a></li><li><a href="#" data-kilit="1">13. Acceptance Test Design</a></li><li><a href="#" data-kilit="1">14. Handover and Operations Manual</a></li><li><a href="#" data-kilit="1">15. Post-Handover Measurement</a></li><li><a href="#" data-kilit="1">16. Project Closure and Lessons Learned</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Real-Time and Streaming</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Streaming Pipeline</a></li><li><a href="#" data-kilit="1">2. Event Time and Processing Time</a></li><li><a href="#" data-kilit="1">3. Window Types</a></li><li><a href="#" data-kilit="1">4. Lambda and Kappa</a></li><li><a href="#" data-kilit="1">5. Exactly Once</a></li><li><a href="#" data-kilit="1">6. Testing the Pipeline</a></li><li><a href="#" data-kilit="1">7. Watermark and Late-Arriving Events</a></li><li><a href="#" data-kilit="1">8. Window Types and Triggering</a></li><li><a href="#" data-kilit="1">9. Deduplication in Streams</a></li><li><a href="#" data-kilit="1">10. Exactly-Once Processing</a></li><li><a href="#" data-kilit="1">11. Schema Registry and Schema Evolution</a></li><li><a href="#" data-kilit="1">12. Latency and Quality Measurement in Streams</a></li><li><a href="#" data-kilit="1">13. Lambda and Kappa Architectures</a></li><li><a href="#" data-kilit="1">14. Integrating Stream and Warehouse</a></li><li><a href="#" data-kilit="1">15. Backpressure and Resource Management</a></li><li><a href="#" data-kilit="1">16. Testing the Streaming Pipeline</a></li><li><a href="#" data-kilit="1">17. State Management and Resilience</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Governance and Data Dictionary</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Three Roles</a></li><li><a href="#" data-kilit="1">2. Data Dictionary</a></li><li><a href="#" data-kilit="1">3. Access Matrix</a></li><li><a href="#" data-kilit="1">4. Personal Data</a></li><li><a href="#" data-kilit="1">5. Maintaining the Dictionary</a></li><li><a href="#" data-kilit="1">6. Maturity Levels</a></li><li><a href="#" data-kilit="1">7. Lineage and Impact Analysis</a></li><li><a href="#" data-kilit="1">8. Data Contracts</a></li><li><a href="#" data-kilit="1">9. Masking Techniques</a></li><li><a href="#" data-kilit="1">10. k-Anonymity</a></li><li><a href="#" data-kilit="1">11. l-Diversity and t-Closeness</a></li><li><a href="#" data-kilit="1">12. Differential Privacy</a></li><li><a href="#" data-kilit="1">13. KVKK Basic Principles and the Warehouse</a></li><li><a href="#" data-kilit="1">14. Data Breach Response</a></li><li><a href="#" data-kilit="1">15. Access Review</a></li><li><a href="#" data-kilit="1">16. Retention and Destruction Policy</a></li><li><a href="#" data-kilit="1">17. Open Data and Licensing</a></li><li><a href="#" data-kilit="1">18. Governance Metrics</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sustainable Warehouse</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Indicators</a></li><li><a href="#" data-kilit="1">2. Test Pyramid</a></li><li><a href="#" data-kilit="1">3. Documentation Routine</a></li><li><a href="#" data-kilit="1">4. Cost and Usage</a></li><li><a href="#" data-kilit="1">5. Technology Migration</a></li><li><a href="#" data-kilit="1">6. Carrying Knowledge into the Organisation</a></li><li><a href="#" data-kilit="1">7. Cost Model and Tagging</a></li><li><a href="#" data-kilit="1">8. Usage Analytics and Value Measurement</a></li><li><a href="#" data-kilit="1">9. RPO, RTO and Disaster Recovery</a></li><li><a href="#" data-kilit="1">10. Backup and Restore Testing</a></li><li><a href="#" data-kilit="1">11. Technology Debt and Renewal</a></li><li><a href="#" data-kilit="1">12. CI/CD and Version Management</a></li><li><a href="#" data-kilit="1">13. Test Pyramid and Data Tests</a></li><li><a href="#" data-kilit="1">14. Team Maturity and Competence</a></li><li><a href="#" data-kilit="1">15. Knowledge Transfer and Documentation</a></li><li><a href="#" data-kilit="1">16. Vendor and Platform Management</a></li><li><a href="#" data-kilit="1">17. Roadmap and Investment Priority</a></li><li><a href="#" data-kilit="1">18. Sustainability Checklist</a></li><li><a href="#" data-kilit="1">19. Data Storytelling</a></li><li><a href="#" data-kilit="1">20. Big Data in Healthcare and the Warehouse</a></li><li><a href="#" data-kilit="1">21. Semantic Web and Knowledge Graph</a></li><li><a href="#" data-kilit="1">22. Artificial Intelligence-Assisted Analytics</a></li><li><a href="#" data-kilit="1">23. Closing: Warehouse Maturity in Eight Questions</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Data Warehousing and Data Mining</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

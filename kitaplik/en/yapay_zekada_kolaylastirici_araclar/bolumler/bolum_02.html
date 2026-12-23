@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="yapay_zekada_kolaylastirici_araclar" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — How Do Language Models Work? | Facilitator Tools in Artificial Intelligence</title>
+<meta content="Establishes how the model processes text and how this knowledge is reflected in daily use." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../yapay_zekada_kolaylastirici_araclar/indir/yapay_zekada_kolaylastirici_araclar_en.epub" data-pdf="../../../yapay_zekada_kolaylastirici_araclar/indir/yapay_zekada_kolaylastirici_araclar_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><span class="rozet">SN</span> Serhat Nehir Books</a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Facilitator Tools in Artificial Intelligence</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>How Do Language Models Work?</h1>
+<p class="bolum-baslik__ozet">Establishes how the model processes text and how this knowledge is reflected in daily use.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Explain the concept of a token.</li>
+<li>Recognize the context window.</li>
+<li>Understand the temperature setting.</li>
+<li>See the source of hallucination.</li>
+<li>Estimate cost.</li>
+<li>Justify model selection.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Token and Vector</h2>
+<p>The model processes text not as words but as small pieces called tokens. A token can be a word, a syllable, or a few letters.</p>
+<p>Each token is converted into a series of numbers, that is, a vector. These vectors carry the semantic proximity of words into geometry.</p>
+<p>The number of tokens determines both cost and speed. Long text means more tokens; long context means a slower and more expensive response. <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img alt="Model pipeline." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> Five-layer model pipeline.</figcaption>
+</figure>
+<div class="kod-blok" id="belirtec_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">belirtec.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code>Kaba belirteç tahmini
+
+Türkçe metin: yaklaşık <span class="num">2</span> karakter = <span class="num">1</span> belirteç
+İngilizce  : yaklaşık <span class="num">4</span> karakter = <span class="num">1</span> belirteç
+
+<span class="num">1.000</span> kelimelik bir yazı ≈ <span class="num">1.500</span>–<span class="num">2.000</span> belirteç</code></pre>
+</div>
+</div>
+<p>This estimate is sufficient for cost calculation. The exact number depends on the tokenizer of the model used.</p>
+</section>
+<section id="konu-2">
+<h2>2. Context Window</h2>
+<p>The model can see only a limited amount of text at a time. This limit is called the context window; it is the model's short-term memory.</p>
+<p>When the window fills, the oldest messages drop out. That is why in long conversations the model begins to forget the rule given at the start.</p>
+<p>The solution is to summarize the important information and provide it again. In long tasks, topic headings and fixed rules are repeated at the start of every message. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+</section>
+<section id="konu-3">
+<h2>3. Attention Mechanism</h2>
+<p>When generating a word, the model determines with weights which parts of the text to look at. This mechanism is called attention.</p>
+<p>Thanks to attention, information far away can influence the current sentence. These weights resolve which noun the pronoun "it" refers to.</p>
+<p>The weights are learned through training; they are not written by hand. That is why it is hard to explain exactly why the model gave a particular answer.</p>
+</section>
+<section id="konu-4">
+<h2>4. Temperature and Randomness</h2>
+<p>At each step the model produces a probability distribution; the next token is selected from this distribution. Temperature determines how random the selection will be.</p>
+<p>At low temperature the model chooses the most probable continuation; the response is consistent and uniform. At high temperature, more diverse, more creative, and more erroneous responses emerge.</p>
+<p>A low value suits code and technical explanation, a medium value idea generation, and a high value creative writing.</p>
+<figure id="sekil-2-2">
+<img alt="Basic concepts." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> Five basic concepts and their effects.</figcaption>
+</figure>
+<div class="kod-blok" id="sicaklik_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sicaklik.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code>Sıcaklık seçimi
+
+<span class="num">0.0</span> – <span class="num">0.3</span>   kod, veri çıkarma, çeviri
+<span class="num">0.4</span> – <span class="num">0.7</span>   açıklama, özet, e-posta
+<span class="num">0.8</span> – <span class="num">1.0</span>   fikir listesi, slogan, hikâye</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Hallucination</h2>
+<p>The model does not leave a gap on a topic it does not know; it produces the answer that seems most probable. This answer may be grammatically flawless and factually wrong.</p>
+<p>Fabricated sources, nonexistent libraries, and false quotations are the most common forms. The model presents them in a confident tone.</p>
+<p>The precaution is simple: every concrete claim is verified. The source link is opened, the code is run, the number is recalculated. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-3">
+<img alt="Prediction loop." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> Four steps from token to prediction.</figcaption>
+</figure>
+</section>
+<section id="konu-6">
+<h2>6. Cost and Model Selection</h2>
+<p>Models differ in size and price. A large model is more capable, slower, and more expensive; a small model is fast and cheap.</p>
+<p>Simple tasks are done with a small model: classification, short summarization, format conversion. Tasks requiring complex reasoning deserve a large model.</p>
+<p>The right approach is to split the task in two: the cheap model produces a draft, the strong model checks it. This preserves quality while lowering cost. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Sending a long document again in every message. The token cost multiplies; the document should be uploaded once and referenced.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>Try the same question at two different temperatures. Seeing the difference teaches fastest what the setting does.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Real-world scenario — The fabricated library</p>
+<p>While generating code, a developer imports a package that does not exist. The package name looks realistic, and its documentation is fabricated too.</p>
+<p>The rule changes: every new package is searched in the official registry before installation. The same mistake never occurs again.</p>
+</div>
+<p>Knowing how the model works determines what you can expect from it. The trio of token, context, and temperature are the adjustment knobs of daily use.</p>
+</section>
+<section id="konu-7">
+<h2>7. Tokenization and Cost</h2>
+<p>The model sees text not letter by letter but as pieces called tokens. For Turkish these pieces are smaller than for English; the same sentence consumes more tokens. That is why a Turkish text can cost more than an English text of the same length.</p>
+<p>Knowing the token count serves two purposes: budget planning and window management. Before adding a long document to the context, a rough calculation is made. As a rough rule, one token in Turkish text corresponds to about two and a half characters.</p>
+<p>The calculation below says in advance whether a 20-page report will fit in the context.</p>
+<div class="kod-blok" id="belirtec_txt-2">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">belirtec.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code>Belirteç bütçesi
+
+Belge           : <span class="num">20</span> sayfa × <span class="num">1.800</span> karakter = <span class="num">36.000</span> karakter
+Türkçe katsayı  : ~<span class="num">2</span>,<span class="num">5</span> karakter / belirteç
+Tahmini belirteç: <span class="num">36.000</span> / <span class="num">2</span>,<span class="num">5</span> = <span class="num">14.400</span>
+
+Pencere         : <span class="num">32.000</span> belirteç
+Komut + çıktı   : <span class="num">2.000</span> belirteç
+Kalan           : <span class="num">32.000</span> - <span class="num">16.400</span> = <span class="num">15.600</span> belirteç  ✓ sığar
+
+Belge iki katı olsaydı: <span class="num">28.800</span> + <span class="num">2.000</span> = <span class="num">30.800</span>
+Kalan: <span class="num">1.200</span> belirteç  ✗ özet çıkarmak gerekir</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-8">
+<h2>8. Temperature and Sampling</h2>
+<p>Temperature determines how bold the model will be when choosing the next word. At a low value the model picks the most probable continuation; the response becomes reproducible. At a high value, less probable options also come into play; the response varies but consistency drops.</p>
+<p>Which value is used for which task? Tasks with a correct answer, such as code generation, data extraction, classification, and summarization, require low temperature. For tasks where creativity is wanted, such as slogans, headlines, and story openings, a high value works well.</p>
+<p>The top_p setting is the second control. The model selects among words whose probabilities sum to a certain threshold. If top_p is low, the options narrow; it must be adjusted together with temperature.</p>
+<div class="kod-blok" id="sicaklik_txt-2">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sicaklik.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>İş türüne göre ayar
+
+Kod üretimi        sıcaklık <span class="num">0.0</span> – <span class="num">0.2</span>   üst p <span class="num">0.9</span>
+Veri çıkarma       sıcaklık <span class="num">0.0</span>         üst p <span class="num">1.0</span>
+Özet               sıcaklık <span class="num">0.3</span>         üst p <span class="num">0.9</span>
+Slogan             sıcaklık <span class="num">0.9</span> – <span class="num">1.1</span>   üst p <span class="num">0.95</span>
+Hikâye             sıcaklık <span class="num">1.0</span> – <span class="num">1.2</span>   üst p <span class="num">0.98</span>
+
+Aynı istemi iki kez çalıştırıp farkı görün:
+düşük sıcaklıkta iki yanıt neredeyse aynıdır.</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. Reading the Context Window</h2>
+<p>What happens when the window fills? In most tools the oldest messages drop out. This is a silent error: the model forgets the rule at the start of the conversation but does not say so. This is the most common reason responses deteriorate in long sessions.</p>
+<p>The symptoms are recognizable. The model breaks the naming convention given at the start. It repeats a mistake you corrected earlier. It changes the subject. When one of these three symptoms appears, the session is closed and a new session is opened with a summarized context.</p>
+<p>The right habit is to divide work into sessions. Each session focuses on a single goal; at the end the output is saved and only the result is carried to the next session.</p>
+<div class="kod-blok" id="oturum_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">oturum.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>Oturum bölme kuralı
+
+Oturum <span class="num">1</span>: Kullanıcı modelini tasarla        → çıktı: alan listesi
+Oturum <span class="num">2</span>: Doğrulama kurallarını yaz         → çıktı: kural listesi
+Oturum <span class="num">3</span>: <span class="num">API</span> uçlarını üret                 → çıktı: uç listesi
+Oturum <span class="num">4</span>: Testleri yaz                      → çıktı: test dosyası
+
+Her oturum başında taşınan bilgi: önceki oturumun çıktısı (özet hâlinde)
+Taşınmayan: sohbetin tamamı</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. Token Budget and Cost Calculation</h2>
+<p>The model bill is calculated not by "how many questions did I ask" but by "how many tokens did I process". This distinction is the basis of budget planning. A short question, together with the long document attached to it, can turn into tens of thousands of tokens; a long response, in turn, costs several times more than the input. A team that wants to control cost first learns to separate these two numbers.</p>
+<p>The bill has three line items: input tokens, output tokens, and retries. Input is the sum of the system prompt, the document, and the user's question. Output is the text the model produces, and its unit price is usually higher than input, because production happens step by step. Retries, meanwhile, are the silent cost item: every retry processes the entire input from scratch.</p>
+<p>Caching is the most effective saving tool. If the same system prompt is sent from scratch on every request, the provider can cache this repeating prefix and apply a discounted price. For this, the system prompt must be fixed and the variable part must come at the end. If the prompt starts with a date or username each time, the cache misses; that is why variable fields are moved to the end.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.1 Monthly token budget items</caption>
+<thead><tr><th>Item</th><th>How it is counted</th><th>Typical share</th><th>Way to save</th></tr></thead>
+<tbody>
+<tr><td>System prompt</td><td>Fixed text, in every request</td><td>10–15%</td><td>Caching, shortening</td></tr>
+<tr><td>Document context</td><td>Size of the uploaded file</td><td>50–65%</td><td>Chunking, pre-filtering</td></tr>
+<tr><td>Output</td><td>Generated text</td><td>20–30%</td><td>Length limit, format</td></tr>
+<tr><td>Retries</td><td>Failed requests</td><td>5–10%</td><td>Input validation, schema</td></tr>
+<tr><td>Batch job</td><td>Non-latency-sensitive queue</td><td>Variable</td><td>Move latency-insensitive work there</td></tr>
+</tbody>
+</table>
+</div>
+<p>An example shows the weight of the items. Consider a support team using 240 requests per day, with 3,200 input and 700 output tokens per request. There are 22 working days a month, that is, 5,280 requests. Total input is 16.9 million and total output is 3.7 million tokens. If the input unit price is taken as 0.30 TL per million and output as 1.20 TL, the monthly amount becomes 5.07 TL + 4.44 TL = 9.51 TL. At this scale the cost is small; when the same calculation is made for 24,000 requests per day, the figure approaches a thousand TL and the budget conversation begins.</p>
+<div class="kod-blok" id="belirtec-butcesi-istemi_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">belirtec-butcesi-istemi.txt</span>
+<span class="ide-dil">İstem</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code>Rol: Maliyet analistisin.
+Görev: Aşağıdaki kullanım için aylık belirteç maliyetini hesapla.
+Girdiler:
+  Günlük istek sayısı: 240
+  İstek başına girdi: 3.200 belirteç
+  İstek başına çıktı: 700 belirteç
+  Girdi birim fiyatı: 0,30 TL / 1M belirteç
+  Çıktı birim fiyatı: 1,20 TL / 1M belirteç
+  Önbellek isabet oranı: %60
+Kurallar:
+  1. Aylık iş günü sayısını 22 al.
+  2. Önbelleğe giren girdiyi %25 indirimli hesapla.
+  3. Yeniden deneme oranını %8 kabul et, ayrı satırda göster.
+  4. Sonucu toplam TL ve istek başına ortalama olarak ver.
+Biçim: 5 satırlık hesap tablosu + tek cümle özet.</code></pre>
+</div>
+</div>
+<p>The prompt has the assumptions written out explicitly: number of working days, discount rate, retry share. These numbers may be debatable; what matters is that the discussion is held over written assumptions, not over estimates. When the same prompt is repeated every month, the only thing that changes is actual usage, and the difference becomes immediately visible.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.2 Before/after: budget awareness</caption>
+<thead><tr><th>Topic</th><th>Before</th><th>After</th></tr></thead>
+<tbody>
+<tr><td>Document submission</td><td>40 pages in every request</td><td>Only the relevant 6 pages</td></tr>
+<tr><td>System prompt</td><td>Repeated in every request</td><td>Fixed prefix, cached</td></tr>
+<tr><td>Output</td><td>"Explain at length and in detail"</td><td>"At most 400 words"</td></tr>
+<tr><td>Error</td><td>Retry on empty response</td><td>Validate input, then retry</td></tr>
+<tr><td>Visibility</td><td>End-of-month invoice surprise</td><td>Weekly budget table</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Looking only at input cost</p>
+<p>Because its unit price is higher, output can exceed input in total. The assumption "I asked a short question, so it should be cheap" collapses under the model's two-thousand-token response. In the budget table, output is a separate line, and the length limit is written inside the prompt.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Budget checklist</p>
+<ul>
+<li>Input and output tokens are measured separately.</li>
+<li>The system prompt is fixed and in a cache-friendly order.</li>
+<li>The document is reduced to the relevant section before it is sent.</li>
+<li>Output length is limited with a number.</li>
+<li>The retry rate is monitored weekly.</li>
+</ul>
+</div>
+<p><strong>How do I find out the token count?</strong> It is measured before sending with the provider's counting tool or library; dividing the character count by four is a rough estimate and is misleading in Turkish. <strong>Does caching always work?</strong> No; it depends on the provider, the model, and the prompt order. <strong>When is a batch job used?</strong> For reports whose result you want hours later; in instant chats, latency is unacceptable.</p>
+</section>
+<section id="konu-11">
+<h2>11. Task–Model Mapping</h2>
+<p>The same provider has several models, and each represents a different balance. A small model is fast and cheap but stumbles on long chains of reasoning. A large model is more accurate but produces more latency and cost on every request. The right use is not to choose a single model but to divide work into classes and match each class to a suitable model.</p>
+<p>The first step of matching is to define the cognitive load of the task. Tasks such as format correction, classification, and short summarization are pattern recognition; a small model is enough. Draft writing, translation, and code completion are the middle class. Multi-step calculation, legal interpretation, and complex debugging require a reasoning model. Document tasks exceeding one hundred thousand tokens are a separate class: long context.</p>
+<p>These classes are not fixed; each new model version shifts the boundaries. That is why the mapping is written by capability level, not by model name. "Small model" is a job description, not a version number. When the version changes, the test is repeated and the mapping is updated.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.3 Model selection by task class</caption>
+<thead><tr><th>Task</th><th>Class</th><th>Rationale</th><th>Sign of wrong choice</th></tr></thead>
+<tbody>
+<tr><td>Categorizing email</td><td>Fast</td><td>Pattern recognition, short output</td><td>Unnecessary latency, high bill</td></tr>
+<tr><td>400-word announcement text</td><td>Balanced</td><td>Fluency and tone required</td><td>Monotonous, formulaic sentences</td></tr>
+<tr><td>Budget table contradiction analysis</td><td>Reasoning</td><td>Multi-step comparison</td><td>Skipping rows, wrong total</td></tr>
+<tr><td>180-page contract review</td><td>Long context</td><td>The document must be read in one piece</td><td>Disjointedness in the middle sections</td></tr>
+<tr><td>JSON field extraction</td><td>Fast + schema</td><td>Format can be enforced</td><td>Fabricating field names</td></tr>
+<tr><td>Architecture decision draft</td><td>Reasoning</td><td>Trade-off discussion</td><td>Superficial, option ranking</td></tr>
+</tbody>
+</table>
+</div>
+<p>The way to automate matching is to classify the request first. A router prompt assigns incoming work to one of four classes and writes its rationale. This step alone lowers a significant portion of the cost, because most work is the kind a small model can handle comfortably. If the router misclassifies, the work goes to the large model; this is a safe error in terms of quality and an acceptable one in terms of cost.</p>
+<div class="kod-blok" id="model-yonlendirici-istemi_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">model-yonlendirici-istemi.txt</span>
+<span class="ide-dil">İstem</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code>Rol: İstek yönlendiricisisin.
+Görev: Gelen işi sınıflandır ve uygun model sınıfını seç.
+Sınıflar:
+  hizli    : kısa özet, sınıflandırma, biçim düzeltme
+  dengeli  : taslak yazma, çeviri, kod tamamlama
+  akil     : çok adımlı hesap, hukuki veya teknik analiz
+  uzun     : 100.000 belirteci aşan belge işleri
+Kurallar:
+  - Girdi 100.000 belirteci aşarsa "uzun" seç.
+  - Sayısal hesap veya çok adımlı mantık varsa "akil" seç.
+  - Emin değilsen "dengeli" seç ve gerekçe yaz.
+Biçim: yalnız JSON: {"sinif": "...", "gerekce": "...", "guven": 0.0}
+İş: ...</code></pre>
+</div>
+</div>
+<p>Having the output be JSON allows the routing to be connected to code. A free-text response requires writing parsing code every time; with a schema, a single line of reading is enough. The rule "if unsure, use balanced" is also important: falling back to the medium model rather than the expensive one under uncertainty preserves quality while limiting cost.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.4 Single model vs. task mapping</caption>
+<thead><tr><th>Criterion</th><th>Before: the largest model for every task</th><th>After: model by class</th></tr></thead>
+<tbody>
+<tr><td>Average latency</td><td>6–9 seconds</td><td>1–3 seconds</td></tr>
+<tr><td>Monthly cost</td><td>High, linear as usage grows</td><td>40–60% lower</td></tr>
+<tr><td>Quality</td><td>High but unnecessary</td><td>Sufficient for the task</td></tr>
+<tr><td>Debugging</td><td>Single point, easy</td><td>Requires testing per class</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Trying the small model on every task</p>
+<p>Giving all work to the small model in the enthusiasm for cutting costs produces a silent loss of quality. A mis-extracted number creates a correction cost many times the saving. The switch to the small model is made task by task and with measurement; the whole line is not changed at once.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Mapping checklist</p>
+<ul>
+<li>Each task class is defined in one sentence.</li>
+<li>Each class has an accuracy test and a sample set.</li>
+<li>Class changes are documented with test results.</li>
+<li>If the router misclassifies, quality takes priority over cost.</li>
+<li>The mapping is retested when the model version changes.</li>
+</ul>
+</div>
+<p><strong>Does every task need a router?</strong> No; in an automation that does a single type of work, the class is fixed. <strong>Can two models be used at the same time?</strong> Yes; drafting can be done with a small model and oversight with a large model. <strong>How is quality measured?</strong> 20–30 real samples per class are scored by human evaluation; if the score drops, the mapping is reverted.</p>
+</section>
+<section id="konu-12">
+<h2>12. Local or Cloud?</h2>
+<p>The model does not always run on a remote server. Open-weight models running on a laptop or an in-house server open the way to working without data leaving the premises. The decision is made not with the question "which is better" but with four criteria: data sensitivity, hardware, quality, and maintenance burden.</p>
+<p>The hardware calculation is simpler than it seems. Model weights are the number of parameters multiplied by bytes per parameter. An 8-billion-parameter model takes about 16 GB at 16-bit precision, 8 GB at 8-bit, and 4–5 GB at 4-bit compression. Memory reserved for context is added to this; with long context, this allowance can grow as large as the model weights. An 8 GB graphics card runs a 4-bit 8B model comfortably; a 70B model requires 40 GB-class hardware.</p>
+<p>The quality difference depends on the task. In short classification and summarization tasks, a small local model gives results close to a cloud model. In multi-step reasoning, long document synthesis, and sensitive code generation, the difference becomes pronounced. That is why the local model is positioned not as a replacement for everything but as a tool that is sufficient for certain tasks.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.5 Local vs. cloud model comparison</caption>
+<thead><tr><th>Criterion</th><th>Local model</th><th>Cloud model</th></tr></thead>
+<tbody>
+<tr><td>Data egress</td><td>None, stays on the device</td><td>Subject to contract</td></tr>
+<tr><td>Initial setup</td><td>Hardware + runtime environment</td><td>Opening an account</td></tr>
+<tr><td>Quality ceiling</td><td>Limited by hardware</td><td>Latest models</td></tr>
+<tr><td>Latency</td><td>No network, depends on hardware</td><td>Network and queue effects</td></tr>
+<tr><td>Cost structure</td><td>Fixed investment, variable electricity</td><td>Per usage</td></tr>
+<tr><td>Update</td><td>Manual, tested</td><td>Managed by the provider</td></tr>
+<tr><td>Maintenance</td><td>Version, drivers, monitoring are yours</td><td>With the provider</td></tr>
+</tbody>
+</table>
+</div>
+<p>A practical rule: tasks that contain personal data and must not leave the premises go local; tasks that require quality and whose data class is suitable go to the cloud. It is also possible to combine the two worlds: the document is masked locally, the masked text is sent to the cloud, and the result is restored locally. This arrangement preserves both privacy and quality.</p>
+<div class="kod-blok" id="yerel-model-kurulumu_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yerel-model-kurulumu.sh</span>
+<span class="ide-dil">Kabuk</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="com"># 1. Modeli indir (4 bit, yaklaşık 4,7 GB)</span>
+ollama pull qwen2.5:7b
+
+<span class="com"># 2. Sunucuyu arka planda başlat</span>
+ollama serve
+
+<span class="com"># 3. Tek seferlik sorgu</span>
+ollama run qwen2.5:7b <span class="str">"Bu cümleyi resmî tona çevir: Yarın toplantı var mı?"</span>
+
+<span class="com"># 4. Belirteç hızını ölç</span>
+ollama run qwen2.5:7b --verbose <span class="str">"Merhaba"</span></code></pre>
+</div>
+</div>
+<p>After installation, the first thing to do is measure speed and memory. If the tokens produced per second are below 10, chat fluency suffers; above 20 means comfortable working. These two numbers take the question of whether the hardware is sufficient for that model out of guesswork. Saying "the local model is slow" or "it is sufficient" without measurement is an empty debate.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.6 Before/after: local model decision</caption>
+<thead><tr><th>Step</th><th>Before</th><th>After</th></tr></thead>
+<tbody>
+<tr><td>Rationale</td><td>"The cloud is expensive"</td><td>"The contract text will not leave the premises"</td></tr>
+<tr><td>Hardware</td><td>Existing laptop</td><td>8 GB VRAM, 4-bit 8B model</td></tr>
+<tr><td>Quality test</td><td>Not done</td><td>86% agreement on 30 samples</td></tr>
+<tr><td>Scope</td><td>All tasks</td><td>Only contract summarization and classification</td></tr>
+<tr><td>Fallback plan</td><td>None</td><td>Masked cloud path ready</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> The "local models are free" fallacy</p>
+<p>Even if the software license is free, hardware, electricity, setup, and maintenance are not. Moreover, responsibility for model updates, security patches, and monitoring passes to you. A decision made without calculating the total monthly cost of ownership turns into the question "why did we install this" within six months.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Local installation checklist</p>
+<ul>
+<li>The model license is suitable for commercial use.</li>
+<li>The VRAM calculation was made including the context allowance.</li>
+<li>The tokens-per-second speed was measured and recorded.</li>
+<li>Quality was compared with the cloud model on the same 30 samples.</li>
+<li>The person responsible for updates and backup is designated.</li>
+</ul>
+</div>
+<p><strong>Which model should I choose?</strong> Not the largest model that fits the hardware, but the smallest model that gets a sufficient score in the test. <strong>Does it run on a mobile device?</strong> Small models do; they fall short for qualified long text. <strong>Two models at once?</strong> Yes if memory allows; otherwise requests must be queued.</p>
+</section>
+<section id="konu-13">
+<h2>13. Setting Sampling Parameters According to the Task</h2>
+<p>Temperature determines how bold the model will be when choosing the next token. A low value picks the most probable continuation; a high value gives less probable options a chance. This single parameter causes the same prompt to give completely different results in two different tasks. Setting parameters by task is as decisive as writing the prompt.</p>
+<p>The second parameter, <em>top_p</em>, limits which portion of the probability mass is considered. A value of 0.9 means selection from the set of tokens whose total probability is 90%. When used together with temperature, their effects interweave; that is why in practice one is changed and the other held constant. Tinkering with both at once makes it impossible to understand why the result changed.</p>
+<p>Zero temperature does not mean "always the same response". Because of small differences in floating-point arithmetic, server-side batching, and routing mechanisms in some models, the same prompt can come out differently twice. That is why in tasks requiring exact reproducibility, temperature is set to zero, a seed value is given, and the output is still validated against a schema.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.7 Sampling settings by task</caption>
+<thead><tr><th>Task</th><th>Temperature</th><th>Top_p</th><th>Rationale</th></tr></thead>
+<tbody>
+<tr><td>Field extraction, JSON</td><td>0–0.1</td><td>1.0</td><td>Verbatim adherence</td></tr>
+<tr><td>Code fixing</td><td>0.1–0.3</td><td>1.0</td><td>Little deviation, single correct answer</td></tr>
+<tr><td>Summary</td><td>0.2–0.4</td><td>1.0</td><td>Fidelity, slight fluency</td></tr>
+<tr><td>Draft text</td><td>0.6–0.8</td><td>0.95</td><td>Variety is useful</td></tr>
+<tr><td>Idea generation</td><td>0.9–1.1</td><td>0.95</td><td>Non-formulaic options</td></tr>
+<tr><td>Classification</td><td>0</td><td>1.0</td><td>Stable label</td></tr>
+</tbody>
+</table>
+</div>
+<p>To see whether settings work, a single-variable experiment is run. Same prompt, same input, only temperature changes; ten outputs are obtained and the differences are noted. This small experiment shows for which task the generalization "raising the temperature makes it more creative" holds. In most corporate work, consistency is sought, not creativity; that is why the default should be low.</p>
+<div class="kod-blok" id="ornekleme-ayari-istemi_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ornekleme-ayari-istemi.txt</span>
+<span class="ide-dil">İstem</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>Rol: Model yapılandırma uzmanısın.
+Görev: Aşağıdaki iş için örnekleme ayarlarını öner.
+İş tanımı: [İŞ]
+Kurallar:
+  1. Çıktı birebir alıntı veya sayı çıkarımıysa sıcaklığı 0 öner.
+  2. Yaratıcı üretimde 0,7-1,0 aralığı öner ve gerekçesini yaz.
+  3. top_p ile sıcaklığı aynı anda düşürme; birini sabit tut.
+  4. Tekrarlanabilirlik gerekiyorsa tohum değeri öner.
+  5. Ayarların yanılma payını tek cümleyle yaz.
+Biçim: tablo (ayar, değer, gerekçe) + 1 risk cümlesi.</code></pre>
+</div>
+</div>
+<p>This template takes the setting out of the realm of personal preference. When the rationale column is filled in, the answer to "why 0.7" sits in the file. When the team changes, the setting debate does not start over; it is reviewed only if the job description has changed.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.8 Before/after: setting discipline</caption>
+<thead><tr><th>Situation</th><th>Before</th><th>After</th></tr></thead>
+<tbody>
+<tr><td>Choice of setting</td><td>Whatever the default is</td><td>Written by task class</td></tr>
+<tr><td>Same prompt, two days</td><td>Different length and tone</td><td>Similar structure, verifiable difference</td></tr>
+<tr><td>Debugging</td><td>"The model went haywire"</td><td>"Temperature was 0.9, we lowered it to 0.1"</td></tr>
+<tr><td>Audit</td><td>Setting unknown</td><td>Temperature and seed are written in the record</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Raising the temperature for creativity and producing numbers</p>
+<p>High temperature increases fabrication in outputs containing numbers and dates. If a financial table, a contract date, or a technical measurement is to be produced, temperature is kept low and every number is verified separately. If creativity is needed, a separate prompt and a separate session are used.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Setting checklist</p>
+<ul>
+<li>Temperature and top_p are written in every prompt template.</li>
+<li>Only one parameter is changed at a time.</li>
+<li>The seed is fixed in tasks requiring reproducibility.</li>
+<li>Outputs containing numbers are produced at low temperature.</li>
+<li>The result of the ten-output experiment is recorded.</li>
+</ul>
+</div>
+<p><strong>Is temperature 0 enough?</strong> For most extraction tasks, yes; schema validation is still required. <strong>Is high temperature harmful?</strong> No; it is useful for idea generation, it only requires verification. <strong>Which setting is tried first?</strong> Temperature; top_p can stay at 1.0 in most tasks.</p>
+</section>
+<section id="konu-14">
+<h2>14. Knowledge Cutoff and Currency</h2>
+<p>A language model's knowledge stops at the date when its training data was collected. This date is called the knowledge cutoff date. The model does not know what happened after that date; it has not heard of a newly released version, a changed price, or a removed feature. The problem is that the model does not know that it does not know this: it presents missing information not as a gap but as certainty.</p>
+<p>The cutoff date is not an "expiration date"; the model's knowledge up to that date may also be incomplete and wrong. However, the date is a sign showing which questions are risky. On rapidly changing topics such as version numbers, prices, regulations, staffing, and product features, the model's answer is a starting point, not a source.</p>
+<h3>Three signs of currency</h3>
+<p>The first sign is an overly definite tone: a sentence like "The latest version is 4.2" is most likely old information if said without verification. The second sign is date inconsistency: 2024 appears in one place in the text and 2026 in another. The third sign is removed features: a parameter or command that no longer exists may have been learned from old documentation.</p>
+<p>These three signs are looked for while reading the response. If one of the three is present, the relevant information is not used without verification. Verification is done through official documentation, release notes, or the live system. The model's own response is not a source of verification.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.9 Currency risk by topic type</caption>
+<thead><tr><th>Topic</th><th>Risk</th><th>Verification</th></tr></thead>
+<tbody>
+<tr><td>History, general knowledge</td><td>Low</td><td>Not needed</td></tr>
+<tr><td>Software version, API</td><td>High</td><td>Official release notes</td></tr>
+<tr><td>Price, tariff</td><td>High</td><td>Provider page</td></tr>
+<tr><td>Regulation, tax</td><td>Very high</td><td>Official gazette, expert</td></tr>
+<tr><td>Product features</td><td>Medium</td><td>Product documentation</td></tr>
+</tbody>
+</table>
+</div>
+<p>The "regulation" row in the table is the highest-risk group. Regulation both changes frequently and has grave consequences when misapplied. The model can give a fluent and confident answer to a regulatory question; this answer may rest on a rule from three years ago. In such questions the model only produces a draft; the decision is never left to the model.</p>
+<h3>Writing currency into the prompt</h3>
+<p>Having a line in the prompt that reminds the model of its knowledge boundary reduces fabricated certainty. The template below asks the model to state explicitly the information date and confidence level; thus it becomes visible which sentence needs verification.</p>
+<div class="kod-blok" id="guncellik_beyani_istemi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">guncellik-beyani-v1.md</span>
+<span class="ide-dil">İstem</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code>Kural
+Bilginin kesme tarihi vardır; sonrasında olanları bilmezsin.
+Bilmediğin şeyi tahmin ederek kesin dille yazma.
+
+Görev
+{{soru}} sorusunu yanıtla.
+
+Her yanıt için zorunlu alanlar
+1. yanit        : en fazla 6 cümle.
+2. bilgi_tarihi : bu bilgi hangi döneme ait (yil veya aralık).
+3. guven        : yuksek | orta | dusuk — gerekçesi bir cümle.
+4. dogrulanmali : doğrulanması gereken maddeler listesi.
+5. kaynak_turu  : resmi_belge | genel_bilgi | tahmin
+
+Kurallar
+- Sürüm numarası, fiyat, tarih ve oran verirken "guven" alanını dusuk
+  yaz ve "dogrulanmali" listesine ekle.
+- Bilmiyorsan "bilmiyorum" yaz; yakın bir tahmin uydurma.
+- "En son", "güncel" gibi ifadeleri yalnızca doğrulanmışsa kullan.</code></pre>
+</div>
+</div>
+<p>The template's "bilgi_tarihi" field also educates the user: seeing which period the response belongs to automatically creates the need for verification. The "guven: dusuk" label, in turn, serves as a warning; the user checks the relevant information upon seeing this line.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Asking the model "what is the latest version" and accepting the answer as correct. The model tells the latest version in its training data; that version may be old today. The right question is "which version am I using and which features does this version support"; the answer is read from the running system.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Currency checklist</p>
+<ul>
+<li>Does the response contain a version, price, date, or rate?</li>
+<li>Which period does this information belong to; is it written down?</li>
+<li>Was it verified from an official source?</li>
+<li>Did the model use the word "current" or "latest" without verification?</li>
+<li>Did the response fill unknowns with guesses?</li>
+<li>Was unverified information removed from the output?</li>
+</ul>
+</div>
+<h3>Establishing the facts with search</h3>
+<p>In tools with search capability, the model can read current information from the source. However, search alone is not enough either: the model may choose the wrong source, read an old page, or misreport the information in the source. Search makes verification easier; it does not replace it.</p>
+<p>In responses with search, source links and publication dates are requested. A page without a date is ambiguous in terms of currency. If multiple sources give the same information, confidence increases; if there is a single source, verification continues. This simple rule noticeably raises the reliability of search-enabled responses.</p>
+<h3>Frequently asked questions</h3>
+<p><strong>How do I find out the cutoff date?</strong> It is written on the provider's model card; if not, it is taken as "unknown" and verification is considered mandatory on rapidly changing topics. <strong>Is old information always wrong?</strong> No; definitions, concepts, and method knowledge are usually still valid. The risk lies in rapidly changing facts. <strong>Must every response be verified?</strong> No; only verifiable information that will have consequences is verified.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What is a token?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A small piece of text processed by the model; it can be a word, a syllable, or a letter.</p>
+</details></div></div>
+<div class="soru"><p>2. What does the context window do?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It limits the amount of text the model can see at one time.</p>
+</details></div></div>
+<div class="soru"><p>3. What happens when the window fills?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The oldest messages drop out; the model may forget the rule given at the start.</p>
+</details></div></div>
+<div class="soru"><p>4. What does temperature change?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The randomness of the response; low is consistent, high is creative and erroneous.</p>
+</details></div></div>
+<div class="soru"><p>5. How is hallucination prevented?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Every concrete claim is verified: the source is opened, the code is run, the number is calculated.</p>
+</details></div></div>
+<div class="soru"><p>6. Which model for which task?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Simple tasks are done with a small model, complex reasoning with a large model.</p>
+</details></div></div>
+<div class="soru"><p>7. What is the function of the topic "Token and Vector" in the chapter?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The model processes text not as words but as small pieces called tokens.</p>
+</details></div></div>
+<div class="soru"><p>8. What is the basic rule emphasized in "Context Window"?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The model can see only a limited amount of text at a time.</p>
+</details></div></div>
+<div class="soru"><p>9. What problem does the topic "Attention Mechanism" solve?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> When generating a word, the model determines with weights which parts of the text to look at.</p>
+</details></div></div>
+<div class="soru"><p>10. What is the point to pay attention to in "Temperature and Randomness"?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> At each step the model produces a probability distribution; the next token is selected from this distribution.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to AI Tools</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Which Tool, Which Task?</a></li><li><a href="bolum_01.html#konu-2">2. What Is a Generative Model?</a></li><li><a href="bolum_01.html#konu-3">3. Human Oversight</a></li><li><a href="bolum_01.html#konu-4">4. Adding It to the Workflow</a></li><li><a href="bolum_01.html#konu-5">5. Realistic Expectations</a></li><li><a href="bolum_01.html#konu-6">6. Initial Setup</a></li><li><a href="bolum_01.html#konu-7">7. Tool Selection Table</a></li><li><a href="bolum_01.html#konu-8">8. The Balance of Cost and Speed</a></li><li><a href="bolum_01.html#konu-9">9. Recognizing the Limits of Tools</a></li><li><a href="bolum_01.html#konu-10">10. Tool Selection Matrix: Four Axes</a></li><li><a href="bolum_01.html#konu-11">11. Account, Access, and Data Limits</a></li><li><a href="bolum_01.html#konu-12">12. Pilot Measurement and Tool Switching</a></li><li><a href="bolum_01.html#konu-13">13. Starter Prompt Library</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">How Do Language Models Work?</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Token and Vector</a></li><li><a href="bolum_02.html#konu-2">2. Context Window</a></li><li><a href="bolum_02.html#konu-3">3. Attention Mechanism</a></li><li><a href="bolum_02.html#konu-4">4. Temperature and Randomness</a></li><li><a href="bolum_02.html#konu-5">5. Hallucination</a></li><li><a href="bolum_02.html#konu-6">6. Cost and Model Selection</a></li><li><a href="bolum_02.html#konu-7">7. Tokenization and Cost</a></li><li><a href="bolum_02.html#konu-8">8. Temperature and Sampling</a></li><li><a href="bolum_02.html#konu-9">9. Reading the Context Window</a></li><li><a href="bolum_02.html#konu-10">10. Token Budget and Cost Calculation</a></li><li><a href="bolum_02.html#konu-11">11. Task–Model Mapping</a></li><li><a href="bolum_02.html#konu-12">12. Local or Cloud?</a></li><li><a href="bolum_02.html#konu-13">13. Setting Sampling Parameters According to the Task</a></li><li><a href="bolum_02.html#konu-14">14. Knowledge Cutoff and Currency</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Writing Good Prompts</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Five Parts</a></li><li><a href="#" data-kilit="1">2. Removing Ambiguity</a></li><li><a href="#" data-kilit="1">3. Teaching by Example</a></li><li><a href="#" data-kilit="1">4. Step-by-Step Thinking</a></li><li><a href="#" data-kilit="1">5. Building a Template</a></li><li><a href="#" data-kilit="1">6. Fixing a Bad Prompt</a></li><li><a href="#" data-kilit="1">7. Prompt Naming and Versioning</a></li><li><a href="#" data-kilit="1">8. Chaining and Step-by-Step Prompting</a></li><li><a href="#" data-kilit="1">9. Debugging Prompt Errors</a></li><li><a href="#" data-kilit="1">10. The Six-Part Prompt Structure</a></li><li><a href="#" data-kilit="1">11. Enforcing the Output Format: JSON Schema</a></li><li><a href="#" data-kilit="1">12. Selecting Examples in Few-Shot Learning</a></li><li><a href="#" data-kilit="1">13. When Is Chain of Thought Harmful?</a></li><li><a href="#" data-kilit="1">14. Templates with Variables and Versioning</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Context and Memory Management</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Types of Context</a></li><li><a href="#" data-kilit="1">2. Window Overflow</a></li><li><a href="#" data-kilit="1">3. Persistent Memory</a></li><li><a href="#" data-kilit="1">4. Noise Cleanup</a></li><li><a href="#" data-kilit="1">5. Resolving Contradictions</a></li><li><a href="#" data-kilit="1">6. Summarization</a></li><li><a href="#" data-kilit="1">7. Context Layers</a></li><li><a href="#" data-kilit="1">8. Summarization Strategies</a></li><li><a href="#" data-kilit="1">9. Working with Long Documents</a></li><li><a href="#" data-kilit="1">10. Chunking and Overlap</a></li><li><a href="#" data-kilit="1">11. Connecting to the Corporate Knowledge Base and Citing Sources</a></li><li><a href="#" data-kilit="1">12. Priority Order in Context</a></li><li><a href="#" data-kilit="1">13. Multi-Turn Session Hygiene</a></li><li><a href="#" data-kilit="1">14. Compression: Summary or Extraction?</a></li><li><a href="#" data-kilit="1">15. Monitoring the Context Budget</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Writing Code: ChatGPT</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Knowing What to Ask For</a></li><li><a href="#" data-kilit="1">2. Having the Code Explained</a></li><li><a href="#" data-kilit="1">3. Rewriting</a></li><li><a href="#" data-kilit="1">4. Generating Tests</a></li><li><a href="#" data-kilit="1">5. Reviewing the Output</a></li><li><a href="#" data-kilit="1">6. Library Version</a></li><li><a href="#" data-kilit="1">7. From Prompt to Code: An End-to-End Example</a></li><li><a href="#" data-kilit="1">8. Reviewing Code Written by the Model</a></li><li><a href="#" data-kilit="1">9. Rewriting and Simplification</a></li><li><a href="#" data-kilit="1">10. Safe Refactoring: Changing While Preserving Behavior</a></li><li><a href="#" data-kilit="1">11. Test Generation and the Verification Loop</a></li><li><a href="#" data-kilit="1">12. Dependency and Version Checks</a></li><li><a href="#" data-kilit="1">13. Debugging Protocol</a></li><li><a href="#" data-kilit="1">14. Reviewing AI Output in Code Review</a></li><li><a href="#" data-kilit="1">15. Contract-First API Design</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Agentic Work with Claude Code</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is an Agent?</a></li><li><a href="#" data-kilit="1">2. Introducing the Project</a></li><li><a href="#" data-kilit="1">3. The Small Diff Rule</a></li><li><a href="#" data-kilit="1">4. Permission Management</a></li><li><a href="#" data-kilit="1">5. Running Tests</a></li><li><a href="#" data-kilit="1">6. Reviewing the Change</a></li><li><a href="#" data-kilit="1">7. The Agent's Work Loop</a></li><li><a href="#" data-kilit="1">8. The Small Change Rule</a></li><li><a href="#" data-kilit="1">9. Directing the Agent</a></li><li><a href="#" data-kilit="1">10. Repository Exploration: The Agent's First Ten Minutes</a></li><li><a href="#" data-kilit="1">11. Layering Tool Permissions</a></li><li><a href="#" data-kilit="1">12. Loop Protection: Budget, Repetition, and Stopping</a></li><li><a href="#" data-kilit="1">13. Plan Mode and the Change Plan</a></li><li><a href="#" data-kilit="1">14. Agent Session and Cost Management</a></li><li><a href="#" data-kilit="1">15. Migration and Bulk Changes with an Agent</a></li><li><a href="#" data-kilit="1">16. Parallel Agents and Branch Isolation</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Multimodal Work with Gemini</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Multimodal Input</a></li><li><a href="#" data-kilit="1">2. Asking About the Document</a></li><li><a href="#" data-kilit="1">3. Having an Image Read</a></li><li><a href="#" data-kilit="1">4. Meetings and Audio</a></li><li><a href="#" data-kilit="1">5. Verifying with Search</a></li><li><a href="#" data-kilit="1">6. Knowing the Limits</a></li><li><a href="#" data-kilit="1">7. Comparison of Multimodal Inputs</a></li><li><a href="#" data-kilit="1">8. Extracting Numbers from a Document</a></li><li><a href="#" data-kilit="1">9. Establishing the Facts with Search</a></li><li><a href="#" data-kilit="1">10. Managing Long Document and Video Input</a></li><li><a href="#" data-kilit="1">11. Accuracy in Reading Tables and Charts</a></li><li><a href="#" data-kilit="1">12. Debugging with a Screenshot</a></li><li><a href="#" data-kilit="1">13. Multimodal Prompt Patterns</a></li><li><a href="#" data-kilit="1">14. Search-Based Verification Protocol</a></li><li><a href="#" data-kilit="1">15. Multimodal Output and Delivery</a></li><li><a href="#" data-kilit="1">16. Privacy in Image and Audio Input</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Code Review and Debugging</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Review Request</a></li><li><a href="#" data-kilit="1">2. Priority Label</a></li><li><a href="#" data-kilit="1">3. Error Context</a></li><li><a href="#" data-kilit="1">4. Forming a Hypothesis</a></li><li><a href="#" data-kilit="1">5. Testing the Fix</a></li><li><a href="#" data-kilit="1">6. Separating False Positives</a></li><li><a href="#" data-kilit="1">7. Structure of the Review Prompt</a></li><li><a href="#" data-kilit="1">8. Forming Hypotheses in Debugging</a></li><li><a href="#" data-kilit="1">9. The Bug the Test Did Not Catch</a></li><li><a href="#" data-kilit="1">10. Checklist for Reviewing Review Output</a></li><li><a href="#" data-kilit="1">11. Fabricated API and Version Hallucination</a></li><li><a href="#" data-kilit="1">12. The Review Pipeline and Template Versioning</a></li><li><a href="#" data-kilit="1">13. Combining AI Review with Human Review</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test and Documentation Generation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Test Request</a></li><li><a href="#" data-kilit="1">2. Edge Cases</a></li><li><a href="#" data-kilit="1">3. Generating Documentation</a></li><li><a href="#" data-kilit="1">4. The Commit Message</a></li><li><a href="#" data-kilit="1">5. Reviewing What Was Generated</a></li><li><a href="#" data-kilit="1">6. Incorrect Documentation</a></li><li><a href="#" data-kilit="1">7. Building the Test Pyramid</a></li><li><a href="#" data-kilit="1">8. Generating Documentation from Code</a></li><li><a href="#" data-kilit="1">9. Writing Commit Messages and Release Notes</a></li><li><a href="#" data-kilit="1">10. Coverage, Mutation, and Flaky Tests</a></li><li><a href="#" data-kilit="1">11. Documentation Quality: Criteria, Review, and Versioning</a></li><li><a href="#" data-kilit="1">12. Change Record Automation: From Commit to Release Note</a></li><li><a href="#" data-kilit="1">13. Generating Test Fixtures and Sample Data</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Image Generation: Fundamentals</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Image Prompt</a></li><li><a href="#" data-kilit="1">2. Tool Comparison</a></li><li><a href="#" data-kilit="1">3. Style and Light</a></li><li><a href="#" data-kilit="1">4. Choosing the Aspect Ratio</a></li><li><a href="#" data-kilit="1">5. Variation</a></li><li><a href="#" data-kilit="1">6. Evaluating the Result</a></li><li><a href="#" data-kilit="1">7. The Five Parts of an Image Prompt</a></li><li><a href="#" data-kilit="1">8. Style Reference and Consistency</a></li><li><a href="#" data-kilit="1">9. The Text and Typography Problem</a></li><li><a href="#" data-kilit="1">10. Composition Vocabulary: Scale, Angle, and Space</a></li><li><a href="#" data-kilit="1">11. Light and Palette: A Measurable Recipe</a></li><li><a href="#" data-kilit="1">12. Negative Prompt: Drawing a Boundary or Breaking It?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Image Generation: Advanced Techniques</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Reference Image</a></li><li><a href="#" data-kilit="1">2. Regional Editing</a></li><li><a href="#" data-kilit="1">3. Resolution Upscaling</a></li><li><a href="#" data-kilit="1">4. Consistency</a></li><li><a href="#" data-kilit="1">5. Adding Text Afterwards</a></li><li><a href="#" data-kilit="1">6. Series Work</a></li><li><a href="#" data-kilit="1">7. Seed and Reproducibility</a></li><li><a href="#" data-kilit="1">8. Local Editing with a Mask</a></li><li><a href="#" data-kilit="1">9. Consistency in Series Production</a></li><li><a href="#" data-kilit="1">10. Character Design Sheet and Reference Set</a></li><li><a href="#" data-kilit="1">11. Experiment Log: Parameters, Seed, and Comparison</a></li><li><a href="#" data-kilit="1">12. Image Quality Control and the Delivery Package</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Video Generation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Video Prompt</a></li><li><a href="#" data-kilit="1">2. Camera Movement</a></li><li><a href="#" data-kilit="1">3. The First Frame</a></li><li><a href="#" data-kilit="1">4. Duration and Trimming</a></li><li><a href="#" data-kilit="1">5. Editing</a></li><li><a href="#" data-kilit="1">6. Accessibility</a></li><li><a href="#" data-kilit="1">7. Scene and Shot Language</a></li><li><a href="#" data-kilit="1">8. The First Frame and Continuity</a></li><li><a href="#" data-kilit="1">9. Adding Audio and Subtitles</a></li><li><a href="#" data-kilit="1">10. Scene Continuity: Costume, Light, and Direction</a></li><li><a href="#" data-kilit="1">11. Movement Budget: What Changes Per Second?</a></li><li><a href="#" data-kilit="1">12. Production Log and Reproducible Shots</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Audio, Music, and Speech</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Voice-over</a></li><li><a href="#" data-kilit="1">2. Transcription</a></li><li><a href="#" data-kilit="1">3. Audio Quality</a></li><li><a href="#" data-kilit="1">4. Music Generation</a></li><li><a href="#" data-kilit="1">5. Dubbing</a></li><li><a href="#" data-kilit="1">6. Delivering the Audio File</a></li><li><a href="#" data-kilit="1">7. Preparing the Voice-over Script</a></li><li><a href="#" data-kilit="1">8. Transcription Accuracy</a></li><li><a href="#" data-kilit="1">9. Loudness and Delivery</a></li><li><a href="#" data-kilit="1">10. Pauses, Emphasis, and Pronunciation in Voice-over</a></li><li><a href="#" data-kilit="1">11. Multilingual Dubbing and Lip Sync</a></li><li><a href="#" data-kilit="1">12. Audio Delivery: Loudness, Format, and Archive</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Presentations, Documents, and Reports</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Presentation Skeleton</a></li><li><a href="#" data-kilit="1">2. Report Structure</a></li><li><a href="#" data-kilit="1">3. Setting the Tone</a></li><li><a href="#" data-kilit="1">4. Length</a></li><li><a href="#" data-kilit="1">5. Placing Data</a></li><li><a href="#" data-kilit="1">6. Reviewing the Document</a></li><li><a href="#" data-kilit="1">7. Building the Slide Skeleton</a></li><li><a href="#" data-kilit="1">8. Writing for the Tone and Audience</a></li><li><a href="#" data-kilit="1">9. Generating a Long Document in Sections</a></li><li><a href="#" data-kilit="1">10. Document Architecture: Summary, Evidence, Decision</a></li><li><a href="#" data-kilit="1">11. Slide Narrative: One Idea, One Visual</a></li><li><a href="#" data-kilit="1">12. Document Verification: Numbers, Citations, and Consistency</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Analysis and Reporting</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Preparing the Data</a></li><li><a href="#" data-kilit="1">2. A Targeted Question</a></li><li><a href="#" data-kilit="1">3. Having Code Generated</a></li><li><a href="#" data-kilit="1">4. Chart Interpretation</a></li><li><a href="#" data-kilit="1">5. Verifying the Numbers</a></li><li><a href="#" data-kilit="1">6. Privacy</a></li><li><a href="#" data-kilit="1">7. Formulating the Analysis Question</a></li><li><a href="#" data-kilit="1">8. Verifying the Generated Code</a></li><li><a href="#" data-kilit="1">9. Chart Selection and Interpretation</a></li><li><a href="#" data-kilit="1">10. Metric Definition and Assumption Record</a></li><li><a href="#" data-kilit="1">11. Verifying the Cleaning Code Step by Step</a></li><li><a href="#" data-kilit="1">12. From Chart to Decision: Narrative and Uncertainty</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Agents and Automation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is an Agent?</a></li><li><a href="#" data-kilit="1">2. Providing Tools</a></li><li><a href="#" data-kilit="1">3. The Loop</a></li><li><a href="#" data-kilit="1">4. Human Approval</a></li><li><a href="#" data-kilit="1">5. Choosing Automation</a></li><li><a href="#" data-kilit="1">6. Error Management</a></li><li><a href="#" data-kilit="1">7. Limiting Tool Permissions</a></li><li><a href="#" data-kilit="1">8. Loop Limits and Stopping</a></li><li><a href="#" data-kilit="1">9. Setting Up Automation</a></li><li><a href="#" data-kilit="1">10. Tool Selection: Which Task Should Go to an Agent?</a></li><li><a href="#" data-kilit="1">11. Human Approval Gates and Risk Classes</a></li><li><a href="#" data-kilit="1">12. Observability: Logs, Traces, and Cost</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Building Your Own Workflow</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Separating the Stages</a></li><li><a href="#" data-kilit="1">2. Mapping the Tools</a></li><li><a href="#" data-kilit="1">3. The Style File</a></li><li><a href="#" data-kilit="1">4. Versioning and Backup</a></li><li><a href="#" data-kilit="1">5. Measurement</a></li><li><a href="#" data-kilit="1">6. Simplifying</a></li><li><a href="#" data-kilit="1">7. Documenting the Workflow</a></li><li><a href="#" data-kilit="1">8. Template and Version Management</a></li><li><a href="#" data-kilit="1">9. Measurement and Feedback</a></li><li><a href="#" data-kilit="1">10. Prompt Chain and Stage Contracts</a></li><li><a href="#" data-kilit="1">11. Team Prompt Library and Governance</a></li><li><a href="#" data-kilit="1">12. Token Budget and Flow Cost</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Verification, Hallucination, and Security</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Recognizing Hallucination</a></li><li><a href="#" data-kilit="1">2. Verifying the Source</a></li><li><a href="#" data-kilit="1">3. Running the Code</a></li><li><a href="#" data-kilit="1">4. Recalculating the Number</a></li><li><a href="#" data-kilit="1">5. Protecting Confidential Data</a></li><li><a href="#" data-kilit="1">6. Spotting the Security Vulnerability</a></li><li><a href="#" data-kilit="1">7. Source Verification Protocol</a></li><li><a href="#" data-kilit="1">8. Code and Number Audit</a></li><li><a href="#" data-kilit="1">9. Safe Use Rules</a></li><li><a href="#" data-kilit="1">10. Citation Verification: Does the Source Really Exist?</a></li><li><a href="#" data-kilit="1">11. Red Teaming: Testing Your Own Output</a></li><li><a href="#" data-kilit="1">12. Incident Response: When Incorrect Output Is Published</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Ethics, Copyright, and Corporate Use</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Copyright and Use</a></li><li><a href="#" data-kilit="1">2. Transparency</a></li><li><a href="#" data-kilit="1">3. Bias</a></li><li><a href="#" data-kilit="1">4. Corporate Policy</a></li><li><a href="#" data-kilit="1">5. Responsibility</a></li><li><a href="#" data-kilit="1">6. Keeping Records</a></li><li><a href="#" data-kilit="1">7. Distinguishing License Types</a></li><li><a href="#" data-kilit="1">8. Bias and Representation</a></li><li><a href="#" data-kilit="1">9. Corporate Use Policy</a></li><li><a href="#" data-kilit="1">10. Masking and Retaining Personal Data</a></li><li><a href="#" data-kilit="1">11. Copyright, Originality, and Provenance Record</a></li><li><a href="#" data-kilit="1">12. Approval Flow, Transparency Statement, and Audit Trail</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Project: End-to-End AI Workflow</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Scope</a></li><li><a href="#" data-kilit="1">2. Tool Mapping</a></li><li><a href="#" data-kilit="1">3. Production</a></li><li><a href="#" data-kilit="1">4. Oversight</a></li><li><a href="#" data-kilit="1">5. Delivery Package</a></li><li><a href="#" data-kilit="1">6. Evaluation</a></li><li><a href="#" data-kilit="1">7. Writing the Project Scope</a></li><li><a href="#" data-kilit="1">8. Planning the Stages</a></li><li><a href="#" data-kilit="1">9. Delivery and Oversight</a></li><li><a href="#" data-kilit="1">10. Risk Register and Decision Log</a></li><li><a href="#" data-kilit="1">11. Budget, Schedule, and Resource Plan</a></li><li><a href="#" data-kilit="1">12. After Delivery: Maintenance, Handover, and Lessons Learned</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Facilitator Tools in Artificial Intelligence</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

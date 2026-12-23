@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="derin_ogrenme" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — From Machine Learning to Deep Learning | Deep Learning</title>
+<meta content="We examine the types of learning, representation learning, the bias–variance tradeoff, data splitting, and hyperparameter selection." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../derin_ogrenme/indir/derin_ogrenme_en.epub" data-pdf="../../../derin_ogrenme/indir/derin_ogrenme_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Deep Learning</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>From Machine Learning to Deep Learning</h1>
+<p class="bolum-baslik__ozet">We examine the types of learning, representation learning, the bias–variance tradeoff, data splitting, and hyperparameter selection.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Be able to distinguish the three types of learning by problem type,</li>
+<li>Be able to compare feature engineering with representation learning,</li>
+<li>Be able to infer bias and variance symptoms by reading the curves,</li>
+<li>Be able to split data into training, validation, and test sets without leakage,</li>
+<li>Be able to compute scaling statistics from the correct set,</li>
+<li>Be able to carry out hyperparameter search using the validation set.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. The Three Types of Learning</h2>
+<p>Machine learning is divided into three types according to how rules are inferred from data. The distinction arises not from the algorithm used but from <strong>the available signal</strong>: are there labels, are there none, or is there only a reward? <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img alt="Schematic comparison of supervised, unsupervised, and reinforcement learning." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> The data format, typical tasks, and loss definitions of the three types of learning are compared.</figcaption>
+</figure>
+<h3>Supervised learning</h3>
+<p>Every example has a correct answer. The model minimizes the difference between prediction and label. Classification and regression fall here; most of this book is concerned with this type.</p>
+<h3>Unsupervised learning</h3>
+<p>There are no labels; the model finds the internal structure of the data. Clustering, dimensionality reduction, and density estimation belong to this family. Autoencoders and generative models also mostly fall here.</p>
+<h3>Reinforcement learning</h3>
+<p>The model chooses actions in an environment and receives rewards in return. The correct answer is not given immediately; the model learns a policy by trying out the consequences.</p>
+</section>
+<section id="konu-2">
+<h2>2. From Feature Engineering to Representation Learning</h2>
+<p>In the classical workflow, experts design the features: edge density, color histogram, word frequency for text. These features are built once and rethought for each new problem. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+<p>In deep learning, the representation is learned together with the label. The network finds for itself the intermediate representation that makes classification easier. This does not eliminate feature engineering; it <em>changes its place</em>: we now design the architecture, the loss, and the data augmentation.</p>
+<figure id="sekil-2-2">
+<img alt="Comparison of classical feature engineering and representation learning workflows." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> On the left, hand-designed features; on the right, representations learned in the layers. The goal is the same; the path is different.</figcaption>
+</figure>
+</section>
+<section id="konu-3">
+<h2>3. Bias, Variance and Generalization</h2>
+<p>A model that performs well on training data but poorly on new data is overfitting. The opposite—performing poorly in both—is underfitting. The sum of the two gives the model's true error. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<p><strong>Bias</strong> arises from the model's inability to represent the true relationship; a very simple model has high bias. <strong>Variance</strong> arises from overfitting to the randomness in the training data; a very complex model has high variance.</p>
+<figure id="sekil-2-3">
+<img alt="Curves showing how bias, variance, and total error change with model complexity." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> As model complexity increases, bias falls and variance rises; the balance is struck at the point where total error is lowest.</figcaption>
+</figure>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>The fastest way to understand which side the error is on is to read the two curves together: if training loss is low and validation loss is high, it is a variance problem; if both are high, it is a bias problem.</p>
+</div>
+</section>
+<section id="konu-4">
+<h2>4. Dataset Concepts</h2>
+<p>In deep learning, data is divided into three parts: training, validation, and test. Training updates the parameters, validation selects hyperparameters, and test only makes the final decision. Tuning the model by looking at the test set is like seeing the exam questions in advance. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">veri_bolme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25</div>
+<pre><code><span class="kontrol">from</span> pathlib <span class="kontrol">import</span> Path
+
+<span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+<span class="kontrol">from</span> sklearn.model_selection <span class="kontrol">import</span> train_test_split
+
+rng = <span class="type">np</span>.random.<span class="fn">default_rng</span>(<span class="num">42</span>)
+
+n = <span class="num">5000</span>
+X = rng.<span class="fn">normal</span>(size=(n, <span class="num">12</span>))
+gercek_agirlik = rng.<span class="fn">normal</span>(size=<span class="num">12</span>)
+y = (X @ gercek_agirlik + rng.<span class="fn">normal</span>(scale=<span class="num">0.5</span>, size=n) &gt; <span class="num">0</span>).<span class="fn">astype</span>(<span class="type">int</span>)
+
+X_egitim, X_gecici, y_egitim, y_gecici = <span class="fn">train_test_split</span>(
+    X, y, test_size=<span class="num">0.4</span>, random_state=<span class="num">42</span>, stratify=y
+)
+
+X_dogrulama, X_test, y_dogrulama, y_test = <span class="fn">train_test_split</span>(
+    X_gecici, y_gecici, test_size=<span class="num">0.5</span>, random_state=<span class="num">42</span>, stratify=y_gecici
+)
+
+<span class="kontrol">for</span> ad, kume <span class="kw">in</span> ((<span class="str">"eğitim"</span>, X_egitim), (<span class="str">"doğrulama"</span>, X_dogrulama), (<span class="str">"test"</span>, X_test)):
+    <span class="fn">print</span>(f<span class="str">"{ad:10}: {kume.shape} pozitif oranı {y[:1].mean():.2f}"</span>)
+
+<span class="fn">print</span>(<span class="str">"Toplam örnek:"</span>, <span class="fn">len</span>(X))
+<span class="fn">print</span>(<span class="str">"Öznitelik  :"</span>, X.shape[<span class="num">1</span>])</code></pre>
+</div>
+</div>
+<h3>Dataset card</h3>
+<p>A short card should be kept for every dataset: source, collection date, label definition, class distribution, known biases, and license. This card may be the only document that explains, six months later, why the model behaves surprisingly.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">veri_karti.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+rng = <span class="type">np</span>.random.<span class="fn">default_rng</span>(<span class="num">0</span>)
+
+<span class="com"># Veri kümesi kartı: dağılım ve eksik değer özeti</span>
+X = rng.<span class="fn">normal</span>(size=(<span class="num">1000</span>, <span class="num">5</span>))
+X[rng.<span class="fn">random</span>(X.shape) &lt; <span class="num">0.03</span>] = <span class="type">np</span>.nan
+etiket = (X[:, <span class="num">0</span>] &gt; <span class="num">0</span>).<span class="fn">astype</span>(<span class="type">int</span>)
+
+<span class="fn">print</span>(<span class="str">"örnek sayısı :"</span>, X.shape[<span class="num">0</span>])
+<span class="fn">print</span>(<span class="str">"öznitelik    :"</span>, X.shape[<span class="num">1</span>])
+<span class="fn">print</span>(<span class="str">"sınıf dağılımı:"</span>, <span class="type">np</span>.<span class="fn">bincount</span>(etiket).<span class="fn">tolist</span>())
+<span class="fn">print</span>(<span class="str">"eksik oran   :"</span>, <span class="type">np</span>.<span class="fn">isnan</span>(X).<span class="fn">mean</span>(axis=<span class="num">0</span>).<span class="fn">round</span>(<span class="num">3</span>).<span class="fn">tolist</span>())
+
+<span class="com"># Eksik değerleri eğitim ortalamasıyla doldur</span>
+ortalamalar = <span class="type">np</span>.<span class="fn">nanmean</span>(X, axis=<span class="num">0</span>)
+X_dolu = <span class="type">np</span>.<span class="fn">where</span>(<span class="type">np</span>.<span class="fn">isnan</span>(X), ortalamalar, X)
+<span class="fn">print</span>(<span class="str">"doldurma sonrası eksik:"</span>, <span class="type">int</span>(<span class="type">np</span>.<span class="fn">isnan</span>(X_dolu).<span class="fn">sum</span>()))
+<span class="fn">print</span>(<span class="str">"ortalama kayması:"</span>, <span class="type">np</span>.<span class="fn">abs</span>(X_dolu.<span class="fn">mean</span>(<span class="num">0</span>) - ortalamalar).<span class="fn">max</span>().<span class="fn">round</span>(<span class="num">4</span>))</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Scaling and Preprocessing</h2>
+<p>Neural networks are sensitive to input scale. If one feature is in the range 0–1 and another in 0–100,000, the gradients become unbalanced. The solution is to normalize each feature with its own statistics.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">olcekleme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+X_egitim = <span class="type">np</span>.<span class="fn">array</span>([[<span class="num">120.0</span>, <span class="num">3.4</span>, <span class="num">1.0</span>], [<span class="num">340.0</span>, <span class="num">2.1</span>, <span class="num">0.0</span>], [<span class="num">90.0</span>, <span class="num">5.6</span>, <span class="num">1.0</span>]])
+X_test = <span class="type">np</span>.<span class="fn">array</span>([[<span class="num">200.0</span>, <span class="num">4.0</span>, <span class="num">0.0</span>]])
+
+ortalama = X_egitim.<span class="fn">mean</span>(axis=<span class="num">0</span>)
+std = X_egitim.<span class="fn">std</span>(axis=<span class="num">0</span>)
+std[std == <span class="num">0</span>] = <span class="num">1.0</span>
+
+X_egitim_olcekli = (X_egitim - ortalama) / std
+X_test_olcekli = (X_test - ortalama) / std
+
+<span class="fn">print</span>(<span class="str">"ortalama :"</span>, <span class="type">np</span>.<span class="fn">round</span>(ortalama, <span class="num">2</span>))
+<span class="fn">print</span>(<span class="str">"std      :"</span>, <span class="type">np</span>.<span class="fn">round</span>(std, <span class="num">2</span>))
+<span class="fn">print</span>(<span class="str">"eğitim   :\n"</span>, <span class="type">np</span>.<span class="fn">round</span>(X_egitim_olcekli, <span class="num">2</span>))
+<span class="fn">print</span>(<span class="str">"test     :"</span>, <span class="type">np</span>.<span class="fn">round</span>(X_test_olcekli, <span class="num">2</span>))
+
+<span class="com"># YANLIŞ: testin kendi istatistiğiyle ölçeklemek veri sızıntısıdır</span>
+yanlis = (X_test - X_test.<span class="fn">mean</span>(axis=<span class="num">0</span>)) / X_test.<span class="fn">std</span>(axis=<span class="num">0</span>)
+<span class="fn">print</span>(<span class="str">"sızıntılı :"</span>, <span class="type">np</span>.<span class="fn">round</span>(yanlis, <span class="num">2</span>))</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Computing scaling statistics over the entire dataset leaks test information into training. The model looks better than it really is. Statistics must be taken only from the training set and <em>applied</em> to the test set.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. A Small End-to-End Example</h2>
+<p>Let us bring the concepts together: generate synthetic data, scale it, train a simple PyTorch model, and report the validation metric. In twenty lines we see the whole pipeline.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ucdan_uca.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+<span class="kontrol">import</span> <span class="type">torch</span>
+<span class="kontrol">from</span> <span class="type">torch</span> <span class="kontrol">import</span> <span class="type">nn</span>
+<span class="kontrol">from</span> sklearn.model_selection <span class="kontrol">import</span> train_test_split
+<span class="kontrol">from</span> sklearn.metrics <span class="kontrol">import</span> roc_auc_score
+
+rng = <span class="type">np</span>.random.<span class="fn">default_rng</span>(<span class="num">7</span>)
+X = rng.<span class="fn">normal</span>(size=(<span class="num">4000</span>, <span class="num">10</span>))
+w = rng.<span class="fn">normal</span>(size=<span class="num">10</span>)
+y = (X @ w + rng.<span class="fn">normal</span>(scale=<span class="num">1.2</span>, size=<span class="num">4000</span>) &gt; <span class="num">0</span>).<span class="fn">astype</span>(<span class="type">np</span>.float32)
+
+X_e, X_g, y_e, y_g = <span class="fn">train_test_split</span>(X, y, test_size=<span class="num">0.25</span>, random_state=<span class="num">7</span>, stratify=y)
+
+mu, sd = X_e.<span class="fn">mean</span>(<span class="num">0</span>), X_e.<span class="fn">std</span>(<span class="num">0</span>)
+X_e = (X_e - mu) / sd
+X_g = (X_g - mu) / sd
+
+Xe = <span class="type">torch</span>.<span class="fn">tensor</span>(X_e, dtype=<span class="type">torch</span>.float32)
+ye = <span class="type">torch</span>.<span class="fn">tensor</span>(y_e).<span class="fn">reshape</span>(-<span class="num">1</span>, <span class="num">1</span>)
+Xg = <span class="type">torch</span>.<span class="fn">tensor</span>(X_g, dtype=<span class="type">torch</span>.float32)
+
+model = <span class="type">nn</span>.<span class="type">Sequential</span>(
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">10</span>, <span class="num">32</span>),
+    <span class="type">nn</span>.<span class="type">ReLU</span>(),
+    <span class="type">nn</span>.<span class="type">Linear</span>(<span class="num">32</span>, <span class="num">1</span>),
+)
+
+kayip_fn = <span class="type">nn</span>.<span class="fn">BCEWithLogitsLoss</span>()
+<span class="type">optim</span> = <span class="type">torch</span>.<span class="type">optim</span>.<span class="fn">AdamW</span>(model.<span class="fn">parameters</span>(), lr=<span class="num">1e-2</span>, weight_decay=<span class="num">1e-3</span>)
+
+<span class="kontrol">for</span> adim <span class="kw">in</span> <span class="fn">range</span>(<span class="num">400</span>):
+    model.<span class="fn">train</span>()
+    <span class="type">optim</span>.<span class="fn">zero_grad</span>()
+    tahmin = <span class="fn">model</span>(Xe)
+    kayip = <span class="fn">kayip_fn</span>(tahmin, ye)
+    kayip.<span class="fn">backward</span>()
+    <span class="type">optim</span>.<span class="fn">step</span>()
+
+    <span class="kontrol">if</span> (adim + <span class="num">1</span>) % <span class="num">100</span> == <span class="num">0</span>:
+        model.<span class="fn">eval</span>()
+        <span class="kontrol">with</span> <span class="type">torch</span>.<span class="fn">no_grad</span>():
+            olasilik = <span class="type">torch</span>.<span class="fn">sigmoid</span>(<span class="fn">model</span>(Xg)).<span class="fn">numpy</span>().<span class="fn">ravel</span>()
+        auc = <span class="fn">roc_auc_score</span>(y_g, olasilik)
+        <span class="fn">print</span>(f<span class="str">"adım {adim + 1:4d} | kayıp {kayip.item():.4f} | doğrulama AUC {auc:.4f}"</span>)</code></pre>
+</div>
+</div>
+<h3>Three numbers to report</h3>
+<p>At least three numbers must be written down for every experiment: training loss, validation metric, and the threshold at which the metric was taken. A report that does not state the threshold cannot be reproduced six months later.</p>
+</section>
+<section id="konu-7">
+<h2>7. Hyperparameter Selection</h2>
+<p>The values the model learns by itself are called parameters; the values we choose are hyperparameters. Learning rate, layer width, batch size, and regularization coefficient are hyperparameters.</p>
+<p>The selection method is simple: measure on the validation set, choose the best, and do not touch the test set. Grid search tries all combinations; random search scans a wider space with the same budget and generally gives better results.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hiperparametre.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49</div>
+<pre><code><span class="kontrol">import</span> itertools
+<span class="kontrol">import</span> random
+
+<span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+random.<span class="fn">seed</span>(<span class="num">0</span>)
+<span class="type">np</span>.random.<span class="fn">seed</span>(<span class="num">0</span>)
+
+uzay = {
+    <span class="str">"ogrenme_orani"</span>: [<span class="num">1e-4</span>, <span class="num">3e-4</span>, <span class="num">1e-3</span>, <span class="num">3e-3</span>, <span class="num">1e-2</span>],
+    <span class="str">"katman_genisligi"</span>: [<span class="num">32</span>, <span class="num">64</span>, <span class="num">128</span>, <span class="num">256</span>],
+    <span class="str">"yigin"</span>: [<span class="num">16</span>, <span class="num">32</span>, <span class="num">64</span>, <span class="num">128</span>],
+    <span class="str">"birakma"</span>: [<span class="num">0.0</span>, <span class="num">0.2</span>, <span class="num">0.4</span>],
+}
+
+
+<span class="kontrol">def</span> sahte_dogrulama(hiper):
+    <span class="com"># Gerçek projede burada model eğitilir ve doğrulama ölçütü döner.</span>
+    temel = <span class="num">0.80</span>
+    ceza = <span class="fn">abs</span>(<span class="type">np</span>.<span class="fn">log10</span>(hiper[<span class="str">"ogrenme_orani"</span>] / <span class="num">1e-3</span>)) * <span class="num">0.03</span>
+    ceza += <span class="fn">abs</span>(hiper[<span class="str">"birakma"</span>] - <span class="num">0.2</span>) * <span class="num">0.05</span>
+    odul = <span class="type">np</span>.<span class="fn">log2</span>(hiper[<span class="str">"katman_genisligi"</span>] / <span class="num">32</span>) * <span class="num">0.01</span>
+    gurultu = <span class="type">np</span>.random.<span class="fn">normal</span>(scale=<span class="num">0.004</span>)
+    <span class="kontrol">return</span> temel - ceza + odul + gurultu
+
+
+<span class="com"># Izgara arama: tüm kombinasyonlar</span>
+kombinasyonlar = <span class="type">list</span>(itertools.<span class="fn">product</span>(*uzay.<span class="fn">values</span>()))
+<span class="fn">print</span>(<span class="str">"Izgara boyutu:"</span>, <span class="fn">len</span>(kombinasyonlar))
+
+en_iyi = (-<span class="num">1</span>, <span class="kw">None</span>)
+<span class="kontrol">for</span> degerler <span class="kw">in</span> kombinasyonlar:
+    hiper = <span class="type">dict</span>(<span class="fn">zip</span>(uzay.<span class="fn">keys</span>(), degerler))
+    skor = <span class="fn">sahte_dogrulama</span>(hiper)
+    <span class="kontrol">if</span> skor &gt; en_iyi[<span class="num">0</span>]:
+        en_iyi = (skor, hiper)
+
+<span class="fn">print</span>(<span class="str">"Izgara en iyi:"</span>, <span class="fn">round</span>(en_iyi[<span class="num">0</span>], <span class="num">4</span>), en_iyi[<span class="num">1</span>])
+
+<span class="com"># Rastgele arama: aynı bütçe, daha geniş alan</span>
+en_iyi_r = (-<span class="num">1</span>, <span class="kw">None</span>)
+<span class="kontrol">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="num">40</span>):
+    hiper = {k: random.<span class="fn">choice</span>(v) <span class="kontrol">for</span> k, v <span class="kw">in</span> uzay.<span class="fn">items</span>()}
+    skor = <span class="fn">sahte_dogrulama</span>(hiper)
+    <span class="kontrol">if</span> skor &gt; en_iyi_r[<span class="num">0</span>]:
+        en_iyi_r = (skor, hiper)
+
+<span class="fn">print</span>(<span class="str">"Rastgele en iyi:"</span>, <span class="fn">round</span>(en_iyi_r[<span class="num">0</span>], <span class="num">4</span>), en_iyi_r[<span class="num">1</span>])
+<span class="fn">print</span>(<span class="str">"Test kümesi hâlâ kullanılmadı."</span>)</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Campaign response model</p>
+<p>The marketing team at Nehir Bilişim A.Ş. wanted to send a campaign to a list of 240,000 customers. The classical model worked with 26 features selected by an expert and predicted a 4.1% response rate.</p>
+<p><strong>Kerem Şahbaz</strong> from the data team fed the raw event logs (clicks, session duration, page order) directly into a sequence model. Instead of feature design, an embedding layer representing the event sequence was used.</p>
+<p>Validation AUC rose from 0.71 to 0.79. However, the business metric was the response rate: in the top 10% segment, the response rate increased from 4.1% to 7.3%. Almost twice the conversion with the same budget.</p>
+<p><strong>Result:</strong> Feature engineering was not abandoned; identity and time features were kept, and the rest was left to the model to learn. Kerem's note: "Representation learning does not put the expert out of work; it directs the expert's attention to the right place."</p>
+</div>
+</section>
+<section id="konu-8">
+<h2>8. Process Management: CRISP-DM and the Experiment Logbook</h2>
+<p>The success of a model does not depend only on architecture and optimization. Which data was used, how the split was made, and with which settings the experiment can be reproduced are also part of the result. CRISP-DM (Cross-Industry Standard Process for Data Mining) places these scattered tasks into a six-stage cycle: business understanding, data understanding, data preparation, modeling, evaluation, and deployment. The stages are not linear; a problem that emerges in evaluation may require returning to the data preparation stage.</p>
+<p>The most frequently skipped stage in deep learning projects is "business understanding." The request "predict default on a loan application" looks technically like binary classification; yet the real question is "which type of error is more expensive?" If the cost of a false approval and the cost of a false rejection are not the same, accuracy is the wrong metric. A loss function chosen before the business goal is clear can make the model technically good but harmful from a business standpoint. That is why, in the first meeting, the metric, threshold, and acceptance condition are put in writing.</p>
+<h3>Hand calculation: the numbers of stratified splitting</h3>
+<p>Consider 10,000 customer records and a positive class rate of 12%. When a 70%/15%/15% split is applied, the training set contains 7,000, the validation set 1,500, and the test set 1,500 examples. In stratified splitting, the number of positives in each set preserves the same rate: <code>7.000 × 0,12 = 840</code> in training, <code>1.500 × 0,12 = 180</code> in validation, and again 180 in test. In a random split these numbers can deviate; if 180 positives in a validation set drops to 160, the minority-class metrics fluctuate with a margin of ±5%. In five-fold cross-validation, each fold contains 2,000 examples and 240 positives; this provides a more balanced estimate than a single split.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.1 CRISP-DM stages and deliverables</caption>
+<thead><tr><th>Stage</th><th>Question</th><th>Deliverable</th></tr></thead>
+<tbody>
+<tr><td>Business understanding</td><td>Which decision will improve, at what cost?</td><td>Metric and acceptance threshold</td></tr>
+<tr><td>Data understanding</td><td>Are the variables related to the target reliable?</td><td>Data dictionary, missingness report</td></tr>
+<tr><td>Data preparation</td><td>Are the transformations leak-free?</td><td>Training pipeline, split record</td></tr>
+<tr><td>Modeling</td><td>Which architecture, which hyperparameters?</td><td>Experiment logs, weights</td></tr>
+<tr><td>Evaluation</td><td>Does the test result exceed the acceptance threshold?</td><td>Metrics table, error analysis</td></tr>
+<tr><td>Deployment</td><td>Are monitoring and rollback ready?</td><td>Service, dashboard, version tag</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Worked example: leak-free splitting</h3>
+<p>The script below performs a stratified split with a fixed seed and prints the number of each class in each set. Scaling and missing-value imputation are learned only from the training set; only the transformation is applied to the validation and test sets. This distinction is the simplest way to prevent data leakage.</p>
+<div class="kod-blok" id="crisp_bolme_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">crisp_bolme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+rng = np.random.<span class="fn">default_rng</span>(<span class="num">42</span>)
+n = <span class="num">10_000</span>
+y = (rng.random(n) &lt; <span class="num">0.12</span>).astype(<span class="type">int</span>)
+
+<span class="kontrol">def</span> tabakali_bol(y, oranlar=(<span class="num">0.70</span>, <span class="num">0.15</span>, <span class="num">0.15</span>), tohum=<span class="num">7</span>):
+    r = np.random.<span class="fn">default_rng</span>(tohum)
+    parcalar = []
+    <span class="kontrol">for</span> sinif <span class="kw">in</span> np.<span class="fn">unique</span>(y):
+        idx = np.<span class="fn">flatnonzero</span>(y == sinif)
+        r.<span class="fn">shuffle</span>(idx)
+        n1 = <span class="fn">int</span>(<span class="fn">round</span>(<span class="fn">len</span>(idx) * oranlar[<span class="num">0</span>]))
+        n2 = <span class="fn">int</span>(<span class="fn">round</span>(<span class="fn">len</span>(idx) * (oranlar[<span class="num">0</span>] + oranlar[<span class="num">1</span>])))
+        parcalar.<span class="fn">append</span>((idx[:n1], idx[n1:n2], idx[n2:]))
+    <span class="kontrol">return</span> [np.<span class="fn">concatenate</span>(p) <span class="kontrol">for</span> p <span class="kw">in</span> <span class="fn">zip</span>(*parcalar)]
+
+<span class="kontrol">for</span> ad, idx <span class="kw">in</span> <span class="fn">zip</span>((<span class="str">"eğitim"</span>, <span class="str">"doğrulama"</span>, <span class="str">"test"</span>),
+                     <span class="fn">tabakali_bol</span>(y)):
+    poz = <span class="fn">int</span>(y[idx].<span class="fn">sum</span>())
+    <span class="fn">print</span>(f<span class="str">"{ad:&lt;10} n={len(idx):&gt;5} pozitif={poz:&gt;4} oran={poz/len(idx):.3f}"</span>)</code></pre>
+</div>
+</div>
+<p>In the output, the positive rate of all three sets comes out around 0.120; the difference comes only from rounding. The 840 positives in the training set are the number of examples the model actually sees. The validation set is used for hyperparameter selection, while the test set is opened once for the final report. Looking at the test set and changing hyperparameters turns the test set into a validation set as well and makes the reported performance optimistic.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Fitting the scaler on all the data</p>
+<p>If <code>StandardScaler</code> is fitted on the entire dataset and the split is made afterward, the mean and standard deviation of the test set leak into training. The leakage inflates accuracy by several points, especially on small datasets. The correct way is to make the split first, <code>fit</code> the scaler only on the training set, and only <code>transform</code> it on the other sets. The same rule applies to target encoding and missing-value imputation.</p>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. Statistical Uncertainty in Model Comparison</h2>
+<p>When the accuracies of two models come out at 88.1% and 90.2%, which one is better is not as obvious as it seems. These numbers are estimated from a finite test set; every estimate has a margin of error. A difference measured on a single split can reverse on a different split. That is why model comparison is done with interval estimates rather than point estimates. The standard error of the metric helps distinguish whether the observed difference comes from noise or from a genuine superiority.</p>
+<p>A common approach is k-fold cross-validation. Each fold produces a separate accuracy; these five numbers are the basis for estimating the mean and standard deviation. The standard error is found with <code>s / √k</code>. For the 95% confidence interval, the t multiplier is used for small samples: for 5 folds the degrees of freedom are 4 and the t value is 2.776. In paired tests, the differences on the same folds are taken; this removes the variation in difficulty between folds and gives a narrower interval.</p>
+<h3>Hand calculation: confidence interval</h3>
+<p>Let the accuracies of the five folds be 0.881, 0.902, 0.877, 0.895, and 0.889. The total is 4.444, and the mean is <code>0,8888</code>. The deviations are −0.0078, +0.0132, −0.0118, +0.0062, and +0.0002. The sum of squares is 4.128×10⁻⁴, the sample variance is <code>4,128×10⁻⁴ / 4 = 1,032×10⁻⁴</code>, and the standard deviation is 0.01016. The standard error becomes <code>0,01016 / √5 = 0,00454</code>. The 95% interval is <code>0,8888 ± 2,776 × 0,00454</code>, that is, <code>0,8888 ± 0,0126</code>; the lower bound is 0.8762 and the upper bound is 0.9014.</p>
+<p>The width of this interval is 2.5 points. If a rival model with 0.895 accuracy falls inside this interval, the claim "our model is better" is not supported by the data. The way to narrow the interval is to increase the number of folds or enlarge the test set; the interval narrows at a rate of <code>1/√n</code>. Four times more data halves the interval.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.2 Five-fold cross-validation summary</caption>
+<thead><tr><th>Fold</th><th>Accuracy</th><th>Deviation</th><th>Squared deviation</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0.881</td><td>−0.0078</td><td>6.08×10⁻⁵</td></tr>
+<tr><td>2</td><td>0.902</td><td>+0.0132</td><td>1.74×10⁻⁴</td></tr>
+<tr><td>3</td><td>0.877</td><td>−0.0118</td><td>1.39×10⁻⁴</td></tr>
+<tr><td>4</td><td>0.895</td><td>+0.0062</td><td>3.84×10⁻⁵</td></tr>
+<tr><td>5</td><td>0.889</td><td>+0.0002</td><td>4.0×10⁻⁸</td></tr>
+<tr><td><strong>Mean</strong></td><td><strong>0.8888</strong></td><td>—</td><td><strong>4.13×10⁻⁴</strong></td></tr>
+</tbody>
+</table>
+</div>
+<h3>Worked example: interval and paired difference</h3>
+<div class="kod-blok" id="metrik_belirsizlik_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">metrik_belirsizlik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+a = np.array([<span class="num">0.881</span>, <span class="num">0.902</span>, <span class="num">0.877</span>, <span class="num">0.895</span>, <span class="num">0.889</span>])
+b = np.array([<span class="num">0.874</span>, <span class="num">0.896</span>, <span class="num">0.881</span>, <span class="num">0.890</span>, <span class="num">0.885</span>])
+t4 = <span class="num">2.776</span>
+
+<span class="kontrol">def</span> aralik(x):
+    ort = x.<span class="fn">mean</span>()
+    sh = x.<span class="fn">std</span>(ddof=<span class="num">1</span>) / np.<span class="fn">sqrt</span>(<span class="fn">len</span>(x))
+    <span class="kontrol">return</span> ort, ort - t4 * sh, ort + t4 * sh
+
+<span class="kontrol">for</span> ad, x <span class="kw">in</span> ((<span class="str">"A"</span>, a), (<span class="str">"B"</span>, b)):
+    ort, alt, ust = <span class="fn">aralik</span>(x)
+    <span class="fn">print</span>(f<span class="str">"{ad}: {ort:.4f}  GA=[{alt:.4f}, {ust:.4f}]"</span>)
+
+fark = a - b
+ort, alt, ust = <span class="fn">aralik</span>(fark)
+<span class="fn">print</span>(f<span class="str">"fark: {ort:+.4f}  GA=[{alt:+.4f}, {ust:+.4f}]"</span>)
+<span class="fn">print</span>(<span class="str">"sıfırı içeriyor mu:"</span>, alt &lt;= <span class="num">0</span> &lt;= ust)</code></pre>
+</div>
+</div>
+<p>In the output, model A's interval is [0.8762, 0.9014] and B's interval is [0.8719, 0.8961]. The intervals overlap to a large extent; this view alone is not enough to say "A is better." The mean of the paired difference comes out as +0.0064, with an interval of [−0.0018, +0.0146]. Because the interval contains zero, the difference is statistically uncertain. If the sign of the difference on the same data varies from fold to fold, model selection should be based not on the architecture but on a larger validation set.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Using the test set again and again</p>
+<p>Looking at the test set on every new attempt and saying "this time it passed" turns the test set into a validation set. After ten attempts, the best-looking result is systematically higher than the true performance. The correct flow: make choices on the validation set, reserve the test set for a one-time confirmation, and report the result together with a confidence interval.</p>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. Learning Curve Diagnosis</h2>
+<p>Training loss alone says very little; the real information lies in monitoring training and validation losses together. The gap between the two curves shows whether the model has begun to memorize or is still not learning. That is why both training and validation loss should be recorded at every epoch, and the plots should be drawn side by side.</p>
+<p>There are four typical patterns. First, both curves remain high and flat: the model has insufficient capacity or the learning rate is too small. Second, both fall and stay close: healthy training. Third, training falls while validation rises: overfitting. Fourth, validation falls early and then fluctuates: the learning rate is too large or the validation set is too small.</p>
+<p>A numerical example: let the training loss over eight epochs be <code>(2,30, 1,20, 0,80, 0,60, 0,50, 0,45, 0,42, 0,40)</code> and the validation loss be <code>(2,40, 1,30, 0,90, 0,75, 0,80, 0,90, 1,00, 1,10)</code>. At the fourth epoch, validation drops to its lowest value (<code>0,75</code>); afterward, training continues to fall while validation rises. The gap is <code>0,15</code> at the fourth epoch and rises to <code>0,70</code> at the eighth epoch. This is the classic signature of overfitting; the best model is the one at the fourth epoch.</p>
+<p>The absolute value of the gap is not sufficient on its own; it should be interpreted relative to scale. When the loss is <code>0,01</code>, a gap of <code>0,05</code> is large; when the loss is <code>5,0</code>, the same gap is small. Therefore, the relative gap <code>(L<sub>val</sub> − L<sub>train</sub>)/L<sub>train</sub></code> may be more informative. In addition, when validation loss is noisy, one should look not at a single jump but at the trend over three or four epochs.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">egri_teshis.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+egitim <span class="op">=</span> <span class="type">np</span>.<span class="fn">array</span>([<span class="num">2.30</span>, <span class="num">1.20</span>, <span class="num">0.80</span>, <span class="num">0.60</span>, <span class="num">0.50</span>, <span class="num">0.45</span>, <span class="num">0.42</span>, <span class="num">0.40</span>])
+dogrulama <span class="op">=</span> <span class="type">np</span>.<span class="fn">array</span>([<span class="num">2.40</span>, <span class="num">1.30</span>, <span class="num">0.90</span>, <span class="num">0.75</span>, <span class="num">0.80</span>, <span class="num">0.90</span>, <span class="num">1.00</span>, <span class="num">1.10</span>])
+
+fark <span class="op">=</span> dogrulama <span class="op">-</span> egitim
+en_iyi <span class="op">=</span> <span class="fn">int</span>(dogrulama.<span class="fn">argmin</span>()) <span class="op">+</span> <span class="num">1</span>
+
+<span class="fn">print</span>(f"{<span class="str">'epoch'</span>:&gt;5} {<span class="str">'eğitim'</span>:&gt;8} {<span class="str">'doğrulama'</span>:&gt;10} {<span class="str">'fark'</span>:&gt;8}")
+<span class="kontrol">for</span> i, (t, v) <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="fn">zip</span>(egitim, dogrulama), start<span class="op">=</span><span class="num">1</span>):
+    <span class="fn">print</span>(f"{i:5d} {t:8.2f} {v:10.2f} {v <span class="op">-</span> t:8.2f}")
+
+<span class="fn">print</span>(<span class="str">"en iyi epoch:"</span>, en_iyi, <span class="str">"| en düşük doğrulama:"</span>, dogrulama.<span class="fn">min</span>())
+<span class="fn">print</span>(<span class="str">"son fark:"</span>, <span class="fn">round</span>(<span class="fn">fark</span>[<span class="op">-</span><span class="num">1</span>], <span class="num">3</span>), <span class="str">"| göreli:"</span>, <span class="fn">round</span>(<span class="fn">fark</span>[<span class="op">-</span><span class="num">1</span>] <span class="op">/</span> <span class="fn">egitim</span>[<span class="op">-</span><span class="num">1</span>], <span class="num">2</span>))
+
+<span class="kontrol">if</span> <span class="fn">fark</span>[<span class="op">-</span><span class="num">1</span>] <span class="op">&gt;</span> <span class="num">0.2</span> <span class="kw">and</span> <span class="fn">dogrulama</span>[<span class="op">-</span><span class="num">1</span>] <span class="op">&gt;</span> <span class="fn">dogrulama</span>[en_iyi <span class="op">-</span> <span class="num">1</span>]:
+    teshis <span class="op">=</span> <span class="str">"aşırı öğrenme: erken durdur"</span>
+<span class="kontrol">elif</span> <span class="fn">egitim</span>[<span class="op">-</span><span class="num">1</span>] <span class="op">&gt;</span> <span class="num">1.0</span>:
+    teshis <span class="op">=</span> <span class="str">"yetersiz öğrenme: kapasite veya oran"</span>
+<span class="kontrol">else</span>:
+    teshis <span class="op">=</span> <span class="str">"sağlıklı veya hafif sapma"</span>
+<span class="fn">print</span>(<span class="str">"teşhis:"</span>, teshis)
+
+<span class="com"># Erken durdurma ile geri alma</span>
+en_iyi_agirlik_epoch <span class="op">=</span> en_iyi
+<span class="fn">print</span>(<span class="str">"kullanılacak model epoch:"</span>, en_iyi_agirlik_epoch)</code></pre>
+</div>
+</div>
+<p>In the output, the gap is seen to grow after the fourth epoch, and the relative gap reaches a high value such as <code>0,70/0,40 = 1,75</code>. The script's diagnosis comes out as "overfitting: stop early." In real training, this means saving the weights of the fourth epoch and ignoring later epochs. Early stopping is the cheapest form of regularization; it requires no extra parameters and only monitors validation loss.</p>
+<p>A trap in curve diagnosis is expecting validation loss always to be higher than training loss. Dropout and data augmentation are active during training; therefore training loss may appear artificially high and validation loss may come out lower than it. When making comparisons, make sure both measurements are taken in the same mode (training/inference). Otherwise the illusion that "validation is better" arises.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.3 — Curve patterns and interventions</caption>
+<thead><tr><th>Pattern</th><th>Interpretation</th><th>First intervention</th></tr></thead>
+<tbody>
+<tr><td>Both high and flat</td><td>Underfitting</td><td>Increase capacity/rate</td></tr>
+<tr><td>Both low and close</td><td>Healthy</td><td>Continue</td></tr>
+<tr><td>Training falls, validation rises</td><td>Overfitting</td><td>Stop early, regularize</td></tr>
+<tr><td>Validation fluctuates</td><td>Noise / high rate</td><td>Lower the rate, enlarge validation</td></tr>
+<tr><td>Training near zero</td><td>Memorization</td><td>Augment data, add dropout</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Looking only at training loss and saying "the model is learning" completely hides overfitting; training loss can fall to zero while validation loss rises. A second mistake is keeping the validation set too small; on a few hundred examples the loss curve zigzags and early stopping triggers at the wrong place. Third, using the test set when selecting the best epoch; this leaks test information into the model and makes the reported performance look higher than it is.</p>
+</div>
+</section>
+<section id="konu-11">
+<h2>11. Hyperparameter Search and Budget</h2>
+<p>Hyperparameter search is the problem of finding the best configuration within a limited computational budget. The budget is usually measured as "how many trials × how many epochs per trial." 20 trials and 30 epochs mean a budget of 600 epochs. How this budget is divided among grid search, random search, or successive halving directly affects the result.</p>
+<p>Grid search selects fixed values for each hyperparameter and tries all combinations. Three parameters and five values each give <code>5³ = 125</code> trials. Random search, by contrast, samples the values from a distribution in each trial. In the same 20 trials, grid search sees only 20 combinations, whereas random search has the chance to see 20 different values for each parameter. In high-dimensional spaces this difference is decisive, because if only a few parameters matter, random search discovers them faster.</p>
+<p>A hand-worked example: the learning rate will be searched logarithmically between <code>1e−4</code> and <code>1e−2</code>, and the weight penalty logarithmically between <code>1e−5</code> and <code>1e−2</code>. The grid <code>{1e−4, 1e−3, 1e−2} × {1e−5, 1e−4, 1e−3}</code> gives nine points. In nine random points, random search also sees values outside this grid, such as intermediate values like <code>3,2e−4</code> and <code>2,1e−4</code>. If the optimum lies at such an intermediate value, the grid can never see it.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">hiperparametre.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+rng <span class="op">=</span> <span class="type">np</span>.random.<span class="fn">default_rng</span>(<span class="num">7</span>)
+
+<span class="kontrol">def</span> <span class="fn">hedef</span>(lr, wd):
+    <span class="com"># log uzayda optimum: lr=3e-4, wd=3e-5</span>
+    <span class="kontrol">return</span> ((<span class="type">np</span>.<span class="fn">log10</span>(lr) <span class="op">+</span> <span class="num">3.52</span>) <span class="op">**</span> <span class="num">2</span>
+            <span class="op">+</span> <span class="num">0.7</span> <span class="op">*</span> (<span class="type">np</span>.<span class="fn">log10</span>(wd) <span class="op">+</span> <span class="num">4.52</span>) <span class="op">**</span> <span class="num">2</span>
+            <span class="op">+</span> <span class="num">0.02</span> <span class="op">*</span> rng.<span class="fn">normal</span>())
+
+lr_grid <span class="op">=</span> <span class="type">np</span>.<span class="fn">array</span>([<span class="num">1e-4</span>, <span class="num">1e-3</span>, <span class="num">1e-2</span>])
+wd_grid <span class="op">=</span> <span class="type">np</span>.<span class="fn">array</span>([<span class="num">1e-5</span>, <span class="num">1e-4</span>, <span class="num">1e-3</span>])
+izgara <span class="op">=</span> [(lr, wd, <span class="fn">hedef</span>(lr, wd)) <span class="kontrol">for</span> lr <span class="kw">in</span> lr_grid <span class="kontrol">for</span> wd <span class="kw">in</span> wd_grid]
+
+lr_rast <span class="op">=</span> <span class="num">10</span> <span class="op">**</span> rng.<span class="fn">uniform</span>(<span class="op">-</span><span class="num">4</span>, <span class="op">-</span><span class="num">2</span>, <span class="num">9</span>)
+wd_rast <span class="op">=</span> <span class="num">10</span> <span class="op">**</span> rng.<span class="fn">uniform</span>(<span class="op">-</span><span class="num">5</span>, <span class="op">-</span><span class="num">3</span>, <span class="num">9</span>)
+rastgele <span class="op">=</span> [(lr, wd, <span class="fn">hedef</span>(lr, wd)) <span class="kontrol">for</span> lr, wd <span class="kw">in</span> <span class="fn">zip</span>(lr_rast, wd_rast)]
+
+en_iyi_izgara <span class="op">=</span> <span class="fn">min</span>(izgara, key<span class="op">=</span><span class="kw">lambda</span> x: <span class="fn">x</span>[<span class="num">2</span>])
+en_iyi_rast <span class="op">=</span> <span class="fn">min</span>(rastgele, key<span class="op">=</span><span class="kw">lambda</span> x: <span class="fn">x</span>[<span class="num">2</span>])
+
+<span class="fn">print</span>(<span class="str">"ızgara en iyi :"</span>, f"lr={<span class="fn">en_iyi_izgara</span>[<span class="num">0</span>]:.2e} wd={<span class="fn">en_iyi_izgara</span>[<span class="num">1</span>]:.2e} "
+                         f"skor={<span class="fn">en_iyi_izgara</span>[<span class="num">2</span>]:.4f}")
+<span class="fn">print</span>(<span class="str">"rastgele en iyi:"</span>, f"lr={<span class="fn">en_iyi_rast</span>[<span class="num">0</span>]:.2e} wd={<span class="fn">en_iyi_rast</span>[<span class="num">1</span>]:.2e} "
+                          f"skor={<span class="fn">en_iyi_rast</span>[<span class="num">2</span>]:.4f}")
+<span class="fn">print</span>(<span class="str">"gerçek optimum : lr=3.02e-04 wd=3.02e-05 skor=0.0000"</span>)
+
+<span class="com"># Ardışık yarıya indirme: 8 deneme, 3 tur</span>
+denemeler <span class="op">=</span> [(lr, wd, <span class="fn">hedef</span>(lr, wd)) <span class="kontrol">for</span> lr, wd <span class="kw">in</span>
+             <span class="fn">zip</span>(<span class="num">10</span> <span class="op">**</span> rng.<span class="fn">uniform</span>(<span class="op">-</span><span class="num">4</span>, <span class="op">-</span><span class="num">2</span>, <span class="num">8</span>), <span class="num">10</span> <span class="op">**</span> rng.<span class="fn">uniform</span>(<span class="op">-</span><span class="num">5</span>, <span class="op">-</span><span class="num">3</span>, <span class="num">8</span>))]
+kalan <span class="op">=</span> <span class="fn">sorted</span>(denemeler, key<span class="op">=</span><span class="kw">lambda</span> x: <span class="fn">x</span>[<span class="num">2</span>])
+<span class="kontrol">for</span> tur <span class="kw">in</span> <span class="fn">range</span>(<span class="num">3</span>):
+    kalan <span class="op">=</span> <span class="fn">sorted</span>(kalan, key<span class="op">=</span><span class="kw">lambda</span> x: <span class="fn">x</span>[<span class="num">2</span>])[:<span class="fn">max</span>(<span class="num">1</span>, <span class="fn">len</span>(kalan) // <span class="num">2</span>)]
+    <span class="fn">print</span>(f"tur {tur <span class="op">+</span> <span class="num">1</span>}: kalan {<span class="fn">len</span>(kalan)} | en iyi {<span class="fn">kalan</span>[<span class="num">0</span>][<span class="num">2</span>]:.4f}")</code></pre>
+</div>
+</div>
+<p>In the output, the difference between the best score of grid search and the best score of random search may come out in favor of random search, because nine random points scan a wider area than the nine corners of the grid. The value closest to the true optimum is usually seen in random search. The successive halving lines, meanwhile, show how the budget is shared: in the first round eight trials remain, in the second four, and in the third two; poor trials are eliminated early.</p>
+<p>Three rules are useful when planning the budget. First, do a coarse scan first to narrow down the promising region, then do a fine search in that region. Second, do not run every trial with the same budget; give more epochs to promising trials. Third, use the validation set during the search and save the test set for the end. Every selection made with the test set leaks a part of that set into the model.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.4 — Distribution of a 600-epoch budget</caption>
+<thead><tr><th>Method</th><th>Trials</th><th>Epochs/trial</th><th>Coverage</th></tr></thead>
+<tbody>
+<tr><td>Grid</td><td>20</td><td>30</td><td>Narrow, regular</td></tr>
+<tr><td>Random</td><td>20</td><td>30</td><td>Wide, irregular</td></tr>
+<tr><td>Successive halving</td><td>8 → 4 → 2</td><td>20 → 40 → 80</td><td>Focused on promising trials</td></tr>
+<tr><td>Bayesian search</td><td>15</td><td>40</td><td>Model-based</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Tuning hyperparameters on the test set is the most common and most expensive mistake; the reported performance does not reproduce in the real world. A second mistake is deciding with a single seed; the same setting can give different results with different seeds, and validation with at least three seeds is required. Third, failing to account for the search budget; a grid of 125 trials is far more expensive than random search with 20 trials and often does not give better results.</p>
+</div>
+</section>
+<section id="konu-12">
+<h2>12. K-Fold Cross-Validation</h2>
+<p>A single training/validation split gives chance-dependent results on small datasets; hard examples that happen to fall in the validation set can make the model look worse than it is. K-fold cross-validation divides the data into k equal parts and uses each part in turn as validation. At the end of k training runs, the mean and standard deviation are reported; thus performance is freed from the randomness of a single split.</p>
+<p>The split must be made in a way that preserves the class ratio (stratified). Otherwise the rare class does not appear at all in some folds, and that fold's metric becomes undefined. Preprocessing steps (scaling, missing-value imputation) must be learned only on the training portion of each fold; a mean computed over all the data leaks validation information into training. For time series, chronological forward-looking splitting is used instead of random splitting.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.5 5-fold cross-validation report (example format)</caption>
+<thead><tr><th>Fold</th><th>Training</th><th>Validation</th><th>Accuracy</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>80%</td><td>20%</td><td>0.81</td></tr>
+<tr><td>2</td><td>80%</td><td>20%</td><td>0.79</td></tr>
+<tr><td>3</td><td>80%</td><td>20%</td><td>0.83</td></tr>
+<tr><td>4</td><td>80%</td><td>20%</td><td>0.80</td></tr>
+<tr><td>5</td><td>80%</td><td>20%</td><td>0.82</td></tr>
+</tbody>
+</table>
+</div>
+<p>In this table the mean is 0.81 and the standard deviation is about 0.014. When making a decision, one looks not only at the mean but also at the worst fold: the difference between 0.79 and 0.83 may indicate that the model is noticeably weak on some data slices. In deep learning k=5 is common; since each fold costs a full training run, k=10 is rarely preferred.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Choosing hyperparameters by looking at cross-validation results and taking those same results as the final performance. If selection and measurement are made on the same folds, an optimistic bias arises. A test set held out at the outermost level or nested cross-validation is required.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>The folds preserve the class ratio.</li>
+<li>Preprocessing is learned only on the training fold.</li>
+<li>The mean and standard deviation are reported together.</li>
+<li>The final test set was not used in any selection.</li>
+</ul>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What is the difference between supervised, unsupervised, and reinforcement learning?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In supervised learning, every example has a label. In unsupervised learning, there are no labels; the model finds the internal structure of the data. In reinforcement learning, an agent chooses actions in an environment and learns a policy through a reward signal.</p>
+</details></div></div>
+<div class="soru"><p>2. Why does representation learning not completely eliminate feature engineering?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Representation learning extracts intermediate features from the data; however, architecture choice, the loss function, data augmentation, and which information is given to the model are still human decisions. The expert's attention shifts from computation to design.</p>
+</details></div></div>
+<div class="soru"><p>3. How do you distinguish the bias–variance tradeoff by reading the curves?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> If training and validation loss are both high, there is bias (underfitting); capacity or features should be increased. If training loss is low and validation loss is high, there is variance (overfitting); regularization or data augmentation is needed.</p>
+</details></div></div>
+<div class="soru"><p>4. Why do we divide data into three sets?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The training set updates the parameters, the validation set governs hyperparameter and model selection, and the test set only makes the final decision. Tuning by looking at the test set is like seeing the exam questions in advance and makes the result look optimistic.</p>
+</details></div></div>
+<div class="soru"><p>5. From which set should scaling statistics be computed, and why?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> They should be computed only from the training set and applied to the other sets. Computing them from all the data leaks test information into training; the model looks better than it really is.</p>
+</details></div></div>
+<div class="soru"><p>6. Why is random search often more efficient than grid search?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Grid search tries all combinations and also scans insignificant hyperparameters fully. Random search samples every hyperparameter over a wider range with the same budget; the probability of seeing different values of the important parameters increases.</p>
+</details></div></div>
+<div class="soru"><p>7. What are the Three Types of Learning?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Machine learning is divided into three types according to how rules are inferred from data.</p>
+</details></div></div>
+<div class="soru"><p>8. Why is From Feature Engineering to Representation Learning important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In the classical workflow, experts design the features: edge density, color histogram, word frequency for text.</p>
+</details></div></div>
+<div class="soru"><p>9. In which situation are Bias, Variance, and Generalization used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A model that performs well on training data but poorly on new data is overfitting.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be noted about Dataset Concepts?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In deep learning, data is divided into three parts: training, validation, and test.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Deep Learning and Historical Development</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. What Is Deep Learning?</a></li><li><a href="bolum_01.html#konu-2">2. Artificial Intelligence, Machine Learning, Deep Learning</a></li><li><a href="bolum_01.html#konu-3">3. Historical Waves</a></li><li><a href="bolum_01.html#konu-4">4. Why Now? Three Pillars</a></li><li><a href="bolum_01.html#konu-5">5. Hardware and Software Ecosystem</a></li><li><a href="bolum_01.html#konu-6">6. First Neural Network</a></li><li><a href="bolum_01.html#konu-7">7. Project Life Cycle and Roles</a></li><li><a href="bolum_01.html#konu-8">8. Framework Ecosystem and Selection Criteria</a></li><li><a href="bolum_01.html#konu-9">9. GPU Memory and Mixed Precision</a></li><li><a href="bolum_01.html#konu-10">10. Distributed Training and DDP Intuition</a></li><li><a href="bolum_01.html#konu-11">11. Checkpointing and Restarting</a></li><li><a href="bolum_01.html#konu-12">12. Complete Training State with state_dict</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">From Machine Learning to Deep Learning</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. The Three Types of Learning</a></li><li><a href="bolum_02.html#konu-2">2. From Feature Engineering to Representation Learning</a></li><li><a href="bolum_02.html#konu-3">3. Bias, Variance and Generalization</a></li><li><a href="bolum_02.html#konu-4">4. Dataset Concepts</a></li><li><a href="bolum_02.html#konu-5">5. Scaling and Preprocessing</a></li><li><a href="bolum_02.html#konu-6">6. A Small End-to-End Example</a></li><li><a href="bolum_02.html#konu-7">7. Hyperparameter Selection</a></li><li><a href="bolum_02.html#konu-8">8. Process Management: CRISP-DM and the Experiment Logbook</a></li><li><a href="bolum_02.html#konu-9">9. Statistical Uncertainty in Model Comparison</a></li><li><a href="bolum_02.html#konu-10">10. Learning Curve Diagnosis</a></li><li><a href="bolum_02.html#konu-11">11. Hyperparameter Search and Budget</a></li><li><a href="bolum_02.html#konu-12">12. K-Fold Cross-Validation</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Neuron Model and Perceptron</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Biological Inspiration and Abstraction</a></li><li><a href="#" data-kilit="1">2. Weighted Sum, Bias and Activation</a></li><li><a href="#" data-kilit="1">3. Perceptron and the Learning Rule</a></li><li><a href="#" data-kilit="1">4. Linear Separability</a></li><li><a href="#" data-kilit="1">5. XOR and the Limit of a Single Layer</a></li><li><a href="#" data-kilit="1">6. Vectorization and Batch Processing</a></li><li><a href="#" data-kilit="1">7. The Modern Neuron: What Changed Today?</a></li><li><a href="#" data-kilit="1">8. Forward and Backward Pass of a Single Neuron by Hand</a></li><li><a href="#" data-kilit="1">9. Effect of Learning Rate on a Single Neuron</a></li><li><a href="#" data-kilit="1">10. The Measurable Gain of Vectorization</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Multilayer Networks and Forward Propagation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Concept of a Layer</a></li><li><a href="#" data-kilit="1">2. Fully Connected Layer Mathematics</a></li><li><a href="#" data-kilit="1">3. Tensors and Dimension Discipline</a></li><li><a href="#" data-kilit="1">4. Forward Propagation Step by Step</a></li><li><a href="#" data-kilit="1">5. Building a Model in PyTorch</a></li><li><a href="#" data-kilit="1">6. The Return and Cost of Depth</a></li><li><a href="#" data-kilit="1">7. Debugging Dimension Errors</a></li><li><a href="#" data-kilit="1">8. FLOP and Parameter Accounting in a Fully Connected Layer</a></li><li><a href="#" data-kilit="1">9. Hand Calculation and Verification of a Single-Layer Forward Pass</a></li><li><a href="#" data-kilit="1">10. Broadcasting Rules and Shape Contracts</a></li><li><a href="#" data-kilit="1">11. Parameters, Buffers and Submodules</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Activation Functions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Why Nonlinear Activation?</a></li><li><a href="#" data-kilit="1">2. Sigmoid and Tanh</a></li><li><a href="#" data-kilit="1">3. ReLU and Its Variants</a></li><li><a href="#" data-kilit="1">4. Softmax and Class Probabilities</a></li><li><a href="#" data-kilit="1">5. Activation Selection Guide</a></li><li><a href="#" data-kilit="1">6. Saturation and the Vanishing Gradient</a></li><li><a href="#" data-kilit="1">7. Measuring Activation</a></li><li><a href="#" data-kilit="1">8. Activation Derivative Table and Finite-Difference Check</a></li><li><a href="#" data-kilit="1">9. GELU and SiLU: Computing Smooth Activations</a></li><li><a href="#" data-kilit="1">10. The Softmax Jacobian and the Gradient of Temperature Scaling</a></li><li><a href="#" data-kilit="1">11. In-Place ReLU and the Autograd Trap</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Loss Functions and the Training Loop</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Job of the Loss Function</a></li><li><a href="#" data-kilit="1">2. Regression Losses</a></li><li><a href="#" data-kilit="1">3. Classification Losses</a></li><li><a href="#" data-kilit="1">4. The Training Loop</a></li><li><a href="#" data-kilit="1">5. Reading the Curve</a></li><li><a href="#" data-kilit="1">6. Early Stopping and Checkpoints</a></li><li><a href="#" data-kilit="1">7. Choosing the Wrong Loss</a></li><li><a href="#" data-kilit="1">8. Loss Function Derivatives: MSE, BCE and Cross-Entropy</a></li><li><a href="#" data-kilit="1">9. Choosing the Mini-Batch Size</a></li><li><a href="#" data-kilit="1">10. Weighted Cross-Entropy on Imbalanced Data</a></li><li><a href="#" data-kilit="1">11. CrossEntropyLoss and NLLLoss Consistency</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Backpropagation and Automatic Differentiation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Computation Graph</a></li><li><a href="#" data-kilit="1">2. The Chain Rule</a></li><li><a href="#" data-kilit="1">3. Local Derivatives and Node Design</a></li><li><a href="#" data-kilit="1">4. PyTorch Autograd</a></li><li><a href="#" data-kilit="1">5. Memory and Graph Management</a></li><li><a href="#" data-kilit="1">6. Vanishing and Exploding Gradients</a></li><li><a href="#" data-kilit="1">7. Verifying Backpropagation</a></li><li><a href="#" data-kilit="1">8. Layer-by-Layer Gradient Flow Measurement</a></li><li><a href="#" data-kilit="1">9. Activation Checkpointing and Memory</a></li><li><a href="#" data-kilit="1">10. The Inner Workings of AMP and GradScaler</a></li><li><a href="#" data-kilit="1">11. Second Derivative: Hessian-Vector Product</a></li><li><a href="#" data-kilit="1">12. NaN Diagnosis and Anomaly Detection</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Gradient Descent and Optimization</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Gradient Descent Family</a></li><li><a href="#" data-kilit="1">2. Learning Rate</a></li><li><a href="#" data-kilit="1">3. Momentum and Nesterov</a></li><li><a href="#" data-kilit="1">4. Adaptive Methods: Adam and AdamW</a></li><li><a href="#" data-kilit="1">5. Learning Rate Schedulers</a></li><li><a href="#" data-kilit="1">6. Gradient Clipping and Stability</a></li><li><a href="#" data-kilit="1">7. Measuring Optimization</a></li><li><a href="#" data-kilit="1">8. The Inner Workings of Adam and AdamW</a></li><li><a href="#" data-kilit="1">9. Cosine and Warmup Schedulers</a></li><li><a href="#" data-kilit="1">10. Gradient Accumulation</a></li><li><a href="#" data-kilit="1">11. Parameter Groups and Layer-Specific Learning Rate</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Overfitting and Regularization</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Signs of Overfitting</a></li><li><a href="#" data-kilit="1">2. Weight Penalty: L1, L2 and Weight Decay</a></li><li><a href="#" data-kilit="1">3. Dropout</a></li><li><a href="#" data-kilit="1">4. Data Augmentation and Noise</a></li><li><a href="#" data-kilit="1">5. Early Stopping and Model Selection</a></li><li><a href="#" data-kilit="1">6. Label Noise and Robustness</a></li><li><a href="#" data-kilit="1">7. Ensembles and Multiple Models</a></li><li><a href="#" data-kilit="1">8. Dropout and Inverted Scaling</a></li><li><a href="#" data-kilit="1">9. Gradient of the L1 and L2 Penalty</a></li><li><a href="#" data-kilit="1">10. Label Smoothing and Loss Scale</a></li><li><a href="#" data-kilit="1">11. Dropout and Inference Mode Error</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Normalization and Initialization</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Distribution Shift and the Deep Network Problem</a></li><li><a href="#" data-kilit="1">2. Batch Normalization</a></li><li><a href="#" data-kilit="1">3. Layer, Group and Instance Normalization</a></li><li><a href="#" data-kilit="1">4. Weight Initialization</a></li><li><a href="#" data-kilit="1">5. Residual Connections</a></li><li><a href="#" data-kilit="1">6. Placement of Normalization</a></li><li><a href="#" data-kilit="1">7. Stable Training Checklist</a></li><li><a href="#" data-kilit="1">8. Batch Norm Statistics: Training and Inference</a></li><li><a href="#" data-kilit="1">9. Xavier and He Initialization Formula</a></li><li><a href="#" data-kilit="1">10. Gradient Effect of the Residual Connection</a></li><li><a href="#" data-kilit="1">11. Memory and Latency Cost of Normalization</a></li><li><a href="#" data-kilit="1">12. BatchNorm or LayerNorm?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Preparation and Augmentation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Data Splitting Strategies</a></li><li><a href="#" data-kilit="1">2. Class Imbalance</a></li><li><a href="#" data-kilit="1">3. Data Augmentation Practice</a></li><li><a href="#" data-kilit="1">4. Label Quality and Auditing</a></li><li><a href="#" data-kilit="1">5. The Data Loading Pipeline</a></li><li><a href="#" data-kilit="1">6. Metric Selection and Reporting</a></li><li><a href="#" data-kilit="1">7. Mixup and CutMix Data Augmentation</a></li><li><a href="#" data-kilit="1">8. Data Leakage and Split Auditing</a></li><li><a href="#" data-kilit="1">9. Weighted Sampling and Effective Sample Size</a></li><li><a href="#" data-kilit="1">10. The Cost of Augmentation: Offline or Online?</a></li><li><a href="#" data-kilit="1">11. num_workers and pin_memory in DataLoader</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Convolutional Neural Networks</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Convolution Intuition</a></li><li><a href="#" data-kilit="1">2. Convolution Mathematics</a></li><li><a href="#" data-kilit="1">3. Pooling and Padding</a></li><li><a href="#" data-kilit="1">4. The CNN Stack</a></li><li><a href="#" data-kilit="1">5. Receptive Field and Depth</a></li><li><a href="#" data-kilit="1">6. Training with PyTorch</a></li><li><a href="#" data-kilit="1">7. Visualization and Error Analysis</a></li><li><a href="#" data-kilit="1">8. Output Size and Parameter Count in Convolution</a></li><li><a href="#" data-kilit="1">9. Convolution FLOP and Memory Calculation</a></li><li><a href="#" data-kilit="1">10. The Receptive Field Formula</a></li><li><a href="#" data-kilit="1">11. Transpose Convolution and Upsampling</a></li><li><a href="#" data-kilit="1">12. Visualizing the Decision Region with Grad-CAM</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">CNN Architectures and Transfer Learning</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. From LeNet to AlexNet</a></li><li><a href="#" data-kilit="1">2. VGG and Repeated Blocks</a></li><li><a href="#" data-kilit="1">3. Residual Networks and the Solution to Depth</a></li><li><a href="#" data-kilit="1">4. Efficient Architectures</a></li><li><a href="#" data-kilit="1">5. Transfer Learning</a></li><li><a href="#" data-kilit="1">6. Fine-Tuning Strategies</a></li><li><a href="#" data-kilit="1">7. Domain Adaptation and Distribution</a></li><li><a href="#" data-kilit="1">8. 1×1 and Depthwise Convolution</a></li><li><a href="#" data-kilit="1">9. Dilated (Atrous) Convolution</a></li><li><a href="#" data-kilit="1">10. Grouped Convolution and Channel Mixing</a></li><li><a href="#" data-kilit="1">11. Normalization Compatibility in Pretrained Weights</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Recurrent Networks</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sequential Data</a></li><li><a href="#" data-kilit="1">2. RNN Mathematics</a></li><li><a href="#" data-kilit="1">3. Vanishing and Exploding Gradients</a></li><li><a href="#" data-kilit="1">4. LSTM</a></li><li><a href="#" data-kilit="1">5. GRU</a></li><li><a href="#" data-kilit="1">6. Text Classification</a></li><li><a href="#" data-kilit="1">7. When RNN, When Transformer?</a></li><li><a href="#" data-kilit="1">8. LSTM Gate Equations Step by Step</a></li><li><a href="#" data-kilit="1">9. GRU vs. LSTM Comparison</a></li><li><a href="#" data-kilit="1">10. BPTT and Truncated Backpropagation</a></li><li><a href="#" data-kilit="1">11. Variable Length: Padding, Masking and Packing</a></li><li><a href="#" data-kilit="1">12. Teacher Forcing vs. Free Running</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Attention and the Transformer</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Attention?</a></li><li><a href="#" data-kilit="1">2. Scaled Dot-Product Attention</a></li><li><a href="#" data-kilit="1">3. Multi-Head Attention</a></li><li><a href="#" data-kilit="1">4. The Transformer Block</a></li><li><a href="#" data-kilit="1">5. Positional Encoding</a></li><li><a href="#" data-kilit="1">6. Building a Transformer from Scratch</a></li><li><a href="#" data-kilit="1">7. Interpreting Attention</a></li><li><a href="#" data-kilit="1">8. Computing the Attention Matrix by Hand</a></li><li><a href="#" data-kilit="1">9. Multi-Head Splitting, RoPE and RMSNorm</a></li><li><a href="#" data-kilit="1">10. The Transformer's Parameter and FLOP Budget</a></li><li><a href="#" data-kilit="1">11. Causal Masking and Leakage Prevention</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Large Language Models and Prompt Engineering</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. How Does a Language Model Work?</a></li><li><a href="#" data-kilit="1">2. Generation Strategies</a></li><li><a href="#" data-kilit="1">3. Prompt Engineering</a></li><li><a href="#" data-kilit="1">4. Retrieval-Augmented Generation (RAG)</a></li><li><a href="#" data-kilit="1">5. Verification and Hallucination</a></li><li><a href="#" data-kilit="1">6. Enterprise Use and Limits</a></li><li><a href="#" data-kilit="1">7. KV Cache and Generation Latency</a></li><li><a href="#" data-kilit="1">8. Model Compression: Pruning, Quantization and Distillation</a></li><li><a href="#" data-kilit="1">9. Token Budget and Context Window Cost</a></li><li><a href="#" data-kilit="1">10. Turkish Tokenization and Context Cost</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Autoencoders and Generative Models</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is an Autoencoder?</a></li><li><a href="#" data-kilit="1">2. Autoencoder Training</a></li><li><a href="#" data-kilit="1">3. Denoising and Sparse Coding</a></li><li><a href="#" data-kilit="1">4. Variational Autoencoder (VAE)</a></li><li><a href="#" data-kilit="1">5. Generative Adversarial Networks</a></li><li><a href="#" data-kilit="1">6. GAN Training Challenges</a></li><li><a href="#" data-kilit="1">7. A Brief Look at Diffusion Models</a></li><li><a href="#" data-kilit="1">8. Anomaly Detection Application</a></li><li><a href="#" data-kilit="1">9. VAE Loss: Derivation of the ELBO</a></li><li><a href="#" data-kilit="1">10. The Forward Process and Sampling in Diffusion</a></li><li><a href="#" data-kilit="1">11. Posterior Collapse in VAEs and β-VAE</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Reinforcement Learning</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Agent and Environment</a></li><li><a href="#" data-kilit="1">2. Return and Discount Factor</a></li><li><a href="#" data-kilit="1">3. Value Functions</a></li><li><a href="#" data-kilit="1">4. Q-Learning</a></li><li><a href="#" data-kilit="1">5. Deep Q-Network (DQN)</a></li><li><a href="#" data-kilit="1">6. Exploration and Exploitation</a></li><li><a href="#" data-kilit="1">7. Policy Gradient and Applications</a></li><li><a href="#" data-kilit="1">8. Target Network and Experience Replay</a></li><li><a href="#" data-kilit="1">9. PPO: Clipped Objective and GAE</a></li><li><a href="#" data-kilit="1">10. Reward Scaling and Normalization</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Evaluation, Interpretability and Ethics</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Metrics and the Confusion Matrix</a></li><li><a href="#" data-kilit="1">2. ROC, PR and Calibration</a></li><li><a href="#" data-kilit="1">3. Saliency and Attention Maps</a></li><li><a href="#" data-kilit="1">4. Bias and Fairness</a></li><li><a href="#" data-kilit="1">5. Ethics and Responsibility</a></li><li><a href="#" data-kilit="1">6. Monitoring and Data Drift</a></li><li><a href="#" data-kilit="1">7. Measuring Distribution Shift with PSI and KL</a></li><li><a href="#" data-kilit="1">8. Production Monitoring Dashboard and Alert Thresholds</a></li><li><a href="#" data-kilit="1">9. Calibration Error (ECE) and Temperature Scaling</a></li><li><a href="#" data-kilit="1">10. Shadow Deployment and A/B Comparison</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">End-to-End Project</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Project Definition</a></li><li><a href="#" data-kilit="1">2. Data Pipeline</a></li><li><a href="#" data-kilit="1">3. Model and Training</a></li><li><a href="#" data-kilit="1">4. Training Loop and Logging</a></li><li><a href="#" data-kilit="1">5. Evaluation and Error Analysis</a></li><li><a href="#" data-kilit="1">6. Serving Layer</a></li><li><a href="#" data-kilit="1">7. Testing, Release and Delivery</a></li><li><a href="#" data-kilit="1">8. Closing: What You Have Learned</a></li><li><a href="#" data-kilit="1">9. Export and Verification with ONNX</a></li><li><a href="#" data-kilit="1">10. Inference Latency and Latency Budget</a></li><li><a href="#" data-kilit="1">11. Model Card and Version Registry</a></li><li><a href="#" data-kilit="1">12. Reproducibility: Seed, Determinism and Environment</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Deep Learning</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

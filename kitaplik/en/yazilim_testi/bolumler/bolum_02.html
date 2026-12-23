@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="yazilim_testi" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Test Types and Levels | Software Testing</title>
+<meta content="It establishes unit, integration, system, and acceptance tests and the functional distinction." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../yazilim_testi/indir/yazilim_testi_en.epub" data-pdf="../../../yazilim_testi/indir/yazilim_testi_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><span class="rozet">SN</span> Serhat Nehir Books</a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Software Testing</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>Test Types and Levels</h1>
+<p class="bolum-baslik__ozet">It establishes unit, integration, system, and acceptance tests and the functional distinction.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Distinguish the four test levels.</li>
+<li>Separate functional and non-functional tests.</li>
+<li>Write down the question each level asks.</li>
+<li>Plan progression between levels.</li>
+<li>Tie acceptance testing to business expectations.</li>
+<li>Choose the test type according to context.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. The Four Levels</h2>
+<p>Testing is performed at four levels. <strong>Unit</strong> testing tests a single function or class. <strong>Integration</strong> testing tests how two components work together. <strong>System</strong> testing tests the end-to-end behavior of the whole system. <strong>Acceptance</strong> testing tests that the business expectation is met.</p>
+<p>The further down you go, the more tests there are, the faster they run, and the narrower their scope. The further up you go, the more realistic they become and the slower the feedback. <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img alt="Test levels." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> Scope of unit, integration, system, and acceptance tests.</figcaption>
+</figure>
+<p>The levels do not replace one another. A team that writes only end-to-end tests slows down; a team that writes only unit tests misses integration errors.</p>
+<p>When a level is skipped, the error surfaces at a much more expensive stage. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+</section>
+<section id="konu-2">
+<h2>2. Functional and Non-Functional</h2>
+<p>Functional testing answers the question "what does it do?": does the input produce the correct output, is the rule applied, is the scenario completed? Non-functional testing answers "how does it do it?": how fast, how many concurrent users, what happens during an outage?</p>
+<p>The two require separate expertise and separate tools. Functional tests can pass while the system is slow; performance tests can pass while an authorization gap exists. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-2">
+<img alt="Test categories." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> The questions asked by functional and non-functional testing.</figcaption>
+</figure>
+<p>Functional testing looks at the question "is the rule applied correctly?"; non-functional testing looks at "how does the system behave under load?" The answers to the two may differ in the same release.</p>
+<div class="kod-blok" id="islevsel_olmayan_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">islevsel_olmayan.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>İşlevsel olmayan test başlıkları
+
+Başarım     yanıt süresi, işlem/sn, p95/p99
+Yük         eşzamanlı kullanıcı, kaynak kullanımı
+Güvenilirlik kesinti, yeniden başlatma, veri kaybı
+Güvenlik    yetki, enjeksiyon, oturum
+Kullanılabilirlik görev tamamlama, öğrenme süresi
+Taşınabilirlik tarayıcı, işletim sistemi, cihaz</code></pre>
+</div>
+</div>
+<p>These headings are the same in most projects; what differs is which one is tested and at what depth.</p>
+</section>
+<section id="konu-3">
+<h2>3. Unit Testing</h2>
+<p>A unit test tests a single behavior in isolation. It is fast (milliseconds), numerous, and shows the error at its narrowest point. A good unit test verifies one thing.</p>
+<p>The value of a unit test lies less in finding errors than in forcing the design: code that cannot be tested is often code with hidden dependencies.</p>
+<div class="kod-blok" id="birim_testi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">birim_testi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code><span class="kontrol">def</span> test_indirim_esik_altinda():
+    <span class="kontrol">assert</span> indirim(<span class="num">99</span>) == <span class="num">0</span>
+
+<span class="kontrol">def</span> test_indirim_esikte():
+    <span class="kontrol">assert</span> indirim(<span class="num">100</span>) == <span class="num">10</span>
+
+<span class="kontrol">def</span> test_indirim_esik_ustunde():
+    <span class="kontrol">assert</span> indirim(<span class="num">250</span>) == <span class="num">25</span></code></pre>
+</div>
+</div>
+<p>Three tests cover the two boundaries of a rule and one typical value. The naming states what the test verifies.</p>
+</section>
+<section id="konu-4">
+<h2>4. Integration Testing</h2>
+<p>Two components working together is different from each working correctly on its own. Contract details such as field names, date format, error codes, and timeouts surface here.</p>
+<p>An integration test can use a real database, a real message queue, or a real HTTP layer. The aim is to test both sides of the boundary together. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+<div class="kod-blok" id="entegrasyon_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">entegrasyon.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>Entegrasyon testi örneği
+
+<span class="num">1.</span> geçici veritabanı oluştur
+<span class="num">2.</span> tabloları kur, örnek veri ekle
+<span class="num">3.</span> servisi test veritabanına bağla
+<span class="num">4.</span> isteği gönder
+<span class="num">5.</span> yanıtı ve veritabanı durumunu doğrula
+<span class="num">6.</span> veritabanını sil
+
+Amaç: iki bileşenin sözleşmesini birlikte sınamak.</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. System and Acceptance</h2>
+<p>A system test tests end-to-end behavior with all components running together: input, processing, output. Acceptance testing, by contrast, runs scenarios written in the business owner's language: "a member can borrow a book."</p>
+<p>Acceptance testing does not go into technical detail; it looks at the business outcome. Passing it is therefore proof that the business expectation is met, not proof of technical quality.</p><div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Leaving acceptance testing to "let the customer try it." If acceptance criteria are not written from the start, the outcome turns into a debate. The criteria must be part of the contract.</p>
+</div>
+<figure id="sekil-2-3">
+<img alt="Verification and validation." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> The two different questions asked by verification and validation.</figcaption>
+</figure>
+</section>
+<section id="konu-6">
+<h2>6. Planning the Levels</h2>
+<p>For each feature, it is decided in advance at which level tests will be written. The rule is simple: write tests at the level where the error is most likely to occur; critical flows are tested at multiple levels.</p>
+<p>This decision determines the slope of the test pyramid. Too many end-to-end tests produce a slow and fragile suite; too many unit tests create integration blindness.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>When you find an error, ask this question: "At which level could we have caught this error?" The answer tells you where the next test belongs.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Real-world scenario — Late unit tests, broken system</p>
+<p>In one team, all tests are at the unit level and 100% of them pass. When the release goes out, no order record is created: the service sends the date field in a different format.</p>
+<p>The team adds an integration test: the two services are run together and the response is verified. The error is now caught before the release.</p>
+</div>
+<p>Choosing a level determines not where testing is done but at which point a given error will be caught.</p>
+</section>
+<section id="konu-7">
+<h2>7. Functional and Non-Functional</h2>
+<p>Functional testing answers the question "what does it do?", and non-functional testing answers "how does it do it?"</p>
+<p>Performance, security, accessibility, and usability are non-functional headings.</p>
+<p>Non-functional tests are often left to the end, yet they shape the architecture. Performance targets must be written from the start.</p>
+<p>Together, the two define product quality. Functional testing alone leaves a fast but fragile product.</p>
+</section>
+<section id="konu-8">
+<h2>8. Verification and Validation</h2>
+<p>Verification asks "Did we build the product right?" Validation is the customer-facing side of the question "Did we build the right product?"</p>
+<p>Verification audits conformance to the specification. Validation looks at whether the product meets the user's need.</p>
+<p>A product can fully conform to the specification and still fail to meet the need. This is the most expensive type of error.</p>
+<p>That is why user stories and acceptance tests are written early.</p>
+</section>
+<section id="konu-9">
+<h2>9. Test Levels</h2>
+<p>There are four levels: unit, integration, system, and acceptance. Each level asks a different question.</p>
+<p>Unit: is this function correct? Integration: do the pieces work together? System: does the whole product meet the requirement? Acceptance: does the user accept it?</p>
+<p>If levels are skipped, the error is found more expensively at the next level.</p>
+<p>Acceptance testing is performed by the customer or on the customer's behalf. The technical team does not decide on its own.</p>
+</section>
+<section id="konu-10">
+<h2>10. Separating Smoke and Regression Testing</h2>
+<p>When a build reaches the test environment, the first question is "can we work with this build?" Smoke testing answers exactly this question, and the answer is binary: the build is either testable or it is not. Regression testing then moves to the next question: "did this build break behavior that previously worked?" The difference between the two questions determines the size of the test suite and how often it is run.</p>
+<p>The historical name of smoke testing comes from hardware smoke: if smoke comes out when the board is powered on, there is no point in testing the rest. In software, the equivalent is whether the critical paths open. If the login screen does not open, running a payment scenario produces not a test result but a waste of time. That is why the smoke set is deliberately shallow: it seeks executability, not depth.</p>
+<h3>Designing the smoke set</h3>
+<p>A good smoke set satisfies three criteria together: it covers the application's main entry points, it runs in under fifteen minutes, and when it fails it says which component is down. These three criteria limit the size of the set on their own. A smoke set containing hundreds of tests is nothing more than a regression suite that happens to be called smoke.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Selection criteria for the smoke set</caption>
+<thead><tr><th>Check</th><th>Why</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Authentication</td><td>Prerequisite for all authorized flows</td><td>Sign-in with username/password</td></tr>
+<tr><td>Core data read</td><td>Proof of the database connection</td><td>Loading the product list</td></tr>
+<tr><td>Single write operation</td><td>Proof of the write path and transaction</td><td>Adding a product to the cart</td></tr>
+<tr><td>External service call</td><td>Proof of the integration point</td><td>Shipping fee service</td></tr>
+<tr><td>Main report/output</td><td>Proof of background jobs</td><td>Order summary PDF</td></tr>
+</tbody>
+</table>
+</div>
+<p>These five checks expand into twelve to fifteen steps in an e-commerce application. Each step must be verifiable with a single call; doing a visual comparison just to say "the page opened" slows down the smoke test. The smoke test must be fast so that it can run on every build; a smoke test that does not run on every build does not make its presence felt.</p>
+<p>In automation, marking the smoke set with a separate tag makes selection easier. In pytest, defining and using the marker looks like this:</p>
+<div class="kod-blok" id="duman_testi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">test_duman.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">import</span> pytest
+<span class="kw">from</span> fastapi.testclient <span class="kw">import</span> TestClient
+<span class="kw">from</span> uygulama <span class="kw">import</span> app
+
+istemci = TestClient(app)
+
+
+<span class="com"># pytest.ini içinde: markers = duman</span>
+<span class="op">@</span>pytest.mark.duman
+<span class="kw">def</span> <span class="fn">test_giris_yapilabiliyor</span>():
+    yanit = istemci.post(<span class="str">"/giris"</span>, json={<span class="str">"kullanici"</span>: <span class="str">"ayse"</span>, <span class="str">"parola"</span>: <span class="str">"Gizli123!"</span>})
+    <span class="kontrol">assert</span> yanit.status_code == <span class="num">200</span>
+    <span class="kontrol">assert</span> <span class="str">"token"</span> <span class="kw">in</span> yanit.json()
+
+
+<span class="op">@</span>pytest.mark.duman
+<span class="kw">def</span> <span class="fn">test_urun_listesi_geliyor</span>():
+    yanit = istemci.get(<span class="str">"/urunler"</span>)
+    <span class="kontrol">assert</span> yanit.status_code == <span class="num">200</span>
+    <span class="kontrol">assert</span> len(yanit.json()) &gt; <span class="num">0</span></code></pre>
+</div>
+</div>
+<p>The run command becomes <code>pytest -m duman -q</code>. Regression tests in the same repository are marked with <code>regresyon</code> and run in the nightly job. When tags are not used, the smoke set has to be separated by file name; this ties the type of a test to the file system and makes refactoring difficult.</p>
+<h3>Selecting the regression suite</h3>
+<p>The regression suite is not "all tests." The suite draws on three sources: the impact area of the change, behaviors that have broken in production in the past, and business-critical core paths. The intersection of these three sources gives the minimum set to be run per release. Tests outside the intersection remain in the full suite but do not run on every release.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Decision on inclusion in the regression suite</caption>
+<thead><tr><th>Questions</th><th>If yes</th><th>If no</th></tr></thead>
+<tbody>
+<tr><td>Does the change directly affect this code?</td><td>Run on every release</td><td>Move to the next question</td></tr>
+<tr><td>Has this behavior broken in production in the last 12 months?</td><td>Run on every release</td><td>Move to the next question</td></tr>
+<tr><td>Is it a critical business path (payment, login, order)?</td><td>Run on every release</td><td>Run in the weekly full suite</td></tr>
+<tr><td>Is the test duration under 2 minutes?</td><td>Add to the full suite</td><td>Add to the nightly suite</td></tr>
+</tbody>
+</table>
+</div>
+<p>This decision table keeps the regression suite from bloating over time. Bloat makes test maintenance unsustainable; a forty-minute regression suite becomes one that developers will not run before merging. The difference between thirty-second feedback and forty-minute feedback is whether or not testing changes behavior.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Thinking that smoke testing means "the most important tests" and moving business rules there. A smoke test does not verify business rules; it only shows that the application is up. When business rules are moved into the smoke set, the set slows down, and when it fails, "the build is broken" cannot be distinguished from "the rule is wrong."</p>
+</div>
+<h3>Run frequency and ownership</h3>
+<p>The smoke test runs on every build, the regression suite on every merge or nightly, and the full suite at the release candidate. These three tiers match feedback time to proximity to the code. Saying "the tests aren't running" without defining the tiers leaves it unclear which test runs when.</p>
+<p>Ownership also varies by tier. Smoke tests are the developer's responsibility, because the developer produces the build and is the first to see a red smoke run. Maintenance of the regression suite belongs to the test team, because selecting the suite requires knowledge of business risk. The full suite is a shared responsibility, and its results are evaluated together at the release meeting.</p>
+</section>
+<section id="konu-11">
+<h2>11. Alpha, Beta and the Acceptance Test Agreement</h2>
+<p>Acceptance testing produces the evidence required for the product to be considered "done." However, acceptance testing is not a single thing; it takes at least four different forms: user acceptance testing, operational acceptance testing, contractual acceptance, and regulatory acceptance. Each has a different question, participant, and exit criterion. An acceptance process established without separating these four ends up as a debate over "who will approve it."</p>
+<p>User acceptance testing asks about the business need: can a real user complete a real business scenario with their own data? Operational acceptance testing asks about the operability of the product: does backup work, can logs be monitored, are alert thresholds defined? A product can be flawless for the user yet fail operational acceptance if it cannot be backed up.</p>
+<h3>Comparison of acceptance test types</h3>
+<div class="table-sarmal">
+<table>
+<caption>Table — The four types of acceptance testing</caption>
+<thead><tr><th>Type</th><th>Question</th><th>Decision-maker</th><th>Typical evidence</th></tr></thead>
+<tbody>
+<tr><td>User acceptance (UAT)</td><td>Is the business process completed?</td><td>Business unit / product owner</td><td>Signed scenario list</td></tr>
+<tr><td>Operational acceptance (OAT)</td><td>Is it operable?</td><td>Infrastructure / operations</td><td>Backup, monitoring, and alert testing</td></tr>
+<tr><td>Contractual acceptance</td><td>Are the contract criteria met?</td><td>Customer and supplier</td><td>Criteria–result table</td></tr>
+<tr><td>Regulatory acceptance</td><td>Is it compliant with regulations?</td><td>Compliance / audit</td><td>Audit trail, retention period evidence</td></tr>
+</tbody>
+</table>
+</div>
+<p>Contractual acceptance works when the criteria are written in the contract. The clause "the system will be fast" is not an acceptable criterion; "the 95th percentile response time shall not exceed 800 ms under 200 concurrent users" counts as a criterion. When no criterion is written, acceptance testing depends on the parties' goodwill and memory.</p>
+<h3>The boundary between alpha and beta</h3>
+<p>Alpha testing is testing performed inside the developing organization with a simulated user profile. Beta testing is the use of the product outside, with real users, in a real environment. In alpha testing, the tester finds the error and reports it; in beta testing, the user experiences the error and reports it. The difference is the difference between finding an error and experiencing it, and that difference directly affects cost.</p>
+<p>Managing a beta program is different from managing a test process: it requires participant selection, a feedback channel, release distribution, and data privacy. As the number of participants increases, coverage increases but so does noise. A beta with twenty to fifty participants produces more diverse environment information than a single enterprise customer in most enterprise products.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Real-world scenario — When the acceptance criterion is written afterwards</p>
+<p>A logistics firm in Izmir commissions a software house to build a route optimization module. The contract says "the module will provide fuel savings compared with current routes." At delivery, the software house demonstrates 4% savings, while the firm says it expected 10%. Because the criterion was not quantified from the start, both sides defend their own position, and payment is delayed by six weeks.</p>
+<p>In the next module, the acceptance criterion is written as follows: "Over 500 real routes from the last 30 days, with the same vehicle and traffic data, total distance will decrease by at least 6%; calculation time will not exceed 2 seconds per route." Because the criterion is testable, acceptance testing is completed in two days.</p>
+</div>
+<h3>Fields of the acceptance test agreement</h3>
+<p>Writing acceptance testing like a contract prevents most disputes that would otherwise arise later. The agreement must contain six fields: scope, criteria, data, environment, participants, and objection process. If acceptance testing begins before these six fields are filled in, objections such as "this data isn't realistic" or "this person can't make the decision" are inevitable during testing.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Acceptance test agreement fields and sample entries</caption>
+<thead><tr><th>Field</th><th>Question</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Scope</td><td>Which business processes will be tested?</td><td>Order–invoice–return trio</td></tr>
+<tr><td>Criterion</td><td>Which number means "passed"?</td><td>All 40 scenarios passed, no critical defects</td></tr>
+<tr><td>Data</td><td>Which data set will be used?</td><td>200 masked real orders</td></tr>
+<tr><td>Environment</td><td>Where will it run?</td><td>Production-like acceptance environment, version 3.1</td></tr>
+<tr><td>Participant</td><td>Who decides?</td><td>Operations manager + two supervisors</td></tr>
+<tr><td>Objection</td><td>How are defects reported, and what is the response time?</td><td>Form + response within 2 business days</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Common mistakes in acceptance testing</h3>
+<p>The most common mistake is squeezing acceptance testing into the last day. Acceptance testing is not an approval ceremony but an exploration and verification activity; its duration depends on the number of business scenarios and the availability of users. It is not realistic for users to leave their regular work and test for two days. That is why the acceptance test schedule is built around the participants' calendars.</p>
+<p>The second mistake is for the test team to perform acceptance testing on its own. If the test team approves its own scenarios, no independent evidence is produced that the user need is met. The test team's role in acceptance testing is facilitation: it prepares the environment, loads the data, and records the result; the user makes the decision.</p>
+<p>The third mistake is reducing the acceptance criterion to a "defect count." Zero defects does not mean the business process is completed; the defect count only counts recorded deviations. The criterion must include both the scenario completion rate and the defect threshold.</p>
+<p>When planning the duration of acceptance testing, take the participants' real workload into account. It is realistic for a supervisor to set aside two hours a day for acceptance testing, not eight. Therefore, a forty-scenario acceptance test is split into half-day sessions spread over two weeks. The time between sessions is used to fix and re-verify the defects found.</p>
+<p>In a beta program, by contrast, it is the window rather than the duration that is managed. A two-week beta window must be long enough for participants to use the product at least three times; a single-use beta produces only a first impression. Over the window, at least one piece of feedback is expected from each participant, and reminders are sent twice. Participants are encouraged to complete the feedback form before the window closes; feedback received after the window closes becomes input for the next release.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Write the acceptance test scenarios together with the user, and add the question "what do you expect to see at this step?" to the end of every scenario. An expected result written in the user's own words largely puts an end to the later "I didn't mean that" debate.</p>
+</div>
+</section>
+<section id="konu-12">
+<h2>12. Test Type Selection Matrix and Measurable Planning</h2>
+<p>The list of test types is long: functional, performance, security, accessibility, compatibility, localization, resilience, recovery, usability. Running this entire list on every release fits neither the budget nor the schedule. The selection must be based on risk and change information. Measurable planning begins by putting numbers to the question "which type, and how much?"</p>
+<p>The first step in planning is to define a trigger for each type. The trigger states why that type will be run in this release. For example, the trigger for performance testing might be "the database query changed" or "the user count increased by 30%." When no trigger is written, the type is run out of habit and nobody reads the results.</p>
+<h3>Trigger table</h3>
+<div class="table-sarmal">
+<table>
+<caption>Table — Test types, triggers, and measurable outputs</caption>
+<thead><tr><th>Type</th><th>Trigger</th><th>Measure</th><th>Threshold example</th></tr></thead>
+<tbody>
+<tr><td>Functional</td><td>Every release</td><td>Scenario pass rate</td><td>100% critical, 95% overall</td></tr>
+<tr><td>Regression</td><td>Every merge</td><td>Number of failing tests</td><td>0</td></tr>
+<tr><td>Performance</td><td>Query/schema change, traffic increase</td><td>p95 response time</td><td>&lt; 800 ms</td></tr>
+<tr><td>Security</td><td>New endpoint, authorization change</td><td>Number of open findings</td><td>Critical/high: 0</td></tr>
+<tr><td>Accessibility</td><td>New screen, design change</td><td>WCAG violations</td><td>A/AA: 0 critical</td></tr>
+<tr><td>Compatibility</td><td>Browser/OS version support change</td><td>Defects in the supported matrix</td><td>0</td></tr>
+<tr><td>Recovery</td><td>Infrastructure change</td><td>Recovery time objective (RTO)</td><td>&lt; 15 minutes</td></tr>
+</tbody>
+</table>
+</div>
+<p>This table directly generates the release plan. Whichever triggers are present in the release, those types enter the plan; those without a trigger are left out with a rationale. Instead of "we didn't do performance testing," the plan says "the query did not change; the previous release's p95 measurement remains valid." The second sentence is a decision; the first is a gap.</p>
+<h3>Mapping risk to type depth</h3>
+<p>Not every type is run at the same depth. An area with a high risk score deserves a deeper variant of the same type. For example, security testing may be limited to automated scanning on a low-risk report screen, while at the payment endpoint it deepens into authorization matrix and business logic tests. This mapping makes it defensible where the test budget goes.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Type depth by risk level</caption>
+<thead><tr><th>Risk</th><th>Security</th><th>Performance</th><th>Accessibility</th></tr></thead>
+<tbody>
+<tr><td>Critical</td><td>Authorization matrix + business logic + tool scan</td><td>Load + stress + spike</td><td>Screen reader + keyboard + contrast</td></tr>
+<tr><td>High</td><td>Authorization matrix + tool scan</td><td>Load + spike</td><td>Keyboard + contrast</td></tr>
+<tr><td>Medium</td><td>Tool scan</td><td>Load</td><td>Automated rule check</td></tr>
+<tr><td>Low</td><td>Configuration check</td><td>Single-user measurement</td><td>Manual sampling</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Quantifying the plan</h3>
+<p>Instead of saying "we will test well," the test plan shows the resource–scope balance. Three numbers are enough for this: available test hours, average time per test, and the number of priority scenarios. These three numbers show in the first minute whether the plan is realistic. For example, two testers, ten business days, six hours a day → 120 hours. An average of 20 minutes per scenario → 360 scenarios. If the priority list has 420 scenarios, the plan must either narrow the scope or extend the time.</p>
+<p>This calculation looks crude, but it is the one that proves most useful in planning meetings, because it moves the discussion from "will it fit?" to "what are we dropping?" When scope reduction is made with a rationale, the remaining risk becomes visible in the closure report.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p>Average time per scenario varies from team to team and product to product. Do not plan without measuring this number in your own environment; record the actual time in the first two releases and use it in planning the third.</p>
+</div>
+<h3>Compatibility matrix</h3>
+<p>Compatibility testing is not about trying every browser and device combination; it is about defining the supported matrix and testing its boundaries. The matrix is built on two axes: platform and version. Each cell is labeled "full support," "partial support," or "not supported." Testing is mandatory in full-support cells, limited to behavior verification in partial-support cells, and limited to information in not-supported cells.</p>
+<p>The most valuable part of the matrix is its boundary cells: the oldest supported version and the newest version. Most errors occur at these two ends; the versions in between generally behave similarly. That is why the compatibility testing budget is directed to the corners of the matrix and to the cells with the highest traffic share from a business perspective.</p>
+<p>The final step of the plan is to leave the unselected types out in writing. The sentence "there is no localization testing in this release because no new text was added" clarifies the scope of the plan and prevents it from being forgotten in the next release. The decision not to select is as much in need of justification as the decision to select.</p>
+</section>
+<section id="konu-13">
+<h2>13. Resilience, Recovery and Chaos Testing</h2>
+<p>Resilience testing measures how a system responds to degradation. Here, "degradation" is not an error message but a situation in which the infrastructure continues to work partially: a server goes down, the database connection drops, an external service slows down, the queue fills up. Functional testing generally does not see these situations, because functional testing runs on the happy path and on healthy infrastructure. Resilience testing breaks exactly this assumption.</p>
+<p>Recovery testing measures how long it takes and how much data is lost when the system returns to its previous state after a disruption. Two measures are standard here: the recovery time objective (RTO) and the recovery point objective (RPO). RTO answers "how quickly does it come back up?", and RPO answers "how much data loss is acceptable?" When these two numbers are not written down, recovery testing closes with the statement "it worked again," and the real crisis comes as a surprise.</p>
+<h3>Failure modes and expected behavior</h3>
+<p>The expected behavior for each failure mode must be written in advance. Without it, the test turns into an observation-based impression and the debate "I think it's acceptable" begins. The table below maps common failure modes to the behavior expected of a reasonable system.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Failure modes and expected behavior</caption>
+<thead><tr><th>Failure</th><th>Expected behavior</th><th>Measure</th><th>Acceptance example</th></tr></thead>
+<tbody>
+<tr><td>A single application server goes down</td><td>Traffic is distributed to the remaining servers</td><td>Error rate</td><td>&lt; 0.5% within 30 seconds</td></tr>
+<tr><td>The primary database node goes down</td><td>The standby node takes over</td><td>Downtime</td><td>&lt; 60 seconds</td></tr>
+<tr><td>An external payment service slows down</td><td>The circuit breaker opens, with a clear message to the user</td><td>Response time</td><td>&lt; 2 seconds, transaction can be retried</td></tr>
+<tr><td>The message queue fills up</td><td>The producer slows down, with no data loss</td><td>Queue depth</td><td>Backpressure engages</td></tr>
+<tr><td>The disk fills up</td><td>An alert is raised, writes are rejected</td><td>Alert delay</td><td>&lt; 5 minutes</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each row in this table turns into a test scenario. The scenario steps are fixed: verify the normal state, inject the failure, record the observed behavior, undo the failure, and verify recovery. When the fourth step is skipped, the test environment remains broken and subsequent tests give wrong results. That is why every chaos experiment must have a "cleanup" script.</p>
+<h3>The limits of chaos testing</h3>
+<p>Chaos testing is not about generating random failures. It is a controlled experiment: hypothesis, injection, observation, and rollback. Injection performed without a written hypothesis does nothing but create surprises in production. A good hypothesis is formulated like this: "If one application server goes down, 99% of users can continue their transactions within 30 seconds." The experiment either confirms or refutes this statement.</p>
+<p>The location of chaos experiments matters. An experiment in production gives the most realistic information but carries the highest risk; an experiment in the test environment is safe but may not mimic production traffic and configuration. The middle ground is to start in a production-like isolated environment and then run limited experiments in production during low-traffic hours with a small percentage of users.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Running a chaos experiment without a rollback plan. A database taken down with the thought "it's only the test environment anyway" cannot save the day for another team working in the shared environment. Before every experiment, the questions "how will we roll back?" and "who is affected?" must be answered in writing.</p>
+</div>
+<h3>Measuring recovery testing</h3>
+<p>Three timestamps are recorded in a recovery test: when the failure began, when the system resumed serving, and when the data was verified to be consistent. The difference between the first two gives the RTO; the third catches the "it's serving but the data is corrupt" situation. Teams that measure only the first two timestamps overlook silent data loss.</p>
+<p>How is data consistency verified? Three checks are enough: is there a record of the last successful transaction, have half-finished transactions been rolled back, and have repeated transactions produced duplicate records? These three checks can be turned into a verification script to run in the first ten minutes after recovery.</p>
+<div class="kod-blok" id="kurtarma_dogrulama_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurtarma_dogrulama.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">from</span> datetime <span class="kw">import</span> datetime, timedelta
+
+<span class="kw">def</span> <span class="fn">kurtarma_dogrula</span>(baglanti, kesinti_baslangic):
+    imlec = baglanti.cursor()
+
+    <span class="com"># 1. Kesinti öncesi son başarılı işlem duruyor mu?</span>
+    imlec.execute(
+        <span class="str">"SELECT COUNT(*) FROM siparis WHERE durum = 'tamamlandi' AND olusturma &gt; %s"</span>,
+        (kesinti_baslangic - timedelta(minutes=<span class="num">5</span>),),
+    )
+    <span class="kontrol">assert</span> imlec.fetchone()[<span class="num">0</span>] &gt; <span class="num">0</span>, <span class="str">"Son işlem kaybolmuş"</span>
+
+    <span class="com"># 2. Yarım kalan işlem kalmış mı?</span>
+    imlec.execute(<span class="str">"SELECT COUNT(*) FROM siparis WHERE durum = 'islemede'"</span>)
+    yarim = imlec.fetchone()[<span class="num">0</span>]
+    <span class="kontrol">assert</span> yarim == <span class="num">0</span>, <span class="str">f"{yarim} işlem yarım kalmış"</span>
+
+    <span class="com"># 3. Aynı işlem iki kez yazılmış mı?</span>
+    imlec.execute(<span class="str">"SELECT siparis_no, COUNT(*) FROM siparis GROUP BY siparis_no HAVING COUNT(*) &gt; 1"</span>)
+    <span class="kontrol">assert</span> imlec.fetchall() == [], <span class="str">"Çift kayıt var"</span></code></pre>
+</div>
+</div>
+<p>This script is run as the first check after recovery and returns one of three results: clean, data loss, or inconsistency. The result is written in the closure report not as "recovery test passed" but together with the RTO and RPO measurements. The word "passed" alone is not evidence, because it does not say what duration and what loss were accepted.</p>
+<h3>Linking resilience to design</h3>
+<p>The findings of resilience testing are often not a one-line code fix; they require a design decision. Parameters such as timeout values, retry counts, circuit breaker thresholds, and queue limits are tuned according to the behavior observed during testing. If these parameters are hard-coded in the code rather than in a configuration file, the test finding becomes impossible to fix.</p>
+<p>That is why resilience testing is also configurability testing. Changing a value and seeing the system's behavior change is proof that the value is actually effective. A threshold that cannot be changed is a threshold that cannot be tested.</p>
+<h3>Frequently asked questions</h3>
+<p><strong>Is chaos testing the same thing as resilience testing?</strong> Chaos testing is a method: testing a hypothesis by injecting controlled failures. Resilience testing is a goal: measuring how the system behaves under failure. Chaos is one of the tools for measuring resilience; failures such as slow queries or memory leaks can also be tested without chaos injection.</p>
+<p><strong>Who sets the RTO and RPO values?</strong> The business side sets them; the technical side calculates them. The statement "a two-hour outage is acceptable" is a business decision; the backup and failover architecture that delivers this duration is a technical design. Testing shows whether the two agree.</p>
+<p><strong>How often is recovery testing performed?</strong> When the infrastructure changes, when the backup configuration changes, and at least twice a year on a planned basis. Recovery testing done only once a year misses a recovery plan broken by a configuration change made during the year.</p>
+<p><strong>Is running a chaos experiment in production irresponsible?</strong> Not if there is a rollback plan, a defined blast radius, and an on-call team. What is irresponsible is not the experiment itself but the lack of preparation. The first experiments are run in an isolated environment, later ones in a low-traffic window with a small percentage of users.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Pre-delivery checklist</p>
+<p>For every failure scenario, write the following five items: injection method, expected behavior, measure and threshold, rollback step, and the consistency check to be run afterwards. A scenario with all five items filled in is a repeatable experiment; one with items missing is a guess.</p>
+</div>
+<h3>Recovery test record table</h3>
+<p>The result of a recovery test is proven by a record, not by a narrative. The table below shows the fields in which a single experiment must be recorded. When these fields are filled in, the same experiment can be reproduced exactly by another team six months later.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Recovery experiment record fields</caption>
+<thead><tr><th>Field</th><th>Example value</th><th>Why it is needed</th></tr></thead>
+<tbody>
+<tr><td>Experiment ID</td><td>KRT-2026-014</td><td>Linking to other records</td></tr>
+<tr><td>Target component</td><td>odeme-db primary node</td><td>Bounding the impact area</td></tr>
+<tr><td>Injection</td><td>Stopping the node for 10 minutes</td><td>Repeatability</td></tr>
+<tr><td>Expected</td><td>Failover &lt; 60 sec, data loss 0</td><td>Criterion</td></tr>
+<tr><td>Actual</td><td>Failover 48 sec, loss 0</td><td>Evidence</td></tr>
+<tr><td>Result</td><td>Passed</td><td>Decision</td></tr>
+</tbody>
+</table>
+</div>
+<p>The "actual" row in this table is the real output of the test. A record that says only "passed" hides what the measurement was and makes it impossible to track improvement. Seeing failover time fall from 48 seconds to 22 seconds is possible only when the number is recorded. The measurement also becomes the rationale for the improvement request.</p>
+<p>The second benefit of records is testing how realistic the acceptance threshold is. Setting a threshold of "30 seconds" for a system that fails over in forty-eight seconds makes every experiment fail. The threshold is chosen so that it shows the gap between the measured behavior and the business need; it neither legitimizes the status quo nor sets an unreachable target.</p>
+<p>Finally, link recovery records to release notes. If it is not known which recovery experiment was run in which release, the question "when did we last try this?" remains unanswered after an infrastructure change. Keeping the experiment ID together with the version number makes this question answerable with a single search.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What are the four test levels?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Unit, integration, system, and acceptance. The further down you go, the more tests there are and the faster they run, and the narrower the scope.</p>
+</details></div></div>
+<div class="soru"><p>2. What does non-functional testing ask?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It asks "How does it do it?": speed, concurrency, failure behavior, security.</p>
+</details></div></div>
+<div class="soru"><p>3. What is unit testing's contribution to design?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It reveals the hidden dependencies of code that cannot be tested and forces the design.</p>
+</details></div></div>
+<div class="soru"><p>4. What typically surfaces in integration testing?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Contract details: field names, date format, error codes, timeouts.</p>
+</details></div></div>
+<div class="soru"><p>5. What does acceptance testing prove?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> That the business expectation is met; not every aspect of technical quality.</p>
+</details></div></div>
+<div class="soru"><p>6. How is the test level chosen?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Tests are written at the level where the error is most likely to occur; critical flows are tested at multiple levels.</p>
+</details></div></div>
+<div class="soru"><p>7. What are the Four Levels?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Testing is performed at four levels. Unit testing tests a single function or class. Integration testing tests how two components work together. System testing tests the end-to-end behavior of the whole system. Acceptance testing tests that the business expectation is met.</p>
+</details></div></div>
+<div class="soru"><p>8. Why are Functional and Non-Functional Testing important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Functional testing answers the question "what does it do?": does the input produce the correct output, is the rule applied, is the scenario completed?</p>
+</details></div></div>
+<div class="soru"><p>9. In which situation is Unit Testing used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A unit test tests a single behavior in isolation.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be kept in mind about Integration Testing?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Two components working together is different from their working correctly on their own.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Testing</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Why Do We Test?</a></li><li><a href="bolum_01.html#konu-2">2. The Limits of Testing</a></li><li><a href="bolum_01.html#konu-3">3. The Cost of Error</a></li><li><a href="bolum_01.html#konu-4">4. Quality Dimensions</a></li><li><a href="bolum_01.html#konu-5">5. Verification and Validation</a></li><li><a href="bolum_01.html#konu-6">6. Writing a Test Objective</a></li><li><a href="bolum_01.html#konu-7">7. The Cost of Testing</a></li><li><a href="bolum_01.html#konu-8">8. The Seven Principles of Testing</a></li><li><a href="bolum_01.html#konu-9">9. Testing and Quality Assurance</a></li><li><a href="bolum_01.html#konu-10">10. Test Role Definition and the ISTQB Glossary</a></li><li><a href="bolum_01.html#konu-11">11. Test Levels and the V Model</a></li><li><a href="bolum_01.html#konu-12">12. Test Type Map and Risk Matrix</a></li><li><a href="bolum_01.html#konu-13">13. Test Process, Work Products and Traceability</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Test Types and Levels</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. The Four Levels</a></li><li><a href="bolum_02.html#konu-2">2. Functional and Non-Functional</a></li><li><a href="bolum_02.html#konu-3">3. Unit Testing</a></li><li><a href="bolum_02.html#konu-4">4. Integration Testing</a></li><li><a href="bolum_02.html#konu-5">5. System and Acceptance</a></li><li><a href="bolum_02.html#konu-6">6. Planning the Levels</a></li><li><a href="bolum_02.html#konu-7">7. Functional and Non-Functional</a></li><li><a href="bolum_02.html#konu-8">8. Verification and Validation</a></li><li><a href="bolum_02.html#konu-9">9. Test Levels</a></li><li><a href="bolum_02.html#konu-10">10. Separating Smoke and Regression Testing</a></li><li><a href="bolum_02.html#konu-11">11. Alpha, Beta and the Acceptance Test Agreement</a></li><li><a href="bolum_02.html#konu-12">12. Test Type Selection Matrix and Measurable Planning</a></li><li><a href="bolum_02.html#konu-13">13. Resilience, Recovery and Chaos Testing</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test Strategy and the Pyramid</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Test Pyramid</a></li><li><a href="#" data-kilit="1">2. The Slope of the Pyramid</a></li><li><a href="#" data-kilit="1">3. Strategy Selection</a></li><li><a href="#" data-kilit="1">4. The Automation Decision</a></li><li><a href="#" data-kilit="1">5. Test Debt</a></li><li><a href="#" data-kilit="1">6. Writing the Strategy</a></li><li><a href="#" data-kilit="1">7. Pyramid and Inverted Pyramid</a></li><li><a href="#" data-kilit="1">8. Risk-Based Testing</a></li><li><a href="#" data-kilit="1">9. The Test Plan</a></li><li><a href="#" data-kilit="1">10. The Automation Pyramid and the Test Cone</a></li><li><a href="#" data-kilit="1">11. Strategy Document Template and Approval Process</a></li><li><a href="#" data-kilit="1">12. Distributing the Risk-Based Test Budget</a></li><li><a href="#" data-kilit="1">13. The Interest on Test Debt and the Repayment Plan</a></li><li><a href="#" data-kilit="1">14. Test Tool Selection and Total Cost</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Black-Box Testing and Input Selection</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Black-Box Approach</a></li><li><a href="#" data-kilit="1">2. Equivalence Classes</a></li><li><a href="#" data-kilit="1">3. Boundary Value Analysis</a></li><li><a href="#" data-kilit="1">4. From Decision Table to Input</a></li><li><a href="#" data-kilit="1">5. Reducing Combinations</a></li><li><a href="#" data-kilit="1">6. Justifying the Test Set</a></li><li><a href="#" data-kilit="1">7. Equivalence Classes</a></li><li><a href="#" data-kilit="1">8. Boundary Value Analysis</a></li><li><a href="#" data-kilit="1">9. Decision Table</a></li><li><a href="#" data-kilit="1">10. Details of Equivalence Classes</a></li><li><a href="#" data-kilit="1">11. Boundary Value Analysis: Two- and Three-Value Approach</a></li><li><a href="#" data-kilit="1">12. Decision Table and Cause-Effect Graph</a></li><li><a href="#" data-kilit="1">13. Pairwise Test Generation</a></li><li><a href="#" data-kilit="1">14. Measuring and Justifying the Test Set</a></li><li><a href="#" data-kilit="1">15. Date, Money and Rounding Boundaries</a></li><li><a href="#" data-kilit="1">16. Recording and Prioritising the Test Case</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">White-Box Testing and Coverage</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The White-Box Approach</a></li><li><a href="#" data-kilit="1">2. Statement Coverage</a></li><li><a href="#" data-kilit="1">3. Branch Coverage</a></li><li><a href="#" data-kilit="1">4. Condition and Path Coverage</a></li><li><a href="#" data-kilit="1">5. The Coverage Illusion</a></li><li><a href="#" data-kilit="1">6. Measuring Coverage with a Tool</a></li><li><a href="#" data-kilit="1">7. Justifying the Coverage Target</a></li><li><a href="#" data-kilit="1">8. Coverage Criteria</a></li><li><a href="#" data-kilit="1">9. Out-of-Scope Code</a></li><li><a href="#" data-kilit="1">10. Reading a Coverage Report</a></li><li><a href="#" data-kilit="1">11. Condition Coverage and MC/DC</a></li><li><a href="#" data-kilit="1">12. Mutation Testing</a></li><li><a href="#" data-kilit="1">13. Path Coverage and Cyclomatic Complexity</a></li><li><a href="#" data-kilit="1">14. Using Coverage Tools and Reading the Report</a></li><li><a href="#" data-kilit="1">15. Coverage Threshold Policy</a></li><li><a href="#" data-kilit="1">16. The Coverage Illusion and the Strength of Testing</a></li><li><a href="#" data-kilit="1">17. Covering Exception Paths</a></li><li><a href="#" data-kilit="1">18. Explaining Coverage to Management</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Boundary Value, Decision Table and State Transition</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Boundary Neighbourhood</a></li><li><a href="#" data-kilit="1">2. Decision Table</a></li><li><a href="#" data-kilit="1">3. State Transition Diagram</a></li><li><a href="#" data-kilit="1">4. Generating Tests</a></li><li><a href="#" data-kilit="1">5. Combining Techniques</a></li><li><a href="#" data-kilit="1">6. Noticing Missing Coverage</a></li><li><a href="#" data-kilit="1">7. State Transition</a></li><li><a href="#" data-kilit="1">8. Decision Table and Boundary</a></li><li><a href="#" data-kilit="1">9. Pairwise Combination</a></li><li><a href="#" data-kilit="1">10. State Transition Testing: Transition Matrix and Coverage Levels</a></li><li><a href="#" data-kilit="1">11. Invalid Transitions and Error States</a></li><li><a href="#" data-kilit="1">12. Decision Table Reduction and Consistency Checking</a></li><li><a href="#" data-kilit="1">13. Moving from Cause-Effect Graph to Decision Table</a></li><li><a href="#" data-kilit="1">14. Combined Technique: The Cancellation and Return Case</a></li><li><a href="#" data-kilit="1">15. Measuring the Coverage of Test Design</a></li><li><a href="#" data-kilit="1">16. Verifying the State Model with Code</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Scenario and Use Case Testing</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Use Case</a></li><li><a href="#" data-kilit="1">2. Main Flow and Alternatives</a></li><li><a href="#" data-kilit="1">3. Turning into Test Steps</a></li><li><a href="#" data-kilit="1">4. Precondition and Postcondition</a></li><li><a href="#" data-kilit="1">5. Prioritisation</a></li><li><a href="#" data-kilit="1">6. Relationship with End-to-End Testing</a></li><li><a href="#" data-kilit="1">7. Use Case</a></li><li><a href="#" data-kilit="1">8. Writing a Scenario</a></li><li><a href="#" data-kilit="1">9. User Journey</a></li><li><a href="#" data-kilit="1">10. Use Case Diagram and Actor Boundary</a></li><li><a href="#" data-kilit="1">11. Deriving Alternative and Exception Flows</a></li><li><a href="#" data-kilit="1">12. Scenario Template and Traceability</a></li><li><a href="#" data-kilit="1">13. User Journey and Emotion Measurement</a></li><li><a href="#" data-kilit="1">14. Scenario Prioritisation and Selection</a></li><li><a href="#" data-kilit="1">15. Preparing Scenario Data</a></li><li><a href="#" data-kilit="1">16. Automating the Scenario with Playwright</a></li><li><a href="#" data-kilit="1">17. Tracking Scenario Coverage</a></li><li><a href="#" data-kilit="1">18. Combining Scenario and Exploratory Testing</a></li><li><a href="#" data-kilit="1">19. Scenario Maintenance and Retirement</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Unit Testing and Test Doubles</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Three Parts of a Test</a></li><li><a href="#" data-kilit="1">2. Test Doubles</a></li><li><a href="#" data-kilit="1">3. The Difference Between Mock and Stub</a></li><li><a href="#" data-kilit="1">4. Testable Design</a></li><li><a href="#" data-kilit="1">5. Naming and Layout</a></li><li><a href="#" data-kilit="1">6. The Limits of Unit Testing</a></li><li><a href="#" data-kilit="1">7. Test Double</a></li><li><a href="#" data-kilit="1">8. Test Naming</a></li><li><a href="#" data-kilit="1">9. Test Data</a></li><li><a href="#" data-kilit="1">10. Test Double Taxonomy</a></li><li><a href="#" data-kilit="1">11. Dependency Injection and Testability</a></li><li><a href="#" data-kilit="1">12. Parameterisation and Data-Driven Unit Testing</a></li><li><a href="#" data-kilit="1">13. Isolation in Unit Testing: Time, Randomness and Resources</a></li><li><a href="#" data-kilit="1">14. Assertion Design and Error Message Quality</a></li><li><a href="#" data-kilit="1">15. Maintenance and Fragility in Unit Testing</a></li><li><a href="#" data-kilit="1">16. Excessive Mocking and Resistance Testing</a></li><li><a href="#" data-kilit="1">17. The Speed Budget of Unit Testing</a></li><li><a href="#" data-kilit="1">18. Naming, Structure and Readability</a></li><li><a href="#" data-kilit="1">19. Starting Unit Testing in Legacy Code</a></li><li><a href="#" data-kilit="1">20. Coverage Target and Meaningfulness in Unit Testing</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Integration Testing</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Why Integration?</a></li><li><a href="#" data-kilit="1">2. Contract Testing</a></li><li><a href="#" data-kilit="1">3. Database Testing</a></li><li><a href="#" data-kilit="1">4. Service Mocks</a></li><li><a href="#" data-kilit="1">5. Test Environment</a></li><li><a href="#" data-kilit="1">6. Isolating the Defect</a></li><li><a href="#" data-kilit="1">7. Integration Strategies</a></li><li><a href="#" data-kilit="1">8. Contract Testing</a></li><li><a href="#" data-kilit="1">9. Test Environment</a></li><li><a href="#" data-kilit="1">10. Integration Strategies</a></li><li><a href="#" data-kilit="1">11. Contract Testing: OpenAPI Schema Validation</a></li><li><a href="#" data-kilit="1">12. Database Migration Testing</a></li><li><a href="#" data-kilit="1">13. Asynchronous Integration: Queues and Events</a></li><li><a href="#" data-kilit="1">14. Real Dependencies with Testcontainers</a></li><li><a href="#" data-kilit="1">15. Data Setup and Isolation in Integration Testing</a></li><li><a href="#" data-kilit="1">16. Isolating Defects Across Layers</a></li><li><a href="#" data-kilit="1">17. Measuring Integration Coverage</a></li><li><a href="#" data-kilit="1">18. Consumer-Driven Contract Testing</a></li><li><a href="#" data-kilit="1">19. Environment Version Compatibility and Matrix</a></li><li><a href="#" data-kilit="1">20. The Limits of Integration Testing</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test Automation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Layers</a></li><li><a href="#" data-kilit="1">2. Resilient Selector</a></li><li><a href="#" data-kilit="1">3. Page Object</a></li><li><a href="#" data-kilit="1">4. Stable Test</a></li><li><a href="#" data-kilit="1">5. Reporting</a></li><li><a href="#" data-kilit="1">6. Maintenance and Getting Started</a></li><li><a href="#" data-kilit="1">7. Return on Automation</a></li><li><a href="#" data-kilit="1">8. Flaky Test</a></li><li><a href="#" data-kilit="1">9. Automation Layers</a></li><li><a href="#" data-kilit="1">10. Return on Automation and Cost Calculation</a></li><li><a href="#" data-kilit="1">11. Resilient Selector Strategy</a></li><li><a href="#" data-kilit="1">12. Page and Component Object Pattern</a></li><li><a href="#" data-kilit="1">13. Root Causes of Flaky Tests</a></li><li><a href="#" data-kilit="1">14. Parallelisation and Sharding in CI</a></li><li><a href="#" data-kilit="1">15. Reporting and Debugging Artefacts</a></li><li><a href="#" data-kilit="1">16. What Not to Automate</a></li><li><a href="#" data-kilit="1">17. Maintenance and Ownership of the Automation Suite</a></li><li><a href="#" data-kilit="1">18. Reviewing Automation Code</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Defect Management</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Defect Life Cycle</a></li><li><a href="#" data-kilit="1">2. Severity and Priority</a></li><li><a href="#" data-kilit="1">3. Defect Record Fields</a></li><li><a href="#" data-kilit="1">4. Reproduction</a></li><li><a href="#" data-kilit="1">5. Escaped Defect Analysis</a></li><li><a href="#" data-kilit="1">6. Defect Tracking</a></li><li><a href="#" data-kilit="1">7. Defect Life Cycle</a></li><li><a href="#" data-kilit="1">8. Severity and Priority</a></li><li><a href="#" data-kilit="1">9. Duplicate Record</a></li><li><a href="#" data-kilit="1">10. Defect Life Cycle and State Transitions</a></li><li><a href="#" data-kilit="1">11. Severity and Priority Matrix</a></li><li><a href="#" data-kilit="1">12. Defect Report Template</a></li><li><a href="#" data-kilit="1">13. Reproduction and Minimal Repro</a></li><li><a href="#" data-kilit="1">14. Defect Classification Taxonomy</a></li><li><a href="#" data-kilit="1">15. Escaped Defect Rate and Defect Detection Effectiveness</a></li><li><a href="#" data-kilit="1">16. Duplicate Records and Merging</a></li><li><a href="#" data-kilit="1">17. Defect Tracking Metrics</a></li><li><a href="#" data-kilit="1">18. Defect Prevention and Recurring Patterns</a></li><li><a href="#" data-kilit="1">19. Record Priority: Which Defect Is Written First</a></li><li><a href="#" data-kilit="1">20. Personal Data in Defect Records</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Regression and Coverage Measurement</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Regression?</a></li><li><a href="#" data-kilit="1">2. Impact Analysis</a></li><li><a href="#" data-kilit="1">3. Coverage Types</a></li><li><a href="#" data-kilit="1">4. Tying Coverage to CI</a></li><li><a href="#" data-kilit="1">5. Interpreting Coverage</a></li><li><a href="#" data-kilit="1">6. Managing Duration</a></li><li><a href="#" data-kilit="1">7. The Regression Suite</a></li><li><a href="#" data-kilit="1">8. Escaped Defect Analysis</a></li><li><a href="#" data-kilit="1">9. Coverage and Risk</a></li><li><a href="#" data-kilit="1">10. Regression Test Selection Techniques</a></li><li><a href="#" data-kilit="1">11. Impact Analysis and Dependency Graph</a></li><li><a href="#" data-kilit="1">12. Ageing and Pruning of the Regression Suite</a></li><li><a href="#" data-kilit="1">13. Regression Run Budget</a></li><li><a href="#" data-kilit="1">14. Coverage Types and Their Use in Regression</a></li><li><a href="#" data-kilit="1">15. Failure Triage</a></li><li><a href="#" data-kilit="1">16. Data and Environment Effects in Regression</a></li><li><a href="#" data-kilit="1">17. Automation Rate in Regression</a></li><li><a href="#" data-kilit="1">18. Regression Baseline and Release Comparison</a></li><li><a href="#" data-kilit="1">19. Code Ownership and Impact Analysis</a></li><li><a href="#" data-kilit="1">20. Reporting Regression Results</a></li><li><a href="#" data-kilit="1">21. Tying the Regression Suite to the Release Calendar</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Performance, Security and Accessibility</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Performance Test Types</a></li><li><a href="#" data-kilit="1">2. Interpreting Percentiles</a></li><li><a href="#" data-kilit="1">3. Security Layers</a></li><li><a href="#" data-kilit="1">4. Accessibility</a></li><li><a href="#" data-kilit="1">5. Measurement Environment</a></li><li><a href="#" data-kilit="1">6. Reporting Results</a></li><li><a href="#" data-kilit="1">7. Performance Testing</a></li><li><a href="#" data-kilit="1">8. Security Testing</a></li><li><a href="#" data-kilit="1">9. Accessibility Testing</a></li><li><a href="#" data-kilit="1">10. Designing a Load Profile</a></li><li><a href="#" data-kilit="1">11. Percentile Latency and the Deceptiveness of the Average</a></li><li><a href="#" data-kilit="1">12. OWASP Core Security Checklist</a></li><li><a href="#" data-kilit="1">13. Accessibility: WCAG Principles and Testing</a></li><li><a href="#" data-kilit="1">14. Keyboard and Screen Reader Testing</a></li><li><a href="#" data-kilit="1">15. Mobile Test Characteristics</a></li><li><a href="#" data-kilit="1">16. Finding the Performance Bottleneck</a></li><li><a href="#" data-kilit="1">17. Session and Authentication Testing</a></li><li><a href="#" data-kilit="1">18. Environment and Data Volume in Performance Testing</a></li><li><a href="#" data-kilit="1">19. Rating Security Findings</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test Data and Environment</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Data Sources</a></li><li><a href="#" data-kilit="1">2. Masking</a></li><li><a href="#" data-kilit="1">3. Data Generator</a></li><li><a href="#" data-kilit="1">4. Environment Chain</a></li><li><a href="#" data-kilit="1">5. Auditing Environment Differences</a></li><li><a href="#" data-kilit="1">6. Cleaning Data</a></li><li><a href="#" data-kilit="1">7. Test Data Generation</a></li><li><a href="#" data-kilit="1">8. Environment Consistency</a></li><li><a href="#" data-kilit="1">9. Data Leakage</a></li><li><a href="#" data-kilit="1">10. Personal Data and Test Data</a></li><li><a href="#" data-kilit="1">11. Masking Techniques</a></li><li><a href="#" data-kilit="1">12. Test Data Factory</a></li><li><a href="#" data-kilit="1">13. Environment Chain and Configuration Management</a></li><li><a href="#" data-kilit="1">14. Measuring Environment Drift</a></li><li><a href="#" data-kilit="1">15. Test Data Coverage and Diversity</a></li><li><a href="#" data-kilit="1">16. Data Cleaning and Reset</a></li><li><a href="#" data-kilit="1">17. Test Data Catalogue and Versioning</a></li><li><a href="#" data-kilit="1">18. Environment Access and Authorization</a></li><li><a href="#" data-kilit="1">19. Preventing Data Leakage</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Exploratory Testing and Defect Prediction</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Exploratory Testing?</a></li><li><a href="#" data-kilit="1">2. Planning a Session</a></li><li><a href="#" data-kilit="1">3. Session Note</a></li><li><a href="#" data-kilit="1">4. Defect Prediction</a></li><li><a href="#" data-kilit="1">5. Balancing with Automation</a></li><li><a href="#" data-kilit="1">6. Tracking Findings</a></li><li><a href="#" data-kilit="1">7. Exploratory Testing</a></li><li><a href="#" data-kilit="1">8. Defect Prediction</a></li><li><a href="#" data-kilit="1">9. Session Notes</a></li><li><a href="#" data-kilit="1">10. Session-Based Exploratory Management</a></li><li><a href="#" data-kilit="1">11. Writing a Test Charter</a></li><li><a href="#" data-kilit="1">12. Defect Prediction and Risk Data</a></li><li><a href="#" data-kilit="1">13. Turning Exploratory Notes into Test Cases</a></li><li><a href="#" data-kilit="1">14. Tours and Heuristic Techniques in Exploration</a></li><li><a href="#" data-kilit="1">15. Measuring the Exploratory Session</a></li><li><a href="#" data-kilit="1">16. Automation Support in Exploration</a></li><li><a href="#" data-kilit="1">17. Exploration and User Research</a></li><li><a href="#" data-kilit="1">18. Building an Exploratory Culture</a></li><li><a href="#" data-kilit="1">19. An End-to-End Exploratory Session</a></li><li><a href="#" data-kilit="1">20. Ethics and Limits in Exploration</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Continuous Testing and CI</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Pipeline</a></li><li><a href="#" data-kilit="1">2. Two Suites</a></li><li><a href="#" data-kilit="1">3. Quality Gate</a></li><li><a href="#" data-kilit="1">4. Test Debt</a></li><li><a href="#" data-kilit="1">5. Managing a Broken Branch</a></li><li><a href="#" data-kilit="1">6. Bringing the Report to the Team</a></li><li><a href="#" data-kilit="1">7. Continuous Integration</a></li><li><a href="#" data-kilit="1">8. Test Pyramid and the Pipeline</a></li><li><a href="#" data-kilit="1">9. Report and Visibility</a></li><li><a href="#" data-kilit="1">10. CI Workflow and Stage Budget</a></li><li><a href="#" data-kilit="1">11. Caching and Acceleration in CI</a></li><li><a href="#" data-kilit="1">12. Quality Gate Thresholds</a></li><li><a href="#" data-kilit="1">13. Managing a Broken Main Branch</a></li><li><a href="#" data-kilit="1">14. Visibility of Test Results and Alert Fatigue</a></li><li><a href="#" data-kilit="1">15. Continuous Testing Maturity Stages</a></li><li><a href="#" data-kilit="1">16. Nightly Run and Release Candidate Pipeline</a></li><li><a href="#" data-kilit="1">17. Secret Management and Security in CI</a></li><li><a href="#" data-kilit="1">18. CI Cost and Resource Management</a></li><li><a href="#" data-kilit="1">19. Continuous Delivery and the Role of Testing</a></li><li><a href="#" data-kilit="1">20. Service Dependencies in CI</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test Organisation and Metrics</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Quality Assurance and Testing</a></li><li><a href="#" data-kilit="1">2. Roles</a></li><li><a href="#" data-kilit="1">3. Metric Selection</a></li><li><a href="#" data-kilit="1">4. Metric Illusions</a></li><li><a href="#" data-kilit="1">5. Quality Gate</a></li><li><a href="#" data-kilit="1">6. Turning the Report into a Decision</a></li><li><a href="#" data-kilit="1">7. Test Team Structure</a></li><li><a href="#" data-kilit="1">8. Test Metrics</a></li><li><a href="#" data-kilit="1">9. Reporting</a></li><li><a href="#" data-kilit="1">10. Core Test Metrics and Their Calculation</a></li><li><a href="#" data-kilit="1">11. Test Closure Report</a></li><li><a href="#" data-kilit="1">12. RACI Matrix and Role Definitions</a></li><li><a href="#" data-kilit="1">13. Test Budget and Resource Planning</a></li><li><a href="#" data-kilit="1">14. Metric Illusions and Measurement Games</a></li><li><a href="#" data-kilit="1">15. Test Team Structure</a></li><li><a href="#" data-kilit="1">16. Cost of Quality</a></li><li><a href="#" data-kilit="1">17. Competency Matrix and Training Plan</a></li><li><a href="#" data-kilit="1">18. Knowledge Sharing and the Testing Community</a></li><li><a href="#" data-kilit="1">19. Outsourced Testing and Its Management</a></li><li><a href="#" data-kilit="1">20. Change in Test Organisation</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Project: Test Strategy and Escaped Defects</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Scope and Risk</a></li><li><a href="#" data-kilit="1">2. Distributing the Test Suite</a></li><li><a href="#" data-kilit="1">3. Analysing Escaped Defects</a></li><li><a href="#" data-kilit="1">4. Test Plan</a></li><li><a href="#" data-kilit="1">5. Delivery</a></li><li><a href="#" data-kilit="1">6. Tying Learning to the Process</a></li><li><a href="#" data-kilit="1">7. Strategy Document</a></li><li><a href="#" data-kilit="1">8. Escaped Defect Review</a></li><li><a href="#" data-kilit="1">9. Project Closure</a></li><li><a href="#" data-kilit="1">10. Project Start: Test Strategy Document</a></li><li><a href="#" data-kilit="1">11. Applying the Risk Matrix to the Project</a></li><li><a href="#" data-kilit="1">12. Test Plan and Schedule</a></li><li><a href="#" data-kilit="1">13. Escaped Defect Root Cause Analysis</a></li><li><a href="#" data-kilit="1">14. Closure: Lessons and Action Plan</a></li><li><a href="#" data-kilit="1">15. Stakeholder Communication and Reporting Rhythm</a></li><li><a href="#" data-kilit="1">16. Post-Delivery Monitoring</a></li><li><a href="#" data-kilit="1">17. Defending the Project Test Budget</a></li><li><a href="#" data-kilit="1">18. Delivery Gate and Project Closure Checklist</a></li><li><a href="#" data-kilit="1">19. Turning Project Risk into a Test Set</a></li><li><a href="#" data-kilit="1">20. Post-Release Learning Loop</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Practical Testing Workshop</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Scenario</a></li><li><a href="#" data-kilit="1">2. Equivalence and Boundary</a></li><li><a href="#" data-kilit="1">3. Decision Table</a></li><li><a href="#" data-kilit="1">4. Automation Skeleton</a></li><li><a href="#" data-kilit="1">5. Data and Environment</a></li><li><a href="#" data-kilit="1">6. Report</a></li><li><a href="#" data-kilit="1">7. Workshop Setup</a></li><li><a href="#" data-kilit="1">8. Choosing the Application</a></li><li><a href="#" data-kilit="1">9. Classifying Findings</a></li><li><a href="#" data-kilit="1">10. Workshop Materials and Timeline</a></li><li><a href="#" data-kilit="1">11. Case: Coupon and Return Flow</a></li><li><a href="#" data-kilit="1">12. Completing the Automation Skeleton</a></li><li><a href="#" data-kilit="1">13. Evaluating the Workshop Output</a></li><li><a href="#" data-kilit="1">14. Workshop Extension: Performance and Accessibility</a></li><li><a href="#" data-kilit="1">15. After the Workshop: Delivering the Test Set</a></li><li><a href="#" data-kilit="1">16. Workshop Participant Profile and Group Dynamics</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Test Culture and Closing</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Culture</a></li><li><a href="#" data-kilit="1">2. Maturity Levels</a></li><li><a href="#" data-kilit="1">3. Learning Loop</a></li><li><a href="#" data-kilit="1">4. Cost Balance</a></li><li><a href="#" data-kilit="1">5. Turning into a Habit</a></li><li><a href="#" data-kilit="1">6. Closing</a></li><li><a href="#" data-kilit="1">7. Test Culture</a></li><li><a href="#" data-kilit="1">8. Learning Loop</a></li><li><a href="#" data-kilit="1">9. Closing</a></li><li><a href="#" data-kilit="1">10. Measuring Test Culture</a></li><li><a href="#" data-kilit="1">11. Blameless Defect Review</a></li><li><a href="#" data-kilit="1">12. Quality Champions and Community</a></li><li><a href="#" data-kilit="1">13. Ninety-Day Test Improvement Plan</a></li><li><a href="#" data-kilit="1">14. The Book's Four Lasting Habits</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Software Testing</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

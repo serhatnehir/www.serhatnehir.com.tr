@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html data-dil="en" data-dil-kok="prompt_muhendisligi" lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — Prompt Engineering | Serhat Nehir</title>
+<meta name="description" content="Prompt engineering is the work of designing not what to tell a model, but what to have it do, in which context, with which boundaries, and with which verification steps. This book begins with the basic working principles of language models and then builds up, in order, prompt patterns, system instructions, output format enforcement, deep research flows, hallucination auditing, structured information extraction, multimodal prompts, and agent loops. Each pattern is presented together with a business scenario, a complete prompt example, the expected output, and its weak points. Prompt security, injection attacks, evaluation criteria, and version management are covered in separate chapters. The book is a systematic reference and exercise resource for everyone who uses language models in their daily work.">
+<link rel="stylesheet" href="../../ortak/style.css?v=20261223005152">
+<style>
+.onizleme-kapak{display:flex;gap:1.6rem;flex-wrap:wrap;align-items:flex-start;margin:0 0 2rem}
+.onizleme-kapak img{width:220px;max-width:100%;border-radius:12px;box-shadow:0 18px 40px rgba(15,23,42,.18)}
+.onizleme-kapak__bilgi{flex:1;min-width:260px}
+.onizleme-kapak__bilgi h1{margin:.15rem 0 .5rem}
+.onizleme-kapak__bilgi p{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-rozet{display:inline-block;background:var(--renk-vurgu-acik,#eef4ff);color:var(--renk-vurgu-koyu,#1d4ed8);border-radius:999px;padding:.28rem .7rem;font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.onizleme-bolum{border-top:1px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem;margin-top:2.2rem}
+.onizleme-bolum h2{margin-top:0}
+.onizleme-toc{margin-top:3rem;border-top:2px solid var(--renk-cizgi,#dfe3ea);padding-top:1.6rem}
+.onizleme-toc .icindekiler-liste>li{display:flex;align-items:baseline;gap:.55rem;padding:.6rem .2rem;border-bottom:1px solid var(--renk-cizgi,#eef0f4)}
+.onizleme-toc .icindekiler-liste>li>a{flex:1}
+.onizleme-toc .icindekiler-liste>li.kilitli{color:var(--renk-metin-soluk,#5b6472)}
+.onizleme-no{font-family:var(--yazi-kod,monospace);font-size:.78rem;color:var(--renk-vurgu,#2f6fed);min-width:1.7rem}
+.onizleme-ad{flex:1}
+.onizleme-son{margin:2.4rem 0 1rem;padding:1.3rem 1.4rem;border:1px dashed color-mix(in srgb,var(--renk-vurgu,#2f6fed) 40%,transparent);border-radius:14px;background:color-mix(in srgb,var(--renk-vurgu-acik,#eef4ff) 70%,transparent)}
+.onizleme-son h2{margin:.1rem 0 .5rem;font-size:1.2rem}
+.onizleme-son p{margin:0 0 .9rem}
+.satin-yok{display:inline-block;font-size:.86rem;color:var(--renk-metin-soluk,#5b6472);background:var(--renk-yuzey-2,#f3f5f9);border:1px dashed var(--renk-cizgi,#dfe3ea);border-radius:8px;padding:.55rem .85rem}
+</style>
+
+<script src="../../ortak/tema.js?v=20261223005152" defer></script>
+<link rel="icon" href="../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body>
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../index.html#kitaplarim"><img class="marka-logo" src="../../ortak/sn.png" alt="" width="44" height="44"><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav class="ekmek" aria-label="Breadcrumb">
+<ol>
+<li><a href="../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="index.html">Prompt Engineering</a></li>
+<li aria-current="page">Preview</li>
+</ol>
+</nav>
+<div class="duzen" style="grid-template-columns:minmax(0,1fr)">
+<main class="icerik icerik--genis" id="icerik">
+<div class="onizleme-kapak">
+<img src="gorseller/kapak.jpg" alt="Prompt Engineering cover" width="600" height="900">
+<div class="onizleme-kapak__bilgi">
+<p class="bolum-baslik__ust">Data Science and Artificial Intelligence</p>
+<h1>Prompt Engineering</h1>
+<p>From Context to Auditing, from Pattern to Security</p>
+<p><span class="onizleme-rozet">Free preview · First %10</span></p>
+<p>This page opens the first <strong>2 chapters</strong> of the book. The remaining <strong>18 chapters</strong> appear in the contents list below; purchase the book to read them.</p>
+<p><span class="satin-yok">Purchase link not added yet</span>
+<a class="buton" href="index.html">Book Home</a>
+<a class="buton" href="icindekiler.html">Contents</a></p>
+</div>
+</div>
+<section class="onizleme-bolum" id="onizleme-bolum-1">
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 1 / 20</p>
+<h2>Introduction to Prompt Engineering and How Generative AI Works</h2>
+<p class="bolum-baslik__ozet">Learn, through concrete work examples, how a language model splits a prompt into tokens and generates a response from a probability distribution, and the five components with which you will build your first reliable prompt.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>You will explain in your own words how a language model splits text into tokens and produces the next token over a probability distribution,</li>
+<li>You will interpret the effect of the context window, the knowledge cutoff date, and the stateless call structure on prompt design,</li>
+<li>You will distinguish how temperature and sampling settings change the trade-off between output diversity and accuracy,</li>
+<li>You will apply in full the prompt anatomy consisting of role, context, task, format, and constraint components,</li>
+<li>You will evaluate why hallucinations occur and where prompt-level measures fall short,</li>
+<li>You will turn the first prompt attempt into a measurable improvement loop.</li>
+</ul>
+</div>
+<section id="b1-konu-1">
+<h2>1. What Prompt Engineering Is and Is Not</h2>
+<p>Prompt engineering is the deliberate design of a prompt's role, context, task, format, and constraints in order to obtain the expected output from a language model. This definition sounds simple; yet the essence of the work is turning the vague intention in a person's head into an explicit contract that the model can process. The model does not know what you are thinking; it sees only what is written to it and produces the response that appears most probable as a continuation of that text. That is why the word engineering is not decoration here: a prompt is a small designed artifact whose input is human intention and whose output is an auditable text.<a class="footnote-ref" href="dipnotlar.html#dn-01" id="ref-dn-01">[01]</a></p>
+<p>People often think of prompt engineering as the art of finding magic sentences. Yet the appeal of a prompt that works usually comes not from wordplay but from completeness. When it is stated clearly which perspective the model will speak from, what information it will rely on, exactly what it will do, in what order it will give the output, and what it must not do, the quality of the response rises markedly. In short, a good prompt is not an ornate request; it is a short contract in which both parties know what they will give and what they will get.</p>
+<p>In this book we will address prompt design on three layers. The first layer is the expression layer: choosing the right verbs, avoiding ambiguity, ordering priorities. The second layer is the structure layer: placing role, context, task, format, and constraints in a deliberate arrangement. The third layer is the system layer: surrounding the prompt with a verification step, a source, or a tool call. Most beginners remain only on the first layer and search for results by changing words. The experienced practitioner thinks about the three layers together, because no single sentence on its own can make the model correctly produce information it does not know.</p>
+<p>To make the subject concrete, imagine a newly hired expert who is very talented but as yet knows nothing. If you tell this person, "look at the customer complaints and do something," they will try to do their best, but you will have a hard time guessing what they did and why. If, on the other hand, you say, "classify the following ten complaints as urgent, normal, or misunderstanding, write a one-sentence justification for each, and put them in a table," you can both audit the work done and hand the result over to someone else. Working with a language model is exactly like this: the model's ability is fixed, and the clarity of the brief you give determines the result.</p>
+<p>That is why we should also say from the outset what prompt engineering is not. Prompt engineering is not training the model; you do not touch the model's weights. Nor is it querying a database; the model does not scan records row by row, it generates text probabilistically. Just as a lawyer cannot guarantee a certain outcome in every case, prompt design on its own does not guarantee accuracy. A well-designed prompt lowers the probability of error, makes errors easier to notice, and makes quality measurable; but it does not eliminate the model's limitations. Accepting this fact from the start also makes it easier to understand why the RAG, tool use, and evaluation methods you will see in later chapters are necessary.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Kavun Market Support Team</p>
+<p>The customer service team of Kavun Market, a fictional online grocery store, receives about 400 support tickets a day. The team manager writes "summarize this ticket" to the model to summarize the tickets. The results vary during the day: sometimes a nice two-line summary comes back, sometimes a three-paragraph rewrite, and sometimes a sentence that misreads the customer's request. The manager thinks the model is "having a bad day." The real reason is different: the prompt does not specify the length of the summary, which information to preserve, its language, or its domain. When the team rewrote the prompt with five components, most of the summaries fell into the same pattern and auditors could pick out which summary was unreliable much faster. The problem was not the model's mood; it was an incomplete contract.</p>
+</div>
+<p>The transformation in this scenario is also the backbone of the rest of the book. Before learning complex techniques, it is necessary to make a habit of asking a single question: "What does the model need to know, in what order, and in what form in order to do this job correctly?" The honest answer to this question is often more valuable than the most advanced pattern. In later chapters you will see zero-shot, few-shot, chain-of-thought, self-consistency, and tree-of-thought patterns; but none of them rescues a prompt whose basic anatomy is broken. We will first lay a solid foundation, then build advanced techniques on top of it.</p>
+</section>
+<section id="b1-konu-2">
+<h2>2. How a Language Model Processes Input: Tokens, Context, and Probability</h2>
+<p>The first condition for writing a reliable prompt is to understand, even roughly, how the model sees the input. A language model does not read text word by word; it first splits the text into small pieces called tokens. A token can sometimes be an entire word, sometimes a stem, and sometimes just a suffix or a few letters. In agglutinative languages such as Turkish, this segmentation is especially important. A long word like "Kitaplığımdakilerden" can be split into many more tokens than a simple English word. This has two consequences: Turkish texts consume more tokens, and the probability of the model making errors on certain suffixes or rare words increases.</p>
+<p>The token issue may sound like a technical detail, but it comes up directly in everyday work. When you have a long contract summarized, the token count determines cost and latency. When you give the model a list containing many proper names, product codes, or numbers, the way these pieces are segmented can affect copying errors. Misspelled abbreviations, dates, and amounts are often not carelessness but small probability drifts that occur during tokenization. That is why throughout this book we will persistently emphasize topics such as structured output, verification, and tool use.</p>
+<p>The model's second fundamental property is that it proceeds by predicting the next token. It calculates which token is more likely to come next in the given context, makes a selection from this distribution, adds the selected token to the context, and repeats the process. Therefore, every sentence the model produces is, in a sense, a probabilistic response to everything that came before it. The model's "knowledge" is the patterns in the texts it saw during training compressed into its weights; it does not open and read a file, nor does it look at a ledger. Keeping this distinction in mind is the key to understanding why the model can form very fluent but sometimes completely wrong sentences.</p>
+<p>The third concept is the context window. The context window is the total number of tokens the model can see in a single call; the system instruction, the chat history, the user prompt, and the entire response the model will generate all fit into this window. The larger the window, the more documents you can give the model, but this does not mean the model will use everything with equal attention. Information that sits in the middle of long contexts tends to be overlooked; placing critical instructions and the most important data at the beginning or end of the context usually gives more reliable results. In addition, filling the window can lead to the call being rejected or the context being silently truncated; that is why you need to design a chunking strategy when working with long documents.</p>
+<p>The fourth and most misunderstood property is statelessness. In most model applications each call is independent; the model does not remember the previous session on its own. The reason a chat seems to be ongoing is that the application resends the previous messages with every new request. The practical consequence is this: expressions such as "continue as above" or "fix the error in your previous answer" do not work unless the relevant history is actually added to the context. In short, instead of assuming the model has a memory, you need to put every piece of information it needs explicitly into the prompt.</p>
+<p>The fifth concept is the knowledge cutoff date. The model learns from a body of text whose training ended on a particular date; it cannot know on its own about events, prices, regulatory changes, or in-house developments after that date. For work that requires current information, either the model should say "I don't know" or you must provide it with a tool, a search, or a document. In later chapters of this book, deep research, RAG, and tool-using agents come into play precisely to fill this gap. For now, what you need to know is that you must clarify in the prompt the difference between the model's own knowledge and the information you provide in the prompt.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Comparison of the Model's Own Knowledge and Information Given in the Prompt</caption>
+<thead>
+<tr><th>Criterion</th><th>The model's own knowledge</th><th>Information given in the prompt</th></tr>
+</thead>
+<tbody>
+<tr><td>Source</td><td>Patterns in training texts</td><td>The document, table, or note you add</td></tr>
+<tr><td>Currency</td><td>Up to the knowledge cutoff date</td><td>Up to the moment you write the prompt</td></tr>
+<tr><td>Accuracy</td><td>Variable, sometimes fluently wrong</td><td>Depends on the quality of the document</td></tr>
+<tr><td>Auditability</td><td>Difficult, sources are not cited</td><td>High, quotations can be requested</td></tr>
+<tr><td>Cost</td><td>Low token usage</td><td>Tokens proportional to document length</td></tr>
+<tr><td>Suitable tasks</td><td>General explanation, drafting, language correction</td><td>In-house policy, current data, specific calculation</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p>In Turkish texts, the token count can turn out quite different from intuitive estimates. Before putting a prompt into production, measuring both input and output length with the token counter of the provider you use makes your cost and context-limit calculations more solid. Expressing the same content with a shorter prompt often reduces cost without lowering quality.</p>
+</div>
+</section>
+<section id="b1-konu-3">
+<h2>3. Probability, Temperature, and Sampling: Why Does the Same Prompt Give Different Outputs?</h2>
+<p>We said that at each step the model calculates a probability distribution for the next token. The way a selection is made from this distribution determines how predictable the output will be. Temperature controls how much the distribution is sharpened or flattened. At low temperature the model gives weight to the most probable tokens and almost always follows the same path. As temperature rises, less probable options begin to come forward as well; this increases creativity while reducing consistency. Top-p is another sampling filter that takes into account only a portion of the probability mass and narrows the candidate pool dynamically.</p>
+<p>To understand the effect of these settings on business outcomes, ask what behavior you want in which task. If you are extracting an amount, a date, and a vendor name from an invoice, you do not need creativity; you want it to give the same output for the same document and to choose the most probable reading. If, on the other hand, you are generating ten different slogan ideas for a campaign, the model needs to go beyond the usual patterns. Lowering the temperature may seem to increase accuracy, but it does not solve hallucination on its own; if the model assigns high probability to wrong information, even at low temperature it will repeat that wrong information persistently. This distinction will come up often when you evaluate results in later chapters.</p>
+<p>In practice, temperature and similar settings are chosen according to the task type. Low values are preferred in areas such as classification, information extraction, code correction, and formatted output generation. Moderate values are suitable for work that requires medium creativity, such as summarization, email drafting, and report writing. Higher values make sense in tasks such as brainstorming, story openings, and generating alternative perspectives. However, temperature is not a magic button; running the same prompt several times at different temperatures and putting the outputs side by side is the most robust way to see which value is right for your work. When trying the examples in this book, make a habit of noting not only the prompt but also the settings.</p>
+<p>Besides temperature, settings such as repetition penalty, the top-k limit, and a deterministic seed also affect the output. The repetition penalty prevents the same words from falling into a loop, while very high values can push the model toward unnecessary synonyms. A seed value increases the reproducibility of results with some providers, but the same seed does not guarantee the same text when the model version, hardware, or backend changes. Therefore, the assumption "at zero temperature I get exactly the same output" is risky. When measuring and testing, comparing compliance with predefined criteria rather than exact equality of the output is a more realistic approach.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Temperature Selection by Task Type and Expected Behavior</caption>
+<thead>
+<tr><th>Task type</th><th>Recommended range</th><th>Expected behavior</th><th>Risk</th></tr>
+</thead>
+<tbody>
+<tr><td>Information extraction, JSON generation</td><td>0.0 – 0.2</td><td>Stable, reproducible structure</td><td>Persistently repeating the same mistake</td></tr>
+<tr><td>Classification, labeling</td><td>0.0 – 0.3</td><td>Consistent selection among labels</td><td>Overconfidence in borderline cases</td></tr>
+<tr><td>Summary, report draft</td><td>0.3 – 0.6</td><td>Fluent but context-bound text</td><td>Minor deviations from context</td></tr>
+<tr><td>Email, announcement text</td><td>0.5 – 0.7</td><td>Natural, slight variety</td><td>Tone drift, exaggerated expression</td></tr>
+<tr><td>Idea generation, alternative scenario</td><td>0.7 – 1.0</td><td>Variety and unexpected connections</td><td>Going off topic, inconsistency</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warn">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Thinking that lowering the temperature to zero will make the model "correct." Low temperature only concentrates selection on the most probable candidates; it does not change the model's knowledge boundary or its wrong pattern. For accuracy you need to add sources to the prompt, check the output against a schema, and bring in a tool when necessary.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Running the same prompt three times and putting the outputs side by side is far more informative than looking at a single run. If the outputs diverge markedly from one another, either the prompt is ambiguous or the temperature is too high for your task. This small habit lets you diagnose most seemingly chaotic behavior in a few tries.</p>
+</div>
+</section>
+<section id="b1-konu-4">
+<h2>4. Prompt Anatomy: Role, Context, Task, Format, and Constraint</h2>
+<p>The most practical way to strengthen a prompt consistently is to split it into five parts: role, context, task, format, and constraint. The role tells from which perspective and with what expertise the model will speak. The phrase "like an experienced financial analyst" influences the model's word choice, priorities, and what it cares about. The context defines the material and the situation the model will work on: the document, data, user profile, business rule, or previous steps. The task states the action requested with a clear verb: summarize, classify, compare, list, correct. The format determines how the output will look: a table, a bullet list, JSON, a paragraph of a specific length. The constraint draws the boundaries: what information will not be used, in what language it will be written, how long it will be, what will not be done.</p>
+<p>Beginners usually write only the task part: "Summarize this text." Yet the same task reaches a completely different quality when the five parts are complete. The role provides the model's perspective; the context, the material it will rely on; the format, the usability of the output; and the constraint, reliability. You do not have to fill in these five parts every time; for short and simple jobs two or three parts may be enough. But if a prompt does not give the expected result, looking for the missing part is a systematic diagnostic method. Diagnoses such as "the format was unclear," "the context was insufficient," or "the constraint conflicted" produce results much faster than randomly changing words.</p>
+<p>Order also matters. In long documents, putting the instruction at the very end of the document usually works better because of the model's tendency to give more weight to the last thing it sees. In short prompts, the role and task can come first, the context in the middle, and the format and constraint at the end. If there are multiple constraints, you need to state which is more important, because "write briefly" and "preserve all details" can conflict and the model may not resolve that conflict the way you want. If you have written two conflicting constraints, give priority to one or add a criterion that reconciles the two.</p>
+<p>Another benefit of the anatomy is that it makes a prompt shareable with your team. A colleague who reads a prompt written with role, context, task, format, and constraint labels immediately understands which part to change. This habit of labeling makes things much easier in later chapters on system instructions, version management, and evaluation. In addition, placing each label on a separate line or under a clear heading makes it easier for the model to distinguish the instructions; instructions squeezed into a long paragraph are more likely to be overlooked.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — The Five Components of Prompt Anatomy</caption>
+<thead>
+<tr><th>Component</th><th>What does it provide?</th><th>Example expression</th><th>What happens if it is missing?</th></tr>
+</thead>
+<tbody>
+<tr><td>Role</td><td>Perspective and expertise</td><td>"Act like a senior accounting specialist."</td><td>Generic, superficial language</td></tr>
+<tr><td>Context</td><td>The material and situation to work on</td><td>"According to the invoice and contract terms below…"</td><td>Made-up or generic response</td></tr>
+<tr><td>Task</td><td>The action to be taken</td><td>"List the inconsistencies line by line."</td><td>Ambiguous, disorganized output</td></tr>
+<tr><td>Format</td><td>The structure and length of the output</td><td>"A three-column table, at most 150 words."</td><td>Unusable, variable output</td></tr>
+<tr><td>Constraint</td><td>Boundaries and prohibitions</td><td>"Use only the information in the document, do not speculate."</td><td>Fabrication, scope creep</td></tr>
+</tbody>
+</table>
+</div>
+<p>You can also combine these five components in a single sentence, but spreading them over several lines is usually more reliable. Let us give a comparative example. The weak prompt is: "Analyze these customer reviews." With this prompt the model does not know how many reviews there are, from which angle they are to be analyzed, how the output should be presented, and what is prohibited. The strong version could be: "Act like an e-commerce experience analyst. Below are 20 customer reviews written about a product in the last 30 days. Assign each review to one or more of the headings shipping, product quality, price, and customer service; then write, in one sentence each, the two most frequently repeated complaints for each heading. Present the result as a table with the columns heading, number of reviews, and example quote. Do not add any problem that does not appear in the reviews, and do not use customer names." The difference between these two prompts is not in the model's ability but in your design.</p>
+</section>
+<section id="b1-konu-5">
+<h2>5. First Prompt Examples and Output Analysis</h2>
+<p>Now let us combine the components we have learned in real business scenarios. The following six prompts form the first link in the examples we will use throughout the book. After each prompt you will find a representative output and an analysis explaining why that output occurs and where the prompt is strong or weak. Expressions in square brackets are placeholders you will fill in according to your own context. The outputs may not be exactly the same; because models work probabilistically, what matters is not the sentences themselves but the consistency of the structure and faithfulness to the information.</p>
+<h3>Example 1 — Classifying and Prioritizing Support Tickets</h3>
+<pre><code>Rol: Bir e-ticaret müşteri hizmetleri operasyon analistisin.
+Bağlam: Aşağıda bir müşteri destek biletinin metni var: [bilet metni].
+Görev: Bileti şu kategorilerden birine ata: kargo, iade, ödeme, ürün bilgisi, hesap erişimi.
+Ardından aciliyeti "düşük", "orta" veya "yüksek" olarak belirle ve tek cümlelik gerekçe yaz.
+Biçim: Yalnızca şu alanlardan oluşan bir JSON nesnesi döndür:
+{"kategori": "...", "aciliyet": "...", "gerekce": "..."}
+Kısıt: Gerekçe en fazla 20 kelime olsun. Bilette geçmeyen bilgi ekleme.
+Kategori net değilse "belirsiz" değerini kullan ve nedenini gerekçeye yaz.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>{"kategori": "kargo", "aciliyet": "yüksek", "gerekce": "Müşteri üç gündür teslim edilmeyen sipariş için iade talebi başlatacağını söylüyor."}</code></pre>
+<p>Why does this prompt work? First, the set of options is closed; the model cannot produce a new category out of its own head. Second, the output format is fixed by a schema, so the incoming response can be connected directly to a table or to automation. Third, it is stated in advance what to do if the category is unclear; this prevents the model from making a random choice in borderline cases. Its weak point is this: the urgency criterion is subjective. Unless "high" urgency is defined according to the company's business rules, similar tickets may receive different labels. Before using this prompt in production, you need to add the definition of urgency to the context, for example a rule such as "if the delivery delay exceeds two days, it is high."</p>
+<h3>Example 2 — Extracting Action Items from Meeting Notes</h3>
+<pre><code>Rol: Bir proje koordinatörüsün.
+Bağlam: Aşağıda bir ürün ekibi toplantısının ham notları var:
+[toplantı notu]
+Görev: Notlardan yalnızca açıkça kararlaştırılmış aksiyon maddelerini çıkar. Her madde için
+sorumlu kişiyi, son tarihi ve beklenen çıktıyı yaz. Sorumlu ya da tarih notta geçmiyorsa
+"belirtilmedi" yaz.
+Biçim: Markdown tablosu; sütunlar: Aksiyon, Sorumlu, Son tarih, Beklenen çıktı.
+Kısıt: Tartışılan ama karara bağlanmamış fikirleri aksiyon olarak yazma.
+Toplamda en fazla 8 satır olsun.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>| Aksiyon | Sorumlu | Son tarih | Beklenen çıktı |
+|---|---|---|---|
+| Ödeme sayfası hata kayıtlarının incelenmesi | Selin | 14 Mart | Kısa kök neden raporu |
+| Yeni iade politikasının hukuk onayına gönderilmesi | Kerem | belirtilmedi | Onay e-postası |
+| Mobil sürüm için kullanıcı testi planı | belirtilmedi | 21 Mart | Test senaryosu listesi |</code></pre>
+<p>Thanks to the rule "if there is no owner or date, write not specified," this prompt restrains the model's urge to fill in blanks by making things up. In addition, the constraint "do not write ideas that were discussed but not decided" prevents the most common problem of meeting notes, namely brainstorming ideas appearing as decisions. Its weak point is that it can miss responsibilities mentioned indirectly in the notes; for example, the sentence "someone needs to take this on" may not be a real decision, but the model may take it for an action item. That is why the output needs to be verified by the meeting owner.</p>
+<h3>Example 3 — Summarizing a Document and Faithfulness to Sources</h3>
+<pre><code>Rol: Bir iç denetim raporlama uzmanısın.
+Bağlam: Aşağıda [şirket adı] için hazırlanmış [dönem] iç denetim raporunun ilgili bölümü yer alıyor:
+[rapor metni]
+Görev: Yönetim kurulu için 120 kelimeyi geçmeyen bir özet yaz. Özette yalnızca raporda
+açıkça yazılan bulguları kullan; her bulgunun sonuna köşeli parantez içinde ilgili paragraf
+numarasını ekle.
+Biçim: Tek paragraf özet ve ardından "Öne çıkan riskler" başlığı altında en fazla üç madde.
+Kısıt: Raporda yer almayan yorum, tahmin ya da öneri ekleme. Bilgi yetersizse bunu açıkça yaz.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>Özet: [Dönem] denetiminde satın alma sürecinde onay eşiklerinin iki vakada aşıldığı [3], stok sayımı farklarının ise geçen döneme göre azaldığı [5] görülmüştür. Bulguların tamamı kapatılmamıştır [7].
+Öne çıkan riskler:
+- Onay eşiği ihlalleri nedeniyle yetkisiz harcama riski [3]
+- Açık düzeltici faaliyetlerin gecikmesi [7]
+- Tedarikçi sözleşmelerinde eksik imza bulunması [6]</code></pre>
+<p>The strength of this prompt is that it tries to tie every sentence to a source. Asking for paragraph numbers pushes the model to reconstruct the context in the document and makes fabricated sentences easier to notice; the auditor can go and verify each item. Its weak point is that the paragraph numbers can also be wrong; the model can match correct information with the wrong number. There is also the risk of not fitting into the context window if the report is very long. Therefore, this prompt is the first link of the verification layer, not the end of it.</p>
+<h3>Example 4 — Using the Same Prompt for Different Styles</h3>
+<pre><code>Rol: Bir kurumsal iletişim yazarısın.
+Bağlam: [Şirket adı], [tarih] tarihinde fiyat listesini ortalama yüzde 8 oranında güncelleyecek.
+Görev: Bu değişikliği açıklayan kısa bir bilgilendirme yaz. Aynı içeriği iki versiyon olarak ver:
+1) mevcut müşterilere e-posta, 2) sosyal medya duyurusu.
+Biçim: Her versiyon en fazla 100 kelime; başlık ve gövde ayrı olsun.
+Kısıt: Kesin yeni fiyatlar henüz açıklanmadı, bu yüzden sayı verme. Artışı savunmacı bir dille değil,
+açık ve saygılı bir tonla anlat. Hangi tarihten itibaren geçerli olduğunu belirt.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>E-posta başlığı: Fiyat listemizde güncelleme
+Değerli müşterimiz, [tarih] tarihinden itibaren ürün ve hizmet fiyatlarımız ortalama yüzde 8 oranında güncellenecektir. Bu düzenleme yalnızca artan işletme maliyetlerimizi yansıtmak için yapılmıştır. Yeni fiyat listemiz ilgili tarihte web sitemizde yayımlanacak; sorularınız için müşteri ekibimiz yanınızda.
+
+Sosyal medya: [tarih] itibarıyla fiyat listemiz güncellenecek. Ayrıntılar o gün web sitemizde.</code></pre>
+<p>This prompt teaches how to meet the expectations of two different channels at once. Setting a format limit by channel ensures that the model genuinely adapts the text rather than writing the same text twice. Its weak point concerns tone: adjectives such as "respectful" and "non-defensive" are subjective, so the output may not fit the company's corporate voice exactly. For work that requires a brand voice, you need to add an example previous announcement to this prompt as context. Also, despite the constraint not to give numbers, the model used the "8 percent" information because it found it in the context; you need to state explicitly that the constraint covers only the numbers belonging to the new price list.</p>
+<h3>Example 5 — Separating Idea Generation from Critique</h3>
+<pre><code>Rol: Bir ürün geliştirme ekibinde çalışan deneyimli bir kullanıcı araştırmacısısın.
+Bağlam: [Şirket adı]'nın sadakat programında son 6 ayda aktif kullanım yüzde 22 düştü.
+Kullanıcı görüşmelerinden üç bulgu var: [bulgu 1], [bulgu 2], [bulgu 3].
+Görev: Önce en az 6 farklı çözüm fikri üret. Ardından her fikri etki ve uygulama kolaylığı
+açısından yüksek-orta-düşük olarak puanla ve en güçlü iki fikri seçme gerekçenle birlikte yaz.
+Biçim: İki bölüm: "Fikirler" tablosu ve "Öneri" paragrafı.
+Kısıt: Fikirler yalnızca verilen üç bulguya dayansın; bütçe artışı gerektiren fikirleri ayrıca işaretle.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>Fikirler
+| No | Fikir | Etki | Kolaylık | Bütçe notu |
+|---|---|---|---|---|
+| 1 | Puanların kullanım tarihini hatırlatan kısa bildirim | Yüksek | Yüksek | Bütçe artışı gerektirmez |
+| 2 | İlk 3 ayda çift puan kampanyası | Orta | Yüksek | Kampanya maliyeti gerektirir |
+| 3 | Ödül kataloğunu 20 ürüne indirmek | Orta | Orta | Bütçe artışı gerektirmez |
+| 4 | Kullanılmayan puanların bağışa dönüştürülmesi | Orta | Düşük | Düşük entegrasyon maliyeti |
+| 5 | Aylık kullanıcı özeti e-postası | Yüksek | Orta | Düşük maliyet |
+| 6 | Segment bazlı ödül önerileri | Yüksek | Düşük | Analitik kaynak gerektirir |
+Öneri: 1 ve 5 numaralı fikirler, düşük maliyetle kullanıcıların puanlarını hatırlamasını sağladığı için ilk sıraya alınmalıdır.</code></pre>
+<p>This prompt asks for generation and evaluation in the same call; this is generally efficient but interweaves the quality of the two jobs. Most of the ideas are patterns that come to mind immediately; to make the output more original, you need to raise the temperature or add the constraint "write at least two ideas to be unusual yet feasible." The scoring columns make it easier to talk with the manager, but the scores are the model's subjective judgment; the team must evaluate using its own criteria. Its weak point is that the model writes labels such as "does not require a budget increase" with the same confidence; such labels are only guesses without cost data.</p>
+<h3>Example 6 — Clarifying an Ambiguous Request First</h3>
+<pre><code>Rol: Bir içerik stratejistisin.
+Bağlam: Kullanıcı şu isteği gönderdi: "[kullanıcının belirsiz isteği]". Kullanıcının hedefi,
+hedef kitlesi, istediği biçim ve teslim süresi hakkında bilgi verilmedi.
+Görev: Bu isteği doğru yerine getirmek için eksik olan en kritik bilgileri belirle. En fazla 4 soru hazırla.
+Biçim: Numaralı soru listesi; her sorunun altında kısa bir gerekçe cümlesi.
+Kısıt: Sorular kapalı uçlu ya da birkaç seçenekli olsun; kullanıcının kolayca yanıtlayabileceği
+düzeyde basit kalsın. İsteği kendin tahmin edip yanıtlamaya başlama.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>1. Bu içerik hangi kanalda yayımlanacak (blog, LinkedIn, e-posta bülteni)?
+   Gerekçe: Kanal, uzunluk ve ton beklentisini belirliyor.
+2. Hedef kitle kimlerden oluşuyor (mevcut müşteriler, yeni adaylar, teknik ekip)?
+   Gerekçe: Kitle, kullanılacak dili ve örnekleri değiştiriyor.
+3. Yazının ana mesajı tek cümlede ne olmalı?
+   Gerekçe: Mesaj net değilse metin odak kaybediyor.
+4. Teslim tarihi ve yaklaşık uzunluk beklentiniz nedir?
+   Gerekçe: Planlama ve kapsam belirlemek için gerekli.</code></pre>
+<p>This prompt acts as a brake against the habit of "let the AI guess without asking questions." Especially in ambiguous requests, four good questions are worth more than a thousand words written in the wrong direction. Its weak point is that the model may keep the questions too general because it does not know your context; moreover, some chat interfaces do not support the model asking questions to the user, or this needs to be turned into a two-turn flow. Still, this pattern is indispensable, especially in agent and workflow design.</p>
+</section>
+<section id="b1-konu-6">
+<h2>6. Hallucination, Knowledge Boundaries, and the Reliability Intuition</h2>
+<p>Hallucination is the language model producing information that is not found in the source or is inconsistent with reality in fluent and confident language. The reason for this is not that the model wants to "lie," but that it tries to produce a continuation that looks correct. When the model does not know about a subject, instead of leaving a gap it constructs the sentence that appears probabilistically most suitable. This sentence is often grammatically flawless, even convincing; and that is exactly where the problem begins. The most dangerous kind of hallucination is the kind that comes in a confident tone and looks like information that would be troublesome to verify.</p>
+<p>Hallucinations appear in different forms. Fabricating information involves describing an event, person, institution, or rule that never existed. Fabricating sources covers producing a report, article, court decision, or page number that looks real but does not exist. Fabricating numbers shows itself in statistics, calculations, and dates. The currency problem, meanwhile, is that the model speaks as if it were current even though it does not know developments after its knowledge cutoff date. Each of these types requires a different measure; their common point is that the model does not state its uncertainty explicitly.</p>
+<p>Among the measures that can be taken at the prompt level, the first is to allow the model to say what it does not know. Constraints such as "for information you are not sure about, write 'I am not sure'," "rely only on the document given," and "support every claim with a sentence from the document" serve this purpose. But these constraints also have limits: the model can still make a wrong match or present information not in the document as if it were from the document. That is why prompt engineering is the first step in reducing hallucination but is not sufficient on its own. For critical information, a quotation should be requested, the quotation should be checked against the source, and where possible tools such as information search, database querying, or document retrieval should be brought in.</p>
+<p>Another important point is that the model's expression of confidence is not an indicator of reliability. Expressions such as "absolutely" and "undoubtedly" increase the fluency of the text but are not related to accuracy. In fact, asking the model for a self-assessment such as "rate how confident you are in this answer from 1 to 5 and write the reasons that lower your score" sometimes helps catch errors; but this score is also a probabilistic estimate and cannot be a decision criterion on its own. Reliability is the product not of a single prompt but of a system in which the prompt, sources, verification, and human control are built together.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Legal Research That Fabricated Sources</p>
+<p>A fictional law firm, Deniz Hukuk, turns to a language model to speed up precedent research for a client file. At first glance the model gives three case citations with dates and docket numbers in an extremely convincing manner. The intern searches for one of the citations in the database and sees that no such decision exists; the dates of the other two are also inconsistent. The team notes this lesson that day: the model imitates the pattern of legal language perfectly but does not know whether a real decision exists. From then on, the firm makes the constraint "quote only from the source texts given to you, do not write citations that are not in the source list" mandatory in every prompt and does not remove official database checking from the process. This case does not constitute legal advice; but it is instructive in showing in which professions hallucination directly creates cost and reputational risk.</p>
+</div>
+<div class="callout callout-warn">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Thinking that instructions such as "think step by step and give the correct answer" will eliminate hallucination. Such expressions may improve multi-step reasoning, but they do not make the model know information it does not know. In fact, long reasoning chains can sometimes embellish an error more convincingly. The right measure is to add a source, a verification step, and when necessary human oversight alongside the prompt.</p>
+</div>
+</section>
+<section id="b1-konu-7">
+<h2>7. Limits of Prompt Engineering and Where to Start</h2>
+<p>Prompt engineering is a powerful tool, but it is not the answer to every problem. Some jobs are done much more reliably with a different solution rather than with prompt design. For example, having the total, average, or difference between two columns of a large table calculated should be given not to the model but to a calculation tool. To ask for the current order status in a company database, a query is run rather than generating text. In labeling jobs that must be repeated in exactly the same format one hundred percent of the time, classical rules and regular expressions give faster and more predictable results. The experienced practitioner first asks "should this job be done with a prompt, a tool, a rule, or a human?" and then writes the prompt.</p>
+<p>Another limit of prompt engineering is security and privacy. Every piece of information you send to the model is subject to the data processing terms of the provider you use. Before putting personal data such as customer names, identification numbers, salary information, or health data into a prompt, masking, anonymization, and authorization checks are required. Regulations such as Law No. 6698 on the Protection of Personal Data (KVKK) in Türkiye and the GDPR in the European Union determine for what purpose and with what security measures such data may be processed. This book is not legal advice; however, every practitioner needs to know the basic principle: everything you write to the model can end up in a system log, on the provider's servers, or with the wrong recipient. That is why data minimization is an inseparable part of prompt design.</p>
+<p>A few principles should also be kept in mind ethically. Content produced by the model should not be the sole basis for a decision, and human evaluation must be present especially in processes that affect people's rights, employment, credit, or health. The model's biases may come from its training data; the prompt writer is obliged to notice which groups are excluded from the language and which assumptions are accepted without question. Transparency also matters: hiding that a response sent to a customer was produced by artificial intelligence may seem to win trust in the short term, but it damages reputation in the long term. A good prompt produces not only good output but also an accountable process.</p>
+<p>So where does one begin? My suggestion is to start with a small but real job. Choose your work, identify a task you currently do by hand, and try to have the model do that task. Write the first prompt, run it several times, and note the results. Then change only one variable with each attempt: in one try add the format constraint, in the next enrich the context, in the next change the temperature. That way you see what each change does. This simple experiment loop teaches much faster than copying prompts at random and lays the foundation for the evaluation and version management habits you will see in later chapters.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip — Keep a Prompt Log</p>
+<p>For every important prompt, keep the date, model name, temperature setting, the full text of the prompt used, and a typical output example in a single file. Write short observations in your notes such as "I added this constraint and the error rate dropped" or "this example broke the output." After a few weeks this log turns into a personal guide showing which pattern really works in your job. In addition, when you share your prompts, this record makes it easier for your team to reproduce the same results.</p>
+</div>
+<h3>Step-by-Step Checklist for the First Prompt</h3>
+<ol>
+<li><strong>Define the task in one sentence:</strong> Exactly what action do you want from the model? Write the verb clearly.</li>
+<li><strong>Define the input and its boundary:</strong> What will the model look at, which document or data will it use, and what will it not look at?</li>
+<li><strong>Bind the format by contract:</strong> Write the length, structure, language, columns, and possible values in advance.</li>
+<li><strong>Define the unknown case:</strong> If information is missing, what will the model write, and how will it understand when to stop?</li>
+<li><strong>Run the first attempt and measure:</strong> Produce the output several times, not just once, and check whether it meets your criteria.</li>
+<li><strong>Improve with one variable at a time:</strong> Change one part each round and note its effect; that way you learn what works.</li>
+<li><strong>Add verification:</strong> Request sources for critical information, check the quotation, and put human approval in place.</li>
+</ol>
+<p>Let us briefly summarize what you should have at the end of this chapter. You now know that a language model splits text into tokens and generates a response from a probability distribution, how the context window and the knowledge cutoff date constrain design, and how temperature changes output diversity. You have become acquainted with the five components of prompt anatomy and seen how to combine them in the first complete prompt examples. You have discussed the causes of hallucination and the limits of prompt-level measures. In the next chapter we will build on this foundation and examine the four main components of a prompt, namely role, context, task, and format, in more detail and comparatively; by placing weak and strong examples side by side for each component, you will learn to improve your own prompts systematically.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. How would you explain the difference between a language model "having knowledge" and "reading a document"? How does this difference affect prompt design?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The model's knowledge is the patterns in training texts compressed into its weights; the model does not open a file and read it line by line. Therefore, for current or company-specific information, instead of trusting the model's own knowledge you need to add the document to the prompt as context and base the output only on that document. The constraint not to go beyond the source and requesting quotations are the basic ways to manage this difference.</p>
+</details></div></div>
+<div class="soru"><p>2. Why does lowering the temperature setting to 0.0 not always guarantee the accuracy of a prompt?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Low temperature only causes the selection to concentrate on the most probable tokens; it does not change the model's knowledge boundary, missing context, or wrong pattern. If the model assigns high probability to wrong information, even at low temperature it repeats that information persistently. For accuracy you need to add sources, check the output against a schema, and, when necessary, tool or human control.</p>
+</details></div></div>
+<div class="soru"><p>3. List the five components of prompt anatomy and justify which of them can be skipped in a task as simple as "write a short rejection response."</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The components are role, context, task, format, and constraint. In a simple rejection response, stating the task and a short format may often be enough; role and detailed context may be unnecessary. However, if corporate tone, legal limits, or a particular customer relationship are involved, constraint and context should not be skipped, because they determine the appropriateness of the output.</p>
+</details></div></div>
+<div class="soru"><p>4. Although the context window is large, why is it more reliable to place critical instructions at the beginning or end of a long input?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Information that sits in the middle of long contexts can be overlooked by the model; in the literature this is called the lost-in-the-middle tendency. The model tends to give more weight to the content seen last. Therefore, in long inputs such as documents, putting the instruction at the very end and framing information such as the system role at the very beginning increases the likelihood that the model focuses on the important information.</p>
+</details></div></div>
+<div class="soru"><p>5. Despite the constraint "rely only on the document given and write 'I am not sure' where you do not know," why can the model still make mistakes? How do you strengthen the process in this case?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Even though the model tries to follow the instruction, it generates probabilistically; it can mismap the information in the document, cite a quotation with the wrong paragraph, or fill a gap with its own knowledge. Therefore, alongside the prompt constraint you need to add a verification layer: a quotation is requested for every claim, the quotation is checked against the source, critical numbers are calculated with a tool or verified from an official source, and human approval is brought in.</p>
+</details></div></div>
+<div class="soru"><p>6. An e-commerce team wants to have 400 support tickets a day summarized. Under which five headings would you improve the prompt, and write an example constraint for each?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> For role, use "act like a customer service operations analyst"; for context, add the ticket text and the category list; for task, "extract the customer request, the problem, and the expected resolution"; for format, "three bullet points, at most 50 words"; for constraint, expressions such as "do not write personal data such as customer name, phone, and address; do not add information that is not in the ticket." In this way the pattern, length, and data security of the summaries become consistent.</p>
+</details></div></div>
+<div class="soru"><p>7. Name three types of hallucination and write one measure for each.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> For fabricated information, the constraint "use only the source given, if it is not in the source write I don't know"; for fabricated sources, the constraint "do not write citations or links that are not in your source list, add a verbatim quotation from the document to every claim"; for fabricated numbers, the measure of having calculations done by a tool rather than the model and verifying the result against the table. For the currency problem, a search tool or current documents are used in work that requires current information.</p>
+</details></div></div>
+<div class="soru"><p>8. If the outputs differ markedly from one another when you run the same prompt three times, what does this show and what diagnostic order would you follow?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> This situation shows either that the prompt is ambiguous or that the temperature remains high for the task. The diagnostic order is as follows: first lower the temperature to a range appropriate to the task type; then write the format and length constraints explicitly; then check whether the context and the category list are complete. If the outputs still diverge, replace the subjective expressions in the prompt (such as short, respectful, sufficient) with measurable criteria.<br/></p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="icindekiler.html"><span>← Back</span><strong>Contents</strong></a>
+<a class="orta-link" href="icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="bolumler/bolum_02.html" style="text-align:right"><span>Next chapter →</span><strong>Chapter 2</strong></a>
+</nav>
+</section>
+<section class="onizleme-bolum" id="onizleme-bolum-2">
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h2>Prompt Fundamentals: Role, Context, Task, and Format</h2>
+<p class="bolum-baslik__ozet">Develop a working method for systematically building and improving your own prompts by comparing the four main components of a prompt through weak and strong examples.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>You will demonstrate with examples how role definition changes the model's perspective, priorities, and language,</li>
+<li>You will strip context of unnecessary detail and limit it to only the information that serves the task,</li>
+<li>You will define the task with a single clear action verb and put out-of-scope items in writing,</li>
+<li>You will bind the output format by contract with length, structure, and a sample template,</li>
+<li>You will notice conflicts between constraints and define an order of precedence,</li>
+<li>You will adapt complete prompts that combine the four components to your own business scenario.</li>
+</ul>
+</div>
+<section id="b2-konu-1">
+<h2>1. A Prompt Is a Contract: Basic Principles</h2>
+<p>Thinking of a prompt as a contract is the key to understanding this entire chapter. In a contract, it is stated clearly what the parties will do, what they will deliver, and where the boundaries end. The same is true in the relationship you establish with a language model: you write the task, the material, the format, and the boundaries; the model produces an output based on this text. If one of the parties, namely you, leaves the contract ambiguous, the model fills the gaps with its own assumptions. These assumptions sometimes serve you and sometimes mislead you. A large part of prompt engineering is about filling these gaps as consciously as possible.<a class="footnote-ref" href="dipnotlar.html#dn-02" id="ref-dn-02">[02]</a></p>
+<p>The contract analogy also explains why a good prompt does not have to be short. There is no rule that "a short prompt is better"; unnecessary words are bad, while necessary explanation is valuable. However short a job posting is, if it does not state what the candidate will do, which competencies are sought, and the working conditions, it is a bad posting. Likewise, a prompt should be judged not by its brevity but by its clarity and completeness. Of course, writing every detail is not right either; information the model does not need fills the context window, increases cost, and distracts. A good prompt is one that contains exactly what is necessary for the task.</p>
+<p>In this chapter we will address the four main components of a prompt: role, context, task, and format. We introduced constraints in the previous chapter and will cover them under a separate heading, because constraints act like an umbrella over the other four components and often conflict with them. For each component we will first see what it is for, then its weak and strong uses, and finally how they are combined in real business scenarios. At the end of the chapter you will have not only concepts but a concrete checklist and an improvement loop you can use to audit your own prompts.</p>
+<p>One warning before we begin: the rules in this chapter are not a recipe but a thinking framework. Some models are very sensitive to role definition while others respond more to examples in the context; some work better with short instructions while others benefit from detailed structuring. That is why you need to test every rule on your own model and in your own task. The approach we will follow throughout the book is this: first understand the principle, then verify it in your own context with a small experiment, then note the prompt in your log.</p>
+</section>
+<section id="b2-konu-2">
+<h2>2. Role: Defining the Model's Identity and Expertise</h2>
+<p>Role definition is the component that tells the model through which glasses to look. When you say "act like a financial analyst," the model does not merely start using finance words; it also changes what it cares about, which details it highlights, and at what language level it speaks. It is like the difference between telling a lawyer "explain the risks in this contract" and telling an entrepreneur the same thing: one highlights the clauses and litigation risks, the other the commercial consequences and cost. Role is a filter that directs the model's attention.</p>
+<p>The most common mistake in role definitions is stating the profession without specifying the level of expertise and the context. "Act like a doctor" is a very broad role definition; "speak like a family physician, in clear language, explaining medical terms to the patient" is far more directive. Adding for whom, for what purpose, and at what level of communication the role speaks markedly changes the tone and depth of the output. For example, when you say "summarize a technical report like a senior software architect, explaining the team's technical debt to executives," the model both preserves the engineering detail and uses a language that addresses the decision-maker.</p>
+<p>The second function of role definition is to help draw the boundaries of responsibility for the output. Asking the model to act like a lawyer or a doctor does not mean putting it in the place of a real expert. A role expression is a tool of style and perspective; the model has no certificate of expertise or professional liability insurance. Therefore, especially in fields such as health, law, and finance, adding a constraint to the role such as "this output does not replace an expert opinion and is a draft for decision-making" is right both ethically and practically. However strong the role, the model's knowledge limits and hallucination risk do not disappear.</p>
+<p>Is role definition necessary in every task? No. In a simple translation, grammar correction, or format conversion, adding a role is usually unnecessary. Role is most useful when the output needs to be interpreted from a particular expertise perspective, that is, in jobs where how the output is framed matters more than its content. For example, analyzing the same customer review as "a marketing manager" versus as "a product quality engineer" yields completely different findings. The same data, different glasses. Role does not give you a single correct perspective; it lets you choose which perspective you need.</p>
+<p>Another point to watch in role definitions is overly exaggerated or conflicting roles. Expressions such as "be the smartest, most creative expert who knows everything" do not meaningfully change the model's behavior, because they do not define a particular perspective, criterion, or style. Likewise, saying "write both like a tedious auditor and like a crazy advertiser" leaves the model in a dilemma. Instead, defining the role with a single main perspective suited to the task and, if necessary, requesting a second perspective in a separate step gives more consistent results. For example, you can first have the risks extracted as an "auditor" and then ask how to explain those risks to the customer as a "communicator."</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip — Write the Role in Three Parts</p>
+<p>An effective role definition usually consists of three parts: expertise ("a senior supply chain analyst"), domain of experience ("inventory planning in the retail sector"), and mode of communication ("in the language of weekly presentations to executives"). Writing these three parts is far more directive than giving the role a superficial job title, because it tells the model not only who it is but also to whom and how it speaks.</p>
+</div>
+</section>
+<section id="b2-konu-3">
+<h2>3. Context: Choosing and Limiting What Needs to Be Known</h2>
+<p>Context is the material and situational information on which the model will rely while performing the task. It may be a document, a table, a customer profile, a business rule, a summary of previous steps, or just a short explanation. The quality of the context directly determines the quality of the output, because the model relies on whatever is given in the prompt and tries to fill in what is not given with its own probabilistic knowledge. When it becomes hard to distinguish fabricated information from correct information, most of the problem is usually in missing or unclear context.</p>
+<p>When choosing context, you need to strike a balance between two extremes. At one extreme is "asking a general question without giving anything": the model gives a generic response that is useless for your work. At the other extreme is "dumping everything into one box and sending it": the context window fills up, cost rises, and the chance that the model overlooks a critical detail increases. Good context contains what is directly relevant to the task; it either leaves out what is irrelevant or explicitly labels it "this section is background information, do not include it in the decision." This labeling habit is especially valuable when working with long documents.</p>
+<p>One of the most effective ways to organize context is to divide it into sections. For example, when having a customer email answered, using headings such as "Customer information," "Order history," "Company return policy," and "Requests for the response" makes it easier for the model to understand which information to use for which purpose. This structure is also an auditing tool for you: when the response turns out wrong, you can examine piece by piece which part of the context is missing or incorrect. In complex work, giving context under clear headings almost always gives better results than giving the same information as a flat paragraph.</p>
+<p>Context also has a time dimension. Events after the model's knowledge cutoff date, current prices, regulatory changes, and in-house decisions are not known to the model unless they are added to the prompt. If you use expressions such as "current" or "latest" in a prompt, you need to state as of what date you mean current and what dated document you have. For example, an expression such as "under the [policy name] in force in January 2026" clarifies which document the model will rely on independently of its knowledge cutoff date. Not specifying a date paves the way for the model to present an old rule as if it were new.</p>
+<p>Another trap when writing context is not saying how the model will use this information. Adding a long document and saying "write accordingly" leaves unclear which parts of the document the model will give weight to. Guidance such as "use only the provisions in sections 3 and 4," "do not round the amounts in the table," or "extract the customer's complaint only from the last two paragraphs" clarifies which part of the context is included in the task. Giving context is not enough; you also need to say how to use it.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Why Didn't the Job Posting Work?</p>
+<p>Zeytin Yazılım, a fictional software company, is looking for an experienced data analyst. The HR specialist says to the model "write a data analyst job posting" and gets a generic posting that could suit any company. Two weeks after the posting is published, it turns out that most applications come from new graduates or from completely different fields. The specialist rewrites the prompt: they define the role as "an HR specialist experienced in technical hiring"; add the team structure, the tools used, the hybrid working arrangement, the salary range, and why the position was opened to the context; define the task as writing the posting text and separating required from non-required qualifications; and limit the format to the sections title, duties, required qualifications, and working conditions. The new posting is both clearer and reflects the company's real need. The difference appears not in the model's ability but in the context and the framing.</p>
+</div>
+<div class="table-sarmal">
+<table>
+<caption>Table — Context Types and How to Use Them in a Prompt</caption>
+<thead>
+<tr><th>Context type</th><th>What does it contain?</th><th>How is it given in the prompt?</th><th>Point to watch</th></tr>
+</thead>
+<tbody>
+<tr><td>Document context</td><td>Contract, report, article, minutes</td><td>A titled excerpt or the full text</td><td>Specify which section will be used</td></tr>
+<tr><td>Data context</td><td>Table, list, measurement results</td><td>A pasted table or list of rows</td><td>State the units and the date</td></tr>
+<tr><td>Situational context</td><td>Customer profile, previous decisions, constraints</td><td>A short bullet list</td><td>Mask unnecessary personal data</td></tr>
+<tr><td>Rule context</td><td>Company policy, legal framework, business rules</td><td>A bullet-point summary</td><td>State the date of currency of the rule</td></tr>
+<tr><td>Example context</td><td>Good outputs written previously</td><td>One or several examples</td><td>Explain the style and format of the examples</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="b2-konu-4">
+<h2>4. Task: Action Verb, Scope, and Out of Scope</h2>
+<p>The task is the heart of the prompt: it is exactly what you want the model to do. A good task definition begins with a single clear action verb and states the object, scope, and boundary of that verb. Verbs such as "summarize," "classify," "compare," "list," "correct," "convert," and "select" clarify what the model will do. Broad verbs such as "handle," "look at," "evaluate," and "prepare," on the other hand, cover several jobs at once and leave unclear which one the model will prioritize. The first step in clarifying the task is to replace these fuzzy verbs with concrete actions.</p>
+<p>The second part of a task definition is scope: which material, which time range, which topic heading, which level of detail. When you say "analyze the customer reviews," will the model examine all reviews or the last 30 days, group them by which headings, and stop at what level of detail? When the answers to these questions are not written into the task definition, the model makes its own choice. It is often possible to define scope in a single sentence: "Examine only the 20 reviews rated two stars and below in the last 30 days, and only in terms of shipping and product quality." This sentence tells the model in one go what to look at, what not to look at, and at what level of detail to stop.</p>
+<p>Writing what is out of scope is as important as writing the scope. Telling the model what it must not do reins in its tendency to expand the task, especially when it tries to be helpful in good faith. Adding out-of-scope statements such as "do not write price suggestions," "do not add legal interpretation," "do not give advice, only list the findings," or "do not guess data that is not in the table" to the end of the prompt keeps the output within the requested area. Although these constraints may look restrictive at first glance, they actually make the model's job easier, because a model that knows what it will not do focuses more on what it will do.</p>
+<p>A common mistake in task definition is asking for several jobs in a single sentence. A task such as "summarize this report, point out the gaps, make suggestions, and write an email to the manager" causes the model to try to do four separate jobs at once; as a result each remains superficial or one suppresses another. Splitting such multi-part tasks into separate steps, or at least numbering what each step is and defining a separate format for each step, gives better results. Stepwise prompts will be the main topic of later chapters; the principle to keep in mind here is this: the more parts a task is divided into, the more clearly the scope of each part must be written.</p>
+</section>
+<section id="b2-konu-5">
+<h2>5. Format: The Output Contract</h2>
+<p>Format is the component that determines how the content produced by the model will look: length, structure, language, tone, columns, headings, labels. Most users focus on the content of the prompt and think about format afterwards; yet format is the most practical component in determining the usability of the output. When an executive summary is requested as a three-item list rather than a 300-word letter, the decision-maker can read it much faster. Similarly, requesting JSON in a data extraction task lets you feed the output directly into another piece of software. Format is the mold that makes content usable.</p>
+<p>The most reliable way to bind the format by contract is to give a sample template. Saying "respond in the following layout" and showing the skeleton does not leave unclear what goes where. For example, giving the template "Decisions: [bullet points] / Open questions: [bullet points] / Actions: [owner – date – task]" for a meeting summary makes the model produce exactly the structure you want instead of a free-form summary. Giving a template also indirectly determines length and level of detail; stating how many items to write under each heading tightens the format even further.</p>
+<p>Giving a number when specifying length works much better than subjective adjectives such as "short" or "brief." When you say "write a short summary," the model cannot know what is short for you; when you say "at most 120 words" or "at most 5 items," you have set a measurable limit. Similarly, instead of "in a professional language," more concrete tone definitions should be preferred, such as "in a formal but not warm language, addressing the reader as 'you,' with clear sentences." Numerical limits also make evaluation easier: you can check with a tool whether the output exceeds 120 words, whereas the question "is it short" remains subjective to measure.</p>
+<p>The nature of the task should also be considered when choosing a format. A numbered list suits a sequential process, a table suits a comparison, headed sections suit a hierarchical structure, and JSON or a similar markup language suits output to be read by a machine. However, forcing every format onto every job is not right either; for example, squeezing a creative text into a rigid table spoils the content. Format should support the natural structure of the content, not obstruct it. If a prompt has several output pieces, defining a separate format for each piece, for example "summary as a paragraph, risks as a bullet list, decisions as a table," gives clearer results than a single general format statement.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Weak and Strong Expressions in Format Definitions</caption>
+<thead>
+<tr><th>Format element</th><th>Weak expression</th><th>Strong expression</th><th>Why is it better?</th></tr>
+</thead>
+<tbody>
+<tr><td>Length</td><td>"Write briefly"</td><td>"At most 120 words"</td><td>Measurable and auditable</td></tr>
+<tr><td>Structure</td><td>"Explain it in an orderly way"</td><td>"Three headings: Findings, Risks, Recommendations"</td><td>The expected output skeleton is clear</td></tr>
+<tr><td>Tone</td><td>"Be professional"</td><td>"Polite but direct; address as 'you'; not exaggerated"</td><td>Behavior definition instead of subjective adjectives</td></tr>
+<tr><td>Language</td><td>"Write clearly"</td><td>"Turkish; for technical terms, the English in parentheses at first use"</td><td>Ensures terminology consistency</td></tr>
+<tr><td>Machine readability</td><td>"Give the data properly"</td><td>"Valid JSON only; keys: category, urgency, justification"</td><td>Directly processable</td></tr>
+<tr><td>Example requirement</td><td>"Give examples if necessary"</td><td>"Add a full-sentence quotation for each heading"</td><td>Ensures traceability of evidence</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="b2-konu-6">
+<h2>6. Constraints, Priorities, and Conflict Management</h2>
+<p>Constraints are the limits and prohibitions the model must observe while producing output. Some constraints are hard, and when violated the output is unacceptable: "write nothing other than JSON," "do not use customer names," "do not add information not in the document." Some constraints are soft and express preferences: "use a formal tone if possible," "try to keep it short." Thinking of hard constraints as part of the format contract or the verification step and giving soft constraints to the model as preference hints gives healthier results. Listing them all at the same level and with the same emphasis leaves unclear which one the model will prioritize.</p>
+<p>What happens when constraints conflict? If "write briefly" and "preserve all details" are requested at the same time, the model usually sacrifices one; which one it sacrifices is unpredictable. There is a similar tension between "be creative" and "stick strictly to the document." You need to notice such conflicts while writing the prompt and define an order of precedence. An explanation such as "not exceeding the length limit is more important than anything; therefore drop some of the details" or "faithfulness to the source is more important than anything; use creativity only in the title" makes the model resolve the conflict in the direction you want.</p>
+<p>Supporting negative constraints with positive expressions is also effective. Instead of saying "don't make things up," saying "if you don't know, write 'not in the document'"; instead of "don't joke," saying "write only in a serious and plain tone"; instead of "don't make it too long," saying "write each item in at most one sentence" describes what the model should do, not what it should not do. It should be remembered that the model sometimes partially overlooks negative instructions, especially in long prompts, and still produces the content next to the "don't" verb. Giving a positive counterpart is a more reliable way to steer behavior.</p>
+<p>The number of constraints also matters. Squeezing fifteen different rules into a single prompt distracts the model and blurs which rule is how important. It helps to divide constraints into two groups: indispensable ones and those that remain at the level of preference. Repeating indispensable constraints at the end of the prompt in clear, short sentences, and writing preference-level expressions in a softer language, for example saying "if possible" or "preferably," makes it easier for the model to distinguish priorities. This distinction markedly improves quality in long production prompts.</p>
+<div class="callout callout-warn">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake — Ignoring a Constraint Conflict</p>
+<p>"Write me a comprehensive but short report; cover all the data, all the risks, and all the recommendations on one page." In this prompt "comprehensive" and "one page" contradict each other. The model either exceeds the page limit or shortens important sections; which it chooses changes with every attempt. The right approach is to state the priority explicitly and make the constraint measurable: "The one-page limit is fixed; the order of priority is risks, recommendations, data. If there is no room left, summarize the data in one sentence."</p>
+</div>
+</section>
+<section id="b2-konu-7">
+<h2>7. Complete Prompts: Combining the Four Components</h2>
+<p>Now let us bring the four components together in real business scenarios. The following six examples are complete prompts, each giving weight to a different component. After each prompt you will find a representative output and an analysis of why the prompt works and where it falls short. You can copy the examples and adapt them to your own context; bracketed fields are placeholders for you to fill in.</p>
+<h3>Example 1 — The Effect of Role: Cash Flow Warning</h3>
+<pre><code>Rol: Perakende sektöründe çalışan kıdemli bir KOBİ finans danışmanısın. Karmaşık mali tabloları
+işletme sahibine sade bir dille açıklarsın.
+Bağlam: Aşağıda [şirket adı]'nın son üç aylık nakit akışı özeti ve [ay] ayı için öngörülen tahsilatlar yer alıyor:
+[tablo]
+Görev: Önümüzdeki 90 gün içinde nakit sıkışıklığı riski yaratan üç durumu belirle ve her biri için
+önerilen tek bir aksiyonu yaz.
+Biçim: "Riskler" başlığı altında numaralı liste; her madde şu sırayla olsun: durum, kanıt, öneri.
+Kısıt: Yalnızca tablodaki sayıları kullan; tahmin ettiğin sayıları açıkça "tahmin" diye işaretle.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>Riskler
+1. Durum: En büyük müşteriden gelen tahsilatın gecikme olasılığı. Kanıt: Aynı müşteriden gelen son iki ödeme ortalama 18 gün gecikmiş. Öneri: Bu müşteriyle ödeme planını [tarih] öncesinde yazılı hâle getirin.
+2. Durum: Tedarikçi ödemelerinin tahsilatlardan önce düşmesi. Kanıt: [ay] ayında ödenecek tutar 240 bin lira, beklenen tahsilat 190 bin lira. Öneri: 50 bin liralık açık için vade uzatımı talep edin.
+3. Durum: Tahmin: Yaz sezonu öncesi stok alımının nakit çıkışını öne çekmesi. Öneri: Stok alımını iki taksite bölün.</code></pre>
+<p>In this prompt, the role determines the language and priority of the output; the context binds the model only to the table given; the format makes each item mechanically readable in the order "situation, evidence, recommendation." The constraint, by requiring estimates to be marked, makes the model's own assumptions visible. Its weak point is that the way the model interprets the numbers in the table may not align with the business's accounting policy; moreover, although the difference between 240 thousand lira and 190 thousand lira in the table is calculated correctly, the model performing such arithmetic without an auxiliary tool carries a risk of error. In such numerical operations, it is more reliable to have the calculation done by a tool and ask the model only for interpretation.</p>
+<h3>Example 2 — The Effect of Context: Responding to a Customer Complaint</h3>
+<pre><code>Rol: Bir online mağazanın müşteri ilişkileri uzmanısın.
+Bağlam:
+- Müşteri mesajı: [müşteri mesajı]
+- Sipariş bilgisi: [sipariş numarası, tarih, ürün adı, kargo durumu]
+- İade politikası: [ilgili maddeler]
+- Telafi yetkiniz: Kargo ücreti iadesi ve 100 lira mağaza kredisi.
+Görev: Müşteriye gönderilecek yanıtı yaz. Yanıtta sorunu kabul et, siparişin mevcut durumunu
+açıkla, politika kapsamında sunabileceğin çözümü belirt ve sonraki adımı tek cümleyle söyle.
+Biçim: E-posta gövdesi; en fazla 140 kelime; selam, gövde ve kapanış ayrı paragraflar.
+Kısıt: Sipariş bilgisinde olmayan bir teslim tarihi verme. Yetkiniz dışında söz verme.
+Müşteriyi suçlayan bir dil kullanma.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>Merhaba [müşteri adı],
+Siparişinizin gecikmesinden dolayı üzgünüz. Kayıtlarımıza göre [ürün adı] siparişiniz [tarih] tarihinde kargoya verilmiş ve şu anda [kargo durumu] durumundadır.
+İade politika uyarınca kargo ücretinizi iade edebiliyoruz; ayrıca memnuniyetiniz için hesabınıza 100 lira mağaza kredisi tanımlayabiliriz. Dilerseniz kargo sürecini sizin adınıza takip edip durum değiştiğinde size bilgi verebiliriz.
+Bu çözümlerden hangisini tercih edersiniz? Kısa bir yanıtınızla süreci hemen başlatalım.
+Saygılarımızla,
+[satır adı] Müşteri İlişkileri Ekibi</code></pre>
+<p>In this prompt, the context gives four separate pieces of information in labeled form, clarifying which information the model will take from where. A positive constraint such as "do not use language that blames the customer" preserves the tone of the response; the rule "do not promise anything beyond your authority" prevents the model from being generous and making a commitment that binds the company. Its weak point may arise in interpreting policy items; if the model sees a conflict between two items, it may not know which to take as the basis. In addition, if the customer message contains anger or a threat, additional guidance on how to adjust the tone may be needed.</p>
+<h3>Example 3 — The Effect of Task: Dividing the Marketing Plan into Sub-tasks</h3>
+<pre><code>Rol: Dijital pazarlama alanında çalışan bir kampanya stratejistisin.
+Bağlam: [Şirket adı], [ürün adı] adlı yeni bir ürünü [tarih] tarihinde piyasaya sürecek.
+Bütçe [tutar], hedef kitle [kitle tanımı], mevcut kanallar [kanal listesi].
+Görev: Yalnızca aşağıdaki üç adımı sırayla yap:
+1) Hedef kitleyi iki alt segmente ayır ve her segmentin temel ihtiyacını tek cümleyle yaz.
+2) Her segment için lansman öncesi dönemde (ilk 3 hafta) kullanılacak iki mesaj önerisi üret.
+3) Bu mesajları mevcut kanallara dağıtan en fazla 5 maddelik bir takvim öner.
+Biçim: Her adım için ayrı "##" başlığı ve altında maddeler.
+Kısıt: Bütçe kalemlerine rakam yazma, bütçe dışı kanal önerme, satış garantisi içeren ifade kullanma.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>## 1. Segmentler
+- Fiyat duyarlı ilk kez deneyenler: Uygun maliyetle güvenilir bir başlangıç arıyorlar.
+- Deneyimli kullanıcılar: Mevcut çözümlerinden daha hızlı ve pratik bir alternatif arıyorlar.
+## 2. Mesaj önerileri
+- İlk kez deneyenler için: "İlk adımınız için sade ve güvenilir."
+- İlk kez deneyenler için: "Bütçenizi zorlamadan deneyin."
+- Deneyimliler için: "İşinizi hızlandıran pratik çözüm."
+- Deneyimliler için: "Alıştığınız akışı bozmadan geçiş yapın."
+## 3. Takvim
+- 1. hafta: [kanal A] duyuru içeriği ve [kanal B] tanıtım gönderisi
+- 2. hafta: [kanal C] kısa video ve [kanal A] müşteri hikâyesi
+- 3. hafta: [kanal B] hatırlatma ve lansman günü canlı yayın duyurusu</code></pre>
+<p>In this example the task is divided into three numbered steps; this both prevents the model from losing focus and clarifies where each output is to be found. The context sets the budget and channel limits, preventing the model from proposing channels that do not exist. Its weak point is that the message suggestions in the second step cannot go beyond general patterns; original and memorable slogans usually require a separate brainstorming step, a higher temperature, and several rounds of elimination. The rule in the constraint "do not write numbers for budget items" is well placed because it prevents the model from making up a distribution without knowing the scale.</p>
+<h3>Example 4 — The Effect of Format: Turning Interview Notes into a CRM Record</h3>
+<pre><code>Rol: Bir B2B satış ekibinde müşteri başarısı uzmanısın.
+Bağlam: Aşağıda [müşteri adı] ile yapılan keşif görüşmesinin dağınık notları var:
+[görüşme notları]
+Görev: Bu notları CRM sistemine girilecek tek bir kayda dönüştür. Kayıtta şu alanlar olsun:
+ihtiyaç özeti, mevcut çözüm, bütçe sinyali, karar verici, sonraki adım ve risk.
+Biçim: İki sütunlu bir tablo; sol sütun alan adı, sağ sütun en fazla 25 kelimelik değer.
+Kısıt: Notta geçmeyen bilgiyi tahmin etme; eksik alanlara "görüşmede netleşmedi" yaz.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>| Alan | Değer |
+|---|---|
+| İhtiyaç özeti | Raporlama süreçlerinin manuel yürümesi nedeniyle aylık kapanışın gecikmesi |
+| Mevcut çözüm | Elektronik tablolar ve tek bir analistin hazırladığı düzenli raporlar |
+| Bütçe sinyali | Görüşmede netleşmedi; mevcut araç lisansının yıl sonunda bittiği belirtildi |
+| Karar verici | Finans direktörü; teknik değerlendirmeyi veri ekibi yapacak |
+| Sonraki adım | İki hafta içinde teknik demo ve güvenlik sorularına yazılı yanıt |
+| Risk | Mevcut lisansın yenilenmesi hâlinde geçişin ertelenmesi</code></pre>
+<p>In this prompt, the format makes the output usable as a data record by defining field names and a word limit in advance. The rule "for missing fields write 'not clarified in the interview'" suppresses the model's tendency to fill gaps and makes visible which information the sales team needs to follow up on. Its weak point is that as the notes become more disorganized, the model may mismap the fields; for example, it may write a sentence about the budget in the needs field. Having the sales team check this template by hand in the first few records is useful for calibration.</p>
+<h3>Example 5 — Managing a Constraint Conflict: One-Page Risk Summary</h3>
+<pre><code>Rol: Bir iç denetim müdürüsün.
+Bağlam: Aşağıda [dönem] denetim raporunun bulgular bölümü yer alıyor: [rapor metni]
+Görev: Yönetim kurulu için tek sayfalık bir risk özeti hazırla.
+Biçim: Üstte 3 maddelik "En kritik riskler" listesi, altında 4 satırlık "Bulgu – Etki – Öncelik" tablosu.
+Kısıt:
+1) Uzunluk sınırı her şeyden önemli: toplam en fazla 280 kelime.
+2) Yer yetmezse önce düşük öncelikli bulguları tek cümleyle özetle, en kritik üç riski asla kısaltma.
+3) Rakamları raporda geçtiği gibi kullan, yuvarlama.
+4) Yorum ve tavsiye ekleme; yalnızca raporda yazılanları aktar.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>En kritik riskler
+1. Satın alma onay eşiklerinin iki vakada aşılmış olması (tutar: 1 milyon 240 bin lira).
+2. Tedarikçi sözleşmelerinin ikisinde imza eksikliği.
+3. Açık düzeltici faaliyetlerin ortalama 47 gündür kapatılmamış olması.
+| Bulgu | Etki | Öncelik |
+|---|---|---|
+| Onay eşiği ihlali | Yetkisiz harcama riski | Yüksek |
+| Eksik sözleşme imzası | Hukuki uyuşmazlık riski | Yüksek |
+| Geciken düzeltici faaliyetler | Tekrarlayan bulgu riski | Orta |
+| Stok sayımı farkları | Kayıt doğruluğu | Düşük |</code></pre>
+<p>The instructive aspect of this prompt is that it explicitly manages the conflict between constraints. The tension between "one page" and "all findings" is resolved by the order of precedence in the second rule: when space is insufficient, low-priority findings are shortened first, and the three most critical risks are never sacrificed. Thus the model knows which information to protect first. Its weak point is that the model cannot always keep to the word limit literally; therefore the 280-word limit needs to be checked with a verification step. Also, despite the rule "do not add commentary and advice," it is natural for it to produce effects containing the word "risk" in the table, because these are written in the report; the rule prohibits adding commentary, not summarizing findings.</p>
+<h3>Example 6 — All Four Components: Compliance Check Against a Tender Specification</h3>
+<pre><code>Rol: Bir kamu ihale ve teklif hazırlama uzmanısın.
+Bağlam: Aşağıda [kurum adı]'nın [ihale adı] şartnamesinin ilgili maddeleri ve [şirket adı]'nın
+henüz taslak hâlindeki teklifinde yer alan teknik özellikler listesi bulunuyor:
+[şartname maddeleri]
+[teklif teknik özellikleri]
+Görev: Teklifin şartnamedeki zorunlu her maddeyi karşılayıp karşılamadığını madde madde kontrol et.
+Her madde için "karşılıyor", "karşılamıyor" ya da "belirsiz" sonucundan birini ver ve teklifteki
+ilgili satırı alıntıla.
+Biçim: Dört sütunlu tablo: Şartname maddesi, Durum, Teklifteki karşılık, Gerekirse aksiyon.
+Kısıt: Şartnamede olmayan bir kriter ekleme. Teklifte bilgi yoksa "belirsiz" yaz ve açıklama iste.
+Bu tablo hukuki görüş değildir; nihai değerlendirme ihale komisyonu ve hukuk birimine aittir.</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code>| Şartname maddesi | Durum | Teklifteki karşılık | Gerekirse aksiyon |
+|---|---|---|---|
+| M.4.1 Asgari 2 yıl garanti | Karşılıyor | "Garanti süresi: 24 ay" | Yok |
+| M.4.3 Yerinde kurulum ve eğitim | Karşılıyor | "Kurulum ve 2 günlük eğitim dâhil" | Yok |
+| M.4.5 Yerli üretim belgesi | Belirsiz | Teklifte ilgili satır yok | Belge durumu teyit edilmeli |
+| M.5.2 Kesintisiz destek hattı | Karşılamıyor | "Mesai saatleri içinde destek" | 7/24 destek için fiyat ve kapsam görüşülmeli |</code></pre>
+<p>This prompt shows a mature combination of the four components. The role provides expertise, the context gives the two documents in labeled form, the task asks for a decision for each item, the format turns the result into an auditable table, and the constraint both prevents fabrication and draws the boundary of responsibility. Its weak point is that the boundary between "meets" and "does not meet" sometimes requires interpretation; for example, a partially met item can be pulled in either direction by the model. Therefore the table needs to encourage the "unclear" option and human control needs to be kept in the process. In addition, it should be checked separately that the item numbers in the specification are transferred correctly from the document.</p>
+</section>
+<section id="b2-konu-8">
+<h2>8. The Prompt Improvement Loop and Common Mistakes</h2>
+<p>Turning the four components we learned in this chapter into a prompt is not a one-time job. Good prompts usually emerge over several rounds. To carry out these rounds not randomly but systematically, we suggest a simple improvement loop. The loop consists of four steps: observe, diagnose, change a single variable, measure again. In the first round you write the prompt, run it several times, and look at how close the outputs are to the desired result. In the second round you diagnose which component the problem stems from: is the role missing, the context insufficient, the task unclear, the format left too free?</p>
+<p>After diagnosis, changing only one component per round lets you see which change works. If you enrich the context and tighten the format at the same time and the result improves, you cannot know which of them produced the improvement. You also cannot be informed about which change to repeat in the next similar task. Single-variable experimentation may seem slow, but in the long run it lets you learn much faster and makes it easier to document your prompts independently of one another.</p>
+<p>Building a small test set to measure in this loop is very useful. Prepare five to ten example inputs chosen from your own work: some typical, some difficult, and some borderline. Run every prompt change on this same set and mark for each example whether the output meets your criteria. This simple method lets you catch early prompts that look good on a single example but break on others. In later chapters we will expand this test set with more detailed evaluation methods; for now even a five-example table makes a difference.</p>
+<p>Finally, let us look at common mistakes together. Most of these mistakes concern not the model but a deficiency in the prompt, and almost all stem from omitting one of the four components above. Quickly reviewing the checklist below after writing a new prompt lets you solve most problems before even calling the model.</p>
+<h3>Pre-Publication Prompt Checklist</h3>
+<ol>
+<li><strong>Is the role necessary and specific enough?</strong> Are expertise, domain of experience, and mode of communication defined?</li>
+<li><strong>Is the context complete and labeled?</strong> Is it clear which document and which part of it will be used? Is there unnecessary personal data?</li>
+<li><strong>Is the task written with a single action verb and its scope?</strong> Is what is out of scope stated explicitly?</li>
+<li><strong>Is the format measurable?</strong> Are length given as a number, structure as headings, and tone as a behavior description?</li>
+<li><strong>Do the constraints conflict?</strong> If there is a conflict, is it written which one comes first?</li>
+<li><strong>Is the unknown case defined?</strong> If there is no information, is it clear what the model will write or when it will stop?</li>
+<li><strong>Is testing sufficient?</strong> Has the prompt been run at least three times and with examples of different difficulty?</li>
+</ol>
+<p>In this chapter we examined the four main components of a prompt in detail. We saw how the role steers the model's perspective and language, how the context determines the basis of the output, how the task becomes clear through an action verb and scope, and how the format is the contract that makes the output usable. We discussed how constraints interact with these components and how conflicts can be managed. In the next chapter we move on to how content is organized: we will answer questions such as whether to give examples to the model, whether to work with one example or several, and when to ask for step-by-step thinking, through zero-shot, few-shot, and chain-of-thought patterns.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Explain the statement "role definition is a tool of style, not a certificate of expertise" through a health or law example.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> When the model speaks like a lawyer or a physician, it only imitates the language, priorities, and structure of that field; it does not have the knowledge, current legislation, and responsibility of a real expert. Therefore, in health or law, a limiting constraint must definitely be added to the role definition, it must be stated that the output does not replace expert opinion, and the final decision must be left to a human expert. Role provides a framework; reliability comes with sources and verification.</p>
+</details></div></div>
+<div class="soru"><p>2. When giving a long document as context, why is it important to "divide the context into sections and add usage instructions"? Explain with an example.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Dividing into sections makes it easier for the model to distinguish which information to use for which purpose and lets you find which part is problematic when the response turns out wrong. A usage instruction such as "use only clauses 3 and 4, do not include the annexes in the decision process" prevents the model from giving equal weight to the entire document. Thus both faithfulness increases and auditing becomes easier.</p>
+</details></div></div>
+<div class="soru"><p>3. Why does writing "out of scope" in the task definition increase output quality? Write two example out-of-scope statements.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Out-of-scope statements prevent the model from expanding the task out of its urge to be helpful, going off topic, or adding unwanted commentary and commitments. When the model knows what it will not do, it focuses more on the main task. Examples: "Do not make price or time commitments, only convey the available information"; "Do not add legal interpretation, only compare the statements in the contract."</p>
+</details></div></div>
+<div class="soru"><p>4. Compare the difference between "write a short summary" and "at most 120 words" in terms of evaluation.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> "Short" is a subjective adjective; the text the model shortens may be longer or shorter than your expectation, and the length varies across runs. "At most 120 words," on the other hand, is a measurable limit: the output is counted with a tool and whether the limit is exceeded is checked objectively. Measurable format definitions both clarify the model's target and make it possible to automate evaluation.</p>
+</details></div></div>
+<div class="soru"><p>5. How are conflicting constraints such as "comprehensive but one page" managed in a prompt?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The conflict must first be noticed, then an order of precedence and a secondary rule must be written. For example, the statement "The one-page limit is more important than anything; if there is not enough room, low-priority findings are reduced to one sentence first, and the three most critical risks are never shortened" both preserves the limit and tells the model what it will sacrifice. In addition, the length limit should be made measurable by word count and the output checked with a verification step.</p>
+</details></div></div>
+<div class="soru"><p>6. Why does supporting negative constraints with positive expressions give more reliable results? Explain with an example.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Negative instructions say what the model must not do but do not describe an alternative behavior; in long prompts it is possible for the model to still produce the prohibited content. A positive counterpart, on the other hand, directly describes the desired behavior. Saying "if you don't know, write 'not in the document'" instead of "don't make things up," and "write each item in at most one sentence" instead of "don't make it long," clarifies what the model will do and makes the output easier to audit.</p>
+</details></div></div>
+<div class="soru"><p>7. In a prompt improvement loop, why should only one component be changed per round? What is the cost and benefit of this rule?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Single-variable experimentation lets you see definitively which change improved or worsened the result; thus you know which adjustment to repeat in the next similar task. Its cost is that it requires more rounds and takes time. Its benefit is that it prevents misleading results arising from random attempts, makes it easy to write meaningful notes in the prompt log, and, when combined with a small test set, provides a lasting increase in quality.</p>
+</details></div></div>
+<div class="soru"><p>8. Which components are missing or weak in the following prompt? Strengthen it briefly: "Generate a report from this sales data for me, make it nice."</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> There is no role, the context (which data, which period, which units) is unclear, the task is expressed with a broad verb like "generate a report," the format is not defined at all, and "make it nice" is a subjective expression. A strengthened version could be: "Act like a retail sales analyst. Based on the [period] sales table below, identify the three best-selling product groups, the two groups in decline, and their likely causes. Give the result as a short note with three headings; mark your estimates as 'estimate' and do not write any number that is not in the table."</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolumler/bolum_01.html"><span>← Back</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="bolumler/bolum_03.html" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</section>
+<section class="onizleme-toc">
+<h2>Full Table of Contents</h2>
+<p>The first 2 chapters are included in the free preview. Locked chapters open after purchase.</p>
+<ol class="icindekiler-liste">
+<li><a href="bolumler/bolum_01.html">Introduction to Prompt Engineering and How Generative AI Works</a></li>
+<li><a href="bolumler/bolum_02.html">Prompt Fundamentals: Role, Context, Task, and Format</a></li>
+<li class="kilitli"><span class="onizleme-no">03</span><span class="onizleme-ad">Basic Patterns: Zero-Shot, Few-Shot, and Chain-of-Thought</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">04</span><span class="onizleme-ad">Advanced Patterns: Step by Step, Self-Consistency, and Tree of Thought</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">05</span><span class="onizleme-ad">Constraints, Example-Based Approaches, and Output Format Enforcement</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">06</span><span class="onizleme-ad">System Instructions and Role Definition</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">07</span><span class="onizleme-ad">Deep Research Prompts and Source Synthesis</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">08</span><span class="onizleme-ad">Hallucination-Preventing Prompts and Verification</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">09</span><span class="onizleme-ad">Information Extraction from Documents and Structured Output</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">10</span><span class="onizleme-ad">Creative Writing, Style, and Voice Imitation</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">11</span><span class="onizleme-ad">Code Generation, Review, and Debugging with Prompts</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">12</span><span class="onizleme-ad">Data Analysis, Table Interpretation, and Reporting Prompts</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">13</span><span class="onizleme-ad">Visual, Audio, and Multimodal Prompts</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">14</span><span class="onizleme-ad">Prompt Design for Education and Training</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">15</span><span class="onizleme-ad">Business Processes: Customer Service, Sales, and Human Resources</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">16</span><span class="onizleme-ad">RAG Prompts and Fidelity to Context</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">17</span><span class="onizleme-ad">Agent Prompts: Planning, Tool Selection, and Loop Control</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">18</span><span class="onizleme-ad">Prompt Security: Injection, Leakage, and Misuse</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">19</span><span class="onizleme-ad">Prompt Evaluation, Testing, and Version Management</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+<li class="kilitli"><span class="onizleme-no">20</span><span class="onizleme-ad">Prompt Library, Career, and the Future</span><span class="kilit-rozet" aria-hidden="true">🔒</span><span class="kilit-not">After purchase</span></li>
+</ol>
+</section>
+<div class="onizleme-son">
+<h2>Want to read the rest?</h2>
+<p>Use the button below to get the complete “Prompt Engineering” book.</p>
+<span class="satin-yok">Purchase link not added yet</span>
+</div>
+</main>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Prompt Engineering</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../index.html#kitaplarim">Main Library</a>
+<a href="index.html">Book Home</a>
+<a href="icindekiler.html">Contents</a>
+
+</nav>
+</div>
+</footer>
+</body>
+</html>

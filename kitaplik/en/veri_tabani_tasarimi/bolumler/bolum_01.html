@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="veri_tabani_tasarimi" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 1 — Introduction to Databases | Database Design</title>
+<meta content="Distinguishes a database from a file system and establishes the four guarantees of a DBMS and the three schema levels." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../veri_tabani_tasarimi/indir/veri_tabani_tasarimi_en.epub" data-pdf="../../../veri_tabani_tasarimi/indir/veri_tabani_tasarimi_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Database Design</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 1</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 1 / 20</p>
+<h1>Introduction to Databases</h1>
+<p class="bolum-baslik__ozet">Distinguishes a database from a file system and establishes the four guarantees of a DBMS and the three schema levels.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Explain the difference between a file system and a DBMS.</li>
+<li>List the four fundamental guarantees of a DBMS.</li>
+<li>Define the three schema levels and physical independence.</li>
+<li>Compare data model families.</li>
+<li>Explain why the relational model is the default.</li>
+<li>Create and query your first database.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Why Is a File System Not Enough?</h2>
+<p>Keeping data in a text file seems simple at first. Each application opens the file, reads the rows, modifies them and writes them back. However, as the number of users grows, four problems appear at once: two concurrent writes overwrite each other, a power cut leaves the file half-written, two programs interpret the same data differently, and authorization control is left to the mercy of the application.</p>
+<p>A database management system (DBMS) solves these four problems <em>close to the data</em>. The application no longer deals with file locations, locks, logs and authorization details; it writes queries. <a class="footnote-ref" href="../dipnotlar.html#dn-01" id="ref-dn-01">[1]</a></p>
+<figure id="sekil-1-1">
+<img alt="Layers." height="420" loading="lazy" src="../gorseller/sekil_1_1.svg" width="760"/>
+<figcaption><strong>Figure 1.1.</strong> The three layers between the application, the DBMS and persistent data, and the work the DBMS takes on.</figcaption>
+</figure>
+<p>The practical consequence of this separation is this: application code does not know how the data is stored. Tomorrow, when an index is added, a table is partitioned or the disk is replaced, the query stays the same. The DBMS is the concrete embodiment of abstraction.</p>
+</section>
+<section id="konu-2">
+<h2>2. Four Guarantees</h2>
+<p>The value of a DBMS is summed up in four guarantees. <strong>Concurrency</strong>: while a hundred users work at the same time, every transaction appears consistent. <strong>Recovery</strong>: after a crash, the database returns to the last consistent state. <strong>Integrity</strong>: defined rules (key, reference, range) always hold. <strong>Security</strong>: who can read which table, who can write it.</p>
+<p>When written one by one in application code, these four inevitably remain incomplete. In a DBMS they exist in one place, tested. Warehouse and analytical systems forgo some of these guarantees; transactional systems cannot. <a class="footnote-ref" href="../dipnotlar.html#dn-02" id="ref-dn-02">[2]</a></p>
+<div class="kod-blok" id="islem">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">islem.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="com">-- Dört güvence, tek bir işlemde görünür</span>
+begin;
+
+<span class="com">-- 1. Bütünlük: bakiye negatife düşmesin</span>
+<span class="kw">update</span> hesap
+<span class="kw">set</span>    bakiye = bakiye - <span class="num">500</span>
+<span class="kw">where</span>  hesap_no = <span class="str">'A-100'</span>
+  <span class="kw">and</span>  bakiye &gt;= <span class="num">500</span>;              <span class="com">-- CHECK benzeri koşul</span>
+
+<span class="com">-- Etkilenen satır 0 ise işlem geri alınır</span>
+<span class="com">-- 2. Eşzamanlılık: satır kilidi diğer yazmayı bekletir</span>
+<span class="com">-- 3. Kurtarma: commit öncesi çökme -&gt; değişiklik yok</span>
+<span class="com">-- 4. Güvenlik: bu işlem yalnızca yetkili rolde çalışır</span>
+
+commit;</code></pre>
+</div>
+</div>
+<p>The four guarantees complement one another. Without locks integrity cannot be guaranteed; without a log, recovery; without authorization, confidentiality. Relying on a single guarantee means leaving the other three to application code.</p>
+</section>
+<section id="konu-3">
+<h2>3. Three Schema Levels</h2>
+<p>A database is defined at three levels of abstraction. <strong>External schema</strong>: the view seen by a user or an application. <strong>Conceptual schema</strong>: all entities, relationships and constraints. <strong>Internal schema</strong>: the arrangement of tables at the file, page and index level.</p>
+<figure id="sekil-1-2">
+<img alt="Three schema levels." height="420" loading="lazy" src="../gorseller/sekil_1_3.svg" width="760"/>
+<figcaption><strong>Figure 1.2.</strong> The order of abstraction of the external, conceptual and internal schemas and the direction of independence.</figcaption>
+</figure>
+<p>The benefit of this separation is <strong>data independence</strong>. When an index is added to the internal schema, the conceptual schema does not change; when a column is added to the conceptual schema, existing external views continue to work. Applications are not affected by infrastructure changes. <a class="footnote-ref" href="../dipnotlar.html#dn-03" id="ref-dn-03">[3]</a></p>
+<div class="kod-blok" id="dis_sema">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dis_sema.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="com">-- Dış şema: yalnızca gerekli sütunları gösteren görünüm</span>
+<span class="kw">create</span> <span class="kw">view</span> rapor.musteri_ozet <span class="kw">as</span>
+<span class="kw">select</span> musteri_no,
+       ad,
+       sehir
+<span class="kontrol">from</span>   cekirdek.musteri
+<span class="kw">where</span>  aktif;
+
+<span class="com">-- Uygulama bu görünümü kullanır; tablo değişse bile sözleşme sabit kalır</span>
+<span class="kw">select</span> * <span class="kontrol">from</span> rapor.musteri_ozet <span class="kw">where</span> sehir = <span class="str">'Ankara'</span>;</code></pre>
+</div>
+</div>
+<p>A view is also a security tool: the user accesses not the base table but only the columns they need to see. Thus a sensitive field (national ID, salary) does not appear in the view.</p>
+</section>
+<section id="konu-4">
+<h2>4. Data Model Families</h2>
+<p>The relational model is not the only option. The document model stores JSON; the key–value model works like a dictionary; the column model is optimized for analytical scans; the graph model treats relationships as first-class. Each is designed for a different access pattern.</p>
+<figure id="sekil-1-3">
+<img alt="Data model families." height="420" loading="lazy" src="../gorseller/sekil_1_2.svg" width="760"/>
+<figcaption><strong>Figure 1.3.</strong> Five data model families and their typical use cases.</figcaption>
+</figure>
+<p>The relational model is the default when strong consistency and flexible querying are required together. The document model stands out for content whose schema changes often; the key–value model for simple and very fast access; the column model for analytics that scan millions of rows; the graph model for multi-step relationship queries. <a class="footnote-ref" href="../dipnotlar.html#dn-04" id="ref-dn-04">[4]</a></p>
+<div class="kod-blok" id="modeller">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">modeller.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="com">-- İlişkisel: normalleştirilmiş tablolar ve birleştirme</span>
+<span class="kw">select</span> m.ad, s.siparis_no, s.tutar
+<span class="kontrol">from</span>   musteri m
+<span class="kw">join</span>   siparis s <span class="kw">on</span> s.musteri_no = m.musteri_no
+<span class="kw">where</span>  m.sehir = <span class="str">'Ankara'</span>;
+
+<span class="com">-- Belge: tek belgede iç içe yapı (kavramsal karşılaştırma)</span>
+<span class="com">-- { "musteri_no": "M-1", "ad": "Ayşe",</span>
+<span class="com">--   "siparisler": [ { "no": "S-1", "tutar": 250 } ] }</span></code></pre>
+</div>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Where to Start?</h2>
+<p>In a new project, the default choice is a relational database. There are three reasons: strong consistency, a mature tool ecosystem and a flexible query language. However, this default should not be kept without measurement: if hundreds of thousands of simple reads per second are truly required, a key–value model may be more suitable.</p>
+<p>Three questions are asked to decide: what is the access pattern (key, range, relationship), how critical is consistency, and how often does the schema change? The answers determine the model. Not technology fashion.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>Before creating the first table, write down three questions: what data am I storing, who will read it, which rule must always hold? The three answers almost give the table and constraint design by themselves.</p>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Starting with "NoSQL for scalability". Most applications do not reach the limits of a relational database within ten years; by contrast, the lack of joins and transactions becomes a problem in the first month. Measure the requirement first.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. The First Database</h2>
+<p>Theoretical knowledge becomes permanent only when you create the first table. Three steps are enough: create the schema, create the table, add constraints. Then insert a few rows and query them. This small exercise lays the foundation for the following chapters.</p>
+<p>Using a schema name (for example <code>uygulama</code>) groups tables and makes authorization easier. Starting with a single schema is not a problem; however, naming habits are a decision that is hard to change later.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Real-world scenario — A small café</p>
+<p>A café keeps its orders in Excel at first. When two waiters open the same file, one overwrites the other's record; at the end of the month the totals do not add up.</p>
+<p>The team starts with three tables: <code>urun</code>, <code>siparis</code>, <code>siparis_satir</code>. In the first week they only take orders and see the daily total. Loss ends; the next step is reporting.</p>
+</div>
+<p>A database does not only store data; it also stores rules. When this perspective is maintained, design decisions cease to be technical details.</p>
+</section>
+<section id="konu-7">
+<h2>7. From Requirements to the Entity–Relationship Model</h2>
+<p>Learning to draw an entity–relationship diagram does not mean producing the model. Drawing rules are learned in three pages; finding the right entities is a matter of interviewing, note-taking and sifting. In this chapter we turn a hardware wholesaler's oral account into a defensible model on paper.</p>
+<h3>Taking Notes from the Interview</h3>
+<p>In a requirements interview, questions are open-ended, but during recording sentences are written down verbatim. The sentence "We have customer-specific price lists" contains three separate decisions for the modeller: the customer is an entity, the price list is an entity, and there is a relationship between the two that changes over time. If you rewrite the sentence in your own words, these details are lost.</p>
+<p>Five question types bring out the missing dimensions. <strong>Entity</strong>: "What things do you keep lists of?" <strong>Life cycle</strong>: "How is an order born in the first place, when is it closed?" <strong>Rule</strong>: "Which situation must never happen?" <strong>Volume</strong>: "How many records per day, how many users?" <strong>Exception</strong>: "Does this rule ever get broken?" The last question is the most valuable, because it breaks the model's rigid assumptions.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — From interview sentence to model element</caption>
+<thead><tr><th>Sentence spoken</th><th>Model element</th><th>Rationale</th></tr></thead>
+<tbody>
+<tr><td>"Every product has a stock code."</td><td>Entity: urun, candidate key: stok_kodu</td><td>The code is unique and known by the business.</td></tr>
+<tr><td>"We can buy the same product from two suppliers."</td><td>Many-to-many relationship: urun–tedarikci</td><td>The relationship needs rows of its own.</td></tr>
+<tr><td>"The purchase price varies by supplier."</td><td>Relationship attribute: alis_fiyati</td><td>The price depends neither on the product nor on the supplier alone, but on both together.</td></tr>
+<tr><td>"We need price history."</td><td>Entity: fiyat_gecmisi</td><td>When the time dimension is added, an attribute turns into an entity.</td></tr>
+<tr><td>"Some customers have no branch."</td><td>Optional relationship: musteri–sube</td><td>A mandatory foreign key would block the data.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>From Noun to Entity, from Adjective to Attribute</h3>
+<p>You test whether a noun is an entity with three questions: does it have its own identity, does it have a life cycle, can it enter into relationships with other things? "Colour" is an attribute for most products. But in a paint retailer, if each colour has its own stock code, mixing formula and shelf position, then colour is now an entity. The same word plays a different role in a different business context; the model is built according to the business context.</p>
+<p>The reverse mistake is also expensive: turning every entity into a table. If "address", which could be held as a single text field, is moved to a separate table, an unnecessary join arises in every customer record. The criterion is this: will the parts of the address ever be queried on their own, will it be managed on its own, will the same address be linked to more than one person? If the three answers are "no", the address is an attribute.</p>
+<h3>Business Rule Inventory</h3>
+<p>Rules are numbered and written so that each can be tested individually. "Stock should not go negative" is not a good rule; "The value of <code>stok.adet</code> in a warehouse can never be negative" is a testable rule. The numbered inventory establishes traceability later between constraint, trigger and test. There are four types of rules: cardinality ("an order contains at least one line"), optionality ("customer phone is not mandatory"), derivation ("order total is the sum of the lines") and state transition ("a cancelled order cannot be reopened").</p>
+<p>The derivation rule is the most debated item in the model. Computing the total from the lines in every query guarantees consistency but brings reporting cost. Storing the total in a column is fast, but it must be updated whenever any line changes. The decision criterion is measurement: the average number of lines per order and the reporting frequency. For a twenty-line order, storing the total is unnecessary.</p>
+<h3>Requirements Traceability Matrix</h3>
+<p>Every requirement is tied to an element in the model and a verification step. The matrix preserves the answer to the question "why does this table exist?" and shows which element will be affected when the scope changes. The matrix below makes the model easier to defend even in a one-page project.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Requirements traceability matrix (first four rows)</caption>
+<thead><tr><th>No</th><th>Requirement</th><th>Model element</th><th>Verification</th></tr></thead>
+<tbody>
+<tr><td>G-01</td><td>A product is uniquely identified by its stock code.</td><td>urun.stok_kodu UNIQUE</td><td>Duplicate insertion is rejected.</td></tr>
+<tr><td>G-02</td><td>An order is opened only for a registered customer.</td><td>siparis.musteri_id NOT NULL, FK</td><td>Insertion with a non-existent customer fails.</td></tr>
+<tr><td>G-03</td><td>In an order, the same product is consolidated in a single line.</td><td>UNIQUE (siparis_id, urun_id)</td><td>A second insertion raises a constraint error.</td></tr>
+<tr><td>G-04</td><td>A cancelled order cannot be modified.</td><td>State transition + trigger</td><td>An update attempt returns an error.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>The Eight-Step Path</h3>
+<p>Model production is not completed in one go; the sequence below catches gaps early. The output of the steps must be written, because an oral agreement is lost after three weeks.</p>
+<ol>
+<li>Identify the stakeholders and the decision-maker; write down who has the authority to say "no".</li>
+<li>Record the oral account sentence by sentence, number every sentence.</li>
+<li>Mark the nouns and verbs; sort the candidates into three boxes: entity, attribute, relationship.</li>
+<li>Question the identity and life cycle of every candidate.</li>
+<li>Write cardinality and optionality as business rules.</li>
+<li>Number the rules and assign a verification method to each.</li>
+<li>Test the model with counterexamples: construct a scenario that tries to violate the rule.</li>
+<li>Have the stakeholder sign the matrix; track changes with a version number.</li>
+</ol>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake: mistaking a solution for a requirement</p>
+<p>When the user says "In Excel we mark it with a coloured cell", the requirement is not colour; it is "these records should appear as priority". Carrying colour into the model as a column means keeping the same information in two places. Ask for the purpose first, then look for the data counterpart of that purpose.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Anadolu Hırdavat</p>
+<p>At a wholesaler with twenty-two branches, the order book was a mixture of paper and Excel. After three weeks of interviews, 14 entities, 41 numbered business rules and 9 relationships emerged. The most expensive finding was that what was described as "branch stock" was actually three separate concepts: warehouse, shelf and movement. Once the model was decomposed, the counting discrepancy fell from 6 percent to below 1 percent in the first month; the annual count adjustment dropped from 180 thousand TL to 22 thousand TL.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Pre-delivery checklist</p>
+<ul>
+<li>Does every entity have a one-sentence definition and an owner?</li>
+<li>Is the cardinality at both ends of every relationship written down?</li>
+<li>Is every rule numbered and testable?</li>
+<li>Is every requirement tied to a model element and a test?</li>
+<li>Is there any assumption left untested by a counterexample?</li>
+</ul>
+</div>
+</section>
+<section id="konu-8">
+<h2>8. Installing PostgreSQL 16 and Working with psql</h2>
+<p>The examples in this book run on PostgreSQL 16. Version 16 was released in 2023 and its support period extends to 2028; it is therefore a balanced base for learning and production. Installation can be done in three ways: the official Windows package, the Linux distribution's PostgreSQL repository or a container. In all three, the server starts the same processes.</p>
+<h3>Installation and First Startup</h3>
+<p>The container route is the fastest way to pin the version and isolate the experiment. The command below keeps data in a named volume; the data remains even if the container is deleted. <code>POSTGRES_PASSWORD</code> is only for local experimentation; in production it moves to secret management.</p>
+<div class="kod-blok" id="b01_kurulum">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>docker volume create pg16veri
+
+docker run -d --name pg16 \
+  -e POSTGRES_PASSWORD=yerelparola \
+  -e POSTGRES_INITDB_ARGS="--encoding=UTF8 --data-checksums" \
+  -p 5432:5432 \
+  -v pg16veri:/var/lib/postgresql/data \
+  postgres:16
+
+docker exec -it pg16 psql -U postgres -c "select version();"</code></pre>
+</div>
+</div>
+<p>The <code>--data-checksums</code> option adds a checksum to every page. It catches silent corruption from disk or memory early; its cost is a few bytes per page and a small amount of processing during writes. Turning it on later requires an offline operation with <code>pg_checksums</code>, so the decision must be made at installation time.</p>
+<h3>psql: The Daily Working Tool</h3>
+<p><code>psql</code> is the official client that connects to the server. Alongside SQL it offers meta-commands starting with a backslash; these do not go to the server, they are interpreted in the client. To see a table, <code>\d</code> is used; to see its size, <code>\d+</code>. If the output is wide, <code>\x</code> switches to vertical format; this makes a row with thirty columns readable.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — The most frequently used psql commands in daily work</caption>
+<thead><tr><th>Command</th><th>Function</th><th>When</th></tr></thead>
+<tbody>
+<tr><td><code>\l</code></td><td>Lists databases</td><td>Connection and ownership check</td></tr>
+<tr><td><code>\c kitap</code></td><td>Changes database</td><td>Multi-database work</td></tr>
+<tr><td><code>\dt+</code></td><td>Lists tables with size</td><td>Bloat and disk check</td></tr>
+<tr><td><code>\df</code></td><td>Lists functions</td><td>After installing an extension</td></tr>
+<tr><td><code>\timing</code></td><td>Enables timing</td><td>Query experimentation</td></tr>
+<tr><td><code>\i dosya.sql</code></td><td>Runs a file</td><td>Applying scripts and migrations</td></tr>
+<tr><td><code>\copy ... from</code></td><td>Client-side bulk load</td><td>CSV import</td></tr>
+<tr><td><code>\watch 2</code></td><td>Repeats the query every 2 seconds</td><td>Live monitoring</td></tr>
+</tbody>
+</table>
+</div>
+<p>Persistent preferences are written to the <code>~/.psqlrc</code> file. The settings below make warnings visible and measure the duration of every query. <code>\pset null</code> is important because <code>NULL</code> makes values appear empty, hiding the distinction between "no data" and "data is an empty string".</p>
+<div class="kod-blok" id="b01_psqlrc">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">.psqlrc</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>\set QUIET 1
+\pset null '(null)'
+\pset pager off
+\timing on
+\set HISTSIZE 5000
+\set ON_ERROR_STOP on
+\set QUIET 0</code></pre>
+</div>
+</div>
+<h3>First Schema, First Query, First Plan</h3>
+<p>Since PostgreSQL 15, there is no public <code>CREATE</code> privilege on the <code>public</code> schema. This is a deliberate change that prevents schema takeover attacks; the application role must be granted privileges explicitly. The script below creates the role, schema, table and index in order.</p>
+<div class="kod-blok" id="b01_ilk_sema">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ilk_sema.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">create</span> <span class="kw">role</span> uygulama <span class="kw">login</span> <span class="kw">password</span> <span class="str">'degistir-beni'</span>;
+<span class="kw">create</span> <span class="kw">schema</span> satis <span class="kw">authorization</span> uygulama;
+<span class="kw">grant</span> <span class="kw">usage</span> <span class="kw">on</span> <span class="kw">schema</span> satis <span class="kw">to</span> uygulama;
+
+<span class="kw">create</span> <span class="kw">table</span> satis.musteri (
+  musteri_id  <span class="type">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+  ad          <span class="type">text</span> <span class="kw">not null</span>,
+  sehir       <span class="type">text</span> <span class="kw">not null</span>,
+  eposta      <span class="type">text</span> <span class="kw">unique</span>,
+  kayit_ts    <span class="type">timestamptz</span> <span class="kw">not null</span> <span class="kw">default</span> now()
+);
+
+<span class="kw">insert</span> <span class="kw">into</span> satis.musteri (ad, sehir, eposta)
+<span class="kw">values</span> (<span class="str">'Ayşe Yılmaz'</span>, <span class="str">'Ankara'</span>, <span class="str">'ayse@ornek.test'</span>),
+       (<span class="str">'Mehmet Kaya'</span>, <span class="str">'İzmir'</span>,  <span class="str">'mehmet@ornek.test'</span>),
+       (<span class="str">'Zeynep Ak'</span>,  <span class="str">'Ankara'</span>, <span class="kw">null</span>);
+
+<span class="kw">analyze</span> satis.musteri;
+<span class="kw">explain</span> (<span class="kw">analyze</span>, buffers)
+<span class="kw">select</span> musteri_id, ad <span class="kontrol">from</span> satis.musteri <span class="kw">where</span> sehir = <span class="str">'Ankara'</span>;</code></pre>
+</div>
+</div>
+<p>The plan output is read in three lines: <code>Seq Scan on musteri</code> shows that the table is read from start to finish, <code>cost=0.00..1.09</code> shows the estimated cost, and <code>rows=2</code> shows the estimated row count. <code>Buffers: shared hit=1</code> says the page is in cache; a value of <code>read</code> means reading from disk. In a three-row table, not using an index is correct: reading two pages sequentially is cheaper than going to the index and then back to the table.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Why was no index used?</p>
+<p>PostgreSQL is cost-based. On a small table, a sequential read reads one page; the index path reads at least two pages. Forcing the index with <code>enable_seqscan = off</code> changes the plan but runs slower. Forcing is a measurement tool, not a solution.</p>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. DBMS Internal Architecture: Process, Memory, and Files</h2>
+<p>To understand why a query has slowed down, one must know what the server is doing. PostgreSQL uses a process-per-transaction model: the listener process (<em>postmaster</em>) starts a separate backend process for each connection. These processes share common memory, but their own working areas are separate. The consequence of the model is clear: opening a connection is not cheap, so a connection pool is essential.</p>
+<h3>Processes and Their Tasks</h3>
+<p>Four families of processes run on the server. <strong>Backend processes</strong> execute the client query. <strong>Writer processes</strong> (checkpointer, background writer, walwriter) move dirty pages and WAL to disk. <strong>Autovacuum</strong> cleans dead rows and collects statistics. <strong>Replication processes</strong> send or receive WAL. A delay in each produces a different symptom.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Processes and delay symptoms</caption>
+<thead><tr><th>Process</th><th>Task</th><th>Seen when delayed</th></tr></thead>
+<tbody>
+<tr><td>checkpointer</td><td>Writes dirty pages at checkpoint</td><td>Sudden spike in write latency</td></tr>
+<tr><td>background writer</td><td>Flushes dirty pages in advance</td><td>Unexpected disk latency during reads</td></tr>
+<tr><td>walwriter</td><td>Flushes the WAL buffer to disk</td><td><code>COMMIT</code> duration lengthens</td></tr>
+<tr><td>autovacuum</td><td>Dead row cleanup, statistics</td><td>Table bloat, bad plan</td></tr>
+<tr><td>walsender</td><td>Sends WAL to the standby</td><td>Replication lag</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Memory: Three Separate Pools</h3>
+<p><code>shared_buffers</code> is the server's page cache; all backends share it. A typical starting value is 25 percent of total memory; on an 8 GB server, 2 GB is reasonable. Too large a value starves the operating system's file cache and creates double caching. <code>work_mem</code>, on the other hand, is used separately for each sort or hash join node; if a single query has five nodes, it can be consumed five times. That is why increasing it globally is dangerous.</p>
+<p><code>maintenance_work_mem</code> is divided among maintenance tasks such as <code>VACUUM</code>, <code>CREATE INDEX</code> and <code>ALTER TABLE</code>. The default of 64 MB slows down index creation on a table with millions of rows; a range of 512 MB–1 GB is normal. The sum of the three pools, together with the operating system and per-connection process memory, must fit in physical memory.</p>
+<h3>How Does a Table Sit on Disk?</h3>
+<p>Each table is a file made up of 8 KB pages. Inside a page are row pointers and version information (<code>xmin</code>, <code>xmax</code>). When a row is updated, it is not changed in place; a new version is written and the old one is marked dead. This MVCC design makes reads lock-free, at the cost of requiring cleanup. Large fields exceeding 2 KB are moved to a helper table called TOAST, and only a pointer remains in the row.</p>
+<p>Size queries show which object is eating disk. The query below lists the tables in the schema with their data, index and TOAST totals; <code>pg_total_relation_size</code> counts all three together.</p>
+<div class="kod-blok" id="b01_boyut">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">boyut.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kw">select</span> c.relname <span class="kw">as</span> tablo,
+       pg_size_pretty(pg_table_size(c.oid))  <span class="kw">as</span> veri,
+       pg_size_pretty(pg_indexes_size(c.oid)) <span class="kw">as</span> indeks,
+       pg_size_pretty(pg_total_relation_size(c.oid)) <span class="kw">as</span> toplam,
+       c.reltuples::<span class="type">bigint</span> <span class="kw">as</span> tahmini_satir
+<span class="kontrol">from</span>   pg_class c
+<span class="kw">join</span>   pg_namespace n <span class="kw">on</span> n.oid = c.relnamespace
+<span class="kw">where</span>  n.nspname = <span class="str">'satis'</span>
+  <span class="kw">and</span>  c.relkind = <span class="str">'r'</span>
+<span class="kw">order</span> <span class="kw">by</span> pg_total_relation_size(c.oid) <span class="kw">desc</span>;
+
+<span class="kw">select</span> current_setting(<span class="str">'block_size'</span>) <span class="kw">as</span> sayfa_bayt,
+       current_setting(<span class="str">'shared_buffers'</span>) <span class="kw">as</span> onbellek,
+       current_setting(<span class="str">'work_mem'</span>) <span class="kw">as</span> is_bellek;</code></pre>
+</div>
+</div>
+<h3>Reading Cache Hit Rate from the Plan</h3>
+<p><code>EXPLAIN (ANALYZE, BUFFERS)</code> shows how many pages each node read. <code>shared hit</code> is pages from cache, <code>shared read</code> is pages from disk. The ratio is the cache hit rate. On a small table <code>hit=1 read=0</code> is expected; on a table with millions of rows, if <code>read</code> dominates, either the cache is insufficient or the query is scanning too many pages. The <code>temp read</code> and <code>temp written</code> values say that the sort spilled to disk, that is, the <code>work_mem</code> limit was exceeded.</p>
+<div class="kod-blok" id="b01_buffers">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">buffers.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="kw">explain</span> (<span class="kw">analyze</span>, buffers, costs off, timing off)
+<span class="kw">select</span> sehir, count(*)
+<span class="kontrol">from</span>   satis.musteri
+<span class="kw">group</span> <span class="kw">by</span> sehir
+<span class="kw">order</span> <span class="kw">by</span> count(*) <span class="kw">desc</span>;
+
+<span class="com">-- Örnek çıktı (3 satırlık tablo):</span>
+<span class="com">--  HashAggregate</span>
+<span class="com">--    Buffers: shared hit=1</span>
+<span class="com">--    -&gt;  Seq Scan on musteri</span>
+<span class="com">--          Buffers: shared hit=1</span>
+<span class="com">--  Planning Time: 0.180 ms</span>
+<span class="com">--  Execution Time: 0.045 ms</span></code></pre>
+</div>
+</div>
+<p>In this output, the <code>HashAggregate</code> node performs the grouping in memory; since the table is a single page, <code>hit=1</code> is enough. Using <code>costs off</code> and <code>timing off</code> reduces noise and lowers the load created by the measurement itself. Because timing is accumulated separately at each node, <code>timing off</code> gives the total duration more accurately in multi-node plans.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake: ignoring the per-connection process cost</p>
+<p>Each connection consumes 5–10 MB of memory and an operating system process. If the application opens a new connection on every request, 500 concurrent requests push the server into memory pressure. A pool such as PgBouncer reduces thousands of clients to dozens of server connections. This topic is detailed in Chapter 15.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Five signs of a healthy installation</p>
+<ul>
+<li><code>shared_buffers</code> is in the range of 20–30 percent of total memory.</li>
+<li><code>work_mem</code> is kept small; large queries are tuned per session.</li>
+<li>Checkpoint writes are not dominant on their own in <code>pg_stat_io</code>.</li>
+<li>Autovacuum is not lagging; there is no old <code>last_autovacuum</code> in <code>pg_stat_user_tables</code>.</li>
+<li>Cache hit rate is above 99 percent in a read-heavy workload.</li>
+</ul>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. The Journey of a Query: Parsing, Rewriting, Planning, Execution</h2>
+<p>When you write a <code>SELECT</code> and press Enter, four separate stages run on the server. Knowing the stages makes it possible to interpret error messages and plan output correctly. For example, a syntax error never reaches the planning stage; an authorization error arises during planning, while the table is being resolved. Because the two error messages come from different stages, they require different fixes.</p>
+<h3>First Stage: Parsing</h3>
+<p>The text coming from the client first undergoes lexical analysis: keywords, identifiers, constants and operators are separated. Then the syntax tree is built. At this stage table names are not resolved; <code>select * from olmayan_tablo</code> is syntactically valid. The parser looks only at the grammar of the statement, not its meaning.</p>
+<p>Identifiers containing Turkish characters require double quotes: <code>"sipariş"</code>. Names written without quotes are converted to lowercase, and <code>sipariş</code> and <code>SİPARİŞ</code> are not considered the same object. To keep this distinction from causing headaches in portable schemas, names are recommended to be written with ASCII letters and in lowercase.</p>
+<h3>Second Stage: Rewriting</h3>
+<p>The parse tree is turned into a meaningful query tree by consulting the system catalog. Views are expanded here: when you write a query over a view, the view's definition is placed into the main query. <code>CHECK</code> constraints and defaults are also bound at this stage. Transformations defined in the rule system (<code>CREATE RULE</code>) are applied here as well.</p>
+<p>The practical result of this stage is this: a view is not a shortcut that runs during the query but a definition expanded into the text you wrote. A three-level view chain eventually turns into one large query. That is why views improve readability but do not always improve performance; sometimes the opposite, they carry unnecessary joins into the query.</p>
+<h3>Third Stage: Planning</h3>
+<p>The planner chooses the lowest-cost among different paths that produce the same result. First it looks at table and index statistics: how many rows are there, how many distinct values are in a column, how are the values distributed? Then it computes the page-read estimate for each access path. Sequential scan, index scan, bitmap scan and join methods all enter this calculation.</p>
+<p>Estimates are based on sample data in <code>pg_statistic</code>. If the table was just populated and <code>ANALYZE</code> has not run, the planner does not know the row count; it decides with default values. In this case even a good index may not be used. For measurement, the <code>rows</code> estimate in the <code>EXPLAIN</code> output is compared with <code>actual rows</code>; a deviation exceeding tenfold points to a statistics problem.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — The four stages and typical sources of error</caption>
+<thead><tr><th>Stage</th><th>What is done</th><th>Typical error</th></tr></thead>
+<tbody>
+<tr><td>Parsing</td><td>The syntax tree is built</td><td><code>syntax error at or near</code></td></tr>
+<tr><td>Rewriting</td><td>Views and rules are expanded</td><td>Ambiguous column in a view</td></tr>
+<tr><td>Planning</td><td>Access path and cost are chosen</td><td>Wrong row estimate</td></tr>
+<tr><td>Execution</td><td>Nodes produce rows</td><td>Memory spill, lock wait</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Fourth Stage: Execution</h3>
+<p>The executor runs the plan as a tree of nodes. Each node produces the next row via a <code>next()</code> call; the parent node asks the child node for a row. Thanks to this <em>pull</em> model, when <code>LIMIT 10</code> is written, the nodes underneath produce only ten rows and do not need to scan the whole table. If a plan requires sorting, this advantage is lost, because sorting cannot give the first row without seeing all the input.</p>
+<p>During execution, memory demand is limited by <code>work_mem</code>. If sorting exceeds this limit, it splits the data into temporary files; the <code>Sort Method: external merge
+Disk: 18432kB</code> line appears in the plan output. This line states directly the source of the query's slowness. The solution is to raise <code>work_mem</code> per session or to reduce the data to be sorted.</p>
+<div class="kod-blok" id="b01_asamalar">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">asamalar.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="com">-- Yürütme aşamasını görünür kılan plan</span>
+<span class="kw">explain</span> (<span class="kw">analyze</span>, buffers, verbose)
+<span class="kw">select</span> m.sehir, count(*) <span class="kw">as</span> musteri_sayisi
+<span class="kontrol">from</span>   satis.musteri m
+<span class="kw">where</span>  m.kayit_ts &gt;= <span class="str">'2026-01-01'</span>
+<span class="kw">group</span> <span class="kw">by</span> m.sehir
+<span class="kw">order</span> <span class="kw">by</span> musteri_sayisi <span class="kw">desc</span>
+<span class="kw">limit</span>  <span class="num">5</span>;
+
+<span class="com">-- Planlayıcının gördüğü istatistik</span>
+<span class="kw">select</span> attname, n_distinct, correlation
+<span class="kontrol">from</span>   pg_stats
+<span class="kw">where</span>  schemaname = <span class="str">'satis'</span>
+  <span class="kw">and</span>  tablename  = <span class="str">'musteri'</span>;</code></pre>
+</div>
+</div>
+<p>The <code>verbose</code> option adds the output column list and the schema-qualified names used to the plan. If the <code>correlation</code> value is close to 1, the physical row order matches the column order; index scans are very efficient in this case. If it is close to 0, rows in the same range are scattered across pages and an index scan may read a separate page for each row. This single number explains the reason behind the complaint "there is an index but it is not being used".</p>
+<h3>Prepared Queries and Plan Cache</h3>
+<p>Applications usually use parameterized queries: <code>where musteri_id = $1</code>. On the first five executions the server produces a custom plan knowing the parameter values; afterwards it may cache a generic plan. The generic plan uses the same access path for different parameters and can make bad choices on columns with skewed distributions. With <code>EXPLAIN (GENERIC_PLAN)</code> it is possible to see this plan.</p>
+<p>The typical example of a skewed distribution is the status column: 95 percent of orders are "delivered", 1 percent "cancelled". If the generic plan chooses to use the index, going through the index to millions of rows for delivered orders would be a disaster. In this case PostgreSQL prefers the custom plan. The decision can also be controlled with the <code>plan_cache_mode</code> setting; but one must measure first.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> The equivalent in MySQL and Oracle</p>
+<p>In MySQL, parsing and planning run in a similar order; the prepared query plan is built explicitly with <code>PREPARE</code>. In Oracle, the shared pool (<em>shared pool</em>) and the cursor cache come into play; if bind variables are not used, every query text is planned separately. The common rule is the same in all three systems: write parameterized queries, keep statistics up to date and measure the plan.</p>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake: reading the plan once and deciding</p>
+<p>The plan depends on the data distribution; when the data changes, the plan changes too. A query that uses an index on a hundred thousand rows of test data can switch to a sequential scan on ten million rows in production. Every decision is verified with data close to production volume and with <code>EXPLAIN (ANALYZE, BUFFERS)</code>.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Order for reading a plan</p>
+<ol>
+<li>Start with the innermost node; data comes from there first.</li>
+<li>Look at the difference between <code>rows</code> and <code>actual rows</code>.</li>
+<li>Look for the <code>read</code> and <code>temp</code> values in the <code>Buffers</code> line.</li>
+<li>Check the join method and the loop count.</li>
+<li>Re-measure the results with <code>EXPLAIN (ANALYZE, BUFFERS)</code>.</li>
+</ol>
+</div>
+</section>
+<section id="konu-11">
+<h2>11. SQL Dialects: Three Ways to Write the Same Task</h2>
+<p>SQL is defined by the ISO/IEC 9075 standard; PostgreSQL 16 largely implements the SQL:2023 core. MySQL 8.0 and Oracle 19c, on the other hand, add their own syntax and behaviour on top of the standard. Writing the same task in three products requires distinguishing which difference is superficial (still syntax) and which is semantic (for example, treating an empty string as NULL). If this distinction is not made, data changes silently during migration.</p>
+<p>Most differences arise from historical reasons. PostgreSQL inherited the POSTGRES project's disciplined type system; MySQL, after a speed-focused start, completed window functions, CTEs and CHECK constraints in version 8.0; Oracle, meanwhile, continues to keep many non-standard shortcuts alive to maintain compatibility with the PL/SQL ecosystem. Instead of saying that a feature "is not in SQL", one must say "in which version, in which product" it exists.</p>
+<h3>Identity Column: Three Separate Mechanisms</h3>
+<p>An auto-incrementing primary key is produced by three different objects in the three products. In PostgreSQL, <code>GENERATED ALWAYS AS IDENTITY</code> uses a sequence behind the scenes and does not allow a value to be assigned without <code>OVERRIDING SYSTEM VALUE</code>. In MySQL, <code>AUTO_INCREMENT</code> is part of the table definition, not a separate object; the value is read with <code>LAST_INSERT_ID()</code>. Before Oracle 12c the sequence and trigger were created by hand; after 12c <code>GENERATED AS IDENTITY</code> is supported, but <code>seq.NEXTVAL</code> is still seen in old codebases.</p>
+<div class="kod-blok" id="b01_kimlik_uc_lehce">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kimlik_uc_lehce.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="com">-- PostgreSQL 16: kimlik sütunu ve varsayılan değerler</span>
+<span class="kw">create</span> <span class="kw">table</span> musteri (
+    musteri_id <span class="kw">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    ad         <span class="kw">text</span>   <span class="kw">not</span> <span class="kw">null</span>,
+    eposta     <span class="kw">text</span>   <span class="kw">not</span> <span class="kw">null</span> <span class="kw">unique</span>,
+    aktif      <span class="kw">boolean</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> true,
+    kayit_ts   <span class="type">timestamptz</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> now()
+);
+
+<span class="com">-- MySQL 8.0: aynı tablonun karşılığı</span>
+<span class="kw">create</span> <span class="kw">table</span> musteri (
+    musteri_id <span class="kw">bigint</span> auto_increment <span class="kw">primary</span> <span class="kw">key</span>,
+    ad         <span class="type">varchar</span>(<span class="num">200</span>) <span class="kw">not</span> <span class="kw">null</span>,
+    eposta     <span class="type">varchar</span>(<span class="num">320</span>) <span class="kw">not</span> <span class="kw">null</span> <span class="kw">unique</span>,
+    aktif      tinyint(<span class="num">1</span>) <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> <span class="num">1</span>,
+    kayit_ts   <span class="kw">timestamp</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> current_timestamp
+) engine=InnoDB <span class="kw">default</span> charset=utf8mb4;
+
+<span class="com">-- Oracle 19c: dizi ayrı nesnedir</span>
+<span class="kw">create</span> sequence musteri_seq start <span class="kw">with</span> <span class="num">1</span> increment <span class="kw">by</span> <span class="num">1</span> nocache;
+<span class="kw">create</span> <span class="kw">table</span> musteri (
+    musteri_id number(<span class="num">19</span>) <span class="kw">default</span> musteri_seq.nextval <span class="kw">primary</span> <span class="kw">key</span>,
+    ad         varchar2(<span class="num">200</span> <span class="type">char</span>) <span class="kw">not</span> <span class="kw">null</span>,
+    eposta     varchar2(<span class="num">320</span> <span class="type">char</span>) <span class="kw">not</span> <span class="kw">null</span>,
+    aktif      number(<span class="num">1</span>) <span class="kw">default</span> <span class="num">1</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">check</span> (aktif <span class="kw">in</span> (<span class="num">0</span>, <span class="num">1</span>)),
+    kayit_ts   <span class="kw">timestamp</span> <span class="kw">with</span> <span class="type">time</span> zone <span class="kw">default</span> systimestamp <span class="kw">not</span> <span class="kw">null</span>,
+    <span class="kw">constraint</span> musteri_eposta_uk <span class="kw">unique</span> (eposta)
+);</code></pre>
+</div>
+</div>
+<p>These three definitions do the same job but do not give the same guarantee. In PostgreSQL, <code>GENERATED ALWAYS</code> treats the application writing a value to the identity manually as an <em>error</em>; in MySQL, an explicit value can be written to the <code>AUTO_INCREMENT</code> column and the sequence counter is advanced above that value. In Oracle, when the default expression is used, if an explicit value is sent the sequence does not see it and a conflict may arise later. This behavioural difference must be known in writing before leaving identity generation to the application.</p>
+<h3>The Same Report, Three Syntaxes</h3>
+<p>The following query lists the top ten customers by revenue in the first half of 2026. Although the standard form is <code>FETCH FIRST 10 ROWS ONLY</code>, MySQL 8.0 does not accept this statement; it requires <code>LIMIT 10</code>. Oracle 12c and later understand both forms, but in old code the <code>ROWNUM</code> wrapper is common.</p>
+<div class="kod-blok" id="b01_ayni_rapor">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ayni_rapor_uc_lehce.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32</div>
+<pre><code><span class="com">-- PostgreSQL 16 (standart biçim)</span>
+<span class="kw">select</span> m.ad, <span class="kw">sum</span>(s.tutar) <span class="kw">as</span> ciro
+<span class="kw">from</span>   satis.musteri m
+<span class="kw">join</span>   satis.siparis s <span class="kw">on</span> s.musteri_id = m.musteri_id
+<span class="kw">where</span>  s.tarih &gt;= <span class="kw">date</span> <span class="str">'2026-01-01'</span>
+  <span class="kw">and</span>  s.tarih &lt;  <span class="kw">date</span> <span class="str">'2026-07-01'</span>
+<span class="kw">group</span>  <span class="kw">by</span> m.ad
+<span class="kw">order</span>  <span class="kw">by</span> ciro desc
+<span class="kw">fetch</span> <span class="kw">first</span> <span class="num">10</span> <span class="kw">rows</span> <span class="kw">only</span>;
+
+<span class="com">-- MySQL 8.0</span>
+<span class="kw">select</span> m.ad, <span class="kw">sum</span>(s.tutar) <span class="kw">as</span> ciro
+<span class="kw">from</span>   satis.musteri m
+<span class="kw">join</span>   satis.siparis s <span class="kw">on</span> s.musteri_id = m.musteri_id
+<span class="kw">where</span>  s.tarih &gt;= <span class="kw">date</span> <span class="str">'2026-01-01'</span>
+  <span class="kw">and</span>  s.tarih &lt;  <span class="kw">date</span> <span class="str">'2026-07-01'</span>
+<span class="kw">group</span>  <span class="kw">by</span> m.ad
+<span class="kw">order</span>  <span class="kw">by</span> ciro desc
+<span class="kw">limit</span>  <span class="num">10</span>;
+
+<span class="com">-- Oracle 19c (12c öncesi kodlarda rownum sarmalayıcısı kullanılır)</span>
+<span class="kw">select</span> ad, ciro
+<span class="kw">from</span> (
+    <span class="kw">select</span> m.ad, <span class="kw">sum</span>(s.tutar) <span class="kw">as</span> ciro
+    <span class="kw">from</span>   satis.musteri m
+    <span class="kw">join</span>   satis.siparis s <span class="kw">on</span> s.musteri_id = m.musteri_id
+    <span class="kw">where</span>  s.tarih &gt;= <span class="kw">date</span> <span class="str">'2026-01-01'</span>
+      <span class="kw">and</span>  s.tarih &lt;  <span class="kw">date</span> <span class="str">'2026-07-01'</span>
+    <span class="kw">group</span>  <span class="kw">by</span> m.ad
+    <span class="kw">order</span>  <span class="kw">by</span> <span class="kw">sum</span>(s.tutar) desc
+)
+<span class="kw">where</span> <span class="kw">rownum</span> &lt;= <span class="num">10</span>;</code></pre>
+</div>
+</div>
+<p>The PostgreSQL plan of the query shows that sorting is done not over the whole result set but only for the first ten rows. The <code>Limit</code> node is above the <code>Sort</code> node and the sorting method is chosen as <code>top-N heapsort</code>; that is, the planner keeps a heap of ten elements instead of fully sorting hundreds of thousands of rows. This confirms that there is no performance difference between <code>LIMIT</code> and <code>FETCH FIRST</code>; the difference is only in the syntax.</p>
+<div class="kod-blok" id="b01_rapor_plani">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">rapor_plani.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">explain</span> (<span class="kw">analyze</span>, <span class="kw">buffers</span>, <span class="kw">costs</span> <span class="kw">off</span>)
+<span class="kw">select</span> m.ad, <span class="kw">sum</span>(s.tutar) <span class="kw">as</span> ciro
+<span class="kw">from</span>   satis.musteri m
+<span class="kw">join</span>   satis.siparis s <span class="kw">on</span> s.musteri_id = m.musteri_id
+<span class="kw">where</span>  s.tarih &gt;= <span class="kw">date</span> <span class="str">'2026-01-01'</span>
+  <span class="kw">and</span>  s.tarih &lt;  <span class="kw">date</span> <span class="str">'2026-07-01'</span>
+<span class="kw">group</span>  <span class="kw">by</span> m.ad
+<span class="kw">order</span>  <span class="kw">by</span> ciro desc
+<span class="kw">fetch</span> <span class="kw">first</span> <span class="num">10</span> <span class="kw">rows</span> <span class="kw">only</span>;</code></pre>
+</div>
+</div>
+<p>The last two lines of the plan say that execution finished in 18 milliseconds and planning took 0.32 milliseconds. The <code>Buffers: shared hit=412</code> value shows that all pages are in shared memory, that is, no disk access occurred. When the same query is run with a cold cache, this number appears as <code>read</code> and the duration increases by the disk latency; to avoid confusing the two measurements, <code>BUFFERS</code> should always be added.</p>
+<h3>Semantic Differences Are More Dangerous Than Syntax</h3>
+<p>Some differences do not remain in syntax; they change the result. In Oracle, an empty string <code>''</code> is the same as NULL; in PostgreSQL and MySQL, an empty string is a valid value. In a <code>not null</code> column migrated from Oracle to PostgreSQL, records that looked "empty" in the old system appear as empty strings in the new system, and the two systems produce different counts. Similarly, when MySQL's default <code>ONLY_FULL_GROUP_BY</code> setting is turned off, ungrouped columns come from an arbitrary row; PostgreSQL does not compile such a query.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Behaviour differences frequently encountered in the three products</caption>
+<thead><tr><th>Topic</th><th>PostgreSQL 16</th><th>MySQL 8.0</th><th>Oracle 19c</th></tr></thead>
+<tbody>
+<tr><td>Logical type</td><td><code>boolean</code></td><td><code>tinyint(1)</code></td><td><code>number(1)</code> + CHECK</td></tr>
+<tr><td>Empty string</td><td>Is a value</td><td>Is a value</td><td>Counted as NULL</td></tr>
+<tr><td>Upsert</td><td><code>ON CONFLICT</code></td><td><code>ON DUPLICATE KEY</code></td><td><code>MERGE</code></td></tr>
+<tr><td>Returning rows</td><td><code>RETURNING</code></td><td>None (in 8.0)</td><td><code>RETURNING INTO</code></td></tr>
+<tr><td>Identifier quoting</td><td><code>"ad"</code></td><td><code>`ad`</code></td><td><code>"AD"</code></td></tr>
+<tr><td>Letter case</td><td>Lowercases</td><td>Platform-dependent</td><td>Uppercases</td></tr>
+<tr><td>Full outer join</td><td>Available</td><td>Unavailable</td><td>Available</td></tr>
+</tbody>
+</table>
+</div>
+<p>The row-returning difference in the table directly affects application code. In PostgreSQL the identity of the inserted row is obtained with a single statement, while in MySQL a separate <code>select
+last_insert_id()</code> call is needed and this call is connection-specific; when a connection pool is used, it must be ensured that it runs on the same connection. In Oracle, <code>returning ... into</code> is used only inside PL/SQL blocks; in a pure SQL client a separate query is needed.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake: looking for portability in the query text</p>
+<p>Trying to write "SQL that works in all three databases" in the application layer often means settling for the slowest common denominator. The safer way is to gather dialect-specific features in a single data access layer and document the difference there. Otherwise, instead of <code>coalesce</code> one falls into three separate NULL functions, and instead of <code>ON CONFLICT</code> into a "select first, then insert" race.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Order migration</p>
+<p>An e-commerce team in Ankara migrated its order table on MySQL 5.7 to PostgreSQL 16. The migration script copied the <code>aktif</code> column as it was; because the column that was <code>tinyint(1)</code> in MySQL was <code>boolean</code> in the new schema, the <code>2</code> value could not be migrated and 1,284 rows were rejected. Had the team produced the value distribution before migration with <code>group by aktif</code>, they would have seen the problem before the migration window. Lesson: type mapping is verified before column name mapping.</p>
+</div>
+<p>A measurable way to manage dialect differences is to run three checks on every migration: value distribution comparison, NULL count and sort collation test. These three tests reveal semantic drifts that syntax fixes cannot catch. The acceptance criterion of a migration should not be "the script finished without errors" but "the two systems gave the same answers to the same questions".</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Dialect compatibility check</p>
+<ul>
+<li>By which mechanism is the identity column produced, and can an explicit value be written?</li>
+<li>Are logical columns real booleans or numbers?</li>
+<li>Is the empty string versus NULL distinction preserved in the migration script?</li>
+<li>Do sorting and case-insensitivity give the same result?</li>
+<li>Are row-returning statements compatible with the connection pool?</li>
+</ul>
+</div>
+</section>
+<section id="konu-12">
+<h2>12. Schema, search_path, and Naming Discipline</h2>
+<p>In PostgreSQL, the hierarchy has three levels: server, database, schema. One server holds multiple databases, one database multiple schemas, and one schema holds tables and other objects. In MySQL, "schema" and "database" are the same thing; in Oracle, a schema corresponds one-to-one with a user account. This difference means that the same word denotes a different boundary in the three products; if a migration document says "schema", it must state in which sense it is meant.</p>
+<p>In PostgreSQL every database is born by copying from the <code>template1</code> template. If <code>TEMPLATE</code> is not specified during <code>CREATE DATABASE</code>, this template is used; an extension added to the template arrives ready in every database created afterwards. This feature is a practical way to distribute common extensions (for example <code>pgcrypto</code>) in enterprise installations, but polluting the template is a habit that is hard to undo.</p>
+<h3>The Search Path Is an Order, Not a Setting</h3>
+<p><code>search_path</code> is the ordered list that determines in which schema an unqualified name is searched for. The default value is in the form <code>"$user", public</code>: first the schema with the same name as the session user, then <code>public</code>. Two tables with the same name can exist in different schemas and the query picks one according to the order of the path. This behaviour is the most common cause of a production script accidentally writing to a test table.</p>
+<div class="kod-blok" id="b01_arama_yolu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">arama_yolu.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">create</span> <span class="kw">schema</span> satis;
+<span class="kw">create</span> <span class="kw">schema</span> arsiv;
+
+<span class="kw">create</span> <span class="kw">table</span> satis.siparis (
+    siparis_id <span class="kw">bigint</span> <span class="kw">generated</span> <span class="kw">always</span> <span class="kw">as</span> <span class="kw">identity</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    tutar      <span class="kw">numeric</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">not</span> <span class="kw">null</span>
+);
+<span class="kw">create</span> <span class="kw">table</span> arsiv.siparis (
+    siparis_id <span class="kw">bigint</span> <span class="kw">primary</span> <span class="kw">key</span>,
+    tutar      <span class="kw">numeric</span>(<span class="num">12</span>,<span class="num">2</span>) <span class="kw">not</span> <span class="kw">null</span>,
+    arsiv_ts   <span class="type">timestamptz</span> <span class="kw">not</span> <span class="kw">null</span> <span class="kw">default</span> now()
+);
+
+<span class="com">-- Hangi şema görünür?</span>
+<span class="kw">set</span> search_path = satis, <span class="kw">public</span>;
+<span class="kw">select</span> current_schema(), to_regclass(<span class="num">0</span>) <span class="kw">as</span> cozulen_tablo;
+
+<span class="com">-- Aynı ad, farklı şema: plan hangi tabloyu okuduğunu yazar</span>
+<span class="kw">explain</span> (<span class="kw">analyze</span>, costs off)
+<span class="kw">select</span> count(*) <span class="kw">from</span> siparis;</code></pre>
+</div>
+</div>
+<p>The <code>to_regclass('siparis')</code> call returns <code>satis.siparis</code>; that is, the name is resolved. The appearance of <code>Seq Scan on satis.siparis</code> in the <code>EXPLAIN</code> output shows without ambiguity which physical object the planner reads. In production this is the fastest way to understand which schema a query touches: read the fully qualified name in the plan text.</p>
+<p>The search path also has a security dimension. A function defined with <code>SECURITY DEFINER</code> runs with the privileges of its definer, not the caller. If object names in the function body are unqualified and <code>search_path</code> can be changed at call time, an attacker can define a table or operator with the same name in their own schema and make the function perform privileged operations. The PostgreSQL documentation therefore recommends defining a fixed path with <code>SET search_path</code> in <code>SECURITY DEFINER</code> functions.</p>
+<div class="kod-blok" id="b01_guvenli_fonksiyon">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">guvenli_fonksiyon.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="kw">create</span> <span class="kw">or</span> <span class="kw">replace</span> <span class="kw">function</span> satis.siparis_toplami(p_id <span class="kw">bigint</span>)
+<span class="kw">returns</span> <span class="kw">numeric</span>
+<span class="kw">language</span> sql
+<span class="kw">security</span> definer
+<span class="kw">set</span> search_path = satis, pg_temp
+<span class="kw">as</span> $$
+    <span class="kw">select</span> <span class="kw">coalesce</span>(sum(tutar), <span class="num">0</span>)
+    <span class="kw">from</span> satis.siparis
+    <span class="kw">where</span> siparis_id = p_id;
+$$;
+
+<span class="com">-- Yetkiyi yalnızca gereken role ver</span>
+<span class="kw">revoke</span> <span class="kw">all</span> <span class="kw">on</span> <span class="kw">function</span> satis.siparis_toplami(<span class="kw">bigint</span>) <span class="kw">from</span> <span class="kw">public</span>;
+<span class="kw">grant</span> <span class="kw">execute</span> <span class="kw">on</span> <span class="kw">function</span> satis.siparis_toplami(<span class="kw">bigint</span>) <span class="kw">to</span> raporlama;</code></pre>
+</div>
+</div>
+<h3>Naming: Lowercase, Underscore, Limited Length</h3>
+<p>PostgreSQL converts unquoted identifiers to lowercase. When <code>CREATE
+TABLE Musteri</code> is written, the real name of the object becomes <code>musteri</code>; trying to access the same object as <code>"Musteri"</code> gives the error "relation does not exist". Using double quotes stops this conversion but creates the obligation to write quotes in every query. A single rule must be chosen within the team: lowercase and underscore.</p>
+<p>The identifier length is 63 bytes in PostgreSQL (<code>NAMEDATALEN</code> 64, the last byte is the terminator). A longer name is silently truncated; if two different long names fall to the same 63 bytes, a conflict arises. In MySQL the limit is 64 characters, in Oracle 12.2 and later 128 bytes. Automatically generated index names (<code>tablo_sutun_idx</code>) approach this limit when combined with long table names; shortening name generation prevents surprising conflicts later.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Naming convention options and their consequences</caption>
+<thead><tr><th>Rule</th><th>Example</th><th>Consequence</th></tr></thead>
+<tbody>
+<tr><td>lowercase + underscore</td><td><code>siparis_satiri</code></td><td>Unquoted, portable</td></tr>
+<tr><td>CamelCase</td><td><code>SiparisSatiri</code></td><td>Quotes required in every query</td></tr>
+<tr><td>Turkish character</td><td><code>sipariş</code></td><td>Works in UTF-8, causes problems in tools</td></tr>
+<tr><td>Reserved word</td><td><code>"order"</code></td><td>Constant quoting and loss of readability</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Encoding and Collation Are Determined When the Database Is Born</h3>
+<p>A database's encoding and collation are fixed when it is created; changing them later requires recreation. In Turkish texts, sorting and case conversion depend on the collation: the <code>C</code> collation compares by byte order and is fast, but does not know the relationship between "i" and "İ". The <code>tr-TR</code> collation applies language rules; sorting and <code>upper</code>/<code>lower</code> results are as expected. PostgreSQL 16 defines language-aware collations more flexibly with the ICU provider.</p>
+<div class="kod-blok" id="b01_veritabani_kontrol">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">veritabani_kontrol.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23</div>
+<pre><code><span class="com">-- Veritabanı kodlaması ve kolasyon sağlayıcısı</span>
+<span class="kw">select</span> datname,
+       pg_encoding_to_char(encoding) <span class="kw">as</span> kodlama,
+       datcollate,
+       datlocprovider,
+       datallowconn
+<span class="kw">from</span>   pg_database
+<span class="kw">where</span>  datname = current_database();
+
+<span class="com">-- Şemalar ve sahipleri</span>
+<span class="kw">select</span> n.nspname <span class="kw">as</span> sema,
+       pg_get_userbyid(n.nspowner) <span class="kw">as</span> sahip,
+       n.nspacl <span class="kw">is</span> <span class="kw">null</span> <span class="kw">as</span> varsayilan_yetki
+<span class="kw">from</span>   pg_namespace n
+<span class="kw">where</span>  n.nspname <span class="kw">not</span> <span class="kw">like</span> <span class="num">0</span>
+  <span class="kw">and</span>  n.nspname &lt;&gt; <span class="num">0</span>
+<span class="kw">order</span>  <span class="kw">by</span> n.nspname;
+
+<span class="com">-- Görünür nesneler: arama yolundaki şemalarda mı?</span>
+<span class="kw">select</span> schemaname, tablename
+<span class="kw">from</span>   pg_tables
+<span class="kw">where</span>  schemaname = any (current_schemas(false))
+<span class="kw">order</span>  <span class="kw">by</span> schemaname, tablename;</code></pre>
+</div>
+</div>
+<p>The <code>current_schemas(false)</code> call returns the schemas that actually exist in the search path; if <code>true</code> were given, the implicit <code>pg_catalog</code> would also be included in the list. This distinction ensures that the answer to the question "which schemas are visible" coincides exactly with application behaviour. Using this function instead of writing the schema list by hand keeps the report correct when the setting changes.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake: leaving the public schema open to everyone</p>
+<p>Before PostgreSQL 15, the <code>public</code> schema granted the <code>CREATE</code> privilege to new users. With 15 this behaviour changed, but in systems upgraded from older installations the old privilege persists. In a schema everyone can write to, it is possible to create a table with the same name as the application role and leak data through the search path. The <code>revoke create on schema public from public</code> statement closes this hole.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — The backup writing to the wrong schema</p>
+<p>At a logistics firm in İzmir, a night-time archive script changed the <code>search_path</code> setting to <code>arsiv, satis</code>. Because the setting was not restored at the end of the script, the report running in the same session read the <code>arsiv.siparis</code> table and daily revenue appeared as zero. The incident was noticed through the zero value on the dashboard. The fix was two lines: every script would use <code>set local search_path</code> and the setting would revert automatically when the transaction ended. <code>SET LOCAL</code> prevents session pollution because it confines the change to the transaction boundary.</p>
+</div>
+<p>Schema and naming decisions lay the groundwork for all of the migration, backup and authorization topics in later chapters of the book. When a table's name changes, index names, constraint names, application queries and dashboards are affected at the same time. Therefore the naming convention must be written down and kept alive in the schema dictionary (Chapter 19).</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Schema delivery check</p>
+<ul>
+<li>Is the database encoding UTF-8 and was the collation chosen deliberately?</li>
+<li>Has the <code>CREATE</code> privilege been revoked in the <code>public</code> schema?</li>
+<li>Are all application objects in a schema other than <code>public</code>?</li>
+<li>Do <code>SECURITY DEFINER</code> functions have a fixed <code>search_path</code>?</li>
+<li>Are identifiers under 63 bytes and lowercase?</li>
+<li>Do backup and archive scripts use <code>SET LOCAL</code>?</li>
+</ul>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Which four problems does a file system not solve?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Concurrent write conflict, consistency after a crash, a shared interpretation across multiple applications and authorization control. A DBMS solves these four close to the data.</p>
+</details></div></div>
+<div class="soru"><p>2. What are the four guarantees of a DBMS?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Concurrency, recovery, integrity and security. Written one by one in application code they remain incomplete; in a DBMS they exist in one place.</p>
+</details></div></div>
+<div class="soru"><p>3. What are the three schema levels?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> External schema (user view), conceptual schema (entities and relationships), internal schema (file, page, index).</p>
+</details></div></div>
+<div class="soru"><p>4. What does physical independence mean?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A change made in the internal schema (index, partitioning) does not affect the conceptual schema or queries.</p>
+</details></div></div>
+<div class="soru"><p>5. Why is the relational model the default choice?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Strong consistency, a mature tool ecosystem and a flexible query language together. Most applications do not reach these limits.</p>
+</details></div></div>
+<div class="soru"><p>6. Which three questions are asked when choosing a data model?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Access pattern (key, range, relationship), criticality of consistency and frequency of schema change.</p>
+</details></div></div>
+<div class="soru"><p>7. What is Why Is a File System Not Enough?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Keeping data in a text file seems simple at first.</p>
+</details></div></div>
+<div class="soru"><p>8. Why are the Four Guarantees important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The value of a DBMS is summed up in four guarantees. Concurrency:</p>
+</details></div></div>
+<div class="soru"><p>9. In which situation are the Three Schema Levels used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A database is defined at three levels of abstraction. External schema:</p>
+</details></div></div>
+<div class="soru"><p>10. What should be noted about Data Model Families?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The relational model is not the only option. The document model stores JSON; the key–value model works like a dictionary; the column model is optimized for analytical scanning; the graph model treats relationships as first-class.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="../icindekiler.html"><span>← Back</span><strong>Contents</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Next chapter →</span><strong>Chapter 2</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Databases</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. Why Is a File System Not Enough?</a></li><li><a href="bolum_01.html#konu-2">2. Four Guarantees</a></li><li><a href="bolum_01.html#konu-3">3. Three Schema Levels</a></li><li><a href="bolum_01.html#konu-4">4. Data Model Families</a></li><li><a href="bolum_01.html#konu-5">5. Where to Start?</a></li><li><a href="bolum_01.html#konu-6">6. The First Database</a></li><li><a href="bolum_01.html#konu-7">7. From Requirements to the Entity–Relationship Model</a></li><li><a href="bolum_01.html#konu-8">8. Installing PostgreSQL 16 and Working with psql</a></li><li><a href="bolum_01.html#konu-9">9. DBMS Internal Architecture: Process, Memory, and Files</a></li><li><a href="bolum_01.html#konu-10">10. The Journey of a Query: Parsing, Rewriting, Planning, Execution</a></li><li><a href="bolum_01.html#konu-11">11. SQL Dialects: Three Ways to Write the Same Task</a></li><li><a href="bolum_01.html#konu-12">12. Schema, search_path, and Naming Discipline</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Entity–Relationship Modeling</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Three Concepts</a></li><li><a href="bolum_02.html#konu-2">2. Cardinality</a></li><li><a href="bolum_02.html#konu-3">3. Weak Entity</a></li><li><a href="bolum_02.html#konu-4">4. From ER to Tables</a></li><li><a href="bolum_02.html#konu-5">5. Testing with Business Rules</a></li><li><a href="bolum_02.html#konu-6">6. Documenting the Model</a></li><li><a href="bolum_02.html#konu-7">7. Weak Entities, Junction Tables, and Relationship Attributes</a></li><li><a href="bolum_02.html#konu-8">8. From ER Model to Schema: A Complete Step-by-Step Transformation</a></li><li><a href="bolum_02.html#konu-9">9. Cardinality Traps: Fan Traps, Chasm Traps, and Model Smells</a></li><li><a href="bolum_02.html#konu-10">10. Multivalued Attributes: A Separate Table, an Array, or JSONB?</a></li><li><a href="bolum_02.html#konu-11">11. Inheritance and Subtypes: Translating the Supertype/Subtype Model into a Schema</a></li><li><a href="bolum_02.html#konu-12">12. Modeling Workshop: Appointment System</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Keys and Constraints</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Key Candidates</a></li><li><a href="#" data-kilit="1">2. Foreign Key</a></li><li><a href="#" data-kilit="1">3. The Constraint Family</a></li><li><a href="#" data-kilit="1">4. Delete and Update</a></li><li><a href="#" data-kilit="1">5. Testing Constraints</a></li><li><a href="#" data-kilit="1">6. Key Design</a></li><li><a href="#" data-kilit="1">7. Natural Key or Surrogate Key?</a></li><li><a href="#" data-kilit="1">8. CHECK, UNIQUE, EXCLUDE, and Deferrable Constraints</a></li><li><a href="#" data-kilit="1">9. The Impact of Constraints on Plans and Performance</a></li><li><a href="#" data-kilit="1">10. Diagnosing Constraint Violations</a></li><li><a href="#" data-kilit="1">11. UUID, ULID, and bigint: The Real Cost of the Key Type</a></li><li><a href="#" data-kilit="1">12. Sequence, IDENTITY, and the Meaning of Gaps</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Normalization</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Functional Dependency</a></li><li><a href="#" data-kilit="1">2. First Normal Form</a></li><li><a href="#" data-kilit="1">3. Second and Third Normal Form</a></li><li><a href="#" data-kilit="1">4. BCNF</a></li><li><a href="#" data-kilit="1">5. Denormalization</a></li><li><a href="#" data-kilit="1">6. Testing Normalization</a></li><li><a href="#" data-kilit="1">7. How Normalized?</a></li><li><a href="#" data-kilit="1">8. Step-by-Step Decomposition: A Single Example from 1NF to BCNF</a></li><li><a href="#" data-kilit="1">9. Dependency Closure, Candidate Keys, and Lossless Decomposition</a></li><li><a href="#" data-kilit="1">10. Derived Data and Deliberate Denormalization</a></li><li><a href="#" data-kilit="1">11. 4NF and 5NF: Multivalued and Join Dependencies</a></li><li><a href="#" data-kilit="1">12. The Bill for Normalization: JOIN Count and Measurable Denormalization</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Transactions and ACID</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. ACID</a></li><li><a href="#" data-kilit="1">2. Transaction Flow</a></li><li><a href="#" data-kilit="1">3. Isolation Levels</a></li><li><a href="#" data-kilit="1">4. Locking and Versioning</a></li><li><a href="#" data-kilit="1">5. Deadlock</a></li><li><a href="#" data-kilit="1">6. Long Transactions</a></li><li><a href="#" data-kilit="1">7. Testing Transaction Behavior</a></li><li><a href="#" data-kilit="1">8. Isolation Levels and the Anomaly Table</a></li><li><a href="#" data-kilit="1">9. SAVEPOINT, Subtransactions, and Error Handling</a></li><li><a href="#" data-kilit="1">10. MVCC, Vacuum, and Table Bloat</a></li><li><a href="#" data-kilit="1">11. The Cost of Commit and synchronous_commit</a></li><li><a href="#" data-kilit="1">12. Observing Transactions: pg_stat_activity and pg_locks</a></li><li><a href="#" data-kilit="1">13. Lock Compatibility Matrix and Row Locks</a></li><li><a href="#" data-kilit="1">14. Serialization Failure and the Retry Pattern</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Indexing</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is an Index?</a></li><li><a href="#" data-kilit="1">2. B-tree and Hash</a></li><li><a href="#" data-kilit="1">3. Composite Index</a></li><li><a href="#" data-kilit="1">4. Covering Index</a></li><li><a href="#" data-kilit="1">5. Partial Index</a></li><li><a href="#" data-kilit="1">6. Index Selection</a></li><li><a href="#" data-kilit="1">7. Testing an Index</a></li><li><a href="#" data-kilit="1">8. GIN, GiST, and BRIN: What a B-tree Cannot Do</a></li><li><a href="#" data-kilit="1">9. Sargable Queries and Expression Indexes</a></li><li><a href="#" data-kilit="1">10. Column Order in a Multicolumn Index</a></li><li><a href="#" data-kilit="1">11. Index Maintenance: Unused Indexes, Bloat, and Rebuilding</a></li><li><a href="#" data-kilit="1">12. Fuzzy Text Search with pg_trgm</a></li><li><a href="#" data-kilit="1">13. Hash Index: A Small Tool for Equality Only</a></li><li><a href="#" data-kilit="1">14. Index Scan, Bitmap Scan, and Index Only Scan: Distinguishing Plan Nodes</a></li><li><a href="#" data-kilit="1">15. The Write Cost of an Index: HOT, WAL, and Bloat</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Query Optimization</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Reading a Plan</a></li><li><a href="#" data-kilit="1">2. Estimate and Actual</a></li><li><a href="#" data-kilit="1">3. Common Plan Problems</a></li><li><a href="#" data-kilit="1">4. Step-by-Step Optimization</a></li><li><a href="#" data-kilit="1">5. Join Methods</a></li><li><a href="#" data-kilit="1">6. Simplifying the Query</a></li><li><a href="#" data-kilit="1">7. Join Methods: Nested Loop, Hash Join, Merge Join</a></li><li><a href="#" data-kilit="1">8. Statistics: The Planner's Eye</a></li><li><a href="#" data-kilit="1">9. Case Study: Reducing a 4.2-Second Report to 90 Milliseconds</a></li><li><a href="#" data-kilit="1">10. Subqueries, EXISTS, and Semi-Joins</a></li><li><a href="#" data-kilit="1">11. Parallel Query and JIT</a></li><li><a href="#" data-kilit="1">12. Pagination and Wasted Work: The Hidden Cost of OFFSET</a></li><li><a href="#" data-kilit="1">13. Plan Stability and Enforcement Options</a></li><li><a href="#" data-kilit="1">14. Extended Statistics: Multicolumn Correlation</a></li><li><a href="#" data-kilit="1">15. Plan Workshop: Three Queries, Three Bad Estimates</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Views, Partitioning, and Clustering</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Two Types of Views</a></li><li><a href="#" data-kilit="1">2. Freshness Management</a></li><li><a href="#" data-kilit="1">3. Partitioning</a></li><li><a href="#" data-kilit="1">4. Clustering</a></li><li><a href="#" data-kilit="1">5. Measuring Physical Layout</a></li><li><a href="#" data-kilit="1">6. When to Use Which?</a></li><li><a href="#" data-kilit="1">7. Window Functions: Calculating Without Grouping Rows</a></li><li><a href="#" data-kilit="1">8. CTEs, Recursive CTEs, and LATERAL</a></li><li><a href="#" data-kilit="1">9. Partitioning: Range, List, and Hash</a></li><li><a href="#" data-kilit="1">10. Partition Maintenance: Adding, Archiving, and the Default Partition</a></li><li><a href="#" data-kilit="1">11. Grouping Sets: GROUPING SETS, ROLLUP, and CUBE</a></li><li><a href="#" data-kilit="1">12. Time-Series Report: Filling Missing Days with Zero</a></li><li><a href="#" data-kilit="1">13. Semi-Structured Reporting with JSONB</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Recovery and Backup</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Write-Ahead Logging (WAL)</a></li><li><a href="#" data-kilit="1">2. Backup Types</a></li><li><a href="#" data-kilit="1">3. RPO and RTO</a></li><li><a href="#" data-kilit="1">4. Point-in-Time Recovery</a></li><li><a href="#" data-kilit="1">5. Recovery Scenarios</a></li><li><a href="#" data-kilit="1">6. Drills</a></li><li><a href="#" data-kilit="1">7. Verifying a Physical Backup</a></li><li><a href="#" data-kilit="1">8. Retention, Encryption, and Immutable Backup</a></li><li><a href="#" data-kilit="1">9. Logical Backup and Selective Recovery</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Security and Authorization</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Defense in Depth</a></li><li><a href="#" data-kilit="1">2. Role-Based Privileges</a></li><li><a href="#" data-kilit="1">3. Row-Level Security</a></li><li><a href="#" data-kilit="1">4. Masking</a></li><li><a href="#" data-kilit="1">5. Connection Security</a></li><li><a href="#" data-kilit="1">6. Privilege Audit</a></li><li><a href="#" data-kilit="1">7. GRANT, Default Privileges, and Role Hierarchy</a></li><li><a href="#" data-kilit="1">8. Audit Log and Access Trails</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Concurrency and Locks</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Lock Types</a></li><li><a href="#" data-kilit="1">2. Transaction Boundary</a></li><li><a href="#" data-kilit="1">3. Deadlock</a></li><li><a href="#" data-kilit="1">4. Wait Monitoring</a></li><li><a href="#" data-kilit="1">5. Optimistic Versioning</a></li><li><a href="#" data-kilit="1">6. Testing Concurrency</a></li><li><a href="#" data-kilit="1">7. Advisory Locks and the SKIP LOCKED Queue</a></li><li><a href="#" data-kilit="1">8. DDL Locks, lock_timeout, and Lock Incident Analysis</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Distributed Databases and Replication</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Replication Types</a></li><li><a href="#" data-kilit="1">2. Synchronous and Asynchronous</a></li><li><a href="#" data-kilit="1">3. The CAP Trade-off</a></li><li><a href="#" data-kilit="1">4. Read–Write Separation</a></li><li><a href="#" data-kilit="1">5. Sharding</a></li><li><a href="#" data-kilit="1">6. Distributed Transactions</a></li><li><a href="#" data-kilit="1">7. Setting Up Physical Replication and Monitoring Lag</a></li><li><a href="#" data-kilit="1">8. Failover, pg_rewind, and Logical Replication</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Schema Migration and Versioning</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a Migration?</a></li><li><a href="#" data-kilit="1">2. Versioned Migration Files</a></li><li><a href="#" data-kilit="1">3. Safe Migration Rules</a></li><li><a href="#" data-kilit="1">4. Data Transformation</a></li><li><a href="#" data-kilit="1">5. Testing a Migration</a></li><li><a href="#" data-kilit="1">6. Failed Migration</a></li><li><a href="#" data-kilit="1">7. Expand–Contract: Zero-Downtime Column Change</a></li><li><a href="#" data-kilit="1">8. Migration Tools and Version Tracking</a></li><li><a href="#" data-kilit="1">9. Rollback Strategy and Returning Without Data Loss</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">NoSQL and Model Selection</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Four Families</a></li><li><a href="#" data-kilit="1">2. The Document Model</a></li><li><a href="#" data-kilit="1">3. Horizontal Scaling and Consistency</a></li><li><a href="#" data-kilit="1">4. When to Split?</a></li><li><a href="#" data-kilit="1">5. Polyglot Persistence</a></li><li><a href="#" data-kilit="1">6. Hybrid Design</a></li><li><a href="#" data-kilit="1">7. Access-Pattern-Driven Design and the Embed-vs-Reference Decision</a></li><li><a href="#" data-kilit="1">8. Consistency Models and Read Concern</a></li><li><a href="#" data-kilit="1">9. Limits of the Hybrid Model with JSONB</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Performance and Monitoring</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Metrics to Monitor</a></li><li><a href="#" data-kilit="1">2. Slow Query Log</a></li><li><a href="#" data-kilit="1">3. Connection Pool</a></li><li><a href="#" data-kilit="1">4. Capacity Plan</a></li><li><a href="#" data-kilit="1">5. Cache Hit Ratio</a></li><li><a href="#" data-kilit="1">6. Production Monitoring</a></li><li><a href="#" data-kilit="1">7. Finding the Most Expensive Query with pg_stat_statements</a></li><li><a href="#" data-kilit="1">8. PgBouncer and Connection Pool Configuration</a></li><li><a href="#" data-kilit="1">9. Reading the Real Cost with EXPLAIN (ANALYZE, BUFFERS)</a></li><li><a href="#" data-kilit="1">10. Alert Thresholds and the Monitoring Dashboard</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Testing and Quality</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Test Pyramid</a></li><li><a href="#" data-kilit="1">2. Invariant Tests</a></li><li><a href="#" data-kilit="1">3. Constraint Tests</a></li><li><a href="#" data-kilit="1">4. Migration Test</a></li><li><a href="#" data-kilit="1">5. Test Data</a></li><li><a href="#" data-kilit="1">6. Concurrency Test</a></li><li><a href="#" data-kilit="1">7. Schema and Constraint Tests with pgTAP</a></li><li><a href="#" data-kilit="1">8. Test Isolation: Template Database and Transaction Rollback</a></li><li><a href="#" data-kilit="1">9. Performance Regression Testing and CI</a></li><li><a href="#" data-kilit="1">10. Generating Production-Like Test Data</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Project: Library Database</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Scope</a></li><li><a href="#" data-kilit="1">2. ER Model</a></li><li><a href="#" data-kilit="1">3. Indexes</a></li><li><a href="#" data-kilit="1">4. Migration Order</a></li><li><a href="#" data-kilit="1">5. Test Suite</a></li><li><a href="#" data-kilit="1">6. Handover</a></li><li><a href="#" data-kilit="1">7. Lending Transaction: Stock and Record in a Single Transaction</a></li><li><a href="#" data-kilit="1">8. Returns and Fine Calculation</a></li><li><a href="#" data-kilit="1">9. Reporting Queries and Window Functions</a></li><li><a href="#" data-kilit="1">10. Handover and Transfer</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Analytics and New Approaches</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Two Workloads</a></li><li><a href="#" data-kilit="1">2. Columnar Storage</a></li><li><a href="#" data-kilit="1">3. Vector Search</a></li><li><a href="#" data-kilit="1">4. In-Database Analytics</a></li><li><a href="#" data-kilit="1">5. Measuring Query Patterns</a></li><li><a href="#" data-kilit="1">6. Which Workload, Which Store?</a></li><li><a href="#" data-kilit="1">7. Cohort and Retention Analysis with Window Functions</a></li><li><a href="#" data-kilit="1">8. Summary Layer with Materialized Views</a></li><li><a href="#" data-kilit="1">9. Similarity Search with pgvector</a></li><li><a href="#" data-kilit="1">10. Data Streaming with CDC and Logical Decoding</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sustainability and Documentation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Metrics</a></li><li><a href="#" data-kilit="1">2. Schema Dictionary</a></li><li><a href="#" data-kilit="1">3. Migration History</a></li><li><a href="#" data-kilit="1">4. Recovery Runbook</a></li><li><a href="#" data-kilit="1">5. Knowledge Sharing</a></li><li><a href="#" data-kilit="1">6. Maintenance Routine</a></li><li><a href="#" data-kilit="1">7. Production Incident Review: Postmortem</a></li><li><a href="#" data-kilit="1">8. Writing Runbooks and Drill Discipline</a></li><li><a href="#" data-kilit="1">9. Generating the Schema Dictionary Automatically</a></li><li><a href="#" data-kilit="1">10. Maintenance Calendar and Technical Debt Inventory</a></li><li><a href="#" data-kilit="1">11. Handover and the Single Point of Knowledge Risk</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Database Selection and Closing</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Selection Criteria</a></li><li><a href="#" data-kilit="1">2. Total Cost of Ownership</a></li><li><a href="#" data-kilit="1">3. Pilot Project</a></li><li><a href="#" data-kilit="1">4. Transition Risk</a></li><li><a href="#" data-kilit="1">5. Maintenance and Learning</a></li><li><a href="#" data-kilit="1">6. Closing</a></li><li><a href="#" data-kilit="1">7. Setting Up a Benchmark Correctly</a></li><li><a href="#" data-kilit="1">8. Vendor Lock-in and Exit Plan</a></li><li><a href="#" data-kilit="1">9. Decision Record and 90-Day Implementation Plan</a></li><li><a href="#" data-kilit="1">10. Cloud Cost and Resource Sizing</a></li><li><a href="#" data-kilit="1">11. Capacity Plan: Growth Curve and Thresholds</a></li><li><a href="#" data-kilit="1">12. Ownership, On-Call, and Review Gates</a></li><li><a href="#" data-kilit="1">13. Decision Simulation: Three Scenarios</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Database Design</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

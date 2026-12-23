@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="react_ile_web_gelistirme" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Setup and Tools | Web Development with React</title>
+<meta content="We examine Node.js and npm, the Vite project skeleton, scripts, dependency management, and environment variables." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../react_ile_web_gelistirme/indir/react_ile_web_gelistirme_en.epub" data-pdf="../../../react_ile_web_gelistirme/indir/react_ile_web_gelistirme_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Web Development with React</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>Setup and Tools</h1>
+<p class="bolum-baslik__ozet">We examine Node.js and npm, the Vite project skeleton, scripts, dependency management, and environment variables.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Will be able to check and pin the Node version,</li>
+<li>Will be able to recognize the files of a Vite project,</li>
+<li>Will be able to write and run npm scripts,</li>
+<li>Will be able to add dependencies to the correct section,</li>
+<li>Will be able to use environment variables safely,</li>
+<li>Will be able to clean up the template and set up the first page.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Node.js and npm</h2>
+<p>A React project is built before it goes to the browser. This work requires the Node.js runtime and the npm package manager. <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kontrol.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code>node --version      <span class="com"># v20.x veya üzeri</span>
+npm --version       <span class="com"># 10.x</span>
+
+<span class="com"># sürüm yöneticisi kullanmak (önerilir)</span>
+<span class="com"># nvm-windows, fnm veya volta</span></code></pre>
+</div>
+</div>
+<h3>Why is the version pinned?</h3>
+<p>Everyone on the team using the same Node version reduces "it works on my machine" problems. The <code>engines</code> field in <code>.nvmrc</code> or <code>package.json</code> documents this.</p>
+</section>
+<section id="konu-2">
+<h2>2. Project Skeleton</h2>
+<p>The Vite template produces the smallest working React application. Recognizing the files lets you make the first change safely. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+<figure id="sekil-2-1">
+<img alt="Vite-based React project skeleton." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> The entry file, the source folder, and the configuration files.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dosyalar.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code>index.html        &lt;div id=<span class="str">"root"</span>&gt;&lt;/div&gt; barındırır
+src/main.jsx      React<span class="str">'i root'</span>a bağlar
+src/App.jsx       kök bileşen
+vite.config.js    eklentiler, sunucu ayarları
+package.json      bağımlılıklar ve betikler</code></pre>
+</div>
+</div>
+<h3>Why is index.html not in src?</h3>
+<p>Vite treats the HTML file as the entry point. That is why it sits at the project root and contains the module script.</p>
+</section>
+<section id="konu-3">
+<h2>3. npm Scripts</h2>
+<p>The development, build, and preview commands are defined in <code>package.json</code>. Everyone uses the same commands. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-2">
+<img alt="npm scripts." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> The flow of install, development, and build commands.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">package.json</span>
+<span class="ide-dil">JSON</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code>{
+  <span class="str">"scripts"</span>: {
+    <span class="str">"dev"</span>: <span class="str">"vite"</span>,
+    <span class="str">"build"</span>: <span class="str">"vite build"</span>,
+    <span class="str">"preview"</span>: <span class="str">"vite preview"</span>,
+    <span class="str">"lint"</span>: <span class="str">"eslint src"</span>,
+    <span class="str">"test"</span>: <span class="str">"vitest run"</span>
+  }
+}</code></pre>
+</div>
+</div>
+<h3>CI uses the same scripts</h3>
+<p>Running a different command in the server pipeline causes a test that passes locally to behave differently on the server. Single source: <code>package.json</code>.</p>
+</section>
+<section id="konu-4">
+<h2>4. Dependency Management</h2>
+<p>Every package must be written in the correct section. Putting it in the wrong section bloats the production bundle or causes a module-not-found error at runtime. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+<figure id="sekil-2-3">
+<img alt="package.json dependency sections." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> Four dependency types and their production requirements.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bagimlilik.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code>npm <span class="kw">install</span> react-router-dom     <span class="com"># dependencies</span>
+npm <span class="kw">install</span> -D vitest            <span class="com"># devDependencies</span>
+
+<span class="com"># kilit dosyası commit edilir</span>
+package-lock.json</code></pre>
+</div>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Adding the <code>node_modules</code> folder to version control quickly bloats the repository and carries platform differences. <code>package-lock.json</code> is committed, <code>node_modules</code> is not.</p>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Environment Variables</h2>
+<p>API addresses and keys are not embedded in code. Vite moves variables starting with the <code>VITE_</code> prefix into the browser bundle.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">env.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code># .env.local
+<span class="num">VITE_API_URL</span>=http://localhost:<span class="num">8000</span>
+
+# kodda
+const url = <span class="kontrol">import</span>.meta.env.<span class="num">VITE_API_URL</span>;</code></pre>
+</div>
+</div>
+<h3>Secret key warning</h3>
+<p>Every value that goes to the browser is readable. Writing a database password into a variable with the <code>VITE_</code> prefix means making it public.</p>
+</section>
+<section id="konu-6">
+<h2>6. First Page and Configuration</h2>
+<p>When turning the template into your own project, deleting unnecessary files is the first step. Then the heading, layout, and first component are added.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">App.jsx</span>
+<span class="ide-dil">JSX</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">export</span> <span class="kw">default</span> <span class="kw">function</span> App() {
+  <span class="kontrol">return</span> (
+    &lt;main className=<span class="str">"kapsayici"</span>&gt;
+      &lt;h1&gt;Görev Listesi&lt;/h1&gt;
+      &lt;GorevFormu /&gt;
+      &lt;GorevListesi /&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Leaving the template as is raises the question "which file does what?" on day one. After setup, take five minutes to delete unused files and replace the contents of <code>App.jsx</code> with a single heading.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Team setup</p>
+<p>An agency used a different Node version and a different folder structure on every project. A new developer lost an average of 5 hours on the first day.</p>
+<p>Tech lead <strong>Kerem Şahin</strong> prepared a starter template: a fixed Node version, scripts that run with a single command, and ready-made lint and test configuration.</p>
+<p><strong>Result:</strong> Setup time fell from 5 hours to 40 minutes; bug tickets opened on the first day dropped by 70%. Kerem's note: "Setup is the first impression."</p>
+</div>
+</section>
+<section id="konu-7">
+<h2>7. Vite 6 Configuration and Build Pipeline</h2>
+<p>Vite runs two different pipelines for development and production. The development server transforms files and serves them to the browser as native ES modules; thanks to this, the app opens in seconds without bundling the entire application. In a production build, Rollup takes over: modules are eliminated by tree shaking, minified, and split into chunks. This dual structure meets the different requirements of development speed and production output in the same tool. However, not knowing the difference is the most common source of "it worked in development" bugs.</p>
+<p>The configuration file is defined in <code>vite.config.ts</code> with <code>defineConfig</code>. Thanks to type support, invalid field names are flagged in the editor; this prevents the configuration from silently breaking during version upgrades. A typical enterprise configuration includes path aliases, a development proxy, a build target, and source map settings. Each of these settings solves a different developer pain point.</p>
+<div class="kod-blok" id="vite_config_ts">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">vite.config.ts</span>
+<span class="ide-dil">TypeScript</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="kontrol">import</span> { defineConfig } <span class="kontrol">from</span> <span class="str">"vite"</span>;
+<span class="kontrol">import</span> react <span class="kontrol">from</span> <span class="str">"@vitejs/plugin-react"</span>;
+<span class="kontrol">import</span> path <span class="kontrol">from</span> <span class="str">"node:path"</span>;
+
+<span class="kw">export default</span> <span class="fn">defineConfig</span>(({ mode }) =&gt; ({
+  plugins: [<span class="fn">react</span>()],
+  resolve: {
+    alias: {
+      <span class="str">"@"</span>: path.<span class="fn">resolve</span>(__dirname, <span class="str">"src"</span>),
+    },
+  },
+  server: {
+    port: <span class="num">5173</span>,
+    proxy: {
+      <span class="str">"/api"</span>: {
+        target: <span class="str">"http://localhost:3001"</span>,
+        changeOrigin: <span class="kw">true</span>,
+      },
+    },
+  },
+  build: {
+    target: <span class="str">"es2022"</span>,
+    sourcemap: mode !== <span class="str">"production"</span>,
+    chunkSizeWarningLimit: <span class="num">500</span>,
+  },
+}));</code></pre>
+</div>
+</div>
+<p>The <code>resolve.alias</code> entry shortens deep folder paths. Writing <code>@/bilesenler/Buton</code> instead of <code>../../../bilesenler/Buton</code> reduces broken import paths when files are moved. However, this alias must also be defined on the TypeScript side; otherwise, the Vite build succeeds while the editor shows red squiggles. Having the two configurations tell the same truth is the basic rule of such tool pairings.</p>
+<p>The <code>server.proxy</code> setting is used to bypass the browser's same-origin policy during development. The application sends a request to <code>/api</code>; Vite forwards this request to the server in the background. Thus, from the browser's perspective, the request is made to its own origin and CORS headers are not needed. The <code>changeOrigin</code> option changes the <code>Host</code> header of the forwarded request according to the target; it is required in backends that use virtual hostnames. This proxy is for development only; in production, the same forwarding must be defined in a reverse proxy server.</p>
+<p>The build target determines which browser versions the output will run on. The <code>es2022</code> target aims at modern browsers and reduces unnecessary transformations. If an old browser is mandatory in an enterprise environment, the target is lowered, but the bundle size increases. Which browsers will be supported is not an engineering decision but a product and contract decision; unless this decision is written down, every developer makes a different assumption.</p>
+<h3>Environment variables and modes</h3>
+<p>Vite loads files such as <code>.env</code>, <code>.env.local</code>, <code>.env.production</code> according to mode. Only variables carrying the <code>VITE_</code> prefix enter the client bundle. This prefix is not a security boundary but a marker: every value that enters the bundle is readable in the browser. An API key, database password, or secret token must never be a client variable. Secret values stay on the server; the client only sees public configuration.</p>
+<div class="kod-blok" id="env_kullanimi_tsx">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">env.ts</span>
+<span class="ide-dil">TypeScript</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</div>
+<pre><code><span class="kw">interface</span> <span class="type">UygulamaEnv</span> {
+  apiUrl: <span class="type">string</span>;
+  surum: <span class="type">string</span>;
+}
+
+<span class="kw">function</span> <span class="fn">zorunlu</span>(anahtar: <span class="type">string</span>, deger: <span class="type">string</span> | <span class="kw">undefined</span>): <span class="type">string</span> {
+  <span class="kontrol">if</span> (!deger) {
+    <span class="kontrol">throw new</span> <span class="type">Error</span>(<span class="str">`Eksik ortam değişkeni: ${anahtar}`</span>);
+  }
+  <span class="kontrol">return</span> deger;
+}
+
+<span class="kw">export const</span> env: <span class="type">UygulamaEnv</span> = {
+  apiUrl: <span class="fn">zorunlu</span>(<span class="str">"VITE_API_URL"</span>, import.meta.env.VITE_API_URL),
+  surum: import.meta.env.VITE_SURUM ?? <span class="str">"0.0.0"</span>,
+};</code></pre>
+</div>
+</div>
+<p>Instead of seeing a missing variable as <code>undefined</code> deep inside the application, this small module stops at startup with a clear error. The error message says which variable is missing; this information saves minutes during deployment. <code>import.meta.env</code> types are as wide as <code>any</code> by default; you can type your own variables by augmenting the interface in <code>src/vite-env.d.ts</code>.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.1 — Differences between development and production pipelines</caption>
+<thead><tr><th>Topic</th><th>Development</th><th>Production</th></tr></thead>
+<tbody>
+<tr><td>Module serving</td><td>Native ESM to the browser</td><td>Bundled with Rollup</td></tr>
+<tr><td>Transformation</td><td>Requested file on demand</td><td>Entire graph from scratch</td></tr>
+<tr><td>Source map</td><td>On by default</td><td>Depends on configuration</td></tr>
+<tr><td>Environment file</td><td><code>.env.development</code></td><td><code>.env.production</code></td></tr>
+<tr><td>Error messages</td><td>Detailed, readable</td><td>Minified</td></tr>
+<tr><td>StrictMode</td><td>Double-call check</td><td>Single call</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake — Thinking the proxy is a production solution</p>
+<p><code>server.proxy</code> works only in the <code>vite dev</code> process. There is no such forwarding in the production bundle; the <code>/api</code> request goes directly to the static server and returns 404. In production, a reverse proxy (Nginx, Caddy, platform routing) must be configured or the client must send requests directly to the full address.</p>
+</div>
+<p>Source map generation is a trade-off decision. Secret source maps uploaded to an error tracking service make production code readable but also expose the source code. The common approach is to generate the map separately, upload it only to the error tracking service, and keep it from public access. The <code>build.sourcemap: "hidden"</code> option generates the map but does not append a comment line to the end of the bundle. Thus browser developer tools cannot find the map automatically.</p>
+<h3>Code splitting and caching</h3>
+<p>Putting all the code in a single file in a large application makes the user re-download megabytes of data for a small change. Rollup automatically splits dynamic <code>import</code> calls into separate chunks. Keeping vendor libraries in a separate chunk is also common; however, defining chunks manually can break the dependency graph and produce unnecessary requests. Writing <code>manualChunks</code> without measuring loses more than it gains in most projects.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Configuration checklist</p>
+<ul>
+<li>Are the <code>resolve.alias</code> and <code>tsconfig</code> paths the same?</li>
+<li>Is the development proxy target read from an environment variable?</li>
+<li>Does no secret key leak into the client bundle in production?</li>
+<li>Has the source map policy been determined?</li>
+<li>Is <code>base</code> set for publishing in a subdirectory?</li>
+<li>Is the build target compatible with the supported browsers?</li>
+</ul>
+</div>
+<p>All of these settings should live in version control; machine-specific paths or secret values should not be written into the file. Environment-specific differences are managed with <code>.env</code> files and modes, so that the same configuration remains readable in every environment.</p>
+</section>
+<section id="konu-8">
+<h2>8. TypeScript and Code Quality Tools</h2>
+<p>In a React project, the TypeScript configuration determines how strict the compiler will be. The Vite template produces a three-file layout: the root <code>tsconfig.json</code> holds only references, <code>tsconfig.app.json</code> checks the application code, and <code>tsconfig.node.json</code> checks the configuration files. This separation prevents browser code from accidentally seeing Node.js types. For example, writing <code>process.env</code> in application code gives a build error; the correct path is to use <code>import.meta.env</code>.</p>
+<p>Strictness settings should be enabled gradually. When the main <code>strict</code> flag is turned on, the <code>null</code> and <code>undefined</code> checks come into play; this alone catches most errors. <code>noUncheckedIndexedAccess</code>, on the other hand, adds <code>undefined</code> to the result of array and object accesses. This setting may produce hundreds of errors at first; however, it makes a real risk visible. Enabling it in a new project and migrating gradually in an existing one makes sense.</p>
+<div class="kod-blok" id="tsconfig_app_json">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tsconfig.app.json</span>
+<span class="ide-dil">JSON</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code>{
+  <span class="str">"compilerOptions"</span>: {
+    <span class="str">"target"</span>: <span class="str">"ES2022"</span>,
+    <span class="str">"lib"</span>: [<span class="str">"ES2022"</span>, <span class="str">"DOM"</span>, <span class="str">"DOM.Iterable"</span>],
+    <span class="str">"module"</span>: <span class="str">"ESNext"</span>,
+    <span class="str">"moduleResolution"</span>: <span class="str">"bundler"</span>,
+    <span class="str">"jsx"</span>: <span class="str">"react-jsx"</span>,
+    <span class="str">"strict"</span>: <span class="kw">true</span>,
+    <span class="str">"noUncheckedIndexedAccess"</span>: <span class="kw">true</span>,
+    <span class="str">"noUnusedLocals"</span>: <span class="kw">true</span>,
+    <span class="str">"noUnusedParameters"</span>: <span class="kw">true</span>,
+    <span class="str">"verbatimModuleSyntax"</span>: <span class="kw">true</span>,
+    <span class="str">"noEmit"</span>: <span class="kw">true</span>,
+    <span class="str">"baseUrl"</span>: <span class="str">"."</span>,
+    <span class="str">"paths"</span>: { <span class="str">"@/*"</span>: [<span class="str">"./src/*"</span>] }
+  },
+  <span class="str">"include"</span>: [<span class="str">"src"</span>]
+}</code></pre>
+</div>
+</div>
+<p><code>verbatimModuleSyntax</code> makes it mandatory to separate type imports from value imports. If <code>import type { Urun }</code> is not written, the compiler warns. The practical benefit of this is that type imports do not leak into the production bundle and module side effects are predictable. The <code>moduleResolution: "bundler"</code> setting behaves suitably for bundlers like Vite resolving extensionless imports; it should not be confused with classic Node resolution.</p>
+<h3>ESLint 9 and flat config</h3>
+<p>With ESLint 9, flat config (<em>flat config</em>) became the default. A single <code>eslint.config.js</code> file defines plugins and rules in an array. The nested <code>extends</code> chain in the old <code>.eslintrc</code> files gave way to a clear, readable list. In React projects, the hooks rules and the settings required for the new JSX transform are gathered in this file.</p>
+<div class="kod-blok" id="eslint_config_js">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">eslint.config.js</span>
+<span class="ide-dil">JavaScript</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33</div>
+<pre><code><span class="kontrol">import</span> js <span class="kontrol">from</span> <span class="str">"@eslint/js"</span>;
+<span class="kontrol">import</span> globals <span class="kontrol">from</span> <span class="str">"globals"</span>;
+<span class="kontrol">import</span> tseslint <span class="kontrol">from</span> <span class="str">"typescript-eslint"</span>;
+<span class="kontrol">import</span> reactHooks <span class="kontrol">from</span> <span class="str">"eslint-plugin-react-hooks"</span>;
+<span class="kontrol">import</span> reactRefresh <span class="kontrol">from</span> <span class="str">"eslint-plugin-react-refresh"</span>;
+
+<span class="kw">export default</span> tseslint.<span class="fn">config</span>(
+  { ignores: [<span class="str">"dist"</span>, <span class="str">"coverage"</span>] },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    files: [<span class="str">"**/*.{ts,tsx}"</span>],
+    languageOptions: {
+      ecmaVersion: <span class="num">2022</span>,
+      globals: globals.browser,
+    },
+    plugins: {
+      <span class="str">"react-hooks"</span>: reactHooks,
+      <span class="str">"react-refresh"</span>: reactRefresh,
+    },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      <span class="str">"react-refresh/only-export-components"</span>: [
+        <span class="str">"warn"</span>,
+        { allowConstantExport: <span class="kw">true</span> },
+      ],
+      <span class="str">"@typescript-eslint/no-unused-vars"</span>: [
+        <span class="str">"error"</span>,
+        { argsIgnorePattern: <span class="str">"^_"</span> },
+      ],
+    },
+  }
+);</code></pre>
+</div>
+</div>
+<p>The <code>react-hooks</code> plugin has two fundamental rules: call hooks only in a component or hook body, and provide the dependency array completely. These rules move errors that surface at runtime and are hard to trace to build time. Instead of disabling the rule, the design problem the warning points to should be solved; most of the time the solution is to move a value outside the component or use an updater function.</p>
+<p>The <code>react-refresh/only-export-components</code> rule requires a file to export only components for hot reload to work correctly. If both a component and a constant are exported from a file, a full page reload may be triggered during development. The warning is not fatal; however, moving constants to a separate module reduces both this warning and dependency cycles.</p>
+<h3>Formatting and editor harmony</h3>
+<p>ESLint handles correctness rules, and Prettier handles formatting. Forcing the two to do the same job produces conflicting rules and noisy warnings. The <code>eslint-config-prettier</code> package, which turns off ESLint's formatting rules, resolves this conflict. Prettier settings should be added to the repository and format-on-save should be enabled in the editor; otherwise every developer produces different formatting and code review fills up with meaningless diffs.</p>
+<p>Three commands are enough in a continuous integration pipeline: type checking, lint, and build. <code>tsc --noEmit</code> verifies type errors, <code>eslint .</code> rule violations, and <code>vite build</code> that the real bundle can be produced. These three steps are the cheapest guarantee that code working locally will also build on the server. Tests are added as a separate step; however, running the type and lint steps before the tests gives faster feedback.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.2 — TypeScript strictness flags</caption>
+<thead><tr><th>Flag</th><th>What it does</th><th>When to enable</th></tr></thead>
+<tbody>
+<tr><td><code>strict</code></td><td>Null checking and implicit any ban</td><td>In every new project</td></tr>
+<tr><td><code>noUncheckedIndexedAccess</code></td><td>Adds undefined to array access</td><td>In data-intensive code</td></tr>
+<tr><td><code>exactOptionalPropertyTypes</code></td><td>Distinguishes missing fields with undefined</td><td>In API types</td></tr>
+<tr><td><code>noUnusedLocals</code></td><td>Makes unused variables an error</td><td>In new projects</td></tr>
+<tr><td><code>verbatimModuleSyntax</code></td><td>Requires type imports</td><td>When a bundler is used</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake — Silencing everything with <code>skipLibCheck</code></p>
+<p><code>skipLibCheck</code> only suppresses conflicts in dependency type files; it does not hide errors in your own code. Still, taking refuge in this flag for every type error leaves library version mismatches invisible. First read the source of the error; most of the time the solution is to update a package or align two type versions.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Quality pipeline checklist</p>
+<ul>
+<li>Does <code>tsc --noEmit</code> pass without errors?</li>
+<li>Have lint warnings been reduced to zero, or were they suppressed deliberately?</li>
+<li>Do Prettier and ESLint conflict?</li>
+<li>Is the path alias defined on both the Vite and TypeScript sides?</li>
+<li>Does CI use the same Node.js version as local?</li>
+</ul>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. Package Management and Supply Chain Security</h2>
+<p>Alongside the dozens of lines you write directly, a React project runs hundreds of indirect packages. The output of <code>npm ls --all</code> can show hundreds of nodes even in a small application. This dependency graph is the main source of security vulnerabilities and version conflicts. Treating package management as "install and forget" invites build errors and security vulnerabilities whose cause is not understood months later.</p>
+<p>Version numbers consist of three parts according to semantic versioning: major, minor, patch. The <code>^1.4.2</code> notation allows the newest version in the <code>1.x.x</code> range; <code>~1.4.2</code> accepts only <code>1.4.x</code> patches. In mature libraries like React, minor versions are generally backward compatible; however, not every package keeps this promise. Since the lock file (<code>package-lock.json</code>) pins exact versions, it must be committed to the repository. Without a lock file, two developers work with different versions.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.3 — Comparison of package commands</caption>
+<thead><tr><th>Command</th><th>What it does</th><th>When</th></tr></thead>
+<tbody>
+<tr><td><code>npm install</code></td><td>Can update the lock file</td><td>When adding dependencies</td></tr>
+<tr><td><code>npm ci</code></td><td>Follows the lock file exactly</td><td>In CI and deployment</td></tr>
+<tr><td><code>npm update</code></td><td>Upgrades to the newest versions in range</td><td>In scheduled maintenance</td></tr>
+<tr><td><code>npm audit</code></td><td>Lists known vulnerabilities</td><td>Before every release</td></tr>
+<tr><td><code>npm outdated</code></td><td>Shows remaining versions</td><td>In monthly maintenance</td></tr>
+</tbody>
+</table>
+</div>
+<p>The <code>npm ci</code> command deletes the <code>node_modules</code> folder and reinstalls the versions in the lock file from scratch. It errors if the lock file and <code>package.json</code> disagree. This strictness is the desired behavior in a continuous integration environment: the bundle that goes to production must be the same as what the developer sees locally. <code>npm install</code>, on the other hand, updates the lock file when adding new packages; using it in CI can lead to version drift.</p>
+<h3>Choosing dependency types correctly</h3>
+<p><code>dependencies</code> holds packages needed at runtime, while <code>devDependencies</code> holds tools needed only during development and building. A test library, a lint tool, and type packages are development dependencies; they do not enter the production bundle. Putting a library in the wrong category can bloat the bundle size or cause a missing module error in deployment. The decision criterion is whether the package runs in the browser at runtime.</p>
+<p><code>peerDependencies</code>, on the other hand, declares the versions the package expects from the main project. A React component library does not install React as its own dependency; it uses whatever React version is in the project. This way, two different copies of React do not appear in the application. Two copies of React are one of the most common reasons hooks throw an "invalid hook call" error; it can be checked quickly with <code>npm ls react</code>.</p>
+<p>Before adding a package to a project, three questions should be asked. Is the package really needed, or is a twenty-line function enough? Is it still maintained; when was the latest version published? Is its license suitable for enterprise use? These three questions keep the dependency count low. Few dependencies are an advantage not only for security but also for build speed and bundle size.</p>
+<h3>Security and update discipline</h3>
+<p>The output of <code>npm audit</code> lists known vulnerabilities by severity. However, not every warning is urgent; whether a vulnerability is exploitable depends on whether that code path actually runs in the application. Still, high-severity vulnerabilities should be closed before release. <code>npm audit fix</code> performs automatic upgrades; when major version jumps are required, behavior changes must be tested. Running automatic fixes blindly can break a working application.</p>
+<p>Supply chain attacks occur when a package that looks trustworthy is hijacked. A widely used attack method in recent years is exfiltrating environment variables through scripts that run during installation. There are concrete ways to reduce this: skipping install scripts with <code>npm ci --ignore-scripts</code>, taking new package versions by review rather than automatically, and handling lock file changes separately in code review. In enterprise environments, a private registry and package signature verification can also be considered.</p>
+<div class="kod-blok" id="npm_guvenlik_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bakim.sh</span>
+<span class="ide-dil">Bash</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code><span class="com"># kilit dosyasına birebir kurulum</span>
+npm ci
+
+<span class="com"># bilinen açıkları listele</span>
+npm audit --omit=dev
+
+<span class="com"># geri kalan sürümleri gör</span>
+npm outdated
+
+<span class="com"># React kopyası tek mi?</span>
+npm ls react
+
+<span class="com"># paket boyutu raporu</span>
+npm run build &amp;&amp; npx vite-bundle-visualizer</code></pre>
+</div>
+</div>
+<p>The update strategy should be tied to a schedule. Patch and minor versions are taken in bulk during a monthly maintenance window; major version upgrades are planned as a separate task. For every upgrade, the changelog is read, tests are run, and bundle size is compared. Automated dependency bots speed up this process; however, every pull request the bot opens must be approved by a human eye along with green tests.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Version drift</p>
+<p>In a dashboard delivered to a public institution in Ankara, the application that worked on the development machine showed a white screen on the server. The error log contained a "two different copies of React" warning.</p>
+<p>Team lead <strong>Mert Doğan</strong> noticed that the lock file had not been added to the repository. One developer had installed React 19.0 and another 19.1; an intermediate component library wanted React 18 as a peer dependency. A clean install was done with <code>npm ci</code>, and a single version was pinned with the <code>overrides</code> field.</p>
+<p><strong>Result:</strong> The white screen problem did not recur; deployment time fell from 40 minutes to 9 minutes. Mert's note: "The lock file is not a detail; it is part of the contract."</p>
+</div>
+<h3>Frequently asked questions</h3>
+<p><strong>Should I commit the lock file every time?</strong> Yes. In application projects the lock file must be in version control. If you are writing a library, you do not publish the lock file; however, keeping it in the repository ensures reproducibility of the development environment.</p>
+<p><strong>Should I use <code>npm audit fix --force</code>?</strong> Only after reading the changelog and running the tests. A forced fix can make a major version jump and silently apply breaking changes. Trying it on a pre-production branch is safer.</p>
+<p><strong>How do I reduce the number of packages?</strong> For every new dependency, ask "could I write this myself?" Small needs like date formatting, debounce, and id generation are often solved with short functions. Rewriting large, well-maintained packages, however, can be risky; the complexity of the need determines the balance.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Pre-delivery dependency check</p>
+<ul>
+<li>Is the lock file in the repository and up to date?</li>
+<li>Does CI use <code>npm ci</code>?</li>
+<li>Does <code>npm ls react</code> show a single version?</li>
+<li>Are there high-severity vulnerabilities in production dependencies?</li>
+<li>Have the license and maintenance status of newly added packages been reviewed?</li>
+<li>If install scripts are needed, has it been documented which packages run them?</li>
+</ul>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. Node.js Version and Workspaces</h2>
+<p>Node.js has a dual version line: even-numbered versions are released as long-term support (LTS), and odd-numbered versions as the current line carrying experimental features. Production projects prefer the LTS line because security patches arrive regularly and ecosystem compatibility is broader. In a React project, the Node version affects not only the development server but also the behavior of build tools. Two developers opening the same repository with different Node versions is the classic cause of "it works on my machine" bugs.</p>
+<p>To document the version, a <code>.nvmrc</code> file is added to the repository. Only the version number is written inside; the <code>nvm use</code> command reads this file and switches to the right version. <code>nvm-windows</code> is common on Windows, and <code>nvm</code> on macOS and Linux. Alternatively, Volta switches the version automatically when you enter the project directory. Whichever tool is chosen, having the version information written in the repository is more reliable than a verbal instruction.</p>
+<div class="kod-blok" id="nvmrc_ve_engines">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">.nvmrc</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1</div>
+<pre><code><span class="num">22</span></code></pre>
+</div>
+</div>
+<p>The <code>engines</code> field in <code>package.json</code>, on the other hand, declares the expected Node and npm range. However, this field does not stop installation by default; it only produces a warning. For strict enforcement, the <code>engine-strict=true</code> line is added to the <code>.npmrc</code> file at the repository root. This setting prevents installation with an incompatible version. In an enterprise team, this is the cheapest way to prevent a newly joined developer from spending their first hour on a version problem.</p>
+<p>Workspaces (<em>workspaces</em>) make it possible to manage multiple packages in a single repository. For example, an application, a component library, and a configuration package can live in the same repository. The <code>workspaces</code> array in the root <code>package.json</code> lists the package folders. npm collects dependencies under a shared <code>node_modules</code>; if different versions of the same package are needed, it creates nested folders. This layout makes code sharing easier but carries the risk of blurring dependency boundaries.</p>
+<div class="kod-blok" id="workspace_package_json">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">package.json</span>
+<span class="ide-dil">JSON</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>{
+  <span class="str">"name"</span>: <span class="str">"panel-monorepo"</span>,
+  <span class="str">"private"</span>: <span class="kw">true</span>,
+  <span class="str">"workspaces"</span>: [<span class="str">"apps/*"</span>, <span class="str">"packages/*"</span>],
+  <span class="str">"scripts"</span>: {
+    <span class="str">"dev"</span>: <span class="str">"npm run dev -w @panel/web"</span>,
+    <span class="str">"build"</span>: <span class="str">"npm run build -w @panel/web"</span>,
+    <span class="str">"test"</span>: <span class="str">"npm run test --workspaces --if-present"</span>
+  }
+}</code></pre>
+</div>
+</div>
+<p>The <code>-w</code> flag runs the script in the specified workspace. <code>--workspaces</code> tries each package in turn, skipping packages that do not have the <code>--if-present</code> script. Root scripts do not require the developer to know which folder they are in. However, collecting every script at the root eventually produces an incomprehensible list of commands; keeping only frequently used entry points at the root is more readable.</p>
+<h3>Package manager choice</h3>
+<p>npm comes with Node.js and requires no extra installation. pnpm shares disk space through hard links and speeds up installation in large repositories; it also installs a strict dependency tree by default, meaning you cannot import a package you have not declared. Yarn, on the other hand, is preferred for its plugin-based structure and workspace experience. The choice depends on team habits and the CI environment; what matters is settling on a single tool.</p>
+<p>The tool choice should be enforced in the repository. The <code>packageManager</code> field declares which package manager and version are expected. When Corepack is enabled, it reads this field and downloads the right version. Thus, when a developer accidentally runs <code>npm install</code>, the lock file format is not corrupted. Mixing package managers leads to forked lock files and version inconsistency.</p>
+<p>One cost of workspaces is that dependency upgrades have a broad impact. A tool upgraded at the root level affects all packages; therefore tests must be able to run per package. Also, a library to be published must rely only on the peer dependencies it declares, not on application dependencies. Otherwise, code that works in a single repository cannot be installed outside by a consumer.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.4 — Version and package tools</caption>
+<thead><tr><th>Tool</th><th>Task</th><th>Leaves a trace in the repository?</th></tr></thead>
+<tbody>
+<tr><td>nvm</td><td>Switches the Node version</td><td><code>.nvmrc</code></td></tr>
+<tr><td>Volta</td><td>Selects the version automatically</td><td><code>package.json</code> volta field</td></tr>
+<tr><td>Corepack</td><td>Pins the package manager version</td><td><code>packageManager</code></td></tr>
+<tr><td>npm workspaces</td><td>Multiple packages in one repository</td><td><code>workspaces</code></td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake — Relying on the <code>engines</code> field</p>
+<p><code>engines</code> only informs. Strict checking requires <code>engine-strict=true</code>. Also, the Node version in the CI image must match the local version; otherwise, even if the <code>engines</code> warning does not appear, the build may behave differently. State the version explicitly in the CI configuration as well.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Environment checklist</p>
+<ul>
+<li>Has an LTS Node version been chosen and documented in the repository?</li>
+<li>Is the <code>packageManager</code> field filled in?</li>
+<li>Does the lock file belong to a single package manager?</li>
+<li>Does CI use the same Node version as local?</li>
+<li>Are package names used instead of relative imports between workspaces?</li>
+<li>Are the dependency boundaries of packages to be published clean?</li>
+</ul>
+</div>
+<h3>The limit of version pinning</h3>
+<p>Pinning everything to an exact version looks safe but also blocks security patches. The balance differs between an application and a library. In an application the lock file already holds exact versions; <code>package.json</code> ranges change only when a deliberate upgrade is made. In a library, leaving a wide range lets the consumer stay compatible with the ecosystem. Therefore, applying the same rule to every package is not right.</p>
+<p>A common problem in teams using workspaces is managing the version numbers of internal packages by hand. When one package changes, updating the version of the other package it depends on is forgotten; the published version points to the wrong dependency. The solution is to delegate versioning and publishing steps to a tool, or to reference internal packages within the single repository without publishing them. Whichever path is chosen, the link between the version number and the actual state of the code must be automated.</p>
+<p>Finally, when upgrading the Node version, looking only at whether the application opens is not enough. Build time, test time, and memory usage should also be measured. A new Node version may require rebuilding native add-ons of some packages. Such dependencies usually appear in image processing or cryptography libraries. The upgrade should be tried on a separate branch and merged after the full pipeline has run in CI.</p>
+<p>The ability to roll back a version upgrade should also be planned. When the lock file and the Node version change together, if a problem arises the two changes may need to be reverted separately. Therefore, not doing the Node upgrade and the dependency upgrade in the same merge makes debugging easier. Small, single-purpose changes are the most reliable way to narrow down the source of a problem.</p>
+<p>The measurable benefit of this discipline shows up during deployment. In a project with a pinned version and a controlled lock file, rolling back consists of returning to the previous image. When versions are left free, rebuilding the same image can produce a different dependency tree; rollback stops being reliable. Reproducible builds are not only good engineering but also an operational guarantee.</p>
+<p>None of the tool decisions in this chapter changes application behavior on its own; together, however, they determine the team's speed. A properly set up toolchain catches errors early, eliminates environment differences, and makes version changes safe.</p>
+<p>When setting up this chain, the criterion is not the newest tool but the simplest arrangement the team can sustain. Every tool brings a maintenance burden; do not add a tool you cannot carry.</p>
+</section>
+<section id="konu-11">
+<h2>11. Enforcing the Rules of Hooks with ESLint</h2>
+<p><code>eslint-plugin-react-hooks</code> statically checks the two fundamental rules of React hooks: hooks must be called only at the top level of a component or custom hook body, and an effect's dependency array must include all reactive values read inside. These rules are not stylistic preferences; when violated, the application silently behaves incorrectly at runtime.</p>
+<p>When the hook order breaks, React binds the same memory cell to a different hook on the second render. The result is the "Rendered fewer hooks than expected" error or, worse, reading the value of another state. A missing dependency, on the other hand, produces a stale closure: the effect carries the variable from the first render forever. The lint rule catches these two bugs at build time. Instead of turning off the rule, the code should be brought into compliance with it.</p>
+<div class="kod-blok" id="eslint_flat_config_js">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">eslint.config.js</span>
+<span class="ide-dil">JavaScript</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28</div>
+<pre><code><span class="kw">import</span> js <span class="kw">from</span> <span class="str">"@eslint/js"</span>;
+<span class="kw">import</span> tseslint <span class="kw">from</span> <span class="str">"typescript-eslint"</span>;
+<span class="kw">import</span> reactHooks <span class="kw">from</span> <span class="str">"eslint-plugin-react-hooks"</span>;
+<span class="kw">import</span> reactRefresh <span class="kw">from</span> <span class="str">"eslint-plugin-react-refresh"</span>;
+
+<span class="kw">export default</span> tseslint.<span class="fn">config</span>(
+  { ignores: [<span class="str">"dist"</span>, <span class="str">"coverage"</span>] },
+  {
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    files: [<span class="str">"**/*.{ts,tsx}"</span>],
+    languageOptions: {
+      ecmaVersion: <span class="num">2022</span>,
+      sourceType: <span class="str">"module"</span>,
+    },
+    plugins: {
+      <span class="str">"react-hooks"</span>: reactHooks,
+      <span class="str">"react-refresh"</span>: reactRefresh,
+    },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      <span class="str">"react-hooks/exhaustive-deps"</span>: <span class="str">"error"</span>,
+      <span class="str">"react-refresh/only-export-components"</span>: [
+        <span class="str">"warn"</span>,
+        { allowConstantExport: <span class="kw">true</span> },
+      ],
+    },
+  },
+);</code></pre>
+</div>
+</div>
+<p>The <code>recommended</code> preset enables the <code>rules-of-hooks</code> rule as an error and the <code>exhaustive-deps</code> rule at warning level. In this project the latter is deliberately raised to an error, because warnings are ignored over time. When the <code>npm run lint</code> script runs <code>eslint . --max-warnings=0</code>, a file with a missing dependency breaks the process and blocks the merge.</p>
+<p>The fix suggested by the rule is not always "fill the array." Sometimes the real solution is to move the computation inside the effect to the component body or to stabilize the hook with <code>useCallback</code>. For example, if the result of <code>urunler.filter(...)</code> is used inside an effect, deriving the filter with <code>useMemo</code> both simplifies the dependency and prevents unnecessary work. The lint message shows the symptom; the developer must solve the cause.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake: silencing the rule line by line</p>
+<p>Turning off the missing dependency warning with <code>// eslint-disable-next-line react-hooks/exhaustive-deps</code> makes the bug invisible. The same effect can also be achieved with a "keep the latest value" trick using <code>useRef</code>; however, this hides the data flow and leads to bugs that are hard to catch in tests. The right way is to shrink the effect or accept the value as a dependency. Suppression should be accepted only when a third-party API has been proven stable and the rationale is written in a comment.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>Are the hook rules at the <code>error</code> level?</li>
+<li>Does lint run in the CI pipeline with <code>--max-warnings=0</code>?</li>
+<li>Is there a rationale comment for every suppressed rule?</li>
+<li>Are custom hooks named with the <code>use</code> prefix?</li>
+<li>Does the fast refresh warning prevent exporting constants outside components?</li>
+</ul>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Why is Node.js needed in a React project?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Building, package management, and the development server run on Node.js. The browser cannot run JSX and modules directly.</p>
+</details></div></div>
+<div class="soru"><p>2. Why is index.html at the project root?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Vite treats the HTML file as the entry point. It contains the module script and hosts the React root element.</p>
+</details></div></div>
+<div class="soru"><p>3. What is the difference between dependencies and devDependencies?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> dependencies are needed at runtime (react, react-dom); devDependencies are only development and build tools (vite, eslint, vitest).</p>
+</details></div></div>
+<div class="soru"><p>4. Why is package-lock.json added to version control?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It pins the exact versions of dependencies. Thus the same tree is installed in every environment, reducing "it works on my machine" problems.</p>
+</details></div></div>
+<div class="soru"><p>5. What is the risk of using secret keys in environment variables?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Every value that enters the client bundle is readable in the browser. If a secret key enters the bundle, it becomes public; it should be read only on the server side.</p>
+</details></div></div>
+<div class="soru"><p>6. What should be done first after setup?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Clean up the template: delete unused files and replace App.jsx with a single heading, then verify that it runs.</p>
+</details></div></div>
+<div class="soru"><p>7. What are Node.js and npm?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A React project is built before it reaches the browser.</p>
+</details></div></div>
+<div class="soru"><p>8. Why is the Project Skeleton important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The Vite template produces the smallest working React application.</p>
+</details></div></div>
+<div class="soru"><p>9. When are npm Scripts used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The development, build, and preview commands are defined in package.json.</p>
+</details></div></div>
+<div class="soru"><p>10. What should one pay attention to regarding Dependency Management?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Every package must be written in the correct section. Putting it in the wrong section bloats the production bundle or causes a module-not-found error at runtime. [8] Figure 2.3. Four dependency types and their production requirements..</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to React</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. What Is React?</a></li><li><a href="bolum_01.html#konu-2">2. Declarative Interface</a></li><li><a href="bolum_01.html#konu-3">3. Virtual DOM and Reconciliation</a></li><li><a href="bolum_01.html#konu-4">4. Setup and First Application</a></li><li><a href="bolum_01.html#konu-5">5. Project Structure</a></li><li><a href="bolum_01.html#konu-6">6. When to Use React?</a></li><li><a href="bolum_01.html#konu-7">7. Designing the Component Tree</a></li><li><a href="bolum_01.html#konu-8">8. Type-Safe Components with TypeScript</a></li><li><a href="bolum_01.html#konu-9">9. The First Real Component: Task List</a></li><li><a href="bolum_01.html#konu-10">10. StrictMode and the Double Render Warning</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Setup and Tools</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Node.js and npm</a></li><li><a href="bolum_02.html#konu-2">2. Project Skeleton</a></li><li><a href="bolum_02.html#konu-3">3. npm Scripts</a></li><li><a href="bolum_02.html#konu-4">4. Dependency Management</a></li><li><a href="bolum_02.html#konu-5">5. Environment Variables</a></li><li><a href="bolum_02.html#konu-6">6. First Page and Configuration</a></li><li><a href="bolum_02.html#konu-7">7. Vite 6 Configuration and Build Pipeline</a></li><li><a href="bolum_02.html#konu-8">8. TypeScript and Code Quality Tools</a></li><li><a href="bolum_02.html#konu-9">9. Package Management and Supply Chain Security</a></li><li><a href="bolum_02.html#konu-10">10. Node.js Version and Workspaces</a></li><li><a href="bolum_02.html#konu-11">11. Enforcing the Rules of Hooks with ESLint</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">JSX and Components</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. JSX Syntax</a></li><li><a href="#" data-kilit="1">2. Component Definition</a></li><li><a href="#" data-kilit="1">3. Component Tree and Composition</a></li><li><a href="#" data-kilit="1">4. Props</a></li><li><a href="#" data-kilit="1">5. Conditional and List Rendering</a></li><li><a href="#" data-kilit="1">6. File Layout and Naming</a></li><li><a href="#" data-kilit="1">7. JSX Rules and Pitfalls</a></li><li><a href="#" data-kilit="1">8. Component Identity, key, and Preserving State</a></li><li><a href="#" data-kilit="1">9. Reusable Component APIs</a></li><li><a href="#" data-kilit="1">10. Component Library Selection and Wrapping</a></li><li><a href="#" data-kilit="1">11. JSX Spread Operator and Props Leaking to the DOM</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Props and Composition</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. One-Way Data Flow</a></li><li><a href="#" data-kilit="1">2. Composition with children</a></li><li><a href="#" data-kilit="1">3. Prop Validation</a></li><li><a href="#" data-kilit="1">4. Prop Drilling and Its Solution</a></li><li><a href="#" data-kilit="1">5. Component API Design</a></li><li><a href="#" data-kilit="1">6. Component Boundaries</a></li><li><a href="#" data-kilit="1">7. Anatomy of Props and Default Values</a></li><li><a href="#" data-kilit="1">8. Composition Patterns and Their Limits</a></li><li><a href="#" data-kilit="1">9. Runtime Contracts and Discriminated Props</a></li><li><a href="#" data-kilit="1">10. Evolving the Component Contract</a></li><li><a href="#" data-kilit="1">11. The ref Prop in React 19 and the Retirement of forwardRef</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">State and Events</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. useState</a></li><li><a href="#" data-kilit="1">2. Event Handling</a></li><li><a href="#" data-kilit="1">3. Update Queue</a></li><li><a href="#" data-kilit="1">4. State Types</a></li><li><a href="#" data-kilit="1">5. The Relationship Between State and Rendering</a></li><li><a href="#" data-kilit="1">6. State Design</a></li><li><a href="#" data-kilit="1">7. useState or useReducer?</a></li><li><a href="#" data-kilit="1">8. Timing of State Updates</a></li><li><a href="#" data-kilit="1">9. The Event System in Depth</a></li><li><a href="#" data-kilit="1">10. State Modeling Mistakes and Fixes</a></li><li><a href="#" data-kilit="1">11. A State Machine with useReducer</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Conditional and List Rendering</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Conditional Rendering</a></li><li><a href="#" data-kilit="1">2. Lists and Keys</a></li><li><a href="#" data-kilit="1">3. Fragment</a></li><li><a href="#" data-kilit="1">4. Rendering Patterns</a></li><li><a href="#" data-kilit="1">5. Empty States</a></li><li><a href="#" data-kilit="1">6. Render Performance</a></li><li><a href="#" data-kilit="1">7. Advanced Conditional Rendering Patterns</a></li><li><a href="#" data-kilit="1">8. List Operations: Sorting, Filtering, Grouping</a></li><li><a href="#" data-kilit="1">9. Empty, Error, and Partial Data States</a></li><li><a href="#" data-kilit="1">10. List Rendering with Server Data</a></li><li><a href="#" data-kilit="1">11. Infinite Scroll and Visibility Observation</a></li><li><a href="#" data-kilit="1">12. Keeping the List Behind with useDeferredValue</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Forms and Input</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Controlled Component</a></li><li><a href="#" data-kilit="1">2. Form Submission</a></li><li><a href="#" data-kilit="1">3. Multi-Field State</a></li><li><a href="#" data-kilit="1">4. Validation</a></li><li><a href="#" data-kilit="1">5. Uncontrolled Component</a></li><li><a href="#" data-kilit="1">6. Accessible Form</a></li><li><a href="#" data-kilit="1">7. React 19 Form Actions and useActionState</a></li><li><a href="#" data-kilit="1">8. Large Forms with react-hook-form and Zod</a></li><li><a href="#" data-kilit="1">9. Input Components and Value Transformation</a></li><li><a href="#" data-kilit="1">10. Form State, Dirty Data, and Loss Warning</a></li><li><a href="#" data-kilit="1">11. Form Accessibility and Error Announcement</a></li><li><a href="#" data-kilit="1">12. Accessible and Unique Form Fields with useId</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Side Effects and useEffect</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a Side Effect?</a></li><li><a href="#" data-kilit="1">2. Dependency Array</a></li><li><a href="#" data-kilit="1">3. Infinite Loop</a></li><li><a href="#" data-kilit="1">4. Effect Patterns</a></li><li><a href="#" data-kilit="1">5. Server vs. Client Difference</a></li><li><a href="#" data-kilit="1">6. Before Writing Your Own Effect</a></li><li><a href="#" data-kilit="1">7. The Effect Lifecycle and Cleanup</a></li><li><a href="#" data-kilit="1">8. Race Conditions and Request Cancellation</a></li><li><a href="#" data-kilit="1">9. Dependency Array and Hidden Dependencies</a></li><li><a href="#" data-kilit="1">10. Tools That Can Replace an Effect</a></li><li><a href="#" data-kilit="1">11. Testing Effects and Finding Leaks</a></li><li><a href="#" data-kilit="1">12. Cross-Tab Cart with useSyncExternalStore</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Refs and Hooks</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. useRef</a></li><li><a href="#" data-kilit="1">2. useMemo</a></li><li><a href="#" data-kilit="1">3. useCallback</a></li><li><a href="#" data-kilit="1">4. Custom Hook</a></li><li><a href="#" data-kilit="1">5. Rules of Hooks</a></li><li><a href="#" data-kilit="1">6. When Should You Write Your Own Hook?</a></li><li><a href="#" data-kilit="1">7. Two Faces of useRef: DOM and Persistent Value</a></li><li><a href="#" data-kilit="1">8. When Are useMemo and useCallback Unnecessary?</a></li><li><a href="#" data-kilit="1">9. Custom Hook Design and Testing</a></li><li><a href="#" data-kilit="1">10. Rules of Hooks and Why Order Matters</a></li><li><a href="#" data-kilit="1">11. React 19's New Hooks</a></li><li><a href="#" data-kilit="1">12. DOM Measurement and Overflow Detection with ref</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Context and State Management</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Context?</a></li><li><a href="#" data-kilit="1">2. Provider and Default</a></li><li><a href="#" data-kilit="1">3. useReducer</a></li><li><a href="#" data-kilit="1">4. State Placement</a></li><li><a href="#" data-kilit="1">5. Context Performance</a></li><li><a href="#" data-kilit="1">6. Choosing a State Library</a></li><li><a href="#" data-kilit="1">7. Reducer-Based Context Architecture</a></li><li><a href="#" data-kilit="1">8. Preventing Unnecessary Re-renders in Context</a></li><li><a href="#" data-kilit="1">9. External State Libraries and Selection Criteria</a></li><li><a href="#" data-kilit="1">10. Separating Server State from Client State</a></li><li><a href="#" data-kilit="1">11. Testing and Debugging Context</a></li><li><a href="#" data-kilit="1">12. Undo / Redo: Keeping History in State</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Fetching</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. States of Data Fetching</a></li><li><a href="#" data-kilit="1">2. Race Condition</a></li><li><a href="#" data-kilit="1">3. Cache and Revalidation</a></li><li><a href="#" data-kilit="1">4. Loading and Skeleton</a></li><li><a href="#" data-kilit="1">5. Mutation and Optimistic Update</a></li><li><a href="#" data-kilit="1">6. Data Fetching Checklist</a></li><li><a href="#" data-kilit="1">7. Query Management with TanStack Query</a></li><li><a href="#" data-kilit="1">8. Mutations, Optimistic Updates, and Invalidation</a></li><li><a href="#" data-kilit="1">9. Pagination and Infinite Queries</a></li><li><a href="#" data-kilit="1">10. Error Handling, Retries, and Offline State</a></li><li><a href="#" data-kilit="1">11. Testing Data Fetching: Network Mocking with MSW</a></li><li><a href="#" data-kilit="1">12. Live Stock with Server-Sent Events</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Performance</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Measure First</a></li><li><a href="#" data-kilit="1">2. Unnecessary Re-renders</a></li><li><a href="#" data-kilit="1">3. Code Splitting</a></li><li><a href="#" data-kilit="1">4. List Virtualization</a></li><li><a href="#" data-kilit="1">5. Image and Asset Optimization</a></li><li><a href="#" data-kilit="1">6. Performance Budget</a></li><li><a href="#" data-kilit="1">7. Measuring with React Profiler</a></li><li><a href="#" data-kilit="1">8. The Right Ways to Reduce Unnecessary Renders</a></li><li><a href="#" data-kilit="1">9. Code Splitting and Loading Strategy</a></li><li><a href="#" data-kilit="1">10. Large Lists and Virtualization</a></li><li><a href="#" data-kilit="1">11. Performance Budget and Continuous Monitoring</a></li><li><a href="#" data-kilit="1">12. React Compiler and Automatic Memoization</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Routing</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Routing?</a></li><li><a href="#" data-kilit="1">2. Route Parameters</a></li><li><a href="#" data-kilit="1">3. Nested Routes</a></li><li><a href="#" data-kilit="1">4. Route Protection</a></li><li><a href="#" data-kilit="1">5. Server and Client State</a></li><li><a href="#" data-kilit="1">6. Routing Checklist</a></li><li><a href="#" data-kilit="1">7. Data APIs of React Router</a></li><li><a href="#" data-kilit="1">8. Protected Routes and Authorization</a></li><li><a href="#" data-kilit="1">9. URL State, History, and Scrolling</a></li><li><a href="#" data-kilit="1">10. Route-Based Code Splitting and Pending State</a></li><li><a href="#" data-kilit="1">11. Routing Testing and Accessibility</a></li><li><a href="#" data-kilit="1">12. Next.js App Router Folder Structure</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Testing and Quality</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Pyramid</a></li><li><a href="#" data-kilit="1">2. Component Testing</a></li><li><a href="#" data-kilit="1">3. Reducer and Pure Function Testing</a></li><li><a href="#" data-kilit="1">4. Mocking Network Requests</a></li><li><a href="#" data-kilit="1">5. End-to-End Testing</a></li><li><a href="#" data-kilit="1">6. Testing Strategy</a></li><li><a href="#" data-kilit="1">7. Vitest Configuration and Test Environment</a></li><li><a href="#" data-kilit="1">8. Testing Library Queries and User Events</a></li><li><a href="#" data-kilit="1">9. End-to-End Testing with Playwright</a></li><li><a href="#" data-kilit="1">10. Visual Regression and Accessibility Testing</a></li><li><a href="#" data-kilit="1">11. Repairing Fragile Tests and Test Maintenance</a></li><li><a href="#" data-kilit="1">12. Coverage Threshold and Meaningful Test Measurement</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Styling and Design</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Styling Methods</a></li><li><a href="#" data-kilit="1">2. Design Tokens</a></li><li><a href="#" data-kilit="1">3. Responsive Design</a></li><li><a href="#" data-kilit="1">4. Accessibility Fundamentals</a></li><li><a href="#" data-kilit="1">5. Animation and Transitions</a></li><li><a href="#" data-kilit="1">6. Theme and Dark Mode</a></li><li><a href="#" data-kilit="1">7. Encapsulated Styles with CSS Modules</a></li><li><a href="#" data-kilit="1">8. The Utility-First Approach</a></li><li><a href="#" data-kilit="1">9. Runtime and Zero-Runtime Styles</a></li><li><a href="#" data-kilit="1">10. Responsive Design and Container Queries</a></li><li><a href="#" data-kilit="1">11. Animation, Transitions, and Reduced Motion</a></li><li><a href="#" data-kilit="1">12. Auditing Tailwind's Production CSS</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Server Components</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Server Components</a></li><li><a href="#" data-kilit="1">2. Client Boundary</a></li><li><a href="#" data-kilit="1">3. Hydration</a></li><li><a href="#" data-kilit="1">4. Data Fetching Patterns</a></li><li><a href="#" data-kilit="1">5. Cache and Revalidation</a></li><li><a href="#" data-kilit="1">6. When to Use a Server Component?</a></li><li><a href="#" data-kilit="1">7. Data Flow and Serialization in Server Components</a></li><li><a href="#" data-kilit="1">8. Drawing the Client Boundary Correctly</a></li><li><a href="#" data-kilit="1">9. Server Actions and Form Flow</a></li><li><a href="#" data-kilit="1">10. Server-Side Cache and Revalidation</a></li><li><a href="#" data-kilit="1">11. Understanding, Testing, and Debugging Server Components</a></li><li><a href="#" data-kilit="1">12. The Security Boundary of a Server Action</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Going Live</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Build and Release</a></li><li><a href="#" data-kilit="1">2. Environment Variables</a></li><li><a href="#" data-kilit="1">3. Error Tracking</a></li><li><a href="#" data-kilit="1">4. Environment and Version</a></li><li><a href="#" data-kilit="1">5. CI/CD Pipeline</a></li><li><a href="#" data-kilit="1">6. Rollback</a></li><li><a href="#" data-kilit="1">7. Build Output and Static Serving</a></li><li><a href="#" data-kilit="1">8. Containerization and Server Configuration</a></li><li><a href="#" data-kilit="1">9. Continuous Integration and Deployment Pipeline</a></li><li><a href="#" data-kilit="1">10. Error Tracking and Real User Monitoring</a></li><li><a href="#" data-kilit="1">11. Release Strategies, Feature Flags, and Rollback</a></li><li><a href="#" data-kilit="1">12. Bundle Size Analysis and Budget</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Accessibility</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Why Accessibility?</a></li><li><a href="#" data-kilit="1">2. Semantic HTML</a></li><li><a href="#" data-kilit="1">3. Using ARIA Correctly</a></li><li><a href="#" data-kilit="1">4. Form Accessibility</a></li><li><a href="#" data-kilit="1">5. Color and Contrast</a></li><li><a href="#" data-kilit="1">6. Accessibility Testing</a></li><li><a href="#" data-kilit="1">7. Focus Management and Focus Traps</a></li><li><a href="#" data-kilit="1">8. Keyboard Interaction Patterns</a></li><li><a href="#" data-kilit="1">9. Live Regions and Dynamic Content Announcements</a></li><li><a href="#" data-kilit="1">10. Meaningful Text, Image Alternatives, and Tables</a></li><li><a href="#" data-kilit="1">11. Accessibility Audit and Team Process</a></li><li><a href="#" data-kilit="1">12. Accessible Autocomplete (Combobox) Pattern</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Architecture and Team</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Folder Layout</a></li><li><a href="#" data-kilit="1">2. Component API</a></li><li><a href="#" data-kilit="1">3. Naming Conventions</a></li><li><a href="#" data-kilit="1">4. Documentation</a></li><li><a href="#" data-kilit="1">5. Code Review</a></li><li><a href="#" data-kilit="1">6. Delivery Checklist</a></li><li><a href="#" data-kilit="1">7. Module Boundaries and Feature-Based Architecture</a></li><li><a href="#" data-kilit="1">8. Monorepo, Multiple Packages, and Versioning</a></li><li><a href="#" data-kilit="1">9. Technical Debt and Gradual Rewriting</a></li><li><a href="#" data-kilit="1">10. Team Workflow and Code Review</a></li><li><a href="#" data-kilit="1">11. Scaling, Documentation, and Architectural Decisions</a></li><li><a href="#" data-kilit="1">12. Technical Leadership and Decision-Making</a></li><li><a href="#" data-kilit="1">13. Automating Dependency Updates</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">End-to-End Project</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Project Definition</a></li><li><a href="#" data-kilit="1">2. State Architecture</a></li><li><a href="#" data-kilit="1">3. Cart Reducer</a></li><li><a href="#" data-kilit="1">4. Persistence</a></li><li><a href="#" data-kilit="1">5. Payment Form</a></li><li><a href="#" data-kilit="1">6. End-to-End Flow</a></li><li><a href="#" data-kilit="1">7. Product Catalog and Filtering</a></li><li><a href="#" data-kilit="1">8. Cart Rules and Stock Consistency</a></li><li><a href="#" data-kilit="1">9. Coupon, Discount, and Price Calculation</a></li><li><a href="#" data-kilit="1">10. Payment Step and Order Creation</a></li><li><a href="#" data-kilit="1">11. End-to-End Test Scenarios</a></li><li><a href="#" data-kilit="1">12. Going Live, Monitoring, and Rollback</a></li><li><a href="#" data-kilit="1">13. After Delivery: Feedback and Roadmap</a></li><li><a href="#" data-kilit="1">14. Handover and Sustainability</a></li><li><a href="#" data-kilit="1">15. Taking the Project Further</a></li><li><a href="#" data-kilit="1">16. Multilingual Price, Date, and Quantity Formatting</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Web Development with React</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

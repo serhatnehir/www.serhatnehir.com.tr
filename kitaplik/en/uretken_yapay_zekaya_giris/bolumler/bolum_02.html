@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="uretken_yapay_zekaya_giris" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — The Mathematics of Generative Models: Probability and Learning | Introduction to Generative AI</title>
+<meta content="Explains with numerical examples how a generative model chooses each word from a probability distribution, how this distribution is learned during training through a loss function and gradient descent, and how scaling laws guide this process." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../uretken_yapay_zekaya_giris/indir/uretken_yapay_zekaya_giris_en.epub" data-pdf="../../../uretken_yapay_zekaya_giris/indir/uretken_yapay_zekaya_giris_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Introduction to Generative AI</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>The Mathematics of Generative Models: Probability and Learning</h1>
+<p class="bolum-baslik__ozet">Explains with numerical examples how a generative model chooses each word from a probability distribution, how this distribution is learned during training through a loss function and gradient descent, and how scaling laws guide this process.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Calculates how a language model factorizes the probability of a sentence using the chain rule,</li>
+<li>Explains the relationship between cross-entropy loss and the perplexity metric with a numerical example,</li>
+<li>Shows step by step why gradient descent is sensitive to the learning rate,</li>
+<li>Interprets how the concepts of logit, softmax and temperature change sampling,</li>
+<li>Evaluates overfitting, distribution shift and scaling laws through training curves,</li>
+<li>Justifies why low perplexity does not always correspond to a better product,</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Why Probability? The Language of Uncertainty</h2>
+<p>When a friend tells you "I will get up early tomorrow morning", you cannot know for certain whether they will actually get up early. You make a guess by looking at your past experience, the time of day, your friend's sleep habits and what they did that evening: "Probably they will, but if they went to bed late it will be hard." Language models make a similar guess about how a sentence will continue. After "Because it rained last night, tomorrow morning...", the word "the roads" is more likely to follow than the word "watermelons"; but this is not certainty, it is a tendency. Probability theory is the language for putting these tendencies into numbers and operating on them consistently. This is also the first building block of the mathematics of generative AI: a model's output is not a single correct answer but a distribution over possible answers. <a class="footnote-ref" href="../dipnotlar.html#dn-02" id="ref-dn-02">[02]</a></p>
+<p>The easiest way to translate probability into everyday language is to think of it as a ratio. When a die is rolled, each of its six faces has the same probability, and the total is one. With a loaded die, some faces have higher probability than others; nevertheless the probabilities of all faces must still total one, because the die must land on some face. A language model's vocabulary is like such a loaded die; but the number of faces on this die is expressed in tens of thousands, sometimes hundreds of thousands. The model produces a probability distribution covering all these faces for the next token. The distribution assigning high probability to some tokens, very low to others and nearly zero to most reflects the structure of language: in the continuation of a sentence, many words are grammatically impossible or semantically odd.</p>
+<p>We use probability in two different senses, and knowing this distinction makes the discussions in later chapters easier to understand. In the first sense, probability is the long-run frequency of repeating events: as when, after rolling a die ten thousand times, the frequency of six approaches one sixth. In the second sense, probability is the degree of confidence in a proposition: when someone says "the probability that this drug works in this patient is seventy percent", what is meant is not a frequency but a confidence based on the available evidence. The probabilities in a language model resemble both senses. On the one hand they are derived from frequencies in the training texts; on the other they represent the degree to which the model "expects" a particular continuation in a particular context. However, one must not forget that the model has no belief; the numbers it produces are only the mathematics of the patterns in the training data.</p>
+<p>To get used to the language of probability, it is enough to distinguish three basic concepts: event, random variable and distribution. An event is one of the possible outcomes of an experiment; such as the next word being "rain". A random variable is a function that assigns a number or symbol to each outcome; "the next word" is a random variable and the values it can take are the vocabulary. A distribution is the whole that shows the probability attached to each value. What you obtain when you count how many times a word occurs in a text and divide by the total number of words is a frequency distribution; the output of a language model, however, is a conditional distribution, that is, it shows the probability of each possible continuation given a particular context. The conditional distribution is the most used tool of probability theory and is written as P(A | B): the probability of event A given that event B has occurred.</p>
+<p>Let us reinforce conditional probability with an everyday example. Suppose that in a group of 1000 people living in a city, 300 wear glasses, and of these 300, 120 are also members of a book club. Given that a randomly selected person is a member of the book club, the probability that they wear glasses is the proportion of glasses-wearers among club members; that is, 120 divided by 300, or 0.40. The point to note here is which universe the condition narrows down. A language model works by the same logic: given the context "The weather today", the universe narrows to all sentence fragments containing these two words. The probability of the word "is" following "The weather today" is much higher than the frequency of the word "is" in all texts. The real skill the model must learn is to capture how this conditional distribution changes as the context changes.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Probability concepts and their counterparts in a language model</caption>
+<thead>
+<tr><th>Concept</th><th>Everyday meaning</th><th>Counterpart in a language model</th></tr>
+</thead>
+<tbody>
+<tr><td>Random variable</td><td>The value an event whose outcome is not known in advance will take</td><td>The identity of the next token in the vocabulary</td></tr>
+<tr><td>Probability distribution</td><td>The list of probabilities of all possible outcomes</td><td>The vector coming out of the model's last layer whose entries sum to one</td></tr>
+<tr><td>Conditional probability</td><td>The probability of one event when another is known</td><td>The probability of a token following the given context</td></tr>
+<tr><td>Independence</td><td>One event not affecting another</td><td>Choosing words independently of context; not realistic in language</td></tr>
+<tr><td>Expected value</td><td>The average outcome in the long run</td><td>The summary of the distribution without sampling; used in loss calculation</td></tr>
+<tr><td>Entropy</td><td>A measure of uncertainty</td><td>How sharp or spread out the distribution is</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p>Reading the "80 percent probability" statement in a model's output as the model being 80 percent confident in that proposition is a common but misleading shorthand. The more accurate reading is this: The model's parameters reflect that this continuation was seen quite often in similar contexts in the training data. How well this confidence corresponds to the hit rate in the real world is a separate question and is examined under the heading of calibration.</p>
+</div>
+</section>
+<section id="konu-2">
+<h2>2. Language Modeling: The Probability of the Next Token</h2>
+<p>The training objective of a language model can be expressed in one sentence: To predict which token will come after a given sequence of tokens. At first glance, this objective may seem insufficient to grasp the complexity of language. How can a system that learns only to predict the next word write poetry, summarize legal texts or generate code? The key to the answer is that to predict the next word correctly you have to understand the whole sentence, even the preceding part of the paragraph. To choose the word "went to bed" after "Because Ali was tired last night he...", one must sense the causal relationship between tiredness and going to bed early. Because the model has seen such causal and grammatical links repeatedly in billions of sentences, it actually develops a broad representation of how language works while learning each link in the chain.</p>
+<p>Mathematically this objective is written with the chain rule of probability theory. The probability of a sequence of tokens, that is, the sequence w₁, w₂, ..., wₙ, equals the product of the probabilities of each token given those preceding it. In formula form, P(w₁, ..., wₙ) = P(w₁) × P(w₂ | w₁) × P(w₃ | w₁, w₂) × ... × P(wₙ | w₁, ..., wₙ₋₁). This equality is not an approximation but an exact result of probability theory; it reduces calculating the probability of any text to multiplying conditional probabilities piece by piece. What a language model does is approximately represent, through its parameters, a function that estimates these conditional probabilities. Each piece of text given to the model during training leads the parameters to be adjusted so that this product comes out as high as possible.</p>
+<p>Let us proceed with a numerical example. Suppose a small language model generates the sentence "the cat chased the mouse" with the following conditional probabilities: at the start of the sentence, 5 percent for "cat"; after "cat", 40 percent for "mouse"; after "mouse", 50 percent for "chased"; and after "chased", 20 percent for the sentence to end. The product of these four probabilities is 0.05 × 0.40 × 0.50 × 0.20 = 0.002; that is, two in a thousand. On its own this number does not seem very meaningful, because there are tens of thousands of possible sentences. To compare, we can look at the probability the same model gives to the sentence "the cat sniffed the mouse": suppose this product comes out as 0.006. Then the model finds the second sentence three times more likely than the first. Training aims to increase the probability the model gives to correct sentences and to decrease the probability it gives to wrong or meaningless ones.</p>
+<p>Multiplying probabilities creates a numerical difficulty: in a long text, because each probability is less than one, the product quickly approaches zero and hits the limits of the computer's decimal representation. Therefore in practice the sum of logarithms is used instead of the product. The logarithm turns multiplication into addition; moreover, penalizing very low probabilities, that is, how much a token with low probability contributes to the loss, becomes linear and readable thanks to the negative logarithm. The average negative log probability for a piece of text is called cross-entropy loss. The model's objective is to minimize this loss. When the loss approaches zero, it means the model predicts the sequences in the training data almost certainly; however, this does not mean it will show the same success on new texts, and we will take up this distinction shortly under the heading of overfitting.</p>
+<p>Another metric derived from cross-entropy and frequently used in evaluating language models is perplexity. Perplexity is the inverse of cross-entropy with respect to base e, and intuitively it means: How many possible options does the model appear to be undecided among at each step? A model with a perplexity of 20 faces roughly a twenty-word uncertainty when predicting the next word. A model with a perplexity of 5 has reduced the uncertainty to five options and is a better language model. For example, a model with a cross-entropy loss of 2.996 nats has a perplexity of e to the power 2.996, that is, about 20. When the loss is 1.609, perplexity falls to e to the power 1.609, that is, about 5. The difference between these two numbers shows how great a gain for a language model a drop of a few decimal places in loss during training represents.</p>
+<p>An important point to note when interpreting perplexity is that perplexity values of models trained with different tokenizers cannot be compared directly. If a model tokenizes text by splitting it into larger pieces, for example taking the word "chased" as a single token, the probability of the same sentence is computed as the product of fewer steps and the perplexity value comes out different. Therefore before comparing the perplexity values of two models, the same tokenizer and the same evaluation text must be used. Moreover, perplexity measures the overall fluency of language but does not by itself show success in tasks such as answering a question correctly, following an instruction or extracting information from a document. Low perplexity is a good starting point; it is not proof of product quality.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>When you see the sentence "perplexity dropped" in a language model report, immediately ask these three questions: Which tokenizer was used? Does the evaluation text overlap with the training data? Did the drop in loss also show up in success on the target task? If these questions have no answer, the perplexity number does not amount to more than a vanity metric.</p>
+</div>
+</section>
+<section id="konu-3">
+<h2>3. From Sampling to Learning: Loss Function and Gradient Descent</h2>
+<p>Bringing a model's billions of parameters close to the right values is like searching for the lowest point in a foggy, rugged landscape. You probe the slope of the ground under your feet, take a step in the direction where the descent is steepest, and repeat until you reach a point where the elevation no longer decreases. In this analogy, the terrain is a surface showing how large the loss function is for every possible value of the model's parameters. The height indicates how bad the model's predictions on the training data are; the slope indicates in which direction and by how much the loss changes when you change a parameter slightly. The algorithm called gradient descent computes this slope and updates the parameters in the direction opposite the slope. The reason we go in the opposite direction is simple: the slope shows the direction in which the loss increases; we want to reduce the loss.</p>
+<p>A small example is enough to understand how the gradient is computed. Consider a loss function with a single parameter, L(w) = (w − 3)². The minimum of this function is zero at w = 3; that is, the best parameter value we are looking for is 3. The derivative is L'(w) = 2(w − 3). If we start from w = 0 and apply gradient descent with a learning rate of 0.1, at each step the new value of w is the old value minus the learning rate times the gradient. In the first step the gradient is 2 × (0 − 3) = −6; w becomes 0 − 0.1 × (−6) = 0.6. In the second step the gradient is 2 × (0.6 − 3) = −4.8; w becomes 0.6 + 0.48 = 1.08. In the third step it becomes 1.464, in the fourth 1.7712, in the fifth 2.017. As can be seen, the parameter approaches the target at each step, but the steps grow smaller, because the slope decreases as it nears the target. This is the typical behavior of gradient descent: it advances quickly at first, then makes fine adjustments around the target.</p>
+<p>When we run the same example as code, we see the output more clearly. The snippet below writes out the calculation above for five steps and reports the parameter value together with the loss value at each step. The code runs without needing any library.</p>
+<pre><code>def egit(w=0.0, ogrenme_orani=0.1, adim=5):
+    for i in range(1, adim + 1):
+        gradyan = 2 * (w - 3)        # L(w) = (w - 3)^2 türevi
+        w = w - ogrenme_orani * gradyan
+        kayip = (w - 3) ** 2
+        print(f"adim {i}: w={w:.4f}  kayip={kayip:.4f}")
+
+egit()</code></pre>
+<p>The output of this code is as follows: in the first step w = 0.6000 and loss = 5.7600; in the second step w = 1.0800 and loss = 3.6864; in the third step w = 1.4640 and loss = 2.3593; in the fourth step w = 1.7712 and loss = 1.5099; in the fifth step w = 2.0170 and loss = 0.9663. Notice two things as you read the output. First, the loss decreases regularly at every step; this shows that the learning rate is chosen appropriately for this small problem. Second, after five steps we are still far from w = 3; in real models such steps are repeated millions of times and the number of parameters is not a single number but a vector of billions of dimensions. Still, the intuition is the same: each step is a small advance in the direction where the loss falls fastest.</p>
+<p>The learning rate is the most critical setting of gradient descent, and when chosen wrongly learning can fail entirely. If the learning rate is too small, steps become so tiny that the model spends more steps than necessary to reach the target; this can mean training takes days. If it is too large, steps leap around the target, and the loss fluctuates or even increases instead of falling. For example, in the same example, if we set the learning rate to 1.1, w becomes 6.6 in the first step, −1.32 in the second, 8.184 in the third; the values grow larger and diverge. In real training the learning rate is generally kept relatively large at first and gradually reduced as training proceeds. Also, because computing the gradient of the entire dataset at every step is very expensive, an approximate gradient is estimated from randomly selected examples in small batches. This method is called mini-batch gradient descent, and the noisiness of the gradient has a side effect that helps models escape local minima.</p>
+<p>Real language models have many improvements added on top of this basic idea. Momentum smooths oscillations by remembering the past direction of gradients. Adaptive methods keep a separate learning-rate scale for each parameter. Weight decay reduces overfitting by preventing parameters from growing unnecessarily. Mixed precision saves memory and processing time by performing some of the computations at lower numerical precision. All these tools serve the same purpose: to advance reliably and efficiently on the multidimensional loss surface. Yet none of them changes the basic question; learning is the process of reducing error by following the derivative of prediction error with respect to the parameters.</p>
+</section>
+<section id="konu-4">
+<h2>4. Neural Networks and Representations: From Embedding Tables to Logits</h2>
+<p>To understand what goes on inside a language model, we can think of the model as a three-stage transformation pipeline: representation, mixing and scoring. In the representation stage each token turns into a sequence of numbers drawn from a learned embedding table, that is, a vector. This vector represents the token's position in "meaning space"; the vectors of words used in similar contexts sit close to each other. For example, the direction that forms the difference between "king" and "queen" may resemble the difference between "man" and "woman". Such regularities are not designed by hand for the model; they emerge spontaneously during training under the pressure of predicting words correctly. Embedding vectors also form the basis of many applications such as search and classification, as we will examine in detail in the fourth chapter under the heading of tokenization and embeddings.</p>
+<p>In the mixing stage these vectors pass through Transformer blocks. In each block the attention mechanism gathers information from the other tokens in the sentence with weights; the feed-forward network, meanwhile, passes the gathered information through a non-linear transformation. As layers are stacked, the representation becomes increasingly abstract: lower layers capture superficial patterns such as word types and immediate surroundings, while upper layers capture higher-level structures such as the subject of the sentence, negation, causality and the speaker's intention. Each token's vector is updated and carried to the next layer; this flow is called the residual stream. Quantities such as the size of the embedding table, the number of attention heads and the layer width all determine how rich this representation can be and are directly reflected in the parameter count.</p>
+<p>In the scoring stage the output of the last layer is turned into a logit vector, a raw score for each token in the vocabulary. Logits can be any real number; they can be negative or positive and are not probability values. To turn them into probabilities the softmax function is used: the exponential of each logit is taken and divided by the sum of the exponentials of all tokens. This operation guarantees two properties: all outputs are greater than zero and they sum to one. The reason the exponential function is used is that it turns differences between logits into probability ratios; a difference of one unit between two logits multiplies the probability ratio by e. Therefore small changes in logits can lead to large jumps in probabilities.</p>
+<p>The temperature parameter, which you will hear often when discussing sampling, comes into play precisely at this point. Temperature is the number by which the logits entering the softmax are divided. When temperature is 1, the raw distribution the model learned is used. When temperature is less than 1, the logits are pushed apart and the distribution sharpens; the model gives more weight to the most probable token. When temperature is greater than 1, the logits move closer together and the distribution flattens; the chance of low-probability tokens being chosen increases. The short snippet below shows this effect numerically for three tokens.</p>
+<pre><code>import math
+
+def softmax(logitler, sicaklik=1.0):
+    olcekli = [l / sicaklik for l in logitler]
+    ustel = [math.exp(l) for l in olcekli]
+    toplam = sum(ustel)
+    return [round(u / toplam, 4) for u in ustel]
+
+logitler = [2.0, 1.0, 0.1]      # "güzel", "sıcak", "soğuk"
+for t in (0.5, 1.0, 2.0):
+    print(f"sicaklik={t}: {softmax(logitler, t)}")</code></pre>
+<p>The output of this code consists of three lines. For temperature 0.5 the result is [0.8638, 0.1169, 0.0193]; for temperature 1.0 [0.6590, 0.2424, 0.0986]; for temperature 2.0 [0.5017, 0.3043, 0.1940]. Reading the output, we can comment as follows: As temperature drops, the share of the token "nice" rises from 66 percent to 86 percent and the model almost always picks the same word; as temperature rises, the chance of a low-probability word like "cold" being chosen rises from 10 percent to 19 percent and responses diversify. This is the mathematical basis of the discussion of temperature, top-p and top-k that we will examine in depth in the sixth chapter. For now, note this: Temperature does not change the model's knowledge; it only changes how boldly it expresses that knowledge.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Function of output-layer concepts</caption>
+<thead>
+<tr><th>Concept</th><th>What is it good for?</th><th>What happens when it is used wrongly?</th></tr>
+</thead>
+<tbody>
+<tr><td>Embedding vector</td><td>Represents the token's position in meaning and context numerically</td><td>In similarity search, semantically distant pieces can appear close</td></tr>
+<tr><td>Logit</td><td>Produces a raw preference score for each token</td><td>If mistaken for probability, interpretation of the distribution is completely distorted</td></tr>
+<tr><td>Softmax</td><td>Turns logits into probabilities summing to one</td><td>If temperature is too high the distribution flattens, if too low it collapses</td></tr>
+<tr><td>Temperature</td><td>Adjusts the sharpness of the distribution</td><td>If too low, produces monotonous text; if too high, scattered and incoherent text</td></tr>
+<tr><td>Perplexity</td><td>Summarizes average uncertainty in a single number</td><td>If compared across different tokenizers, gives misleading results</td></tr>
+</tbody>
+</table>
+</div>
+<p>Picture this three-stage table once more in your mind: The embedding table gives words their starting coordinates; the attention and feed-forward layers update these coordinates according to context; the final linear layer projects the updated representation onto the vocabulary; softmax turns this projection into probabilities. Training adjusts the parameters in all these stages so as to raise the probability of the correct next token. Therefore what a model "knows" is stored in an enormous table of numbers formed by these parameters; no single row of this table expresses a fact on its own, knowledge spans the entire network in a distributed way.</p>
+</section>
+<section id="konu-5">
+<h2>5. Overfitting, Generalization and Scaling Laws</h2>
+<p>The ultimate aim of the learning process is not to memorize the examples seen during training but to obtain a model that works well on examples not seen before. This ability is called generalization, and the purest test of generalization in language models is the model's ability to produce a reasonable continuation in a context it never encountered in the training data. When a student memorizes exam questions from the answer key, they can get a full score on the exam paper, but because they have not truly understood the subject they fail when the same questions are asked with different words. The model's training loss decreasing while its loss on the validation set begins to rise is precisely the sign of this memorization situation and is called overfitting.</p>
+<p>Reading training curves is the most fundamental diagnostic skill of a model developer. In healthy training both the training loss and the validation loss fall together and at some point gradually level off. If the training loss continues to fall while the validation loss begins to rise, the model has begun to learn the details, noise and repetitions of the training data. In this case three typical solutions are mentioned: more and more diverse data, regularization, that is, terms that penalize the growth of weights, or early stopping, that is, cutting off training at the point where validation loss is lowest. An interesting situation is observed in modern large language models: Models are generally trained long enough to memorize the training data and for several times the size of the dataset, yet validation loss continues to fall. The reason is that the amount and diversity of data are far larger than what the model can memorize.</p>
+<p>Another phenomenon affecting a model's generalization success is distribution shift. The model is successful on the distribution represented by the training data; however, if the texts it encounters in production differ from this distribution, performance drops. For example, a model trained on general-purpose web texts may not understand a hospital's internal correspondence full of abbreviations or a factory's technical fault records well enough. This does not mean the model is "stupid"; it has not seen enough of the patterns of that language during training. One type of distribution shift is temporal shift: new jargon, new product names and changing usage patterns appear after training and become words the model does not know. Therefore in a generative AI system, documenting the date of the training data, its scope and its overlap with the target user base reduces surprises that will arise later.</p>
+<p>Scaling laws describe how the loss changes as model size, data volume and computation increase, in the form of a power law. Roughly speaking, the computation spent on training, C, is related to the number of parameters N and the number of tokens processed D by C ≈ 6 × N × D. The coefficient 6 here represents the approximate number of operations per parameter during the forward pass and backpropagation. The work published in 2022 and commonly called the Chinchilla scaling law showed that to get the best result within a fixed compute budget, parameter count and token count must be increased together, and that, so to speak, the balance is struck when about twenty tokens of data fall to each parameter. This revealed that the approach applied in the previous period, "scale the model up as much as possible and keep the data relatively small", struck the wrong balance.</p>
+<p>Let us see this balance with a numerical example. Suppose we have a training budget of 1.2 × 10²² operations. With the assumptions C ≈ 6ND and D ≈ 20N, writing 6N × 20N = 120N² = 1.2 × 10²² gives N² = 10²⁰, that is, N ≈ 10 billion parameters. The corresponding data volume is also about 200 billion tokens. Now let two different teams make different choices with the same budget. The first team trains a 20-billion-parameter model with only 100 billion tokens; that means five tokens per parameter. The second team trains an 8-billion-parameter model with 250 billion tokens; that means thirty-one tokens per parameter. The computational cost of both trainings is roughly the same, but the second model uses data more efficiently and generally generalizes better than the first on zero-shot tasks. The first model looks more impressive because it is larger, but because it was trained on little data it has wasted a significant part of its capacity.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Same budget, two different choices</p>
+<p>A research laboratory wants to develop a domain-specific language model with a limited compute budget. Part of the team, saying "a bigger model is always better", proposes training a 20-billion-parameter structure on the 100 billion tokens of institutional archive they have. The data team, however, shows that only 30 percent of the archive consists of clean, non-repetitive text, while the rest comes from nearly identical copies of contracts and forms. After deduplication they are left with 40 billion tokens of quality data. In the end the team compares, on the same evaluation set, a smaller 1.5-billion-parameter model trained so as to see all of the data several times with a 20-billion-parameter model that could see only a small part of the data. The small model surpasses the large model in domain-specific question answering tasks; the large model stays ahead in general chat fluency. The lesson is clear: Scale is not a goal in itself but a tool that gains meaning together with data quality.</p>
+</div>
+<p>Another frequently mentioned concept related to scaling is emergent abilities. According to this view, some abilities, for example multi-step arithmetic or chain-of-thought reasoning, appear suddenly when model size crosses a certain threshold. Later studies have shown that this impression of a "sudden jump" may stem from the measurement method: when you measure success with a sharp right-wrong criterion the curve looks like a step, while when you measure partial correctness at the token level the increase is seen to be actually smooth and gradual. This distinction is important, because the narrative that an ability "emerged overnight" reduces model development to a search for a magic threshold. In reality every new ability is the joint product of many factors such as data quality, architectural choices, training duration and alignment added afterward.</p>
+</section>
+<section id="konu-6">
+<h2>6. What Probability Means in Production: Calibration, Sampling and Evaluation</h2>
+<p>Even if a model's probability distribution is mathematically consistent, it must additionally be ensured that these numbers match the hit rate in the real world. This property, called calibration, means that propositions the model says are "90 percent likely" actually turn out to be correct 90 percent of the time. A well-calibrated model is neither overconfident nor overly timid. Many language models, however, tend to behave overconfidently after training: they can assign high probability even to their wrong answers. This is dangerous especially for users who take the confidence statements in models' responses seriously. One must not forget that a model saying "I am sure about this" may actually have learned only that this sentence is linguistically appropriate.</p>
+<p>The sampling strategy also determines the behavior of the probability distribution in production. A system that always chooses the highest-probability token of the distribution looks reliable and consistent but can become monotonous and sometimes get stuck on a wrong path; because the locally most probable choice may not be the best choice for the whole sentence. A system that samples from the distribution gains diversity but, when it picks from the low-probability tail, can produce a grammatically fluent but semantically absurd response. Part of hallucination arises not only from lack of information but precisely from choices made from this low-probability tail. While producing a citation matching the pattern "article published in 2022", the model follows a chain of plausible probabilities for each token but at the end of the chain reaches an island with no counterpart in the real world. Therefore parameters such as temperature, top-k and top-p are not only "creativity settings" but also a choice of accuracy and safety.</p>
+<p>On the evaluation side, training metrics and product metrics must be distinguished from each other. Perplexity measures the model's linguistic fluency and general predictive power; but it does not say whether a customer service assistant solves the problem correctly, whether a legal tool shows the right clause, or whether the code a coding assistant writes compiles. Therefore in every generative AI project, a gold evaluation set specific to the target task is prepared. This set contains real user questions, hard and rare cases, examples that would cause the most harm if the response were wrong, and cases where errors were made previously. Every new version of the model is run on this set and compared with the previous version. The evaluation set must be updated like a living asset; because new types of errors that arise in production must become the exam questions of the next version.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Wrong category with 91 percent confidence</p>
+<p>An accounting software company uses a generative model that automatically categorizes incoming expense receipts. The model produces a category and a confidence value for each receipt; receipts with a confidence value above 0.85 are automatically approved, those below go to human review. In the first quarter, 3.1 percent of the 12,400 automatically approved receipts are found to be miscategorized, whereas this rate is 9.4 percent among receipts that went to human review. The team determines that the model's confidence values do not fully match the actual hit rate, and that there is a systematic confusion especially between the "fuel" and "food" categories. Analysis shows that the model ignores strong cues such as the workplace name and the amount when distinguishing these two categories and relies mainly on the short description in the receipt text. The team raises the confidence threshold to 0.92, makes a calibration adjustment with special examples for these two categories, and keeps one percent of automatically approved receipts under continuous audit by random sampling. Two months later the error rate in automatic approval falls to 1.2 percent, while the automatic approval rate retreats from 61 percent to 54 percent. The company consciously accepts this trade-off between accuracy and automation.</p>
+</div>
+<p>The point this scenario underlines is to see a model's confidence value not as an absolute guarantee of correctness but as a signal that needs to be worked on. The calibration curve, that is, the graph comparing predicted confidence with the realized accuracy rate, shows how reliable the model is in which confidence interval. This curve must be drawn separately by category, language, document type and user group; because even if a model's overall calibration is good, it can show serious deviation in a particular subgroup. A confidence label shown to the user creates a false assurance if it is not supported by such disaggregated measurements.</p>
+<div class="callout callout-warn">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Seeing training loss fall steadily and assuming the model has learned. Training loss shows how well the model predicts on examples it has already seen; without measuring validation loss and task-specific evaluation results, this drop is not proof of success. A curve where validation loss rises while training loss falls is a clear sign that the model is memorizing rather than generalizing. Show both curves together in every report and determine the early stopping point according to validation loss.</p>
+</div>
+</section>
+<section id="konu-7">
+<h2>7. Chapter Summary: A Checklist That Turns Intuition into Numbers</h2>
+<p>In this chapter we have followed step by step how a language model factorizes a sentence into probability products, how this product turns into cross-entropy loss with the help of logarithms, how the loss is reduced by gradient descent, and how the resulting representation is converted from logits to probabilities with softmax. Then we discussed the consequences this probabilistic view produces in training and production under the headings of overfitting, scaling laws, calibration and evaluation. Now, before moving to the next chapter, let us turn this information into a checklist you can apply on your own. This list reminds you which questions to ask when you look at a model's output or a training report.</p>
+<ol>
+<li><strong>What is the unit?</strong> Determine whether the model produces probabilities at the level of tokens, words or characters. Probability and perplexity calculations depend directly on the definition of the unit.</li>
+<li><strong>What is the distribution conditioned on?</strong> Write down which next token the model predicts given which context. The same word is expected to receive different probabilities in different contexts.</li>
+<li><strong>On which data was the loss measured?</strong> Ask for training loss and validation loss separately. A drop in training loss alone is not proof.</li>
+<li><strong>Is the comparison fair?</strong> If you compare the perplexity values of two models, make sure the same tokenizer and the same evaluation set were used.</li>
+<li><strong>With which parameters is sampling done?</strong> Record how settings such as temperature, top-k and top-p affect the diversity and error tendency of the output.</li>
+<li><strong>Is the confidence value calibrated?</strong> Measure the actual hit rate of responses the model gives with high confidence and break this measurement down for important subgroups.</li>
+<li><strong>What does the product metric say?</strong> Besides perplexity and loss values, look at evaluation results specific to the target task; if the two tell different stories, take the product metric seriously.</li>
+</ol>
+<p>Asking these seven questions in every model report becomes a habit after a while and lets you catch most of the common fallacies in generative AI discussions from the start. In the next chapter we will examine the architecture that sits inside this probabilistic framework, namely the Transformer, and how language models are built with this architecture. As you move to that chapter, keep this question in mind: Which relationships in a sentence does the task of predicting the next token make it necessary to learn, and what capabilities must the architecture have to learn these relationships?</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>If you want to make the concepts of probability and learning concrete, do a small experiment: Define an artificial vocabulary of three or four words, build a probability table that generates random sentences from this vocabulary, and produce samples by varying the temperature between 0.2 and 1.8. The code itself is no more than ten lines, but when you see with your own eyes how temperature makes the tail of the distribution visible, the parameter discussion in the sixth chapter turns from memorized facts into intuitive knowledge for you.</p>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Using the chain rule, calculate the probability of a sentence with four tokens with the given conditional probabilities: P(w₁) = 0.20; P(w₂ | w₁) = 0.25; P(w₃ | w₁, w₂) = 0.60; P(w₄ | w₁, w₂, w₃) = 0.10. Interpret the result.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The product is 0.20 × 0.25 × 0.60 × 0.10 = 0.003. That is, the probability of the sentence is three in a thousand. Although this value looks low on its own, the probabilities of long texts are naturally very small in language models; what matters is comparing it with the probabilities the same model gives to alternative sentences. In practice this product is computed by converting it to addition in logarithm space.</p>
+</details></div></div>
+<div class="soru"><p>2. What is the perplexity of a model with a cross-entropy loss of 2.303 nats? If the loss were 1.099 nats, what would the perplexity be? Compare the two results intuitively.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Since perplexity is e to the power of the loss, in the first case e to the power 2.303 is about 10, and in the second case e to the power 1.099 is about 3. The first model is roughly undecided among ten possible options at each step, while the second model has reduced this uncertainty to three options. This shows the large information gain represented by a one-unit drop in loss.</p>
+</details></div></div>
+<div class="soru"><p>3. For the loss function L(w) = (w − 4)², calculate the first three steps of gradient descent starting from w = 0 with learning rate 0.1. What would happen in the first two steps if the learning rate were 1.1?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The derivative is 2(w − 4). For learning rate 0.1: in the first step w = 0 + 0.1 × 8 = 0.8; in the second step, since the gradient is −6.4, w = 0.8 + 0.64 = 1.44; in the third step, since the gradient is −5.12, w = 1.44 + 0.512 = 1.952. For learning rate 1.1: in the first step w = 0 + 1.1 × 8 = 8.8; in the second step, since the gradient is 2 × 4.8 = 9.6, w = 8.8 − 10.56 = −1.76. The values oscillate around the target with growing amplitude, that is, training diverges.</p>
+</details></div></div>
+<div class="soru"><p>4. For a three-class output with logits [3.0; 1.0; 0.0], calculate approximately the softmax probabilities at temperature values 1.0 and 0.5. What is the effect of lowering temperature on sampling?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> For temperature 1.0 the exponential values are approximately 20.09, 2.72 and 1.00, totaling 23.81; the probabilities are approximately 0.844, 0.114 and 0.042. For temperature 0.5 the logits double, that is, [6; 2; 0]; the exponential values are approximately 403.4, 7.39 and 1.00, totaling 411.8; the probabilities are approximately 0.980, 0.018 and 0.002. As temperature drops the distribution sharpens, the share of the most probable class increases and sampling almost always gives the same result; this provides consistency but reduces diversity.</p>
+</details></div></div>
+<div class="soru"><p>5. According to the Chinchilla scaling approach, approximately what would be the parameter count and data volume of a balanced model to be trained with a budget of 1.8 × 10²² operations? Use the assumptions C ≈ 6ND and D ≈ 20N.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Since 6N × 20N = 120N² = 1.8 × 10²², N² = 1.5 × 10²⁰ and N comes out to about 12.25 billion parameters. Correspondingly D ≈ 20N is about 245 billion tokens. These calculations are based on rough approximations of the coefficients; in real training budgets, factors such as architecture, data quality and hardware efficiency shift the balance somewhat.</p>
+</details></div></div>
+<div class="soru"><p>6. You see a training graph where validation loss begins to rise while training loss falls. Name this situation, explain its possible causes and propose two measures.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> This is overfitting; the model has begun to memorize the noise and details of the training examples, and its ability to generalize to new examples has weakened. Possible causes include the dataset being small or the data diversity being low, the model's capacity being too large relative to the data, and training lasting longer than necessary. As measures one could recommend stopping training at the point where validation loss is lowest, applying regularization methods such as weight decay, or increasing the amount and diversity of data.</p>
+</details></div></div>
+<div class="soru"><p>7. A model says "The amount in this document is 14,250 lira" while showing 93 percent confidence; however, the amount in the document is 12,450 lira. Explain the probabilistic source of such an error and discuss how confidence values should be used in production.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Instead of copying the figure in the document exactly, the model may have sampled a plausible digit sequence according to the distribution it learned; the high confidence value reflects how linguistically ordinary this sequence is, not that it exactly matches the document. The confidence value should not be used as an absolute guarantee of correctness; it should be supported by a calibration curve, and in critical areas (amounts, dates, identity numbers) a direct comparison with the source after inference should be made, or such fields should not be left to the model's free generation.</p>
+</details></div></div>
+<div class="soru"><p>8. A team announces a new version that reduces perplexity from 18 to 12 as "33 percent better". What additional information would you need to evaluate this claim?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> First, you need to know whether the two versions were measured with the same tokenizer and the same evaluation set; different tokenizers make perplexity directly incomparable. It must be ensured that the evaluation text does not overlap with the training data. It should be checked whether the perplexity drop is reflected in metrics such as accuracy, instruction following, safety and hallucination rate on the target tasks. Also, the phrase "33 percent better" is misleading; while perplexity falls from 18 to 12, the reduction in loss is different, and it should be stated clearly according to which metric this ratio was calculated.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Back</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Generative AI: Concept and Position</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. What Generative AI Is and Is Not</a></li>
+<li><a href="bolum_01.html#konu-2">2. From Discriminative Models to Generative Models</a></li>
+<li><a href="bolum_01.html#konu-3">3. A Brief History: From Idea to Product</a></li>
+<li><a href="bolum_01.html#konu-4">4. Layers of a Generative AI System</a></li>
+<li><a href="bolum_01.html#konu-5">5. Capabilities and Limits: Hallucination, the Cutoff Date and Context</a></li>
+<li><a href="bolum_01.html#konu-6">6. Business Value, Risk and the Decision on the Right Use</a></li>
+<li><a href="bolum_01.html#konu-7">7. The Map of This Book and How to Study It</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_02.html">The Mathematics of Generative Models: Probability and Learning</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Why Probability? The Language of Uncertainty</a></li>
+<li><a href="bolum_02.html#konu-2">2. Language Modeling: The Probability of the Next Token</a></li>
+<li><a href="bolum_02.html#konu-3">3. From Sampling to Learning: Loss Function and Gradient Descent</a></li>
+<li><a href="bolum_02.html#konu-4">4. Neural Networks and Representations: From Embedding Tables to Logits</a></li>
+<li><a href="bolum_02.html#konu-5">5. Overfitting, Generalization and Scaling Laws</a></li>
+<li><a href="bolum_02.html#konu-6">6. What Probability Means in Production: Calibration, Sampling and Evaluation</a></li>
+<li><a href="bolum_02.html#konu-7">7. Chapter Summary: A Checklist That Turns Intuition into Numbers</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Language Models and the Transformer Architecture</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. From Language to Sequences: The Idea of a Language Model</a></li>
+<li><a href="#" data-kilit="1">2. The Attention Mechanism: Words Looking at Each Other</a></li>
+<li><a href="#" data-kilit="1">3. Anatomy of the Transformer Block</a></li>
+<li><a href="#" data-kilit="1">4. Autoregressive Generation and the Decoder Architecture</a></li>
+<li><a href="#" data-kilit="1">5. The Context Window and Computational Cost</a></li>
+<li><a href="#" data-kilit="1">6. Architectural Families: Encoder, Decoder, Encoder-Decoder</a></li>
+<li><a href="#" data-kilit="1">7. Chapter Summary and Checklist for Reading Architectures</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Tokenization, Embeddings and the Context Window</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tokenization: Preparing Text for the Model</a></li>
+<li><a href="#" data-kilit="1">2. Turkish and Token Economics</a></li>
+<li><a href="#" data-kilit="1">3. Embeddings: The Coordinates of Meaning</a></li>
+<li><a href="#" data-kilit="1">4. Similarity Metrics and the Foundations of Vector Search</a></li>
+<li><a href="#" data-kilit="1">5. Managing the Context Window: Budget, Chunking and Compression</a></li>
+<li><a href="#" data-kilit="1">6. Prompt Caching, Latency and Token Economics</a></li>
+<li><a href="#" data-kilit="1">7. Chapter Summary and Checklist from Token to Context</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Training, Alignment and Instruction Following</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Pre-training: Learning the Next Token</a></li>
+<li><a href="#" data-kilit="1">2. Supervised Fine-Tuning and Instruction Tuning</a></li>
+<li><a href="#" data-kilit="1">3. Reinforcement Learning from Human Feedback</a></li>
+<li><a href="#" data-kilit="1">4. Preference Optimization Today: DPO, Synthetic Feedback and Reasoning</a></li>
+<li><a href="#" data-kilit="1">5. The Instruction Hierarchy and Instruction Conflicts</a></li>
+<li><a href="#" data-kilit="1">6. Dilemmas of Alignment: Sycophancy, Over-Refusal and Value Conflicts</a></li>
+<li><a href="#" data-kilit="1">7. Chapter Summary and Alignment Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Inference Parameters: Temperature, Top-p and Sampling</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. From Probability to Choice: The Basic Logic of Inference</a></li>
+<li><a href="#" data-kilit="1">2. Temperature: Adjusting the Sharpness of the Distribution</a></li>
+<li><a href="#" data-kilit="1">3. Top-p, Top-k and Tail-Pruning Strategies</a></li>
+<li><a href="#" data-kilit="1">4. Penalty Settings: Putting the Brakes on Repetition</a></li>
+<li><a href="#" data-kilit="1">5. Choosing Settings by Task, Cost and Latency</a></li>
+<li><a href="#" data-kilit="1">6. Setting Up a Reproducible Inference Experiment</a></li>
+<li><a href="#" data-kilit="1">7. Common Misconceptions and Managing Settings in Production</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Text Generation: Summarization, Writing and Translation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Framework of Text Generation: Task, Source, Audience and Format</a></li>
+<li><a href="#" data-kilit="1">2. Summarization: The Balance Between Faithfulness and Conciseness</a></li>
+<li><a href="#" data-kilit="1">3. Corporate and Creative Writing: Tone, Structure and Brand Voice</a></li>
+<li><a href="#" data-kilit="1">4. Translation and Localization: Carrying Meaning, Preserving Terminology</a></li>
+<li><a href="#" data-kilit="1">5. The Evaluation Setup: Measuring and Comparing Text</a></li>
+<li><a href="#" data-kilit="1">6. Common Mistakes, Fabrication and Copyright Boundaries</a></li>
+<li><a href="#" data-kilit="1">7. The Production Pipeline: Draft, Review and Publication</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Image Generation: Diffusion Models and Control Tools</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Logic of Image Generation: From Pixels to Noise</a></li>
+<li><a href="#" data-kilit="1">2. The Two Directions of Diffusion: Forward Noise and Reverse Denoising</a></li>
+<li><a href="#" data-kilit="1">3. From Text to Image: The Text Encoder and Guidance Scale</a></li>
+<li><a href="#" data-kilit="1">4. Control Tools: Keeping Composition, Pose and Form Under Control</a></li>
+<li><a href="#" data-kilit="1">5. Prompt Engineering: Negative Prompts, Weighting and Iteration</a></li>
+<li><a href="#" data-kilit="1">6. Consistency, Editing and Field Cases</a></li>
+<li><a href="#" data-kilit="1">7. Cost, Latency, Copyright and Ethical Boundaries</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Audio, Music and Video Generation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Digitalization of Sound: Sampling, Waveform and Tokens</a></li>
+<li><a href="#" data-kilit="1">2. Speech Synthesis: From Text to Natural Speech</a></li>
+<li><a href="#" data-kilit="1">3. Speech Recognition: The Ears of Voice Assistants</a></li>
+<li><a href="#" data-kilit="1">4. Music and Sound Effect Generation: From Text to Music</a></li>
+<li><a href="#" data-kilit="1">5. Video Generation: Consistency in the Time Dimension</a></li>
+<li><a href="#" data-kilit="1">6. End-to-End Production Pipeline: Dubbing, Subtitles and Promotional Film</a></li>
+<li><a href="#" data-kilit="1">7. Rights, Ethics and Oversight: Voice Cloning and Deepfake Limits</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Multimodal Models: Seeing, Hearing and Understanding</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Meaning of Multimodality: Multiple Senses in One Model</a></li>
+<li><a href="#" data-kilit="1">2. Seeing: Understanding Images and Reasoning over Images</a></li>
+<li><a href="#" data-kilit="1">3. Hearing: Understanding Audio and Speech</a></li>
+<li><a href="#" data-kilit="1">4. Reading Documents, Tables and Charts: Screenshots and PDFs</a></li>
+<li><a href="#" data-kilit="1">5. Video and Multimodal Context: Understanding over Time and Managing Long Context</a></li>
+<li><a href="#" data-kilit="1">6. Multimodal Prompt Design and Field Cases</a></li>
+<li><a href="#" data-kilit="1">7. Limits, Safety and Evaluation</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Introduction to Prompt Design: Context, Task and Format</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Is Prompting a Design Problem?</a></li>
+<li><a href="#" data-kilit="1">2. Context: How Much and What to Give the Model?</a></li>
+<li><a href="#" data-kilit="1">3. Task: Writing a Single, Clear Instruction</a></li>
+<li><a href="#" data-kilit="1">4. Format: Binding the Output to a Schema</a></li>
+<li><a href="#" data-kilit="1">5. Examples, Steps and Iteration: Techniques That Strengthen the Prompt</a></li>
+<li><a href="#" data-kilit="1">6. Testing Prompts, Versioning Them and Protecting Safety Boundaries</a></li>
+<li><a href="#" data-kilit="1">7. Prompt Patterns: From a Single Prompt to a Multi-Step Flow</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Retrieval-Augmented Generation: Generation with Institutional Knowledge</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is RAG and What Problem Does It Solve?</a></li>
+<li><a href="#" data-kilit="1">2. RAG Architecture: The Indexing and Query Pipeline</a></li>
+<li><a href="#" data-kilit="1">3. Document Chunking and Index Design</a></li>
+<li><a href="#" data-kilit="1">4. The Retrieval Layer: Search, Reranking and Context Assembly</a></li>
+<li><a href="#" data-kilit="1">5. Grounded Response Generation: The Prompt Template and Interpreting the Output</a></li>
+<li><a href="#" data-kilit="1">6. RAG Evaluation: Measuring Retrieval and Generation Separately</a></li>
+<li><a href="#" data-kilit="1">7. Common Mistakes, Security and the Production Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Vector Databases and Search Architectures</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Does Vector Search Require a Separate Infrastructure?</a></li>
+<li><a href="#" data-kilit="1">2. Similarity Metrics, Embedding Models and Choosing Dimensions</a></li>
+<li><a href="#" data-kilit="1">3. Indexing Algorithms: HNSW, Inverted File and Product Quantization</a></li>
+<li><a href="#" data-kilit="1">4. The Approximate Search Trade-off: Recall, Latency, Memory and Cost</a></li>
+<li><a href="#" data-kilit="1">5. Metadata Filtering, Hybrid Search and Multimodal Indexes</a></li>
+<li><a href="#" data-kilit="1">6. The Index Lifecycle: Updating, Re-embedding, Versioning and Monitoring</a></li>
+<li><a href="#" data-kilit="1">7. Database Selection, Scaling and Common Mistakes</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Fine-Tuning, LoRA and Parameter-Efficient Training</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Fine-Tuning and When Is It Needed?</a></li>
+<li><a href="#" data-kilit="1">2. Data Preparation: Instruction-Data Sets, Quality and Splitting</a></li>
+<li><a href="#" data-kilit="1">3. The Hardware Mathematics of Full Fine-Tuning</a></li>
+<li><a href="#" data-kilit="1">4. LoRA: Low-Rank Adaptation</a></li>
+<li><a href="#" data-kilit="1">5. QLoRA and Quantization: Fine-Tuning with Four Bits</a></li>
+<li><a href="#" data-kilit="1">6. The Training Loop, Hyperparameters, Evaluation and Merging</a></li>
+<li><a href="#" data-kilit="1">7. Common Mistakes, Legal Boundaries and the Decision Framework</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Comparing RAG and Fine-Tuning</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Different Ways the Two Approaches Learn</a></li>
+<li><a href="#" data-kilit="1">2. Decision Criteria: Freshness, Style, Task, Traceability, Cost</a></li>
+<li><a href="#" data-kilit="1">3. Using Them Together: RAG and Fine-Tuning Patterns</a></li>
+<li><a href="#" data-kilit="1">4. Cost and Latency: A Numerical Comparison</a></li>
+<li><a href="#" data-kilit="1">5. Case Analyses: Law, Customer Support and Finance</a></li>
+<li><a href="#" data-kilit="1">6. The Decision Process and Pilot Design</a></li>
+<li><a href="#" data-kilit="1">7. Common Mistakes and Executive Summary</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">AI Agents and Tool Use</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. From Chatbot to Agent: The Difference in Authority and Loop</a></li>
+<li><a href="#" data-kilit="1">2. Anatomy of an Agent: Model, Tool, Memory and Execution Loop</a></li>
+<li><a href="#" data-kilit="1">3. Function Calling: How the Model Talks to Tools</a></li>
+<li><a href="#" data-kilit="1">4. Retrieval, Thinking, Action and Observation: Tracing the Loop Step by Step</a></li>
+<li><a href="#" data-kilit="1">5. Multi-Agent Systems: When They Help and When They Harm</a></li>
+<li><a href="#" data-kilit="1">6. Safety and Oversight: Not Giving the Agent Unlimited Authority</a></li>
+<li><a href="#" data-kilit="1">7. Measuring and Improving the Agent: Success, Steps and Cost</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Working with Local and Open-Source Models</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Local and Open Source? A Map of Trade-offs</a></li>
+<li><a href="#" data-kilit="1">2. Model Families, Weight Formats and Licenses</a></li>
+<li><a href="#" data-kilit="1">3. Hardware, Quantization and Memory Accounting</a></li>
+<li><a href="#" data-kilit="1">4. Local Inference Tools and the First Run</a></li>
+<li><a href="#" data-kilit="1">5. Adapting Local Models: Prompting, RAG and Fine-Tuning</a></li>
+<li><a href="#" data-kilit="1">6. Privacy, Compliance and Organizational Local Deployment</a></li>
+<li><a href="#" data-kilit="1">7. Hybrid Architecture and the Decision Table</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Evaluation, Safety and Preventing Misuse</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Core Questions of Evaluation and the Golden Dataset</a></li>
+<li><a href="#" data-kilit="1">2. Automated Metrics: Reference-Based, Reference-Free and Similarity-Based Methods</a></li>
+<li><a href="#" data-kilit="1">3. The Model Judge and Its Pitfalls</a></li>
+<li><a href="#" data-kilit="1">4. Online Evaluation: Shadow Release, Canary and A/B Testing</a></li>
+<li><a href="#" data-kilit="1">5. Threat Model: Prompt Injection, Jailbreak and Data Leakage</a></li>
+<li><a href="#" data-kilit="1">6. Output Safety and Red-Team Work</a></li>
+<li><a href="#" data-kilit="1">7. Preventing Misuse: Layered Defense</a></li>
+<li><a href="#" data-kilit="1">8. Institutionalizing Evaluation and Safety</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Cost, Latency and Production Architecture</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Cost Anatomy of a Request: Input, Output and Hidden Items</a></li>
+<li><a href="#" data-kilit="1">2. Token Budget and Cost Calculation</a></li>
+<li><a href="#" data-kilit="1">3. Latency: Time to First Token, Generation Speed and Queueing</a></li>
+<li><a href="#" data-kilit="1">4. Caching: From Exact Match to Semantic Cache</a></li>
+<li><a href="#" data-kilit="1">5. Model Routing, Failover and Batch Processing</a></li>
+<li><a href="#" data-kilit="1">6. Scalable Production Architecture</a></li>
+<li><a href="#" data-kilit="1">7. Managing the Balance of Cost, Latency and Quality</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Monitoring, Governance and Future Trends</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Three Layers of Monitoring: System, Model and Product</a></li>
+<li><a href="#" data-kilit="1">2. The Trace, Log and Evaluation Pipeline: A Mechanism That Learns in Production</a></li>
+<li><a href="#" data-kilit="1">3. Data Governance: Privacy, Retention and Compliance with Regulations</a></li>
+<li><a href="#" data-kilit="1">4. Model Lifecycle and Change Management</a></li>
+<li><a href="#" data-kilit="1">5. Accountability: Roles, Decision Rights and Organizational Structure</a></li>
+<li><a href="#" data-kilit="1">6. Incident Response and Transparency</a></li>
+<li><a href="#" data-kilit="1">7. Adoption, Competency and Change Management</a></li>
+<li><a href="#" data-kilit="1">8. Future Trends and Closing</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Introduction to Generative AI</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../icindekiler.html">Contents</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="python_ile_yazilim_gelistirme" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Language Fundamentals | Software Development with Python</title>
+<meta content="We examine variables and their types, mutability, control flow, string operations, and input/output." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../python_ile_yazilim_gelistirme/indir/python_ile_yazilim_gelistirme_en.epub" data-pdf="../../../python_ile_yazilim_gelistirme/indir/python_ile_yazilim_gelistirme_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Software Development with Python</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>Language Fundamentals</h1>
+<p class="bolum-baslik__ozet">We examine variables and their types, mutability, control flow, string operations, and input/output.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Will be able to explain the basic types and dynamic typing,</li>
+<li>Will be able to distinguish mutable and immutable types,</li>
+<li>Will be able to construct conditions and loops correctly and use early exit,</li>
+<li>Will be able to apply string methods and f-string formatting,</li>
+<li>Will be able to take input and convert types safely,</li>
+<li>Will be able to write a small tool that does a single job end to end.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Variables and Types</h2>
+<p>In Python, a variable does not declare a type; the value carries the type. Type checking is performed at runtime. <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img alt="Basic data types." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> Examples of int, float, str, bool, and list.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tipler.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>x = <span class="num">42</span>
+y = <span class="num">3.14</span>
+ad = <span class="str">"Ali"</span>
+aktif = <span class="kw">True</span>
+
+<span class="fn">print</span>(<span class="type">type</span>(x), <span class="type">type</span>(y), <span class="type">type</span>(ad))
+<span class="fn">print</span>(<span class="fn">isinstance</span>(x, <span class="type">int</span>))</code></pre>
+</div>
+</div>
+<h3>Dynamic typing</h3>
+<p>The same variable can take different types. This flexibility enables fast writing; type hints and static checking add safety in large codebases.</p>
+</section>
+<section id="konu-2">
+<h2>2. Mutability</h2>
+<p>Some types are mutable and some are immutable. This distinction is the source of side effects. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+<figure id="sekil-2-2">
+<img alt="Mutability." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> The difference between immutable and mutable types.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kopya.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>a = [<span class="num">1</span>, <span class="num">2</span>]
+b = a            <span class="com"># aynı liste</span>
+b.<span class="fn">append</span>(<span class="num">3</span>)
+<span class="fn">print</span>(a)         <span class="com"># [1, 2, 3]</span>
+
+c = a.<span class="fn">copy</span>()     <span class="com"># bağımsız kopya</span>
+c.<span class="fn">append</span>(<span class="num">4</span>)
+<span class="fn">print</span>(a)         <span class="com"># [1, 2, 3]</span></code></pre>
+</div>
+</div>
+<h3>The mutable default argument trap</h3>
+<p>A mutable default is shared across calls. <code>def f(x, liste=[])</code> is dangerous; use <code>liste=None</code> and create it inside the function.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Forgetting that two variables refer to the same list. When you change one, the other changes too; this produces a side effect that is invisible during testing.</p>
+</div>
+</section>
+<section id="konu-3">
+<h2>3. Control Flow</h2>
+<p>Conditions and loops are the decision and repetition mechanisms of a program. Indentation defines the blocks. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-3">
+<img alt="Condition and loop." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> if/elif/else and for/while constructs.</figcaption>
+</figure>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">akis.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kontrol">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):
+    <span class="kontrol">if</span> i % <span class="num">2</span> == <span class="num">0</span>:
+        <span class="kontrol">continue</span>
+    <span class="fn">print</span>(i)
+
+sayac = <span class="num">0</span>
+<span class="kontrol">while</span> sayac &lt; <span class="num">3</span>:
+    sayac += <span class="num">1</span>
+    <span class="kontrol">if</span> sayac == <span class="num">2</span>:
+        <span class="kontrol">break</span></code></pre>
+</div>
+</div>
+<h3>for-else</h3>
+<p>If the loop does not end with <code>break</code>, the <code>else</code> block runs. It is the readable way to write the "searched item not found" case.</p>
+</section>
+<section id="konu-4">
+<h2>4. Text Operations</h2>
+<p>Since strings are the most frequently used type, knowing their basic methods speeds up everyday work. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">metin.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>ad = <span class="str">"  ali veli  "</span>
+<span class="fn">print</span>(ad.<span class="fn">strip</span>())              <span class="com"># "ali veli"</span>
+<span class="fn">print</span>(ad.<span class="fn">strip</span>().<span class="fn">title</span>())      <span class="com"># "Ali Veli"</span>
+<span class="fn">print</span>(<span class="str">"a,b,c"</span>.<span class="fn">split</span>(<span class="str">","</span>))      <span class="com"># ['a', 'b', 'c']</span>
+<span class="fn">print</span>(<span class="str">"-"</span>.<span class="fn">join</span>([<span class="str">"a"</span>, <span class="str">"b"</span>]))    <span class="com"># "a-b"</span>
+<span class="fn">print</span>(<span class="str">"abc"</span>.<span class="fn">startswith</span>(<span class="str">"ab"</span>))  <span class="com"># True</span>
+<span class="fn">print</span>(f<span class="str">"{'x':&gt;5}|"</span>)            <span class="com"># hizalama</span></code></pre>
+</div>
+</div>
+<h3>f-string</h3>
+<p>The most readable way to format. It supports alignment, decimals, and embedding expressions.</p>
+</section>
+<section id="konu-5">
+<h2>5. Input and Output</h2>
+<p>Taking input from the user and producing output is the foundation of small tools.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">girdi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code>ad = <span class="fn">input</span>(<span class="str">"Adınız: "</span>)
+<span class="fn">print</span>(f<span class="str">"Merhaba, {ad}!"</span>)
+
+<span class="com"># dosyaya yazma</span>
+<span class="kontrol">with</span> <span class="fn">open</span>(<span class="str">"cikti.txt"</span>, <span class="str">"w"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+    f.<span class="fn">write</span>(<span class="str">"satır 1\n"</span>)</code></pre>
+</div>
+</div>
+<h3>Type conversion</h3>
+<p><code>input()</code> always returns a string. If you need a number, convert it with <code>int()</code> or <code>float()</code>; invalid input raises an exception.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Do not execute user input directly with <code>eval()</code>. The input is run as code; this is a security vulnerability. Use <code>int()</code> for numbers and a safe parser for expressions.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. Small Tool</h2>
+<p>The first real program is a small tool that does a single job end to end.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">sayac.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="kontrol">import</span> sys
+
+<span class="kontrol">def</span> main(dosya):
+    <span class="kontrol">with</span> <span class="fn">open</span>(dosya, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+        satirlar = f.<span class="fn">readlines</span>()
+
+    <span class="fn">print</span>(f<span class="str">"{len(satirlar)} satır"</span>)
+    <span class="fn">print</span>(f<span class="str">"{sum(len(s.split()) for s in satirlar)} kelime"</span>)
+
+<span class="kontrol">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="fn">main</span>(sys.argv[<span class="num">1</span>])</code></pre>
+</div>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Log parser</p>
+<p>A system administrator was counting errors in server logs by hand. There were 400 MB of log files per day.</p>
+<p>Developer <strong>Burak Yıldırım</strong> wrote a script that reads line by line: without loading the file into memory, it counted and summarized lines containing "ERROR".</p>
+<p>The first version was 40 lines. Later, a date filter, IP counting, and email alerts were added.</p>
+<p><strong>Result:</strong> Daily review dropped from 45 minutes to 2 minutes; the 400 MB file was processed with 30 MB of memory. Burak's note: "Don't open the file; read it line by line."</p>
+</div>
+</section>
+<section id="konu-7">
+<h2>7. Numbers, Precision and Decimal Arithmetic</h2>
+<p>Three numeric types in Python cover most everyday work: `int`, `float`, and `complex`. To these are added `decimal.Decimal` and `fractions.Fraction` from the standard library. Type choice is not merely a matter of representation; the wrong choice leads to lost cents in money calculations and silent loss of precision in scientific code. In this chapter we examine the number model behind each type and when to use which.</p>
+<h3>int: unbounded integer</h3>
+<p>In CPython, `int` is not fixed-width; it uses as many digits as needed. That is why 2 to the hundredth power is computed without overflow, and rapidly growing results such as factorials remain exact. In other languages, these tasks require a separate "big integer" library; in Python it is part of the language. The price is that operations on very large numbers are slower.</p>
+<div class="kod-blok" id="b02_tamsayi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tamsayi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="fn">print</span>(<span class="num">2</span> ** <span class="num">100</span>)
+<span class="fn">print</span>(<span class="num">2</span> ** <span class="num">100</span> + <span class="num">1</span> &gt; <span class="num">2</span> ** <span class="num">100</span>)
+<span class="fn">print</span>(<span class="num">10</span> / <span class="num">3</span>)
+<span class="fn">print</span>(<span class="num">10</span> // <span class="num">3</span>, <span class="num">10</span> % <span class="num">3</span>)
+<span class="fn">print</span>(-<span class="num">7</span> // <span class="num">2</span>, -<span class="num">7</span> % <span class="num">2</span>)
+<span class="fn">print</span>(<span class="fn">divmod</span>(<span class="num">17</span>, <span class="num">5</span>))</code></pre>
+</div>
+</div>
+<p>The output is `1267650600228229401496703205376`, `True`, `3.3333333333333335`, `3 1`, `-4 1`, and `(3, 2)` in order. The last two lines matter: in Python, integer division rounds down, and the remainder takes the sign of the divisor. The result of `-7 // 2` is `-4`, not `-3`, because the equality `-4 * 2 + 1 = -7` holds. Not knowing this rule when working with negative numbers leads to silent errors in slicing and loop bounds.</p>
+<p>The result of `10 / 3` is a `float`, not an `int`; the division operator always produces a floating-point result. If you want an integer result, use `//`, but do not forget that the rounding behavior is as described above. `divmod` performs both operations in a single call and improves readability when using the quotient and remainder together in loops.</p>
+<h3>float: IEEE 754 and invisible error</h3>
+<p>`float` is a binary floating-point type and follows the IEEE 754 standard. A decimal number such as 0.1 cannot be represented exactly as a finite fraction in base two. That is why `0.1 + 0.2` gives `0.30000000000000004` rather than `0.3`. This is not a Python bug; the same result is obtained in C, Java, and JavaScript. The problem is that decimal fractions are repeating in binary representation.</p>
+<div class="kod-blok" id="b02_ondalik_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ondalik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kw">from</span> decimal <span class="kw">import</span> Decimal, ROUND_HALF_UP
+
+<span class="fn">print</span>(<span class="num">0.1</span> + <span class="num">0.2</span>)
+<span class="fn">print</span>(<span class="num">0.1</span> + <span class="num">0.2</span> == <span class="num">0.3</span>)
+
+fiyat = <span class="fn">Decimal</span>(<span class="str">"19.99"</span>)
+adet = <span class="num">3</span>
+toplam = (fiyat * adet).<span class="fn">quantize</span>(<span class="fn">Decimal</span>(<span class="str">"0.01"</span>), rounding=ROUND_HALF_UP)
+<span class="fn">print</span>(toplam)
+<span class="fn">print</span>(<span class="fn">round</span>(<span class="num">2.675</span>, <span class="num">2</span>))</code></pre>
+</div>
+</div>
+<p>Output: `0.30000000000000004`, `False`, `59.97`, `2.67`. The last line surprises most people; because `2.675` is actually `2.67499999...` in binary representation, `round` rounds down. Also, Python's `round` function follows "round half to even" (banker's rounding): `round(2.5)` gives `2`, and `round(3.5)` gives `4`. If accounting rules require rounding half a cent up, using `Decimal` and `ROUND_HALF_UP` is mandatory.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Choosing a numeric type</caption>
+<thead><tr><th>Type</th><th>Use</th><th>Limit</th></tr></thead>
+<tbody>
+<tr><td>int</td><td>Counter, quantity, ID</td><td>None apart from memory limit</td></tr>
+<tr><td>float</td><td>Measurement, scientific calculation, graphics</td><td>No decimal exactness</td></tr>
+<tr><td>Decimal</td><td>Money, invoices, tax</td><td>Slower, requires context settings</td></tr>
+<tr><td>Fraction</td><td>Ratio, exact fraction</td><td>Slows down as the denominator grows</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Comparison and tolerance</h3>
+<p>Comparing two `float` values with `==` is almost always wrong. The correct method is to check whether the difference is smaller than an acceptable tolerance. `math.isclose` does this with relative and absolute tolerance; the default relative tolerance is `1e-9` and the absolute tolerance is `0.0`. For values close to zero, the absolute tolerance must be given separately.</p>
+<div class="kod-blok" id="b02_tolerans_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tolerans.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="kw">import</span> math
+
+a = <span class="num">0.1</span> + <span class="num">0.2</span>
+<span class="fn">print</span>(math.<span class="fn">isclose</span>(a, <span class="num">0.3</span>))
+<span class="fn">print</span>(math.<span class="fn">isclose</span>(<span class="num">1e-12</span>, <span class="num">0.0</span>, abs_tol=<span class="num">1e-9</span>))
+<span class="fn">print</span>(math.<span class="fn">isclose</span>(<span class="num">1.0000001</span>, <span class="num">1.0</span>, rel_tol=<span class="num">1e-6</span>))</code></pre>
+</div>
+</div>
+<p>All three lines give `True`. Writing `assert math.isclose(...)` instead of `assert sonuc == 0.3` in tests produces stable tests independent of the environment. The same rule applies to all functions that return decimal results in unit tests.</p>
+<h3>Fractions and ratio calculation</h3>
+<p>Some calculations are defined as fractions rather than decimals: discount rate, probability, the relationship between numerator and denominator. `fractions.Fraction` stores these values exactly; when you multiply a repeating ratio such as `1/3` by three and equate it to one, the result is exactly correct. The same operation with `float` may give `0.9999999999999999`. Fraction objects can be added, multiplied, and converted to `float`; the operation cost grows as the denominator grows, so they should be used cautiously in intensive loops.</p>
+<div class="kod-blok" id="b02_kesir_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kesir.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code><span class="kw">from</span> fractions <span class="kw">import</span> Fraction
+
+oran = <span class="fn">Fraction</span>(<span class="num">1</span>, <span class="num">3</span>)
+<span class="fn">print</span>(oran, <span class="fn">float</span>(oran))
+<span class="fn">print</span>(oran * <span class="num">3</span> == <span class="num">1</span>)
+<span class="fn">print</span>(<span class="fn">Fraction</span>(<span class="str">"0.25"</span>))</code></pre>
+</div>
+</div>
+<p>The output is `1/3 0.3333333333333333`, `True`, and `1/4`. A fraction can also be constructed from text; `Fraction("0.25")` parses the decimal text exactly. The choice between Decimal and Fraction depends on the nature of the problem: Decimal is more suitable for fixed-precision values such as money, and Fraction for exact relationships such as ratios and probabilities.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — A kuruş difference</p>
+<p>An e-commerce company in Bursa found a discrepancy of 4,312 TL in the monthly reconciliation. The discrepancy did not come from a single item; it accumulated from the rounding of thousands of orders.</p>
+<p>The code stored the unit price as a `float` and called `round(x, 2)` on every line. When the totals were taken over the raw `float` values rather than these rounded values, the deviation grew.</p>
+<p><strong>Solution:</strong> Prices were read with `Decimal`, intermediate totals were carried without rounding, and `quantize` was applied only on the invoice line. The reconciliation discrepancy was reduced to zero; in addition, a new test made the rule "the sum of one hundred thousand lines must be consistent at the kuruş level" permanent.</p>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Writing `Decimal(0.1)`. This call carries the binary approximation of `0.1` into Decimal and produces a value such as `0.1000000000000000055511151231257827`. Construct from text: `Decimal("0.1")`. The same rule applies to converting decimal text coming from the user.</p>
+</div>
+<h3>The Decimal context</h3>
+<p>`Decimal` calculations run inside a "context". The context determines precision, rounding mode, and overflow behavior. The default precision is 28 significant digits; this is more than enough for most commercial calculations. However, scientific calculations may require higher precision, and changing this globally also affects the behavior of other code running in the same process.</p>
+<div class="kod-blok" id="b02_baglam_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">baglam.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">from</span> decimal <span class="kw">import</span> Decimal, localcontext
+
+<span class="kw">with</span> <span class="fn">localcontext</span>() <span class="kw">as</span> ctx:
+    ctx.prec = <span class="num">4</span>
+    <span class="fn">print</span>(<span class="fn">Decimal</span>(<span class="num">1</span>) / <span class="fn">Decimal</span>(<span class="num">3</span>))
+
+<span class="fn">print</span>(<span class="fn">Decimal</span>(<span class="num">1</span>) / <span class="fn">Decimal</span>(<span class="num">3</span>))</code></pre>
+</div>
+</div>
+<p>The output is `0.3333` and `0.3333333333333333333333333333`. `localcontext` is valid only inside the block; when the block ends, the previous context is restored. This is much safer than changing global settings in library code. If a calculation function requires precision, it should define the requirement within itself; it should not rely on the caller's context.</p>
+<p>Decimal operations are significantly slower than `float`; the difference becomes measurable over hundreds of thousands of lines. On the other hand, correct rounding done once in a money calculation is far cheaper than a kuruş discrepancy hunted down later. If performance is required, storing raw data as integer kuruş is the fastest solution: store 1999 kuruş instead of 19.99 TL, take totals with integers, and divide only when displaying.</p>
+<h3>Checklist</h3>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Numeric code checklist</p>
+<p>Is money `Decimal`? · Was `Decimal` constructed from text? · Is the rounding rule explicitly stated? · Are `float` comparisons done with `isclose`? · Is there a zero check in division operations? · Were memory and time measured for very large numbers?</p>
+</div>
+</section>
+<section id="konu-8">
+<h2>8. Short-Circuiting, Precedence and Truth Value</h2>
+<p>When writing a condition, most people look only at the result; yet the order in which the expression is evaluated and how many of its parts are evaluated affect both correctness and performance. `and` and `or` evaluate their operands lazily, comparisons can be chained, and every object has a truth value. Together, these three rules make it possible to write short and safe conditions.</p>
+<h3>Operator precedence</h3>
+<p>In Python, precedence follows the same order as in mathematics: parentheses, exponentiation, unary signs, multiplication-division, addition-subtraction, comparison, `not`, `and`, `or`. Using parentheses instead of memorizing this order improves readability. In particular, `not a == b` means `not (a == b)`; `a != b` is clearer. For bitwise operations, it is important to know that `&amp;` and `|` have higher precedence than comparisons; `a &amp; b == 0` gives an unexpected result, and the correct form is `(a &amp; b) == 0`.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Precedence (high to low)</caption>
+<thead><tr><th>Level</th><th>Operators</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>() [] .</td><td>Grouping, indexing, attribute</td></tr>
+<tr><td>2</td><td>**</td><td>Right to left</td></tr>
+<tr><td>3</td><td>+x -x ~x</td><td>Unary</td></tr>
+<tr><td>4</td><td>* / // %</td><td>Same level</td></tr>
+<tr><td>5</td><td>+ -</td><td>Addition, subtraction</td></tr>
+<tr><td>6</td><td>&lt; &lt;= &gt; &gt;= == !=</td><td>Chainable</td></tr>
+<tr><td>7</td><td>not</td><td>Logical not</td></tr>
+<tr><td>8</td><td>and</td><td>Short-circuit</td></tr>
+<tr><td>9</td><td>or</td><td>Short-circuit</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Short-circuit behavior</h3>
+<p>If the first operand of `and` is false, it does not evaluate the second at all; `or` skips the second if the first operand is true. This behavior not only gains speed but also prevents errors. The expression `if kullanici and kullanici["ad"]` does not perform the second access at all if `kullanici` is an empty dictionary, and no `KeyError` occurs. The same rule applies to division-by-zero checks and `None` checks.</p>
+<div class="kod-blok" id="b02_kisadevre_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kisadevre.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12</div>
+<pre><code>kullanici = {<span class="str">"ad"</span>: <span class="str">"Ayse"</span>}
+
+ad = kullanici.<span class="fn">get</span>(<span class="str">"ad"</span>) <span class="kw">or</span> <span class="str">"misafir"</span>
+<span class="fn">print</span>(ad)
+
+yas = kullanici.<span class="fn">get</span>(<span class="str">"yas"</span>)
+<span class="kontrol">if</span> yas <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span> <span class="kw">and</span> yas &gt;= <span class="num">18</span>:
+    <span class="fn">print</span>(<span class="str">"yetiskin"</span>)
+
+<span class="fn">print</span>(<span class="num">1</span> &lt; <span class="num">2</span> &lt; <span class="num">3</span>)
+<span class="fn">print</span>(<span class="num">0</span> == <span class="kw">False</span>)
+<span class="fn">print</span>([] <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>)</code></pre>
+</div>
+</div>
+<p>Output: `Ayse`, `True`, `True`, `True`. Since `yas` is not found, it becomes `None` and the comparison is not made; therefore no `TypeError` occurs. The last two lines separate two different concepts: `0 == False` is true because `bool` is a subclass of `int`; `[] is not None` is true because an empty list is not `None`, it merely has a false truth value. "False" and "absent" are not the same thing.</p>
+<p>`and` and `or` do not return only `True`/`False`; they return the last evaluated operand. That is why the statement `x = deger or varsayilan` is a shorthand for default assignment. However, if `deger` is zero or an empty string, the default kicks in; where zero is a valid value, this shorthand is wrong. In that case, write `x = varsayilan if deger is None else deger`.</p>
+<h3>Truth value and the `is` trap</h3>
+<p>Every object produces a value when passed to `bool()`. `None`, `False`, `0`, `0.0`, an empty string, an empty list, an empty dictionary, and an empty set are false; others are true. You can determine this behavior in your own class by defining `__bool__` or `__len__`. Having an empty result object mean "no result" makes it natural for the caller to write `if sonuc:`.</p>
+<p>The `is` operator compares identity, while `==` compares equality. Because small integers and short strings are cached in CPython, `is` sometimes gives the correct result; this is not a guarantee and should not be used. For singleton objects such as `None`, `True`, `False`, and `NotImplemented`, `is` is the right choice. Write `if x is None` instead of `if x == None`; likewise, `if tur is "admin"` is wrong, and `==` should be used.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Losing zero when assigning a default value with `or`: `adet = girdi or 1`. When the user enters `0`, the result becomes `1`. In numeric fields, check for `None`: `adet = 1 if girdi is None else girdi`. Such errors are invisible in tests because test data is usually non-zero.</p>
+</div>
+<h3>Chaining and `in`</h3>
+<p>The expression `a &lt; b &lt; c` means `a &lt; b and b &lt; c`, but `b` is evaluated only once. If `b` is a function call, this difference matters for both speed and side effects. The `in` operator, on the other hand, is a membership test; it works on lists, tuples, sets, dictionaries, and strings. Membership in a set is constant time on average, while in a list it is linear. If a collection that is frequently checked for membership is a list, converting it to a set is an algorithmic improvement.</p>
+<div class="kod-blok" id="b02_uyelik_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">uyelik.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>yasakli = [<span class="str">"root"</span>, <span class="str">"admin"</span>, <span class="str">"test"</span>]
+kume = <span class="fn">set</span>(yasakli)
+
+<span class="kontrol">for</span> ad <span class="kw">in</span> [<span class="str">"ayse"</span>, <span class="str">"admin"</span>, <span class="str">"mehmet"</span>]:
+    <span class="kontrol">if</span> ad <span class="kw">in</span> kume:
+        <span class="fn">print</span>(<span class="str">"reddedildi:"</span>, ad)
+    <span class="kontrol">else</span>:
+        <span class="fn">print</span>(<span class="str">"kabul:"</span>, ad)</code></pre>
+</div>
+</div>
+<p>The output is `kabul: ayse`, `reddedildi: admin`, `kabul: mehmet`. Since the list has three elements, the difference is negligible; with thousands of records, however, the difference between a set and a list is measured in seconds. The rule: if the data does not change and the only question asked is "is it in there", use a set.</p>
+<h3>Conditional expression and walrus</h3>
+<p>For simple two-branch assignments, the ternary conditional expression can be used: `durum = "aktif" if giris else "pasif"`. This is an expression, not a statement; it produces a value and appears on the right side of an assignment. Nested ternary conditionals quickly reduce readability; if more than three branches are needed, `if/elif` or a dictionary mapping should be preferred.</p>
+<p>The `:=` (walrus) operator binds the result to a name while evaluating an expression. Its most common use is to both test and store a value read in a `while` loop. This avoids writing the same call twice, which is especially important if the read operation is expensive or carries side effects.</p>
+<div class="kod-blok" id="b02_walrus_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">walrus.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>satirlar = [<span class="str">"ali"</span>, <span class="str">""</span>, <span class="str">"veli"</span>, <span class="str">""</span>]
+i = <span class="num">0</span>
+<span class="kontrol">while</span> (ad := satirlar[i]) != <span class="str">""</span>:
+    <span class="fn">print</span>(<span class="str">"isim:"</span>, ad)
+    i += <span class="num">1</span>
+
+<span class="fn">print</span>(<span class="str">"bitti"</span>, ad)</code></pre>
+</div>
+</div>
+<p>The output is `isim: ali`, followed by `bitti` and an empty string. The loop stops when it reaches the second element; the `ad` variable is still accessible after the loop. Using the walrus inside parentheses is mandatory; otherwise a syntax error occurs. For readability, use it only where it genuinely avoids repetition; converting every assignment to a walrus makes the code dense.</p>
+<h3>Structural pattern matching with match/case</h3>
+<p>Introduced in Python 3.10, the `match` statement matches a value against multiple patterns. Its difference from the classic `if/elif` chain is that it tests not only equality but also structure: tuples, lists, dictionaries, and class instances can be destructured within a pattern. The statement is not a "switch"; once a pattern matches, its block runs and subsequent patterns are not tried, so no `break` is needed. If no pattern matches, the `case _:` catch-all takes over.</p>
+<div class="kod-blok" id="b02_esleme_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">esleme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kontrol">def</span> <span class="fn">kategori</span>(kod):
+    <span class="kontrol">match</span> kod:
+        <span class="kontrol">case</span> <span class="str">"A"</span> | <span class="str">"B"</span>:
+            <span class="kontrol">return</span> <span class="str">"temel"</span>
+        <span class="kontrol">case</span> k <span class="kontrol">if</span> k.<span class="fn">startswith</span>(<span class="str">"X"</span>):
+            <span class="kontrol">return</span> <span class="str">"ozel"</span>
+        <span class="kontrol">case</span> _:
+            <span class="kontrol">return</span> <span class="str">"bilinmeyen"</span>
+
+<span class="fn">print</span>(<span class="fn">kategori</span>(<span class="str">"B"</span>), <span class="fn">kategori</span>(<span class="str">"X9"</span>), <span class="fn">kategori</span>(<span class="str">"Z"</span>))</code></pre>
+</div>
+</div>
+<p>The output is `temel ozel bilinmeyen`. The form `case k if ...` is called a "guard"; it tests an additional condition after the pattern matches. `_` alone is a wildcard and does not bind the value; writing `case _:` is not mandatory but is recommended for readability. Since patterns are tested from top to bottom, specific cases must be written before general ones.</p>
+<p>`match` should not be used everywhere in place of `if`. For simple conditions with two or three branches, `if` is clearer. `match` mainly pays off in cases such as command parsing, event routing, and destructuring nested data structures. Adding a statement you do not use just to "look modern" makes the code harder to understand.</p>
+<h3>Frequently asked questions</h3>
+<p><strong>Should I use `if` instead of `and`/`or`?</strong> If you are assigning a value, the short-circuit shorthand can be readable; for complex conditions, an explicit `if` block is better. Set a team rule and apply it consistently.</p>
+<p><strong>Why is `bool` a subclass of `int`?</strong> It is a historical choice; `True` can be used as `1` and `False` as `0` in arithmetic. `sum(bayraklar)` gives the number of true values in a list; this shortcut is widely used.</p>
+<p><strong>When is `is` mandatory?</strong> In `None` comparisons and for singleton objects. In all other cases, use `==`.</p>
+</section>
+<section id="konu-9">
+<h2>9. f-strings and Formatting Mastery</h2>
+<p>String formatting determines the readability of a program's output. Since Python 3.6, f-strings have been the shortest and fastest way, because expressions are embedded in bytecode at compile time and no separate formatting call is made at runtime. In this chapter we examine the language of format specifiers, alignment and number display, date-time formatting, and security boundaries.</p>
+<h3>Structure of a format specifier</h3>
+<p>A "format specifier" begins after the colon inside curly braces. The specifier follows this order: fill and alignment, sign, width, thousands separator, precision, type. For example, `{:&gt;10,.2f}` aligns right, reserves ten characters of width, inserts a thousands separator, and shows two decimal places. Once you learn this language, table outputs, invoices, and reports look proper without manual alignment.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Format specifiers</caption>
+<thead><tr><th>Specifier</th><th>Effect</th><th>Example output</th></tr></thead>
+<tbody>
+<tr><td>{:d}</td><td>Integer</td><td>42</td></tr>
+<tr><td>{:08.2f}</td><td>Zero-padded decimal</td><td>00003.14</td></tr>
+<tr><td>{:,.2f}</td><td>Thousands separator</td><td>1,234,567.89</td></tr>
+<tr><td>{:.1%}</td><td>Percentage</td><td>25.6%</td></tr>
+<tr><td>{:&gt;10}</td><td>Right alignment</td><td>" Zeynep"</td></tr>
+<tr><td>{:^10}</td><td>Center</td><td>" Zeynep "</td></tr>
+<tr><td>{:b}</td><td>Binary</td><td>101010</td></tr>
+</tbody>
+</table>
+</div>
+<div class="kod-blok" id="b02_bicim_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">bicim.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>ad = <span class="str">"Zeynep"</span>
+tutar = <span class="num">1234567.891</span>
+
+<span class="fn">print</span>(f<span class="str">"{ad:&gt;10}|"</span>)
+<span class="fn">print</span>(f<span class="str">"{tutar:,.2f}"</span>)
+<span class="fn">print</span>(f<span class="str">"{0.256:.1%}"</span>)
+<span class="fn">print</span>(f<span class="str">"{42:08b}"</span>)
+<span class="fn">print</span>(f<span class="str">"{ad=}"</span>)</code></pre>
+</div>
+</div>
+<p>The output is ` Zeynep|`, `1,234,567.89`, `25.6%`, `00010101`, and `ad='Zeynep'` in order. The `=` specifier in the last line is a debugging convenience: it writes both the expression and its value. In complex calculations, writing `f"{toplam * oran=}"` keeps you from losing track of which value was printed.</p>
+<p>The percent format multiplies the value by one hundred and appends `%`; the value `0.256` becomes `25.6%`. In binary format, the `08b` width is eight and the fill is zero. Date-time objects can also be formatted with an f-string specifier instead of `strftime`: `f"{tarih:%d.%m.%Y}"` produces `26.11.2026`.</p>
+<h3>Table and report output</h3>
+<p>Alignment specifiers are the lightest way to produce a columnar report in terminal output. Using a common template for headers and rows instead of keeping widths constant reduces code duplication. The example below produces a table whose columns do not break even if the product name contains Turkish characters, because Python calculates width by character count, not by terminal width.</p>
+<div class="kod-blok" id="b02_rapor_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">rapor.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>satirlar = [(<span class="str">"Kalem"</span>, <span class="num">12.5</span>), (<span class="str">"Defter"</span>, <span class="num">45.0</span>), (<span class="str">"Silgi"</span>, <span class="num">7.25</span>)]
+<span class="fn">print</span>(f<span class="str">"{'Urun':&lt;12}{'Tutar':&gt;10}"</span>)
+<span class="fn">print</span>(<span class="str">"-"</span> * <span class="num">22</span>)
+<span class="kontrol">for</span> ad, fiyat <span class="kw">in</span> satirlar:
+    <span class="fn">print</span>(f<span class="str">"{ad:&lt;12}{fiyat:&gt;10.2f}"</span>)
+<span class="fn">print</span>(<span class="str">"-"</span> * <span class="num">22</span>)
+<span class="fn">print</span>(f<span class="str">"{'Toplam':&lt;12}{sum(f for _, f in satirlar):&gt;10.2f}"</span>)</code></pre>
+</div>
+</div>
+<p>In the output, the header is left-aligned and the amounts are right-aligned; the total line shows `64.75`. `&lt;` aligns left, `&gt;` right, and `^` aligns center. Since Turkish characters are counted as single characters, the columns do not shift; however, with East Asian languages a width difference arises, and in that case the `wcwidth` package is needed.</p>
+<h3>Security and user input</h3>
+<p>f-strings execute expressions; therefore never use text coming from the user as a format string. `f"{kullanici_girdisi}"` is safe because the text is placed as a value. However, a call to `kullanici_girdisi.format(...)` can access the object graph through fields such as `{__class__}` inside it. Take the template from the code and the values from the user; do not mix the two.</p>
+<p>When concatenating large texts, use `"".join(parcalar)` instead of `+`. `+` produces a new string object at each step and causes quadratic cost; `join` calculates the total length once. The `textwrap` module, on the other hand, wraps long texts into lines of a specified width; `textwrap.fill(metin, 72)` is practical for terminal output and email bodies.</p>
+<div class="kod-blok" id="b02_birlestir_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">birlestir.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kw">import</span> textwrap
+
+parcalar = [<span class="str">"alpha"</span>, <span class="str">"beta"</span>, <span class="str">"gamma"</span>]
+<span class="fn">print</span>(<span class="str">", "</span>.<span class="fn">join</span>(parcalar))
+
+uzun = <span class="str">"Python ile yazilim gelistirme, kucuk adimlarla buyuyen bir pratiktir."</span>
+<span class="fn">print</span>(textwrap.<span class="fn">fill</span>(uzun, width=<span class="num">30</span>))</code></pre>
+</div>
+</div>
+<p>The first output is `alpha, beta, gamma`. The second output is split into three lines and words are not broken in the middle. `textwrap.dedent`, meanwhile, removes the common indentation from indented multiline texts; it preserves readability in embedded text such as test data and SQL queries.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Invoice template</p>
+<p>A logistics company in Konya was aligning the email summary sent to customers by hand. When the amount grew, the columns shifted and the thousands separator was forgotten.</p>
+<p><strong>Hasan Yılmaz</strong> defined a single f-string template: product name left-aligned in 20 characters, amount right-aligned in 12 characters, date `%d.%m.%Y`. The template was kept inside a function and all emails went through the same function.</p>
+<p><strong>Result:</strong> Formatting error reports dropped from 30 a month to zero; adding a new report type became a one-line template change.</p>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Printing a monetary value with `f"{tutar:.2f}"` while doing the calculation with `float`. The display looks fine, but the total comes out wrong. Formatting hides the error, it does not fix it; the calculation must be done with `Decimal`.</p>
+</div>
+<h3>Localization and the decimal separator</h3>
+<p>In Türkiye, the decimal separator is a comma and the thousands separator is a period. The default f-string format, however, uses the English convention: `1,234.50`. This difference can cause misreading on an invoice sent to a customer. The `locale` module uses the system locale, but the server locale cannot be guaranteed; therefore formatting explicitly is safer.</p>
+<div class="kod-blok" id="b02_yerel_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yerel.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code>tutar = <span class="num">1234.5</span>
+ingilizce = f<span class="str">"{tutar:,.2f}"</span>
+turkce = ingilizce.<span class="fn">replace</span>(<span class="str">","</span>, <span class="str">"_"</span>).<span class="fn">replace</span>(<span class="str">"."</span>, <span class="str">","</span>).<span class="fn">replace</span>(<span class="str">"_"</span>, <span class="str">"."</span>)
+<span class="fn">print</span>(ingilizce)
+<span class="fn">print</span>(turkce)</code></pre>
+</div>
+</div>
+<p>The output is `1,234.50` and `1.234,50`. Using an intermediate underscore prevents the two replacements from overwriting each other. This conversion is for display only; applying the same replacements in reverse when converting text back to a number is fragile. Use `Decimal` and an explicit separator rule when parsing input; in multilingual applications, the `babel` package manages local formats reliably.</p>
+<p>Currency symbols and negative value display also vary by locale. In Türkiye, a negative amount is usually written as `-1.234,50 TL`; some countries use parentheses. Instead of scattering this decision throughout the code, gather it in a single formatting function. When the report, email, and screen call the same function, inconsistency disappears.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>Pass the "which locale" information to formatting functions as a parameter: `para_yaz(tutar, yerel="tr")`. Hard-coding the default leads to rewriting all reports for your first international customer.</p>
+</div>
+<h3>Comparison with older formats</h3>
+<p>Three formatting paths coexist in Python: the `%` operator, `str.format`, and f-strings. `%` is the oldest and is written as `"%s: %d" % (ad, adet)`; it has low readability and is prone to type errors. `str.format` is more flexible and allows the template to be kept separate from the values; that is why it is still seen in translation files and externally supplied templates. f-strings, meanwhile, are the shortest and fastest option for fixed templates.</p>
+<p>The speed difference comes from the f-string being turned into a single `FORMAT_VALUE` instruction at compile time, whereas a `format` call performs a method lookup at runtime. For a single call, the difference is on the order of microseconds, and it becomes measurable in a loop of millions of lines. Still, readability always comes first: if the template belongs to the user, prioritize security; if the template is in the code, prefer f-strings.</p>
+<h3>Frequently asked questions</h3>
+<p><strong>f-string or `format`?</strong> If the fixed template is in the code, f-strings are more readable and faster. If the template comes from outside, `string.Template` is the safe option; `format` should be used only with trusted templates.</p>
+<p><strong>How do I write a multiline f-string?</strong> Use triple quotes; expressions can remain inline. Combine with `textwrap.dedent` to preserve indentation.</p>
+<p><strong>What do `!r` and `!s` do?</strong> `!r` uses the `repr` representation of the value, and `!s` uses the `str` representation. In debugging, `f"{nesne!r}"` also makes type information visible.</p>
+</section>
+<section id="konu-10">
+<h2>10. math and statistics: Numerical Toolbox</h2>
+<p>Two modules in the standard library cover most everyday numerical work: <code>math</code> operates on single values, <code>statistics</code> on a collection. Distinguishing the two avoids adding unnecessary dependencies.</p>
+<h3>math: single-value operations</h3>
+<div class="table-sarmal">
+<table>
+<caption>Table — Commonly used math functions</caption>
+<thead><tr><th>Function</th><th>Task</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>math.sqrt(x)</code></td><td>Square root</td><td>sqrt(144) → 12.0</td></tr>
+<tr><td><code>math.floor(x)</code></td><td>Round down</td><td>floor(3.7) → 3</td></tr>
+<tr><td><code>math.ceil(x)</code></td><td>Round up</td><td>ceil(3.1) → 4</td></tr>
+<tr><td><code>math.gcd(a, b)</code></td><td>Greatest common divisor</td><td>gcd(48, 18) → 6</td></tr>
+<tr><td><code>math.isclose(a, b)</code></td><td>Approximate equality</td><td>isclose(0.1+0.2, 0.3) → True</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>gcd</code> is directly useful in fraction simplification. If 48 items on an invoice are to be divided into groups of 18, each group has 48/6 = 8 items, and there are 18/6 = 3 groups in total; 6 is the greatest common divisor of the two numbers. Calling <code>math.gcd</code> instead of calculating by hand is both fast and error-free.</p>
+<p><code>isclose</code> is the correct way to compare floating-point values. The expression <code>0.1 + 0.2
+== 0.3</code> returns <code>False</code>, because these numbers cannot be represented exactly in binary and the sum comes out as 0.30000000000000004. <code>math.isclose(0.1 + 0.2, 0.3)</code> returns <code>True</code>; it compares within a relative tolerance. In money calculations, <code>decimal</code> should be used instead of this method; <code>isclose</code> is for measurement and scientific calculations.</p>
+<h3>statistics: collection summaries</h3>
+<div class="kod-blok" id="py_statistics_ornek">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">maas_ozet.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="kw">import</span> statistics <span class="kw">as</span> st
+
+<span class="com"># Bir şirketin 7 çalışanının aylık maaşı (bin TL)</span>
+maas = [<span class="num">22</span>, <span class="num">24</span>, <span class="num">25</span>, <span class="num">27</span>, <span class="num">28</span>, <span class="num">31</span>, <span class="num">150</span>]
+
+<span class="fn">print</span>(<span class="str">f"ortalama      : {st.mean(maas):.2f}"</span>)
+<span class="fn">print</span>(<span class="str">f"medyan        : {st.median(maas):.2f}"</span>)
+<span class="fn">print</span>(<span class="str">f"mod           : {st.mode(maas)}"</span>)
+<span class="fn">print</span>(<span class="str">f"standart sapma: {st.stdev(maas):.2f}"</span>)
+<span class="fn">print</span>(<span class="str">f"çeyrekler     : {st.quantiles(maas, n=4)}"</span>)
+<span class="fn">print</span>(<span class="str">f"medyan (aykırı hariç): {st.median(maas[:-1]):.2f}"</span>)</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>ortalama      : 43.86
+medyan        : 27.00
+mod           : 22
+standart sapma: 47.36
+çeyrekler     : [24.5, 27.0, 29.5]
+medyan (aykırı hariç): 26.17</code></pre>
+<p>The mean is 43.86 while the median is 27. The difference of 16.86 thousand TL between them stems from a single extreme value (150). The standard deviation is 47.36; this is even larger than the mean. In this table, the median must be used to say anything accurate about salary policy; the mean gives a figure much higher than what 86% of the team actually earns.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake: deciding with the mean</p>
+<p>In skewed distributions such as income, duration, price, and error count, the mean is misleading. A support team saying "average response time is 4 minutes" may hide that 10% of cases take 30 minutes. Reports should give the median and the 90th percentile along with the mean; decisions are made by looking at all three together.</p>
+</div>
+<h3>Outlier detection</h3>
+<p>The interquartile range (IQR) is a robust way to find outliers. Q1 and Q3 are calculated; the lower bound is Q1 − 1.5×IQR, and the upper bound is Q3 + 1.5×IQR. In the salary list above, Q1 = 24.5, Q3 = 29.5, IQR = 5; the upper bound is 29.5 + 7.5 = 37. 150 is far above this bound, so it is an outlier. This method is more reliable than mean-based methods because the outlier itself does not distort the criterion.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Numerical summary checklist</p>
+<ul>
+<li>Is the distribution symmetric; can the mean be trusted?</li>
+<li>Were the median and IQR calculated?</li>
+<li>Are there outliers; are they data errors or genuine extreme values?</li>
+<li>Are floating-point comparisons done with <code>isclose</code> or <code>decimal</code>?</li>
+<li>Has <code>float</code> been avoided in money calculations?</li>
+</ul>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What does it mean that Python is dynamically typed?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A variable does not declare a type; the value carries the type, and type checking is performed at runtime. The same variable can take different types.</p>
+</details></div></div>
+<div class="soru"><p>2. Which types are mutable and which are immutable?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> int, float, str, tuple, frozenset are immutable; list, dict, set are mutable.</p>
+</details></div></div>
+<div class="soru"><p>3. Why is a mutable default argument dangerous?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The default value is shared across calls. def f(x, liste=[]) uses the same list on every call; use liste=None instead and create it inside the function.</p>
+</details></div></div>
+<div class="soru"><p>4. What does for-else do?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> If the loop does not end with break, the else block runs. It is the readable way to write the "searched item not found" case.</p>
+</details></div></div>
+<div class="soru"><p>5. Why does input() require type conversion?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> input() always returns a string. For a number, it must be converted with int() or float(); invalid input raises an exception.</p>
+</details></div></div>
+<div class="soru"><p>6. Why is eval() a security vulnerability?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> User input is executed as code. Instead, int(), a safe parser, or ast.literal_eval should be used.</p>
+</details></div></div>
+<div class="soru"><p>7. What are Variables and Types?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In Python, a variable does not declare a type; the value carries the type.</p>
+</details></div></div>
+<div class="soru"><p>8. Why is mutability important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Some types are mutable and some are immutable.</p>
+</details></div></div>
+<div class="soru"><p>9. In what situation is Control Flow used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Conditions and loops are the decision and repetition mechanisms of a program.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be paid attention to regarding String Operations?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Since strings are the most frequently used type, knowing their basic methods speeds up everyday work.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Python</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. What Is Python?</a></li><li><a href="bolum_01.html#konu-2">2. Environment and Dependencies</a></li><li><a href="bolum_01.html#konu-3">3. Project Skeleton</a></li><li><a href="bolum_01.html#konu-4">4. Running Code</a></li><li><a href="bolum_01.html#konu-5">5. Development Loop</a></li><li><a href="bolum_01.html#konu-6">6. Where to Start?</a></li><li><a href="bolum_01.html#konu-7">7. Inside CPython: Bytecode and the Interpreter</a></li><li><a href="bolum_01.html#konu-8">8. Dependency Resolution and Lock Files</a></li><li><a href="bolum_01.html#konu-9">9. First Professional Tool: Command Line with argparse</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Language Fundamentals</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Variables and Types</a></li><li><a href="bolum_02.html#konu-2">2. Mutability</a></li><li><a href="bolum_02.html#konu-3">3. Control Flow</a></li><li><a href="bolum_02.html#konu-4">4. Text Operations</a></li><li><a href="bolum_02.html#konu-5">5. Input and Output</a></li><li><a href="bolum_02.html#konu-6">6. Small Tool</a></li><li><a href="bolum_02.html#konu-7">7. Numbers, Precision and Decimal Arithmetic</a></li><li><a href="bolum_02.html#konu-8">8. Short-Circuiting, Precedence and Truth Value</a></li><li><a href="bolum_02.html#konu-9">9. f-strings and Formatting Mastery</a></li><li><a href="bolum_02.html#konu-10">10. math and statistics: Numerical Toolbox</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Functions and Modules</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Function Definition</a></li><li><a href="#" data-kilit="1">2. Scope</a></li><li><a href="#" data-kilit="1">3. Modules and Packages</a></li><li><a href="#" data-kilit="1">4. Docstrings and Documentation</a></li><li><a href="#" data-kilit="1">5. Pure Functions</a></li><li><a href="#" data-kilit="1">6. Function Length</a></li><li><a href="#" data-kilit="1">7. Parameter Mechanics: Positional, Keyword and Flexible</a></li><li><a href="#" data-kilit="1">8. Closures, Scope and Late Binding</a></li><li><a href="#" data-kilit="1">9. The Import System and Package Design</a></li><li><a href="#" data-kilit="1">10. Workshop: Combining Modules, Closures and Parameters</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Data Structures</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. List, Tuple, Set</a></li><li><a href="#" data-kilit="1">2. Dictionary</a></li><li><a href="#" data-kilit="1">3. Collection Tools</a></li><li><a href="#" data-kilit="1">4. Comprehension</a></li><li><a href="#" data-kilit="1">5. Copying</a></li><li><a href="#" data-kilit="1">6. Data Modeling</a></li><li><a href="#" data-kilit="1">7. Hash Table: The Mechanism Behind Dictionaries and Sets</a></li><li><a href="#" data-kilit="1">8. collections: Specialized Tools for Dictionaries and Sequences</a></li><li><a href="#" data-kilit="1">9. Sorting: Key Function, Stability and Multiple Criteria</a></li><li><a href="#" data-kilit="1">10. Workshop: Log Analysis Tool</a></li><li><a href="#" data-kilit="1">11. Memory, __slots__ and Copying Cost</a></li><li><a href="#" data-kilit="1">12. zip and enumerate: Parallel Traversal</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Object-Oriented Python</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Class and Object</a></li><li><a href="#" data-kilit="1">2. Inheritance and Composition</a></li><li><a href="#" data-kilit="1">3. dataclass</a></li><li><a href="#" data-kilit="1">4. Special Methods</a></li><li><a href="#" data-kilit="1">5. Property</a></li><li><a href="#" data-kilit="1">6. Class or Function?</a></li><li><a href="#" data-kilit="1">7. Composition Example</a></li><li><a href="#" data-kilit="1">8. dataclass in Depth: field, __post_init__ and Validation</a></li><li><a href="#" data-kilit="1">9. Descriptors: The Mechanism Behind property</a></li><li><a href="#" data-kilit="1">10. MRO and super(): Rules of Multiple Inheritance</a></li><li><a href="#" data-kilit="1">11. Method Types: instance, class, static and __new__</a></li><li><a href="#" data-kilit="1">12. Workshop: Order Model</a></li><li><a href="#" data-kilit="1">13. Dynamic Attributes: __getattr__ and __setattr__</a></li><li><a href="#" data-kilit="1">14. Object Lifecycle and Weak References</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Error Handling and Files</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Exception Flow</a></li><li><a href="#" data-kilit="1">2. Files and Resources</a></li><li><a href="#" data-kilit="1">3. Logging</a></li><li><a href="#" data-kilit="1">4. Writing Error Messages</a></li><li><a href="#" data-kilit="1">5. Resource Cleanup</a></li><li><a href="#" data-kilit="1">6. Debugging</a></li><li><a href="#" data-kilit="1">7. Exception Chaining: raise from and Preserving the Root Cause</a></li><li><a href="#" data-kilit="1">8. ExceptionGroup and except*: Bulk Errors</a></li><li><a href="#" data-kilit="1">9. contextlib: Specialized Tools for the with Block</a></li><li><a href="#" data-kilit="1">10. File Paths with pathlib</a></li><li><a href="#" data-kilit="1">11. Encoding, Newlines and Binary Data</a></li><li><a href="#" data-kilit="1">12. Workshop: Atomic and Durable File Writing</a></li><li><a href="#" data-kilit="1">13. Structured Data with csv and json</a></li><li><a href="#" data-kilit="1">14. Persistent Data with sqlite3</a></li><li><a href="#" data-kilit="1">15. datetime: Date, Time and Formatting</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Testing and Debugging</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Test Pyramid</a></li><li><a href="#" data-kilit="1">2. pytest</a></li><li><a href="#" data-kilit="1">3. Debugging Tools</a></li><li><a href="#" data-kilit="1">4. Coverage</a></li><li><a href="#" data-kilit="1">5. Mock and Fake Objects</a></li><li><a href="#" data-kilit="1">6. Testing Strategy</a></li><li><a href="#" data-kilit="1">7. pytest Fixtures: Setup, Scope and conftest</a></li><li><a href="#" data-kilit="1">8. parametrize, mark and Skipping</a></li><li><a href="#" data-kilit="1">9. pdb and Post-Mortem Inspection</a></li><li><a href="#" data-kilit="1">10. pytest.raises, approx and Meaningful Asserts</a></li><li><a href="#" data-kilit="1">11. Isolation with monkeypatch and tmp_path</a></li><li><a href="#" data-kilit="1">12. Property-Based Testing: hypothesis</a></li><li><a href="#" data-kilit="1">13. Fragile Tests, Duration and Maintenance</a></li><li><a href="#" data-kilit="1">14. Workshop: Order Service Tests</a></li><li><a href="#" data-kilit="1">15. Organizing Test Files</a></li><li><a href="#" data-kilit="1">16. Testing in CI: Parallelism, Caching and Reporting</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Generators and Concurrency</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Generator Function</a></li><li><a href="#" data-kilit="1">2. Decorator</a></li><li><a href="#" data-kilit="1">3. Concurrency</a></li><li><a href="#" data-kilit="1">4. asyncio</a></li><li><a href="#" data-kilit="1">5. Measurement and Optimization</a></li><li><a href="#" data-kilit="1">6. Resource Management</a></li><li><a href="#" data-kilit="1">7. yield from, send and Generator Chains</a></li><li><a href="#" data-kilit="1">8. Stream Recipes with itertools</a></li><li><a href="#" data-kilit="1">9. asyncio TaskGroup and Timeout</a></li><li><a href="#" data-kilit="1">10. GIL: Why Threads Do Not Always Speed Things Up</a></li><li><a href="#" data-kilit="1">11. concurrent.futures: Pools and Collecting Results</a></li><li><a href="#" data-kilit="1">12. Producer-Consumer with queue</a></li><li><a href="#" data-kilit="1">13. asyncio Synchronization: Semaphore, Lock, Queue</a></li><li><a href="#" data-kilit="1">14. Asynchronous Generators and Context Managers</a></li><li><a href="#" data-kilit="1">15. Workshop: Concurrent Downloader</a></li><li><a href="#" data-kilit="1">16. Periodic Tasks and Scheduler</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Project Architecture</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Project Setup</a></li><li><a href="#" data-kilit="1">2. Layered Architecture</a></li><li><a href="#" data-kilit="1">3. Configuration</a></li><li><a href="#" data-kilit="1">4. Logging and Tracing</a></li><li><a href="#" data-kilit="1">5. Code Quality Tools</a></li><li><a href="#" data-kilit="1">6. First Release</a></li><li><a href="#" data-kilit="1">7. Maintenance and Versioning</a></li><li><a href="#" data-kilit="1">8. Configuration: Twelve-Factor and pydantic-settings</a></li><li><a href="#" data-kilit="1">9. logging Configuration and Structured Logging</a></li><li><a href="#" data-kilit="1">10. Toolchain: ruff, mypy and pre-commit</a></li><li><a href="#" data-kilit="1">11. Data Across Layers: DTO and Transformation</a></li><li><a href="#" data-kilit="1">12. Error Contract at the Service Boundary</a></li><li><a href="#" data-kilit="1">13. Environment Separation and Secret Management</a></li><li><a href="#" data-kilit="1">14. Startup Sequence and Application Factory</a></li><li><a href="#" data-kilit="1">15. Workshop: Structured Service Skeleton</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Type System and Code Quality</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Type Hints</a></li><li><a href="#" data-kilit="1">2. PEP 8 and Formatting</a></li><li><a href="#" data-kilit="1">3. Lint and Static Analysis</a></li><li><a href="#" data-kilit="1">4. Code Review</a></li><li><a href="#" data-kilit="1">5. Refactoring</a></li><li><a href="#" data-kilit="1">6. Code Reading Habit</a></li><li><a href="#" data-kilit="1">7. Generics, TypeVar and Protocol</a></li><li><a href="#" data-kilit="1">8. mypy: Strict Mode, cast and reveal_type</a></li><li><a href="#" data-kilit="1">9. Literal, TypedDict, Final and overload</a></li><li><a href="#" data-kilit="1">10. PEP 695: New Type Syntax</a></li><li><a href="#" data-kilit="1">11. Runtime Type Information and Validation</a></li><li><a href="#" data-kilit="1">12. Workshop: End-to-End Typed Module</a></li><li><a href="#" data-kilit="1">13. Optional and None Narrowing</a></li><li><a href="#" data-kilit="1">14. Variance: Covariant, Contravariant, Invariant</a></li><li><a href="#" data-kilit="1">15. TypedDict, dataclass and pydantic: Which When</a></li><li><a href="#" data-kilit="1">16. Common Mistakes in Type Checking</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">HTTP and API Clients</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. HTTP Fundamentals</a></li><li><a href="#" data-kilit="1">2. Calling with requests</a></li><li><a href="#" data-kilit="1">3. API Design</a></li><li><a href="#" data-kilit="1">4. Retry and Timeout</a></li><li><a href="#" data-kilit="1">5. Writing an API Client</a></li><li><a href="#" data-kilit="1">6. Testing and Mocking</a></li><li><a href="#" data-kilit="1">7. Modern HTTP Client with httpx</a></li><li><a href="#" data-kilit="1">8. Retry, Backoff and Circuit Breaker</a></li><li><a href="#" data-kilit="1">9. Authentication: Bearer, API Key and OAuth2</a></li><li><a href="#" data-kilit="1">10. Pagination, Streaming and Large Responses</a></li><li><a href="#" data-kilit="1">11. Status Codes, Idempotency and Rate Limiting</a></li><li><a href="#" data-kilit="1">12. Client Design: Class, Transport and Injection</a></li><li><a href="#" data-kilit="1">13. Workshop: Resilient API Client</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Web Service Development</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. FastAPI</a></li><li><a href="#" data-kilit="1">2. Database and ORM</a></li><li><a href="#" data-kilit="1">3. Algorithmic Complexity</a></li><li><a href="#" data-kilit="1">4. Service Layer</a></li><li><a href="#" data-kilit="1">5. Identity and Authorization</a></li><li><a href="#" data-kilit="1">6. Service Testing</a></li><li><a href="#" data-kilit="1">7. FastAPI: Depends and Lifecycle</a></li><li><a href="#" data-kilit="1">8. Pydantic Schemas and Error Responses</a></li><li><a href="#" data-kilit="1">9. SQLAlchemy 2.0: select and Relationships</a></li><li><a href="#" data-kilit="1">10. Schema Migration with Alembic</a></li><li><a href="#" data-kilit="1">11. Pagination, Filtering and Sorting Endpoints</a></li><li><a href="#" data-kilit="1">12. Authentication: Password Hashing and Tokens</a></li><li><a href="#" data-kilit="1">13. Service Testing: TestClient and Dependency Overrides</a></li><li><a href="#" data-kilit="1">14. Workshop: End-to-End Order Endpoint</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Version Control and CI</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Git Fundamentals</a></li><li><a href="#" data-kilit="1">2. Branch and Merge</a></li><li><a href="#" data-kilit="1">3. CI Pipeline</a></li><li><a href="#" data-kilit="1">4. Code Review</a></li><li><a href="#" data-kilit="1">5. Versioning and Tags</a></li><li><a href="#" data-kilit="1">6. Team Flow</a></li><li><a href="#" data-kilit="1">7. Rebase: Editing History</a></li><li><a href="#" data-kilit="1">8. Cherry-pick, Stash and Conflict Resolution</a></li><li><a href="#" data-kilit="1">9. GitHub Actions: Matrix, Caching and Artifacts</a></li><li><a href="#" data-kilit="1">10. Versioning: Semver, Tags and Changelog</a></li><li><a href="#" data-kilit="1">11. Branch Strategy: Trunk-Based and Release Branches</a></li><li><a href="#" data-kilit="1">12. Release Pipeline and Rollback</a></li><li><a href="#" data-kilit="1">13. Workshop: Review and Release Flow</a></li><li><a href="#" data-kilit="1">14. Commit Message and Pull Request Description</a></li><li><a href="#" data-kilit="1">15. Release Verification Automation</a></li><li><a href="#" data-kilit="1">16. Git Rescue Guide</a></li><li><a href="#" data-kilit="1">17. Repository Hygiene: .gitignore and Line Endings</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Packaging and Deployment</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Packaging</a></li><li><a href="#" data-kilit="1">2. Deployment Options</a></li><li><a href="#" data-kilit="1">3. Monitoring and Logging</a></li><li><a href="#" data-kilit="1">4. Rollback</a></li><li><a href="#" data-kilit="1">5. Scaling</a></li><li><a href="#" data-kilit="1">6. Production Checklist</a></li><li><a href="#" data-kilit="1">7. pyproject, wheel and sdist</a></li><li><a href="#" data-kilit="1">8. Multi-Stage Docker Image</a></li><li><a href="#" data-kilit="1">9. Image Size and .dockerignore</a></li><li><a href="#" data-kilit="1">10. Signals and Graceful Shutdown</a></li><li><a href="#" data-kilit="1">11. Process Management and Restarting</a></li><li><a href="#" data-kilit="1">12. Dependency Security and SBOM</a></li><li><a href="#" data-kilit="1">13. Resource Limits and Memory Behavior</a></li><li><a href="#" data-kilit="1">14. Workshop: Container Release Package</a></li><li><a href="#" data-kilit="1">15. Package Signing and Trusted Supply</a></li><li><a href="#" data-kilit="1">16. Post-Release Monitoring and Rollback</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Object-Oriented Design</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Four Principles</a></li><li><a href="#" data-kilit="1">2. Abstract Base Class</a></li><li><a href="#" data-kilit="1">3. Composition</a></li><li><a href="#" data-kilit="1">4. Contract (Protocol)</a></li><li><a href="#" data-kilit="1">5. Inheritance or Composition?</a></li><li><a href="#" data-kilit="1">6. Real Design</a></li><li><a href="#" data-kilit="1">7. Single Responsibility: One Reason for a Class to Change</a></li><li><a href="#" data-kilit="1">8. Open-Closed Principle: Extending Behavior</a></li><li><a href="#" data-kilit="1">9. Liskov: Subclasses Must Not Break the Contract</a></li><li><a href="#" data-kilit="1">10. Interface Segregation: Small and Focused Contracts</a></li><li><a href="#" data-kilit="1">11. Dependency Inversion: Direction Matters</a></li><li><a href="#" data-kilit="1">12. Value Object and Entity Distinction</a></li><li><a href="#" data-kilit="1">13. Rich Model and Anemic Model</a></li><li><a href="#" data-kilit="1">14. Workshop: Pricing Domain Model</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Dependency Management and Patterns</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Dependency Injection</a></li><li><a href="#" data-kilit="1">2. Interface and Implementation</a></li><li><a href="#" data-kilit="1">3. Design Patterns</a></li><li><a href="#" data-kilit="1">4. Layer Boundaries</a></li><li><a href="#" data-kilit="1">5. Application Factory</a></li><li><a href="#" data-kilit="1">6. Testable Design</a></li><li><a href="#" data-kilit="1">7. Repository: Putting Persistence Behind the Boundary</a></li><li><a href="#" data-kilit="1">8. Unit of Work: Managing the Transaction Boundary</a></li><li><a href="#" data-kilit="1">9. Adapter: Connecting Incompatible Interfaces</a></li><li><a href="#" data-kilit="1">10. Chain and Decorator: Layering Behavior</a></li><li><a href="#" data-kilit="1">11. Event Publishing: Observer and Event Bus</a></li><li><a href="#" data-kilit="1">12. Command Pattern and Action Log</a></li><li><a href="#" data-kilit="1">13. Composition Root: Building the Object Graph in One Place</a></li><li><a href="#" data-kilit="1">14. Workshop: Patterns in the Order Flow</a></li><li><a href="#" data-kilit="1">15. CQRS: Separating Writes and Reads</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Advanced Architecture and Decisions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Command-Line Interface</a></li><li><a href="#" data-kilit="1">2. Architectural Decisions</a></li><li><a href="#" data-kilit="1">3. Technical Debt</a></li><li><a href="#" data-kilit="1">4. Code Smell</a></li><li><a href="#" data-kilit="1">5. Scaling Decision</a></li><li><a href="#" data-kilit="1">6. Communicating the Architecture</a></li><li><a href="#" data-kilit="1">7. Decision Log</a></li><li><a href="#" data-kilit="1">8. Subcommands and Exit Codes with argparse</a></li><li><a href="#" data-kilit="1">9. ADR: Writing Architectural Decisions Down</a></li><li><a href="#" data-kilit="1">10. Decision Matrix and Trade-off Analysis</a></li><li><a href="#" data-kilit="1">11. Modular Monolith: Before Distributed Systems</a></li><li><a href="#" data-kilit="1">12. Outbox Pattern and Reliable Event Publishing</a></li><li><a href="#" data-kilit="1">13. Technical Debt Log and Prioritization</a></li><li><a href="#" data-kilit="1">14. Code Smell Catalog and Refactoring Decision</a></li><li><a href="#" data-kilit="1">15. Scaling Decision: Vertical, Horizontal and Cache</a></li><li><a href="#" data-kilit="1">16. Workshop: ADR and CLI Decision</a></li><li><a href="#" data-kilit="1">17. Communicating the Architecture: C4 and Diagrams</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Security and Production</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Deployment Flow</a></li><li><a href="#" data-kilit="1">2. Security</a></li><li><a href="#" data-kilit="1">3. Performance</a></li><li><a href="#" data-kilit="1">4. Load Testing</a></li><li><a href="#" data-kilit="1">5. Logging and Tracing</a></li><li><a href="#" data-kilit="1">6. Incident Response</a></li><li><a href="#" data-kilit="1">7. Production Control</a></li><li><a href="#" data-kilit="1">8. Input Validation and Injection Defense</a></li><li><a href="#" data-kilit="1">9. Authorization Models: RBAC and ABAC</a></li><li><a href="#" data-kilit="1">10. Browser Security: CORS, CSRF and Headers</a></li><li><a href="#" data-kilit="1">11. Rate Limiting and Abuse Defense</a></li><li><a href="#" data-kilit="1">12. Profiling with cProfile and timeit</a></li><li><a href="#" data-kilit="1">13. Memory Profiling and Leak Hunting</a></li><li><a href="#" data-kilit="1">14. Load Testing and Capacity Planning</a></li><li><a href="#" data-kilit="1">15. Observability: Logs, Metrics and Traces</a></li><li><a href="#" data-kilit="1">16. Incident Response and Runbook</a></li><li><a href="#" data-kilit="1">17. Workshop: Security Headers and Request ID</a></li><li><a href="#" data-kilit="1">18. Production Checklist and Release Approval</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Team Practices</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Team Loop</a></li><li><a href="#" data-kilit="1">2. Code Review</a></li><li><a href="#" data-kilit="1">3. Documentation</a></li><li><a href="#" data-kilit="1">4. Code Ownership</a></li><li><a href="#" data-kilit="1">5. Pair Programming</a></li><li><a href="#" data-kilit="1">6. Continuous Learning</a></li><li><a href="#" data-kilit="1">7. Size and Feedback Language in Code Review</a></li><li><a href="#" data-kilit="1">8. Documentation Types and the Right Place</a></li><li><a href="#" data-kilit="1">9. Living Documentation Site with mkdocs</a></li><li><a href="#" data-kilit="1">10. Docstring Styles and Automatic Documentation</a></li><li><a href="#" data-kilit="1">11. Onboarding: First Week Plan</a></li><li><a href="#" data-kilit="1">12. Mentoring and Feedback Culture</a></li><li><a href="#" data-kilit="1">13. Knowledge Sharing and Internal Writing</a></li><li><a href="#" data-kilit="1">14. Distributed Team and Asynchronous Work</a></li><li><a href="#" data-kilit="1">15. Workshop: Team Handbook</a></li><li><a href="#" data-kilit="1">16. Meetings and Decision Management</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">End-to-End Project</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Project Scope</a></li><li><a href="#" data-kilit="1">2. Layers and Files</a></li><li><a href="#" data-kilit="1">3. End-to-End Flow</a></li><li><a href="#" data-kilit="1">4. Quality Gates</a></li><li><a href="#" data-kilit="1">5. Delivery and Beyond</a></li><li><a href="#" data-kilit="1">6. Sustainability</a></li><li><a href="#" data-kilit="1">7. Requirements and User Stories</a></li><li><a href="#" data-kilit="1">8. Architecture and Directory Structure</a></li><li><a href="#" data-kilit="1">9. Data Model and SQLite Schema</a></li><li><a href="#" data-kilit="1">10. Repository Layer: Persistence with SQLite</a></li><li><a href="#" data-kilit="1">11. Service Layer: Business Rules</a></li><li><a href="#" data-kilit="1">12. CLI: User Interface</a></li><li><a href="#" data-kilit="1">13. Tests: Model and Repository</a></li><li><a href="#" data-kilit="1">14. Tests: Service and CLI</a></li><li><a href="#" data-kilit="1">15. Quality Gates and CI</a></li><li><a href="#" data-kilit="1">16. Deployment and Configuration</a></li><li><a href="#" data-kilit="1">17. Observability and Debugging</a></li><li><a href="#" data-kilit="1">18. Delivery and Sustainability</a></li><li><a href="#" data-kilit="1">19. End-to-End Run</a></li><li><a href="#" data-kilit="1">20. Frequently Asked Questions and Closing</a></li><li><a href="#" data-kilit="1">21. Roadmap and Next Steps</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Software Development with Python</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="veri_yapilari" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Arrays and Dynamic Arrays | Data Structures</title>
+<meta content="Establishes the memory layout, insertion cost, and amortized analysis of fixed and growable arrays." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../veri_yapilari/indir/veri_yapilari_en.epub" data-pdf="../../../veri_yapilari/indir/veri_yapilari_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Data Structures</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>Arrays and Dynamic Arrays</h1>
+<p class="bolum-baslik__ozet">Establishes the memory layout, insertion cost, and amortized analysis of fixed and growable arrays.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Explain the address calculation in array access.</li>
+<li>Calculate the shifting cost of insertion and deletion in the middle.</li>
+<li>Distinguish between capacity and size.</li>
+<li>Derive the amortized O(1) result for dynamic growth.</li>
+<li>Understand the row-major order of multidimensional arrays.</li>
+<li>Write an array-based buffer safely.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. What Is an Array?</h2>
+<p>An array is a structure in which elements of the same type are stored contiguously in memory. Contiguity reduces access by index to constant time: the address is found by adding the index times the element size to the base address. The hardware performs this calculation in a single instruction.</p>
+<figure id="sekil-2-1">
+<img alt="Array in memory." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> Cells, addresses, and index-based access calculation of a six-element array.</figcaption>
+</figure>
+<p>This simplicity of the array is also its limit: the size is determined at compile time or at creation and does not change afterward. When inserting in the middle, all subsequent elements must be shifted. These two properties determine when an array is the right tool. <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<div class="kod-blok" id="dizi">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dizi.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="kw">#include &lt;stdio.h&gt;</span>
+
+<span class="kw">#define BOYUT 6</span>
+
+<span class="type">int</span> main(<span class="type">void</span>) {
+    <span class="type">int</span> dizi[<span class="num">BOYUT</span>] = {<span class="num">10</span>, <span class="num">13</span>, <span class="num">16</span>, <span class="num">19</span>, <span class="num">22</span>, <span class="num">25</span>};
+
+    <span class="kontrol">for</span> (<span class="type">size_t</span> i = <span class="num">0</span>; i &lt; <span class="num">BOYUT</span>; i++) {
+        <span class="fn">printf</span>(<span class="str">"dizi[%zu] = %d  adres = %p\n"</span>, i, dizi[i], (<span class="type">void</span> *)&amp;dizi[i]);
+    }
+
+    <span class="fn">printf</span>(<span class="str">"boyut = %zu bayt, eleman = %zu bayt\n"</span>,
+           <span class="kontrol">sizeof</span> dizi, <span class="kontrol">sizeof</span> dizi[<span class="num">0</span>]);
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>The expression <code>sizeof dizi</code> gives the total number of bytes only on an actual array; this information is lost when it decays to a pointer. That is why the size must be passed separately when passing an array to functions.</p>
+</section>
+<section id="konu-2">
+<h2>2. Insertion and Deletion in the Middle</h2>
+<p>To insert an element at index <code>k</code> of the array, all elements after <code>k</code> are shifted one position to the right. In the worst case, insertion at the front, n elements are shifted: O(n). Deletion likewise requires shifting to close the gap.</p>
+<figure id="sekil-2-2">
+<img alt="Array operation costs." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> Cost table of array operations according to their shifting needs.</figcaption>
+</figure>
+<p>This cost is negligible when the array is small. However, if an array of one hundred thousand elements averages fifty thousand shifts per insertion, the operation takes seconds. Such a workload requires a linked list or a different structure. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+<div class="kod-blok" id="ekle_sil">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ekle_sil.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code><span class="kw">#include &lt;stddef.h&gt;</span>
+
+<span class="com">/* k indeksine ekleme; kapasite yeterli varsayilir */</span>
+<span class="type">int</span> araya_ekle(<span class="type">int</span> *dizi, <span class="type">size_t</span> *boyut, <span class="type">size_t</span> kapasite, <span class="type">size_t</span> k, <span class="type">int</span> deger) {
+    <span class="kontrol">if</span> (k &gt; *boyut || *boyut &gt;= kapasite) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    <span class="kontrol">for</span> (<span class="type">size_t</span> i = *boyut; i &gt; k; i--) {
+        dizi[i] = dizi[i - <span class="num">1</span>];
+    }
+    dizi[k] = deger;
+    (*boyut)++;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="com">/* k indeksini silme; bosluk sola kaydirilir */</span>
+<span class="type">int</span> sil(<span class="type">int</span> *dizi, <span class="type">size_t</span> *boyut, <span class="type">size_t</span> k) {
+    <span class="kontrol">if</span> (k &gt;= *boyut) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    <span class="kontrol">for</span> (<span class="type">size_t</span> i = k; i + <span class="num">1</span> &lt; *boyut; i++) {
+        dizi[i] = dizi[i + <span class="num">1</span>];
+    }
+    (*boyut)--;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}</code></pre>
+</div>
+</div>
+<p>Writing the shift loop from the end toward the beginning is critical. If it is written from the beginning, values that have not yet been moved are overwritten and the data is corrupted. This error is especially common in hand-written insertion code.</p>
+</section>
+<section id="konu-3">
+<h2>3. Capacity and Size</h2>
+<p>Dynamic arrays have two distinct numbers: <strong>size</strong> (the number of elements in use) and <strong>capacity</strong> (the number of allocated cells). When the size exceeds the capacity, a new, larger block is allocated; the old elements are copied and the old block is freed.</p>
+<figure id="sekil-2-3">
+<img alt="Capacity growth." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> Copying a full array to twice its capacity and releasing the old block.</figcaption>
+</figure>
+<p>Increasing the capacity by one on every insertion means copying on every insertion; the total cost becomes O(n²). Instead, growing the capacity by a constant factor (usually two) keeps the total cost linear. This is the classic result of amortized analysis. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<div class="kod-blok" id="tampon">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">tampon.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</div>
+<pre><code><span class="kw">#include &lt;stdio.h&gt;</span>
+<span class="kw">#include &lt;stdlib.h&gt;</span>
+
+<span class="kontrol">typedef</span> <span class="kontrol">struct</span> {
+    <span class="type">int</span> *veri;
+    <span class="type">size_t</span> boyut;
+    <span class="type">size_t</span> kapasite;
+} Tampon;
+
+<span class="kontrol">static</span> <span class="type">int</span> buyut(Tampon *t) {
+    <span class="type">size_t</span> yeni = t-&gt;kapasite ? t-&gt;kapasite * <span class="num">2</span> : <span class="num">4</span>;
+    <span class="type">int</span> *blok = <span class="fn">realloc</span>(t-&gt;veri, yeni * <span class="kontrol">sizeof</span> *blok);
+    <span class="kontrol">if</span> (blok == <span class="kw">NULL</span>) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    t-&gt;veri = blok;
+    t-&gt;kapasite = yeni;
+    <span class="fn">printf</span>(<span class="str">"kapasite -&gt; %zu\n"</span>, yeni);
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="type">int</span> tampon_ekle(Tampon *t, <span class="type">int</span> deger) {
+    <span class="kontrol">if</span> (t-&gt;boyut == t-&gt;kapasite &amp;&amp; !<span class="fn">buyut</span>(t)) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    t-&gt;veri[t-&gt;boyut++] = deger;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="type">void</span> tampon_birak(Tampon *t) {
+    <span class="fn">free</span>(t-&gt;veri);
+    t-&gt;veri = <span class="kw">NULL</span>;
+    t-&gt;boyut = <span class="num">0</span>;
+    t-&gt;kapasite = <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>When <code>realloc</code> fails, the old block remains valid; therefore the return value must be assigned to a temporary pointer. Writing directly over <code>t-&gt;veri</code> leads to losing memory.</p>
+</section>
+<section id="konu-4">
+<h2>4. Amortized Cost</h2>
+<p>Amortized analysis asks for the average cost of a sequence of operations, not of a single operation. When n insertions are made, the total number of elements copied is 1 + 2 + 4 + ... + n/2 &lt; n. That is, the total cost of n insertions is O(n), and the average per insertion is O(1).</p>
+<p>This result does not mean that a single insertion is always fast: at the moment of growth there is an O(n) copy. In real-time systems this sudden delay can be a problem; in that case capacity is allocated in advance or incremental growth is used.</p>
+<div class="kod-blok" id="amortize">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">amortize.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</div>
+<pre><code><span class="kw">#include &lt;stdio.h&gt;</span>
+<span class="kw">#include &lt;stdlib.h&gt;</span>
+
+<span class="type">int</span> main(<span class="type">void</span>) {
+    <span class="type">size_t</span> kapasite = <span class="num">1</span>;
+    <span class="type">size_t</span> toplam_kopya = <span class="num">0</span>;
+    <span class="kontrol">const</span> <span class="type">size_t</span> n = <span class="num">1024</span>;
+
+    <span class="kontrol">for</span> (<span class="type">size_t</span> boyut = <span class="num">0</span>; boyut &lt; n; boyut++) {
+        <span class="kontrol">if</span> (boyut == kapasite) {
+            toplam_kopya += kapasite;
+            kapasite *= <span class="num">2</span>;
+        }
+    }
+
+    <span class="fn">printf</span>(<span class="str">"n = %zu, toplam kopya = %zu\n"</span>, n, toplam_kopya);
+    <span class="fn">printf</span>(<span class="str">"ekleme basina ortalama kopya = %.3f\n"</span>,
+           (<span class="type">double</span>)toplam_kopya / (<span class="type">double</span>)n);
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Multidimensional Arrays</h2>
+<p>A two-dimensional array is laid out row by row in memory as a single block. In C, the notation <code>dizi[satir][sutun]</code> corresponds to row-major order. Elements in the same row are contiguous; therefore traversing row by row is cache-friendly.</p>
+<div class="kod-blok" id="matris">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">matris.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25</div>
+<pre><code><span class="kw">#include &lt;stdio.h&gt;</span>
+
+<span class="kw">#define SATIR 3</span>
+<span class="kw">#define SUTUN 4</span>
+
+<span class="type">int</span> main(<span class="type">void</span>) {
+    <span class="type">int</span> matris[<span class="num">SATIR</span>][<span class="num">SUTUN</span>];
+
+    <span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">SATIR</span>; i++) {
+        <span class="kontrol">for</span> (<span class="type">int</span> j = <span class="num">0</span>; j &lt; <span class="num">SUTUN</span>; j++) {
+            matris[i][j] = i * <span class="num">SUTUN</span> + j;
+        }
+    }
+
+    <span class="type">long</span> toplam = <span class="num">0</span>;
+    <span class="kontrol">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; <span class="num">SATIR</span>; i++) {
+        <span class="kontrol">for</span> (<span class="type">int</span> j = <span class="num">0</span>; j &lt; <span class="num">SUTUN</span>; j++) {
+            toplam += matris[i][j];
+        }
+    }
+
+    <span class="fn">printf</span>(<span class="str">"satir oncelikli toplam = %ld\n"</span>, toplam);
+    <span class="fn">printf</span>(<span class="str">"tek blok = %zu bayt\n"</span>, <span class="kontrol">sizeof</span> matris);
+    <span class="kontrol">return</span> <span class="num">0</span>;
+}</code></pre>
+</div>
+</div>
+<p>Changing the traversal order does not change the result but does change the time. In large matrices, traversing row by row instead of column by column can increase cache hits and yield a speedup of several times. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Not passing the size separately when passing an array to a function. Inside the function, <code>sizeof</code> no longer gives the total bytes but the pointer size; the loop bound is calculated incorrectly and the array overflows.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. A Safe Buffer</h2>
+<p>The most critical point of array-based structures is bounds checking. On every access, the index must be verified to be within the range <code>[0, boyut)</code>. Unchecked writing corrupts other variables in memory; the error surfaces much later, in an unrelated place.</p>
+<p>The following buffer brings growth, insertion, reading, and freeing together in a single contract. The operations report failure through their return value, so calling code does not fall into a silent error.</p>
+<div class="kod-blok" id="vektor">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">vektor.c</span>
+<span class="ide-dil">C</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37
+38
+39
+40
+41
+42
+43
+44
+45
+46
+47
+48
+49
+50
+51</div>
+<pre><code><span class="kw">#include &lt;stddef.h&gt;</span>
+<span class="kw">#include &lt;stdlib.h&gt;</span>
+<span class="kw">#include &lt;string.h&gt;</span>
+
+<span class="kontrol">typedef</span> <span class="kontrol">struct</span> {
+    <span class="type">double</span> *veri;
+    <span class="type">size_t</span> boyut;
+    <span class="type">size_t</span> kapasite;
+} Vektor;
+
+<span class="type">int</span> vektor_baslat(Vektor *v, <span class="type">size_t</span> baslangic) {
+    v-&gt;veri = <span class="kw">NULL</span>;
+    v-&gt;boyut = <span class="num">0</span>;
+    v-&gt;kapasite = <span class="num">0</span>;
+    <span class="kontrol">if</span> (baslangic == <span class="num">0</span>) {
+        <span class="kontrol">return</span> <span class="num">1</span>;
+    }
+    v-&gt;veri = <span class="fn">calloc</span>(baslangic, <span class="kontrol">sizeof</span> *v-&gt;veri);
+    <span class="kontrol">if</span> (v-&gt;veri == <span class="kw">NULL</span>) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    v-&gt;kapasite = baslangic;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="type">int</span> vektor_ekle(Vektor *v, <span class="type">double</span> deger) {
+    <span class="kontrol">if</span> (v-&gt;boyut == v-&gt;kapasite) {
+        <span class="type">size_t</span> yeni = v-&gt;kapasite ? v-&gt;kapasite * <span class="num">2</span> : <span class="num">8</span>;
+        <span class="type">double</span> *blok = <span class="fn">realloc</span>(v-&gt;veri, yeni * <span class="kontrol">sizeof</span> *blok);
+        <span class="kontrol">if</span> (blok == <span class="kw">NULL</span>) {
+            <span class="kontrol">return</span> <span class="num">0</span>;
+        }
+        v-&gt;veri = blok;
+        v-&gt;kapasite = yeni;
+    }
+    v-&gt;veri[v-&gt;boyut++] = deger;
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="type">int</span> vektor_oku(<span class="kontrol">const</span> Vektor *v, <span class="type">size_t</span> i, <span class="type">double</span> *cikti) {
+    <span class="kontrol">if</span> (i &gt;= v-&gt;boyut) {
+        <span class="kontrol">return</span> <span class="num">0</span>;
+    }
+    *cikti = v-&gt;veri[i];
+    <span class="kontrol">return</span> <span class="num">1</span>;
+}
+
+<span class="type">void</span> vektor_birak(Vektor *v) {
+    <span class="fn">free</span>(v-&gt;veri);
+    <span class="fn">memset</span>(v, <span class="num">0</span>, <span class="kontrol">sizeof</span> *v);
+}</code></pre>
+</div>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>If you can estimate the capacity from the start, allocate it in advance with <code>calloc</code> or <code>realloc</code>. This eliminates sudden delays at the moment of growth and reduces memory fragmentation.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Real-world scenario — Log record buffer</p>
+<p>A server produces thousands of log lines per second. Calling <code>malloc</code> separately for each line increases memory fragmentation and raises latency. The team uses a single growing buffer; the lines are eventually written to disk in one batch.</p>
+<p>After the transition, memory usage drops and write latency becomes predictable. Because the capacity doubles, the copying cost remains linear in total.</p>
+</div>
+<p>The array is the most fundamental and fastest structure; however, it shines only in access-heavy workloads. If insertion and deletion in the middle become frequent, the linked list, the subject of the next chapter, is a more suitable tool.</p>
+</section>
+<section id="konu-7">
+<h2>7. Growing a Dynamic Array and the Proof of Amortized O(1)</h2>
+<p>A dynamic array adds two counters on top of a fixed-capacity buffer: size (how many elements there are) and capacity (how many elements fit). When the size reaches the capacity, a new and larger buffer is allocated, the old elements are copied, and the old one is freed. A single insertion takes O(n) at that moment. Nevertheless, the total cost of n insertions is O(n), that is, O(1) on average per insertion. This result is called the amortized cost, and all the power of the dynamic array comes from it.</p>
+<p>The proof is to sum the number of copies. If the capacity doubles every time it fills, the number of elements copied is 1 + 2 + 4 + ... + n/2 = n - 1. For n insertions, a total of n - 1 copies are made; the cost per insertion is constant. Therefore, when the growth factor is 2, the amortized cost is O(1). When the factor is 1.5, the result is also O(1); only the constant coefficient grows. If the factor is chosen very small, like 1 + ε, the number of copies increases but still remains linear.</p>
+<h3>7.1 Measuring the number of copies</h3>
+<p>The following class implements its own dynamic array and counts the number of copies made. The same program is run with two different growth factors, so the effect of the factor on the number of copies can be seen.</p>
+<div class="kod-blok" id="dinamik_dizi_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dinamik_dizi.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31</div>
+<pre><code><span class="com"># dinamik_dizi.py - buyume carpani ve kopya sayisi</span>
+<span class="kontrol">class</span> <span class="type">DinamikDizi</span>:
+    <span class="kontrol">def</span> <span class="fn">__init__</span>(self, carpan):
+        self.carpan = carpan
+        self.a = [<span class="kw">None</span>]
+        self.n = <span class="num">0</span>
+        self.kapasite = <span class="num">1</span>
+        self.kopya = <span class="num">0</span>
+
+    <span class="kontrol">def</span> <span class="fn">ekle</span>(self, x):
+        <span class="kontrol">if</span> self.n == self.kapasite:
+            yeni_kapasite = <span class="fn">max</span>(self.kapasite + <span class="num">1</span>,
+                                  <span class="fn">int</span>(self.kapasite * self.carpan))
+            yeni = [<span class="kw">None</span>] * yeni_kapasite
+            <span class="kontrol">for</span> i <span class="kontrol">in</span> <span class="fn">range</span>(self.n):
+                yeni[i] = self.a[i]
+                self.kopya += <span class="num">1</span>
+            self.a = yeni
+            self.kapasite = yeni_kapasite
+        self.a[self.n] = x
+        self.n += <span class="num">1</span>
+
+    <span class="kontrol">def</span> <span class="fn">liste</span>(self):
+        <span class="kontrol">return</span> self.a[:self.n]
+
+<span class="kontrol">for</span> carpan <span class="kontrol">in</span> (<span class="num">2.0</span>, <span class="num">1.5</span>):
+    d = <span class="type">DinamikDizi</span>(carpan)
+    <span class="kontrol">for</span> i <span class="kontrol">in</span> <span class="fn">range</span>(<span class="num">1024</span>):
+        d.<span class="fn">ekle</span>(i * i)
+    print(<span class="str">f"çarpan={carpan} boyut={d.n} kapasite={d.kapasite} kopya={d.kopya}"</span>)
+    print(<span class="str">"  son üç:"</span>, d.<span class="fn">liste</span>()[-<span class="num">3</span>:])</code></pre>
+</div>
+</div>
+<div class="kod-blok" id="dinamik_dizi_cikti">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">çıktı</span>
+<span class="ide-dil">Konsol</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code>çarpan=2.0 boyut=1024 kapasite=1024 kopya=1023
+  son üç: [1038361, 1046529, 1054729]
+çarpan=1.5 boyut=1024 kapasite=1066 kopya=2137
+  son üç: [1038361, 1046529, 1054729]</code></pre>
+</div>
+</div>
+<p>Both factors produce the same data; the only difference is in the number of copies and the capacity. With a factor of 2, exactly 1023 copies are made for 1024 elements; this is a one-to-one verification of the n - 1 formula. With a factor of 1.5, the number of copies rises to 2137, while the capacity stops at 1066 instead of 1024. So a factor of 1.5 means more copying and less wasted memory; a factor of 2 does the opposite. The choice depends on the trade-off between memory pressure and speed.</p>
+<p>This measurement shows the practical meaning of amortized analysis: 1023 copies for 1024 insertions means about one copy per insertion. When copying is cheap (small integers), this cost is not felt. When copying is expensive (large objects, deep copy), the choice of factor and the cost of moving come to the fore. In that case, keeping an array of pointers instead of objects reduces copying to constant cost.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.1 Effect of the growth factor (n = 1024)</caption>
+<thead><tr><th>Factor</th><th>Capacity</th><th>Copies</th><th>Memory waste</th></tr></thead>
+<tbody>
+<tr><td>2.0</td><td>1024</td><td>1023</td><td>Low</td></tr>
+<tr><td>1.5</td><td>1066</td><td>2137</td><td>Very low</td></tr>
+<tr><td>1.25</td><td>~1160</td><td>~3500</td><td>Lowest</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake: growing by a fixed increment</p>
+<p>Increasing the capacity by 10 whenever it fills destroys the amortized O(1) guarantee. For n elements, n/10 growths, with an average of n/2 copies per growth, means O(n²) copies in total. For 100.000 elements this means 500 million copies, and the program waits for minutes. Growth must be multiplicative. Also, <code>int(kapasite * 1.5)</code> may return 1 for small capacities; without the <code>max(kapasite + 1, ...)</code> guard, the array never grows and enters an infinite loop.</p>
+</div>
+</section>
+<section id="konu-8">
+<h2>8. Shrinking, Thinning, and Memory Reclamation</h2>
+<p>Capacity is managed during shrinking as well as during growth. When elements are deleted, the size decreases but the capacity stays the same; memory sits idle. A program that processes a large file for a long time and then keeps a small result may carry gigabytes of empty capacity. Therefore a shrinking policy is needed: when the size falls below a certain fraction of the capacity, the buffer is shrunk.</p>
+<p>The naive policy is to halve the capacity when the size falls below half of the capacity. This leads to the thrashing problem. Suppose the capacity is 1024 and the size is 512; one deletion makes the size 511 and the capacity drops to 512. Immediately afterward, an insertion fills the capacity again and raises it to 1024. If insertions and deletions are performed alternately, every operation performs an O(n) copy; the amortized O(1) collapses.</p>
+<h3>8.1 Hysteresis: the two-threshold rule</h3>
+<p>The solution is to separate the shrinking threshold from the growth threshold. The capacity is halved only when the size falls to one quarter of the capacity. Thus a capacity that drops to 512 does not grow again until the size exceeds 512; a wide buffer zone remains in between. This interval is called hysteresis and eliminates thrashing. The rule is: the shrinking threshold must be at least half of the growth threshold.</p>
+<div class="kod-blok" id="kucultme_py">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kucultme.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37</div>
+<pre><code><span class="com"># kucultme.py - histerezisli kucultme ve dalgalanma karsilastirmasi</span>
+<span class="kontrol">class</span> <span class="type">Dizi</span>:
+    <span class="kontrol">def</span> <span class="fn">__init__</span>(self, histerezis):
+        self.histerezis = histerezis
+        self.kapasite = <span class="num">8</span>
+        self.a = [<span class="num">0</span>] * self.kapasite
+        self.n = <span class="num">0</span>
+        self.tasima = <span class="num">0</span>
+
+    <span class="kontrol">def</span> <span class="fn">ekle</span>(self, x):
+        <span class="kontrol">if</span> self.n == self.kapasite:
+            self.<span class="fn">_yeniden</span>(self.kapasite * <span class="num">2</span>)
+        self.a[self.n] = x
+        self.n += <span class="num">1</span>
+
+    <span class="kontrol">def</span> <span class="fn">sil</span>(self):
+        self.n -= <span class="num">1</span>
+        esik = self.kapasite // (<span class="num">4</span> <span class="kontrol">if</span> self.histerezis <span class="kontrol">else</span> <span class="num">2</span>)
+        <span class="kontrol">if</span> self.n &lt;= esik <span class="kontrol">and</span> self.kapasite &gt; <span class="num">8</span>:
+            self.<span class="fn">_yeniden</span>(self.kapasite // <span class="num">2</span>)
+
+    <span class="kontrol">def</span> <span class="fn">_yeniden</span>(self, yeni):
+        yeni_dizi = [<span class="num">0</span>] * yeni
+        <span class="kontrol">for</span> i <span class="kontrol">in</span> <span class="fn">range</span>(self.n):
+            yeni_dizi[i] = self.a[i]
+            self.tasima += <span class="num">1</span>
+        self.a = yeni_dizi
+        self.kapasite = yeni
+
+<span class="kontrol">for</span> histerezis <span class="kontrol">in</span> (<span class="kw">False</span>, <span class="kw">True</span>):
+    d = <span class="type">Dizi</span>(histerezis)
+    <span class="kontrol">for</span> i <span class="kontrol">in</span> <span class="fn">range</span>(<span class="num">64</span>):
+        d.<span class="fn">ekle</span>(i)
+    <span class="kontrol">for</span> _ <span class="kontrol">in</span> <span class="fn">range</span>(<span class="num">200</span>):
+        d.<span class="fn">sil</span>()
+        d.<span class="fn">ekle</span>(<span class="num">7</span>)
+    print(<span class="str">f"histerezis={histerezis} kapasite={d.kapasite} taşıma={d.tasima}"</span>)</code></pre>
+</div>
+</div>
+<div class="kod-blok" id="kucultme_cikti">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">çıktı</span>
+<span class="ide-dil">Konsol</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2</div>
+<pre><code>histerezis=False kapasite=64 taşıma=106
+histerezis=True kapasite=32 taşıma=104</code></pre>
+</div>
+</div>
+<p>In this small example the difference is not dramatic, because thrashing is limited in a 64-element array. The critical point is that the version with hysteresis keeps the capacity at 32, while the other returns to 64. In a real workload, when alternating insertions/deletions are made on an array of millions of elements, the version without hysteresis copies at every step and the time rises from seconds to minutes. Repeating the measurement with large n shows the difference clearly.</p>
+<p>Shrinking has one more cost: during copying, two buffers are temporarily in memory. If the capacity is 1 GB, then at the moment of shrinking 1.5 GB of memory is needed; this can cause problems in systems with memory pressure. This is why some libraries never shrink at all, while others do so only with an explicit <code>shrink_to_fit</code> call. Automatic shrinking is a trade-off between convenience and predictability.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Shrinking policy checklist</p>
+<p>Is the shrinking threshold separate from the growth threshold? Is the capacity after shrinking at least twice the threshold? Has the temporary memory peak during shrinking been calculated? Is shrinking optional or automatic? If it is automatic, can it be kept off for workloads that fluctuate frequently? These five questions prevent most memory problems.</p>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. Dynamic Arrays in Language Libraries</h2>
+<p>The same abstract structure appears in different languages under different names and with different growth policies. In Python <code>list</code>, in C++ <code>std::vector</code>, in Java <code>ArrayList</code>, in C# <code>List&lt;T&gt;</code>, and in Go a slice. All keep a contiguous buffer, a size, and a capacity; all offer amortized O(1) insertion. The differences lie in the growth rate, memory overhead, and interface details.</p>
+<p>CPython's list grows capacity by about 12.5 percent; compared with a factor of 2, this means less wasted memory and more copying. Java's <code>ArrayList</code> increases capacity by 50 percent. C#'s <code>List&lt;T&gt;</code> class doubles the capacity. The C++ standard does not specify the growth rate; the <code>std::vector</code> implementation uses 1.5 or 2 depending on the compiler. Therefore the answer to the question 'why does vector grow by 1.5' depends on the library, not on the standard.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.2 Common dynamic array implementations</caption>
+<thead><tr><th>Language</th><th>Type</th><th>Growth</th><th>Access</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Python</td><td>list</td><td>~1.125</td><td>O(1)</td><td>Holds object pointers</td></tr>
+<tr><td>C++</td><td>std::vector</td><td>1.5–2</td><td>O(1)</td><td>Implementation-dependent</td></tr>
+<tr><td>Java</td><td>ArrayList</td><td>1.5</td><td>O(1)</td><td>Boxing cost</td></tr>
+<tr><td>C#</td><td>List&lt;T&gt;</td><td>2.0</td><td>O(1)</td><td>No boxing for value types</td></tr>
+<tr><td>Go</td><td>slice</td><td>~2 (when small)</td><td>O(1)</td><td>Capacity is a separate field</td></tr>
+</tbody>
+</table>
+</div>
+<p>An important feature of the Python list is that it holds elements as objects: the list consists of 8-byte pointers, and the objects live elsewhere. Therefore a list of one million integers consumes 8 MB of pointers plus about 28 MB of integer objects. C++ <code>vector&lt;int&gt;</code> holds the same data in 4 MB. If memory is critical, Python requires using <code>array</code> or a NumPy array; these work on raw bytes and also have better cache behavior.</p>
+<p>Interface differences also matter. C++ <code>vector</code> allows capacity to be allocated in advance with <code>reserve</code>; if you know how many elements are coming, you eliminate all copying. In Java, <code>ensureCapacity</code>, and in C#, the <code>Capacity</code> feature does the same job. Python has no direct equivalent; pre-filling with <code>[None] * n</code> and then assigning is the closest equivalent. If you are going to insert in bulk, pre-allocation provides a measurable gain.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake: concatenation inside a loop</p>
+<p>In Python, writing <code>sonuc = sonuc + [x]</code> allocates a new list at every step and copies all elements; the total becomes O(n²). The right way is to use <code>sonuc.append(x)</code> or <code>sonuc.extend(parca)</code>. The same mistake appears in string concatenation: instead of <code>s = s + parca</code>, collect the pieces in a list and use <code>"".join(parcalar)</code>. In Java, <code>String +=</code> inside a loop produces the same problem; <code>StringBuilder</code> is the solution.</p>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. Frequently Asked Questions</h2>
+<h3>10.1 Why is insertion at the front of an array slow?</h3>
+<p>Because all elements must be shifted one position to the right; in an array of n elements this is O(n) work. If insertion at the front is frequent, a circular buffer, a deque, or a linked list should be considered. However, remember: these structures are slower than arrays for search and scanning. Do not decide without comparing the frequency of insertion with the frequency of search.</p>
+<h3>10.2 Does pre-allocating capacity really make a difference?</h3>
+<p>Yes, especially for large n and expensive copying. If a million elements are going to be inserted and the growth factor is 2, about a million copies are made; pre-allocation reduces this to zero. For small n and cheap copying, the difference is not measurable. The rule: if n is in the thousands and known in advance, pre-allocate; otherwise, measure.</p>
+<h3>10.3 How is a two-dimensional array stored?</h3>
+<p>As a single contiguous buffer with index arithmetic: <code>i * sutun + j</code>. This is row-major layout and is cache-friendly. A list of lists (jagged array), on the other hand, keeps each row as a separate object; the rows may be scattered and access is slower. For numerical work, a single buffer is noticeably faster than arrays of objects.</p>
+<h3>10.4 Why is sorting an array O(n log n)?</h3>
+<p>In comparison-based sorting, each comparison splits at most in two; distinguishing n! possible orderings requires at least log₂(n!) ≈ n log n comparisons. This lower bound is independent of the algorithm. Methods that do not compare, such as counting sort, can exceed this bound, but only if the key range is limited.</p>
+<h3>10.5 Why is the dynamic array preferred over the linked list?</h3>
+<p>Because in real workloads scanning and access dominate. Contiguous memory is cache-friendly and there is no pointer chasing. A linked list wins only when insertion/deletion in the middle is very frequent and the node position is known. Most applications do not meet this condition.</p>
+</section>
+<section id="konu-11">
+<h2>11. Slicing: View or Copy?</h2>
+<p>A slice refers to a subrange of an array; however, whether the result shares memory with the original array depends on the language and library. In Python's built-in list, a slice produces a new list, that is, a copy. In a NumPy array, a slice is a view: it shows the same buffer with a different start, stride, and length. Because this distinction is not visible when reading the code, it gives rise to one of the most common memory errors.</p>
+<p>A copy is safe but expensive: a slice of n elements requires O(n) memory and time. A view has constant cost, but a write operation modifies the original data. When passing a slice to a function that processes a row of a large matrix, you need to know clearly which behavior you want. In NumPy, if you want a copy, the <code>.copy()</code> call is mandatory.</p>
+<div class="kod-blok">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dilim_kopya.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13</div>
+<pre><code><span class="kontrol">import</span> numpy <span class="kw">as</span> <span class="type">np</span>
+
+liste = <span class="fn">list</span>(<span class="fn">range</span>(<span class="num">6</span>))
+liste_dilim = liste[<span class="num">1</span>:<span class="num">4</span>]
+liste_dilim[<span class="num">0</span>] = <span class="num">99</span>
+<span class="fn">print</span>(<span class="str">"liste :"</span>, liste)
+<span class="fn">print</span>(<span class="str">"dilim :"</span>, liste_dilim)
+
+dizi = <span class="type">np</span>.<span class="fn">arange</span>(<span class="num">6</span>)
+dizi_dilim = dizi[<span class="num">1</span>:<span class="num">4</span>]
+dizi_dilim[<span class="num">0</span>] = <span class="num">99</span>
+<span class="fn">print</span>(<span class="str">"dizi  :"</span>, dizi)
+<span class="fn">print</span>(<span class="str">"paylaşılan bellek:"</span>, <span class="type">np</span>.<span class="fn">shares_memory</span>(dizi, dizi_dilim))</code></pre>
+</div>
+</div>
+<p>In the output, <code>liste</code> does not change, because the slice is an independent copy; <code>dizi</code> shows the value 99, because the view writes to the same buffer. The last line returns <code>True</code>, proving the sharing. This single line is the fastest way to understand whether a function modifies data with side effects.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 2.3 Comparison of slice behavior</caption>
+<thead><tr><th>Structure</th><th>Slice result</th><th>Write effect</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>Python list</td><td>Copies</td><td>Original list unchanged</td><td>O(k) memory</td></tr>
+<tr><td>NumPy array</td><td>View</td><td>Original array changes</td><td>O(1)</td></tr>
+<tr><td>Python <code>memoryview</code></td><td>View</td><td>Original buffer changes</td><td>O(1)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Taking a <code>parca = dizi[:10]</code> inside a function, performing <code>parca[0] = 0</code>, and unintentionally corrupting the caller's data. If a copy is needed, use <code>.copy()</code>; if a view is sufficient, state this in the docstring.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>I know whether a slice is a copy or a view.</li>
+<li>If I do not want side effects, I copied explicitly.</li>
+<li>I do not produce unnecessary copies on large arrays.</li>
+<li>I verified sharing with <code>shares_memory</code>.</li>
+</ul>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. Why is array access constant time?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The address of the element is calculated by adding index times element size to the base address. This calculation is done in a single step regardless of the array size.</p>
+</details></div></div>
+<div class="soru"><p>2. Why is shifting needed for insertion in the middle?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Because the array is contiguous, all subsequent elements are shifted one position to the right to make room for the new element. In the worst case, n elements are moved.</p>
+</details></div></div>
+<div class="soru"><p>3. What is the difference between capacity and size?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Size is the number of elements in use; capacity is the number of allocated cells. When the size exceeds the capacity, a new block is allocated and the elements are copied.</p>
+</details></div></div>
+<div class="soru"><p>4. What does amortized O(1) mean?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> A single insertion may perform an O(n) copy; however, since the total cost of n insertions is O(n), the average cost per insertion is constant.</p>
+</details></div></div>
+<div class="soru"><p>5. What happens when realloc fails?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The old block remains valid and NULL is returned. Assigning the return value directly to the original pointer loses access to the old block.</p>
+</details></div></div>
+<div class="soru"><p>6. Why is row-major traversal faster?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Because elements in the same row are contiguous in memory, cache lines are used efficiently. In column-major traversal, each step jumps to a new row.</p>
+</details></div></div>
+<div class="soru"><p>7. What Is an Array?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> An array is a structure in which elements of the same type are stored contiguously in memory.</p>
+</details></div></div>
+<div class="soru"><p>8. Why Are Insertion and Deletion in the Middle Important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> To insert an element at index k of the array, all elements after k are shifted one position to the right.</p>
+</details></div></div>
+<div class="soru"><p>9. In which situation are Capacity and Size used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Dynamic arrays have two distinct numbers: size (the number of elements in use) and capacity (the number of allocated cells).</p>
+</details></div></div>
+<div class="soru"><p>10. What should be considered regarding Amortized Cost?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Amortized analysis asks for the average cost of a sequence of operations, not of a single operation.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Data Structures</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. What Is a Data Structure?</a></li><li><a href="bolum_01.html#konu-2">2. Abstract Data Type</a></li><li><a href="bolum_01.html#konu-3">3. Complexity Analysis</a></li><li><a href="bolum_01.html#konu-4">4. Memory Layout</a></li><li><a href="bolum_01.html#konu-5">5. Average and Worst Case</a></li><li><a href="bolum_01.html#konu-6">6. Questions for Choosing a Structure</a></li><li><a href="bolum_01.html#konu-7">7. The Growth Ladder and the Dominant Term</a></li><li><a href="bolum_01.html#konu-8">8. Recurrence Relations and the Master Theorem</a></li><li><a href="bolum_01.html#konu-9">9. The Asymptotic Fallacy and the Constant Factor for Small Inputs</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Arrays and Dynamic Arrays</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. What Is an Array?</a></li><li><a href="bolum_02.html#konu-2">2. Insertion and Deletion in the Middle</a></li><li><a href="bolum_02.html#konu-3">3. Capacity and Size</a></li><li><a href="bolum_02.html#konu-4">4. Amortized Cost</a></li><li><a href="bolum_02.html#konu-5">5. Multidimensional Arrays</a></li><li><a href="bolum_02.html#konu-6">6. A Safe Buffer</a></li><li><a href="bolum_02.html#konu-7">7. Growing a Dynamic Array and the Proof of Amortized O(1)</a></li><li><a href="bolum_02.html#konu-8">8. Shrinking, Thinning, and Memory Reclamation</a></li><li><a href="bolum_02.html#konu-9">9. Dynamic Arrays in Language Libraries</a></li><li><a href="bolum_02.html#konu-10">10. Frequently Asked Questions</a></li><li><a href="bolum_02.html#konu-11">11. Slicing: View or Copy?</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Linked Lists</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Node and Head</a></li><li><a href="#" data-kilit="1">2. Insertion at the Front</a></li><li><a href="#" data-kilit="1">3. Insertion at the End and in the Middle</a></li><li><a href="#" data-kilit="1">4. Search and Deletion</a></li><li><a href="#" data-kilit="1">5. Dummy Node (Sentinel)</a></li><li><a href="#" data-kilit="1">6. Limitations of the List</a></li><li><a href="#" data-kilit="1">7. Memory Management</a></li><li><a href="#" data-kilit="1">8. Reversal, Cycle Detection, and Palindrome Checking</a></li><li><a href="#" data-kilit="1">9. Merge Sort on a Linked List</a></li><li><a href="#" data-kilit="1">10. Copying a List with Random Pointers</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Doubly and Circular Linked Lists</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Doubly Linked Node</a></li><li><a href="#" data-kilit="1">2. Insertion and Deletion</a></li><li><a href="#" data-kilit="1">3. Circular List</a></li><li><a href="#" data-kilit="1">4. Queue Implementation</a></li><li><a href="#" data-kilit="1">5. Memory and Error Cost</a></li><li><a href="#" data-kilit="1">6. When to Use Which?</a></li><li><a href="#" data-kilit="1">7. The Josephus Problem and Circular Traversal</a></li><li><a href="#" data-kilit="1">8. LRU Cache: Hash Table and Doubly Linked List</a></li><li><a href="#" data-kilit="1">9. Merging Two Lists and Stable Partitioning</a></li><li><a href="#" data-kilit="1">10. XOR Linked List: Two Directions in One Field</a></li><li><a href="#" data-kilit="1">11. Unrolled Linked List: An Array Inside a Node</a></li><li><a href="#" data-kilit="1">12. Skip List: Probabilistic Balance</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Stack</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Stack ADT</a></li><li><a href="#" data-kilit="1">2. Array Implementation</a></li><li><a href="#" data-kilit="1">3. Recursion and the Call Stack</a></li><li><a href="#" data-kilit="1">4. Parenthesis Checking</a></li><li><a href="#" data-kilit="1">5. Stack with a Linked List</a></li><li><a href="#" data-kilit="1">6. Where Is It Used?</a></li><li><a href="#" data-kilit="1">7. Postfix Expression Evaluation</a></li><li><a href="#" data-kilit="1">8. Undo Stack and Operation Log</a></li><li><a href="#" data-kilit="1">9. Recursion Depth and Stack Overflow</a></li><li><a href="#" data-kilit="1">10. Maze Solving with a Stack and Backtracking</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Queues</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Queue ADT</a></li><li><a href="#" data-kilit="1">2. Circular Buffer</a></li><li><a href="#" data-kilit="1">3. Queue with a Linked List</a></li><li><a href="#" data-kilit="1">4. Priority Queue</a></li><li><a href="#" data-kilit="1">5. Backpressure</a></li><li><a href="#" data-kilit="1">6. Task Scheduler Design</a></li><li><a href="#" data-kilit="1">7. Deque: Double-Ended Queue and the Sliding Window</a></li><li><a href="#" data-kilit="1">8. Stability in a Priority Queue and the Scheduler</a></li><li><a href="#" data-kilit="1">9. Producer–Consumer and Buffer Size</a></li><li><a href="#" data-kilit="1">10. Single-Producer Single-Consumer Ring Buffer</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Hash Tables</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Hash Function</a></li><li><a href="#" data-kilit="1">2. Collision and Chaining</a></li><li><a href="#" data-kilit="1">3. Open Addressing</a></li><li><a href="#" data-kilit="1">4. Load Factor</a></li><li><a href="#" data-kilit="1">5. A Real Hash Table</a></li><li><a href="#" data-kilit="1">6. Hashing or Trees—When to Use Which?</a></li><li><a href="#" data-kilit="1">7. Hash Function Design: FNV, MurmurHash, and Distribution Quality</a></li><li><a href="#" data-kilit="1">8. Hash Table Attacks and Defense: Hash Flooding</a></li><li><a href="#" data-kilit="1">9. Deletion in Open Addressing: The Tombstone Problem and Backward Shifting</a></li><li><a href="#" data-kilit="1">10. Cuckoo Hashing: Two Tables, Constant-Time Search in the Worst Case</a></li><li><a href="#" data-kilit="1">11. Consistent Hashing and Ring Placement</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Trees and Binary Search Trees</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Tree Terminology</a></li><li><a href="#" data-kilit="1">2. Binary Search Tree</a></li><li><a href="#" data-kilit="1">3. Insertion and Deletion</a></li><li><a href="#" data-kilit="1">4. Traversal Orders</a></li><li><a href="#" data-kilit="1">5. Skewed Tree</a></li><li><a href="#" data-kilit="1">6. Validation and Freeing</a></li><li><a href="#" data-kilit="1">7. Order Statistics, Range Queries, and Successor–Predecessor</a></li><li><a href="#" data-kilit="1">8. Iterative Traversal and Morris Traversal</a></li><li><a href="#" data-kilit="1">9. Lowest Common Ancestor and the Euler Tour</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Balanced Trees</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Balance Problem</a></li><li><a href="#" data-kilit="1">2. Rotations</a></li><li><a href="#" data-kilit="1">3. AVL Insertion</a></li><li><a href="#" data-kilit="1">4. Red-Black Tree</a></li><li><a href="#" data-kilit="1">5. Which One, and When?</a></li><li><a href="#" data-kilit="1">6. B-Trees</a></li><li><a href="#" data-kilit="1">7. Deletion and Balance Repair in an AVL Tree</a></li><li><a href="#" data-kilit="1">8. Insertion Cases in a Red-Black Tree</a></li><li><a href="#" data-kilit="1">9. Insertion and Splitting in a B-Tree</a></li><li><a href="#" data-kilit="1">10. Deletion in a B-Tree: Borrowing and Merging</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Heaps</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Heap Property</a></li><li><a href="#" data-kilit="1">2. Array Representation</a></li><li><a href="#" data-kilit="1">3. Insertion and Extraction</a></li><li><a href="#" data-kilit="1">4. Building a Heap</a></li><li><a href="#" data-kilit="1">5. Heap Sort</a></li><li><a href="#" data-kilit="1">6. Priority Queue</a></li><li><a href="#" data-kilit="1">7. Building a Heap: Bottom-Up Heapify and the O(n) Proof</a></li><li><a href="#" data-kilit="1">8. K-Way Merging: Merging Sorted Lists with a Heap</a></li><li><a href="#" data-kilit="1">9. The D-Ary Heap and Cache-Friendly Layout</a></li><li><a href="#" data-kilit="1">10. Key Updates in a Heap and the Position Array</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Graphs</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a Graph?</a></li><li><a href="#" data-kilit="1">2. Adjacency List</a></li><li><a href="#" data-kilit="1">3. Adjacency Matrix</a></li><li><a href="#" data-kilit="1">4. Weighted and Directed Graphs</a></li><li><a href="#" data-kilit="1">5. Degree, Path, and Cycle</a></li><li><a href="#" data-kilit="1">6. Choosing a Representation</a></li><li><a href="#" data-kilit="1">7. Memory Layout: CSR and COO</a></li><li><a href="#" data-kilit="1">8. In-Degree and Out-Degree, Sources and Sinks</a></li><li><a href="#" data-kilit="1">9. Edge List and Incidence Matrix</a></li><li><a href="#" data-kilit="1">10. Measuring Density and Deciding on a Representation</a></li><li><a href="#" data-kilit="1">11. Bitset Adjacency and Set Operations</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Graph Traversal and Shortest Paths</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Breadth-First Search</a></li><li><a href="#" data-kilit="1">2. Depth-First Search</a></li><li><a href="#" data-kilit="1">3. Topological Sort</a></li><li><a href="#" data-kilit="1">4. Dijkstra</a></li><li><a href="#" data-kilit="1">5. Choosing an Algorithm</a></li><li><a href="#" data-kilit="1">6. Combining Traversal Patterns</a></li><li><a href="#" data-kilit="1">7. The Hidden Power of BFS: Components, Bipartiteness, and Multi-Source Propagation</a></li><li><a href="#" data-kilit="1">8. Advanced Applications of DFS: Bridges, Articulation Points, and Cycle Detection</a></li><li><a href="#" data-kilit="1">9. Path Reconstruction in Dijkstra: The Parent Array and Building the Route</a></li><li><a href="#" data-kilit="1">10. 0-1 BFS: Graphs with Weights Zero and One Using a Double-Ended Queue</a></li><li><a href="#" data-kilit="1">11. Strongly Connected Components with Tarjan's Algorithm</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Shortest Path Algorithms</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Relaxation</a></li><li><a href="#" data-kilit="1">2. Dijkstra</a></li><li><a href="#" data-kilit="1">3. Bellman-Ford</a></li><li><a href="#" data-kilit="1">4. Floyd-Warshall</a></li><li><a href="#" data-kilit="1">5. Choosing an Algorithm</a></li><li><a href="#" data-kilit="1">6. A Real-World Application</a></li><li><a href="#" data-kilit="1">7. Negative Cycle Detection: Currency Arbitrage</a></li><li><a href="#" data-kilit="1">8. A* Heuristic Search</a></li><li><a href="#" data-kilit="1">9. Admissibility and Consistency in A*</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sorting Algorithms</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Sorting Families</a></li><li><a href="#" data-kilit="1">2. Merge Sort</a></li><li><a href="#" data-kilit="1">3. Quick Sort</a></li><li><a href="#" data-kilit="1">4. Stability and In-Place Operation</a></li><li><a href="#" data-kilit="1">5. Comparator Design</a></li><li><a href="#" data-kilit="1">6. Choosing a Sorting Algorithm</a></li><li><a href="#" data-kilit="1">7. Sorting in Linear Time: Counting, Bucket, and Radix Sort</a></li><li><a href="#" data-kilit="1">8. Comparison of Sorting Algorithms and Measuring Stability</a></li><li><a href="#" data-kilit="1">9. Cache-Friendly Sorting and Blocked Merge</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Search and Selection</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Binary Search</a></li><li><a href="#" data-kilit="1">2. Boundary Cases</a></li><li><a href="#" data-kilit="1">3. The Selection Problem</a></li><li><a href="#" data-kilit="1">4. Median and Streaming</a></li><li><a href="#" data-kilit="1">5. Choosing a Search Structure</a></li><li><a href="#" data-kilit="1">6. Comparison and Measurement</a></li><li><a href="#" data-kilit="1">7. Lower and Upper Bounds: Range Counting</a></li><li><a href="#" data-kilit="1">8. Quickselect: Average and Worst Case</a></li><li><a href="#" data-kilit="1">9. The Four Variants of Binary Search: Bounds and Closed-Interval Pitfalls</a></li><li><a href="#" data-kilit="1">10. Streaming Median: O(log n) Insertion with Two Heaps</a></li><li><a href="#" data-kilit="1">11. Range Updates and the Difference Array</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Tries and Prefix Trees</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a Trie?</a></li><li><a href="#" data-kilit="1">2. Insertion and Search</a></li><li><a href="#" data-kilit="1">3. Autocomplete</a></li><li><a href="#" data-kilit="1">4. Compressed Trie</a></li><li><a href="#" data-kilit="1">5. Trie or Hash Table?</a></li><li><a href="#" data-kilit="1">6. Real-World Use</a></li><li><a href="#" data-kilit="1">7. Deletion and Wildcard Search in a Trie</a></li><li><a href="#" data-kilit="1">8. Aho-Corasick: Multi-Pattern Search</a></li><li><a href="#" data-kilit="1">9. Alphabet Size and Node Memory in a Trie</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Union–Find and Segment Tree</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Set Union Problem</a></li><li><a href="#" data-kilit="1">2. Two Improvements</a></li><li><a href="#" data-kilit="1">3. Kruskal and Cycles</a></li><li><a href="#" data-kilit="1">4. Segment Tree</a></li><li><a href="#" data-kilit="1">5. Lazy Propagation</a></li><li><a href="#" data-kilit="1">6. Which Structure for Which Problem?</a></li><li><a href="#" data-kilit="1">7. Fenwick Tree: The Low-Cost Path to Prefix Sums</a></li><li><a href="#" data-kilit="1">8. Range Updates and Range Sums with a Fenwick Tree</a></li><li><a href="#" data-kilit="1">9. Maximum Subarray Sum in a Segment Tree</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Memory, Cache, and Performance</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Memory Regions</a></li><li><a href="#" data-kilit="1">2. Memory Pool</a></li><li><a href="#" data-kilit="1">3. Cache and Locality</a></li><li><a href="#" data-kilit="1">4. Constant Factors</a></li><li><a href="#" data-kilit="1">5. Memory Errors</a></li><li><a href="#" data-kilit="1">6. Measurement-Driven Improvement</a></li><li><a href="#" data-kilit="1">7. Array Layout: AoS and SoA</a></li><li><a href="#" data-kilit="1">8. Cache Lines and Access Patterns</a></li><li><a href="#" data-kilit="1">9. Finding Memory Errors with Tools</a></li><li><a href="#" data-kilit="1">10. Cache-Friendly Loop Order and Blocking</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Project: Catalog System</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Scope and Acceptance Criteria</a></li><li><a href="#" data-kilit="1">2. Choosing Indexes</a></li><li><a href="#" data-kilit="1">3. Layered Structure</a></li><li><a href="#" data-kilit="1">4. Invariants and Testing</a></li><li><a href="#" data-kilit="1">5. Memory Ownership</a></li><li><a href="#" data-kilit="1">6. Delivery</a></li><li><a href="#" data-kilit="1">7. Scale Testing: From Small Data to Big Data</a></li><li><a href="#" data-kilit="1">8. Observability: Logs, Metrics, and Traces</a></li><li><a href="#" data-kilit="1">9. Pre-Delivery Checks and Code Review</a></li><li><a href="#" data-kilit="1">10. Inverted Index in the Catalog: The Posting List from Word to Record</a></li><li><a href="#" data-kilit="1">11. Pagination: The Hidden Cost of OFFSET and Cursor-Based Navigation</a></li><li><a href="#" data-kilit="1">12. Snapshots and Write-Ahead Logging</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sustainable Data Structures</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Sustainability?</a></li><li><a href="#" data-kilit="1">2. Decision Record</a></li><li><a href="#" data-kilit="1">3. The Test Pyramid</a></li><li><a href="#" data-kilit="1">4. Complexity and Memory Budget</a></li><li><a href="#" data-kilit="1">5. API and Backward Compatibility</a></li><li><a href="#" data-kilit="1">6. Checking Complexity</a></li><li><a href="#" data-kilit="1">7. Learning and Community</a></li><li><a href="#" data-kilit="1">8. Versioning and Data Structure Migration</a></li><li><a href="#" data-kilit="1">9. Technical Debt and the Decision to Rewrite</a></li><li><a href="#" data-kilit="1">10. Team Contract and Documentation</a></li><li><a href="#" data-kilit="1">11. Frequently Asked Questions</a></li><li><a href="#" data-kilit="1">12. Benchmarking Discipline: Warm-Up, Repetitions, and the Median</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Data Structures</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

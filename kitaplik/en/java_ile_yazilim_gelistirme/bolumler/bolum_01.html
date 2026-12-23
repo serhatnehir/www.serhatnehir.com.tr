@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="java_ile_yazilim_gelistirme" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 1 — Introduction to Java | Software Development with Java</title>
+<meta content="Establishes Java's execution model, the JDK–JRE–JVM layers, and the lifecycle of the first program." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../java_ile_yazilim_gelistirme/indir/java_ile_yazilim_gelistirme_en.epub" data-pdf="../../../java_ile_yazilim_gelistirme/indir/java_ile_yazilim_gelistirme_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Software Development with Java</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 1</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 1 / 20</p>
+<h1>Introduction to Java</h1>
+<p class="bolum-baslik__ozet">Establishes Java's execution model, the JDK–JRE–JVM layers, and the lifecycle of the first program.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Explain what problem Java was created to solve and where it is used today.</li>
+<li>Trace the path from source code to bytecode and from there to machine code.</li>
+<li>Distinguish the JDK, JRE, and JVM layers from one another.</li>
+<li>Compile and run the first Java program.</li>
+<li>Apply a short checklist that verifies the development environment.</li>
+<li>Develop the habit of reading compilation errors.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. What Is Java and Where Does It Stand?</h2>
+<p>When Java was released in 1995, it carried two promises at once: an object-oriented language and an execution environment that runs independently of the platform. This second promise is the phrase that made the language famous: <em>write once, run anywhere</em>. The phrase is not a marketing slogan but an architectural decision; the intermediate representation produced by the compiler, namely bytecode, addresses not the hardware but a virtual machine.</p>
+<p>Today Java appears in enterprise server applications, the Android ecosystem, big data tools, and financial systems. The reason is not only the language's syntax but the libraries, virtual machine, and observability tools that have matured over thirty years. The system that runs a bank's end-of-day operations and the cart service of an e-commerce site use different faces of the same language. <a class="footnote-ref" href="../dipnotlar.html#dn-01" id="ref-dn-01">[1]</a></p>
+<p>When learning Java, two layers must be kept separate: the <strong>language</strong> (syntax, types, object model) and the <strong>platform</strong> (virtual machine, libraries, compilation tools). Most confusion arises from mixing these two layers. This chapter first explains what the language is, then how the platform runs it.</p>
+<figure id="sekil-1-1">
+<img alt="Java compilation and execution pipeline." height="420" loading="lazy" src="../gorseller/sekil_1_1.svg" width="760"/>
+<figcaption><strong>Figure 1.1.</strong> The pipeline from source code to bytecode and from there to execution on the JVM.</figcaption>
+</figure>
+</section>
+<section id="konu-2">
+<h2>2. Compilation and Execution Model</h2>
+<p>Compilation in Java has two stages. In the first stage, <code>javac</code> reads the source file with the <code>.java</code> extension, performs type checking, and produces bytecode with the <code>.class</code> extension. In the second stage, the JVM loads the bytecode; it starts with an interpreter and over time translates hot spots into machine code. This two-stage structure ensures that most errors are caught before the program runs.</p>
+<p>Bytecode is the carrier of Java's portability. The same <code>.class</code> file can run on Windows, Linux, and macOS; what closes the gap is the JVM implementation. However, portability is not unlimited: file paths, line endings, native code calls, and the default character set can vary by platform. Portability is not a guarantee but a contract that requires attention.</p>
+<div class="kod-blok" id="merhaba_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Merhaba.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Merhaba {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        System.out.<span class="fn">println</span>(<span class="str">"Merhaba, dünya!"</span>);
+    }
+}</code></pre>
+</div>
+</div>
+<p>When the file above is compiled, a <code>Merhaba.class</code> file with the same name as the class is created. The file name and the public class name must be the same; this rule exists so that the compiler can find the class in the file system.</p>
+<div class="kod-blok" id="derle_ve_calistir_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">derle_ve_calistir.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2</div>
+<pre><code><span class="kw">javac</span> Merhaba.<span class="kw">java</span>
+<span class="kw">java</span> Merhaba</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-3">
+<h2>3. JDK, JRE, and JVM</h2>
+<p>Three abbreviations are often confused. The <strong>JVM</strong> is the virtual machine that executes bytecode; memory management, class loading, and security checking are its responsibility. The <strong>JRE</strong> includes the JVM along with the runtime libraries; it is sufficient to run an application but not enough to compile code. The <strong>JDK</strong>, on the other hand, encompasses the JRE and adds tools such as <code>javac</code>, <code>jshell</code>, <code>javadoc</code>, <code>jcmd</code>, <code>jfr</code> on top of it.</p>
+<figure id="sekil-1-2">
+<img alt="Relationship between the JDK, JRE, and JVM." height="420" loading="lazy" src="../gorseller/sekil_1_2.svg" width="760"/>
+<figcaption><strong>Figure 1.2.</strong> The nested scope of the JDK, JRE, and JVM; the difference between the developer's machine and the machine that runs the application.</figcaption>
+</figure>
+<p>The developer's machine has a JDK. On a production server, a JRE alone is often sufficient; however, container images today usually carry a trimmed-down runtime rather than a full JDK. Knowing which version is installed prevents the first mistake: the outputs of <code>java -version</code> and <code>javac -version</code> must be the same.</p>
+<div class="kod-blok" id="surum_kontrol_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">surum_kontrol.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code>$ java -version
+openjdk version <span class="str">"21.0.2"</span> <span class="num">2024</span>-<span class="num">01</span>-<span class="num">16</span>
+OpenJDK Runtime Environment (build <span class="num">21.0.2</span>+<span class="num">13</span>-<span class="num">58</span>)
+OpenJDK <span class="num">64</span>-Bit Server <span class="num">VM</span> (build <span class="num">21.0.2</span>+<span class="num">13</span>-<span class="num">58</span>, mixed mode, sharing)
+
+$ javac -version
+javac <span class="num">21.0.2</span></code></pre>
+</div>
+</div>
+</section>
+<section id="konu-4">
+<h2>4. First Program</h2>
+<p>Running the first program is not enough; you need to know what each part does. The <code>public</code> access modifier says that the class is visible from anywhere, and the <code>class</code> keyword says that a type definition is being made. The <code>main</code> method is the entry point the JVM looks for; if its signature changes, the program does not run.</p>
+<p><code>static</code> indicates that the method belongs to the class, not to an object. Because the JVM has not yet created any object when it starts the program, the entry point must be static. The <code>void</code> return type says that no value is returned to the caller. <code>String[] args</code>, meanwhile, carries the arguments coming from the command line.</p>
+<figure id="sekil-1-3">
+<img alt="The first Java program." height="420" loading="lazy" src="../gorseller/sekil_1_3.svg" width="760"/>
+<figcaption><strong>Figure 1.3.</strong> The four steps between the source file, the compiler, bytecode, and runtime.</figcaption>
+</figure>
+<div class="kod-blok" id="selam_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Selam.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Selam {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> ad = args.length &gt; <span class="num">0</span> ? args[<span class="num">0</span>] : <span class="str">"misafir"</span>;
+        <span class="kw">int</span> yil = <span class="num">2026</span>;
+        System.out.<span class="fn">printf</span>(<span class="str">"Merhaba %s, %d yılındayız.%n"</span>, ad, yil);
+    }
+}</code></pre>
+</div>
+</div>
+<p>When you run the program with an argument, the first element of the <code>args</code> array goes into the <code>ad</code> variable. If no argument is given, the default value is used. This small example demonstrates two fundamental habits: validating external input and clearly defining the default behavior.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Naming the file <code>selam.java</code> and defining <code>public class Selam</code> inside it leads to a compilation error. Java is case-sensitive; the file name and the public class name must match exactly. This is the mistake that eats up a beginner's first half hour.</p>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Development Environment and Tools</h2>
+<p>If you are going to build production software with Java, you should set up three things: a JDK, a build tool, and an editor. Choosing a long-term support (LTS) version as the JDK is the safest path in terms of library compatibility. Maven or Gradle manages dependencies and build steps; calling <code>javac</code> by hand is instructive while learning but unsustainable in production.</p>
+<p>On the editor side, IntelliJ IDEA, Eclipse, or VS Code can be used. Whichever you choose, three shortcuts are worth learning: go to declaration, rename, and set a breakpoint in the debugger. These three make up most of your daily work. <a class="footnote-ref" href="../dipnotlar.html#dn-02" id="ref-dn-02">[2]</a></p>
+<div class="kod-blok" id="ortam_kontrol_sh">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">ortam_kontrol.sh</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4</div>
+<pre><code><span class="kw">java</span> -version
+<span class="kw">javac</span> -version
+<span class="kw">mvn</span> -version
+<span class="kw">gradle</span> -version</code></pre>
+</div>
+</div>
+<p>If all the outputs return without error, the environment is ready. If one of the versions differs, the JDK used during compilation and the runtime JDK may diverge; this situation manifests itself especially in the <code>UnsupportedClassVersionError</code> error.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>From day one, define the <code>JAVA_HOME</code> variable explicitly and verify from the <code>mvn -version</code> output which JDK the build tool sees. If there are multiple JDKs on the machine, you need to measure rather than guess which version is being used.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. First-Day Checklist</h2>
+<p>The first day of a language should proceed in order, not with excitement. The following six steps are sufficient and necessary to start working with Java. Move on to the next one once you complete each step; if you skip one, finding the source of the problem becomes difficult.</p>
+<ol>
+<li>Install the JDK and verify it with <code>java -version</code>.</li>
+<li>Write the <code>Merhaba.java</code> file and compile it with <code>javac</code>.</li>
+<li>Run it with <code>java</code> and see the output.</li>
+<li>Deliberately misspell the file name and read the error message.</li>
+<li>Add a command-line argument to the program.</li>
+<li>Package the same program with a build tool (Maven or Gradle).</li>
+</ol>
+<p>These six steps cover both layers of the language: source code and platform. The rest of Java is built on this foundation.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Real-world scenario — Library automation</p>
+<p>A municipal library wants to migrate a thirty-year-old desktop application to a server-based system. The team first rewrites only the <em>lending</em> module in Java. The work done on the first day is to pin the JDK version and run a health check at the <code>Merhaba</code> level. The goal is not an impressive architecture but proving that the compilation and execution pipeline works end to end. <a class="footnote-ref" href="../dipnotlar.html#dn-03" id="ref-dn-03">[3]</a></p>
+<p>The team makes a second decision the same day: all modules will use the same JDK version and the same build tool. This decision prevents most of the version conflicts that would otherwise surface six months later.</p>
+</div>
+<p>The first threshold in learning Java is not syntax but the execution model. Once you know how source code is compiled, where bytecode runs, and which tool belongs to which layer, most of the errors in later chapters cease to be a puzzle. <a class="footnote-ref" href="../dipnotlar.html#dn-04" id="ref-dn-04">[4]</a></p>
+</section>
+<section id="konu-7">
+<h2>7. Introduction to the JVM Memory Model</h2>
+<p>It is said that memory management in Java is automatic; this statement is true but incomplete. What is automatic is deciding when objects are released. Knowing where data resides, when which area fills up, and which region an error came from is the developer's job. When you see an <code>OutOfMemoryError</code>, the first question is: did the heap fill up, or the metaspace, or did the thread stack overflow? The answer to this question completely changes the path to follow.</p>
+<p>The JVM divides runtime data into five areas. The <strong>Heap</strong> is the area shared by all threads where objects and arrays live. The <strong>JVM stack</strong> is private to each thread and carries the frames representing method calls. <strong>Metaspace</strong> holds the structural information of classes, method bytecode, and constant pools; since Java 8 it grows in native memory. The <strong>PC register</strong> stores the address of the bytecode instruction each thread is executing. The <strong>Native method stack</strong>, meanwhile, serves native code called via JNI.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 1.1 — JVM runtime memory areas</caption>
+<thead><tr><th>Area</th><th>Sharing</th><th>What it holds</th><th>Typical error</th></tr></thead>
+<tbody>
+<tr><td>Heap</td><td>All threads</td><td>Objects, arrays, boxed values</td><td><code>OutOfMemoryError: Java heap space</code></td></tr>
+<tr><td>JVM stack</td><td>Per thread</td><td>Local variables, operand stack, return address</td><td><code>StackOverflowError</code></td></tr>
+<tr><td>Metaspace</td><td>All threads</td><td>Class metadata, method code, constants</td><td><code>OutOfMemoryError: Metaspace</code></td></tr>
+<tr><td>PC register</td><td>Per thread</td><td>Address of the instruction being executed</td><td>Does not directly produce an error</td></tr>
+<tr><td>Native stack</td><td>Per thread</td><td>JNI call frames</td><td>Native code crash</td></tr>
+</tbody>
+</table>
+</div>
+<p>When a method is called, the JVM pushes a frame onto that thread's stack. Inside the frame are the local variable table, the operand stack, and a reference to the runtime constant pool. When the method returns, the frame is popped; therefore a method's local variables become inaccessible once the method ends. That is why, if an object is reachable only through a local variable and the method has returned, the object becomes a candidate for the garbage collector. The stack size is determined by <code>-Xss</code>; the default value varies by platform and is usually between 512 KB and 1 MB.</p>
+<p>Deep recursion quickly exhausts this limit. The following class deliberately contains no terminating condition; the aim is to produce the error and recognize its message.</p>
+<div class="kod-blok" id="b01_yigin_tasmasi_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">YiginTasmasi.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> YiginTasmasi {
+    <span class="kontrol">static</span> <span class="kw">int</span> <span class="fn">derinlik</span>(<span class="kw">int</span> n) {
+        <span class="kontrol">return</span> <span class="fn">derinlik</span>(n + <span class="num">1</span>) + <span class="num">1</span>;
+    }
+
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"baslangic"</span>);
+        <span class="fn">derinlik</span>(<span class="num">0</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"bu satir yazilmaz"</span>);
+    }
+}</code></pre>
+</div>
+</div>
+<p>The output is a long stack trace after the first line and a <code>java.lang.StackOverflowError</code> line. The final <code>println</code> never runs, because the error is a subtype of <code>Error</code> and is not caught by default. Swallowing this error with <code>catch</code> may seem tempting, but it is wrong: since the stack is already full, the error-handling code may not run reliably either. The right solution is to convert the recursion into a tail call or to use an explicit stack data structure.</p>
+<p>On the heap side, the picture is different. New objects are born in the young generation; short-lived garbage is collected here. Long-lived objects are promoted to the old generation. In the G1 collector these areas are not physically contiguous but consist of equally sized regions. <code>-Xms</code> is the initial heap size and <code>-Xmx</code> is the maximum heap size; setting them equal reduces resizing pauses in production. The program below measures the runtime window.</p>
+<div class="kod-blok" id="b01_bellek_raporu_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">BellekRaporu.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> BellekRaporu {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Runtime</span> rt = <span class="type">Runtime</span>.<span class="fn">getRuntime</span>();
+        <span class="kw">long</span> mb = <span class="num">1024</span> * <span class="num">1024</span>;
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"azami: %d MB%n"</span>, rt.<span class="fn">maxMemory</span>() / mb);
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"ayrilan: %d MB%n"</span>, rt.<span class="fn">totalMemory</span>() / mb);
+
+        <span class="kw">int</span>[] dizi = <span class="kontrol">new</span> <span class="kw">int</span>[<span class="num">1_000_000</span>];
+        <span class="kontrol">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; dizi.length; i++) {
+            dizi[i] = i;
+        }
+        <span class="type">System</span>.out.<span class="fn">printf</span>(<span class="str">"dizi sonrasi ayrilan: %d MB%n"</span>, rt.<span class="fn">totalMemory</span>() / mb);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"son eleman: "</span> + dizi[dizi.length - <span class="num">1</span>]);
+    }
+}</code></pre>
+</div>
+</div>
+<p>When run with <code>-Xmx256m</code>, the first line becomes <code>azami: 256 MB</code>. The second line shows the initially reserved space, while the third line shows the growth after the array and loop. A four-million-byte array does not fill the heap by itself; but you also see that the allocated space does not grow immediately, because the JVM is lazy and requests memory from the operating system only when needed. This measurement also tests the assumption that "creating objects is always expensive": short-lived small objects are born in thread-specific buffers called TLABs at almost the cost of a pointer bump.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>When you see an out-of-memory error, the first reflex is to increase the value of <code>-Xmx</code>. If there is a leak, this only prolongs the time until the crash; moreover, if the memory limit is exceeded in a container, the JVM is killed by the operating system without even noticing. You need to take a heap dump first and look at which objects are accumulating, and only then size the heap.</p>
+</div>
+<p>Metaspace is a separate area that grows with the number of classes. Code that generates classes while the application runs (for example bytecode libraries or old frameworks that define a new class on every request) fills this area. A limit is set with <code>-XX:MaxMetaspaceSize</code>; when left unlimited, the process can grow until it consumes all of the machine's memory. The <code>jcmd &lt;pid&gt; VM.metaspace</code> command gives the distribution of this area by class loader. Metaspace is not reclaimed until all classes belonging to a class loader are unloaded; that is why class loaders that never close are the real source of leaks.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Checklist</p>
+<ul>
+<li>Are <code>-Xms</code> and <code>-Xmx</code> equal and compatible with the container limit?</li>
+<li>Is <code>-XX:MaxMetaspaceSize</code> defined, and is there a library that generates classes?</li>
+<li>Was the area name in the error message read: heap, metaspace, GC overhead, direct buffer?</li>
+<li>Were <code>jcmd</code>, <code>jmap</code>, or JFR used for measurement?</li>
+</ul>
+</div>
+</section>
+<section id="konu-8">
+<h2>8. Class Loading and the ClassLoader</h2>
+<p>A Java class does not run as it is written in the source file. First it becomes bytecode, then the JVM loads it into memory through a <strong>class loader</strong>. This process has three stages: <em>loading</em>, <em>linking</em>, and <em>initialization</em>. In the loading stage the bytecode is read and a <code>java.lang.Class</code> object is created. Linking consists of three substeps: verification checks that the bytecode is safe and consistent, preparation assigns default values to static fields, and resolution binds symbolic references to actual addresses. Initialization, in turn, executes static blocks and static field assignments.</p>
+<p>This ordering produces visible consequences in the language. A static field carries its default value before the line where it is defined; when <code>static int sayi = 5;</code> is written, the value is <code>0</code> during preparation and <code>5</code> during initialization. Static blocks of the same class run from top to bottom. That is why reading a field defined later in a static block produces a surprising result: the field has not yet been assigned.</p>
+<div class="kod-blok" id="b01_yukleme_sirasi_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">YuklemeSirasi.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> YuklemeSirasi {
+    <span class="kontrol">static</span> {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"1. statik blok"</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"   deger = "</span> + deger);
+    }
+
+    <span class="kontrol">static</span> <span class="kw">int</span> deger = <span class="fn">hesapla</span>();
+
+    <span class="kontrol">static</span> <span class="kw">int</span> <span class="fn">hesapla</span>() {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"2. alan baslatma"</span>);
+        <span class="kontrol">return</span> <span class="num">42</span>;
+    }
+
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"3. main"</span>);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"   son deger = "</span> + deger);
+    }
+}</code></pre>
+</div>
+</div>
+<p>The output order is as follows: <code>1. statik blok</code>, then <code>deger = 0</code>, then <code>2. alan baslatma</code>, <code>3. main</code>, and <code>son deger = 42</code>. Seeing <code>0</code> rather than <code>42</code> in the first block is proof that preparation and initialization are separate steps. A more insidious form of the same trap is throwing an exception in a static block: the JVM marks the class as failed with <code>ExceptionInInitializerError</code> and gives <code>NoClassDefFoundError</code> on subsequent accesses. Both messages point to the same root cause.</p>
+<p>Class loaders are hierarchical. The <strong>Bootstrap</strong> loader loads the classes of the <code>java.base</code> module and does not appear as an object in Java; a call to <code>String.class.getClassLoader()</code> returns <code>null</code>. The <strong>Platform</strong> loader loads the JDK's other modules, and the <strong>application</strong> loader loads application classes on the class path or module path. The default behavior is the <em>parent delegation</em> rule: a class request is first forwarded to the parent loader, and if the parent cannot find it, the child loader looks at its own resources.</p>
+<div class="kod-blok" id="b01_sinif_yukleyici_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">SinifYukleyici.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> SinifYukleyici {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kontrol">void</span> <span class="fn">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">ClassLoader</span> uygulama = SinifYukleyici.class.<span class="fn">getClassLoader</span>();
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"uygulama: "</span> + uygulama);
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"ust: "</span> + uygulama.<span class="fn">getParent</span>());
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"ustun ustu: "</span> + uygulama.<span class="fn">getParent</span>().<span class="fn">getParent</span>());
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"String: "</span> + <span class="type">String</span>.class.<span class="fn">getClassLoader</span>());
+        <span class="type">System</span>.out.<span class="fn">println</span>(<span class="str">"modul: "</span> + <span class="type">String</span>.class.<span class="fn">getModule</span>().<span class="fn">getName</span>());
+    }
+}</code></pre>
+</div>
+</div>
+<p>On JDK 21, the output gives a <code>jdk.internal.loader.ClassLoaders$AppClassLoader</code> object for the application loader, <code>jdk.internal.loader.ClassLoaders$PlatformClassLoader</code> for its parent, and <code>null</code> for its parent. The loader of the <code>String</code> class is also <code>null</code>, because it belongs to the bootstrap loader. The last line prints <code>java.base</code>. This output also shows why the concepts of "class path" and "module path" are separate: platform classes after Java 9 are defined by modules.</p>
+<p>The difference between <code>Class.forName</code> and <code>ClassLoader.loadClass</code> is often asked about. The first initializes the class by default, that is, it runs the static blocks; the second only loads it. This is why JDBC drivers were registered with <code>Class.forName("org.postgresql.Driver")</code> in old code: the driver's static block registers itself with <code>DriverManager</code>. Since Java 9, the <code>ServiceLoader</code> mechanism does this work automatically with the <code>provides</code> declaration in the module descriptor; still, you will encounter this line in legacy codebases.</p>
+<p>Application servers, OSGi containers, and plugin systems write their own loaders. The goal is usually to isolate different versions of the same class. The critical rule here is this: if the same class name is loaded by two different loaders, the JVM treats them as two separate types. A <code>cast</code> operation blows up with <code>ClassCastException</code>; the message names the loaders of both sides as well. Such errors are more confusing than a "cannot find class" message, because the class actually exists.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p>The thread context class loader (<code>Thread.currentThread().getContextClassLoader()</code>) is a bridge used so that libraries can access the resources of the calling application. Frameworks look for configuration files with this loader; that is why it may be necessary to set the context class loader explicitly in thread pools.</p>
+</div>
+<p>Errors that occur during loading fall into three categories: if a class cannot be found, <code>ClassNotFoundException</code>; if a dependent class is missing, <code>NoClassDefFoundError</code>; if static initialization blows up, <code>ExceptionInInitializerError</code>. The first two are usually packaging or class path problems; the third is a code bug. Knowing this distinction lets you look at the right file in the first minute after deployment.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Plugin loading</p>
+<p>In an accounting program, a separate report plugin runs for each customer. The plugins implement the same interface but use common libraries in different versions. The team creates a separate <code>URLClassLoader</code> for each plugin and sets its parent loader to the platform loader. In this way plugins do not see each other's classes, while the common interface remains a single copy in the application loader. The result: a library update in one plugin does not break the others.</p>
+</div>
+</section>
+<section id="konu-9">
+<h2>9. Reading Bytecode: javap</h2>
+<p>A Java developer usually does not need to read bytecode; but when it comes to performance, <code>final</code> behavior, lambda translation, or an unexpected <code>NullPointerException</code>, reading it is invaluable. <code>javap</code> is the tool that ships with the JDK and parses the structure of a class file. A default invocation shows only signatures; <code>-c</code> prints bytecode instructions, <code>-p</code> private members, and <code>-v</code> every detail including the constant pool and version information.</p>
+<p>The JVM is a stack machine: instructions push values onto the operand stack and pop them from there. That is why the <code>a + b</code> operation is split into three instructions: two loads and one addition. Let's compile and inspect the small class below.</p>
+<div class="kod-blok" id="b01_topla_java">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">Topla.java</span>
+<span class="ide-dil">Java</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5</div>
+<pre><code><span class="kontrol">public</span> <span class="kontrol">class</span> Topla {
+    <span class="kontrol">public</span> <span class="kontrol">static</span> <span class="kw">int</span> <span class="fn">topla</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+        <span class="kontrol">return</span> a + b;
+    }
+}</code></pre>
+</div>
+</div>
+<p>After <code>javac Topla.java</code>, the output of <code>javap -c Topla</code> contains two blocks. The first block is the default constructor the compiler adds automatically: <code>aload_0</code> is loaded with <code>this</code>, and <code>Object.&lt;init&gt;</code> is called with <code>invokespecial</code>. The second block is the actual method.</p>
+<div class="kod-blok" id="b01_javap_cikti_txt">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">javap_cikti.txt</span>
+<span class="ide-dil">Metin</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14</div>
+<pre><code>public class Topla {
+  public Topla();
+    Code:
+       0: aload_0
+       1: invokespecial #1   // Method java/lang/Object."&lt;init&gt;":()V
+       4: return
+
+  public static int topla(int, int);
+    Code:
+       0: iload_0
+       1: iload_1
+       2: iadd
+       3: ireturn
+}</code></pre>
+</div>
+</div>
+<p>The numbers at the start of each line are bytecode offsets; each instruction occupies one or more bytes. <code>iload_0</code> pushes the first <code>int</code> parameter onto the stack, and <code>iload_1</code> pushes the second. <code>iadd</code> adds the two values and pushes the result back. <code>ireturn</code> returns the result to the caller. It is noteworthy that parameter names do not appear in the method signature: in bytecode, names are present only as debugging information, when compiled with <code>-g</code>.</p>
+<p>A method call on an object is made with <code>invokevirtual</code>, a static method call with <code>invokestatic</code>, an interface method with <code>invokeinterface</code>, and a private method and constructor with <code>invokespecial</code>. Since Java 7 there is also <code>invokedynamic</code> for dynamic language support; lambda expressions and method references are compiled to this instruction. Here you see that a lambda does not generate a new class on every call, but establishes a one-time linkage via <code>invokedynamic</code> and <code>LambdaMetafactory</code>.</p>
+<p>The output of <code>javap -v</code> begins with version information. A class compiled with Java 21 carries <code>major version: 65</code>; 61 for Java 17 and 55 for Java 11. When you try to run a library on an older JVM, the <code>UnsupportedClassVersionError</code> message you see states exactly this number and the range the JVM supports. Reading the number eliminates the guesswork of "which JDK was it compiled with".</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Calling the <code>javap</code> command with the file name instead of the class name is a common mistake. One writes <code>javap Topla</code>, not <code>javap Topla.class</code>; if the class is in a package, the fully qualified name <code>com.ornek.Topla</code> is used and the class path must be correct. Otherwise the tool compiles <code>class not found</code> and the existence of the file misleads you.</p>
+</div>
+<p>The constant pool (<em>constant pool</em>) is one of the most interesting parts of a class file. Method names, type descriptors, string constants, and numbers are stored here in deduplicated form; bytecode refers to them by index. In the output of <code>javap -v</code>, lines such as <code>#1 = Methodref</code>, <code>#7 = String</code> are entries of this pool. Even if you write the same string a hundred times, it is stored once in the file; this reduces the class file size.</p>
+<p>The effect of making a method <code>static</code> can also be seen at the bytecode level: in a static method, <code>this</code> is not loaded with <code>aload_0</code>, so no object reference is carried. If <code>final</code> is a field and a compile-time constant, it is loaded directly with <code>ldc</code> and embedded in the class file. That is why, if you change a constant and recompile only the library, the application using the old <code>.class</code> file continues to see the old value. Embedding constants at compile time is a silent source of version incompatibility.</p>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> When to use javap?</p>
+<ul>
+<li>When you are not sure whether a method is really <code>static</code>, or which class it belongs to.</li>
+<li>When you wonder how a lambda or method reference is bound.</li>
+<li>To verify the version in the <code>UnsupportedClassVersionError</code> message.</li>
+<li>To see which JDK API a library calls without having its source.</li>
+</ul>
+</div>
+</section>
+<section id="konu-10">
+<h2>10. JDK 21 Installation, PATH, and Toolchain</h2>
+<p>To develop with Java, a JRE is not enough; a JDK is required, containing the compiler (<code>javac</code>), the packager (<code>jar</code>), the documentation generator (<code>javadoc</code>), and diagnostic tools. This book is based on Java 21 LTS. There are three installation paths: the distributor's installer package (Temurin, Oracle, Microsoft, Amazon Corretto), manually extracting an archive file, and using a version manager (<code>sdkman</code>, <code>asdf</code>, <code>jenv</code>). In team work, a version manager is preferred; keeping multiple JDKs side by side on the same machine and selecting one per project becomes easier.</p>
+<p>On Windows, after installation the <code>JAVA_HOME</code> variable must point to the JDK directory: something like <code>C:\Program Files\Eclipse Adoptium\jdk-21.0.5.11-hotspot</code>. <code>%JAVA_HOME%\bin</code> is added to the <code>PATH</code> variable. On Linux and macOS, <code>JAVA_HOME</code> is usually <code>/usr/lib/jvm/temurin-21-jdk-amd64</code>; the shell profile contains the lines <code>export JAVA_HOME=...</code> and <code>export PATH="$JAVA_HOME/bin:$PATH"</code>. Setting <code>JAVA_HOME</code> incorrectly causes Maven and Gradle to find a different JDK and the IDE to compile with another version.</p>
+<div class="kod-blok" id="jdk_kurulum_kontrolu">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">kurulum kontrolü</span>
+<span class="ide-dil">Terminal</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</div>
+<pre><code>java -version
+javac -version
+echo %JAVA_HOME%
+where javac
+
+<span class="com"># Linux / macOS</span>
+java -version
+javac -version
+echo $JAVA_HOME
+which javac</code></pre>
+</div>
+</div>
+<p>The expected output is a line similar to <code>openjdk version "21.0.5" 2024-10-15 LTS</code>; the <code>javac</code> version must also be the same. If the two commands show different versions, the order of <code>PATH</code> is mixed up. <code>where javac</code> (Windows) or <code>which javac</code> shows which file is being run. After installation, the terminal must be reopened; an open shell continues to hold the old <code>PATH</code> value.</p>
+<p>The first compilation and run consist of two commands: <code>javac Merhaba.java</code> converts the source file into bytecode, and <code>java Merhaba</code> runs the class. Writing <code>java Merhaba.java</code> has compiled and run in a single step since Java 11; it is practical for small experiments. The class file is created in the same directory as the source file; if packages are used, the directory structure must match the package name. With <code>javac -d hedef</code>, class output is directed to a separate directory; keeping compilation output apart from source prevents noise in version control.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table 1.2 Basic JDK tools</caption>
+<thead><tr><th>Tool</th><th>Function</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code>javac</code></td><td>Source compilation</td><td><code>javac -d out src/*.java</code></td></tr>
+<tr><td><code>java</code></td><td>Class execution</td><td><code>java -cp out tr.com.ornek.Main</code></td></tr>
+<tr><td><code>jar</code></td><td>Archiving</td><td><code>jar --create --file app.jar -C out .</code></td></tr>
+<tr><td><code>javadoc</code></td><td>Documentation generation</td><td><code>javadoc -d docs src/*.java</code></td></tr>
+<tr><td><code>jshell</code></td><td>Interactive experimentation</td><td><code>jshell</code></td></tr>
+<tr><td><code>jcmd</code></td><td>Live JVM diagnostics</td><td><code>jcmd &lt;pid&gt; VM.version</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Editor choice is personal, but IntelliJ IDEA and Eclipse are the most common environments for Java; VS Code offers a lightweight alternative with an extension. The IDE's project SDK must be the same as <code>JAVA_HOME</code>; otherwise code that runs in the IDE will not compile in the terminal. In Maven projects, the "Java version" line in the output of <code>mvn -v</code> verifies the JDK used for compilation. For Gradle, <code>gradle -v</code> gives similar information. The version used by the build tool should be pinned with <code>maven.compiler.release</code> or <code>java.toolchain</code>.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Leaving an old JDK's <code>bin</code> directory at the top of <code>PATH</code> causes the <code>javac</code> and <code>java</code> versions to diverge; the compiled class gives <code>UnsupportedClassVersionError</code> at runtime. The second mistake is setting only <code>PATH</code> instead of <code>JAVA_HOME</code>; Maven and Gradle look for <code>JAVA_HOME</code>. The third mistake is installing the JDK under Program Files and forgetting that its path contains a space; quoting is required in commands. The fourth mistake is not reopening the terminal after installation.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Decision checklist</p>
+<ul>
+<li>Do <code>java -version</code> and <code>javac -version</code> show the same version?</li>
+<li>Does <code>JAVA_HOME</code> point to the correct directory?</li>
+<li>Do the IDE, terminal, and build tool use the same JDK?</li>
+<li>Was the compilation target pinned with <code>--release 21</code>?</li>
+<li>Have the installation steps been documented for the team?</li>
+</ul>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What exactly does Java's portability promise guarantee?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It guarantees that the same bytecode can run on different operating systems, because bytecode addresses the JVM, not the hardware. Platform-dependent details such as file paths, native libraries, and character encodings require additional attention.</p>
+</details></div></div>
+<div class="soru"><p>2. How are the tasks of the javac and java commands separated?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> javac reads the source file, performs type checking, and produces bytecode with the .class extension. The java command loads and executes this bytecode on the JVM. Compilation and execution are two separate stages.</p>
+</details></div></div>
+<div class="soru"><p>3. What is the scope relationship between the JDK, JRE, and JVM?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The JDK encompasses the JRE, and the JRE encompasses the JVM. The JVM executes bytecode, the JRE adds the runtime libraries, and the JDK also includes the compiler and development tools.</p>
+</details></div></div>
+<div class="soru"><p>4. Why must the main method be static?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The JVM has not yet created an object when it starts the program. static indicates that the method belongs to the class, so it can be called without creating an object.</p>
+</details></div></div>
+<div class="soru"><p>5. What error results when the file name and the class name do not match?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Because the compiler matches the public class to the file name, it gives a compilation error. Especially for public classes, the file name must match the class name exactly.</p>
+</details></div></div>
+<div class="soru"><p>6. Why is it recommended to set up a build tool on the first day?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> To manage dependencies, build steps, and packaging from a single definition. Calling javac by hand is instructive, but it becomes unsustainable as the project grows.</p>
+</details></div></div>
+<div class="soru"><p>7. What does the section "What Is Java, and Where Does It Stand?" cover?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> When Java was released in 1995, it carried two promises at once: an object-oriented language and an execution environment that runs independently of the platform.</p>
+</details></div></div>
+<div class="soru"><p>8. Why is the "Compilation and Execution Model" important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Compilation in Java has two stages. In the first stage, javac reads the source file with the .java extension, performs type checking, and produces bytecode with the .class extension. In the second stage, the JVM loads the bytecode.</p>
+</details></div></div>
+<div class="soru"><p>9. In which situations are the JDK, JRE, and JVM used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The three abbreviations are often confused. The JVM is the virtual machine that executes bytecode; memory management, class loading, and security checking are its responsibility. The JRE, together with the JVM, is the runtime.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be kept in mind regarding the "First Program"?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Running the first program is not enough; you need to know what each part of it does.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="../icindekiler.html"><span>← Back</span><strong>Contents</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Next chapter →</span><strong>Chapter 2</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Java</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. What Is Java and Where Does It Stand?</a></li><li><a href="bolum_01.html#konu-2">2. Compilation and Execution Model</a></li><li><a href="bolum_01.html#konu-3">3. JDK, JRE, and JVM</a></li><li><a href="bolum_01.html#konu-4">4. First Program</a></li><li><a href="bolum_01.html#konu-5">5. Development Environment and Tools</a></li><li><a href="bolum_01.html#konu-6">6. First-Day Checklist</a></li><li><a href="bolum_01.html#konu-7">7. Introduction to the JVM Memory Model</a></li><li><a href="bolum_01.html#konu-8">8. Class Loading and the ClassLoader</a></li><li><a href="bolum_01.html#konu-9">9. Reading Bytecode: javap</a></li><li><a href="bolum_01.html#konu-10">10. JDK 21 Installation, PATH, and Toolchain</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Language Fundamentals</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Variables and Primitive Types</a></li><li><a href="bolum_02.html#konu-2">2. String and Text</a></li><li><a href="bolum_02.html#konu-3">3. Operators and Precedence</a></li><li><a href="bolum_02.html#konu-4">4. Conditionals</a></li><li><a href="bolum_02.html#konu-5">5. Loops</a></li><li><a href="bolum_02.html#konu-6">6. Scope and Type Conversion</a></li><li><a href="bolum_02.html#konu-7">7. var and Type Inference</a></li><li><a href="bolum_02.html#konu-8">8. Primitive Types, Wrappers, and Boxing</a></li><li><a href="bolum_02.html#konu-9">9. String Concatenation, Text Blocks, and Formatting</a></li><li><a href="bolum_02.html#konu-10">10. Arrays: Declaration, Copying, and Searching</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Classes and Objects</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a Class, What Is an Object?</a></li><li><a href="#" data-kilit="1">2. Object Lifecycle</a></li><li><a href="#" data-kilit="1">3. Encapsulation</a></li><li><a href="#" data-kilit="1">4. Access Modifiers</a></li><li><a href="#" data-kilit="1">5. Inheritance</a></li><li><a href="#" data-kilit="1">6. Composition or Inheritance?</a></li><li><a href="#" data-kilit="1">7. A Small Design: Loan Record</a></li><li><a href="#" data-kilit="1">8. The equals and hashCode Contract</a></li><li><a href="#" data-kilit="1">9. The Object Class Contract: toString, clone, and getClass</a></li><li><a href="#" data-kilit="1">10. Static Members, Initialization Order, and Immutability</a></li><li><a href="#" data-kilit="1">11. Constructors, this, and Overloading</a></li><li><a href="#" data-kilit="1">12. Inner Classes, final, and the Mechanics of Polymorphism</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Interfaces and Collections</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Abstraction and Contract</a></li><li><a href="#" data-kilit="1">2. Interfaces</a></li><li><a href="#" data-kilit="1">3. Abstract Classes</a></li><li><a href="#" data-kilit="1">4. The Collections Framework</a></li><li><a href="#" data-kilit="1">5. The Internal Structure of HashMap</a></li><li><a href="#" data-kilit="1">6. Choosing the Right Collection</a></li><li><a href="#" data-kilit="1">7. A Small Catalog</a></li><li><a href="#" data-kilit="1">8. Collection Complexities and Selection Criteria</a></li><li><a href="#" data-kilit="1">9. Sorting with Comparable and Comparator</a></li><li><a href="#" data-kilit="1">10. ConcurrentHashMap and Concurrent Collections</a></li><li><a href="#" data-kilit="1">11. The Evolution of Interfaces: default, static, and private Methods</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Exception Handling</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Types of Errors</a></li><li><a href="#" data-kilit="1">2. try-catch-finally</a></li><li><a href="#" data-kilit="1">3. Resource Management</a></li><li><a href="#" data-kilit="1">4. Custom Exception Classes</a></li><li><a href="#" data-kilit="1">5. Throwing and Wrapping</a></li><li><a href="#" data-kilit="1">6. Error Contract in Production</a></li><li><a href="#" data-kilit="1">7. try-with-resources and Suppressed Exceptions</a></li><li><a href="#" data-kilit="1">8. Exception Hierarchy and the checked–unchecked Decision</a></li><li><a href="#" data-kilit="1">9. Custom Exception Design and the Error Catalog</a></li><li><a href="#" data-kilit="1">10. File and Directory Operations: java.nio.file</a></li><li><a href="#" data-kilit="1">11. Byte and Character Streams</a></li><li><a href="#" data-kilit="1">12. Compression with ZIP and GZIP</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Generics, Lambda, and Stream</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Generics</a></li><li><a href="#" data-kilit="1">2. Type Erasure and Bounds</a></li><li><a href="#" data-kilit="1">3. Functional Interfaces</a></li><li><a href="#" data-kilit="1">4. Lambda Expressions</a></li><li><a href="#" data-kilit="1">5. Stream</a></li><li><a href="#" data-kilit="1">6. Pipeline Design</a></li><li><a href="#" data-kilit="1">7. Managing Absence with Optional</a></li><li><a href="#" data-kilit="1">8. Method References and Functional Composition</a></li><li><a href="#" data-kilit="1">9. Collectors, Grouping, and Parallel Streams</a></li><li><a href="#" data-kilit="1">10. Wildcard Types and the PECS Rule</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Testing and Debugging</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The Test Pyramid</a></li><li><a href="#" data-kilit="1">2. Unit Testing with JUnit 5</a></li><li><a href="#" data-kilit="1">3. Parameterized Tests</a></li><li><a href="#" data-kilit="1">4. Debugging</a></li><li><a href="#" data-kilit="1">5. Logging</a></li><li><a href="#" data-kilit="1">6. Testing Culture</a></li><li><a href="#" data-kilit="1">7. Fake Dependencies with Mockito</a></li><li><a href="#" data-kilit="1">8. Test Data, Temporary Files, and Stable Tests</a></li><li><a href="#" data-kilit="1">9. Coverage Measurement and Mutation Testing</a></li><li><a href="#" data-kilit="1">10. Approval Tests and Snapshot Verification</a></li><li><a href="#" data-kilit="1">11. Test Naming, Structure, and Readability</a></li><li><a href="#" data-kilit="1">12. Remote Debugging and Live Diagnostics</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Memory and Collection Selection</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. The JVM Memory Model</a></li><li><a href="#" data-kilit="1">2. Garbage Collector</a></li><li><a href="#" data-kilit="1">3. Reference Types</a></li><li><a href="#" data-kilit="1">4. Collection Complexities</a></li><li><a href="#" data-kilit="1">5. Memory Leaks</a></li><li><a href="#" data-kilit="1">6. Measurement and Profiling</a></li><li><a href="#" data-kilit="1">7. Garbage Collector Families: G1, ZGC, and Shenandoah</a></li><li><a href="#" data-kilit="1">8. Heap Dump and Memory Leak Analysis</a></li><li><a href="#" data-kilit="1">9. Measurement with JFR and GC Logs</a></li><li><a href="#" data-kilit="1">10. Object Layout, Alignment, and Size Measurement</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Maven, Gradle, and Project Structure</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Standard Directory Structure</a></li><li><a href="#" data-kilit="1">2. Maven</a></li><li><a href="#" data-kilit="1">3. Gradle</a></li><li><a href="#" data-kilit="1">4. Dependency Scopes</a></li><li><a href="#" data-kilit="1">5. Version Conflicts</a></li><li><a href="#" data-kilit="1">6. Profiles</a></li><li><a href="#" data-kilit="1">7. Packages, import, and the Java Platform Module System</a></li><li><a href="#" data-kilit="1">8. JAR Production, Manifest, and Executable Packages</a></li><li><a href="#" data-kilit="1">9. Artifact Publishing and the Consumer Contract</a></li><li><a href="#" data-kilit="1">10. Maven Lifecycle, Plugins, and Enforcer</a></li><li><a href="#" data-kilit="1">11. Gradle Kotlin DSL and Version Catalog</a></li><li><a href="#" data-kilit="1">12. Resolving Dependency Conflicts</a></li><li><a href="#" data-kilit="1">13. License and Legal Compliance Auditing</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Layered Architecture and Spring Boot</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Layers and Responsibility</a></li><li><a href="#" data-kilit="1">2. Dependency Direction</a></li><li><a href="#" data-kilit="1">3. Introduction to Spring Boot</a></li><li><a href="#" data-kilit="1">4. Controller and Service</a></li><li><a href="#" data-kilit="1">5. Service Layer</a></li><li><a href="#" data-kilit="1">6. Data Access and ORM</a></li><li><a href="#" data-kilit="1">7. An End-to-End Request</a></li><li><a href="#" data-kilit="1">8. Configuration: application.yml and @ConfigurationProperties</a></li><li><a href="#" data-kilit="1">9. Spring Boot Test Slices and Testcontainers</a></li><li><a href="#" data-kilit="1">10. Actuator, Health Endpoints, and Production Settings</a></li><li><a href="#" data-kilit="1">11. @Transactional Boundaries and Pitfalls</a></li><li><a href="#" data-kilit="1">12. Projections, N+1, and Query Efficiency</a></li><li><a href="#" data-kilit="1">13. Local Development Loop and Hot Reload</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Concurrency</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Threads</a></li><li><a href="#" data-kilit="1">2. Race Condition</a></li><li><a href="#" data-kilit="1">3. Synchronization</a></li><li><a href="#" data-kilit="1">4. Locks</a></li><li><a href="#" data-kilit="1">5. Executor Pools</a></li><li><a href="#" data-kilit="1">6. CompletableFuture</a></li><li><a href="#" data-kilit="1">7. Virtual Threads</a></li><li><a href="#" data-kilit="1">8. Atomic Types and Synchronizers</a></li><li><a href="#" data-kilit="1">9. ThreadLocal, Scope, and Structured Concurrency</a></li><li><a href="#" data-kilit="1">10. Producer-Consumer Pattern and Concurrent Collections</a></li><li><a href="#" data-kilit="1">11. Lock Analysis with Thread Dump</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Build, Test, and Packaging Pipeline</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Continuous Integration</a></li><li><a href="#" data-kilit="1">2. Test Coverage</a></li><li><a href="#" data-kilit="1">3. Static Analysis</a></li><li><a href="#" data-kilit="1">4. Packaging and Versioning</a></li><li><a href="#" data-kilit="1">5. Secrets and Environment</a></li><li><a href="#" data-kilit="1">6. Diagnosing the Pipeline</a></li><li><a href="#" data-kilit="1">7. Build Pipeline with GitHub Actions</a></li><li><a href="#" data-kilit="1">8. Container Image: Jib, Layers, and Small Base Images</a></li><li><a href="#" data-kilit="1">9. SBOM, Signing, and Supply Chain Security</a></li><li><a href="#" data-kilit="1">10. Reproducible Builds and Caching</a></li><li><a href="#" data-kilit="1">11. Release Notes and Changelog Automation</a></li><li><a href="#" data-kilit="1">12. Environment Configuration and Configuration Drift</a></li><li><a href="#" data-kilit="1">13. Artifact Retention and Release Archive</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Design Principles and Patterns</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Single Responsibility and Open–Closed</a></li><li><a href="#" data-kilit="1">2. Interface Segregation and Inversion</a></li><li><a href="#" data-kilit="1">3. Immutable Data with record</a></li><li><a href="#" data-kilit="1">4. Strategy and Factory</a></li><li><a href="#" data-kilit="1">5. Decorator and Wrapping</a></li><li><a href="#" data-kilit="1">6. Using Patterns in Moderation</a></li><li><a href="#" data-kilit="1">7. Building Complex Objects with Builder</a></li><li><a href="#" data-kilit="1">8. Observer, Template Method, and Adapter</a></li><li><a href="#" data-kilit="1">9. Wiring Dependency Injection by Hand</a></li><li><a href="#" data-kilit="1">10. Null Object and Special Case Object</a></li><li><a href="#" data-kilit="1">11. Feature Flags and Gradual Rollout</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Error Handling and Resilience</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Layer-Based Error Handling</a></li><li><a href="#" data-kilit="1">2. Transient and Permanent Errors</a></li><li><a href="#" data-kilit="1">3. Retry</a></li><li><a href="#" data-kilit="1">4. Circuit Breaker</a></li><li><a href="#" data-kilit="1">5. Timeout and Fallback</a></li><li><a href="#" data-kilit="1">6. Resource Resilience</a></li><li><a href="#" data-kilit="1">7. Idempotency Keys</a></li><li><a href="#" data-kilit="1">8. Bulkhead and Resource Isolation</a></li><li><a href="#" data-kilit="1">9. Chaos Engineering and Drills</a></li><li><a href="#" data-kilit="1">10. Resilience with Fallback Response and Caching</a></li><li><a href="#" data-kilit="1">11. Timeout Budget and Deadline Propagation</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Web Services and Validation</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Resource-Oriented Design</a></li><li><a href="#" data-kilit="1">2. Status Codes</a></li><li><a href="#" data-kilit="1">3. Request Validation</a></li><li><a href="#" data-kilit="1">4. Transaction Boundaries</a></li><li><a href="#" data-kilit="1">5. Concurrency Control</a></li><li><a href="#" data-kilit="1">6. Versioning and Paging</a></li><li><a href="#" data-kilit="1">7. OpenAPI Contract and Client Generation</a></li><li><a href="#" data-kilit="1">8. Standard Error Body with Problem Details</a></li><li><a href="#" data-kilit="1">9. REST and gRPC: When to Use Which</a></li><li><a href="#" data-kilit="1">10. HTTP Caching: ETag and Conditional Requests</a></li><li><a href="#" data-kilit="1">11. File Upload and Multipart Requests</a></li><li><a href="#" data-kilit="1">12. Content Negotiation and API Versioning</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Security</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Identity and Authority</a></li><li><a href="#" data-kilit="1">2. Password and Session</a></li><li><a href="#" data-kilit="1">3. Authorization</a></li><li><a href="#" data-kilit="1">4. Input Security</a></li><li><a href="#" data-kilit="1">5. Secrets and Logs</a></li><li><a href="#" data-kilit="1">6. Continuous Security</a></li><li><a href="#" data-kilit="1">7. Token-Based Identity with OAuth 2.1 and JWT</a></li><li><a href="#" data-kilit="1">8. CSRF, CORS, and Security Headers</a></li><li><a href="#" data-kilit="1">9. Dependency Security and CVE Management</a></li><li><a href="#" data-kilit="1">10. Secret Management, mTLS, and Key Rotation</a></li><li><a href="#" data-kilit="1">11. Security Logs and Audit Trail</a></li><li><a href="#" data-kilit="1">12. Third-Party and Vendor Risk</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Deployment and Monitoring</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Artifact and Environment</a></li><li><a href="#" data-kilit="1">2. JVM Settings</a></li><li><a href="#" data-kilit="1">3. Health Check and Release</a></li><li><a href="#" data-kilit="1">4. Observability</a></li><li><a href="#" data-kilit="1">5. Rollback</a></li><li><a href="#" data-kilit="1">6. Order During an Incident</a></li><li><a href="#" data-kilit="1">7. Distributed Tracing with OpenTelemetry</a></li><li><a href="#" data-kilit="1">8. Prometheus Metrics and Alerting Rules</a></li><li><a href="#" data-kilit="1">9. Blue-Green and Canary Release</a></li><li><a href="#" data-kilit="1">10. Kubernetes Probes, Resource Limits, and JVM Compliance</a></li><li><a href="#" data-kilit="1">11. Capacity Plan and Autoscaling</a></li><li><a href="#" data-kilit="1">12. Incident Response and Runbook Discipline</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Teamwork and Code Quality</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Delivery Cycle</a></li><li><a href="#" data-kilit="1">2. Code Review</a></li><li><a href="#" data-kilit="1">3. Naming and Formatting</a></li><li><a href="#" data-kilit="1">4. Technical Debt</a></li><li><a href="#" data-kilit="1">5. Documentation</a></li><li><a href="#" data-kilit="1">6. Knowledge Sharing</a></li><li><a href="#" data-kilit="1">7. Version Control and Branching Strategy</a></li><li><a href="#" data-kilit="1">8. Incident Review and Learning</a></li><li><a href="#" data-kilit="1">9. Code Ownership and Asynchronous Communication</a></li><li><a href="#" data-kilit="1">10. Javadoc: Generating API Documentation from Code</a></li><li><a href="#" data-kilit="1">11. Code Metrics and Measuring Technical Debt</a></li><li><a href="#" data-kilit="1">12. New Developer Onboarding and the First Week</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Project: Library System</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Scope and Acceptance Criteria</a></li><li><a href="#" data-kilit="1">2. Package Structure</a></li><li><a href="#" data-kilit="1">3. Layer Contracts</a></li><li><a href="#" data-kilit="1">4. Test Plan</a></li><li><a href="#" data-kilit="1">5. Delivery</a></li><li><a href="#" data-kilit="1">6. Risks and Mitigations</a></li><li><a href="#" data-kilit="1">7. Database Schema and Migration with Flyway</a></li><li><a href="#" data-kilit="1">8. Authorization: Role, Resource, and Rule</a></li><li><a href="#" data-kilit="1">9. Post-Delivery Maintenance and Service Level</a></li><li><a href="#" data-kilit="1">10. Acceptance Tests and Go-Live</a></li><li><a href="#" data-kilit="1">11. Data Migration and Seamless Cutover</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sustainable Java</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is Sustainability?</a></li><li><a href="#" data-kilit="1">2. Version Migrations</a></li><li><a href="#" data-kilit="1">3. Dependency Maintenance</a></li><li><a href="#" data-kilit="1">4. End-to-End Example</a></li><li><a href="#" data-kilit="1">5. Controlling Complexity</a></li><li><a href="#" data-kilit="1">6. Continuous Learning</a></li><li><a href="#" data-kilit="1">7. From Java 21 to Java 25: Version Policy and Innovations</a></li><li><a href="#" data-kilit="1">8. Records, Sealed Types, and Pattern Matching</a></li><li><a href="#" data-kilit="1">9. Incremental Modernization and Measurement</a></li><li><a href="#" data-kilit="1">10. The Java Ecosystem and Learning Path</a></li><li><a href="#" data-kilit="1">11. Performance Culture and Measurement-Based Decisions</a></li><li><a href="#" data-kilit="1">12. Sustainability Indicators and Annual Assessment</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Software Development with Java</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

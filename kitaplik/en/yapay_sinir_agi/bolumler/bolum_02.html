@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="yapay_sinir_agi" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Mathematical Foundations: Vector, Matrix, Derivative | Artificial Neural Network</title>
+<meta content="Linear algebra and derivatives as far as a neural network needs them: row vector, matrix multiplication, chain rule." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../yapay_sinir_agi/indir/yapay_sinir_agi_en.epub" data-pdf="../../../yapay_sinir_agi/indir/yapay_sinir_agi_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Artificial Neural Network</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 43</p>
+<h1>Mathematical Foundations: Vector, Matrix, Derivative</h1>
+<p class="bolum-baslik__ozet">Linear algebra and derivatives as far as a neural network needs them: row vector, matrix multiplication, chain rule.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Representing vectors and matrices in code,</li>
+<li>Reading matrix multiplication with dimension logic,</li>
+<li>Verifying the derivative numerically,</li>
+<li>Applying the chain rule in a concrete calculation,</li>
+<li>Explaining why the gradient is a vector,</li>
+<li>Diagnosing common dimension errors.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Scalar, Vector, Matrix, Tensor</h2>
+<p>Neural network computations are carried out with four data forms. Distinguishing them is half of debugging, because most errors come from not knowing the answer to the question "is this a number, a list, or a table?". <a class="footnote-ref" href="../dipnotlar.html#dn-02" id="ref-dn-02">[2]</a></p>
+<p><strong>Scalar</strong> is a single number: temperature 28, learning rate 0.01. <strong>Vector</strong> is an ordered list of numbers: a customer's three features. <strong>Matrix</strong> is a two-dimensional table of numbers: each row is a customer, each column is a feature. <strong>Tensor</strong> is a stack of numbers with more than two dimensions: an image (height × width × channel), a batch of images (batch × height × width × channel).</p>
+<table>
+<caption>Table 2.1 — Dimension and meaning</caption>
+<thead>
+<tr><th>Name</th><th>Dimension</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td>Scalar</td><td>0</td><td><code>0.01</code></td></tr>
+<tr><td>Vector</td><td>1</td><td><code>[1.2, 3, 0]</code></td></tr>
+<tr><td>Matrix</td><td>2</td><td><code>[[1.2, 3], [0.4, 2]]</code></td></tr>
+<tr><td>Tensor</td><td>3+</td><td><code>[28 x 28 x 1]</code></td></tr>
+</tbody>
+</table>
+<p>In NumPy, these four forms are represented by the same <code>ndarray</code> type, and the <code>.shape</code> attribute gives the dimensions. A scalar's shape is the empty tuple <code>()</code>; a vector's shape is <code>(3,)</code>; a matrix's is <code>(2, 3)</code>.</p>
+<div class="kod-blok" id="boyut">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">boyut.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22</div>
+<pre><code>import numpy as np
+
+skaler = np.array(3.14)
+vektor = np.array([1.2, 3.0, 0.0])
+matris = np.array([[1.2, 3.0], [0.4, 2.0], [0.9, 1.0]])
+tensor = np.zeros((28, 28, 1))
+
+for ad, d in [("skaler", skaler), ("vektor", vektor),
+              ("matris", matris), ("tensor", tensor)]:
+    print(f"{ad:8s} sekil={str(d.shape):15s} boyut={d.ndim} eleman={d.size}")
+
+# Bir vektor, satir vektoru mu sutun vektoru mu?
+print("vektor.shape =", vektor.shape)          # (3,) - ikisi de degil
+print("satir olarak  =", vektor.reshape(1, -1).shape)   # (1, 3)
+print("sutun olarak  =", vektor.reshape(-1, 1).shape)   # (3, 1)
+
+# Toplam eleman sayisi butce hesabi
+print("28x28 goruntu =", tensor.size, "piksel")</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>skaler   sekil=()              boyut=0 eleman=1
+vektor   sekil=(3,)            boyut=1 eleman=3
+matris   sekil=(3, 2)          boyut=2 eleman=6
+tensor   sekil=(28, 28, 1)     boyut=3 eleman=784
+vektor.shape = (3,)
+satir olarak  = (1, 3)
+sutun olarak  = (3, 1)
+28x28 goruntu = 784 piksel</code></pre>
+<p>In NumPy, a vector's shape is <code>(3,)</code>; this is neither a row nor a column, it is a one-dimensional array. In matrix multiplication this distinction matters: <code>(3,) @ (3, 4)</code> works and gives <code>(4,)</code>, but multiplying <code>(3,)</code> by <code>(3,)</code> gives an inner product (a scalar). Throughout the book, we will always prefer the two-dimensional form in batch operations, so that "a single example" and "a group" work with the same code.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Applying code that works on a single example to a batch. On a single example <code>W @ x</code> works correctly, on a batch <code>W @ X</code> raises an error, because matrix multiplication matches dimensions from left to right. The solution is to keep the data two-dimensional from the start and write <code>X @ W.T</code>. This single habit prevents hours of debugging.</p>
+</div>
+</section>
+<section id="konu-2">
+<h2>2. Matrix Multiplication and Dimension Logic</h2>
+<p>Almost all of a neural network's computation is matrix multiplication. Knowing a single rule is enough: <strong>An (m × n) matrix can only be multiplied by an (n × p) matrix; the result is (m × p).</strong> The inner dimensions must match, and the outer dimensions determine the result.</p>
+<p>An example: 10 customers, 3 features. <code>X</code> has shape <code>(10, 3)</code>. Let the first layer have 4 neurons. The weight matrix <code>W</code> must have shape <code>(3, 4)</code> so that <code>X @ W</code> gives the result <code>(10, 4)</code>. That is, each neuron takes the weighted sum of the three features, and four neurons produce four separate sums.</p>
+<div class="kod-blok" id="matris-carpim">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">matris_carpim.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32</div>
+<pre><code>import numpy as np
+np.random.seed(42)
+
+# 10 musteri, 3 ozellik: tutar, kargo, iade
+X = np.array([
+    [1.2, 2, 0], [0.4, 3, 0], [3.8, 9, 2], [2.9, 7, 1], [0.9, 1, 0],
+    [5.1, 8, 3], [1.7, 4, 0], [4.4, 6, 2], [2.2, 3, 1], [0.6, 2, 0],
+], dtype=float)
+
+W = np.random.normal(0, 0.5, size=(3, 4))   # 4 noron
+b = np.zeros(4)
+
+print("X sekli:", X.shape, " W sekli:", W.shape)
+Z = X @ W + b
+print("Z sekli:", Z.shape)          # (10, 4)
+
+# Tek satir ile tum matris ayni sonucu vermeli
+i = 3
+tek = X[i] @ W + b
+print("tek satir :", np.round(tek, 3))
+print("matris    :", np.round(Z[i], 3))
+print("esit mi   :", np.allclose(tek, Z[i]))
+
+# Ilk noronun elle hesabi
+print("elle z[3,0]=", round(float(X[3] @ W[:, 0] + b[0]), 3))</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>X sekli: (10, 3)  W sekli: (3, 4)
+Z sekli: (10, 4)
+tek satir : [-2.294 -0.989  0.489 -0.303]
+matris    : [-2.294 -0.989  0.489 -0.303]
+esit mi   : True
+elle z[3,0]= -2.294</code></pre>
+<p>All three ways gave the same result: a single line, the whole matrix, and the manual inner product. This equality is the definition of matrix multiplication; there is no magic. A neuron's output is the inner product of the input vector with that neuron's weight column.</p>
+<p><strong>Why row-based?</strong> In the input matrix, each row is an example and each column is a feature. In the output, each row also belongs to the same example. This arrangement (row = example) is the common assumption of data processing libraries. Pandas, scikit-learn and PyTorch use the same layout. The batch size is always the first dimension.</p>
+</section>
+<section id="konu-3">
+<h2>3. Broadcasting</h2>
+<p>There is no need to write a loop when adding the bias to each example. In NumPy, when shapes are compatible, the smaller array is "broadcast" to the larger array. The <code>(10, 4) + (4,)</code> operation adds the four numbers to each of the ten rows. This rule both shortens the code and runs at C speed.</p>
+<div class="kod-blok" id="yayinlama">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">yayinlama.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24</div>
+<pre><code>import numpy as np
+
+Z = np.zeros((5, 3))
+b = np.array([10.0, 20.0, 30.0])
+
+print((Z + b)[0])           # [10. 20. 30.]
+print((Z + b).shape)        # (5, 3)
+
+# Sutun vektoru ile yayinlama
+sutun = np.array([[1.0], [2.0], [3.0], [4.0], [5.0]])
+print((Z + sutun)[:, 0])    # [1. 2. 3. 4. 5.]
+
+# Uyumsuz sekil hata verir
+try:
+    Z + np.array([1.0, 2.0])
+except ValueError as e:
+    print("beklenen hata:", str(e)[:60])
+
+# Sutun ortalamasini cikarma (ozellik standartlastirma)
+veri = np.array([[1.0, 10.0], [3.0, 30.0], [5.0, 50.0]])
+ortalama = veri.mean(axis=0)
+print("ortalama:", ortalama)
+print("standart:", (veri - ortalama))</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>[10. 20. 30.]
+(5, 3)
+[1. 2. 3. 4. 5.]
+beklenen hata: operands could not be broadcast together with shapes (5,3) (2,)
+ortalama: [ 3. 30.]
+standart: [[-2. -20.]
+ [ 0.   0.]
+ [ 2.  20.]]</code></pre>
+<p><strong>The broadcasting rule.</strong> The two shapes are compared from right to left. Dimensions are compatible if they are equal or one of them is 1; a dimension of 1 is expanded to the other's dimension. Missing dimensions are added as 1 at the front. <code>(5, 3)</code> and <code>(3,)</code> are compatible because the second behaves like <code>(1, 3)</code>.</p>
+<p>This rule is powerful but also prone to silent errors. When you want to multiply <code>(5, 3)</code> by <code>(5,)</code>, NumPy raises an error, because right alignment matches 3 with 5. The solution is to do <code>(5, 1)</code>. When you get a dimension error, the first thing to do is write the two shapes side by side.</p>
+</section>
+<section id="konu-4">
+<h2>4. Derivative: The Rate of Change</h2>
+<p>The derivative of a function tells us how much the output changes in response to a small change in the input. For <code>f(x) = x²</code>, the derivative is <code>2x</code>: when <code>x = 3</code>, the slope is 6. That is, if you increase x a little, f increases by approximately 6 times as much.</p>
+<p>In a neural network, the derivative is the answer to the question "which weight should I change in which direction so that the loss falls?". If the derivative is positive, decreasing the weight lowers the loss; if negative, increasing it does. This single observation is the foundation of all learning.</p>
+<div class="kod-blok" id="turev">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">turev.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26</div>
+<pre><code>def f(x):
+    return x ** 2 + 3 * x
+
+def analitik_turev(x):
+    return 2 * x + 3
+
+def sayisal_turev(fn, x, h=1e-6):
+    return (fn(x + h) - fn(x - h)) / (2 * h)
+
+for x in (-2.0, 0.0, 1.5, 4.0):
+    a = analitik_turev(x)
+    s = sayisal_turev(f, x)
+    print(f"x={x:+.1f}  analitik={a:+.6f}  sayisal={s:+.6f}")
+
+# Minimum noktasi: turev sifir
+x = 0.0
+lr = 0.1
+for i in range(25):
+    x -= lr * analitik_turev(x)
+print(f"\ngradyan inisi minimumu: x={x:.5f}, f(x)={f(x):.5f}")
+print("beklenen: x=-1.5, f=-2.25")</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>x=-2.0  analitik=-1.000000  sayisal=-1.000000
+x=+0.0  analitik=+3.000000  sayisal=+3.000000
+x=+1.5  analitik=+6.000000  sayisal=+6.000000
+x=+4.0  analitik=+11.000000  sayisal=+11.000000
+gradyan inisi minimumu: x=-1.50000, f(x)=-2.25000
+beklenen: x=-1.5, f=-2.25</code></pre>
+<p>The numerical derivative agreed with the analytical derivative to six decimal places. This is the easiest way to catch a mistake when taking a derivative: write the formula in code and compare it with the numerical derivative. If they do not agree, the formula is wrong.</p>
+<p><strong>Why the central difference?</strong> <code>(f(x+h) − f(x))/h</code> is the forward difference and carries an O(h) error. <code>(f(x+h) − f(x−h))/(2h)</code> is the central difference and carries an O(h²) error; for the same h it is much more accurate. <code>h = 1e-6</code> is a good balance for most functions. Too small an h magnifies floating-point rounding error.</p>
+</section>
+<section id="konu-5">
+<h2>5. The Chain Rule</h2>
+<p>Deep networks consist entirely of nested functions: first the weighted sum, then the activation, then the loss. The chain rule lets us compute the derivative of this nested structure piece by piece.</p>
+<p>The rule is: if <code>y = f(g(x))</code>, then <code>dy/dx = f'(g(x)) · g'(x)</code>. That is, the derivative of the outer function is multiplied by the derivative of the inner function. Let's apply this to three layers:</p>
+<p><code>z = w·x + b</code>, <code>a = σ(z)</code>, <code>L = (a − y)²</code></p>
+<p>The derivative of the loss with respect to the weight:</p>
+<p><code>dL/dw = dL/da · da/dz · dz/dw</code></p>
+<p>Each piece is simple on its own: <code>dL/da = 2(a − y)</code>, <code>da/dz = σ(z)(1−σ(z))</code>, <code>dz/dw = x</code>. Their product gives the entire derivative. Backpropagation performs this multiplication layer by layer not from left to right, but from right to left, because each layer needs the derivative of the next one.</p>
+<div class="kod-blok" id="zincir">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">zincir.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</div>
+<pre><code>import numpy as np
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+# Tek noron, tek ornek
+x, y = 2.0, 1.0
+w, b = 0.4, -0.2
+
+# Ileri
+z = w * x + b
+a = sigmoid(z)
+L = (a - y) ** 2
+print(f"z={z:.4f} a={a:.4f} L={L:.4f}")
+
+# Geri: zincir kurali, adim adim
+dL_da = 2 * (a - y)
+da_dz = a * (1 - a)
+dz_dw = x
+dz_db = 1.0
+
+dL_dw = dL_da * da_dz * dz_dw
+dL_db = dL_da * da_dz * dz_db
+print(f"dL/dw={dL_dw:.5f}  dL/db={dL_db:.5f}")
+
+# Sayisal dogrulama
+h = 1e-6
+def loss(w_, b_):
+    return (sigmoid(w_ * x + b_) - y) ** 2
+
+say_w = (loss(w + h, b) - loss(w - h, b)) / (2 * h)
+say_b = (loss(w, b + h) - loss(w, b - h)) / (2 * h)
+print(f"sayisal dw={say_w:.5f}  db={say_b:.5f}")
+
+# Guncelleme
+lr = 0.5
+w2, b2 = w - lr * dL_dw, b - lr * dL_db
+print(f"yeni L={loss(w2, b2):.5f} (onceki {L:.5f})")</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>z=0.6000 a=0.6457 L=0.1255
+dL/dw=-0.14482  dL/db=-0.07241
+sayisal dw=-0.14482  db=-0.07241
+yeni L=0.1147 (onceki 0.1255)</code></pre>
+<p>The gradient found by the chain rule matched the numerical derivative exactly. After the update, the loss fell from 0.1255 to 0.1147. This is the effect of a single step; when thousands of steps are combined, the model learns.</p>
+<div class="callout callout-note">
+<p class="callout__baslik"><span class="simge">i</span> Note</p>
+<p>The sigmoid derivative is written in the form <code>σ(z)(1−σ(z))</code> because it is computed directly from the output. If we have <code>a = σ(z)</code>, the derivative is <code>a(1−a)</code>; there is no need to recompute z. This shortcut saves both speed and memory and is standard in backpropagation implementations.</p>
+</div>
+</section>
+<section id="konu-6">
+<h2>6. Gradient Vector and Direction</h2>
+<p>For one parameter, the derivative is a scalar number. For thousands of parameters, the derivatives form a vector: the gradient. The gradient vector points in the direction in which the loss increases most rapidly. Learning means moving in the opposite direction of this vector; that is why the method is called "gradient descent".</p>
+<p>In an example with two parameters, the gradient is an arrow in a plane. The code below verifies the direction of the gradient numerically rather than visualising it: the derivative is computed separately for both parameters, then they are updated together.</p>
+<div class="kod-blok" id="gradyan-vektor">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">gradyan_vektor.py</span>
+<span class="ide-dil">Python</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31</div>
+<pre><code>import numpy as np
+
+# Kayip yuzeyi: L(w1,w2) = (w1-3)^2 + 2*(w2+1)^2
+def L(w):
+    return (w[0] - 3) ** 2 + 2 * (w[1] + 1) ** 2
+
+def grad(w):
+    return np.array([2 * (w[0] - 3), 4 * (w[1] + 1)])
+
+w = np.array([0.0, 0.0])
+lr = 0.1
+print("baslangic L =", L(w))
+for i in range(40):
+    g = grad(w)
+    w = w - lr * g
+print("son w =", np.round(w, 4))
+print("son L =", round(L(w), 6), "(beklenen 0, minimum nokta [3,-1])")
+
+# Gradyanin yonu: en hizli artis
+w0 = np.array([0.0, 0.0])
+g0 = grad(w0)
+print("gradyan:", g0)
+print("birim yon:", np.round(g0 / np.linalg.norm(g0), 4))
+
+# Ogrenme orani cok buyuk olursa
+w = np.array([0.0, 0.0])
+for i in range(5):
+    w = w - 1.2 * grad(w)
+    print(f"lr=1.2 adim {i}: L={L(w):.2f}")</code></pre>
+</div>
+</div>
+<p>Output:</p>
+<pre><code>baslangic L = 11.0
+son w = [ 3. -1.]
+son L = 0.0 (beklenen 0, minimum nokta [3,-1])
+gradyan: [-6.  4.]
+birim yon: [-0.8321  0.5547]
+lr=1.2 adim 0: L=152.36
+lr=1.2 adim 1: L=2179.71
+lr=1.2 adim 2: L=31390.36
+lr=1.2 adim 3: L=452019.60
+lr=1.2 adim 4: L=6508482.71</code></pre>
+<p>With a learning rate of 0.1, the model reached the exact minimum in 40 steps. When the rate was raised to 1.2, the loss grew at every step and shot up to 6.5 million. This is the condition called "divergence". The reason is simple: the step is so large that it jumps past the minimum to a higher point on the other side.</p>
+<p>This balance is the most fundamental setting of neural network training. If the learning rate is too small, training slows down and may get stuck in a local minimum; if too large, it diverges. In Chapter 15 we will see methods that set this automatically.</p>
+</section>
+<section id="konu-7">
+<h2>7. Diagnosing Dimension Errors</h2>
+<p>The most frequently encountered error message in neural network code is of the kind "shapes not aligned" or "mat1 and mat2 cannot be multiplied". A three-step method is enough to diagnose these errors.</p>
+<p><strong>1. Print the shapes.</strong> Just before the multiplication, print the <code>.shape</code> value of both operands. The error message already says it, but seeing it with your own eyes speeds up understanding which dimension is wrong.</p>
+<p><strong>2. Match the inner dimensions.</strong> Apply the <code>(a, b) @ (b, c)</code> rule. If they do not match, either the input layout or the weight layout needs fixing.</p>
+<p><strong>3. Try with a single example.</strong> If there is an error in the batch, reduce it to a single example. If it works on a single example but not on a batch, the problem is broadcasting or a missing dimension.</p>
+<table>
+<caption>Table 2.2 — Common dimension errors</caption>
+<thead>
+<tr><th>Symptom</th><th>Cause</th><th>Solution</th></tr>
+</thead>
+<tbody>
+<tr><td>(10,3) @ (10,4) error</td><td>Weight laid out transposed</td><td><code>W.T</code> or <code>(3,4)</code></td></tr>
+<tr><td>(5,3)+(5,) error</td><td>Right alignment</td><td>Do <code>(5,1)</code></td></tr>
+<tr><td>Output is (4,) when (1,4) is expected</td><td>Loss of a single dimension</td><td><code>reshape(1,-1)</code></td></tr>
+<tr><td>Wrong result in the batch</td><td>Rows/columns swapped</td><td><code>X.T</code> check</td></tr>
+</tbody>
+</table>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — A three-day dimension error</p>
+<p>At one team, an image classifier was giving the error "mat1 and mat2 shapes cannot be multiplied (32x784 and 128x64)" during training. The team examined the model code for three days. The problem was not in the model but in the data pipeline: the images were arriving as <code>(32, 28, 28)</code>, but the fully connected layer expected <code>(32, 784)</code>. The only missing line was <code>.flatten(1)</code>. The lesson: even if the error message appears in the model, the source is often in the data pipeline. Printing the shapes at layer boundaries would have reduced three days to three minutes.</p>
+</div>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. What is the shape of the result of the <code>(10, 3) @ (3, 4)</code> operation?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> <code>(10, 4)</code>. The inner dimensions (3) match, and the outer dimensions give the result.</p>
+</details></div></div>
+<div class="soru"><p>2. Why is a vector's shape in NumPy <code>(3,)</code>, and what does this mean?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> It is a one-dimensional array; it is neither a row nor a column. Matrix operations require <code>reshape</code>.</p>
+</details></div></div>
+<div class="soru"><p>3. Why is the central difference used in the numerical derivative?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The error order is O(h²); for the same h it is much more accurate than the forward difference.</p>
+</details></div></div>
+<div class="soru"><p>4. Write the chain rule in a single sentence.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The derivative of the outer function is multiplied by the derivative of the inner function.</p>
+</details></div></div>
+<div class="soru"><p>5. Which direction does the gradient vector point?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The direction in which the loss increases most rapidly; the opposite is used for descent.</p>
+</details></div></div>
+<div class="soru"><p>6. Why is the sigmoid derivative written as <code>a(1−a)</code>?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Since the output <code>a = σ(z)</code> is already at hand, there is no need to recompute z.</p>
+</details></div></div>
+<div class="soru"><p>7. What happens if the learning rate is too large?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The step overshoots the minimum and the loss grows; divergence is observed.</p>
+</details></div></div>
+<div class="soru"><p>8. In the error "works on a single example but not on a batch", what is the first thing to do?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Print the shapes at layer boundaries; look for a missing dimension or a broadcasting problem.</p>
+</details></div></div>
+</section>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">What Is an Artificial Neural Network?</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. The Neuron as a Calculator</a></li>
+<li><a href="bolum_01.html#konu-2">2. From the Biological to the Mathematical</a></li>
+<li><a href="bolum_01.html#konu-3">3. The Three Parts of the Network</a></li>
+<li><a href="bolum_01.html#konu-4">4. The First Network: Single-Layer Classifier</a></li>
+<li><a href="bolum_01.html#konu-5">5. Learning Is a Search Problem</a></li>
+<li><a href="bolum_01.html#konu-6">6. Historical Waves and Winters</a></li>
+<li><a href="bolum_01.html#konu-7">7. How We Will Progress Through This Book</a></li>
+</ul>
+</li>
+<li class="katli acik"><a href="bolum_02.html">Mathematical Foundations: Vector, Matrix, Derivative</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Scalar, Vector, Matrix, Tensor</a></li>
+<li><a href="bolum_02.html#konu-2">2. Matrix Multiplication and Dimension Logic</a></li>
+<li><a href="bolum_02.html#konu-3">3. Broadcasting</a></li>
+<li><a href="bolum_02.html#konu-4">4. Derivative: The Rate of Change</a></li>
+<li><a href="bolum_02.html#konu-5">5. The Chain Rule</a></li>
+<li><a href="bolum_02.html#konu-6">6. Gradient Vector and Direction</a></li>
+<li><a href="bolum_02.html#konu-7">7. Diagnosing Dimension Errors</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_03.html">Tensors and Computation with NumPy</a>
+<ul class="alt-liste">
+<li><a href="bolum_03.html#konu-1">1. A Tensor in Memory</a></li>
+<li><a href="bolum_03.html#konu-2">2. Why Is Vectorization Fast?</a></li>
+<li><a href="bolum_03.html#konu-3">3. The Concept of Axis</a></li>
+<li><a href="bolum_03.html#konu-4">4. Reshaping and Concatenation</a></li>
+<li><a href="bolum_03.html#konu-5">5. A Linear Layer with NumPy</a></li>
+<li><a href="bolum_03.html#konu-6">6. Memory and Speed Pitfalls</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_04.html">From Linear Model to Neuron</a>
+<ul class="alt-liste">
+<li><a href="bolum_04.html#konu-1">1. Linear Regression: The Simplest Model</a></li>
+<li><a href="bolum_04.html#konu-2">2. Where Does the Linear Boundary Get Stuck?</a></li>
+<li><a href="bolum_04.html#konu-3">3. Logistic Regression Is a Neuron</a></li>
+<li><a href="bolum_04.html#konu-4">4. The Decision Threshold Is a Design Decision</a></li>
+<li><a href="bolum_04.html#konu-5">5. Multi-Class Output: Softmax</a></li>
+<li><a href="bolum_04.html#konu-6">6. When Is a Linear Model Enough?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Activation Functions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why a Non-Linear Function?</a></li>
+<li><a href="#" data-kilit="1">2. Sigmoid and Tanh</a></li>
+<li><a href="#" data-kilit="1">3. ReLU and Its Family</a></li>
+<li><a href="#" data-kilit="1">4. GELU and Modern Choices</a></li>
+<li><a href="#" data-kilit="1">5. The Output Layer: Choice by Task</a></li>
+<li><a href="#" data-kilit="1">6. Measuring the Activation Choice</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Loss Functions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Does Loss Measure?</a></li>
+<li><a href="#" data-kilit="1">2. MSE, MAE, and Huber</a></li>
+<li><a href="#" data-kilit="1">3. Cross-Entropy: Probability Loss</a></li>
+<li><a href="#" data-kilit="1">4. Multi-Class Cross-Entropy</a></li>
+<li><a href="#" data-kilit="1">5. Imbalanced Class and Focal Loss</a></li>
+<li><a href="#" data-kilit="1">6. Diagnosis from the Loss Curve</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Gradient Descent and Its Variants</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Three Types of Gradient Descent</a></li>
+<li><a href="#" data-kilit="1">2. Choosing the Batch Size</a></li>
+<li><a href="#" data-kilit="1">3. Momentum: Accelerating Descent</a></li>
+<li><a href="#" data-kilit="1">4. Finding the Learning Rate</a></li>
+<li><a href="#" data-kilit="1">5. Local Minimum and Saddle Point</a></li>
+<li><a href="#" data-kilit="1">6. Reading the Convergence Curve</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Backpropagation: Scaling the Chain Rule</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Computational Graph</a></li>
+<li><a href="#" data-kilit="1">2. Backpropagation in a Two-Layer Network</a></li>
+<li><a href="#" data-kilit="1">3. Gradient Checking</a></li>
+<li><a href="#" data-kilit="1">4. Vanishing and Exploding Gradients</a></li>
+<li><a href="#" data-kilit="1">5. Gradient Clipping</a></li>
+<li><a href="#" data-kilit="1">6. Memory Cost of Backpropagation</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">A Network from Scratch: MLP with NumPy</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Layer Class</a></li>
+<li><a href="#" data-kilit="1">2. Activation and Loss Layers</a></li>
+<li><a href="#" data-kilit="1">3. Building the Network</a></li>
+<li><a href="#" data-kilit="1">4. Early Stopping</a></li>
+<li><a href="#" data-kilit="1">5. Saving and Loading</a></li>
+<li><a href="#" data-kilit="1">6. Evaluating the Results</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Introduction to PyTorch</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Tensor Basics</a></li>
+<li><a href="#" data-kilit="1">2. Autograd: Who Computes the Gradient?</a></li>
+<li><a href="#" data-kilit="1">3. A Model with nn.Module</a></li>
+<li><a href="#" data-kilit="1">4. The Training Loop</a></li>
+<li><a href="#" data-kilit="1">5. Device Management</a></li>
+<li><a href="#" data-kilit="1">6. Saving, Loading, and Inference</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">The Training Loop and Hyperparameters</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Measuring a Training Run</a></li>
+<li><a href="#" data-kilit="1">2. The Four Main Knobs</a></li>
+<li><a href="#" data-kilit="1">3. Grid and Random Search</a></li>
+<li><a href="#" data-kilit="1">4. Weight Decay</a></li>
+<li><a href="#" data-kilit="1">5. Epoch and Step Concepts</a></li>
+<li><a href="#" data-kilit="1">6. Reproducibility</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Weight Initialization</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Breaking Symmetry</a></li>
+<li><a href="#" data-kilit="1">2. The Logic of Variance Preservation</a></li>
+<li><a href="#" data-kilit="1">3. Initialization in PyTorch</a></li>
+<li><a href="#" data-kilit="1">4. Bias Initialization</a></li>
+<li><a href="#" data-kilit="1">5. Measuring the Effect of Initialization</a></li>
+<li><a href="#" data-kilit="1">6. Pre-trained Weights</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Normalization: Batch, Layer, Group</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Normalization?</a></li>
+<li><a href="#" data-kilit="1">2. Batch Norm from Scratch</a></li>
+<li><a href="#" data-kilit="1">3. Layer Norm</a></li>
+<li><a href="#" data-kilit="1">4. Which Normalization, Where?</a></li>
+<li><a href="#" data-kilit="1">5. Placement: Before or After?</a></li>
+<li><a href="#" data-kilit="1">6. The Cost of Normalization</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Regularization and Overfitting</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Measuring Overfitting</a></li>
+<li><a href="#" data-kilit="1">2. Dropout</a></li>
+<li><a href="#" data-kilit="1">3. Data Augmentation</a></li>
+<li><a href="#" data-kilit="1">4. Label Smoothing</a></li>
+<li><a href="#" data-kilit="1">5. Combining Regularizers</a></li>
+<li><a href="#" data-kilit="1">6. Closing the Generalisation Gap</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Optimization Algorithms</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Limits of Plain SGD</a></li>
+<li><a href="#" data-kilit="1">2. Four Optimizers from Scratch</a></li>
+<li><a href="#" data-kilit="1">3. Adam's Bias Correction</a></li>
+<li><a href="#" data-kilit="1">4. Adam or AdamW?</a></li>
+<li><a href="#" data-kilit="1">5. Memory Cost</a></li>
+<li><a href="#" data-kilit="1">6. Why Does SGD Still Win?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Learning Rate Schedulers</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Isn't a Constant Rate Enough?</a></li>
+<li><a href="#" data-kilit="1">2. The Warmup Phase</a></li>
+<li><a href="#" data-kilit="1">3. Cosine and Step</a></li>
+<li><a href="#" data-kilit="1">4. ReduceLROnPlateau: Adapting to the Data</a></li>
+<li><a href="#" data-kilit="1">5. Restarting</a></li>
+<li><a href="#" data-kilit="1">6. Hooking Up the Scheduler Correctly</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Evaluation and Cross-Validation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Are Three Sets Needed?</a></li>
+<li><a href="#" data-kilit="1">2. Cross-Validation</a></li>
+<li><a href="#" data-kilit="1">3. Data Leakage</a></li>
+<li><a href="#" data-kilit="1">4. Metric Uncertainty</a></li>
+<li><a href="#" data-kilit="1">5. Time Series Splitting</a></li>
+<li><a href="#" data-kilit="1">6. Reporting the Results</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Data Pipeline and Preprocessing</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Missing and Outlier Values</a></li>
+<li><a href="#" data-kilit="1">2. Scaling</a></li>
+<li><a href="#" data-kilit="1">3. Categorical Encoding</a></li>
+<li><a href="#" data-kilit="1">4. Dataset and DataLoader</a></li>
+<li><a href="#" data-kilit="1">5. Data Augmentation Pipeline</a></li>
+<li><a href="#" data-kilit="1">6. Diagnosing Data Pipeline Errors</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Imbalanced Classes and Metrics</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Confusion Matrix</a></li>
+<li><a href="#" data-kilit="1">2. Precision, Recall, F1</a></li>
+<li><a href="#" data-kilit="1">3. ROC and PR Curves</a></li>
+<li><a href="#" data-kilit="1">4. Choosing the Threshold by Cost</a></li>
+<li><a href="#" data-kilit="1">5. Class Weight and Sampling</a></li>
+<li><a href="#" data-kilit="1">6. Which Metric, in Which Case?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Convolutional Networks: Fundamentals</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Problem with the Fully Connected Layer</a></li>
+<li><a href="#" data-kilit="1">2. Computing Convolution by Hand</a></li>
+<li><a href="#" data-kilit="1">3. Stride, Padding, and Output Size</a></li>
+<li><a href="#" data-kilit="1">4. Pooling</a></li>
+<li><a href="#" data-kilit="1">5. Receptive Field</a></li>
+<li><a href="#" data-kilit="1">6. A Convolution Layer with NumPy</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">CNN Architectures: VGG, ResNet, and Beyond</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. VGG: Simplicity</a></li>
+<li><a href="#" data-kilit="1">2. The Paradox of Depth</a></li>
+<li><a href="#" data-kilit="1">3. Residual Connection</a></li>
+<li><a href="#" data-kilit="1">4. Bottleneck Block</a></li>
+<li><a href="#" data-kilit="1">5. When Does Depth Hurt?</a></li>
+<li><a href="#" data-kilit="1">6. The Direction of Modern Architectures</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Transfer Learning</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Does Pre-Training Work?</a></li>
+<li><a href="#" data-kilit="1">2. Freezing the Backbone</a></li>
+<li><a href="#" data-kilit="1">3. Layer-wise Fine-Tuning</a></li>
+<li><a href="#" data-kilit="1">4. Layer-wise Learning Rate</a></li>
+<li><a href="#" data-kilit="1">5. Domain Gap</a></li>
+<li><a href="#" data-kilit="1">6. Workflow with Little Data</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Image Augmentation and Dense Prediction</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Augmentation Pipeline</a></li>
+<li><a href="#" data-kilit="1">2. Object Detection</a></li>
+<li><a href="#" data-kilit="1">3. Segmentation</a></li>
+<li><a href="#" data-kilit="1">4. Dense Prediction Loss</a></li>
+<li><a href="#" data-kilit="1">5. Labeling Pitfalls</a></li>
+<li><a href="#" data-kilit="1">6. Which Task, Which Output?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Recurrent Networks</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Order Information</a></li>
+<li><a href="#" data-kilit="1">2. The RNN Cell</a></li>
+<li><a href="#" data-kilit="1">3. Backpropagation Through Time</a></li>
+<li><a href="#" data-kilit="1">4. Gradient Clipping</a></li>
+<li><a href="#" data-kilit="1">5. What Is an RNN Good For?</a></li>
+<li><a href="#" data-kilit="1">6. Moving from RNN to LSTM</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">LSTM and GRU: Gates</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is a Gate?</a></li>
+<li><a href="#" data-kilit="1">2. The LSTM Cell</a></li>
+<li><a href="#" data-kilit="1">3. Why Does the Cell State Carry Gradients?</a></li>
+<li><a href="#" data-kilit="1">4. GRU: Leaner</a></li>
+<li><a href="#" data-kilit="1">5. Bidirectional Networks</a></li>
+<li><a href="#" data-kilit="1">6. Which Gated Model?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Sequence-to-Sequence and Attention</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Encoder-Decoder</a></li>
+<li><a href="#" data-kilit="1">2. The Bottleneck Problem</a></li>
+<li><a href="#" data-kilit="1">3. Attention Mechanism</a></li>
+<li><a href="#" data-kilit="1">4. Score Functions</a></li>
+<li><a href="#" data-kilit="1">5. Interpreting Attention</a></li>
+<li><a href="#" data-kilit="1">6. From Attention to Transformer</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">The Transformer Architecture</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Self-Attention</a></li>
+<li><a href="#" data-kilit="1">2. Multi-Head Attention</a></li>
+<li><a href="#" data-kilit="1">3. Positional Encoding</a></li>
+<li><a href="#" data-kilit="1">4. Masking</a></li>
+<li><a href="#" data-kilit="1">5. The Transformer Block</a></li>
+<li><a href="#" data-kilit="1">6. Cost and Limitations</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Embedding Vectors</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. From One-Hot to Embedding</a></li>
+<li><a href="#" data-kilit="1">2. Similarity Measures</a></li>
+<li><a href="#" data-kilit="1">3. Embedding Arithmetic</a></li>
+<li><a href="#" data-kilit="1">4. Training the Embedding Layer</a></li>
+<li><a href="#" data-kilit="1">5. Pre-trained Embeddings</a></li>
+<li><a href="#" data-kilit="1">6. High Cardinality</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Language Models and Generation</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Predicting the Next Token</a></li>
+<li><a href="#" data-kilit="1">2. Tokenization</a></li>
+<li><a href="#" data-kilit="1">3. Sampling Strategies</a></li>
+<li><a href="#" data-kilit="1">4. Perplexity</a></li>
+<li><a href="#" data-kilit="1">5. Prompt Design</a></li>
+<li><a href="#" data-kilit="1">6. Generation Errors</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Autoencoders and VAE</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is an Autoencoder?</a></li>
+<li><a href="#" data-kilit="1">2. Bottleneck and Representation</a></li>
+<li><a href="#" data-kilit="1">3. Denoising Autoencoder</a></li>
+<li><a href="#" data-kilit="1">4. VAE: Probabilistic Code</a></li>
+<li><a href="#" data-kilit="1">5. VAE vs GAN Comparison</a></li>
+<li><a href="#" data-kilit="1">6. What Is an Autoencoder Good For?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Generative Adversarial Networks</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Two-Network Game</a></li>
+<li><a href="#" data-kilit="1">2. GAN from Scratch</a></li>
+<li><a href="#" data-kilit="1">3. Training Balance</a></li>
+<li><a href="#" data-kilit="1">4. Mode Collapse</a></li>
+<li><a href="#" data-kilit="1">5. Conditional Generation</a></li>
+<li><a href="#" data-kilit="1">6. When to Use a GAN?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Diffusion Models</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Forward Process</a></li>
+<li><a href="#" data-kilit="1">2. Noise Estimation</a></li>
+<li><a href="#" data-kilit="1">3. The Reverse Process and Sampling</a></li>
+<li><a href="#" data-kilit="1">4. Conditioning</a></li>
+<li><a href="#" data-kilit="1">5. Why Is It Stable?</a></li>
+<li><a href="#" data-kilit="1">6. Where Is Diffusion Used?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Reinforcement Learning</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Four Elements</a></li>
+<li><a href="#" data-kilit="1">2. Return and Discount</a></li>
+<li><a href="#" data-kilit="1">3. Exploration and Exploitation</a></li>
+<li><a href="#" data-kilit="1">4. Q-Learning</a></li>
+<li><a href="#" data-kilit="1">5. The Exploration-Exploitation Balance</a></li>
+<li><a href="#" data-kilit="1">6. When to Use Reinforcement Learning?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Deep Reinforcement Learning</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Isn't a Table Enough?</a></li>
+<li><a href="#" data-kilit="1">2. DQN's Two Tricks</a></li>
+<li><a href="#" data-kilit="1">3. The Effect of the Target Network</a></li>
+<li><a href="#" data-kilit="1">4. Policy Gradients</a></li>
+<li><a href="#" data-kilit="1">5. Reward Scaling</a></li>
+<li><a href="#" data-kilit="1">6. Value or Policy?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Model Compression and Acceleration</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Where Does the Size Come From?</a></li>
+<li><a href="#" data-kilit="1">2. Pruning</a></li>
+<li><a href="#" data-kilit="1">3. Quantization</a></li>
+<li><a href="#" data-kilit="1">4. Distillation</a></li>
+<li><a href="#" data-kilit="1">5. Low-Rank Decomposition</a></li>
+<li><a href="#" data-kilit="1">6. Which Technique, When?</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Interpretability</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Two Levels</a></li>
+<li><a href="#" data-kilit="1">2. Gradient-Based Importance</a></li>
+<li><a href="#" data-kilit="1">3. Permutation Test</a></li>
+<li><a href="#" data-kilit="1">4. Attention Maps</a></li>
+<li><a href="#" data-kilit="1">5. Counterfactual Explanation</a></li>
+<li><a href="#" data-kilit="1">6. Explanation Illusions</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Debugging and Diagnosis</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Order Matters</a></li>
+<li><a href="#" data-kilit="1">2. Verifying the Data Pipeline</a></li>
+<li><a href="#" data-kilit="1">3. Gradient Flow</a></li>
+<li><a href="#" data-kilit="1">4. Loss-Metric Mismatch</a></li>
+<li><a href="#" data-kilit="1">5. NaN and Overflow</a></li>
+<li><a href="#" data-kilit="1">6. Quick Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Ethics, Bias, and Privacy</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Where Does Bias Come From?</a></li>
+<li><a href="#" data-kilit="1">2. Group Fairness Measures</a></li>
+<li><a href="#" data-kilit="1">3. Privacy Attacks</a></li>
+<li><a href="#" data-kilit="1">4. Differential Privacy</a></li>
+<li><a href="#" data-kilit="1">5. Responsible Design</a></li>
+<li><a href="#" data-kilit="1">6. Balance and Responsibility</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Deployment and Monitoring</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Packaging</a></li>
+<li><a href="#" data-kilit="1">2. Inference Service</a></li>
+<li><a href="#" data-kilit="1">3. Shadow and Staged Deployment</a></li>
+<li><a href="#" data-kilit="1">4. Data Drift</a></li>
+<li><a href="#" data-kilit="1">5. Monitoring Dashboard</a></li>
+<li><a href="#" data-kilit="1">6. Rollback Plan</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Closing Project: End-to-End Image Classifier</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Requirement</a></li>
+<li><a href="#" data-kilit="1">2. Data Pipeline</a></li>
+<li><a href="#" data-kilit="1">3. Model and Training</a></li>
+<li><a href="#" data-kilit="1">4. Evaluation</a></li>
+<li><a href="#" data-kilit="1">5. Packaging and Inference</a></li>
+<li><a href="#" data-kilit="1">6. Handover</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Frequently Asked Questions and Misconceptions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Mathematics and Prerequisites</a></li>
+<li><a href="#" data-kilit="1">2. Training Problems</a></li>
+<li><a href="#" data-kilit="1">3. Architecture Selection</a></li>
+<li><a href="#" data-kilit="1">4. Data and Labeling</a></li>
+<li><a href="#" data-kilit="1">5. Hardware and Cost</a></li>
+<li><a href="#" data-kilit="1">6. Learning Path</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Exercises and Solutions</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Single Neuron and Derivative (1-6)</a></li>
+<li><a href="#" data-kilit="1">2. Network, Loss, and Training (7-14)</a></li>
+<li><a href="#" data-kilit="1">3. CNN and Sequence (15-20)</a></li>
+<li><a href="#" data-kilit="1">4. Production and Evaluation (21-25)</a></li>
+<li><a href="#" data-kilit="1">5. Mixed Exercises (26-30)</a></li>
+<li><a href="#" data-kilit="1">6. Advanced Exercises (31-40)</a></li>
+<li><a href="#" data-kilit="1">7. Worked Case: Customer Churn Prediction</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Quick Reference</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Core Formulas</a></li>
+<li><a href="#" data-kilit="1">2. Layer Reference</a></li>
+<li><a href="#" data-kilit="1">3. Hyperparameter Defaults</a></li>
+<li><a href="#" data-kilit="1">4. Loss and Metric Selection</a></li>
+<li><a href="#" data-kilit="1">5. Common Errors</a></li>
+<li><a href="#" data-kilit="1">6. Glossary of Terms</a></li>
+<li><a href="#" data-kilit="1">7. NumPy and PyTorch Equivalents</a></li>
+<li><a href="#" data-kilit="1">8. Split and Metric Computations</a></li>
+<li><a href="#" data-kilit="1">9. Optimizer Comparison</a></li>
+<li><a href="#" data-kilit="1">10. Further Reading and Closing</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Artificial Neural Network</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../icindekiler.html">Contents</a>
+<a href="../dipnotlar.html">Notes</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

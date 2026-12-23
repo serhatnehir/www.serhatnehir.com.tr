@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="dogal_dil_isleme_ve_diyalog_sistemleri" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 1 — Introduction to Natural Language Processing and Dialogue Systems | Natural Language Processing and Dialogue Systems</title>
+<meta content="Introduces why natural language is difficult for machines, the field's journey from the rule-based years to large language models, its core tasks, and the building blocks of dialogue systems, with realistic examples." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../dogal_dil_isleme_ve_diyalog_sistemleri/indir/dogal_dil_isleme_ve_diyalog_sistemleri_en.epub" data-pdf="../../../dogal_dil_isleme_ve_diyalog_sistemleri/indir/dogal_dil_isleme_ve_diyalog_sistemleri_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><img alt="" class="marka-logo" height="44" src="../../../ortak/sn.png" width="44"/><span class="marka-ad">Serhat Nehir</span></a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Natural Language Processing and Dialogue Systems</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 1</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 1 / 20</p>
+<h1>Introduction to Natural Language Processing and Dialogue Systems</h1>
+<p class="bolum-baslik__ozet">Introduces why natural language is difficult for machines, the field's journey from the rule-based years to large language models, its core tasks, and the building blocks of dialogue systems, with realistic examples.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Explains with examples the properties of natural language such as ambiguity, productivity, and context dependence,</li>
+<li>Compares the rule-based, statistical, and neural-network-based eras of natural language processing,</li>
+<li>Matches the layers of language from phonology to discourse with the processing task each layer corresponds to,</li>
+<li>Distinguishes the inputs and outputs of core tasks such as classification, entity recognition, question answering, summarization, and translation,</li>
+<li>Compares rule-based, task-oriented, and open-domain dialogue systems according to their purposes of use,</li>
+<li>Discusses with concrete examples the difficulties that the agglutinative structure of Turkish brings to computational processing,</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. What Is Natural Language and Why Is It Difficult?</h2>
+<p>Human language is the most complex skill we acquire from childhood onward without noticing. A child's learning of its mother's language within a few years seems ordinary; yet endowing a machine with the same skill remains a problem that researchers have been working on for more than seventy years. Natural language processing (NLP) refers to this interdisciplinary field where linguistics, computer science, and statistics intersect. The term is used as a broad umbrella covering both written texts and spoken speech: measuring the sentiment of a news headline, extracting an order number from a customer email, searching for an answer to a question in a pile of documents, or building a voice assistant that answers a call live are different tasks under the same roof. <a class="footnote-ref" href="../dipnotlar.html#dn-01" id="ref-dn-01">[01]</a></p>
+<p>The shortest way to understand why language is difficult for machines is to look at how many different ways a single sentence can be interpreted. Consider the sentence "Bankada işim uzadı" (My business at the bank took longer). We might think that the speaker is waiting in line at a branch of a financial institution; yet if it were "bankta oturuyordum, işim uzadı" (I was sitting on the bench, and my business took longer), the setting would be a park. The word "banka" carries both meanings on its own, and the surrounding words and the situation in which the utterance takes place determine which meaning is chosen. A similar ambiguity arises at the syntactic level in the sentence "Ali, Ayşe'nin kardeşini gördü" (Ali saw Ayşe's sibling): is the person Ali saw Ayşe's sibling, or did he see Ayşe, who is his sibling? Grammatically, both readings are possible, and humans resolve this ambiguity most of the time without noticing it, relying on world knowledge and intuition. When we say "Onu masanın üstüne koy" (Put it on the table), we can infer what the pronoun "onu" (it) refers to only from the preceding sentences; the sentence alone does not contain this information.</p>
+<p>The second difficulty is that language constantly produces new forms. Dictionaries contain a finite number of words, but speakers build an infinite number of sentences with finite means. In Turkish, suffixes attach to a root one after another, producing forms such as "evlerinizdekilerdenmişçesine" that carry seven or eight pieces of grammatical information in a single word. A machine may never have seen this word before; nevertheless, it must be able to analyze its root, its suffixes, and the meaning carried by each suffix. Moreover, language does not consist only of well-formed sentences: the answer "gelmem" (I won't come) to the question "Gelir misin?" (Will you come?) carries a more complex meaning than the sentence "geleceğim" (I will come). When people speak, they omit words, change the order, leave sentences unfinished, make spelling mistakes, use slang and idioms, and sometimes move back and forth between two languages at once. Amid all this irregularity, the machine's goal is to capture the underlying intent and meaning from the surface characters.</p>
+<p>The third difficulty is that meaning relies heavily on world knowledge. The problem in the sentence "Taksiye bindim, şoföre 'beni hastaneye götürün' dedim, sonra da param olmadığını fark ettim" (I got into a taxi, told the driver "take me to the hospital," and then realized I had no money) is not a grammatical error but a social and economic situation: the trip has been completed, but payment cannot be made. To make this inference, one needs to know the relationships among a taxi, a fare, a hospital, and money. Language models acquire some of this knowledge from the texts they see during training, but estimating the limits of what they acquire is not always easy. For example, in the sentence "kedi balık yemedi, çünkü tokdu" (the cat did not eat the fish because it was full), we understand that the one that is full is the cat, whereas in "kedi balık yemedi, çünkü kaçtı" (the cat did not eat the fish because it ran away), the one that ran away is the fish. Such causal inferences require a model of the world beyond classical grammar rules.</p>
+<p>Despite all this, we can use an analogy to see why natural language processing is possible. Imagine a traveller in a foreign country who cannot read the street signs. First they recognize the individual letters, then they separate the words, and then they look at the type of the sign: is it a red triangle warning or a blue rectangle giving directions? Finally, they combine the meanings of the words with the context of the sign to decide what to do. A machine processing a text goes through a similar staged process of understanding. This incremental process, extending from raw characters to tokens, from tokens to grammatical structure, from there to meaning, and finally to intent and action, is the common logic of all the methods that will be explained in detail in the rest of the book. Learning natural language processing means, on the one hand, recognizing each of these layers and, on the other hand, seeing how decisions at different layers affect one another.</p>
+</section>
+<section id="konu-2">
+<h2>2. A Brief History of Natural Language Processing: From Rules to Learning</h2>
+<p>Although the history of the field is full of disappointments that often brought on what is called an "AI winter," each era prepared the ground for the next. The starting point is usually taken to be Alan Turing's 1950 article titled "Can Machines Think?" Without getting caught in the impasse of defining "thinking," Turing instead proposed a criterion he called the imitation game: if a human cannot tell whether the party with whom they are exchanging messages is a human or a machine, it would be reasonable to say that the machine thinks. This game is an early forerunner of some of the ideas used today in the evaluation of chatbots. Turing's question directly targeted natural language processing, because the only interface of the game was language and the machine's responses could be meaningful only through the understanding of text.</p>
+<p>In the 1950s, researchers approached translation with great optimism. The 1954 Georgetown University experiment showed that, with only about 250 words and six grammar rules, drawing on a small dictionary, some sentences could be translated from Russian into English. This demonstration received wide press coverage, but it was quickly understood how fragile the method was in the face of the diversity of real texts. Context-dependent meanings of words, idioms, elliptical sentences, and structural differences between languages could not be overcome with hand-written rules. The ALPAC report published in 1966 stated that, under the conditions of the time, machine translation did not hold promise in the short term, and it led to a significant cut in the support given to this field. This report is one of the most frequently cited examples in the history of technology of the question "why was this work thought to be so easy?"</p>
+<p>In the same years, a different experiment was being conducted on the conversational side. ELIZA, introduced by Joseph Weizenbaum at MIT in 1966, was the first chat program to imitate a psychotherapist. The program captured keywords in the user's sentence and placed them into ready-made patterns. For example, it could produce a reply such as "Why does your father's hating you upset you?" to the sentence "My father hates me." ELIZA had no real understanding; however, people's tendency to mistake the sentence reflected back at them for a meaningful response revealed a psychological fact that still needs to be taken into account in the design of conversational systems today. Users began to respond emotionally to the system even when they knew its limitations. This observation was one of the first signs of the ethical problem that would later be referred to as "users trusting the system too much."</p>
+<p>In the early 1970s, Terry Winograd's program SHRDLU tried to establish a link between language understanding and action within a small "blocks world." The program could interpret commands such as "Pick up the big green cube and put it on top of the red pyramid" and carry them out in the virtual world, and could answer questions such as "What is to the right of the blue cube?" SHRDLU's success came from the narrowness of its playing field: the meanings of the words, the objects and the actions in the world were limited. When the playing field was to be expanded, the number of rules exploded, contradictions among the rules multiplied, and maintaining the system became impossible. This experience made the fundamental bottleneck of the symbolic approach visible: when knowledge is written by hand, it is both expensive and fragile.</p>
+<p>At the end of the 1980s, the wind changed direction. Now there were larger computers, more text, and statistical learning. IBM's researchers reformulated machine translation as a "noisy channel" problem: the sentence in the source language was a target sentence before it entered the channel, and the translation was modelled as a noisy observation of this sentence. Thus, instead of grammar rules, statistical models that learned the probabilities of words and phrases from parallel texts came to the fore. The publication of annotated corpora such as the Penn Treebank in the 1990s enabled learning-based methods to spread rapidly in tasks such as part-of-speech tagging and parsing. Systems now worked not with rules written by linguists but with statistics derived from examples.</p>
+<p>From the mid-2000s onward, neural networks were added on top of this statistical line. Instead of representing words one by one as symbols, dense vectors began to be used in which semantically similar words sit close to one another in space. In 2014, sequence-to-sequence learning models and the attention mechanism brought marked leaps in many tasks, above all translation. The Transformer architecture introduced in 2017 removed the sequential processing limitation of recurrent networks and made large-scale parallel training possible. The bidirectional encoder models (BERT) and autoregressive generative models (the GPT family) that followed shifted the center of the field from narrow models trained per task to an order in which a single large model can perform many tasks in natural language. This historical flow also explains why hybrid systems are common today: a fast and cheap classifier still retains its value alongside a powerful generative model.</p>
+</section>
+<section id="konu-3">
+<h2>3. Layers of Language and the Processing Pipeline</h2>
+<p>Linguists divide language into layers to study it, and each layer seeks an answer to a particular question. Phonology examines which units speech sounds consist of and how these units are organized in a language; whether the "k" sound in Turkish is syllabified with front vowels or back vowels, and the distinction between the velar sound in the word "kalın" (thick) and the palatal sound in the word "kâr" (profit) are matters of this layer. Morphology deals with the internal structure of words and how they change with suffixes: the root "kitap" (book) takes the plural suffix "-lar," the possessive suffix "-ım," and the ablative case suffix "-dan" to yield the form "kitaplarımdan" (from my books). Syntax asks how words are ordered in a sentence and what phrases they form: in the sentence "Öğrenciler sınav sonuçlarını merakla bekliyor" (The students are eagerly awaiting the exam results), how the subject, object, and adverb attach to the verb is the question of this layer.</p>
+<p>Semantics investigates the literal meaning of words and sentences, that is, what the surface structure means. The word "zarf" denoting both a grammatical part of speech (adverb) and an object in which a letter is placed (envelope) is lexical ambiguity, while the ambiguity in the sentence "öğretmen her öğrenciye bir kitap verdi" (the teacher gave every student a book) over whether each student received a different book or the same book is a matter of semantic scope. Pragmatics examines how meaning is shaped in the context of use: the question "Burada hava biraz soğuk, değil mi?" (It is a bit cold in here, isn't it?) is not a request for information but most often a request to "close the window." The discourse level, in turn, examines how sentences are connected to one another, which noun a pronoun in a paragraph refers to, and how the topic is maintained. These layers are not independent of one another; an ambiguity at a lower layer affects interpretation at a higher layer, and context at a higher layer can determine a choice at a lower layer.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Layers of language and their counterparts in natural language processing</caption>
+<thead>
+<tr><th>Layer</th><th>Basic unit</th><th>Question it answers</th><th>Typical processing task</th></tr>
+</thead>
+<tbody>
+<tr><td>Phonology</td><td>Sound unit, syllable</td><td>How do which sounds occur in which context?</td><td>Speech recognition, pronunciation lexicon</td></tr>
+<tr><td>Morphology</td><td>Root, suffix, word</td><td>What parts does a word consist of?</td><td>Tokenization, stemming, part-of-speech tagging</td></tr>
+<tr><td>Syntax</td><td>Phrase, sentence</td><td>How are words structured in a sentence?</td><td>Parsing, dependency analysis</td></tr>
+<tr><td>Semantics</td><td>Meaning, proposition</td><td>What does the structure mean?</td><td>Semantic role labelling, inference, entity linking</td></tr>
+<tr><td>Pragmatics</td><td>Speech act, intent</td><td>What does the speaker want to do with this utterance?</td><td>Intent recognition, dialogue state management</td></tr>
+<tr><td>Discourse</td><td>Sentences as a whole</td><td>How are sentences connected to one another?</td><td>Summarization, question answering, coreference resolution</td></tr>
+</tbody>
+</table>
+</div>
+<p>The classical processing pipeline usually orders these layers from bottom to top: first the raw text is cleaned, then it is split into sentences and words, then syntactic analysis is performed, and finally meaning and intent are extracted. This ordering is instructive, but real systems do not always follow such a straight line. When processing the sentence "yarın için bir oda ayırtmak istiyorum" (I want to reserve a room for tomorrow) in a chatbot, morphological clues are needed to check whether the verb "ayırtmak" (to reserve) is in the past tense or the future tense, while context and expectations about the hotel reservation scenario are needed at the same time to understand whether the word "yarın" (tomorrow) is a date or a relative time expression. Modern neural network models, by contrast, represent these layers through end-to-end learning without explicitly separating them; nevertheless, knowledge of the layers is still useful, because an engineer who wants to diagnose at which level a system is making errors needs these distinctions.</p>
+<p>To make the notion of a pipeline concrete, let us trace a product review arriving at an e-commerce site from start to finish. Let the incoming text be "Kargonun hızına diyecek yok ama kutunun içinden çıkan kulaklık kablosu yırtıktı" (You cannot fault the speed of the shipping, but the headphone cable that came out of the box was torn). In the preprocessing stage, lowercasing, punctuation separation, and, if necessary, stemming are performed. With part-of-speech tagging, "kargo" (shipping) is marked as a noun, "hızlı" (fast) as an adjective derived from a noun, "ama" (but) as a conjunction, and "yırtık" (torn) as an adjective. The entity recognition layer senses that "kargo" is a shipment and "kulaklık kablosu" (headphone cable) is a product component. At the semantic analysis level, it is seen that the review contains two separate evaluations: the shipping service is positive, while a part of the product is negative. If the sentiment analysis model cannot resolve this compound structure, it attaches a single label to the whole review and says either positive or negative. Yet the correct output for the business is for the appearance and the delivery experience to be reported separately in a two-sided structure. This example shows that the layers are not merely a theoretical classification but analytical tools that directly affect product decisions.</p>
+</section>
+<section id="konu-4">
+<h2>4. Main Tasks of Natural Language Processing</h2>
+<p>Organizing the tasks in the field of natural language processing according to the type of input and output makes learning easier. The most common family is classification: the system is given a text and is expected to return one of a predefined set of classes. Determining whether an email is spam, saying whether a customer review is positive or negative, and predicting to which unit a support request should be routed all belong to this family. The strength of classification is that it is easy to measure; its weakness is that sharpening the class boundaries is often harder than it seems. Whether you count the sentence "Fiyatı biraz yüksek ama kalitesi buna değer" (The price is a bit high, but the quality is worth it) as positive or negative is a question of definition that depends on your product decision, and the model can learn this definition only from labelled examples.</p>
+<p>The second major family is structural analysis, which aims to produce a label for each unit in a sequence. Part-of-speech tagging assigns each word a part of speech such as noun, verb, or adjective; entity recognition, in turn, marks named entities in the text such as persons, organizations, locations, dates, and amounts of money. In the sentence "Zeynep, 12 Mart'ta Ankara'daki Tübitak ofisine 4.500 lira ödeme yapacak" (Zeynep will make a payment of 4.500 lira to the Tübitak office in Ankara on 12 March), Zeynep is a person, 12 March is a date, Ankara is a location, Tübitak is an organization, and 4.500 lira is an amount of money. This task has a wide range of uses, from search engines answering the question "which companies are mentioned in this news story?" to law firms automatically extracting the names of parties from contracts. Parsing and dependency analysis, on the other hand, assign labels not to individual words but to the relationships between words: which word is the subject, object, or modifier of which word?</p>
+<p>The third family aims to transform the content of multiple sentences or documents into another form. Question answering produces an answer by looking at a question and a document or a collection of documents; summarization transfers the essential information of a long text into a shorter text; machine translation reconstructs an expression in one language in another language. The common feature of these tasks is that they produce an output whose quality can be graded rather than a single correct label. Their evaluation is therefore more complex: in translation, word overlap can be measured, but loss of meaning or distortion of tone can be seen only through human evaluation. The fourth family, in turn, concerns language generation: writing a response, an explanation, or a story fluently, adapting style to context, and not generating unwanted content are all addressed within this family.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — A shipping company's call center</p>
+<p>A medium-sized shipping company's call center receives an average of 14,000 calls per day. Approximately 40 percent of the calls are about "where is my shipment," 25 percent about "address change," 15 percent about "changing the delivery time," and the rest about damage, returns, and billing. Company managers notice that agents talk for minutes just to obtain information such as the tracking number and the address. The goal is to build a voice system that automatically handles half of the routine calls and routes complex calls to a human.</p>
+<p>In this project, different tasks of natural language processing work together. The speech recognition layer converts voice into text. The intent recognition model assigns the sentence "takip numaramı unuttum, dün kargoya verildi ama hâlâ yolda görünüyor" (I forgot my tracking number, it was shipped yesterday but it still appears to be on the way) to the intent "shipment status inquiry." The slot extraction model marks the expression "dün" (yesterday) as the shipment date and the expression "yolda görünüyor" (appears to be on the way) as an indication of a complaint. Since the tracking number is missing, the dialogue manager asks the user for this information and fills the missing slot. In the final stage, the response generator consults the system records and produces a concrete response such as "Kargonuz 14 Mayıs saat 09.20'de dağıtım aracımıza yüklendi, bugün 17.00'ye kadar teslim edilmesi planlanıyor" (Your shipment was loaded onto our delivery vehicle on 14 May at 09.20 and is scheduled to be delivered by 17.00 today).</p>
+<p>The critical point of this scenario is to separate the tasks instead of expecting a single large model to do everything. If the intent classifier misclassifies, the user enters the wrong flow; therefore, when the classifier's confidence is low, the system should hand the call over to a human. If the slot extraction model confuses dates ("dün," "geçen hafta," "iki gün önce" — yesterday, last week, two days ago), incorrect delivery information may be given. For this reason, the project team defines a separate success metric for each layer: word error rate for speech recognition, class-based accuracy for intent recognition, field-level precision and recall for slot extraction, and, for the end-to-end task, the percentage of calls correctly closed without being transferred to a human.</p>
+</div>
+</section>
+<section id="konu-5">
+<h2>5. Dialogue Systems: Machines That Understand by Talking</h2>
+<p>A text classifier produces a single output from a single input, and its job is done. Dialogue systems, by contrast, carry on a conversation with the same user spread over multiple turns and must remember the previous turns at every turn. Although this difference seems simple, it changes the whole of the design: the question is no longer only "what does this sentence mean?" but also "what does this sentence mean together with what has been said so far, and what should the system's next step be?" When the user says "İstanbul'a bir bilet almak istiyorum" (I want to buy a ticket to Istanbul) and then "Yarın sabah olsun" (Let it be tomorrow morning), the second sentence mentions neither a city nor a means of transport; the system must inherit the departure point, the destination, and the date from the previous turn.</p>
+<p>Dialogue systems are generally classified under three main headings. Rule-based systems rely on pre-written patterns and decision trees; banks' telephone menus or first-generation chatbots that provide information on a limited topic are in this group. Task-oriented systems collect the information needed to reach a specific goal such as a reservation, an order, an appointment, or a complaint registration and complete a transaction. Open-domain chatbots, in turn, carry on everyday conversation without being tied to a specific task; they ask how the user is feeling, give an opinion on a subject, or simply chat. Today's large language model-based assistants blur the boundaries of these categories: the same system can both chat and search for flights with tool-calling capabilities, but this flexibility brings new problems of oversight and security with it.</p>
+<p>We can think of the internal structure of a task-oriented dialogue system in four parts. The natural language understanding unit extracts the intent and the pieces of information called slots from the user's sentence. The dialogue state manager keeps the information collected so far and the stage the conversation has reached in a state table. The policy component looks at the current state and chooses the system's next move: request new information, obtain confirmation, carry out the transaction, or close the conversation. The natural language generation unit, in turn, conveys this move to the user in a natural sentence. We can liken these four parts to a restaurant waiter: the waiter listens to the order (understanding), writes it on the notepad in hand (state), knows whether the next step is the soup or the main course (policy), and says this to the guest in appropriate language (generation).</p>
+<pre><code>Kullanıcı: Yarın akşam için iki kişilik bir masa ayırtabilir misiniz?
+  Niyet: rezervasyon_yap
+  Slotlar: tarih=yarın, zaman=akşam, kişi_sayısı=2
+  Eksik slot: saat, mekân
+
+Sistem: Elbette. Hangi şubemizde oturmak istersiniz?
+Kullanıcı: Kadıköy'deki şube olsun, saat yedide.
+  Niyet: bilgi_verme
+  Slotlar: mekân=Kadıköy, saat=19.00
+  Eksik slot: yok
+
+Sistem: 12 Mayıs saat 19.00 için Kadıköy şubesinde iki kişilik
+masanız hazırlanıyor. Onaylıyor musunuz?</code></pre>
+<p>The reading of the output is as follows: in the first turn, the user provides an intent and three slots, but the time and the place are missing to complete the reservation. Instead of asking two questions at once, the system first asks for the place; this preference is a policy decision of the designer. In the second turn, the user provides the new information, the intent is this time classified as providing information, and no slot remains missing. Before carrying out the transaction, the system has the user confirm a summary, because a misunderstood time or date can produce a result that is hard to remedy in the real world. This short example shows that a dialogue system not only generates text but also works like a state machine. Evaluation is done accordingly: what is measured is not only the fluency of the response but also the number of turns and erroneous steps with which the task was completed.</p>
+</section>
+<section id="konu-6">
+<h2>6. Computational Challenges of Turkish</h2>
+<p>Since most of the examples in this book are in Turkish, the structural features of Turkish need to be introduced from the outset. Turkish is an agglutinative language; that is, many inflectional and derivational suffixes can be attached to a word root one after another. While the expression "evlerinizdeki" (those in your houses) is expressed with four separate words in English, it is a single word in Turkish. This situation creates a twofold difficulty for dictionary-based systems: on the one hand, the number of word forms reaches into the millions, and it is not possible to list every form in a dictionary; on the other hand, the grammatical information carried within a single token can make the syntactic analyzer's job easier. For this reason, stemming and morphological analysis have a different and more central role for Turkish than for English.</p>
+<p>Vowel harmony and consonant changes make the surface forms of suffixes predictable, but even this prediction requires knowledge of rules. When the suffix "-ı" is added to the root "kitap," it becomes "kitabı"; that is, the final "p" sound turns into "b." While the root "ağız" (mouth) becomes "ağzı," the root "burun" (nose) takes the form "burnu"; a vowel is dropped. Lowercasing is also peculiar in Turkish: when the first letter of the word "İstanbul" is lowercased, the dotted "i" must be preserved in the spelling "istanbul," not "ıstanbul," while "Iğdır" begins with the dotless "ı." A library written with English defaults splits the letter "İ" into "i" and a dot, or converts the letter "I" into "i"; this produces inconsistent tokens such as "İstanbul" and "ıstanbul." Therefore, locale-sensitive lowercasing is one of the first steps in Turkish text processing.</p>
+<p>Another feature of Turkish is the large number of meaning overlaps between words. The word "yüz" can be a number (hundred), an organ (face), and the imperative of the verb "yüzmek" (to swim); "çay" means both a beverage (tea) and a stream, "kır" both the imperative of the verb "kırmak" (to break) and the countryside, and "at" both an animal (horse) and the imperative of the verb "atmak" (to throw). Such homonymies cannot be resolved by a dictionary alone; syntactic context and world knowledge are required. Moreover, word order in Turkish is flexible: the sentences "Ali dün kitabı okudu," "Dün kitabı Ali okudu," and "Kitabı Ali dün okudu" all describe the same event but differ in emphasis. The subject is often hidden, because the verb's inflection already indicates the subject: in the sentence "Geldim" (I came), there is no need to say "ben" (I) separately. These features cause models accustomed to finding the subject and object by looking at word order to err in Turkish.</p>
+<p>Another interesting phenomenon that Turkish offers is evidentiality. The sentence "Ahmet dün gelmiş" implies that the speaker did not directly witness the event of coming but heard about it from someone else or noticed it afterwards; the sentence "Ahmet dün geldi," by contrast, reports that the speaker directly observed the event. This distinction is important in tasks such as sentiment analysis or news verification, because the suffix "-miş" sometimes conveys distancing oneself from a rumour and sometimes a sarcastic tone. On the other hand, labelled datasets for Turkish are more limited than those for English. This limitation makes it harder to transfer ready-made models to Turkish, and recourse is often had to methods such as generating data through translation, benefiting from multilingual models for low-resource languages, or augmenting data with rule- and dictionary-based analyzers. Throughout this book, each method will be discussed with both English and Turkish examples, and the differences will be stated explicitly.</p>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">▶</span> Real-world scenario — Municipal complaint line</p>
+<p>A metropolitan municipality's 153 call line receives more than 90,000 reports a month. Citizens apply about issues such as potholes in the pavement, broken street lamps, delays in rubbish collection, noise, and parking. In the current system, each application is manually categorized by an operator; this process takes 4 to 6 minutes per application, and different operators may record the same problem under different categories. The municipality wants to automate the initial triage of applications.</p>
+<p>In the first attempt, the team builds a model that performs only standard classification. The model works well on short and clear sentences: the sentence "Cumhuriyet Caddesi 12 numara önündeki sokak lambası yanmıyor" (The street lamp in front of number 12, Cumhuriyet Avenue, is not working) correctly goes to the "lighting" category. However, real applications often carry context: "Kaldırımdaki çukur iki haftadır duruyor, geçen hafta komşum düşmüş, artık belediyenin bir şey yapmasını istiyoruz" (The pothole in the pavement has been there for two weeks; last week my neighbour fell; we now want the municipality to do something). This sentence contains the category, the urgency, and the location information. A model that predicts only the category misses the urgency signal in the expression "komşum düşmüş" (my neighbour fell) and the address information.</p>
+<p>In the second version, the team divides the task into three parts: entity recognition extracts the address and the street name, classification determines the category, and rules and a lightweight model estimate the urgency level. Expressions such as "düşmüş" (fell), "yaralanma" (injury), "çocuk" (child), and "okul önü" (in front of a school) are used as additional signals for urgency. The human operator now reviews only the applications that the model labels with low confidence. In the pilot application, triage time falls from 5 minutes to 40 seconds per application, and the wrong-category rate drops from 18 percent to 7 percent. The lesson behind this improvement is this: success in Turkish natural language processing depends not so much on the power of a single model as on dividing the problem into the right parts and handling each part with a method suited to its own type of error.</p>
+</div>
+</section>
+<section id="konu-7">
+<h2>7. Starting a Natural Language Processing Project</h2>
+<p>The most common thing beginners do is to start choosing a model without looking at the data. Yet a successful natural language processing project, like the construction of a building, begins by getting to know the ground. The first step is to define the problem: which decision is currently being made by humans, and which part of this decision will be automated? A broad goal such as "increasing customer satisfaction" cannot be converted directly into a model. Instead, a measurable task should be defined, such as "categorizing the 5,000 incoming support requests into 12 topic headings and routing them to the right team." Once the task definition becomes clear, the success metric emerges on its own: the correct-routing rate, the cost of misrouting, the proportion of requests that require human review.</p>
+<p>The second step is to get to know and collect the data. What texts are at hand, through which channel do they come, how dirty are they, what period do they cover, which user groups do they represent? Call center data may be full of colloquial language and spelling errors, whereas law firm data consists of long and orderly sentences. These properties of the data determine both the preprocessing steps and the choice of model. If there is no labelled data, a labelling guide must be written; the guide should explain class boundaries with examples and contain decision rules for conflicting cases. At this stage, data privacy and the protection of personal data should not be overlooked either: if real customer records are to be worked with, identifying information should be anonymized, access permissions should be restricted, and only the necessary data should be used.</p>
+<p>The third step is to build a simple but working baseline system. This system can be a keyword list, a set of rules, or a classical classifier. The value of the baseline system is that it provides a baseline for measuring whether the more complex models that follow really make a contribution. In the fourth step, the data is split into training, validation, and test sets; making this split not randomly but by time or by user often provides a realistic evaluation. For example, if different requests from the same customer fall into both the training set and the test set, the model may perform higher than it really does by memorizing. In the fifth step, the model is trained and evaluated not only with overall accuracy but also with metrics such as class-based precision, recall, and F1. The sixth step is error analysis: on which examples does the model err, and do these errors stem from data noise, from ambiguity in the class definition, or really from the model's capacity? In the final step, the system is put into production, its outputs are monitored, and it is updated according to language use that changes over time.</p>
+<div class="callout callout-warn">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>The typical mistake of novice teams is to choose a large model without examining the data and start training directly. This approach has two costs. First, if the dataset contains label errors, duplicate records, or class imbalance, the model learns these flaws and a high accuracy figure becomes misleading. Second, unless the complex model is compared with a baseline system, it can never be known whether the extra complexity is really necessary. In many corporate problems, a simple pair of TF-IDF and logistic regression can give results close to large models at a much lower cost. One should think of the data first, the baseline second, and the model last.</p>
+</div>
+<p>It is useful to summarize the process with a checklist:</p>
+<ol>
+<li>Write the decision, the user, and the success metric of the problem in a single sentence.</li>
+<li>Describe the existing data together with its source, channel, period, and level of noise.</li>
+<li>Prepare the labelling guide with examples and run a consistency trial with several people.</li>
+<li>Set aside a small test set and do not touch it during training.</li>
+<li>Build and measure a rules or keyword baseline.</li>
+<li>Evaluate the model with class-based metrics and examine the errors in clusters.</li>
+<li>Before going live, define the rule for handing over to a human in case of uncertainty.</li>
+<li>Periodically sample the outputs in production and monitor change in language.</li>
+</ol>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Expert tip</p>
+<p>In every new project, ask yourself this question: "If I were to do this task as a human, how long would it take me, and with what types of errors?" This question allows you to set a realistic threshold for success. A model doing a job that a human does in seconds with 95 percent accuracy may look good; however, if the cost of a 5 percent error in that job is high, the decision threshold may be 99 percent. Moreover, comparing error types with human errors allows you to see where the model errs "like a human" and where it errs with a completely different logic. The second kind of error usually points to data-driven improvements.</p>
+</div>
+<p>The framework drawn in this chapter serves as a map for the rest of the book. We have become acquainted with the layers of language, the core tasks, and the building blocks of dialogue systems. In the next chapter, we will descend to the foundations of linguistics, the first and most fundamental of these layers; we will work through concepts extending from phonology to syntax and from morphology to semantics with Turkish examples. Before that, let us do a small concept check: the exercise below will test your ability to divide a text into its layers and choose which task is appropriate for each layer.</p>
+<p>Take the following short text as a sample exercise: "Dün akşam Mehmet, ablasına yeni aldığı bisikleti gösterdi; ablası çok sevindi ve hafta sonu birlikte sahile inmeyi önerdi" (Yesterday evening Mehmet showed his older sister the bicycle he had just bought; his sister was very happy and suggested that they go down to the seaside together at the weekend). In this single-sentence text, a morphological analysis separates the possessive and dative suffixes in the word "ablasına" (to his sister) and the past-tense suffix in the verb "gösterdi" (showed). A syntactic analysis determines that "Mehmet" is the one showing, "bisikleti" (the bicycle) is the thing shown, and "ablasına" (to his sister) is the recipient. At the semantic level, it can be debated whether the expression "yeni aldığı bisikleti" (the bicycle he/she had just bought) refers to the bicycle Mehmet bought or to the bicycle his sister had just bought; the reading clue here is that the subject of the participle "aldığı" (that he/she bought) is Mehmet, the subject of the clause to which it belongs. At the discourse level, in turn, it is inferred that the subject of the verb "önerdi" (suggested) in the second half is his sister, and that the adverb "birlikte" (together) covers Mehmet and his sister. Even in a small paragraph, it is possible to touch all the layers of language, and each touch produces a clue that makes a machine's job a little harder or easier.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. By considering the sentence "Bankada işim uzadı" (My business at the bank took longer), explain from which sources ambiguity can arise in natural language.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The word "banka" can denote both a financial institution and an object to sit on; this is lexical ambiguity, and without the context of the sentence it cannot be said which meaning is chosen. In addition, the word "iş" can also have different meanings such as transaction, task, or occupation. Such ambiguities are resolved only by combining the surrounding words, the situation in which the utterance takes place, and world knowledge.</p>
+</details></div></div>
+<div class="soru"><p>2. Explain how ELIZA worked technically and why, despite this, it left a strong impression on users.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> ELIZA was a rule-based program that captured keywords in the user's sentence and placed them into ready-made patterns; it did not really analyze meaning but performed pattern matching. Nevertheless, people tended to mistake the sentence reflected back at them for a meaningful response and to respond emotionally to the system. This situation is an early sign that in conversational systems the user's perception must be managed independently of technical capability.</p>
+</details></div></div>
+<div class="soru"><p>3. What is the fundamental bottleneck of the symbolic language processing approach seen in the SHRDLU example?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Symbolic systems store knowledge in the form of hand-written rules; when the playing field is small these rules are manageable, but as the scope expands the number of rules explodes, contradictions among the rules multiply, and maintenance becomes difficult. This is called the knowledge acquisition bottleneck. SHRDLU was successful in the blocks world, but this success came from the limitedness of the world and could not be carried over to general language.</p>
+</details></div></div>
+<div class="soru"><p>4. What fundamental difference in assumptions did the statistical turn bring compared with the rule-based era?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The rule-based era assumed that linguistic regularity would be written explicitly by experts. The statistical era, by contrast, argued that regularity could be learned by counting from large text collections; for example, machine translation was based on word and phrase probabilities through the noisy channel model. This change paved the way for systems to be trained with labelled data instead of hand-written rules.</p>
+</details></div></div>
+<div class="soru"><p>5. Explain the pragmatics layer with an example and state the importance of this layer in a dialogue system.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Pragmatics examines how meaning is shaped in the context of use and what the speaker wants to do with the utterance. The question "Burada hava biraz soğuk, değil mi?" (It is a bit cold in here, isn't it?) is most often not a request for information but a request to close the window. In a dialogue system, the counterpart of this layer is intent recognition; if the system cannot capture the purpose behind the user's surface sentence, it chooses the wrong action or asks for unnecessary information.</p>
+</details></div></div>
+<div class="soru"><p>6. Which task should an application use if it wants to answer the question "which companies does a text mention?" What are the input and output of this task?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The application should use the named entity recognition (NER) task. The input is raw text; the output is the locations of the organization names in the text, each marked with the "organization" label. Then this output is filtered so that only entities of the organization type are listed, and thus an answer to the question is formed.</p>
+</details></div></div>
+<div class="soru"><p>7. List the four basic components of a task-oriented dialogue system and explain the task of each in one sentence.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> The natural language understanding unit extracts the intent and the slots from the user's sentence. The dialogue state manager keeps the collected information and the stage of the conversation. The policy component chooses the system's next move according to the current state. The natural language generation unit, in turn, conveys this move to the user in an appropriate sentence.</p>
+</details></div></div>
+<div class="soru"><p>8. Explain why lowercasing the words "İstanbul" and "Iğdır" in Turkish would cause problems in a library that works with English defaults.</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In Turkish, the lowercase of the letter "İ" is the dotted "i," and the lowercase of the letter "I" is the dotless "ı." A converter working with English defaults may parse "İ" into "i" and a dot, or convert "I" into "i." In this case "İstanbul" and "Iğdır" are corrupted, different spellings of the same word arise, and the tokenization and classification steps behave inconsistently. Therefore, locale-sensitive conversion should be used for Turkish.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="../icindekiler.html"><span>← Back</span><strong>Contents</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="bolum_02.html" style="text-align:right"><span>Next chapter →</span><strong>Chapter 2</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to Natural Language Processing and Dialogue Systems</a>
+<ul class="alt-liste">
+<li><a href="bolum_01.html#konu-1">1. What Is Natural Language and Why Is It Difficult?</a></li>
+<li><a href="bolum_01.html#konu-2">2. A Brief History of Natural Language Processing: From Rules to Learning</a></li>
+<li><a href="bolum_01.html#konu-3">3. Layers of Language and the Processing Pipeline</a></li>
+<li><a href="bolum_01.html#konu-4">4. Main Tasks of Natural Language Processing</a></li>
+<li><a href="bolum_01.html#konu-5">5. Dialogue Systems: Machines That Understand by Talking</a></li>
+<li><a href="bolum_01.html#konu-6">6. Computational Challenges of Turkish</a></li>
+<li><a href="bolum_01.html#konu-7">7. Starting a Natural Language Processing Project</a></li>
+</ul>
+</li>
+<li class="katli"><a href="bolum_02.html">Foundations of Linguistics: Phonetics, Morphology, Syntax and Semantics</a>
+<ul class="alt-liste">
+<li><a href="bolum_02.html#konu-1">1. Why Is Linguistics the Foundation of Natural Language Processing?</a></li>
+<li><a href="bolum_02.html#konu-2">2. Phonetics and Phonology: The Raw Material of Speech</a></li>
+<li><a href="bolum_02.html#konu-3">3. Morphology: The Internal Structure of Words</a></li>
+<li><a href="bolum_02.html#konu-4">4. Syntax: The Architecture of Sentences</a></li>
+<li><a href="bolum_02.html#konu-5">5. Semantics: The Layers of Meaning</a></li>
+<li><a href="bolum_02.html#konu-6">6. Pragmatics and Discourse: Meaning in Use</a></li>
+<li><a href="bolum_02.html#konu-7">7. Translating the Linguistic Perspective into Practice</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Text Preprocessing: Normalization, Tokenization and Stemming</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Preprocessing Pipeline and Why It Is Necessary</a></li>
+<li><a href="#" data-kilit="1">2. Normalization: Unicode, Lowercasing and Turkish Pitfalls</a></li>
+<li><a href="#" data-kilit="1">3. Tokenization: Word, Sentence and Subword Level</a></li>
+<li><a href="#" data-kilit="1">4. Stop Words, Punctuation and Sentiment Signals</a></li>
+<li><a href="#" data-kilit="1">5. Stemming and Morphological Analysis</a></li>
+<li><a href="#" data-kilit="1">6. A Task-Adapted Preprocessing Pipeline</a></li>
+<li><a href="#" data-kilit="1">7. Implementation Steps, Checklist and Common Mistakes</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Language Models and Statistical Foundations: N-gram, Entropy and Perplexity</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is a Language Model? From Probability to Sentence</a></li>
+<li><a href="#" data-kilit="1">2. N-gram Models: Unigram, Bigram and Trigram</a></li>
+<li><a href="#" data-kilit="1">3. Sparsity and Smoothing: Laplace, Backoff, Kneser-Ney</a></li>
+<li><a href="#" data-kilit="1">4. Entropy, Cross-Entropy and Perplexity</a></li>
+<li><a href="#" data-kilit="1">5. Pitfalls in Evaluation: Train-Test Split, Unknown Words and Comparability</a></li>
+<li><a href="#" data-kilit="1">6. From Statistical Models to Neural Language Models</a></li>
+<li><a href="#" data-kilit="1">7. Implementation, Checklist and Common Mistakes</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Distributed Representations: Bag of Words, TF-IDF, Word2Vec, GloVe and FastText</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Representation Problem: Turning Words into Numbers</a></li>
+<li><a href="#" data-kilit="1">2. Bag of Words: The Power and Limits of Counting</a></li>
+<li><a href="#" data-kilit="1">3. TF-IDF: The Weight of a Rare Word</a></li>
+<li><a href="#" data-kilit="1">4. The Distributional Hypothesis and Word2Vec: Learning Meaning from Neighbours</a></li>
+<li><a href="#" data-kilit="1">5. GloVe: Producing Representations from Global Co-occurrence Statistics</a></li>
+<li><a href="#" data-kilit="1">6. FastText and Subword Representations: Why They Matter for Turkish</a></li>
+<li><a href="#" data-kilit="1">7. Representation Choice, Evaluation and Common Mistakes</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Text Classification: Sentiment Analysis, Spam Detection and Toxicity</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Classification Problem: From Label to Decision Boundary</a></li>
+<li><a href="#" data-kilit="1">2. Sentiment Analysis: From Polarity to Target and Context</a></li>
+<li><a href="#" data-kilit="1">3. Spam Detection: Cost Trade-off in Imbalanced Data</a></li>
+<li><a href="#" data-kilit="1">4. Toxicity Detection: The Fine Line, Context and Disagreement</a></li>
+<li><a href="#" data-kilit="1">5. From Features to Models: TF-IDF, Linear Models and Language Models</a></li>
+<li><a href="#" data-kilit="1">6. Evaluation: From Confusion Matrix to Macro F1</a></li>
+<li><a href="#" data-kilit="1">7. Classifiers in Production: Drift, Feedback and Human Oversight</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Named Entity Recognition and Sequence Labelling</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is an Entity and Where Does a Label Begin?</a></li>
+<li><a href="#" data-kilit="1">2. Sequence Labelling Formats: BIO, BIOES and Transition Rules</a></li>
+<li><a href="#" data-kilit="1">3. Annotation Guidelines, Annotation and Data Reliability</a></li>
+<li><a href="#" data-kilit="1">4. From Statistical Sequence Labelling to Conditional Random Fields</a></li>
+<li><a href="#" data-kilit="1">5. Neural Sequence Labelling: From BiLSTM-CRF to Contextual Models</a></li>
+<li><a href="#" data-kilit="1">6. Challenges and Practical Solutions for Turkish</a></li>
+<li><a href="#" data-kilit="1">7. Evaluation, Error Analysis and Entity Recognition in Production</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Syntactic Parsing and Dependency Analysis</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why Is Parsing Necessary? Structure and Ambiguity</a></li>
+<li><a href="#" data-kilit="1">2. Constituent Parsing: Phrases, Grammar Rules and Trees</a></li>
+<li><a href="#" data-kilit="1">3. Dependency Grammar: Head, Dependents and Universal Labels</a></li>
+<li><a href="#" data-kilit="1">4. Transition-Based and Graph-Based Parsers</a></li>
+<li><a href="#" data-kilit="1">5. Neural Parsing and Contextual Language Models</a></li>
+<li><a href="#" data-kilit="1">6. CoNLL-U Representation and Reading Information from Trees</a></li>
+<li><a href="#" data-kilit="1">7. Challenges of Dependency Parsing in Turkish</a></li>
+<li><a href="#" data-kilit="1">8. Evaluation, Error Analysis and Deployment Checks</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Semantic Analysis: Entity Linking, Role Labelling and Inference</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Making Meaning Computable</a></li>
+<li><a href="#" data-kilit="1">2. Word Sense Disambiguation: Polysemy and Context</a></li>
+<li><a href="#" data-kilit="1">3. Entity Linking: Linking a Mention to a Knowledge Base</a></li>
+<li><a href="#" data-kilit="1">4. Role Labelling: Who Did What to Whom?</a></li>
+<li><a href="#" data-kilit="1">5. Textual Entailment: Does One Sentence Entail Another?</a></li>
+<li><a href="#" data-kilit="1">6. Integrating Semantic Analysis: From Pipeline to Graph</a></li>
+<li><a href="#" data-kilit="1">7. Common Mistakes, Evaluation and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Question Answering Systems: Open Domain, Multiple Choice and Information Extraction</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Question Answering: Question Types and System Components</a></li>
+<li><a href="#" data-kilit="1">2. Information Retrieval-Based Question Answering: Finding the Right Passage</a></li>
+<li><a href="#" data-kilit="1">3. Machine Reading: Extracting the Answer Span from a Passage</a></li>
+<li><a href="#" data-kilit="1">4. Open-Domain Question Answering: Combining Retrieval and Reading</a></li>
+<li><a href="#" data-kilit="1">5. Multiple-Choice Questions and Exam-Style Reasoning</a></li>
+<li><a href="#" data-kilit="1">6. Information Extraction and Question Answering over Knowledge Bases</a></li>
+<li><a href="#" data-kilit="1">7. Generative Question Answering, Evaluation and Common Mistakes</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Text Summarization: Extractive and Generative Approaches</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Introduction to Summarization: Why, When, Which Type?</a></li>
+<li><a href="#" data-kilit="1">2. Extractive Summarization: Sentence Selection and Scoring</a></li>
+<li><a href="#" data-kilit="1">3. Generative Summarization: Abstraction, Rewriting and Faithfulness</a></li>
+<li><a href="#" data-kilit="1">4. The Modern Line: Summarization with Attention, Transformers and Large Language Models</a></li>
+<li><a href="#" data-kilit="1">5. Evaluation: ROUGE, Semantic Metrics and Human Judgement</a></li>
+<li><a href="#" data-kilit="1">6. Domain Applications: From News to Health, from Meetings to Product Reviews</a></li>
+<li><a href="#" data-kilit="1">7. Fallacies, Ethics and Implementation Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Machine Translation and Cross-Lingual Transfer</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Introduction to Machine Translation: Why It Is Hard, A Brief History</a></li>
+<li><a href="#" data-kilit="1">2. Rule-Based and Statistical Translation: Word Alignment and Phrase-Based Models</a></li>
+<li><a href="#" data-kilit="1">3. Neural Machine Translation: Encoder-Decoder, Attention and Subword Tokenization</a></li>
+<li><a href="#" data-kilit="1">4. The Transformer Era: Multilingual Models and Translation Quality</a></li>
+<li><a href="#" data-kilit="1">5. Challenges Specific to Turkish: Agglutinative Structure, Word Order and Morphology</a></li>
+<li><a href="#" data-kilit="1">6. Cross-Lingual Transfer: Zero-Shot, Low-Resource Languages and Transfer Learning</a></li>
+<li><a href="#" data-kilit="1">7. Evaluation, Errors and Implementation Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Speech Recognition and Speech Synthesis</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Route from Speech to Text: The Physical Journey of Sound</a></li>
+<li><a href="#" data-kilit="1">2. From Signal to Feature: Sampling, Spectrogram and the Mel Scale</a></li>
+<li><a href="#" data-kilit="1">3. From Acoustic Models to End-to-End Learning</a></li>
+<li><a href="#" data-kilit="1">4. Language Model, Decoder and Error Measurement</a></li>
+<li><a href="#" data-kilit="1">5. From Text to Speech: The Layers of Speech Synthesis</a></li>
+<li><a href="#" data-kilit="1">6. Design Decisions for Turkish</a></li>
+<li><a href="#" data-kilit="1">7. Implementation Checklist, Evaluation and Ethical Boundaries</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">From Deep Learning to the Transformer: RNN, LSTM, Attention and BERT</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Learning Sequences: Why Were Recurrent Networks Needed?</a></li>
+<li><a href="#" data-kilit="1">2. RNN: Recurrent Neural Networks and Backpropagation Through Time</a></li>
+<li><a href="#" data-kilit="1">3. LSTM and GRU: Gates Managing Memory</a></li>
+<li><a href="#" data-kilit="1">4. The Attention Mechanism: Overcoming the Limit of a Fixed Vector</a></li>
+<li><a href="#" data-kilit="1">5. The Transformer: Working in Parallel with Self-Attention</a></li>
+<li><a href="#" data-kilit="1">6. BERT: Bidirectional Pre-Training and Fine-Tuning</a></li>
+<li><a href="#" data-kilit="1">7. Deep Models for Turkish, Comparison and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Introduction to Dialogue Systems: Types, Building Blocks and History</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. What Is Dialogue? From Single-Turn Tasks to Multi-Turn Conversation</a></li>
+<li><a href="#" data-kilit="1">2. Types of Dialogue Systems: Rule-Based, Task-Oriented, Open-Domain and Hybrid</a></li>
+<li><a href="#" data-kilit="1">3. Building Blocks I: Understanding, Intent, Slot and Context</a></li>
+<li><a href="#" data-kilit="1">4. Building Blocks II: Policy, Generation and Knowledge Sources</a></li>
+<li><a href="#" data-kilit="1">5. A Brief History: From ELIZA to Large Language Models</a></li>
+<li><a href="#" data-kilit="1">6. The Design Journey of a Dialogue System: Step-by-Step Implementation</a></li>
+<li><a href="#" data-kilit="1">7. Evaluation Metrics, Common Mistakes and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Intent Recognition, Slot Filling and Dialogue State Management</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Core of Natural Language Understanding: Intent, Slot and Frame</a></li>
+<li><a href="#" data-kilit="1">2. Intent Recognition: Classification, Data Design and Few-Shot Cases</a></li>
+<li><a href="#" data-kilit="1">3. Slot Filling: Sequence Labelling, Span Extraction and Value Normalization</a></li>
+<li><a href="#" data-kilit="1">4. Intent and Slots in Turkish: Suffixes, Inverted Sentences and Ellipsis</a></li>
+<li><a href="#" data-kilit="1">5. Dialogue State: Belief State, Slot Tracking and Uncertainty</a></li>
+<li><a href="#" data-kilit="1">6. Policy and Trajectory: Choosing the Next Move</a></li>
+<li><a href="#" data-kilit="1">7. End-to-End Implementation, Error Analysis and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Rule-Based and Open-Domain Chatbots</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Overview of Chatbot Types: From Rules to the Open Domain</a></li>
+<li><a href="#" data-kilit="1">2. Anatomy of Rule-Based Chatbots</a></li>
+<li><a href="#" data-kilit="1">3. Writing Rules, Pattern Matching and the Challenges of Turkish</a></li>
+<li><a href="#" data-kilit="1">4. State Machines and Multi-Turn Task Flows</a></li>
+<li><a href="#" data-kilit="1">5. Open-Domain Chatbots: Flexibility and Its Cost</a></li>
+<li><a href="#" data-kilit="1">6. Comparison and Hybrid Design: Bringing Two Worlds Together</a></li>
+<li><a href="#" data-kilit="1">7. Implementation Steps and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Natural Language Generation in Dialogue and Personality Design</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. The Place of Natural Language Generation and the Classical Pipeline</a></li>
+<li><a href="#" data-kilit="1">2. Classical Natural Language Generation: From Content to Surface and Turkish Suffix Harmony</a></li>
+<li><a href="#" data-kilit="1">3. Control in Generative Models: Decoding, Constraints and Structured Output</a></li>
+<li><a href="#" data-kilit="1">4. Personality Design: Persona Card, Tone and Boundaries</a></li>
+<li><a href="#" data-kilit="1">5. Contextual Coherence, Memory and Multi-Turn Consistency</a></li>
+<li><a href="#" data-kilit="1">6. Measuring Response Quality, Pitfalls and the Fine-Tuning Decision</a></li>
+<li><a href="#" data-kilit="1">7. Workshop: Steps for Writing a Persona Card and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">RAG, Large Language Models and Modern Dialogue Systems</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Parametric Knowledge, Its Limits and the Idea of Retrieval-Augmented Generation</a></li>
+<li><a href="#" data-kilit="1">2. RAG Architecture: The Pipeline from Document to Response</a></li>
+<li><a href="#" data-kilit="1">3. Chunking, Embedding and Retrieval: Details That Determine Quality</a></li>
+<li><a href="#" data-kilit="1">4. Building Context, Attributed Response Generation and Hallucination Control</a></li>
+<li><a href="#" data-kilit="1">5. Modern Dialogue Systems: Tool Use, Agents, Memory and Routing</a></li>
+<li><a href="#" data-kilit="1">6. Cost, Latency, Risks and Evaluation</a></li>
+<li><a href="#" data-kilit="1">7. Steps for Building RAG and Checklist</a></li>
+</ul>
+</li>
+<li class="katli"><a href="#" data-kilit="1">Evaluation, Safety, Ethics and the Future</a>
+<ul class="alt-liste">
+<li><a href="#" data-kilit="1">1. Why One Metric Is Not Enough: The Multidimensional Nature of Evaluation</a></li>
+<li><a href="#" data-kilit="1">2. Task Success, Dialogue Quality and Measurement Pitfalls</a></li>
+<li><a href="#" data-kilit="1">3. Safety: Prompt Injection, Jailbreak, Data Leakage and Defence Layers</a></li>
+<li><a href="#" data-kilit="1">4. Privacy, Data Protection and the Legal Framework</a></li>
+<li><a href="#" data-kilit="1">5. Bias, Fairness and Accessibility</a></li>
+<li><a href="#" data-kilit="1">6. Ethical Decision-Making: Stakeholders, Harms and Trade-offs</a></li>
+<li><a href="#" data-kilit="1">7. The Future: Trends, Opportunities and the Agenda for Turkish</a></li>
+<li><a href="#" data-kilit="1">8. Chapter Summary, Pre-Release Checklist and Closing of the Book</a></li>
+</ul>
+</li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Natural Language Processing and Dialogue Systems</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../icindekiler.html">Contents</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

@@ -32,6 +32,25 @@ console.log("önizleme sayfası:", onizlemeler.length,
   "yüzde aralığı:", yuzdeler.length ? Math.min(...yuzdeler) + "-" + Math.max(...yuzdeler) : "yok");
 console.log("satin-al.html var mı:", fs.existsSync(path.join(kok, "kitaplik", "satin-al.html")));
 
+// --- İngilizce kitaplar ---
+const enKok = path.join(kok, "kitaplik", "en");
+let enOnizlemeler = [];
+if (fs.existsSync(enKok)) {
+  enOnizlemeler = fs.readdirSync(enKok, { withFileTypes: true })
+    .filter((g) => g.isDirectory())
+    .map((g) => path.join(enKok, g.name, "onizleme.html"))
+    .filter((f) => fs.existsSync(f));
+}
+const enYuzdeler = enOnizlemeler.map((f) => {
+  const m = fs.readFileSync(f, "utf8").match(/Free preview · First %(\d+)/);
+  return m ? Number(m[1]) : null;
+}).filter((n) => n !== null);
+console.log("EN önizleme sayfası:", enOnizlemeler.length,
+  "| yüzde aralığı:", enYuzdeler.length ? Math.min(...enYuzdeler) + "-" + Math.max(...enYuzdeler) : "yok");
+const enGrid = s.slice(s.indexOf("KITAPLIK-EN-BASLANGIC"), s.indexOf("KITAPLIK-EN-BITIS"));
+console.log("EN ızgara kartı:", (enGrid.match(/thumbnail thumbnail-classic/g) || []).length,
+  "| Preview:", (enGrid.match(/>Preview</g) || []).length);
+
 // --- Alt sayfa kontrolleri ---
 const files = [];
 (function gez(d) {

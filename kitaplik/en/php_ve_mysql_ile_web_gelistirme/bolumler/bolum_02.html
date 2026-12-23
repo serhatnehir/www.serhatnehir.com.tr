@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+
+<html data-dil="en" data-dil-kok="php_ve_mysql_ile_web_gelistirme" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Chapter 2 — Variables and Data Types | Web Development with PHP &amp; MySQL</title>
+<meta content="Establishes how to store values, recognize types, and convert types safely." name="description"/>
+<meta content="Serhat Nehir" name="author"/>
+<link href="../../../ortak/style.css?v=20261223005152" rel="stylesheet"/>
+<script defer="" src="../dipnot-veri.js?v=20261223005152"></script>
+<script defer="" src="../../../ortak/tema.js?v=20261223005152"></script>
+<link rel="icon" href="../../../../images/favicon.ico" type="image/x-icon">
+</head>
+<body data-epub="../../../php_ve_mysql_ile_web_gelistirme/indir/php_ve_mysql_ile_web_gelistirme_en.epub" data-pdf="../../../php_ve_mysql_ile_web_gelistirme/indir/php_ve_mysql_ile_web_gelistirme_en.pdf">
+<header class="site-header">
+<div class="site-header__ic">
+<a class="site-header__marka" href="../../../../index.html#kitaplarim"><span class="rozet">SN</span> Serhat Nehir Books</a>
+</div>
+</header>
+<nav aria-label="Breadcrumb" class="ekmek">
+<ol>
+<li><a href="../../../../index.html#kitaplarim">Main Library</a></li>
+<li><a href="../index.html">Web Development with PHP &amp; MySQL</a></li>
+<li><a href="../icindekiler.html">Contents</a></li>
+<li aria-current="page">Chapter 2</li>
+</ol>
+</nav>
+<div class="duzen">
+<main class="icerik" id="icerik">
+<article>
+<header class="bolum-baslik">
+<p class="bolum-baslik__ust">Chapter 2 / 20</p>
+<h1>Variables and Data Types</h1>
+<p class="bolum-baslik__ozet">Establishes how to store values, recognize types, and convert types safely.</p>
+</header>
+<div class="callout callout-goals">
+<p class="callout__baslik"><span class="simge">✓</span> Chapter Goals</p>
+<p>When you finish this chapter, you will be able to:</p>
+<ul>
+<li>Defining and naming variables.</li>
+<li>Distinguishing the eight basic types.</li>
+<li>Applying type conversion.</li>
+<li>Choosing comparison operators.</li>
+<li>Using constants.</li>
+<li>Applying scope rules.</li>
+</ul>
+</div>
+<section id="konu-1">
+<h2>1. Variables</h2>
+<p>In PHP, no keyword is needed to define a variable. A variable comes into being the moment a value is assigned to it, and its type comes from the value. This flexibility makes for fast writing but requires care.</p>
+<p>Naming starts with a letter or underscore and cannot start with a digit. Use meaningful names: <code>$kullaniciAdi</code>, <code>$toplamTutar</code>. <a class="footnote-ref" href="../dipnotlar.html#dn-05" id="ref-dn-05">[5]</a></p>
+<figure id="sekil-2-1">
+<img alt="PHP data types." height="420" loading="lazy" src="../gorseller/sekil_2_1.svg" width="760"/>
+<figcaption><strong>Figure 2.1.</strong> Five basic data types and examples.</figcaption>
+</figure>
+<div class="kod-blok" id="degisken_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">degisken.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8</div>
+<pre><code>&lt;?php
+$ad = <span class="str">"Ayşe"</span>;
+$yas = <span class="num">34</span>;
+$boy = <span class="num">1.68</span>;
+$ogrenci = <span class="kw">false</span>;
+$ilgi = [<span class="str">"müzik"</span>, <span class="str">"satranç"</span>];
+
+<span class="fn">var_dump</span>($ad, $yas, $boy, $ogrenci);</code></pre>
+</div>
+</div>
+<p><code>var_dump</code> shows both the value and the type; it is the most useful diagnostic tool during development.</p>
+</section>
+<section id="konu-2">
+<h2>2. Types</h2>
+<p>There are eight types: int, float, string, bool, array, object, null, and resource. In daily work, the first six are used; resource is a handle to an open file or connection.</p>
+<p>The type is carried with the value. <code>"42"</code> is a string, and <code>42</code> is an int. Two values that look the same can behave differently. <a class="footnote-ref" href="../dipnotlar.html#dn-06" id="ref-dn-06">[6]</a></p>
+</section>
+<section id="konu-3">
+<h2>3. Type Conversion</h2>
+<p>PHP converts the type automatically where needed; this is called loose typing. However, automatic conversion produces surprises: the result of <code>"12 elma" + 3</code> is 15.</p>
+<p>Explicit conversion is safer: <code>(int)</code>, <code>(float)</code>, <code>(string)</code>, <code>(bool)</code>. Input is always converted explicitly.</p>
+<div class="kod-blok" id="donusum_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">donusum.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11</div>
+<pre><code>&lt;?php
+$girdi = <span class="str">"42"</span>;
+$sayi = (<span class="kw">int</span>) $girdi;
+
+<span class="kw">if</span> ($sayi &gt; <span class="num">40</span>) {
+    <span class="kw">echo</span> <span class="str">"Kırk ikiden büyük"</span>;
+}
+
+$oran = (<span class="kw">float</span>) <span class="str">"3.75"</span>;
+$yuzde = (<span class="kw">int</span>) <span class="fn">round</span>($oran * <span class="num">100</span>);
+<span class="kw">echo</span> $yuzde . <span class="str">"%"</span>;</code></pre>
+</div>
+</div>
+</section>
+<section id="konu-4">
+<h2>4. Comparison</h2>
+<p><code>==</code> converts the type when comparing values; <code>===</code> compares both value and type. <code>"1" == 1</code> is true, <code>"1" === 1</code> is false.</p>
+<p>The rule is simple: always use <code>===</code> and <code>!==</code>. Loose comparison produces odd matches. <a class="footnote-ref" href="../dipnotlar.html#dn-07" id="ref-dn-07">[7]</a></p>
+<figure id="sekil-2-2">
+<img alt="Comparison and concatenation." height="420" loading="lazy" src="../gorseller/sekil_2_2.svg" width="760"/>
+<figcaption><strong>Figure 2.2.</strong> Five operators and example usage.</figcaption>
+</figure>
+</section>
+<section id="konu-5">
+<h2>5. Constants</h2>
+<p>Values that will not change are defined as constants: <code>define("KDV", 0.20)</code> or <code>const KDV = 0.20;</code>. Constants do not take the <code>$</code> sign and cannot be reassigned.</p>
+<p>Database names, version numbers, and limit values are good candidates for constants. This makes it impossible to change them by accident.</p>
+</section>
+<section id="konu-6">
+<h2>6. Scope</h2>
+<p>A variable defined inside a function is local; it is not visible from outside. Accessing an outside variable requires <code>global</code>, but this approach is not recommended.</p>
+<p>The better way is to pass the value as a parameter. Then what the function depends on can be read from its signature. <a class="footnote-ref" href="../dipnotlar.html#dn-08" id="ref-dn-08">[8]</a></p>
+<figure id="sekil-2-3">
+<img alt="Variable scope." height="420" loading="lazy" src="../gorseller/sekil_2_3.svg" width="760"/>
+<figcaption><strong>Figure 2.3.</strong> Five scope types and their visibility.</figcaption>
+</figure>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Comparing a password or key with <code>==</code>. Type conversion produces unexpected matches; <code>hash_equals</code> or <code>===</code> is used.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">*</span> Expert tip</p>
+<p>To give a variable a type hint, you can specify a type since PHP 7.4. When strict typing is on, an invalid assignment is caught immediately.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Real-world scenario — Empty confused with zero</p>
+<p>When the age field in a form is left blank, "0" is saved. The code checks with <code>if (!$yas)</code>; 0 and empty give the same result.</p>
+<p>The check is rewritten with <code>isset()</code> and <code>=== ""</code>. Empty and zero are now distinguished.</p>
+</div>
+<p>Types are the vocabulary of a program. Choosing the right type prevents half of all errors at their source.</p>
+</section>
+<section id="konu-7">
+<h2>7. Type Declaration</h2>
+<p>PHP is dynamically typed, but type declarations can be written. Adding types to function parameters and return values makes errors surface early.</p>
+<p><code>declare(strict_types=1)</code> turns on strict mode; a wrong type raises an error. When it is off, values are converted silently.</p>
+<p>Strict mode is written as the first line in new files. In mixed use with legacy code, migrate gradually.</p>
+<p>A type declaration also serves as documentation: what the function expects can be read from its signature.</p>
+</section>
+<section id="konu-8">
+<h2>8. Array Functions</h2>
+<p>In PHP, an array is both a list and a dictionary. Keeping the two uses separate makes code readable.</p>
+<p><code>array_values</code> is used for a list and <code>array_keys</code> for a dictionary. If a dictionary is returned where a sequential list is expected, the JSON output is corrupted.</p>
+<div class="kod-blok" id="dizi_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">dizi.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6</div>
+<pre><code>$fiyatlar = [<span class="str">'kalem'</span> =&gt; <span class="num">12.5</span>, <span class="str">'defter'</span> =&gt; <span class="num">45.0</span>];
+
+$adlar = <span class="fn">array_keys</span>($fiyatlar);
+$toplam = <span class="fn">array_sum</span>($fiyatlar);
+
+$kaca = <span class="fn">array_map</span>(<span class="kw">fn</span>($f) =&gt; $f * <span class="num">1.2</span>, $fiyatlar);</code></pre>
+</div>
+</div>
+<p><code>array_map</code> preserves keys; <code>array_values</code> reindexes them.</p>
+</section>
+<section id="konu-9">
+<h2>9. Null and Empty</h2>
+<p><code>null</code>, <code>""</code>, <code>0</code>, and <code>false</code> are different values. Loose comparison confuses them.</p>
+<p><code>isset()</code> returns false for null; <code>array_key_exists()</code> tells whether the key exists.</p>
+<p>In form fields, "not submitted" and "submitted empty" are distinguished. The two require different error messages.</p>
+<p>The <code>??</code> operator supplies a default only when the value is null; it does not replace an empty string.</p>
+</section>
+<section id="konu-10">
+<h2>10. Enums: Constant Sets That Carry Meaning</h2>
+<p>The status of an order can be new, being prepared, in transit, delivered, or canceled. We used to write these five values as class constants: <code>const YENI = 1;</code>, <code>const KARGODA = 3;</code>. The constants had no type, could be mixed up, and a wrong number could be written to the database. The enum introduced in PHP 8.1 makes this set closed and type-safe.</p>
+<p>An enum gathers distinct values belonging to the same family into a single type. A status that is not defined cannot be produced; if you write <code>SiparisDurumu::KAYIP</code>, the code does not run. This closure makes business rules visible in code: which statuses exist can be read in a single file.</p>
+<h3>Pure enums and backed enums</h3>
+<p>There are two kinds of enum. A pure enum carries only the case name; it does not need a value to be written to the database. A backed enum associates each case with an <code>string</code> or <code>int</code> value. This value is used when writing to a database column.</p>
+<p>In a backed enum, values must be unique. Assigning the same value to two cases raises an error at load time. This rule guarantees that conversion with <code>from()</code> is unambiguous. Values are immutable; an enum case cannot be created at runtime.</p>
+<p>Using <code>VARCHAR(20)</code> for a database column is more flexible than using the <code>ENUM</code> column type. When a new status is added, <code>ALTER TABLE</code> is not needed; only one line is added to the PHP enum. On the other hand, the database does not prevent an invalid value itself; validation stays in the application layer.</p>
+<div class="kod-blok" id="b02_enum_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">siparis_durumu.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">enum</span> <span class="type">SiparisDurumu</span>: <span class="kw">string</span>
+{
+    <span class="kontrol">case</span> Yeni = <span class="str">'yeni'</span>;
+    <span class="kontrol">case</span> Hazirlaniyor = <span class="str">'hazirlaniyor'</span>;
+    <span class="kontrol">case</span> Kargoda = <span class="str">'kargoda'</span>;
+    <span class="kontrol">case</span> TeslimEdildi = <span class="str">'teslim_edildi'</span>;
+    <span class="kontrol">case</span> Iptal = <span class="str">'iptal'</span>;
+
+    <span class="kw">public function</span> <span class="fn">etiket</span>(): <span class="kw">string</span>
+    {
+        <span class="kontrol">return</span> <span class="kw">match</span> ($this) {
+            <span class="kw">self</span>::Yeni =&gt; <span class="str">'Yeni sipariş'</span>,
+            <span class="kw">self</span>::Hazirlaniyor =&gt; <span class="str">'Hazırlanıyor'</span>,
+            <span class="kw">self</span>::Kargoda =&gt; <span class="str">'Kargoda'</span>,
+            <span class="kw">self</span>::TeslimEdildi =&gt; <span class="str">'Teslim edildi'</span>,
+            <span class="kw">self</span>::Iptal =&gt; <span class="str">'İptal edildi'</span>,
+        };
+    }
+
+    <span class="kw">public function</span> <span class="fn">ileriyeGecisYapabilir</span>(): <span class="kw">bool</span>
+    {
+        <span class="kontrol">return</span> <span class="fn">in_array</span>($this, [<span class="kw">self</span>::Yeni, <span class="kw">self</span>::Hazirlaniyor], <span class="kw">true</span>);
+    }
+}
+
+$durum = <span class="type">SiparisDurumu</span>::<span class="fn">from</span>(<span class="str">'kargoda'</span>);
+<span class="kw">echo</span> $durum-&gt;<span class="fn">etiket</span>(), PHP_EOL;
+
+$bilinmeyen = <span class="type">SiparisDurumu</span>::<span class="fn">tryFrom</span>(<span class="str">'kayip'</span>);
+<span class="fn">var_dump</span>($bilinmeyen);
+
+<span class="kw">echo</span> <span class="type">SiparisDurumu</span>::Kargoda-&gt;<span class="fn">ileriyeGecisYapabilir</span>() ? <span class="str">'evet'</span> : <span class="str">'hayır'</span>, PHP_EOL;</code></pre>
+</div>
+</div>
+<p>The output is three lines: <code>Kargoda</code>, <code>NULL</code>, and <code>hayır</code>. <code>from()</code> throws <code>ValueError</code> for an undefined value, while <code>tryFrom()</code> returns <code>null</code>. Which one you choose when converting a value from an external source depends on how you want to handle the error.</p>
+<p>The <code>match</code> expression is powerful together with enums: when not all cases are covered, the interpreter throws <code>UnhandledMatchError</code>. Thus, when a new status is added, code that does not handle it does not silently keep running. This is one of the most concrete benefits enums provide.</p>
+<h3>Writing to and reading from the database</h3>
+<p>Binding an enum object directly as a PDO parameter causes an error in most drivers. Before binding, get the raw value with <code>-&gt;value</code>. When reading, use <code>from()</code> or <code>tryFrom()</code> in the opposite direction. Gathering these two conversions in a repository class keeps business logic from dealing with raw text.</p>
+<p>If the value read is undefined, this is a data integrity problem. Silently falling back to a default status hides the error. If the result of <code>tryFrom()</code> is <code>null</code>, it is better to log the event and show the user a clear error. Whichever behavior you choose, encode the decision explicitly.</p>
+<div class="kod-blok" id="b02_enum_sql">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">siparis_tablosu.sql</span>
+<span class="ide-dil">SQL</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9</div>
+<pre><code><span class="kw">CREATE TABLE</span> siparisler (
+    id <span class="type">BIGINT UNSIGNED</span> <span class="kw">NOT NULL AUTO_INCREMENT</span>,
+    musteri_id <span class="type">BIGINT UNSIGNED</span> <span class="kw">NOT NULL</span>,
+    durum <span class="type">VARCHAR</span>(<span class="num">20</span>) <span class="kw">NOT NULL DEFAULT</span> <span class="str">'yeni'</span>,
+    tutar_kurus <span class="type">INT UNSIGNED</span> <span class="kw">NOT NULL</span>,
+    olusturma <span class="type">DATETIME</span> <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP,
+    <span class="kw">PRIMARY KEY</span> (id),
+    <span class="kw">KEY</span> idx_durum (durum)
+) <span class="kw">ENGINE</span>=InnoDB <span class="kw">DEFAULT CHARSET</span>=utf8mb4;</code></pre>
+</div>
+</div>
+<p>The column is <code>VARCHAR(20)</code>; the index is on status. Queries use <code>WHERE durum = 'kargoda'</code>. <code>GROUP BY durum</code> is enough to count the status distribution. Not embedding enum names in the database makes schema changes independent of application deployment.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Three ways to store status</caption>
+<thead><tr><th>Approach</th><th>Type safety</th><th>Adding a new status</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>Class constants (int)</td><td>None</td><td>Easy</td><td>A wrong number can be written</td></tr>
+<tr><td>Free text</td><td>None</td><td>Easy</td><td>Typos get mixed into the data</td></tr>
+<tr><td>Backed enum</td><td>At compile time and runtime</td><td>One line</td><td>Legacy code fails with a match error</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Adding behavior to an enum</h3>
+<p>An enum does not carry only a label; it can also contain methods. The <code>ileriyeGecisYapabilir()</code> method above defines in one place which statuses can transition to which. This rule replaces <code>if</code> blocks scattered across controllers. When a new rule is added, only one file changes.</p>
+<p>Enums can implement interfaces. For example, you can define an <code>Etiketlenebilir</code> interface and require every enum to implement a <code>etiket()</code> method. A shared interface makes it possible to process different enum types in the same template function. Enums cannot inherit; this restriction prevents status sets from becoming mixed up.</p>
+<p>The choice between a constant list and an enum depends on whether the set is closed. Lists that grow from an external source, such as country codes, are kept in the database; sets fixed by business rules, such as order status, become enums. Using an enum in the wrong place requires deploying code for every new value.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Treating an enum object as a string and comparing it with <code>$durum === 'kargoda'</code>. This comparison is always false; an enum object is not text. The correct way is to write <code>$durum === SiparisDurumu::Kargoda</code> or <code>$durum-&gt;value === 'kargoda'</code>. The latter is used only at the boundary, in database mapping.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Real-world scenario — A single source for shipping status</p>
+<p>In a furniture store's panel in Bursa, status information was kept in four separate tables with different texts: "yolda", "kargoda", "sevkiyatta". The same order looked different on two screens, and the customer service representative could not tell which text was correct.</p>
+<p>The team defines an enum with five statuses, migrates the texts in the database to these values, and feeds all screens from the enum. Legacy values that do not match are reported in the migration script. Result: status texts come from a single source, and when a new status is added, a <code>match</code> error immediately points to the missing screen. Lesson: a closed set should replace scattered texts.</p>
+</div>
+<h3>Carrying enums in JSON and sessions</h3>
+<p>When an enum object is passed directly to the <code>json_encode()</code> function, a backed enum automatically produces <code>-&gt;value</code> output. A pure enum, however, cannot be serialized and raises an error, because there is no defined text to write. Use a backed enum so that the status field always appears in the same form in API responses.</p>
+<p>When reading back from JSON, <code>json_decode()</code> gives you text, not an enum value. Converting this text to an enum with <code>from()</code> brings validation along with it. Forgetting the conversion and continuing with text leads to a type mismatch later in code that uses <code>match</code>.</p>
+<p>Storing an enum object in a session is technically possible; PHP serializes the object. However, session data may be opened with an old enum definition during version upgrades and raise an "undefined constant" error. Storing the raw value in the session and converting it back to an enum on every request is more resilient.</p>
+<p>Putting the conversion between the database and JSON in a single helper class keeps these two boundaries from mixing. The controller speaks only in enums; the details of text and numbers stay in the persistence layer.</p>
+<h3>Enums and schema migration</h3>
+<p>Migrating an existing text column to an enum requires cleaning the data first. First run <code>SELECT durum, COUNT(*) FROM siparisler GROUP BY durum</code> and inspect the actual values. If there are unexpected spellings, map them in the migration script; decide what to do with those that cannot be mapped.</p>
+<p>During migration, old and new versions of the application may run at the same time. Therefore, do not narrow the column immediately; first start writing the new values, and tighten the constraint when no code reading the old values remains. This two-phase approach prevents data loss during deployment.</p>
+<p>Write the migration script so that it produces the same result every time it runs. Processing the same row twice should be harmless, because the script can be restarted after an interruption. Conditional updates such as <code>UPDATE siparisler SET durum = 'hazirlaniyor' WHERE durum = 'hazirlanıyor'</code> provide this resilience.</p>
+<p>Run the count again after migration and verify the expected distribution. The total number of rows must not change; only the status values should be transformed. This check catches rows that were silently deleted.</p>
+<h3>Frequently asked questions</h3>
+<p><strong>How do I write a pure enum to JSON?</strong> Implement the <code>JsonSerializable</code> interface on the enum and return the text you want from the <code>jsonSerialize()</code> method.</p>
+<p><strong>Can I use enums as array keys?</strong> Enum objects cannot be array keys; a key must be an integer or a string. Use the <code>-&gt;name</code> or <code>-&gt;value</code> value as the key.</p>
+<p><strong>Does adding a new status to an enum break the database?</strong> If the column is <code>VARCHAR</code>, it does not. Existing rows keep their old values; the new value appears only in new records.</p>
+<p><strong>When is a pure enum chosen?</strong> For sets that are not written to the database and have meaning only within the code. For example, a currency calculation mode or an email format. This choice varies by project.</p>
+</section>
+<section id="konu-11">
+<h2>11. readonly Properties and Immutable Value Objects</h2>
+<p>Carrying an amount in three separate variables (<code>$tutar</code>, <code>$birim</code>, <code>$kurus</code>) eventually produces inconsistency. A value object gathers related fields into a single immutable package. PHP 8.1's <code>readonly</code> properties and 8.2's readonly classes bring this pattern into the language itself.</p>
+<p>A readonly property can be written only once, within the scope of the class where it is declared. A second assignment throws <code>Error</code>. This rule guarantees that the object does not change after it is created; a shared object can no longer be silently corrupted by other code.</p>
+<h3>Initialization rules</h3>
+<p>A readonly property must be initialized inside the class where it is declared. Assigning it in the constructor is the most common way. If no assignment is made, the property remains "uninitialized" and throws <code>Error</code> when read. This behavior preserves the difference between <code>null</code> and "never assigned".</p>
+<p>A readonly property cannot be given a default value, because the default would be written before the object is created. Giving a default to a constructor parameter is different: the parameter value is assigned to the property inside the constructor. <code>public function __construct(public readonly string $birim = 'TRY')</code> is valid for this reason.</p>
+<p>When an array is assigned to a readonly property, the array cannot be replaced, but the objects inside it can be changed. readonly provides only a shallow lock; if you want deep immutability, you must make the objects inside readonly as well. Not knowing this distinction leads to the surprise of "I made it readonly, but the data changed".</p>
+<h3>Modifying by copying</h3>
+<p>To update a field in an immutable object, the object is copied and recreated with the new value. This is called "copy and modify". In PHP, <code>clone</code> produces a shallow copy; readonly properties can be reassigned inside <code>__clone</code> starting with 8.3. The more readable way is to write a meaningful <code>with...()</code> method.</p>
+<p>This pattern is valuable for audit trails and concurrency. Since the object in hand does not change, another calculation cannot corrupt it. When a change is needed, a new object is born; the old object represents history.</p>
+<div class="kod-blok" id="b02_readonly_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">para.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32
+33
+34
+35
+36
+37</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">final class</span> <span class="type">Para</span>
+{
+    <span class="kw">public function</span> <span class="fn">__construct</span>(
+        <span class="kw">public readonly</span> <span class="kw">int</span> $kurus,
+        <span class="kw">public readonly</span> <span class="kw">string</span> $birim = <span class="str">'TRY'</span>
+    ) {
+        <span class="kontrol">if</span> ($kurus &lt; <span class="num">0</span>) {
+            <span class="kontrol">throw new</span> <span class="type">InvalidArgumentException</span>(<span class="str">'Tutar negatif olamaz'</span>);
+        }
+    }
+
+    <span class="kw">public static function</span> <span class="fn">liradan</span>(<span class="kw">float</span> $tutar, <span class="kw">string</span> $birim = <span class="str">'TRY'</span>): <span class="kw">self</span>
+    {
+        <span class="kontrol">return new</span> <span class="kw">self</span>((<span class="kw">int</span>) <span class="fn">round</span>($tutar * <span class="num">100</span>), $birim);
+    }
+
+    <span class="kw">public function</span> <span class="fn">toplam</span>(<span class="type">Para</span> $diger): <span class="kw">self</span>
+    {
+        <span class="kontrol">if</span> ($diger-&gt;birim !== $this-&gt;birim) {
+            <span class="kontrol">throw new</span> <span class="type">DomainException</span>(<span class="str">'Para birimleri farklı'</span>);
+        }
+
+        <span class="kontrol">return new</span> <span class="kw">self</span>($this-&gt;kurus + $diger-&gt;kurus, $this-&gt;birim);
+    }
+
+    <span class="kw">public function</span> <span class="fn">bicim</span>(): <span class="kw">string</span>
+    {
+        <span class="kontrol">return</span> <span class="fn">sprintf</span>(<span class="str">'%s %.2f'</span>, $this-&gt;birim, $this-&gt;kurus / <span class="num">100</span>);
+    }
+}
+
+$fatura = <span class="type">Para</span>::<span class="fn">liradan</span>(<span class="num">1250.50</span>);
+$kdv = <span class="type">Para</span>::<span class="fn">liradan</span>(<span class="num">250.10</span>);
+<span class="kw">echo</span> $fatura-&gt;<span class="fn">toplam</span>($kdv)-&gt;<span class="fn">bicim</span>(), PHP_EOL;</code></pre>
+</div>
+</div>
+<p>The output is <code>TRY 1500.60</code>. The amount is stored as an integer in kuruş; calculating money with floating-point numbers produces rounding errors. The <code>liradan()</code> factory performs rounding in one place when converting lira to kuruş. <code>toplam()</code> catches currency mismatches before any calculation is done.</p>
+<p>The <code>$fatura-&gt;kurus = 1;</code> attempt produces <code>Error: Cannot modify readonly property</code>. Likewise, <code>unset($fatura-&gt;kurus)</code> does not work either. Immutability is enforced at runtime as a contract.</p>
+<h3>readonly classes and their limits</h3>
+<p>With PHP 8.2, an entire class can be marked <code>readonly class</code>. In that case all properties become readonly automatically; there is no need to write it on each one. A readonly class cannot contain static properties, because static properties can change at the class level.</p>
+<p>readonly classes can inherit, but the child class must also be readonly. This rule prevents immutability from being broken through inheritance. Implementing interfaces is allowed; an interface defines only method signatures.</p>
+<p>Immutability is not the right answer everywhere. Frequently updated counters, cache records, and large lists want to be modified in place. Value objects shine in meaningful, small sets such as amounts, date ranges, coordinates, and email addresses.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Array, plain class, and readonly value object</caption>
+<thead><tr><th>Criterion</th><th>Array</th><th>Plain class</th><th>readonly object</th></tr></thead>
+<tbody>
+<tr><td>Field-name checking</td><td>None</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Immutability</td><td>None</td><td>Manual</td><td>At the language level</td></tr>
+<tr><td>Adding behavior</td><td>Difficult</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Memory cost</td><td>Low</td><td>Medium</td><td>Medium</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Trying to assign a readonly property outside the constructor, for example in a <code>setTutar()</code> method. This is impossible by design, but the error appears only at runtime. If a change is needed, write a method that returns a new object: <code>public function tutarDegistir(int $kurus): self</code>.</p>
+</div>
+<div class="callout callout-scenario">
+<p class="callout__baslik"><span class="simge">◆</span> Real-world scenario — The missing kuruş</p>
+<p>In the installment calculation of an educational institution in Eskişehir, amounts were kept as <code>float</code>. A difference of 0.01 TL appeared between the sum of three installments and the cash amount, and accounting made manual corrections every month.</p>
+<p>The team switches to a <code>Para</code> value object: amounts as <code>int</code> in kuruş, currency as a readonly field, and addition and multiplication methods in one place. The discrepancy disappears; correction entries vanish. Lesson: money is not a floating-point number but a scaled integer.</p>
+</div>
+<h3>Validation and error types in a value object</h3>
+<p>Performing validation in the constructor prevents invalid objects from existing. If the amount is negative, the object is not created; <code>InvalidArgumentException</code> is thrown. This guarantees that every <code>Para</code> object entering the system is valid; calling code does not write checks again.</p>
+<p>Which exception is thrown is also a design decision. If the input format is invalid, <code>InvalidArgumentException</code> is appropriate; if a business rule is violated, <code>DomainException</code> is appropriate. The caller can catch this distinction and show a different message to the user.</p>
+<p>Putting validation in the constructor sometimes makes it difficult to load legacy records from the database. If there is a historical record with a negative amount, the object cannot be created. In this case, either the data is corrected through migration or the rule is relaxed according to the business requirement. Before deciding, verify that the data actually complies with the rule.</p>
+<p>Validation messages are aimed at the developer, not the user. The text shown to the user is produced in a separate layer together with the field name. This provides a clear message without leaking technical details.</p>
+<h3>Memory and copying cost</h3>
+<p>Using value objects creates more objects than using arrays. Each <code>new</code> call allocates a header and a property table. Arrays, however, carry their own hash table; the difference is too small to measure in most applications. This difference does not show up in a profile of a typical request; it matters only in hot loops and with millions of objects.</p>
+<p>PHP arrays are lazy when copied: data is not copied at assignment, but on write. This behavior is known as "copy on write". Value objects, by contrast, are passed by reference; when you assign the same object to two variables, there is only one object.</p>
+<p>A readonly property does not create an additional lock object at runtime. Enforcement is done with a flag in the interpreter's property table. Therefore, the cost of reading is the same as reading a normal property.</p>
+<p>If you are experiencing a performance problem, measure first. The difference may be visible in a loop that creates hundreds of thousands of small objects; for a few dozen objects in a typical request, there is no difference. Premature optimization can complicate the code and wipe out the gain. Do not decide without measurement; intuition is misleading at this scale.</p>
+<p>The more important cost is the errors produced by incorrect modeling. Calculating an amount differently in two places, a one-kuruş discrepancy going unnoticed for months, and correction entries piling up are chief among them. The cost of these errors cannot be compared with a few bytes per object.</p>
+<p>Therefore, the criterion for the decision is not memory but how many places the rule is repeated in. If the same validation is written in three separate controllers, a value object pays off. Creating a class for a field used in a single place and never changed adds unnecessary complexity.</p>
+<h3>Frequently asked questions</h3>
+<p><strong>Can I fill a readonly property later?</strong> Only from a method within the class scope and only once. If assignment will happen outside the constructor, the property must be uninitialized.</p>
+<p><strong>What is the difference between readonly and a constant?</strong> A constant is at the class level and all objects share the same value. A readonly property belongs to the object; each object can carry a different value.</p>
+<p><strong>Why can the contents of a readonly array change?</strong> The lock protects only the reference assigned to the property itself. For deep immutability, use a collection of readonly objects instead of an array.</p>
+<p><strong>Can readonly objects be serialized?</strong> Yes, <code>serialize()</code> and <code>json_encode()</code> work. However, validation is skipped during restoration because the constructor does not run; do not unserialize untrusted data directly.</p>
+</section>
+<section id="konu-12">
+<h2>12. Nullsafe Operator and null Handling</h2>
+<p><code>null</code> means "no value". But absence has three distinct states: the field was never submitted, the field was submitted but is empty, and the field is marked as <code>null</code>. Code written without distinguishing these three shows the user the wrong error message.</p>
+<p>PHP 8.0's nullsafe operator <code>?-&gt;</code> shortens null checks in chained access. Writing <code>$musteri-&gt;adres-&gt;sehir</code> raises an error if address is null. <code>$musteri-&gt;adres?-&gt;sehir</code>, however, makes the entire expression <code>null</code> when address is null.</p>
+<h3>Short-circuit behavior</h3>
+<p>When a link in the chain is null, the rest of the expression is never evaluated. This is called short-circuiting. In the expression <code>$a?-&gt;b()-&gt;c()</code>, if <code>$a</code> is null, <code>b()</code> is not called and <code>c()</code> is not looked up. This behavior matters for methods with side effects: since the method does not run in the null case, no unexpected record is created.</p>
+<p>Nullsafe skips only the <code>null</code> value. An error still occurs for an undefined variable or undefined property. It also cannot be used for writing; <code>$a?-&gt;b = 1;</code> is invalid. The operator is designed for read chains.</p>
+<p>Since the result of the chain may be <code>null</code>, the code using the result must still check it. The <code>??</code> operator comes in here: it supplies a default value if the result is null. Used together with nullsafe, <code>??</code> produces a readable and safe expression.</p>
+<div class="kod-blok" id="b02_nullsafe_php">
+<div class="ide-header">
+<div class="ide-noktalar"><i></i><i></i><i></i></div>
+<span class="ide-dosya">adres.php</span>
+<span class="ide-dil">PHP</span>
+</div>
+<div class="ide-govde">
+<div aria-hidden="true" class="satir-numaralari">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30
+31
+32</div>
+<pre><code>&lt;?php
+<span class="kw">declare</span>(strict_types=<span class="num">1</span>);
+
+<span class="kw">final class</span> <span class="type">Adres</span>
+{
+    <span class="kw">public function</span> <span class="fn">__construct</span>(
+        <span class="kw">public readonly</span> <span class="kw">string</span> $sehir,
+        <span class="kw">public readonly</span> ?<span class="kw">string</span> $ilce = <span class="kw">null</span>
+    ) {
+    }
+}
+
+<span class="kw">final class</span> <span class="type">Musteri</span>
+{
+    <span class="kw">public function</span> <span class="fn">__construct</span>(
+        <span class="kw">public readonly</span> <span class="kw">string</span> $ad,
+        <span class="kw">public readonly</span> ?<span class="type">Adres</span> $adres = <span class="kw">null</span>
+    ) {
+    }
+}
+
+$musteri = <span class="kw">new</span> <span class="type">Musteri</span>(<span class="str">'Zeynep Kaya'</span>, <span class="kw">new</span> <span class="type">Adres</span>(<span class="str">'Bursa'</span>, <span class="str">'Nilüfer'</span>));
+
+<span class="kw">echo</span> $musteri-&gt;adres?-&gt;sehir ?? <span class="str">'Adres yok'</span>, PHP_EOL;
+<span class="kw">echo</span> $musteri-&gt;adres?-&gt;ilce ?? <span class="str">'İlçe yok'</span>, PHP_EOL;
+
+$bos = <span class="kw">new</span> <span class="type">Musteri</span>(<span class="str">'Ali Demir'</span>);
+<span class="kw">echo</span> $bos-&gt;adres?-&gt;sehir ?? <span class="str">'Adres yok'</span>, PHP_EOL;
+
+$ayar = [];
+$ayar[<span class="str">'tema'</span>] ??= <span class="str">'acik'</span>;
+<span class="kw">echo</span> $ayar[<span class="str">'tema'</span>], PHP_EOL;</code></pre>
+</div>
+</div>
+<p>The output is four lines: <code>Bursa</code>, <code>Nilüfer</code>, <code>Adres yok</code>, <code>acik</code>. The last two lines demonstrate the <code>??=</code> operator: if the key is missing or its value is null, the assignment is made; if it exists, it is left untouched. This operator is concise and free of side effects for configuration defaults.</p>
+<p>In the expression <code>$bos-&gt;adres?-&gt;sehir</code>, since <code>adres</code> is null, the <code>sehir</code> property is never accessed. <code>??</code> takes effect and returns the default text. Writing the same expression without nullsafe produces the warning "Attempt to read property on null".</p>
+<h3>The difference between ??, ?:, and isset</h3>
+<p><code>??</code> returns the right side only when the left side is null or undefined. <code>?:</code>, however, falls back to the right side for every value the left side considers "false" (<code>0</code>, <code>""</code>, <code>false</code>, <code>[]</code>). If <code>0</code> is a valid value for the form field, <code>?:</code> loses it.</p>
+<p><code>isset()</code> returns <code>false</code> for null; <code>array_key_exists()</code> verifies the key's existence even if its value is null. If you need to distinguish "not submitted" from "submitted null", use <code>array_key_exists()</code>.</p>
+<p>An empty string and null are different things. In a column defined with <code>NOT NULL DEFAULT ''</code> in the database, null never appears; the information "empty" is carried by an empty string. Decide in the schema design which case is null and which is an empty string, and apply it consistently in code.</p>
+<div class="table-sarmal">
+<table>
+<caption>Table — Three operators for null checking</caption>
+<thead><tr><th>Expression</th><th>When it falls back to the right</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>$a ?? $b</td><td>Only null or undefined</td><td>Default value</td></tr>
+<tr><td>$a ?: $b</td><td>Any value considered false</td><td>Empty-string fallback</td></tr>
+<tr><td>$a ??= $b</td><td>Left side is null or undefined</td><td>Filling in configuration</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Uninitialized typed property</h3>
+<p>If a typed property is read before a value is assigned, <code>Error</code> is thrown; <code>null</code> is not returned. This behavior is deliberate: "no value assigned" and "value is null" are different states. Seeing early that an object was constructed incompletely is better than writing a pile of null checks later.</p>
+<p>Therefore, assign all required fields in the constructor, and make optional fields nullable with <code>?</code>. A nullable field's default can be <code>null</code>; a required field should have no default.</p>
+<p>Sprinkling the nullsafe operator everywhere is also a code smell. If multiple fields of an object are constantly going through null checks, the model is incomplete. The "null object" pattern, instead of null, gathers behavior in one place and simplifies calling code.</p>
+<div class="callout callout-warning">
+<p class="callout__baslik"><span class="simge">!</span> Common mistake</p>
+<p>Using the result of a nullsafe chain without checking it: <code>strlen($musteri-&gt;adres?-&gt;sehir)</code>. If the city is null, the <code>strlen(null)</code> call emits a deprecation warning starting with 8.1. First provide a default with <code>?? ''</code> or perform an explicit null check.</p>
+</div>
+<div class="callout callout-tip">
+<p class="callout__baslik"><span class="simge">★</span> Pre-delivery checklist</p>
+<ul>
+<li>Is every nullable field indicated in the signature with <code>?</code>?</li>
+<li>Are required fields assigned in the constructor?</li>
+<li>Are the places where <code>??</code> should be used instead of <code>?:</code> identified?</li>
+<li>Are the "not submitted" and "empty" cases handled separately in the form?</li>
+<li>Is the result of a nullsafe chain secured before use?</li>
+</ul>
+</div>
+<h3>Safe reading in nested arrays</h3>
+<p>Data decoded from JSON is often a nested array. Writing <code>$veri['adres']['sehir']</code> emits a warning if one of the keys is missing. <code>$veri['adres']['sehir'] ?? null</code>, however, silently treats a missing key anywhere in the chain as null. This is because the <code>??</code> operator checks the existence of the left side using isset semantics before evaluating the right side.</p>
+<p>This brevity is useful but creates a blind spot: a missing field and a null field produce the same result. If the field really must be submitted, perform a separate check with <code>array_key_exists()</code>. In particular, the difference between "left the field empty" and "never submitted the field" requires different messages in form validation.</p>
+<p>In larger structures, instead of traversing the array directly, write a single mapper that converts incoming data into a DTO object. The mapper checks required fields and converts types. Business logic now works with a typed object rather than chains of <code>??</code>.</p>
+<p>The same discipline applies when producing API responses. Omitting a field that is null in the internal model leads to a "missing field" error on the client. If the contract states that the field is always present, send the null value explicitly or fill it with a default.</p>
+<p>Testing the response schema catches such silent breakages. One test verifies that all expected keys are present in the response; another checks that the null value is preserved. Thus a change that accidentally hides a field becomes visible before deployment.</p>
+<p>Distinguish null values on the logging side as well. If an empty string and null look the same on the same line, finding the source of a production problem becomes difficult. Writing the value <code>null</code> with a special marker in the log format saves time in later searches.</p>
+<h3>Frequently asked questions</h3>
+<p><strong>Does the nullsafe operator work for method calls too?</strong> Yes. If the object in <code>$nesne?-&gt;metot()</code> is null, it does not call the method and returns null.</p>
+<p><strong>Why can't nullsafe be used for writing?</strong> Because the target of the write becomes ambiguous: assigning a value into a null chain would mean silently doing nothing. The language does not accept this ambiguity.</p>
+<p><strong>null or empty string in the database?</strong> Fields meaning "unknown" can be null, and fields meaning "no value, but known" can be an empty string. Decide in the schema and preserve the distinction between <code>IS NULL</code> and <code>= ''</code> in queries.</p>
+<p><strong>Does the nullsafe operator work on arrays?</strong> No, it is only for object properties and method calls. Use <code>??</code> on arrays; <code>$dizi['alan'] ?? null</code> does not emit a warning for a missing key.</p>
+</section>
+<section class="chapter-quiz">
+<h2>End-of-Chapter Review Questions</h2>
+<div class="soru"><p>1. How is a variable defined in PHP?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> No keyword is needed; $ad = value; is enough.</p>
+</details></div></div>
+<div class="soru"><p>2. What are the eight types?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> int, float, string, bool, array, object, null, resource.</p>
+</details></div></div>
+<div class="soru"><p>3. Why is explicit type conversion preferred?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> Automatic conversion produces surprising results; an explicit cast such as (int) is readable.</p>
+</details></div></div>
+<div class="soru"><p>4. What is the difference between == and ===?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> == converts types; === compares both value and type.</p>
+</details></div></div>
+<div class="soru"><p>5. How is a constant defined?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> With define("KDV", 0.20) or const KDV = 0.20; it does not take a $ sign.</p>
+</details></div></div>
+<div class="soru"><p>6. Is a variable inside a function visible from outside?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> No; the value is passed as a parameter.</p>
+</details></div></div>
+<div class="soru"><p>7. What are variables?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> In PHP, no keyword is needed to define a variable.</p>
+</details></div></div>
+<div class="soru"><p>8. Why are types important?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> There are eight types: int, float, string, bool, array, object, null, and resource.</p>
+</details></div></div>
+<div class="soru"><p>9. In what situation is Type Conversion used?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> PHP converts the type automatically where needed; this is called loose typing.</p>
+</details></div></div>
+<div class="soru"><p>10. What should be kept in mind regarding Comparison?</p>
+<div class="cevap"><details><summary>Show answer</summary>
+<p><strong>Answer:</strong> == converts types when comparing values; === compares both value and type.</p>
+</details></div></div>
+</section>
+<nav aria-label="Chapter navigation" class="bolum-gezinme">
+<a href="bolum_01.html"><span>← Previous chapter</span><strong>Chapter 1</strong></a>
+<a class="orta-link" href="../icindekiler.html"><span>Contents</span><strong>All chapters</strong></a>
+<a href="#" data-kilit="1" style="text-align:right"><span>Next chapter →</span><strong>Chapter 3</strong></a>
+</nav>
+</article>
+</main>
+<aside aria-label="Book contents" class="toc-sidebar">
+<h2>Book Contents</h2>
+<ol class="kitap-toc" data-katla="">
+<li class="katli"><a href="bolum_01.html">Introduction to PHP</a><ul class="alt-liste"><li><a href="bolum_01.html#konu-1">1. What Is PHP?</a></li><li><a href="bolum_01.html#konu-2">2. Server and Interpreter</a></li><li><a href="bolum_01.html#konu-3">3. Installation and the First Script</a></li><li><a href="bolum_01.html#konu-4">4. Syntax Rules</a></li><li><a href="bolum_01.html#konu-5">5. Seeing Errors</a></li><li><a href="bolum_01.html#konu-6">6. A Solid Start</a></li><li><a href="bolum_01.html#konu-7">7. PHP's Execution Model</a></li><li><a href="bolum_01.html#konu-8">8. File and Directory Structure</a></li><li><a href="bolum_01.html#konu-9">9. Development Settings</a></li><li><a href="bolum_01.html#konu-10">10. What PHP 8.3 Brings and Version Management</a></li><li><a href="bolum_01.html#konu-11">11. Strict Type Checking: declare(strict_types=1)</a></li><li><a href="bolum_01.html#konu-12">12. Composer, PSR-4 and Autoloading</a></li></ul></li>
+<li class="katli"><a href="bolum_02.html">Variables and Data Types</a><ul class="alt-liste"><li><a href="bolum_02.html#konu-1">1. Variables</a></li><li><a href="bolum_02.html#konu-2">2. Types</a></li><li><a href="bolum_02.html#konu-3">3. Type Conversion</a></li><li><a href="bolum_02.html#konu-4">4. Comparison</a></li><li><a href="bolum_02.html#konu-5">5. Constants</a></li><li><a href="bolum_02.html#konu-6">6. Scope</a></li><li><a href="bolum_02.html#konu-7">7. Type Declaration</a></li><li><a href="bolum_02.html#konu-8">8. Array Functions</a></li><li><a href="bolum_02.html#konu-9">9. Null and Empty</a></li><li><a href="bolum_02.html#konu-10">10. Enums: Constant Sets That Carry Meaning</a></li><li><a href="bolum_02.html#konu-11">11. readonly Properties and Immutable Value Objects</a></li><li><a href="bolum_02.html#konu-12">12. Nullsafe Operator and null Handling</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Decisions and Loops</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Conditions</a></li><li><a href="#" data-kilit="1">2. switch and match</a></li><li><a href="#" data-kilit="1">3. Loops</a></li><li><a href="#" data-kilit="1">4. foreach</a></li><li><a href="#" data-kilit="1">5. Reducing Loops</a></li><li><a href="#" data-kilit="1">6. Infinite Loop</a></li><li><a href="#" data-kilit="1">7. Early Exit in a Loop</a></li><li><a href="#" data-kilit="1">8. Matching with match</a></li><li><a href="#" data-kilit="1">9. Pagination Logic</a></li><li><a href="#" data-kilit="1">10. Generators and Memory-Friendly Iteration</a></li><li><a href="#" data-kilit="1">11. Nested Loops and Cartesian Product Traps</a></li><li><a href="#" data-kilit="1">12. State Machine: Transition Table Instead of Loops</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Functions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Definition and Call</a></li><li><a href="#" data-kilit="1">2. Parameters</a></li><li><a href="#" data-kilit="1">3. Arrow Functions</a></li><li><a href="#" data-kilit="1">4. Side Effects</a></li><li><a href="#" data-kilit="1">5. Documentation</a></li><li><a href="#" data-kilit="1">6. Testability</a></li><li><a href="#" data-kilit="1">7. Pure Function</a></li><li><a href="#" data-kilit="1">8. Value and Reference</a></li><li><a href="#" data-kilit="1">9. Named Arguments</a></li><li><a href="#" data-kilit="1">10. First-Class Callables and Closure Binding</a></li><li><a href="#" data-kilit="1">11. Return Type Contracts: void, never and static</a></li><li><a href="#" data-kilit="1">12. Function Composition and Pipeline</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">String and Array Functions</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. String Functions</a></li><li><a href="#" data-kilit="1">2. Multibyte Text</a></li><li><a href="#" data-kilit="1">3. Array Functions</a></li><li><a href="#" data-kilit="1">4. Multidimensional Arrays</a></li><li><a href="#" data-kilit="1">5. Formatting</a></li><li><a href="#" data-kilit="1">6. Escaping Output</a></li><li><a href="#" data-kilit="1">7. Turkish Text Handling</a></li><li><a href="#" data-kilit="1">8. Text Cleaning</a></li><li><a href="#" data-kilit="1">9. Array Sorting</a></li><li><a href="#" data-kilit="1">10. Validation and Text Parsing with Regular Expressions</a></li><li><a href="#" data-kilit="1">11. Data Exchange with JSON</a></li><li><a href="#" data-kilit="1">12. Turkish Text Normalization and Search Key</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Form Data and Superglobals</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. GET and POST</a></li><li><a href="#" data-kilit="1">2. Superglobals</a></li><li><a href="#" data-kilit="1">3. Reading Input</a></li><li><a href="#" data-kilit="1">4. Validation</a></li><li><a href="#" data-kilit="1">5. Escaping</a></li><li><a href="#" data-kilit="1">6. Form Risks</a></li><li><a href="#" data-kilit="1">7. Superglobal Validation</a></li><li><a href="#" data-kilit="1">8. Multiple Selection</a></li><li><a href="#" data-kilit="1">9. File Upload Field</a></li><li><a href="#" data-kilit="1">10. E-mail and URL Validation</a></li><li><a href="#" data-kilit="1">11. CSRF Token: Separating the Form from Its Owner</a></li><li><a href="#" data-kilit="1">12. Multi-Step Forms and Drafts in the Session</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Sessions and Cookies</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is State?</a></li><li><a href="#" data-kilit="1">2. Cookies</a></li><li><a href="#" data-kilit="1">3. Session</a></li><li><a href="#" data-kilit="1">4. Session Security</a></li><li><a href="#" data-kilit="1">5. Cookie Settings</a></li><li><a href="#" data-kilit="1">6. Flash Message</a></li><li><a href="#" data-kilit="1">7. Starting a Session</a></li><li><a href="#" data-kilit="1">8. Flash Message Pattern</a></li><li><a href="#" data-kilit="1">9. Cookie Settings</a></li><li><a href="#" data-kilit="1">10. Session Fixation and ID Regeneration</a></li><li><a href="#" data-kilit="1">11. Cookie Settings: HttpOnly, Secure and SameSite</a></li><li><a href="#" data-kilit="1">12. Storing Session Data in the Database</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">File Operations</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Reading Files</a></li><li><a href="#" data-kilit="1">2. Writing Files</a></li><li><a href="#" data-kilit="1">3. File Upload</a></li><li><a href="#" data-kilit="1">4. Upload Security</a></li><li><a href="#" data-kilit="1">5. Permissions</a></li><li><a href="#" data-kilit="1">6. Log File</a></li><li><a href="#" data-kilit="1">7. File Path Security</a></li><li><a href="#" data-kilit="1">8. Locked Writing</a></li><li><a href="#" data-kilit="1">9. Upload Folder</a></li><li><a href="#" data-kilit="1">10. MIME Validation and Secure File Upload</a></li><li><a href="#" data-kilit="1">11. Reading and Writing CSV</a></li><li><a href="#" data-kilit="1">12. SplFileObject and Large Files</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Introduction to MySQL</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Basic Concepts</a></li><li><a href="#" data-kilit="1">2. Connection</a></li><li><a href="#" data-kilit="1">3. Database and Table</a></li><li><a href="#" data-kilit="1">4. Column Types</a></li><li><a href="#" data-kilit="1">5. Keys and Relationships</a></li><li><a href="#" data-kilit="1">6. Normalization</a></li><li><a href="#" data-kilit="1">7. Schema Design</a></li><li><a href="#" data-kilit="1">8. Index Selection</a></li><li><a href="#" data-kilit="1">9. Character Set</a></li><li><a href="#" data-kilit="1">10. Storage Engines: InnoDB and MyISAM</a></li><li><a href="#" data-kilit="1">11. Foreign Keys and ON DELETE Behavior</a></li><li><a href="#" data-kilit="1">12. User Privileges: The Principle of Least Privilege</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">SQL Queries</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. SELECT</a></li><li><a href="#" data-kilit="1">2. WHERE</a></li><li><a href="#" data-kilit="1">3. Sorting and Pagination</a></li><li><a href="#" data-kilit="1">4. Aggregation and Grouping</a></li><li><a href="#" data-kilit="1">5. JOIN</a></li><li><a href="#" data-kilit="1">6. Explaining the Query</a></li><li><a href="#" data-kilit="1">7. Reading the Query Plan</a></li><li><a href="#" data-kilit="1">8. Batch Processing</a></li><li><a href="#" data-kilit="1">9. Secure Query Pattern</a></li><li><a href="#" data-kilit="1">10. The N+1 Query Problem and the JOIN Solution</a></li><li><a href="#" data-kilit="1">11. Full-Text Search: FULLTEXT</a></li><li><a href="#" data-kilit="1">12. Window Functions</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Database with PDO</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Why PDO?</a></li><li><a href="#" data-kilit="1">2. Connection</a></li><li><a href="#" data-kilit="1">3. Running Queries</a></li><li><a href="#" data-kilit="1">4. Parameter Binding</a></li><li><a href="#" data-kilit="1">5. Reading Results</a></li><li><a href="#" data-kilit="1">6. Transactions</a></li><li><a href="#" data-kilit="1">7. Connection Management</a></li><li><a href="#" data-kilit="1">8. Transaction Management</a></li><li><a href="#" data-kilit="1">9. Batch Queries</a></li><li><a href="#" data-kilit="1">10. Savepoints and Nested Transactions</a></li><li><a href="#" data-kilit="1">11. PDO Error Handling: ERRMODE and SQLSTATE</a></li><li><a href="#" data-kilit="1">12. Prepared Statement Engine and Emulate Prepares</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">CRUD Application</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. CRUD Flow</a></li><li><a href="#" data-kilit="1">2. Listing</a></li><li><a href="#" data-kilit="1">3. Adding</a></li><li><a href="#" data-kilit="1">4. Updating</a></li><li><a href="#" data-kilit="1">5. Deleting</a></li><li><a href="#" data-kilit="1">6. File Layout</a></li><li><a href="#" data-kilit="1">7. List Page</a></li><li><a href="#" data-kilit="1">8. Separating Form and Processing</a></li><li><a href="#" data-kilit="1">9. Secure Deletion</a></li><li><a href="#" data-kilit="1">10. A CRUD Layer with a Repository Class</a></li><li><a href="#" data-kilit="1">11. Multi-Table Recording with Transactions</a></li><li><a href="#" data-kilit="1">12. End-to-End CRUD Check</a></li><li><a href="#" data-kilit="1">13. Pagination, Search and Stable Sorting</a></li><li><a href="#" data-kilit="1">14. CSV Export and the Memory Limit</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">SQL Injection and Secure Queries</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Injection</a></li><li><a href="#" data-kilit="1">2. Prepared Statements</a></li><li><a href="#" data-kilit="1">3. Identifier Safety</a></li><li><a href="#" data-kilit="1">4. Least Privilege</a></li><li><a href="#" data-kilit="1">5. Error Messages</a></li><li><a href="#" data-kilit="1">6. Layered Defense</a></li><li><a href="#" data-kilit="1">7. The Anatomy of Injection</a></li><li><a href="#" data-kilit="1">8. Whitelist</a></li><li><a href="#" data-kilit="1">9. Error Message Leakage</a></li><li><a href="#" data-kilit="1">10. PDO Connection, DSN and Error Mode</a></li><li><a href="#" data-kilit="1">11. Dynamic IN Lists and Bulk Parameters</a></li><li><a href="#" data-kilit="1">12. Injection Auditing and Defense Testing</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Authentication</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Login Flow</a></li><li><a href="#" data-kilit="1">2. Storing Passwords</a></li><li><a href="#" data-kilit="1">3. Verification</a></li><li><a href="#" data-kilit="1">4. Session Regeneration</a></li><li><a href="#" data-kilit="1">5. Attempt Limit</a></li><li><a href="#" data-kilit="1">6. Logout</a></li><li><a href="#" data-kilit="1">7. Password Storage</a></li><li><a href="#" data-kilit="1">8. Login Flow</a></li><li><a href="#" data-kilit="1">9. Authorization Check</a></li><li><a href="#" data-kilit="1">10. Registration Flow and E-mail Verification Token</a></li><li><a href="#" data-kilit="1">11. Remember Me Cookie and Token Rotation</a></li><li><a href="#" data-kilit="1">12. CSRF Token and Form Integrity</a></li><li><a href="#" data-kilit="1">13. Limiting Login Attempts</a></li><li><a href="#" data-kilit="1">14. Password Reset Flow</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Authorization and Roles</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Role and Permission</a></li><li><a href="#" data-kilit="1">2. Role Matrix</a></li><li><a href="#" data-kilit="1">3. Server-Side Check</a></li><li><a href="#" data-kilit="1">4. Ownership</a></li><li><a href="#" data-kilit="1">5. Interface</a></li><li><a href="#" data-kilit="1">6. Audit Log</a></li><li><a href="#" data-kilit="1">7. Role Matrix</a></li><li><a href="#" data-kilit="1">8. Ownership Check</a></li><li><a href="#" data-kilit="1">9. Audit Log</a></li><li><a href="#" data-kilit="1">10. Roles and Permission Model with Enum</a></li><li><a href="#" data-kilit="1">11. Policy Class and Central Authorization Check</a></li><li><a href="#" data-kilit="1">12. Ownership Checks and Record-Level Authorization</a></li><li><a href="#" data-kilit="1">13. Testing the Authorization Matrix</a></li><li><a href="#" data-kilit="1">14. Audit Log and Authorization Changes</a></li><li><a href="#" data-kilit="1">15. Multi-Tenant Isolation</a></li><li><a href="#" data-kilit="1">16. Authorization Handover Check</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Templating and Structure</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. What Is a Template?</a></li><li><a href="#" data-kilit="1">2. include and require</a></li><li><a href="#" data-kilit="1">3. Layout</a></li><li><a href="#" data-kilit="1">4. Escaping in Templates</a></li><li><a href="#" data-kilit="1">5. Component Partial</a></li><li><a href="#" data-kilit="1">6. Folder Structure</a></li><li><a href="#" data-kilit="1">7. Layout and Partials</a></li><li><a href="#" data-kilit="1">8. Escaping in Templates</a></li><li><a href="#" data-kilit="1">9. Alternative Syntax</a></li><li><a href="#" data-kilit="1">10. Namespaces and PSR-4 Autoload</a></li><li><a href="#" data-kilit="1">11. Composer and the Lock File</a></li><li><a href="#" data-kilit="1">12. A Simple Router and Front Controller</a></li><li><a href="#" data-kilit="1">13. MVC Folder Layout and Bootstrapping</a></li><li><a href="#" data-kilit="1">14. Template Layer and Layout</a></li><li><a href="#" data-kilit="1">15. Error Pages and Consistent Status Codes</a></li><li><a href="#" data-kilit="1">16. Versioning Static Assets</a></li><li><a href="#" data-kilit="1">17. Consolidating Repeated Interfaces with Partials</a></li><li><a href="#" data-kilit="1">18. Assets and Template Checklist</a></li><li><a href="#" data-kilit="1">19. Structure and Template Handover Check</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Error Handling and Logging</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Error Levels</a></li><li><a href="#" data-kilit="1">2. Display and Logging</a></li><li><a href="#" data-kilit="1">3. Catching Exceptions</a></li><li><a href="#" data-kilit="1">4. Custom Handler</a></li><li><a href="#" data-kilit="1">5. Log Line</a></li><li><a href="#" data-kilit="1">6. User Message</a></li><li><a href="#" data-kilit="1">7. Error Levels</a></li><li><a href="#" data-kilit="1">8. Catching Exceptions</a></li><li><a href="#" data-kilit="1">9. Log Line</a></li><li><a href="#" data-kilit="1">10. The .env File and Environment Separation</a></li><li><a href="#" data-kilit="1">11. Configuration Class and Validation</a></li><li><a href="#" data-kilit="1">12. Structured Logging and Correlation ID</a></li><li><a href="#" data-kilit="1">13. Log Rotation and Retention</a></li><li><a href="#" data-kilit="1">14. Fatal Errors and the 500 Page</a></li><li><a href="#" data-kilit="1">15. Monitoring, Health Endpoint and Alert Thresholds</a></li><li><a href="#" data-kilit="1">16. Error Handling Checklist</a></li><li><a href="#" data-kilit="1">17. Production Debugging Drill</a></li><li><a href="#" data-kilit="1">18. Configuration and Log Audit</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Testing and Quality</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Types of Tests</a></li><li><a href="#" data-kilit="1">2. Setting Up PHPUnit</a></li><li><a href="#" data-kilit="1">3. Unit Testing</a></li><li><a href="#" data-kilit="1">4. Integration Testing</a></li><li><a href="#" data-kilit="1">5. Static Analysis</a></li><li><a href="#" data-kilit="1">6. Continuous Integration</a></li><li><a href="#" data-kilit="1">7. Unit Testing</a></li><li><a href="#" data-kilit="1">8. Integration Testing</a></li><li><a href="#" data-kilit="1">9. Static Analysis</a></li><li><a href="#" data-kilit="1">10. Test Database and Transaction Rollback</a></li><li><a href="#" data-kilit="1">11. Data Providers and Edge Cases</a></li><li><a href="#" data-kilit="1">12. Coverage Measurement and a Meaningful Threshold</a></li><li><a href="#" data-kilit="1">13. The Continuous Integration Gate</a></li><li><a href="#" data-kilit="1">14. Static Analysis and Coding Standard</a></li><li><a href="#" data-kilit="1">15. Test Data and Privacy</a></li><li><a href="#" data-kilit="1">16. Flaky Tests and Quarantine</a></li><li><a href="#" data-kilit="1">17. Testing and Quality Checklist</a></li><li><a href="#" data-kilit="1">18. Protecting the Test Environment</a></li><li><a href="#" data-kilit="1">19. Quality Report and Trends</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Publishing and Maintenance</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Before Publishing</a></li><li><a href="#" data-kilit="1">2. Configuration File</a></li><li><a href="#" data-kilit="1">3. File Permissions</a></li><li><a href="#" data-kilit="1">4. Backups</a></li><li><a href="#" data-kilit="1">5. Monitoring</a></li><li><a href="#" data-kilit="1">6. Maintenance Schedule</a></li><li><a href="#" data-kilit="1">7. Publishing Check</a></li><li><a href="#" data-kilit="1">8. File Permissions</a></li><li><a href="#" data-kilit="1">9. Backup and Restore</a></li><li><a href="#" data-kilit="1">10. Logical Backup with mysqldump</a></li><li><a href="#" data-kilit="1">11. Restore Drill and Recovery Time</a></li><li><a href="#" data-kilit="1">12. Zero-Downtime Deployment</a></li><li><a href="#" data-kilit="1">13. Versioning Schema Migrations</a></li><li><a href="#" data-kilit="1">14. Slow Query Log and Query Analysis</a></li><li><a href="#" data-kilit="1">15. Index Maintenance and Fragmentation</a></li><li><a href="#" data-kilit="1">16. Offsite Copies of Backups and Retention</a></li><li><a href="#" data-kilit="1">17. Incident Response and Publishing Checklist</a></li><li><a href="#" data-kilit="1">18. Capacity Planning</a></li></ul></li>
+<li class="katli"><a href="#" data-kilit="1">Project: Blog Application</a><ul class="alt-liste"><li><a href="#" data-kilit="1">1. Scope</a></li><li><a href="#" data-kilit="1">2. Schema</a></li><li><a href="#" data-kilit="1">3. Core CRUD</a></li><li><a href="#" data-kilit="1">4. Identity and Authorization</a></li><li><a href="#" data-kilit="1">5. Handover</a></li><li><a href="#" data-kilit="1">6. Evaluation</a></li><li><a href="#" data-kilit="1">7. Project Schema</a></li><li><a href="#" data-kilit="1">8. Author Panel</a></li><li><a href="#" data-kilit="1">9. Handover Check</a></li><li><a href="#" data-kilit="1">10. Full-Text Search</a></li><li><a href="#" data-kilit="1">11. The N+1 Query Problem and the JOIN Solution</a></li><li><a href="#" data-kilit="1">12. Reading the Query Plan with EXPLAIN</a></li><li><a href="#" data-kilit="1">13. HTTP Cache Headers</a></li><li><a href="#" data-kilit="1">14. Search Page and Result Ranking</a></li><li><a href="#" data-kilit="1">15. Final Pre-Publishing Security Check</a></li><li><a href="#" data-kilit="1">16. Handover Note</a></li><li><a href="#" data-kilit="1">17. Closing: A Measurable Next Step</a></li><li><a href="#" data-kilit="1">18. End-to-End Publishing Drill</a></li></ul></li>
+</ol>
+</aside>
+</div>
+<footer class="site-footer">
+<div class="site-footer__ic">
+<p>© 2026 Serhat Nehir Books · <strong>Web Development with PHP &amp; MySQL</strong></p>
+<nav aria-label="Footer navigation">
+<a href="../../../../index.html#kitaplarim">Main Library</a>
+<a href="../index.html">Book Home</a>
+<a href="../kaynakca.html">Bibliography</a>
+<a href="../sozluk.html">Glossary</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>

@@ -70,16 +70,17 @@ def main() -> int:
 
     sayi = 0
     kazanc = 0
-    for kitap in sorted(os.listdir(kok)):
-        klasor = os.path.join(kok, kitap, "gorseller")
-        if not os.path.isdir(klasor):
+    # Hem kitaplik/<kitap>/gorseller hem de kitaplik/en/<kitap>/gorseller
+    # klasörleri işlenir.
+    for kokdizin, _altlar, _dosyalar in os.walk(kok):
+        if os.path.basename(kokdizin) != "gorseller":
             continue
-        for ad in sorted(os.listdir(klasor)):
+        for ad in sorted(os.listdir(kokdizin)):
             if os.path.splitext(ad)[1].lower() not in UZANTILAR:
                 continue
             if not ad.lower().startswith(ISLENECEK_ON_EKLER):
                 continue
-            s, k = isle(os.path.join(klasor, ad))
+            s, k = isle(os.path.join(kokdizin, ad))
             sayi += s
             kazanc += k
 
