@@ -48,9 +48,14 @@ Kaynakta `en/<slug>/` altında kitapların İngilizce sürümleri bulunur. Üret
 (ilk %10 dışındaki bölüm metni kopyalanmaz, kilitli bölümler için yer tutucu üretilir).
 
 - Ana sayfadaki **KİTAPLARIM** bölümünde başlığın yanında **TR | EN** düğmeleri vardır.
-  TR seçiliyken Türkçe 37 kart + kategori filtreleri, EN seçiliyken İngilizce 37 kart
-  (`kitaplik/en/<slug>/`) gösterilir; ikisi aynı anda görünmez. Seçim `localStorage`
-  (`sn-kitap-dil`) ile hatırlanır. İngilizce kartlarda `Preview` → `onizleme.html`.
+  TR seçiliyken Türkçe 37 kart + Türkçe kategori filtreleri, EN seçiliyken İngilizce 37 kart
+  (`kitaplik/en/<slug>/`) + İngilizce kategori filtreleri (All, Web Development, Software
+  Development, Data, Artificial Intelligence, Computer Usage, Other) gösterilir; ikisi aynı
+  anda görünmez. Seçim `localStorage` (`sn-kitap-dil`) ile hatırlanır. İngilizce kartlarda
+  `Preview` → `onizleme.html`.
+- Kitap sayaçları (büyük sayı ve kategori dağılımı) Türkçe + İngilizce baskıları birlikte
+  sayar (37 + 37 = 74). Özgeçmişte "37 Türkçe, 37 İngilizce olmak üzere toplam 74 kitabım"
+  yazar; bu sayılar `uret.js` içinde otomatik güncellenir.
 - Her TR/EN sayfasında sağ üstte **TR | EN** dil düğmesi vardır; aynı sayfanın karşılığına geçer.
 - `en/` için ana sayfa `main` etiketi, önizleme sayfaları ve kilitli bölüm yer tutucuları
   `kitaplik-araci/uret.js` tarafından üretilir (`onizlemeUretEn`, `kilitliBolumYerTutucuEn`).

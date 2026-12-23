@@ -687,7 +687,8 @@
         $filterBtn.addClass("active");
 
         $(".thumbnail-classic.active-caption").removeClass("active-caption");
-        $("#isotope-3, .isotope-filters-toggle").removeClass("active");
+        $filterBtn.closest(".isotope-filters").find(".isotope-filters-toggle").removeClass("active");
+        $filterBtn.closest(".isotope-filters-list").removeClass("active");
 
         if (filterTimer) clearTimeout(filterTimer);
 
@@ -802,7 +803,6 @@
     var dugmeler = document.querySelectorAll("[data-kitap-dil]");
     if (!dugmeler.length) return;
     var icerikler = document.querySelectorAll("[data-kitap-dil-icerik]");
-    var filtre = document.getElementById("kitaplarim-filtre");
     var baslik = document.querySelector(".kitaplarim-baslik h2");
 
     function sec(dil) {
@@ -817,11 +817,6 @@
         i.hidden = !goster;
         i.style.display = goster ? "" : "none";
       });
-      if (filtre) {
-        var tr = dil === "tr";
-        filtre.hidden = !tr;
-        filtre.style.display = tr ? "" : "none";
-      }
       if (baslik) {
         var yeni = baslik.getAttribute("data-baslik-" + dil);
         if (yeni) baslik.textContent = yeni;

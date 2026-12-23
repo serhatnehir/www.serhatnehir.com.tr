@@ -1163,8 +1163,9 @@ function enKartHtml(v) {
   if (!en) return "";
   const ad = htmlKacis(en.ad);
   const slug = v.slug;
+  const tip = FILTRE[v.slug] || "Type 5";
   return `
-            <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <div class="col-6 col-sm-4 col-md-3 col-lg-2 isotope-item" data-filter="${tip}">
               <article class="thumbnail thumbnail-classic thumbnail-xs">
                 <div class="thumbnail-classic-figure">
                   <a href="kitaplik/en/${slug}/index.html" aria-label="${ad} kitabını aç">
@@ -1213,15 +1214,29 @@ function anaIndexGuncelle() {
     h = h.slice(0, ei + enBas.length) + "\n" + enListe.map(enKartHtml).join("\n") + "\n" + h.slice(ej);
   }
 
-  // Sayaçlar
+  // Sayaçlar: Türkçe + İngilizce baskılar birlikte sayılır.
   const sayilar = {
     "Type 1": 0, "Type 2": 0, "Type 3": 0, "Type 4": 0, "Type 5": 0, "Type 6": 0
   };
-  veriListe.forEach(function (v) { sayilar[FILTRE[v.slug] || "Type 5"] += 1; });
+  veriListe.forEach(function (v) {
+    const tip = FILTRE[v.slug] || "Type 5";
+    sayilar[tip] += 1;
+    if (enKitaplar[v.slug]) sayilar[tip] += 1;
+  });
+  const toplamKitap = veriListe.length + veriListe.filter(function (v) {
+    return !!enKitaplar[v.slug];
+  }).length;
 
   h = h.replace(/(<a class="text-img" href="#kitaplarim"><span class="counter">)\d+(<\/span>)/,
-    "$1" + veriListe.length + "$2");
-  h = h.replace(/\(\d+ Orijinal/, "(" + veriListe.length + " Orijinal");
+    "$1" + toplamKitap + "$2");
+  h = h.replace(/\(\d+ Orijinal/, "(" + toplamKitap + " Orijinal");
+
+  // Özgeçmiş: Türkçe ve İngilizce kitap sayıları ayrı ayrı belirtilir.
+  const trAdet = veriListe.length;
+  const enAdet = toplamKitap - trAdet;
+  h = h.replace(/Şu an itibarıyla[^<]*kitabım bulunmaktadır\./,
+    "Şu an itibarıyla " + trAdet + " Türkçe, " + enAdet +
+    " İngilizce olmak üzere toplam " + toplamKitap + " kitabım bulunmaktadır.");
 
   function sayac(baslik, adet) {
     const re = new RegExp('(<div class="counter-amy-number"><span class="counter">)\\d+(<\\/span><\\/div>\\s*<h6 class="counter-amy-title">' +
