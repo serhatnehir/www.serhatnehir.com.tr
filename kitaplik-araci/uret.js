@@ -1194,7 +1194,7 @@ function anaIndexGuncelle() {
     throw new Error("Ana index.html içinde kitap ızgarası bulunamadı.");
   }
   const govdeBas = i + rowBas.length;
-  const bitisIsaret = "\n          </div>\n        </div>\n      </section>\n\n      <!-- KİTAP SAYACI";
+  const bitisIsaret = "\n          </div>\n          </div>\n          <div class=\"kitap-dil-icerik\" id=\"kitap-izgara-en\"";
   const j = h.indexOf(bitisIsaret, govdeBas);
   if (j === -1) {
     throw new Error("Ana index.html içinde ızgara bitiş işareti bulunamadı.");
@@ -1203,7 +1203,7 @@ function anaIndexGuncelle() {
     "\n<!-- KITAPLIK-BASLANGIC -->\n" + kartlar + "\n<!-- KITAPLIK-BITIS -->\n            " +
     h.slice(j);
 
-  // İngilizce kitaplar bölümü (ana sayfadaki ENGLISH BOOKS ızgarası)
+  // İngilizce kitaplar: aynı #kitaplarim bölümündeki EN ızgarası (TR/EN düğmesiyle gösterilir)
   const enListe = veriListe.filter(function (v) { return !!enKitaplar[v.slug]; });
   const enBas = "<!-- KITAPLIK-EN-BASLANGIC -->";
   const enBit = "<!-- KITAPLIK-EN-BITIS -->";
@@ -1211,7 +1211,6 @@ function anaIndexGuncelle() {
   const ej = h.indexOf(enBit, ei + 1);
   if (ei !== -1 && ej !== -1) {
     h = h.slice(0, ei + enBas.length) + "\n" + enListe.map(enKartHtml).join("\n") + "\n" + h.slice(ej);
-    h = h.replace(/(<span id="en-kitap-sayisi">)\d+(<\/span>)/, "$1" + enListe.length + "$2");
   }
 
   // Sayaçlar

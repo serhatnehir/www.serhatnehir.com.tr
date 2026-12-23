@@ -788,3 +788,61 @@
     }
   });
 })();
+
+/* ------------------------------------------------------------------
+   KİTAPLARIM: TR / EN dil seçimi
+   TR seçiliyken Türkçe kitap ızgarası ve kategori filtreleri,
+   EN seçiliyken İngilizce kitap ızgarası gösterilir. İkisi aynı anda
+   görünmez. Seçim tarayıcıda hatırlanır.
+   ------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  function kur() {
+    var dugmeler = document.querySelectorAll("[data-kitap-dil]");
+    if (!dugmeler.length) return;
+    var icerikler = document.querySelectorAll("[data-kitap-dil-icerik]");
+    var filtre = document.getElementById("kitaplarim-filtre");
+    var baslik = document.querySelector(".kitaplarim-baslik h2");
+
+    function sec(dil) {
+      dil = dil === "en" ? "en" : "tr";
+      Array.prototype.forEach.call(dugmeler, function (d) {
+        var aktif = d.getAttribute("data-kitap-dil") === dil;
+        d.classList.toggle("aktif", aktif);
+        d.setAttribute("aria-pressed", aktif ? "true" : "false");
+      });
+      Array.prototype.forEach.call(icerikler, function (i) {
+        var goster = i.getAttribute("data-kitap-dil-icerik") === dil;
+        i.hidden = !goster;
+        i.style.display = goster ? "" : "none";
+      });
+      if (filtre) {
+        var tr = dil === "tr";
+        filtre.hidden = !tr;
+        filtre.style.display = tr ? "" : "none";
+      }
+      if (baslik) {
+        var yeni = baslik.getAttribute("data-baslik-" + dil);
+        if (yeni) baslik.textContent = yeni;
+      }
+      try { localStorage.setItem("sn-kitap-dil", dil); } catch (e) {}
+    }
+
+    Array.prototype.forEach.call(dugmeler, function (d) {
+      d.addEventListener("click", function () {
+        sec(d.getAttribute("data-kitap-dil"));
+      });
+    });
+
+    var kayit = null;
+    try { kayit = localStorage.getItem("sn-kitap-dil"); } catch (e) {}
+    sec(kayit === "en" ? "en" : "tr");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", kur);
+  } else {
+    kur();
+  }
+})();
