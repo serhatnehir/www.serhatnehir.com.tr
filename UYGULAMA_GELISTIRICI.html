@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Uygulama Geliştirici Rehberi | Serhat Nehir</title>
+  <meta name="robots" content="noindex, follow">
+  <meta name="description" content="www.serhatnehir.com.tr sitesinin mimarisi, veri/storage envanteri, çevrimdışı yapı, PWA ve bağımsız Capacitor mobil paketi için geliştirici rehberi.">
+  <link rel="icon" href="images/favicon.ico" type="image/x-icon">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="stylesheet" href="css/poppins.css?v=202612272257">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --kart: #ffffff;
+      --metin: #0f172a;
+      --soluk: #475569;
+      --cizgi: #e2e8f0;
+      --mavi: #1e3a8a;
+      --acik-mavi: #3b82f6;
+      --kod-bg: #0f172a;
+      --kod-metin: #e2e8f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --kart: #111c33;
+        --metin: #e2e8f0;
+        --soluk: #94a3b8;
+        --cizgi: #1e293b;
+        --mavi: #93c5fd;
+        --acik-mavi: #60a5fa;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Poppins", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--metin);
+      line-height: 1.7;
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #1e3a8a 100%);
+      color: #fff;
+      padding: 48px 20px 40px;
+      padding-top: calc(48px + env(safe-area-inset-top, 0px));
+    }
+    .kap { max-width: 980px; margin: 0 auto; }
+    header h1 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 40px); line-height: 1.2; }
+    header p { margin: 0; color: #cbd5e1; font-size: 15px; }
+    header .rozetler { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+    header .rozetler span {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+      font-size: 12.5px; font-weight: 500;
+    }
+    main { padding: 28px 16px 60px; }
+    nav.icindekiler {
+      background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px;
+      padding: 18px 20px; margin-bottom: 26px;
+    }
+    nav.icindekiler h2 { margin: 0 0 10px; font-size: 16px; color: var(--mavi); }
+    nav.icindekiler ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; font-size: 14px; }
+    @media (max-width: 640px) { nav.icindekiler ol { columns: 1; } }
+    nav.icindekiler a { color: var(--metin); text-decoration: none; }
+    nav.icindekiler a:hover { color: var(--acik-mavi); text-decoration: underline; }
+    section {
+      background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px;
+      padding: 22px 24px; margin-bottom: 20px;
+    }
+    h2 { font-size: 21px; margin: 0 0 14px; color: var(--mavi); line-height: 1.3; }
+    h3 { font-size: 16px; margin: 22px 0 8px; }
+    p { margin: 0 0 12px; font-size: 14.5px; }
+    ul, ol { margin: 0 0 12px; padding-left: 22px; font-size: 14.5px; }
+    li { margin-bottom: 5px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 13.5px; }
+    th, td { border: 1px solid var(--cizgi); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: rgba(59,130,246,.08); font-weight: 600; }
+    .tablo-sar { overflow-x: auto; }
+    code {
+      font-family: Consolas, "Courier New", monospace; font-size: 13px;
+      background: rgba(59,130,246,.1); padding: 1px 5px; border-radius: 4px;
+    }
+    pre {
+      background: var(--kod-bg); color: var(--kod-metin); padding: 14px 16px;
+      border-radius: 10px; overflow-x: auto; font-size: 12.8px; line-height: 1.6;
+      margin: 10px 0 16px;
+    }
+    pre code { background: transparent; padding: 0; color: inherit; }
+    .not {
+      border-left: 4px solid var(--acik-mavi); background: rgba(59,130,246,.08);
+      padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0 16px; font-size: 14px;
+    }
+    .uyari {
+      border-left: 4px solid #f59e0b; background: rgba(245,158,11,.1);
+      padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0 16px; font-size: 14px;
+    }
+    .rozet { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+    .rozet.ok { background: #dcfce7; color: #166534; }
+    .rozet.yok { background: #e2e8f0; color: #334155; }
+    .rozet.kismi { background: #fef3c7; color: #92400e; }
+    @media (prefers-color-scheme: dark) {
+      .rozet.ok { background: #14532d; color: #bbf7d0; }
+      .rozet.yok { background: #1e293b; color: #cbd5e1; }
+      .rozet.kismi { background: #78350f; color: #fde68a; }
+    }
+    footer {
+      text-align: center; color: var(--soluk); font-size: 13px; padding: 20px 16px 40px;
+      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+    }
+    footer a { color: var(--acik-mavi); }
+    @media print {
+      header { background: #fff; color: #000; }
+      section { break-inside: avoid; }
+      nav.icindekiler { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="kap">
+      <h1>Uygulama Geliştirici Rehberi</h1>
+      <p>www.serhatnehir.com.tr — statik site, çevrimdışı PWA ve bağımsız Capacitor mobil paketi</p>
+      <div class="rozetler">
+        <span>STATİK HTML/CSS/JS</span>
+        <span>37 TR + 36 EN = 73 kitap</span>
+        <span>10 makale</span>
+        <span>Offline-first</span>
+        <span>Capacitor 6 (standalone)</span>
+        <span>Son güncelleme: 28 Aralık 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="kap">
+    <nav class="icindekiler" aria-label="İçindekiler">
+      <h2>İçindekiler</h2>
+      <ol>
+        <li><a href="#mimari">Mimari ve teknoloji</a></li>
+        <li><a href="#klasorler">Klasör yapısı</a></li>
+        <li><a href="#veri">Veri ve storage envanteri</a></li>
+        <li><a href="#offline">Çevrimdışı yapı ve PWA</a></li>
+        <li><a href="#mobil">Bağımsız mobil paket (Capacitor)</a></li>
+        <li><a href="#magaza">Mağaza dosyaları</a></li>
+        <li><a href="#otomasyon">Otomasyon ve CI</a></li>
+        <li><a href="#guvenlik">Güvenlik ve erişim</a></li>
+        <li><a href="#icerik">Kitap/makale üretimi</a></li>
+        <li><a href="#denetim">Denetim ve sorun giderme</a></li>
+      </ol>
+    </nav>
+
+    <section id="mimari">
+      <h2>1. Mimari ve teknoloji</h2>
+      <p>Site <strong>React değildir</strong>; derleme adımı, sunucu tarafı uygulama, veritabanı, oturum açma veya ziyaretçi formu yoktur. Depo kökü doğrudan Cloudflare Pages yayın dizinidir (build komutu yok, çıktı dizini <code>/</code>).</p>
+      <div class="tablo-sar">
+        <table>
+          <thead><tr><th>Katman</th><th>Teknoloji</th><th>Durum</th></tr></thead>
+          <tbody>
+            <tr><td>Ön yüz</td><td>Statik HTML + özel CSS + jQuery tabanlı tema (<code>js/core.min.js</code>, <code>js/script.js</code>)</td><td><span class="rozet ok">KULLANILIYOR</span></td></tr>
+            <tr><td>React / Vite / CRA</td><td>—</td><td><span class="rozet yok">KULLANILMIYOR</span></td></tr>
+            <tr><td>Derleme (build)</td><td>Yok; içerik <code>node kitaplik-araci/uret.js</code> ile üretilir</td><td><span class="rozet ok">ÜRETİM BETİĞİ</span></td></tr>
+            <tr><td>Hosting</td><td>Cloudflare Pages + Pages Functions (erişim/404)</td><td><span class="rozet ok">KULLANILIYOR</span></td></tr>
+            <tr><td>Veritabanı</td><td>Yok (.db / SQL / Firebase yok)</td><td><span class="rozet yok">ATLANDI</span></td></tr>
+            <tr><td>Kimlik doğrulama</td><td>Yok (admin paneli herkese kapalı, localStorage önizleme)</td><td><span class="rozet yok">KULLANILMIYOR</span></td></tr>
+            <tr><td>Fontlar</td><td>Poppins — <code>fonts/poppins/</code> içinde yerel (10 woff2)</td><td><span class="rozet ok">YEREL</span></td></tr>
+            <tr><td>Harici CDN</td><td>Yok (Google Fonts, cdnjs, jsDelivr vb. kaldırıldı)</td><td><span class="rozet ok">YOK</span></td></tr>
+            <tr><td>PWA</td><td><code>manifest.json</code> + <code>sw.js</code> (Service Worker)</td><td><span class="rozet ok">KULLANILIYOR</span></td></tr>
+            <tr><td>Mobil</td><td>Capacitor 6, <code>webDir: www</code>, canlı URL sarmalayıcısı yok</td><td><span class="rozet ok">BAĞIMSIZ</span></td></tr>
+            <tr><td>CI</td><td>GitHub Actions — <code>.github/workflows/ci-check.yml</code></td><td><span class="rozet ok">KULLANILIYOR</span></td></tr>
+            <tr><td>Firebase / Auth / Admin rol</td><td>—</td><td><span class="rozet yok">"Projede kullanılmadığı için atlandı"</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="not">Not: Depoda <code>package.json</code> yalnızca <strong>mobil paket ve denetim betikleri</strong> için vardır; siteyi derlemek için <code>npm run build</code> gerekmez. Bu nedenle klasik <code>build / lint / npm audit</code> adımları site için uygulanamaz; yerine <code>node kitaplik-araci/denetim.js</code> ve GitHub Actions çalışır.</p>
+    </section>
+
+    <section id="klasorler">
+      <h2>2. Klasör yapısı</h2>
+      <p>Tüm sistem klasörleri <strong>boşluksuz ve ASCII</strong> adlıdır. İstisnalar: bu belge (<code>UYGULAMA_GELISTIRICI.html</code>) ve arşiv (<code>ATIK/</code>). Eski <code>Google Play Store/</code> ve <code>Apple App Store/</code> klasörleri arşive taşınmıştır.</p>
+      <div class="tablo-sar">
+        <table>
+          <thead><tr><th>Yol</th><th>Görev</th><th>Yayında?</th><th>Git?</th></tr></thead>
+          <tbody>
+            <tr><td><code>index.html</code></td><td>Ana sayfa: projeler, kitaplarım (TR/EN), makaleler, hakkımda</td><td>Evet</td><td>Evet</td></tr>
+            <tr><td><code>404.html</code></td><td>Gerçek 404 sayfası (Functions döndürür)</td><td>Evet</td><td>Evet</td></tr>
+            <tr><td><code>makalelerim/</code></td><td>10 makale sayfası</td><td>Evet</td><td>Evet</td></tr>
+            <tr><td><code>kitaplik/</code></td><td>37 TR kitap (<code>kitaplik/&lt;slug&gt;/</code>) + 36 EN kitap (<code>kitaplik/en/&lt;slug&gt;/</code>) + <code>ortak/</code></td><td>Evet</td><td>Evet</td></tr>
+            <tr><td><code>css/</code></td><td><code>poppins.css</code> (yerel font), <code>bootstrap.css</code>, <code>fonts.css</code>, <code>style.css</code></td><td>Evet</td><td>Evet</td></tr>
+            <tr><td><code>fonts/poppins/</code></td><td>10 Poppins woff2 (300–700, latin + latin-ext)</td><td>Evet</td><td>Evet</td></tr>
+            <tr><td><code>js/</code></td><td><code>core.min.js</code>, <code>script.js</code> (tema, filtre, TR/EN, SW kaydı)</td><td>Evet</td><td>Evet</td></tr>
+            <tr><td><code>icons/</code>, <code>images/</code></td><td>PWA/mağaza ikonları ve site görselleri</td><td>Evet</td><td>Evet</td></tr>
+            <tr><td><code>manifest.json</code>, <code>sw.js</code></td><td>PWA manifest ve Service Worker</td><td>Evet</td><td>Evet</td></tr>
+            <tr><td><code>admin/</code></td><td>Yerel kitap sırası/mağaza önizleme paneli (sunucu yok, localStorage)</td><td>Hayır (404)</td><td>Evet</td></tr>
+            <tr><td><code>kitaplik-araci/</code></td><td>Kitap üretimi (<code>uret.js</code>), kontrol, denetim, mobil kopyalama/doğrulama, ekran görüntüsü aracı</td><td>Hayır (404)</td><td>Evet</td></tr>
+            <tr><td><code>functions/[[path]].js</code></td><td>Cloudflare Pages Function: engelli yollar + gerçek 404</td><td>Sunucu tarafı</td><td>Evet</td></tr>
+            <tr><td><code>_headers</code>, <code>_redirects</code>, <code>_routes.json</code></td><td>CSP/güvenlik başlıkları, yönlendirmeler, Functions kapsamı</td><td>Platform dosyası</td><td>Evet</td></tr>
+            <tr><td><code>magaza-google-play/</code>, <code>magaza-apple-app-store/</code></td><td>Bağımsız mobil uygulama yükleme rehberleri ve mağaza metinleri</td><td>Hayır (404)</td><td>Evet</td></tr>
+            <tr><td><code>mobil/</code></td><td>Capacitor ortak rehberi</td><td>Hayır (404)</td><td>Evet</td></tr>
+            <tr><td><code>store-assets/</code></td><td>Mağaza ikonu, öne çıkan görsel ve ekran görüntüleri (1080×1920 / 1290×2796)</td><td>Hayır (404)</td><td>Evet</td></tr>
+            <tr><td><code>.github/workflows/ci-check.yml</code></td><td>GitHub Actions denetim iş akışı</td><td>Hayır (404)</td><td>Evet</td></tr>
+            <tr><td><code>capacitor.config.json</code>, <code>package.json</code></td><td>Bağımsız mobil paket yapılandırması ve betikler</td><td>Hayır (404)</td><td>Evet</td></tr>
+            <tr><td><code>veri-tabani.txt</code></td><td>Veri/storage envanteri (bu belgenin metin sürümü)</td><td>Hayır (404)</td><td>Hayır</td></tr>
+            <tr><td><code>UYGULAMA_GELISTIRICI.html</code></td><td>Bu geliştirici rehberi</td><td>Evet</td><td>Evet</td></tr>
+            <tr><td><code>*.bat</code> (<code>baslat</code>, <code>durdur</code>, <code>denetim</code>, <code>mobil-hazirla</code>, <code>github-yukle</code>, <code>github-push-et</code>)</td><td>Windows otomasyon betikleri</td><td>Hayır (404)</td><td>Evet</td></tr>
+            <tr><td><code>ATIK/</code></td><td>Arşiv (eski TWA/App Store sarmalayıcıları, eski .htaccess, Google Fonts kaynak CSS'i)</td><td>Hayır (404)</td><td>Hayır</td></tr>
+            <tr><td><code>www/</code>, <code>android/</code>, <code>ios/</code></td><td>Mobil paket çıktıları (üretilir, kalıcı değildir)</td><td>Hayır (404)</td><td>Hayır</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="veri">
+      <h2>3. Veri ve storage envanteri</h2>
+      <p>Proje statik olduğu için ilişkisel veritabanı, bulut veritabanı, Firebase, oturum ve çerez <strong>yoktur</strong>. Aşağıdaki tablo gerçek dosya ve tarayıcı depolama taramasının özetidir.</p>
+
+      <h3>3.1. Statik veri dosyaları (salt okunur)</h3>
+      <div class="tablo-sar">
+        <table>
+          <thead><tr><th>Dosya</th><th>Boyut</th><th>İçerik</th><th>Yazılabilir?</th></tr></thead>
+          <tbody>
+            <tr><td><code>kitaplik/ortak/kitaplar.json</code></td><td>~64 KB</td><td>37 TR + 36 EN kitabın künyesi (ad, bölüm, kategori, mağaza linkleri)</td><td>Hayır</td></tr>
+            <tr><td><code>kitaplik/ortak/magaza.json</code></td><td>~4,8 KB</td><td>Mağaza bağlantıları</td><td>Hayır</td></tr>
+            <tr><td><code>kitaplik/ortak/veri.js</code></td><td>~71,7 KB</td><td>Kitap/isim/hacim birleşik verisi</td><td>Hayır</td></tr>
+            <tr><td><code>kitaplik/ortak/tema.js</code></td><td>~153,9 KB</td><td>Üretimde kitap verisi <code>__SN_KITAPLAR</code> nesnesine gömülür</td><td>Hayır</td></tr>
+            <tr><td><code>kitaplik/ortak/magaza-veri.js</code></td><td>~5,7 KB</td><td>Mağaza JS verisi</td><td>Hayır</td></tr>
+            <tr><td><code>kitaplik/&lt;kitap&gt;/kitap.json</code></td><td>1–8 KB</td><td>Kitap künyesi (kaynak)</td><td>Hayır</td></tr>
+            <tr><td><code>kitaplik/&lt;kitap&gt;/toc_dosya.json</code>, <code>toc_harita.json</code></td><td>1–13 KB</td><td>İçindekiler eşlemesi ve başlık haritası</td><td>Hayır</td></tr>
+            <tr><td><code>kitaplik-araci/veri.json</code></td><td>~6,7 KB</td><td>Yönetim paneli ayarları: kitap sırası + mağaza linkleri (yayında 404)</td><td>Hayır (yayında)</td></tr>
+            <tr><td><code>manifest.json</code></td><td>~1,3 KB</td><td>PWA manifest (ikonlar, kısayollar, renkler)</td><td>Hayır</td></tr>
+            <tr><td><code>capacitor.config.json</code>, <code>package.json</code></td><td>~1,3–1,5 KB</td><td>Mobil paket yapılandırması ve npm betikleri (yayında 404)</td><td>Hayır</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Bu dosyalar kişisel veri (PII) içermez; yalnızca herkese açık kitap künyeleri ve yapılandırma bilgisi taşır.</p>
+
+      <h3>3.2. Tarayıcı / cihaz depolama</h3>
+      <div class="tablo-sar">
+        <table>
+          <thead><tr><th>Depolama</th><th>Anahtar</th><th>Değer</th><th>Amaç</th><th>Kişisel veri?</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="3">localStorage (web + mobil WebView)</td><td><code>sn_theme</code></td><td><code>"dark"</code> / <code>"light"</code></td><td>Tema tercihi</td><td>Hayır</td></tr>
+            <tr><td><code>sn-kitap-dil</code></td><td><code>"tr"</code> / <code>"en"</code></td><td>Kitap listesi dil tercihi</td><td>Hayır</td></tr>
+            <tr><td><code>sn-admin-veri</code></td><td>JSON</td><td>Yalnızca <code>/admin</code> panelinde sıra/mağaza önizlemesi (panel herkese kapalı)</td><td>Hayır</td></tr>
+            <tr><td>sessionStorage</td><td>—</td><td>—</td><td>Kullanılmıyor</td><td>—</td></tr>
+            <tr><td>IndexedDB</td><td>—</td><td>—</td><td>Kullanılmıyor</td><td>—</td></tr>
+            <tr><td>Çerezler</td><td>—</td><td>—</td><td>Kullanılmıyor (çerez bildirimi gerekmez)</td><td>—</td></tr>
+            <tr><td>Cache API / Service Worker</td><td><code>sn-v20261228</code></td><td>Uygulama kabuğu + ziyaret edilen statik varlıklar</td><td>Çevrimdışı çalışma (yalnızca web)</td><td>Hayır</td></tr>
+            <tr><td>Capacitor Preferences</td><td>—</td><td>—</td><td>Eklenti hazır; ileride yerel tercih için kullanılabilir</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Hassas veri:</strong> API anahtarı, şifre, token, ödeme bilgisi ve ziyaretçi formu yoktur. API anahtarı/özel anahtar desenleri denetim betiğiyle taranır. İmzalama anahtarları (<code>*.keystore</code>, <code>*.jks</code>, <code>*.p12</code>, <code>*.aab</code>, <code>*.ipa</code>) <code>.gitignore</code> ile dışlanmıştır.</p>
+      <p><strong>Veritabanı / Firebase / Auth / Admin rol:</strong> <em>"Projede kullanılmadığı için atlandı"</em>.</p>
+    </section>
+
+    <section id="offline">
+      <h2>4. Çevrimdışı yapı ve PWA</h2>
+      <ul>
+        <li><strong>Yerel fontlar:</strong> <code>css/poppins.css</code> 10 <code>@font-face</code> kuralıyla <code>fonts/poppins/*.woff2</code> dosyalarını kullanır. Google Fonts bağlantıları ana sayfa, 10 makale ve 404 dahil tüm sayfalardan kaldırıldı; CSP artık yalnızca <code>'self'</code> ve <code>data:</code> kaynaklarına izin verir.</li>
+        <li><strong>Harici kaynak yok:</strong> HTML/CSS/JS içinde CDN, harici script/stil/font/görsel/iframe bulunmaz. Dış bağlantılar yalnızca kullanıcı tıklamasıyla açılan normal <code>&lt;a href&gt;</code> bağlantılarıdır (mağazalar, sosyal medya).</li>
+        <li><strong>Service Worker (<code>sw.js</code>):</strong> Kurulumda uygulama kabuğunu önbelleğe alır. Sayfa gezinmeleri Network-First (güncel HTML; çevrimdışıysa önbellek/ana sayfa), <code>/css /js /fonts /icons /images /kitaplik</code> altındaki statik varlıklar Cache-First çalışır. <code>?v=</code> sürüm damgası önbellek anahtarında yok sayılır. Admin, üretim araçları, mağaza klasörleri ve hassas dosyalar asla önbelleğe alınmaz.</li>
+        <li><strong>Kayıt:</strong> <code>js/script.js</code> yalnızca HTTPS veya localhost'ta ve <code>window.Capacitor.isNativePlatform()</code> yanlışsa <code>/sw.js</code> kaydını yapar; mobil native kabukta Service Worker devre dışıdır.</li>
+        <li><strong>Güvenli alan:</strong> <code>viewport-fit=cover</code> + <code>css/style.css</code> içindeki <code>env(safe-area-inset-*)</code> kuralları çentikli cihazlarda başlık/içerik/footer hizasını korur.</li>
+        <li><strong>Manifest:</strong> <code>manifest.json</code> — <code>display: standalone</code>, 192/512/maskable ikonlar, "Kitaplarım" ve "Makalelerim" kısayolları.</li>
+      </ul>
+      <p class="not">Yeni sürüm yayınlandığında <code>sw.js</code> içindeki <code>SURUM</code> değerini artırın (ör. <code>sn-v20261228</code> → <code>sn-v20270101</code>). Böylece eski önbellek <code>activate</code> olayında silinir. CSS/JS değişikliklerinden sonra <code>node kitaplik-araci/surum-damgala.js</code> çalıştırarak <code>?v=</code> damgasını güncelleyin.</p>
+    </section>
+
+    <section id="mobil">
+      <h2>5. Bağımsız mobil paket (Capacitor)</h2>
+      <p>Mobil uygulama canlı siteyi sarmaz (TWA veya <code>server.url</code> yoktur). Statik sitenin tamamı <code>www/</code> klasörüne kopyalanır ve uygulama paketinin içinden yüklenir; böylece internet olmadan da kitaplar, makaleler ve projeler açılır.</p>
+      <div class="tablo-sar">
+        <table>
+          <thead><tr><th>Öğe</th><th>Değer</th></tr></thead>
+          <tbody>
+            <tr><td>Paket adı / Bundle ID</td><td><code>tr.com.serhatnehir.app</code></td></tr>
+            <tr><td>Capacitor sürümü</td><td>6.x (<code>@capacitor/core</code>, <code>android</code>, <code>ios</code>, CLI)</td></tr>
+            <tr><td><code>webDir</code></td><td><code>www</code></td></tr>
+            <tr><td><code>server.url</code> / <code>allowNavigation</code></td><td>Yok / boş (canlı URL sarmalayıcısı kapalı)</td></tr>
+            <tr><td>Eklentiler</td><td>App, StatusBar, SplashScreen, Keyboard, Network, Preferences</td></tr>
+            <tr><td>Görseller</td><td><code>store-assets/google-play/</code> (5 ekran 1080×1920, ikon 512, öne çıkan görsel 1024×500) ve <code>store-assets/apple-app-store/</code> (3 ekran 1290×2796, ikon 1024)</td></tr>
+            <tr><td>Rehberler</td><td><code>magaza-google-play/YUKLEME-REHBERI.md</code>, <code>magaza-apple-app-store/YUKLEME-REHBERI.md</code>, <code>mobil/README.md</code></td></tr>
+            <tr><td>Mağaza metinleri</td><td><code>magaza-google-play/magaza-metinleri.md</code>, <code>magaza-apple-app-store/magaza-metinleri.md</code></td></tr>
+            <tr><td>Üretilen çıktılar</td><td><code>www/</code>, <code>android/</code>, <code>ios/</code> (git dışı, yeniden üretilebilir)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Komutlar</h3>
+      <pre><code>node kitaplik-araci/mobil-kopyala.js     # statik site -> www/ (sistem dosyaları hariç)
+node kitaplik-araci/mobil-kontrol.js     # bağımsızlık, harici kaynak, kitap sayısı, boyut denetimi
+npm install                              # Capacitor bağımlılıkları (yalnızca mobil için gerekir)
+npx cap add android                      # android/ projesini oluştur
+npx cap add ios                          # yalnızca macOS + Xcode
+npm run mobil:sync                       # www/ -> android/ios kopyala
+npm run mobil:android                    # Android Studio aç
+npm run mobil:ios                        # Xcode aç (macOS)
+npm run mobil:aab                        # imzalı release .aab üret (Android SDK + JDK 17)</code></pre>
+      <p>Windows'ta tek adım: <code>mobil-hazirla.bat</code>. Ayrıntılı imzalama, Play Console ve App Store Connect adımları ilgili rehberlerdedir.</p>
+      <div class="uyari"><strong>Dürüst durum:</strong> Bu depoda derlenmiş <code>.aab</code> veya <code>.ipa</code> yoktur; Android derlemesi Android SDK/JDK, iOS derlemesi macOS/Xcode gerektirir. Şablonlar, yapılandırma, rehberler, mağaza metinleri ve mağaza görselleri hazırdır; mağaza yüklemesi ilgili hesaplardan manuel yapılır.</div>
+    </section>
+
+    <section id="magaza">
+      <h2>6. Mağaza dosyaları</h2>
+      <div class="tablo-sar">
+        <table>
+          <thead><tr><th>Dosya</th><th>Boyut / Biçim</th><th>Kullanım</th></tr></thead>
+          <tbody>
+            <tr><td><code>store-assets/google-play/ekran-01-ana-sayfa.png</code> … <code>ekran-05-projeler.png</code></td><td>1080×1920 PNG (5 adet)</td><td>Play telefon ekran görüntüleri</td></tr>
+            <tr><td><code>store-assets/google-play/one-cikan-gorsel-1024x500.png</code></td><td>1024×500 PNG</td><td>Play öne çıkan grafik</td></tr>
+            <tr><td><code>store-assets/google-play/uygulama-ikonu-512.png</code></td><td>512×512 PNG</td><td>Play uygulama ikonu</td></tr>
+            <tr><td><code>store-assets/apple-app-store/ekran-01-ana-sayfa.png</code> … <code>ekran-03-makale.png</code></td><td>1290×2796 PNG (3 adet)</td><td>App Store 6.7" ekran görüntüleri</td></tr>
+            <tr><td><code>store-assets/apple-app-store/uygulama-ikonu-1024.png</code></td><td>1024×1024 PNG</td><td>App Store ikonu</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Ekran görüntüleri yerel önizlemeden <code>kitaplik-araci/site-ekran.py</code> ile alınmıştır (Playwright varsa bölümlere kaydırarak, yoksa Chrome/Edge headless). Yeniden üretmek için:</p>
+      <pre><code>python -m http.server 8791 --bind 127.0.0.1
+python kitaplik-araci/site-ekran.py http://127.0.0.1:8791</code></pre>
+    </section>
+
+    <section id="otomasyon">
+      <h2>7. Otomasyon ve CI</h2>
+      <div class="tablo-sar">
+        <table>
+          <thead><tr><th>Dosya</th><th>Yaptığı iş</th></tr></thead>
+          <tbody>
+            <tr><td><code>baslat.bat</code></td><td>Yerel önizleme: kitap üretimi + <code>python -m http.server 8787</code> + tarayıcı (npm kurulumu artık gerekmez)</td></tr>
+            <tr><td><code>durdur.bat</code></td><td>Yerel <code>http.server</code> süreçlerini durdurur</td></tr>
+            <tr><td><code>denetim.bat</code></td><td>JS sözdizimi → <code>denetim.js --rapor</code> → <code>mobil-kopyala.js</code> → <code>mobil-kontrol.js</code>; rapor: <code>kitaplik-araci/denetim-raporu.txt</code></td></tr>
+            <tr><td><code>mobil-hazirla.bat</code></td><td><code>www/</code> üret → <code>npm install</code> → <code>mobil-kontrol</code> → <code>cap add</code> → <code>cap sync</code></td></tr>
+            <tr><td><code>github-yukle.bat</code></td><td>Üretim → otomatik denetim (hata varsa push iptal) → git add/commit → <code>pull --rebase</code> → <code>push origin main</code></td></tr>
+            <tr><td><code>github-push-et.bat</code></td><td>Daha ayrıntılı güvenli push: hassas dosya, imzalama anahtarı, <code>www/</code> ve <code>ATIK/</code> sahneleme denetimi</td></tr>
+            <tr><td><code>.github/workflows/ci-check.yml</code></td><td>Her push/PR'da: JSON ve JS sözdizimi, <code>denetim.js</code>, <code>www/</code> üretimi + <code>mobil-kontrol.js</code>, canlı HTTPS kontrolü</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>npm betikleri (<code>package.json</code>)</h3>
+      <pre><code>npm run uretim        # kitaplik-araci/uret.js
+npm run surum         # CSS/JS ?v= damgası
+npm run kontrol       # kitaplik-araci/kontrol.js
+npm run denetim       # kitaplik-araci/denetim.js
+npm run denetim:rapor # denetim + kitaplik-araci/denetim-raporu.txt
+npm run mobil:dogrula # www/ üret + doğrula
+npm run mobil:sync    # www/ üret + cap sync
+npm run mobil:aab     # www/ + cap sync + gradlew bundleRelease</code></pre>
+    </section>
+
+    <section id="guvenlik">
+      <h2>8. Güvenlik ve erişim</h2>
+      <ul>
+        <li><code>_headers</code>: <code>Content-Security-Policy</code> (<code>default-src 'self'</code>, harici font/CDN yok), HSTS, <code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, Referrer-Policy, Permissions-Policy, COOP/CORP. <code>/sw.js</code> için <code>no-cache</code> + <code>Service-Worker-Allowed: /</code>.</li>
+        <li><code>functions/[[path]].js</code>: <code>/admin</code>, <code>/kitaplik-araci</code>, <code>/ATIK</code>, <code>/functions</code>, <code>/magaza-*</code>, <code>/mobil</code>, <code>/store-assets</code>, <code>/www</code>, <code>/.github</code> ve <code>.env</code>, <code>package*.json</code>, <code>capacitor.config.json</code>, <code>veri-tabani.txt</code>, <code>*.bat</code>, <code>*.md</code>, <code>*.keystore</code>, <code>*.aab</code> gibi dosyalar <strong>404</strong> döner. Bulunamayan tüm diğer yollar da gerçek <code>404.html</code> ile 404 döner.</li>
+        <li><code>_routes.json</code>: Functions'ın uygulanacağı yollar; yeni sistem klasör/dosyaları eklendiğinde buraya ve <code>functions/[[path]].js</code> engel listesine eklenmelidir. <code>denetim.js</code> ikisini de kontrol eder.</li>
+        <li><code>_redirects</code>: kaldırılan portal/satın-al sayfaları ve eski proje adresleri için 301 yönlendirmeleri.</li>
+        <li>Hassas dosyalar: <code>.env</code>, <code>veri-tabani.txt</code>, <code>ATIK/</code> ve imzalama anahtarları <code>.gitignore</code> ile depo dışındadır; <code>github-push-et.bat</code> sahnelenirse push'u durdurur.</li>
+      </ul>
+    </section>
+
+    <section id="icerik">
+      <h2>9. Kitap / makale üretimi</h2>
+      <ul>
+        <li>Kitap kaynağı: <code>C:\dev\Kitaplarim</code> (37 TR + 36 EN dizin, <code>ortak/</code>). <code>node kitaplik-araci/uret.js</code> kitap sayfalarını, ortak veriyi, ana sayfa sayaçlarını ve biyografi sayılarını (37 Türkçe, 36 İngilizce, 73) üretir/günceller.</li>
+        <li>İngilizce kitaplar <code>kitaplik/en/&lt;slug&gt;/</code> altındadır; <code>yazilimcilar_icin_ingilizce</code> İngilizce baskısı kaldırılmıştır (EN 36).</li>
+        <li>Kitap sırası ve mağaza bağlantıları <code>kitaplik-araci/veri.json</code> içindedir; yerel yönetim paneli <code>/admin</code> (yalnızca yerel önizleme) bu dosyayı düzenlemek için kullanılır.</li>
+        <li>Önizleme kuralı: <code>Math.max(1, Math.round(bolum * 0.1))</code> — 20–21 bölümde 2 (%10), 43 bölümde 4 (%9), 10'dan az bölümde minimum 1 nedeniyle %11–20.</li>
+        <li>Makale sayfaları <code>makalelerim/</code> altında 10 HTML dosyasıdır; hepsi yerel <code>../css/poppins.css</code> bağlantısını kullanır.</li>
+        <li>Üretimden sonra: <code>node kitaplik-araci/surum-damgala.js</code> → <code>denetim.bat</code> / <code>github-yukle.bat</code>.</li>
+      </ul>
+    </section>
+
+    <section id="denetim">
+      <h2>10. Denetim ve sorun giderme</h2>
+      <h3>Tek komutla denetim</h3>
+      <pre><code>denetim.bat
+# veya
+node kitaplik-araci/denetim.js --rapor
+node kitaplik-araci/mobil-kopyala.js
+node kitaplik-araci/mobil-kontrol.js</code></pre>
+      <p><code>denetim.js</code> şunları kontrol eder: zorunlu dosyalar, boşluksuz sistem adları, harici script/stil/font/görsel/iframe, Google Fonts/CDN izi, yerel varlık referansları, manifest/ikonlar, Service Worker kaydı ve kabuk önbelleği, CSP ve <code>sw.js</code> başlıkları, <code>viewport-fit=cover</code>, kitap/makale sayıları, biyografi sayaçları, Capacitor yapılandırması (canlı URL yok), paket betikleri, gizli bilgi desenleri, git izleme listesi, <code>_routes.json</code> ve Functions engelleri. Hata varsa çıkış kodu 1'dir; <code>github-yukle.bat</code> ve CI bu durumda durur.</p>
+      <h3>Sık görülen durumlar</h3>
+      <div class="tablo-sar">
+        <table>
+          <thead><tr><th>Belirti</th><th>Çözüm</th></tr></thead>
+          <tbody>
+            <tr><td>Yerel önizlemede fontlar yüklenmiyor</td><td>Siteyi <code>file://</code> yerine <code>http://127.0.0.1:8787</code> üzerinden açın (<code>baslat.bat</code>).</td></tr>
+            <tr><td>Değişiklik canlıda görünmüyor</td><td><code>node kitaplik-araci/surum-damgala.js</code> çalıştırın, <code>sw.js</code> <code>SURUM</code> değerini artırın, push edin; tarayıcıda SW'yi yenileyin.</td></tr>
+            <tr><td><code>/admin</code> veya <code>/kitaplik-araci</code> canlıda 404</td><td>Beklenen davranış: bu yollar Functions ile engellidir; yalnızca yerel önizlemede kullanılır.</td></tr>
+            <tr><td><code>cap add android</code> başarısız</td><td>Node.js 18+, JDK 17 ve Android SDK (<code>ANDROID_HOME</code>) kurulu olmalı; <code>npm install</code> çalıştırın.</td></tr>
+            <tr><td>iOS derlenemiyor</td><td>iOS yalnızca macOS + Xcode + CocoaPods ile derlenir; Windows'ta beklenen durumdur.</td></tr>
+            <tr><td>Yeni sistem klasörü canlıda açılıyor</td><td>Klasör adını boşluksuz/ASCII yapın; <code>_routes.json</code> ve <code>functions/[[path]].js</code> engel listesine ekleyin; <code>denetim.bat</code> ile doğrulayın.</td></tr>
+            <tr><td>Push denetimde duruyor</td><td><code>kitaplik-araci/denetim-raporu.txt</code> içindeki HATALAR bölümünü giderin.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Git akışı</h3>
+      <pre><code>github-yukle.bat "Aciklama"        # üret + denetim + commit + rebase + push
+github-push-et.bat "Aciklama"      # ek hassas dosya denetimli güvenli push
+git remote -v                      # origin: serhatnehir/www.serhatnehir.com.tr</code></pre>
+      <p>Push sonrası Cloudflare Pages birkaç dakika içinde yeni sürümü yayınlar. Canlı doğrulama: ana sayfa 200, <code>/sw.js</code> 200, <code>/css/poppins.css</code> 200, bilinmeyen yol 404, <code>/admin</code> ve <code>/kitaplik-araci</code> 404.</p>
+    </section>
+
+    <footer>
+      <p>Serhat Nehir — <a href="index.html">Ana sayfaya dön</a> · <a href="https://github.com/serhatnehir/www.serhatnehir.com.tr" rel="noopener">GitHub deposu</a></p>
+      <p>Bu belge yalnızca geliştiriciler içindir; arama motorlarına kapalıdır (<code>noindex</code>).</p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -91,21 +91,29 @@ if errorlevel 1 (
 
 rem .gitignore'a ragmen sahneye girmis hassas dosya var mi?
 set "HASSAS=0"
-for %%f in (.env "Veri Tabanı.txt" firebase-rules.rules) do (
-  git diff --cached --name-only | findstr /i /c:"%%~f" >nul 2>&1
+for %%f in (.env .env.local "veri-tabani.txt" "Veri Tabanı.txt" firebase-rules.rules storage.rules) do (
+  git diff --cached --name-only | findstr /i /x /c:"%%~f" >nul 2>&1
   if not errorlevel 1 (
     echo      [KRITIK] Hassas dosya sahneye alinmis: %%~f
     set "HASSAS=1"
   )
 )
-git diff --cached --name-only | findstr /i /c:"Google Play Store/" >nul 2>&1
+rem Imzalama anahtarlari, mobil ciktilari ve arsiv asla push edilmez.
+for %%e in (keystore jks p12 mobileprovision aab apk ipa) do (
+  git diff --cached --name-only | findstr /i /c:".%%e" >nul 2>&1
+  if not errorlevel 1 (
+    echo      [KRITIK] Imzalama anahtari / mobil cikti sahneye alinmis: *.%%e
+    set "HASSAS=1"
+  )
+)
+git diff --cached --name-only | findstr /i /c:"www/" >nul 2>&1
 if not errorlevel 1 (
-  echo      [KRITIK] Magaza klasoru sahneye alinmis: Google Play Store/
+  echo      [KRITIK] Gecici mobil paket klasoru sahneye alinmis: www/
   set "HASSAS=1"
 )
-git diff --cached --name-only | findstr /i /c:"Apple App Store/" >nul 2>&1
+git diff --cached --name-only | findstr /i /c:"ATIK/" >nul 2>&1
 if not errorlevel 1 (
-  echo      [KRITIK] Magaza klasoru sahneye alinmis: Apple App Store/
+  echo      [KRITIK] Arsiv klasoru sahneye alinmis: ATIK/
   set "HASSAS=1"
 )
 

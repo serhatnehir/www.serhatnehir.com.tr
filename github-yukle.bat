@@ -21,7 +21,7 @@ if not defined MESAJ (
 )
 if not defined MESAJ set "MESAJ=Site guncellendi %DAMGA%"
 
-echo [1/4] Site yeniden uretiliyor...
+echo [1/5] Site yeniden uretiliyor...
 where node >nul 2>&1
 if not errorlevel 1 (
   if exist "kitaplik-araci\uret.js" (
@@ -33,21 +33,37 @@ if not errorlevel 1 (
 )
 
 echo.
-echo [2/4] Degisiklikler ekleniyor...
+echo [2/5] Otomatik denetim calistiriliyor...
+where node >nul 2>&1
+if not errorlevel 1 (
+  if exist "kitaplik-araci\denetim.js" (
+    node "kitaplik-araci\denetim.js"
+    if errorlevel 1 (
+      echo [HATA] Denetim basarisiz; push iptal edildi. Ayrinti icin: denetim.bat
+      pause
+      exit /b 1
+    )
+  )
+) else (
+  echo [BILGI] Node.js yok, denetim atlandi.
+)
+
+echo.
+echo [3/5] Degisiklikler ekleniyor...
 git add -A
 if errorlevel 1 goto hata
 
 git diff --cached --quiet
 if errorlevel 1 (
-  echo [3/4] Commit: %MESAJ%
+  echo [4/5] Commit: %MESAJ%
   git commit -m "%MESAJ%"
   if errorlevel 1 goto hata
 ) else (
-  echo [3/4] Commit edilecek degisiklik yok.
+  echo [4/5] Commit edilecek degisiklik yok.
 )
 
 echo.
-echo [4/4] GitHub'a gonderiliyor...
+echo [5/5] GitHub'a gonderiliyor...
 git pull --rebase --autostash origin main
 if errorlevel 1 goto hata
 

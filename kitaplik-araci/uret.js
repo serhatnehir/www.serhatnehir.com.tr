@@ -277,7 +277,9 @@ function kopyala() {
       const ad = path.basename(kaynak).toLowerCase();
       return ![
         "portal.js", "portal-en.js", "isimler.json", "buyukluk.json",
-        "ceviri-ui-en.json", "magaza-en.json", "yerel-yonlendir.js"
+        "ceviri-ui-en.json", "magaza-en.json", "yerel-yonlendir.js",
+        // Google Fonts kaynak CSS'i (harici gstatic URL'leri) arşivdedir; yayına taşınmaz.
+        "_kaynak.css"
       ].includes(ad);
     }
   });

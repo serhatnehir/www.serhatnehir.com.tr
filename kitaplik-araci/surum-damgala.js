@@ -19,6 +19,7 @@ function gez(d, derinlik) {
       .replace(/(href="[^"]*css\/style\.css)(\?v=[^"]*)?(")/g, "$1?v=" + damga + "$3")
       .replace(/(href="[^"]*css\/bootstrap\.css)(\?v=[^"]*)?(")/g, "$1?v=" + damga + "$3")
       .replace(/(href="[^"]*css\/fonts\.css)(\?v=[^"]*)?(")/g, "$1?v=" + damga + "$3")
+      .replace(/(href="[^"]*css\/poppins\.css)(\?v=[^"]*)?(")/g, "$1?v=" + damga + "$3")
       .replace(/(src="[^"]*js\/script\.js)(\?v=[^"]*)?(")/g, "$1?v=" + damga + "$3")
       .replace(/(src="[^"]*js\/core\.min\.js)(\?v=[^"]*)?(")/g, "$1?v=" + damga + "$3");
     if (yeni !== eski) fs.writeFileSync(p, yeni, "utf8");

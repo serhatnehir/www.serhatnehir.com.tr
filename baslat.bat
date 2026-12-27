@@ -21,22 +21,14 @@ if errorlevel 1 (
 )
 
 rem ---------------------------------------------------------------
-rem 2) node_modules gerekmiyor (statik site); yalnizca varsa kurulur
+rem 2) Yerel onizleme icin npm install GEREKMEZ (statik site).
+rem    package.json yalnizca Capacitor mobil paketi icindir.
 rem ---------------------------------------------------------------
+echo [1/4] Statik site - npm kurulumu gerekmiyor, atlandi.
 if exist "package.json" (
   if not exist "node_modules" (
-    echo [1/4] node_modules bulunamadi, npm install calistiriliyor...
-    call npm install
-    if errorlevel 1 (
-      echo [HATA] npm install basarisiz oldu.
-      pause
-      exit /b 1
-    )
-  ) else (
-    echo [1/4] node_modules mevcut, kurulum atlandi.
+    echo      Not: Mobil paket icin "mobil-hazirla.bat" ayrica npm install calistirir.
   )
-) else (
-  echo [1/4] package.json yok - statik site, kurulum gerekmiyor.
 )
 
 rem ---------------------------------------------------------------

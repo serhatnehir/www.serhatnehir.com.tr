@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Serhat Nehir — Mobil Paket Kontrolü (Capacitor / bağımsız uygulama)
+   Önce: node kitaplik-araci/mobil-kopyala.js
+   Sonra: node kitaplik-araci/mobil-kontrol.js
+   Amaç: www/ içindeki paketin canlı siteye bağlanmadan, tüm varlıklarıyla
+   çevrimdışı çalışabileceğini doğrulamak. Yalnızca Node.js yerleşik modülleri.
+   ========================================================================== */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+
+const KOK = path.resolve(__dirname, "..");
+const WWW = path.join(KOK, "www");
+const hatalar = [];
+const uyarilar = [];
+const gecenler = [];
+
+function hata(m) { hatalar.push(m); }
+function uyari(m) { uyarilar.push(m); }
+function gecti(m) { gecenler.push(m); }
+function tamWww(rel) { return path.join(WWW, rel); }
+function varMi(rel) { return fs.existsSync(tamWww(rel)); }
+function oku(rel) { return fs.readFileSync(tamWww(rel), "utf8"); }
+
+if (!fs.existsSync(WWW) || !fs.statSync(WWW).isDirectory()) {
+  console.error("[HATA] www/ klasörü yok. Önce `node kitaplik-araci/mobil-kopyala.js` çalıştırın.");
+  process.exit(1);
+}
+
+/* 1) Zorunlu kabuk dosyaları */
+const ZORUNLU = [
+  "index.html", "404.html", "manifest.json", "css/poppins.css", "css/bootstrap.css",
+  "css/fonts.css", "css/style.css", "js/core.min.js", "js/script.js",
+  "fonts/poppins/poppins-400-latin.woff2", "fonts/poppins/poppins-400-latin-ext.woff2",
+  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
+  "kitaplik/ortak/kitaplar.json", "kitaplik/ortak/tema.js", "makalelerim"
+];
+const eksik = ZORUNLU.filter(function (f) { return !varMi(f); });
+if (eksik.length) hatalar.push("www/ içinde eksik zorunlu dosya: " + eksik.join(", "));
+else gecti("Uygulama kabuğu www/ içinde tam: HTML, CSS, JS, yerel fontlar, ikonlar, kitaplık verisi.");
+
+/* 2) Yayında olmaması gereken sistem dosyaları pakete girmemeli */
+const YASAK = [
+  "admin", "kitaplik-araci", "functions", "ATIK", "node_modules", ".git", ".github",
+  "magaza-google-play", "magaza-apple-app-store", "mobil", "store-assets",
+  "www", "package.json", "package-lock.json", "capacitor.config.json", "_headers",
+  "_redirects", "_routes.json", "sw.js", ".env", ".env.example", "veri-tabani.txt",
+  "UYGULAMA_GELISTIRICI.html", "README.md", "baslat.bat", "durdur.bat",
+  "github-yukle.bat", "github-push-et.bat", "denetim.bat", "mobil-hazirla.bat"
+];
+const sizan = YASAK.filter(function (f) { return fs.existsSync(tamWww(f)); });
+if (sizan.length) hatalar.push("www/ içine sızan sistem dosyası/klasörü: " + sizan.join(", "));
+else gecti("www/ içinde admin, üretim araçları, mağaza klasörleri, .env veya yapılandırma dosyası yok.");
+
+/* 3) Harici alt kaynak olmamalı (çevrimdışı çalışma için) */
+const DIS = /fonts\.googleapis|fonts\.gstatic|cdnjs\.cloudflare|cdn\.jsdelivr|unpkg\.com|stackpath|maxcdn|ajax\.googleapis|use\.fontawesome/i;
+const harici = [];
+function htmlGez(dizin) {
+  for (const g of fs.readdirSync(path.join(WWW, dizin), { withFileTypes: true })) {
+    const rel = dizin ? dizin + "/" + g.name : g.name;
+    if (g.isDirectory()) htmlGez(rel);
+    else if (g.name.toLowerCase().endsWith(".html")) {
+      const ic = fs.readFileSync(tamWww(rel), "utf8");
+      if (DIS.test(ic)) harici.push(rel);
+    }
+  }
+}
+htmlGez("");
+for (const f of ["css/poppins.css", "css/style.css", "css/fonts.css", "js/script.js"]) {
+  if (varMi(f) && /url\(\s*["']?https?:|@import\s+(url\()?["']?https?:/i.test(oku(f))) harici.push(f);
+}
+if (harici.length) hatalar.push("Mobil pakette harici kaynak izi: " + Array.from(new Set(harici)).slice(0, 10).join(", "));
+else gecti("Mobil paketteki HTML/CSS/JS dosyalarında harici font/CDN bağlantısı yok.");
+
+/* 4) Yerel fontlar */
+const poppins = varMi("css/poppins.css") ? oku("css/poppins.css") : "";
+const fontlar = (poppins.match(/url\("\.\.\/fonts\/poppins\/([^"]+)"\)/g) || []).map(function (s) { return s.replace(/^url\("\.\.\//, "").replace(/"\)$/, ""); });
+const eksikFont = Array.from(new Set(fontlar)).filter(function (f) { return !varMi(f); });
+if (!fontlar.length) hata("css/poppins.css içinde yerel font referansı bulunamadı.");
+else if (eksikFont.length) hata("www/ içinde eksik font dosyası: " + eksikFont.join(", "));
+else gecti("Yerel Poppins fontları www/ içinde mevcut (" + new Set(fontlar).size + " dosya, " + (poppins.match(/@font-face/g) || []).length + " kural).");
+
+/* 5) Capacitor yapılandırması: canlı URL sarmalayıcısı yok */
+try {
+  const cap = JSON.parse(fs.readFileSync(path.join(KOK, "capacitor.config.json"), "utf8"));
+  if (cap.webDir !== "www") hata("capacitor.config.json webDir 'www' değil.");
+  if (cap.server && (cap.server.url || (cap.server.allowNavigation && cap.server.allowNavigation.length))) {
+    hata("capacitor.config.json server.url / allowNavigation içeriyor — uygulama canlı siteyi sarmalıyor.");
+  } else {
+    gecti("capacitor.config.json bağımsız paket modunda (server.url yok, webDir=www).");
+  }
+  const capMetni = JSON.stringify(cap);
+  if (/serhatnehir\.com\.tr/.test(capMetni)) uyari("capacitor.config.json içinde site alan adı geçiyor; yalnızca dokümantasyon/izin amaçlı olmalı.");
+} catch (e) {
+  hata("capacitor.config.json okunamadı: " + e.message);
+}
+
+/* 6) Kitaplar ve makaleler pakete girmiş mi? */
+function say(dizin, filtre) {
+  let n = 0;
+  for (const g of fs.readdirSync(tamWww(dizin), { withFileTypes: true })) {
+    if (g.isDirectory()) {
+      if (filtre && filtre(g.name)) n += 1;
+      else if (!filtre) n += say(dizin + "/" + g.name, null);
+    }
+  }
+  return n;
+}
+const tr = varMi("kitaplik") ? fs.readdirSync(tamWww("kitaplik"), { withFileTypes: true }).filter(function (g) { return g.isDirectory() && g.name !== "ortak" && g.name !== "en"; }).length : 0;
+const en = varMi("kitaplik/en") ? fs.readdirSync(tamWww("kitaplik/en"), { withFileTypes: true }).filter(function (g) { return g.isDirectory(); }).length : 0;
+const makale = varMi("makalelerim") ? fs.readdirSync(tamWww("makalelerim")).filter(function (f) { return f.toLowerCase().endsWith(".html"); }).length : 0;
+if (tr === 37 && en === 36) gecti("Kitaplık pakete dahil: 37 Türkçe + 36 İngilizce = 73 kitap; makale: " + makale + ".");
+else hata("Kitaplık sayıları beklenenden farklı: " + tr + " TR + " + en + " EN (beklenen 37 + 36).");
+if (makale !== 10) uyari("Makale sayısı 10 değil: " + makale + ".");
+
+/* 7) Boyut ve dosya sayısı */
+let dosyaSayisi = 0, toplamBayt = 0;
+(function boyutGez(d) {
+  for (const g of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, g.name);
+    if (g.isDirectory()) boyutGez(p);
+    else { dosyaSayisi += 1; toplamBayt += fs.statSync(p).size; }
+  }
+})(WWW);
+const mb = toplamBayt / 1048576;
+if (mb > 200) uyari("Mobil paket boyutu yüksek: " + mb.toFixed(1) + " MB.");
+gecti("Mobil paket: " + dosyaSayisi + " dosya, " + mb.toFixed(1) + " MB (www/).");
+
+/* Rapor */
+console.log("==================================================");
+console.log("  SERHAT NEHIR — MOBIL PAKET KONTROLU");
+console.log("==================================================");
+if (hatalar.length) { console.log("\nHATALAR (" + hatalar.length + ")"); hatalar.forEach(function (m) { console.log("  - " + m); }); }
+if (uyarilar.length) { console.log("\nUYARILAR (" + uyarilar.length + ")"); uyarilar.forEach(function (m) { console.log("  - " + m); }); }
+console.log("\nGEÇEN KONTROLLER (" + gecenler.length + ")");
+gecenler.forEach(function (m) { console.log("  [OK] " + m); });
+console.log("\nSONUÇ: " + (hatalar.length === 0 ? "BAŞARILI — paket bağımsız ve çevrimdışına hazır" : "BAŞARISIZ — " + hatalar.length + " hata"));
+process.exit(hatalar.length === 0 ? 0 : 1);

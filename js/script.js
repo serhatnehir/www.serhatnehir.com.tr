@@ -841,3 +841,20 @@
     kur();
   }
 })();
+
+/* ------------------------------------------------------------------
+   Service Worker kaydı (yalnızca web; Capacitor native'de kapalı)
+   HTML: Network-First, statik varlıklar: Cache-First.
+   ------------------------------------------------------------------ */
+(function () {
+  "use strict";
+  if (!("serviceWorker" in navigator)) return;
+  var https = location.protocol === "https:";
+  var yerel = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  if (!https && !yerel) return;
+  if (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" &&
+      window.Capacitor.isNativePlatform()) return;
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js").catch(function () { /* sessizce yoksay */ });
+  });
+})();

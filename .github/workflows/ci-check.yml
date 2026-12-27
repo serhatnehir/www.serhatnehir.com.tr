@@ -1,0 +1,56 @@
+name: Site ve Mobil Paket Kontrolü
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  denetim:
+    name: Denetim + Mobil Paket
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: JSON dosyalarını doğrula
+        run: |
+          node -e "for (const f of ['manifest.json','package.json','capacitor.config.json','_routes.json','kitaplik-araci/veri.json','kitaplik/ortak/kitaplar.json','kitaplik/ortak/magaza.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('JSON dosyaları geçerli');"
+
+      - name: JS sözdizimi kontrolü
+        run: |
+          node --check sw.js
+          node --check js/script.js
+          node --check kitaplik-araci/denetim.js
+          node --check kitaplik-araci/mobil-kopyala.js
+          node --check kitaplik-araci/mobil-kontrol.js
+
+      - name: Site denetimi (harici kaynak, bağlantı, gizli bilgi, PWA, mobil yapılandırma)
+        run: node kitaplik-araci/denetim.js
+
+      - name: Mobil paketi hazırla (www/) ve doğrula
+        run: |
+          node kitaplik-araci/mobil-kopyala.js
+          node kitaplik-araci/mobil-kontrol.js
+
+      - name: HTTPS canlı adres kontrolü
+        continue-on-error: true
+        run: |
+          curl -fsS -o /dev/null -w "Ana sayfa: %{http_code}\n" https://www.serhatnehir.com.tr/
+          curl -fsS -o /dev/null -w "sw.js: %{http_code}\n" https://www.serhatnehir.com.tr/sw.js
+          curl -fsS -o /dev/null -w "poppins.css: %{http_code}\n" https://www.serhatnehir.com.tr/css/poppins.css

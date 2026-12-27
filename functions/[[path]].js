@@ -10,21 +10,36 @@ const ENGELLI = [
   /^\/kitaplik-araci(\/|$)/i,
   /^\/admin(\/|$)/i,
   /^\/ATIK(\/|$)/i,
+  /^\/functions(\/|$)/i,
+  // Sistem / mağaza / mobil paket klasörleri (boşluksuz adlar)
+  /^\/magaza-google-play(\/|$)/i,
+  /^\/magaza-apple-app-store(\/|$)/i,
+  /^\/mobil(\/|$)/i,
+  /^\/store-assets(\/|$)/i,
+  /^\/www(\/|$)/i,
+  /^\/\.github(\/|$)/i,
+  // Eski boşluklu adlar (geriye dönük güvenlik)
   /^\/Google Play Store(\/|$)/i,
   /^\/Apple App Store(\/|$)/i,
-  /^\/functions(\/|$)/i
+  /^\/KAYNAK DOSYALARI(\/|$)/i
 ];
 
 // Yayında asla erişilmemesi gereken dosya adları.
 const ENGELLI_DOSYA = [
   /^\/_headers$/i,
   /^\/_redirects$/i,
+  /^\/_routes\.json$/i,
   /^\/_worker\.js$/i,
   /^\/\.htaccess$/i,
   /^\/\.env(\.|$)/i,
+  /^\/\.gitignore$/i,
+  /^\/\.gitattributes$/i,
   /^\/Veri Tabanı\.txt$/i,
+  /^\/veri-tabani\.txt$/i,
+  /^\/package(-lock)?\.json$/i,
+  /^\/capacitor\.config\.json$/i,
   /^\/\.git(\/|$)/i,
-  /\.(rules|bat|ps1|vbs|py|pyc|md|ya?ml|lock)$/i
+  /\.(rules|bat|cmd|ps1|vbs|py|pyc|md|ya?ml|lock|keystore|jks|aab|apk|ipa|p12|mobileprovision)$/i
 ];
 
 function engelliMi(yol) {
