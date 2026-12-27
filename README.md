@@ -40,6 +40,10 @@ node kitaplik-araci/mobil-kopyala.js   # statik site -> www/
 node kitaplik-araci/mobil-kontrol.js   # www/ bağımsızlık ve çevrimdışı doğrulaması
 ```
 
+## İletişim
+
+Geliştirici / destek e-postası: `serhatnehir.dev@gmail.com`
+
 ## Kitap yönetimi
 
 Kitap sırası ve mağaza bağlantıları `kitaplik-araci/veri.json` içindedir; yerel

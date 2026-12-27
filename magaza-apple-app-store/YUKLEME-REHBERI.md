@@ -97,6 +97,7 @@ npx cap open ios
 - [ ] Gizlilik: **Veri Toplanmıyor**
 - [ ] Yaş sınırı: 4+
 - [ ] Destek URL'si: `https://www.serhatnehir.com.tr/`
+- [ ] Destek / geliştirici e-postası: `serhatnehir.dev@gmail.com` (App Store Connect → App Information → Contact Information)
 - [ ] İnceleme notu: "Uygulama tamamen çevrimdışı çalışır; kitapların önizlemeleri,
       makaleler ve projeler cihaz içindeki paketten yüklenir. Satın alma işlemleri
       harici mağazalara yönlendirilir."

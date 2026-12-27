@@ -38,7 +38,8 @@ GİZLİLİK
 Uygulama çerez kullanmaz, kişisel veri toplamaz, reklam göstermez ve sizden hesap
 bilgisi istemez. Tema ve dil tercihiniz yalnızca cihazınızda saklanır.
 
-İletişim: https://www.serhatnehir.com.tr/
+Geliştirici / Destek iletişimi: serhatnehir.dev@gmail.com
+Web: https://www.serhatnehir.com.tr/
 
 ## Sürüm notları (1.0.0)
 İlk sürüm: 73 kitap, 10 makale, çevrimdışı erişim, açık/koyu tema.

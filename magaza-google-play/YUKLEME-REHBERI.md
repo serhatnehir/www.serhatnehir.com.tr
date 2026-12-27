@@ -138,6 +138,7 @@ yüklenmesiyle yapılır.
 - [ ] Telefon ekran görüntüleri (en az 2, 1080×1920) → `store-assets/google-play/ekran-*.png`
 - [ ] İçerik derecelendirmesi anketi (kitap/makale içeriği, reklam yok, kullanıcı verisi toplanmıyor)
 - [ ] Veri güvenliği formu: **Veri toplanmıyor / paylaşılmıyor** (site çerez kullanmaz, hesap yoktur)
+- [ ] Geliştirici / destek e-postası: `serhatnehir.dev@gmail.com` (Play Console → Store presence → Main store listing → Contact details)
 - [ ] Gizlilik politikası URL'si: `https://www.serhatnehir.com.tr/` (iletişim sayfasıyla birlikte; ayrı politika metni eklenmesi önerilir)
 - [ ] APK/AAB imzalama: yukarıdaki release anahtarı
 
