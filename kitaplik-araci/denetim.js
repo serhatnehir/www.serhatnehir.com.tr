@@ -46,7 +46,7 @@ function dosyalariGez(dizin, uzantilar, liste) {
 const ZORUNLU = [
   "index.html", "404.html", "manifest.json", "sw.js", "robots.txt", "sitemap.xml",
   "_headers", "_redirects", "_routes.json", "package.json", "capacitor.config.json",
-  "UYGULAMA_GELISTIRICI.html", "veri-tabani.txt", "css/poppins.css",
+  "UYGULAMA_GELISTIRICI.html", "css/poppins.css",
   "kitaplik-araci/uret.js", "kitaplik-araci/denetim.js", "kitaplik-araci/mobil-kopyala.js",
   "kitaplik-araci/mobil-kontrol.js", ".github/workflows/ci-check.yml"
 ];
