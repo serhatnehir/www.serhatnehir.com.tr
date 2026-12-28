@@ -67,8 +67,8 @@ echo ==================================================
 echo   HAZIR
 echo   Android Studio ile acmak icin : npx cap open android
 echo   iOS (yalnizca macOS)         : npx cap open ios
-echo   Rehberler: magaza-google-play\YUKLEME-REHBERI.md
-echo              magaza-apple-app-store\YUKLEME-REHBERI.md
+echo   Rehberler: MOBİL UYGULAMALAR\Google Play Store\YUKLEME-REHBERI.md
+echo              MOBİL UYGULAMALAR\Apple App Store\YUKLEME-REHBERI.md
 echo ==================================================
 echo.
 pause

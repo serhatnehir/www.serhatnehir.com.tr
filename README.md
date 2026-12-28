@@ -14,7 +14,7 @@ Cloudflare Pages kök dizini doğrudan yayınlar. İçerik: 37 Türkçe + 36 İn
 | `css/`, `js/`, `fonts/poppins/`, `icons/`, `images/` | Yerel varlıklar (harici CDN/font yok) |
 | `manifest.json`, `sw.js` | PWA + çevrimdışı Service Worker |
 | `capacitor.config.json`, `package.json` | Bağımsız Capacitor 6 mobil paketi |
-| `magaza-google-play/`, `magaza-apple-app-store/`, `mobil/` | Mağaza rehberleri, metinler, ortak mobil belge |
+| `MOBİL UYGULAMALAR/Google Play Store/`, `MOBİL UYGULAMALAR/Apple App Store/`, `mobil/` | Mağaza rehberleri, metinler, ortak mobil belge |
 | `store-assets/` | Mağaza ekran görüntüleri, ikonlar, öne çıkan görsel |
 | `kitaplik-araci/` | Kitap üretimi, kontrol, denetim, mobil kopyalama/doğrulama |
 | `functions/`, `_headers`, `_redirects`, `_routes.json` | Cloudflare güvenlik, engelleme, 404 |
@@ -58,8 +58,8 @@ Ayrıntılar: `kitaplik-araci/README.md`.
 - Mobil paket canlı siteyi **sarmaz** (`server.url` yok); site içeriği `www/` içinden yüklenir.
 - `node kitaplik-araci/mobil-kopyala.js` → `www/` üretir.
 - `mobil-hazirla.bat` → `npm install`, doğrulama, `npx cap add android` (ve macOS'ta `ios`), `npx cap sync`.
-- Ayrıntılı yayın adımları: `magaza-google-play/YUKLEME-REHBERI.md`,
-  `magaza-apple-app-store/YUKLEME-REHBERI.md`, `mobil/README.md`.
+- Ayrıntılı yayın adımları: `MOBİL UYGULAMALAR/Google Play Store/YUKLEME-REHBERI.md`,
+  `MOBİL UYGULAMALAR/Apple App Store/YUKLEME-REHBERI.md`, `mobil/README.md`.
 - Depoda derlenmiş `.aab`/`.ipa` yoktur; mağaza yüklemesi ilgili hesaplardan manuel yapılır.
 
 ## Yayın akışı

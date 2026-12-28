@@ -11,14 +11,17 @@ const ENGELLI = [
   /^\/admin(\/|$)/i,
   /^\/ATIK(\/|$)/i,
   /^\/functions(\/|$)/i,
-  // Sistem / mağaza / mobil paket klasörleri (boşluksuz adlar)
-  /^\/magaza-google-play(\/|$)/i,
-  /^\/magaza-apple-app-store(\/|$)/i,
+  // Mobil uygulama klasörü ve mağaza alt klasörleri (MOBİL UYGULAMALAR/Google Play Store, Apple App Store)
+  /^\/MOB[İI]L UYGULAMALAR(\/|$)/i,
+  /^\/MOBIL UYGULAMALAR(\/|$)/i,
+  // Sistem / mobil paket klasörleri
   /^\/mobil(\/|$)/i,
   /^\/store-assets(\/|$)/i,
   /^\/www(\/|$)/i,
   /^\/\.github(\/|$)/i,
-  // Eski boşluklu adlar (geriye dönük güvenlik)
+  // Eski adlar (geriye dönük güvenlik)
+  /^\/magaza-google-play(\/|$)/i,
+  /^\/magaza-apple-app-store(\/|$)/i,
   /^\/Google Play Store(\/|$)/i,
   /^\/Apple App Store(\/|$)/i,
   /^\/KAYNAK DOSYALARI(\/|$)/i

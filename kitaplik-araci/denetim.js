@@ -13,7 +13,7 @@ const path = require("path");
 const KOK = path.resolve(__dirname, "..");
 const RAPOR_YAZ = process.argv.includes("--rapor");
 
-const HARIC_KLASOR = new Set(["ATIK", "www", "node_modules", ".git", "android", "ios"]);
+const HARIC_KLASOR = new Set(["ATIK", "www", "node_modules", ".git", "android", "ios", "MOBİL UYGULAMALAR"]);
 const RAPOR = { gecti: [], uyari: [], hata: [] };
 
 function gecti(m) { RAPOR.gecti.push(m); }
@@ -33,7 +33,7 @@ function dosyalariGez(dizin, uzantilar, liste) {
     if (g.name.startsWith(".") && g.name !== ".github") continue;
     const rel = dizin ? dizin + "/" + g.name : g.name;
     if (g.isDirectory()) {
-      if (HARIC_KLASOR.has(g.name) || g.name === "kitaplik-araci" || g.name === "functions" || g.name === "magaza-google-play" || g.name === "magaza-apple-app-store" || g.name === "mobil" || g.name === "store-assets") continue;
+      if (HARIC_KLASOR.has(g.name) || g.name === "kitaplik-araci" || g.name === "functions" || g.name === "MOBİL UYGULAMALAR" || g.name === "mobil" || g.name === "store-assets") continue;
       dosyalariGez(rel, uzantilar, liste);
     } else if (uzantilar.some(function (u) { return g.name.toLowerCase().endsWith(u); })) {
       liste.push(rel);
@@ -59,16 +59,23 @@ if (eksik === 0) gecti("Zorunlu dosya ve klasörler mevcut (" + ZORUNLU.length +
 
 /* ------------------------------------------------------------------ 2) Sistem adları (boşluksuz / ASCII) */
 const BEKLENEN = [];
+// Kullanıcı talebiyle izin verilen istisnalar: ATIK/ ve MOBİL UYGULAMALAR/ (altında Google Play Store/, Apple App Store/)
+const IZINLI_BOSLUK = new Set(["ATIK", "MOBİL UYGULAMALAR"]);
 for (const g of fs.readdirSync(KOK, { withFileTypes: true })) {
-  if (g.name === "ATIK") continue; // istisna
+  if (IZINLI_BOSLUK.has(g.name)) continue;
   if (/\s/.test(g.name)) hata("Kök öğe adında boşluk var: " + g.name);
   else BEKLENEN.push(g.name);
 }
 if (RAPOR.hata.filter(function (m) { return m.startsWith("Kök öğe"); }).length === 0) {
-  gecti("Kök klasör/dosya adlarında boşluk yok (ATIK/ istisna).");
+  gecti("Kök klasör/dosya adlarında boşluk yok (istisnalar: ATIK/, MOBİL UYGULAMALAR/).");
 }
-const eskiAdlar = ["Google Play Store", "Apple App Store", "KAYNAK DOSYALARI"];
-for (const e of eskiAdlar) if (varMi(e)) hata("Eski boşluklu sistem klasörü hâlâ var: " + e);
+if (!varMi("MOBİL UYGULAMALAR/Google Play Store/YUKLEME-REHBERI.md") || !varMi("MOBİL UYGULAMALAR/Apple App Store/YUKLEME-REHBERI.md")) {
+  hata("MOBİL UYGULAMALAR/ altında Google Play Store veya Apple App Store rehberi eksik.");
+} else {
+  gecti("MOBİL UYGULAMALAR/ klasörü mevcut: Google Play Store/ ve Apple App Store/ alt klasörleri yerinde.");
+}
+const eskiAdlar = ["Google Play Store", "Apple App Store", "magaza-google-play", "magaza-apple-app-store", "KAYNAK DOSYALARI"];
+for (const e of eskiAdlar) if (varMi(e) && e !== "MOBİL UYGULAMALAR/Google Play Store" && e !== "MOBİL UYGULAMALAR/Apple App Store") hata("Eski/kök sistem klasörü hâlâ var: " + e);
 
 /* ------------------------------------------------------------------ 3) Harici alt kaynak taraması */
 const DIS_KAYNAK = /fonts\.googleapis|fonts\.gstatic|cdnjs\.cloudflare|cdn\.jsdelivr|unpkg\.com|stackpath|maxcdn|ajax\.googleapis|cdn\.bootcss|use\.fontawesome|google-analytics|googletagmanager/i;
@@ -270,7 +277,7 @@ try {
 } catch (e) {
   hata("capacitor.config.json / package.json okunamadı: " + e.message);
 }
-for (const d of ["magaza-google-play", "magaza-apple-app-store", "mobil", "store-assets"]) {
+for (const d of ["MOBİL UYGULAMALAR", "MOBİL UYGULAMALAR/Google Play Store", "MOBİL UYGULAMALAR/Apple App Store", "mobil", "store-assets"]) {
   if (varMi(d)) gecti("Mağaza/mobil klasörü mevcut: " + d + "/"); else uyari("Mağaza/mobil klasörü yok: " + d + "/");
 }
 
@@ -317,7 +324,7 @@ if (RAPOR.hata.filter(function (m) { return m.startsWith("Git tarafından"); }).
 /* ------------------------------------------------------------------ 9) _routes.json ve functions engelleri */
 try {
   const rotalar = JSON.parse(oku("_routes.json"));
-  const gerekli = ["/admin", "/kitaplik-araci", "/ATIK", "/functions", "/magaza-google-play", "/magaza-apple-app-store", "/mobil", "/package.json", "/capacitor.config.json"];
+  const gerekli = ["/admin", "/kitaplik-araci", "/ATIK", "/functions", "/MOB%C4%B0L%20UYGULAMALAR", "/MOBİL UYGULAMALAR", "/mobil", "/package.json", "/capacitor.config.json"];
   const eksikRota = gerekli.filter(function (r) { return !(rotalar.include || []).includes(r); });
   if (eksikRota.length) hata("_routes.json içinde engellenmesi gereken yol yok: " + eksikRota.join(", "));
   else gecti("_routes.json: sistem klasör/dosyaları Functions üzerinden engelli (" + rotalar.include.length + " kural).");
@@ -327,7 +334,7 @@ try {
 const fnDosyalari = fs.existsSync(tam("functions")) ? fs.readdirSync(tam("functions")).filter(function (f) { return f.endsWith(".js"); }) : [];
 if (fnDosyalari.length) {
   const fn = oku("functions/" + fnDosyalari[0]);
-  const gerekliFn = ["magaza-google-play", "magaza-apple-app-store", "package", "capacitor", "veri-tabani", "mobil", "store-assets", "www", "\\.github"];
+  const gerekliFn = ["MOB", "UYGULAMALAR", "Google Play Store", "Apple App Store", "package", "capacitor", "veri-tabani", "mobil", "store-assets", "www", "\\.github"];
   const eksikFn = gerekliFn.filter(function (p) { return !(new RegExp(p, "i")).test(fn); });
   if (eksikFn.length) hata("functions engel listesinde eksik desen: " + eksikFn.join(", "));
   else gecti("functions: yeni sistem yolları ve dosyaları 404 ile engelli.");

@@ -43,7 +43,7 @@ else gecti("Uygulama kabuğu www/ içinde tam: HTML, CSS, JS, yerel fontlar, iko
 /* 2) Yayında olmaması gereken sistem dosyaları pakete girmemeli */
 const YASAK = [
   "admin", "kitaplik-araci", "functions", "ATIK", "node_modules", ".git", ".github",
-  "magaza-google-play", "magaza-apple-app-store", "mobil", "store-assets",
+  "MOBİL UYGULAMALAR", "MOBIL UYGULAMALAR", "magaza-google-play", "magaza-apple-app-store", "mobil", "store-assets",
   "www", "package.json", "package-lock.json", "capacitor.config.json", "_headers",
   "_redirects", "_routes.json", "sw.js", ".env", ".env.example", "veri-tabani.txt",
   "UYGULAMA_GELISTIRICI.html", "README.md", "baslat.bat", "durdur.bat",
