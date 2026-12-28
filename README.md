@@ -9,6 +9,7 @@ Cloudflare Pages kök dizini doğrudan yayınlar. İçerik: 37 Türkçe + 36 İn
 | Yol | Görev |
 | --- | --- |
 | `index.html`, `404.html`, `makalelerim/` | Ana sayfa, 404, 10 makale |
+| `gizlilik-politikasi.html` | Herkese açık gizlilik politikası (mağazalara verilen adres: `/gizlilik-politikasi`) |
 | `kitaplik/` | 37 TR + 36 EN kitap (`kitaplik/en/` İngilizce) |
 | `css/`, `js/`, `fonts/poppins/`, `icons/`, `images/` | Yerel varlıklar (harici CDN/font yok) |
 | `manifest.json`, `sw.js` | PWA + çevrimdışı Service Worker |
@@ -40,9 +41,11 @@ node kitaplik-araci/mobil-kopyala.js   # statik site -> www/
 node kitaplik-araci/mobil-kontrol.js   # www/ bağımsızlık ve çevrimdışı doğrulaması
 ```
 
-## İletişim
+## İletişim ve yasal
 
 Geliştirici / destek e-postası: `serhatnehir.dev@gmail.com`
+Gizlilik Politikası: `https://www.serhatnehir.com.tr/gizlilik-politikasi`
+Google Play ve App Store yayın bilgileri: `UYGULAMA_GELISTIRICI.html` → “Gizlilik politikası ve mağaza yayın bilgileri” bölümü.
 
 ## Kitap yönetimi
 

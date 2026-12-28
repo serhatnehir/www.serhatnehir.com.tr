@@ -8,7 +8,7 @@
    ========================================================================== */
 "use strict";
 
-var SURUM = "sn-v20261228";
+var SURUM = "sn-v20261228-2";
 var ONBELLEK = SURUM;
 
 var STATIK_ON_EK = ["/css/", "/js/", "/fonts/", "/icons/", "/images/", "/kitaplik/"];
@@ -23,6 +23,8 @@ var CEKIRDEK = [
   "/",
   "/index.html",
   "/404.html",
+  "/gizlilik-politikasi",
+  "/gizlilik-politikasi.html",
   "/manifest.json",
   "/favicon.ico",
   "/css/poppins.css",

@@ -44,7 +44,7 @@ function dosyalariGez(dizin, uzantilar, liste) {
 
 /* ------------------------------------------------------------------ 1) Zorunlu dosyalar */
 const ZORUNLU = [
-  "index.html", "404.html", "manifest.json", "sw.js", "robots.txt", "sitemap.xml",
+  "index.html", "404.html", "gizlilik-politikasi.html", "manifest.json", "sw.js", "robots.txt", "sitemap.xml",
   "_headers", "_redirects", "_routes.json", "package.json", "capacitor.config.json",
   "UYGULAMA_GELISTIRICI.html", "css/poppins.css",
   "kitaplik-araci/uret.js", "kitaplik-araci/denetim.js", "kitaplik-araci/mobil-kopyala.js",
@@ -231,6 +231,19 @@ else gecti("Kitap sayıları beklenen değerde: 37 TR + 36 EN = 73; makale: " + 
 const anaSayfa = oku("index.html");
 if (/37\s+Türkçe/.test(anaSayfa) && /36\s+İngilizce/.test(anaSayfa) && /73\s+kitab/.test(anaSayfa)) gecti("Ana sayfa biyografisindeki kitap sayıları (37 Türkçe, 36 İngilizce, 73) güncel.");
 else uyari("Ana sayfa biyografisinde '37 Türkçe / 36 İngilizce / 73 kitap' ifadeleri doğrulanamadı.");
+if (varMi("gizlilik-politikasi.html")) {
+  const gp = oku("gizlilik-politikasi.html");
+  const eksikGP = [];
+  if (/noindex/.test(gp)) eksikGP.push("noindex kaldırılmalı");
+  if (!/rel="canonical" href="https:\/\/www\.serhatnehir\.com\.tr\/gizlilik-politikasi"/.test(gp)) eksikGP.push("canonical adresi");
+  if (!/serhatnehir\.dev@gmail\.com/.test(gp)) eksikGP.push("destek e-postası");
+  if (!/Veri Toplanm|veri toplam/i.test(gp)) eksikGP.push("veri toplama beyanı");
+  if (/poppins\.css/.test(gp) === false) eksikGP.push("yerel poppins.css bağlantısı");
+  if (!/gizlilik-politikasi/.test(anaSayfa)) eksikGP.push("ana sayfa alt bilgi bağlantısı");
+  if (!/gizlilik-politikasi/.test(oku("sitemap.xml"))) eksikGP.push("sitemap kaydı");
+  if (eksikGP.length) hata("Gizlilik politikası eksikleri: " + eksikGP.join(", "));
+  else gecti("Gizlilik politikası herkese açık ve tam: canonical=/gizlilik-politikasi, destek e-postası, sitemap ve ana sayfa bağlantısı mevcut.");
+}
 for (const f of fs.existsSync(tam("makalelerim")) ? fs.readdirSync(tam("makalelerim")).filter(function (x) { return x.endsWith(".html"); }) : []) {
   if (!/poppins\.css/.test(oku("makalelerim/" + f))) uyari("Makale sayfasında yerel poppins.css bağlantısı yok: makalelerim/" + f);
 }

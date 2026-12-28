@@ -96,6 +96,7 @@ npx cap open ios
 - [ ] Uygulama ikonu 1024×1024 → `store-assets/apple-app-store/uygulama-ikonu-1024.png`
 - [ ] Gizlilik: **Veri Toplanmıyor**
 - [ ] Yaş sınırı: 4+
+- [ ] Gizlilik Politikası URL'si: `https://www.serhatnehir.com.tr/gizlilik-politikasi` (yayında hazır; kaynak: `gizlilik-politikasi.html`)
 - [ ] Destek URL'si: `https://www.serhatnehir.com.tr/`
 - [ ] Destek / geliştirici e-postası: `serhatnehir.dev@gmail.com` (App Store Connect → App Information → Contact Information)
 - [ ] İnceleme notu: "Uygulama tamamen çevrimdışı çalışır; kitapların önizlemeleri,
