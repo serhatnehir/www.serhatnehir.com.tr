@@ -41,6 +41,8 @@ const ENGELLI_DOSYA = [
   /^\/veri-tabani\.txt$/i,
   /^\/package(-lock)?\.json$/i,
   /^\/capacitor\.config\.json$/i,
+  // Geliştirici rehberi yalnızca yereldir; canlı sitede yayımlanmaz.
+  /^\/UYGULAMA_GELISTIRICI(\.html|\/|$)/i,
   /^\/\.git(\/|$)/i,
   /\.(rules|bat|cmd|ps1|vbs|py|pyc|md|ya?ml|lock|keystore|jks|aab|apk|ipa|p12|mobileprovision)$/i
 ];

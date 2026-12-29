@@ -324,7 +324,7 @@ if (RAPOR.hata.filter(function (m) { return m.startsWith("Git tarafından"); }).
 /* ------------------------------------------------------------------ 9) _routes.json ve functions engelleri */
 try {
   const rotalar = JSON.parse(oku("_routes.json"));
-  const gerekli = ["/admin", "/kitaplik-araci", "/ATIK", "/functions", "/MOB%C4%B0L%20UYGULAMALAR", "/MOBİL UYGULAMALAR", "/mobil", "/package.json", "/capacitor.config.json"];
+  const gerekli = ["/admin", "/kitaplik-araci", "/ATIK", "/functions", "/MOB%C4%B0L%20UYGULAMALAR", "/MOBİL UYGULAMALAR", "/mobil", "/package.json", "/capacitor.config.json", "/UYGULAMA_GELISTIRICI", "/UYGULAMA_GELISTIRICI.html"];
   const eksikRota = gerekli.filter(function (r) { return !(rotalar.include || []).includes(r); });
   if (eksikRota.length) hata("_routes.json içinde engellenmesi gereken yol yok: " + eksikRota.join(", "));
   else gecti("_routes.json: sistem klasör/dosyaları Functions üzerinden engelli (" + rotalar.include.length + " kural).");
@@ -334,10 +334,15 @@ try {
 const fnDosyalari = fs.existsSync(tam("functions")) ? fs.readdirSync(tam("functions")).filter(function (f) { return f.endsWith(".js"); }) : [];
 if (fnDosyalari.length) {
   const fn = oku("functions/" + fnDosyalari[0]);
-  const gerekliFn = ["MOB", "UYGULAMALAR", "Google Play Store", "Apple App Store", "package", "capacitor", "veri-tabani", "mobil", "store-assets", "www", "\\.github"];
+  const gerekliFn = ["MOB", "UYGULAMALAR", "Google Play Store", "Apple App Store", "package", "capacitor", "veri-tabani", "mobil", "store-assets", "www", "\\.github", "UYGULAMA_GELISTIRICI"];
   const eksikFn = gerekliFn.filter(function (p) { return !(new RegExp(p, "i")).test(fn); });
   if (eksikFn.length) hata("functions engel listesinde eksik desen: " + eksikFn.join(", "));
   else gecti("functions: yeni sistem yolları ve dosyaları 404 ile engelli.");
+}
+if (varMi("gizlilik-politikasi.html") && /UYGULAMA_GELISTIRICI/i.test(oku("gizlilik-politikasi.html"))) {
+  hata("gizlilik-politikasi.html yayımlanmayan UYGULAMA_GELISTIRICI.html sayfasına bağlantı içeriyor.");
+} else {
+  gecti("Herkese açık sayfalar yayımlanmayan UYGULAMA_GELISTIRICI.html sayfasına bağlantı vermiyor.");
 }
 
 /* ------------------------------------------------------------------ Rapor */

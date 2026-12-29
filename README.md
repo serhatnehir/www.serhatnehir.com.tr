@@ -2,7 +2,8 @@
 
 Serhat Nehir'in kişisel sitesi: **statik HTML/CSS/JS** (React değil, derleme adımı yok).
 Cloudflare Pages kök dizini doğrudan yayınlar. İçerik: 37 Türkçe + 36 İngilizce = 73 kitap,
-10 makale, projeler. Tam geliştirici rehberi: `UYGULAMA_GELISTIRICI.html`.
+10 makale, projeler. Tam geliştirici rehberi: `UYGULAMA_GELISTIRICI.html` (yalnızca yerel;
+canlı sitede yayımlanmaz, Functions ile 404 döner).
 
 ## Klasörler
 
