@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Serhat Nehir — Service Worker (yalnızca web; Capacitor native'de kayıt edilmez)
    - Uygulama kabuğu (HTML/CSS/JS/font/ikon): kurulumda önbelleğe alınır
    - Sayfa gezinmeleri: Network-First (çevrimdışıysa önbellek / ana sayfa)
@@ -8,7 +8,7 @@
    ========================================================================== */
 "use strict";
 
-var SURUM = "sn-v20261228-2";
+var SURUM = "sn-v20261229";
 var ONBELLEK = SURUM;
 
 var STATIK_ON_EK = ["/css/", "/js/", "/fonts/", "/icons/", "/images/", "/kitaplik/"];

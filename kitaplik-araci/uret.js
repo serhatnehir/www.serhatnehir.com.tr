@@ -16,6 +16,14 @@ const DEST = path.join(SITE, "kitaplik");
 
 const kitaplar = JSON.parse(fs.readFileSync(path.join(SRC, "ortak", "kitaplar.json"), "utf8")).kitaplar;
 const magazaDosya = JSON.parse(fs.readFileSync(path.join(SRC, "ortak", "magaza.json"), "utf8"));
+// İngilizce baskıların mağaza bağlantıları (kaynak: ortak/magaza-en.json).
+const magazaEnDosya = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(SRC, "ortak", "magaza-en.json"), "utf8"));
+  } catch (e) {
+    return {};
+  }
+})();
 
 // ---------------- İngilizce kitaplar ----------------
 // Kaynakta en/<slug>/ altında her kitabın İngilizce baskısı bulunur.
@@ -166,13 +174,25 @@ function magazaBirlestir(slug) {
       apple: String(c.apple || "").trim()
     };
   }
+  // Kaynak ortak/magaza.json (güncel mağaza listesi) esas alınır; onda olmayan
+  // eski Kobo bağlantıları için magazaEk yalnızca boş alanları tamamlar.
   const a = magazaDosya[slug] || {};
   const b = magazaEk[slug] || {};
-  const birlesik = Object.assign({}, a, b);
+  const birlesik = Object.assign({}, b, a);
   return {
     google: String(birlesik.google || "").trim(),
     kobo: String(birlesik.kobo || "").trim(),
     apple: String(birlesik.apple || "").trim()
+  };
+}
+
+// İngilizce baskı için mağaza bağlantıları (ortak/magaza-en.json).
+function magazaBirlestirEn(slug) {
+  const c = magazaEnDosya[slug] || {};
+  return {
+    google: String(c.google || "").trim(),
+    kobo: String(c.kobo || "").trim(),
+    apple: String(c.apple || "").trim()
   };
 }
 
@@ -353,6 +373,7 @@ function kopyala() {
 function kitapVerisi(k) {
   const ucretsiz = ucretsizSayisi(k.bolum);
   const magaza = magazaBirlestir(k.slug);
+  const magazaEn = magazaBirlestirEn(k.slug);
   return {
     slug: k.slug,
     ad: k.ad,
@@ -367,7 +388,9 @@ function kitapVerisi(k) {
     adEn: enKitaplar[k.slug] ? enKitaplar[k.slug].ad : "",
     kapak: "gorseller/kapak.jpg",
     magaza,
-    satisVar: satisVarMi(magaza)
+    satisVar: satisVarMi(magaza),
+    magazaEn,
+    satisVarEn: satisVarMi(magazaEn)
   };
 }
 
@@ -492,8 +515,8 @@ window.__SN_KITAPLAR = ${json};
   function T(tr, en) { return EN ? en : tr; }
   var kitap = K[slug];
   var kitapAd = (EN && kitap.adEn) ? kitap.adEn : kitap.ad;
-  var magaza = kitap.magaza || {};
-  var satis = !!kitap.satisVar;
+  var magaza = (EN && kitap.magazaEn) ? kitap.magazaEn : (kitap.magaza || {});
+  var satis = !!(magaza.google || magaza.kobo || magaza.apple);
   var dosya = (P[P.length - 1] || "").split("?")[0];
   // Sunucu .html uzantısını gizlediğinde adres "/kitap/" veya "/kitap/bolumler/bolum_05"
   // biçiminde gelir; son parça dosya adı yerine klasör ya da uzantısız ad olur.
@@ -1139,7 +1162,7 @@ function kartHtml(v) {
   const magazaUrl = ilkMagazaUrl(v.magaza);
   const satin = magazaUrl
     ? `<br/><br/>
-                      <a href="kitaplik/${slug}/index.html">Satın Al</a>`
+                      <a href="${htmlKacis(magazaUrl)}" target="_blank" rel="noopener noreferrer">Satın Al</a>`
     : "";
   return `
             <div class="col-6 col-sm-4 col-md-3 col-lg-2 isotope-item" data-filter="${tip}">
@@ -1166,6 +1189,11 @@ function enKartHtml(v) {
   const ad = htmlKacis(en.ad);
   const slug = v.slug;
   const tip = FILTRE[v.slug] || "Type 5";
+  const magazaUrl = ilkMagazaUrl(v.magazaEn);
+  const satin = magazaUrl
+    ? `<br/><br/>
+                      <a href="${htmlKacis(magazaUrl)}" target="_blank" rel="noopener noreferrer">Buy</a>`
+    : "";
   return `
             <div class="col-6 col-sm-4 col-md-3 col-lg-2 isotope-item" data-filter="${tip}">
               <article class="thumbnail thumbnail-classic thumbnail-xs">
@@ -1177,7 +1205,7 @@ function enKartHtml(v) {
                 <div class="thumbnail-classic-caption">
                   <div class="thumbnail-classic-title-wrap">
                     <h5 class="thumbnail-classic-title">
-                      <a href="kitaplik/en/${slug}/onizleme.html">Preview</a>
+                      <a href="kitaplik/en/${slug}/onizleme.html">Preview</a>${satin}
                     </h5>
                   </div>
                 </div>
@@ -1752,6 +1780,11 @@ function portalBaglantilariDuzelt() {
     html = html.replace(/>Ana Kütüphane<\/a>/g, ">Kitaplarım</a>")
       .replace(/>Kitaplık<\/a>/g, ">Kitaplarım</a>");
 
+    // Kitap sayfalarındaki "Gizlilik Politikası" bağlantısı (../gizlilik.html)
+    // sitedeki herkese açık politikaya (/gizlilik-politikasi.html) yönlendirilir.
+    const gizlilikHedef = path.relative(path.dirname(dosya), path.join(SITE, "gizlilik-politikasi.html")).replace(/\\/g, "/");
+    html = html.replace(/\bhref=(["'])(?:\.\.\/)*gizlilik\.html\1/gi, 'href="' + gizlilikHedef + '"');
+
     if (html !== once) {
       fs.writeFileSync(dosya, html, "utf8");
     }
@@ -1942,8 +1975,8 @@ for (const k of kitaplar) {
       aciklama: en.aciklama,
       bolum: veBolum,
       ucretsiz: ucretsizSayisi(veBolum),
-      magaza: v.magaza,
-      satisVar: v.satisVar
+      magaza: magazaBirlestirEn(k.slug),
+      satisVar: satisVarMi(magazaBirlestirEn(k.slug))
     };
     ve.yuzde = Math.round((ve.ucretsiz / (veBolum || 1)) * 100);
     kilitliLinkTemizle(k.slug, ve.ucretsiz, "en");
