@@ -44,7 +44,7 @@ node kitaplik-araci/mobil-kontrol.js   # www/ bağımsızlık ve çevrimdışı 
 
 ## İletişim ve yasal
 
-Geliştirici / destek e-postası: `serhatnehir.dev@gmail.com`
+Geliştirici / destek e-postası: `nehirdijital.dev@gmail.com`
 Gizlilik Politikası: `https://www.serhatnehir.com.tr/gizlilik-politikasi`
 Google Play ve App Store yayın bilgileri: `UYGULAMA_GELISTIRICI.html` → “Gizlilik politikası ve mağaza yayın bilgileri” bölümü.
 

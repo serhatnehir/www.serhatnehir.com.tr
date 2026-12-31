@@ -98,7 +98,7 @@ npx cap open ios
 - [ ] Yaş sınırı: 4+
 - [ ] Gizlilik Politikası URL'si: `https://www.serhatnehir.com.tr/gizlilik-politikasi` (yayında hazır; kaynak: `gizlilik-politikasi.html`)
 - [ ] Destek URL'si: `https://www.serhatnehir.com.tr/`
-- [ ] Destek / geliştirici e-postası: `serhatnehir.dev@gmail.com` (App Store Connect → App Information → Contact Information)
+- [ ] Destek / geliştirici e-postası: `nehirdijital.dev@gmail.com` (App Store Connect → App Information → Contact Information)
 - [ ] İnceleme notu: "Uygulama tamamen çevrimdışı çalışır; kitapların önizlemeleri,
       makaleler ve projeler cihaz içindeki paketten yüklenir. Satın alma işlemleri
       harici mağazalara yönlendirilir."

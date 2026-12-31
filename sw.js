@@ -8,7 +8,7 @@
    ========================================================================== */
 "use strict";
 
-var SURUM = "sn-v20261229";
+var SURUM = "sn-v20270101";
 var ONBELLEK = SURUM;
 
 var STATIK_ON_EK = ["/css/", "/js/", "/fonts/", "/icons/", "/images/", "/kitaplik/"];

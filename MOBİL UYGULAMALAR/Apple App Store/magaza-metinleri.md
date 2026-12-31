@@ -30,7 +30,7 @@ GİZLİLİK
 Uygulama çerez kullanmaz, kişisel veri toplamaz, reklam göstermez ve sizden hesap
 bilgisi istemez. Tema ve dil tercihiniz yalnızca cihazınızda saklanır.
 
-Geliştirici / Destek iletişimi: serhatnehir.dev@gmail.com
+Geliştirici / Destek iletişimi: nehirdijital.dev@gmail.com
 Web: https://www.serhatnehir.com.tr/
 
 ## Sürüm notları (1.0.0)

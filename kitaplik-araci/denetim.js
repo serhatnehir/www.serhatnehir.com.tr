@@ -243,7 +243,8 @@ if (varMi("gizlilik-politikasi.html")) {
   const eksikGP = [];
   if (/noindex/.test(gp)) eksikGP.push("noindex kaldırılmalı");
   if (!/rel="canonical" href="https:\/\/www\.serhatnehir\.com\.tr\/gizlilik-politikasi"/.test(gp)) eksikGP.push("canonical adresi");
-  if (!/serhatnehir\.dev@gmail\.com/.test(gp)) eksikGP.push("destek e-postası");
+  if (!/nehirdijital\.dev@gmail\.com/.test(gp)) eksikGP.push("destek e-postası (nehirdijital.dev@gmail.com)");
+  if (/serhatnehir\.dev@gmail\.com/.test(gp)) eksikGP.push("eski destek e-postası (serhatnehir.dev@gmail.com) hâlâ duruyor");
   if (!/Veri Toplanm|veri toplam/i.test(gp)) eksikGP.push("veri toplama beyanı");
   if (/poppins\.css/.test(gp) === false) eksikGP.push("yerel poppins.css bağlantısı");
   if (!/gizlilik-politikasi/.test(anaSayfa)) eksikGP.push("ana sayfa alt bilgi bağlantısı");
