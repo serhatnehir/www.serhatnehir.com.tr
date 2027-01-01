@@ -8,11 +8,11 @@ const HEDEF = path.join(KOK, "www");
 
 const HARIC_KLASOR = new Set([
   "www", "node_modules", ".git", ".github", "android", "ios", "mobil",
-  "kitaplik-araci", "admin", "functions", "ATIK", "store-assets",
-  "MOBİL UYGULAMALAR", "mobil",
-  "magaza-google-play", "magaza-apple-app-store",
-  "Google Play Store", "Apple App Store", "KAYNAK DOSYALARI", "KAYNAK_DOSYALARI",
-  "dist", "build"
+  "kitaplik-araci", "admin", "functions", "ATIK", "public", "ota",
+  "Web Sürümü", "Android Sürümü", "Apple Store Sürümü",
+  "MOBİL UYGULAMALAR", "magaza-google-play", "magaza-apple-app-store",
+  "store-assets", "Google Play Store", "Apple App Store",
+  "KAYNAK DOSYALARI", "KAYNAK_DOSYALARI", "dist", "build"
 ]);
 
 const HARIC_DOSYA = [

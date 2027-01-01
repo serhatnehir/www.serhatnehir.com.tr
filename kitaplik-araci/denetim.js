@@ -13,7 +13,7 @@ const path = require("path");
 const KOK = path.resolve(__dirname, "..");
 const RAPOR_YAZ = process.argv.includes("--rapor");
 
-const HARIC_KLASOR = new Set(["ATIK", "www", "node_modules", ".git", "android", "ios", "MOBİL UYGULAMALAR"]);
+const HARIC_KLASOR = new Set(["ATIK", "www", "node_modules", ".git", "android", "ios", "Web Sürümü", "Android Sürümü", "Apple Store Sürümü", "public"]);
 const RAPOR = { gecti: [], uyari: [], hata: [] };
 
 function gecti(m) { RAPOR.gecti.push(m); }
@@ -33,7 +33,7 @@ function dosyalariGez(dizin, uzantilar, liste) {
     if (g.name.startsWith(".") && g.name !== ".github") continue;
     const rel = dizin ? dizin + "/" + g.name : g.name;
     if (g.isDirectory()) {
-      if (HARIC_KLASOR.has(g.name) || g.name === "kitaplik-araci" || g.name === "functions" || g.name === "MOBİL UYGULAMALAR" || g.name === "mobil" || g.name === "store-assets") continue;
+      if (HARIC_KLASOR.has(g.name) || g.name === "kitaplik-araci" || g.name === "functions" || g.name === "mobil") continue;
       dosyalariGez(rel, uzantilar, liste);
     } else if (uzantilar.some(function (u) { return g.name.toLowerCase().endsWith(u); })) {
       liste.push(rel);
@@ -44,11 +44,20 @@ function dosyalariGez(dizin, uzantilar, liste) {
 
 /* ------------------------------------------------------------------ 1) Zorunlu dosyalar */
 const ZORUNLU = [
-  "index.html", "404.html", "gizlilik-politikasi.html", "manifest.json", "sw.js", "robots.txt", "sitemap.xml",
+  "index.html", "404.html", "gizlilik-politikasi.html", "privacy-policy.html", "hata-bildir.html",
+  "manifest.json", "sw.js", "robots.txt", "sitemap.xml", "version.json", "css/poppins.css", "js/ota.js",
+  "public/privacy-policy.html", "public/version.json",
   "_headers", "_redirects", "_routes.json", "package.json", "capacitor.config.json",
-  "UYGULAMA_GELISTIRICI.html", "css/poppins.css",
+  "ota/updates.json", "ota/README.md",
+  "Web Sürümü/README.md", "Android Sürümü/YUKLEME-REHBERI.md", "Android Sürümü/magaza-metinleri.md",
+  "Android Sürümü/keystore-olustur.bat", "Android Sürümü/kapali-test-paylasim-metinleri.txt",
+  "Apple Store Sürümü/YUKLEME-REHBERI.md", "Apple Store Sürümü/magaza-metinleri.md",
+  "Apple Store Sürümü/PrivacyInfo.xcprivacy", "Apple Store Sürümü/ExportOptions.plist",
   "kitaplik-araci/uret.js", "kitaplik-araci/denetim.js", "kitaplik-araci/mobil-kopyala.js",
-  "kitaplik-araci/mobil-kontrol.js", ".github/workflows/ci-check.yml"
+  "kitaplik-araci/mobil-kontrol.js", "kitaplik-araci/surum-yukselt.js", "kitaplik-araci/dev-sunucu.js",
+  "kitaplik-araci/surum-kontrol.js", "kitaplik-araci/platform-senkron.js",
+  "baslat.bat", "mobil-build.bat", "guncelleme-yayinla.bat", "github-push-et.bat",
+  ".github/workflows/ci-check.yml"
 ];
 let eksik = 0;
 for (const f of ZORUNLU) if (!varMi(f)) { hata("Zorunlu dosya eksik: " + f); eksik += 1; }
@@ -60,22 +69,35 @@ if (eksik === 0) gecti("Zorunlu dosya ve klasörler mevcut (" + ZORUNLU.length +
 /* ------------------------------------------------------------------ 2) Sistem adları (boşluksuz / ASCII) */
 const BEKLENEN = [];
 // Kullanıcı talebiyle izin verilen istisnalar: ATIK/ ve MOBİL UYGULAMALAR/ (altında Google Play Store/, Apple App Store/)
-const IZINLI_BOSLUK = new Set(["ATIK", "MOBİL UYGULAMALAR"]);
+const IZINLI_BOSLUK = new Set(["ATIK", "Web Sürümü", "Android Sürümü", "Apple Store Sürümü"]);
 for (const g of fs.readdirSync(KOK, { withFileTypes: true })) {
   if (IZINLI_BOSLUK.has(g.name)) continue;
   if (/\s/.test(g.name)) hata("Kök öğe adında boşluk var: " + g.name);
   else BEKLENEN.push(g.name);
 }
 if (RAPOR.hata.filter(function (m) { return m.startsWith("Kök öğe"); }).length === 0) {
-  gecti("Kök klasör/dosya adlarında boşluk yok (istisnalar: ATIK/, MOBİL UYGULAMALAR/).");
+  gecti("Kök klasör/dosya adlarında boşluk yok (izinli istisnalar: ATIK/, Web Sürümü/, Android Sürümü/, Apple Store Sürümü/).");
 }
-if (!varMi("MOBİL UYGULAMALAR/Google Play Store/YUKLEME-REHBERI.md") || !varMi("MOBİL UYGULAMALAR/Apple App Store/YUKLEME-REHBERI.md")) {
-  hata("MOBİL UYGULAMALAR/ altında Google Play Store veya Apple App Store rehberi eksik.");
+if (!varMi("Android Sürümü/YUKLEME-REHBERI.md") || !varMi("Apple Store Sürümü/YUKLEME-REHBERI.md") || !varMi("Web Sürümü/README.md")) {
+  hata("Web Sürümü / Android Sürümü / Apple Store Sürümü klasörlerinden biri eksik.");
 } else {
-  gecti("MOBİL UYGULAMALAR/ klasörü mevcut: Google Play Store/ ve Apple App Store/ alt klasörleri yerinde.");
+  gecti("Platform klasörleri mevcut: Web Sürümü/, Android Sürümü/, Apple Store Sürümü/.");
 }
-const eskiAdlar = ["Google Play Store", "Apple App Store", "magaza-google-play", "magaza-apple-app-store", "KAYNAK DOSYALARI"];
-for (const e of eskiAdlar) if (varMi(e) && e !== "MOBİL UYGULAMALAR/Google Play Store" && e !== "MOBİL UYGULAMALAR/Apple App Store") hata("Eski/kök sistem klasörü hâlâ var: " + e);
+const eskiAdlar = ["Google Play Store", "Apple App Store", "MOBİL UYGULAMALAR", "magaza-google-play", "magaza-apple-app-store", "store-assets", "KAYNAK DOSYALARI"];
+for (const e of eskiAdlar) if (varMi(e)) hata("Eski/kök sistem klasörü hâlâ var: " + e);
+// Bat dosyaları cmd.exe uyumu için ASCII olmalı (Türkçe karakter/bozuk BOM parse hatasına yol açar).
+let bozukBat = 0;
+(function batGez(d) {
+  for (const g of fs.readdirSync(tam(d), { withFileTypes: true })) {
+    if (g.name.startsWith(".") || HARIC_KLASOR.has(g.name) || g.name === "node_modules" || g.name === "kitaplik") continue;
+    const rel = d ? d + "/" + g.name : g.name;
+    if (g.isDirectory()) { batGez(rel); continue; }
+    if (!g.name.toLowerCase().endsWith(".bat")) continue;
+    const buf = fs.readFileSync(tam(rel));
+    if (buf.some(function (b) { return b > 127; })) { hata("Bat dosyasında ASCII dışı karakter var (cmd.exe uyumu): " + rel); bozukBat += 1; }
+  }
+})("");
+if (bozukBat === 0) gecti("Tüm .bat dosyaları ASCII ve cmd.exe uyumlu.");
 
 /* ------------------------------------------------------------------ 3) Harici alt kaynak taraması */
 const DIS_KAYNAK = /fonts\.googleapis|fonts\.gstatic|cdnjs\.cloudflare|cdn\.jsdelivr|unpkg\.com|stackpath|maxcdn|ajax\.googleapis|cdn\.bootcss|use\.fontawesome|google-analytics|googletagmanager/i;
@@ -238,19 +260,39 @@ else gecti("Kitap sayıları beklenen değerde: 37 TR + 36 EN = 73; makale: " + 
 const anaSayfa = oku("index.html");
 if (/37\s+Türkçe/.test(anaSayfa) && /36\s+İngilizce/.test(anaSayfa) && /73\s+kitab/.test(anaSayfa)) gecti("Ana sayfa biyografisindeki kitap sayıları (37 Türkçe, 36 İngilizce, 73) güncel.");
 else uyari("Ana sayfa biyografisinde '37 Türkçe / 36 İngilizce / 73 kitap' ifadeleri doğrulanamadı.");
-if (varMi("gizlilik-politikasi.html")) {
+if (varMi("gizlilik-politikasi.html") && varMi("privacy-policy.html")) {
   const gp = oku("gizlilik-politikasi.html");
+  const pp = oku("privacy-policy.html");
   const eksikGP = [];
-  if (/noindex/.test(gp)) eksikGP.push("noindex kaldırılmalı");
-  if (!/rel="canonical" href="https:\/\/www\.serhatnehir\.com\.tr\/gizlilik-politikasi"/.test(gp)) eksikGP.push("canonical adresi");
-  if (!/nehirdijital\.dev@gmail\.com/.test(gp)) eksikGP.push("destek e-postası (nehirdijital.dev@gmail.com)");
-  if (/serhatnehir\.dev@gmail\.com/.test(gp)) eksikGP.push("eski destek e-postası (serhatnehir.dev@gmail.com) hâlâ duruyor");
+  if (/noindex/.test(gp)) eksikGP.push("gizlilik-politikasi noindex kaldırılmalı");
+  if (/noindex/.test(pp)) eksikGP.push("privacy-policy noindex kaldırılmalı");
+  if (!/rel="canonical" href="https:\/\/www\.serhatnehir\.com\.tr\/gizlilik-politikasi"/.test(gp)) eksikGP.push("gizlilik-politikasi canonical adresi");
+  if (!/rel="canonical" href="https:\/\/www\.serhatnehir\.com\.tr\/privacy-policy"/.test(pp)) eksikGP.push("privacy-policy canonical adresi");
+  if (!/nehirdijital\.dev@gmail\.com/.test(gp) || !/nehirdijital\.dev@gmail\.com/.test(pp)) eksikGP.push("destek e-postası (nehirdijital.dev@gmail.com)");
+  if (/serhatnehir\.dev@gmail\.com/.test(gp) || /serhatnehir\.dev@gmail\.com/.test(pp)) eksikGP.push("eski destek e-postası hâlâ duruyor");
+  if (!/reklam yok|Reklam yok|no ads/i.test(pp)) eksikGP.push("reklam yok beyanı");
+  if (!/tüm yaş|all ages/i.test(pp)) eksikGP.push("tüm yaş grupları beyanı");
+  if (!/Ankara/.test(pp)) eksikGP.push("Ankara adresi");
   if (!/Veri Toplanm|veri toplam/i.test(gp)) eksikGP.push("veri toplama beyanı");
-  if (/poppins\.css/.test(gp) === false) eksikGP.push("yerel poppins.css bağlantısı");
-  if (!/gizlilik-politikasi/.test(anaSayfa)) eksikGP.push("ana sayfa alt bilgi bağlantısı");
-  if (!/gizlilik-politikasi/.test(oku("sitemap.xml"))) eksikGP.push("sitemap kaydı");
-  if (eksikGP.length) hata("Gizlilik politikası eksikleri: " + eksikGP.join(", "));
-  else gecti("Gizlilik politikası herkese açık ve tam: canonical=/gizlilik-politikasi, destek e-postası, sitemap ve ana sayfa bağlantısı mevcut.");
+  if (!/poppins\.css/.test(gp) || !/poppins\.css/.test(pp)) eksikGP.push("yerel poppins.css bağlantısı");
+  if (!/privacy-policy/.test(anaSayfa) && !/gizlilik-politikasi/.test(anaSayfa)) eksikGP.push("ana sayfa alt bilgi bağlantısı");
+  if (!/privacy-policy/.test(oku("sitemap.xml")) || !/hata-bildir/.test(oku("sitemap.xml"))) eksikGP.push("sitemap kaydı");
+  if (!varMi("public/privacy-policy.html")) eksikGP.push("public/privacy-policy.html kopyası");
+  else if (oku("public/privacy-policy.html") !== pp) eksikGP.push("public/privacy-policy.html ile kök kopya aynı değil");
+  if (!/hata-bildir\.html/.test(anaSayfa)) eksikGP.push("ana sayfa Hata Bildir bağlantısı");
+  if (eksikGP.length) hata("Gizlilik politikası / mağaza sayfaları eksikleri: " + eksikGP.join(", "));
+  else gecti("Gizlilik politikası (TR + EN) herkese açık ve tutarlı: reklam yok, tüm yaş grupları, Ankara, nehirdijital.dev@gmail.com, public kopyası, sitemap ve ana sayfa bağlantıları.");
+}
+if (varMi("hata-bildir.html")) {
+  const hb = oku("hata-bildir.html");
+  const eksikHB = [];
+  if (!/nehirdijital\.dev@gmail\.com/.test(hb)) eksikHB.push("destek e-postası");
+  if (!/mailto:/.test(hb)) eksikHB.push("mailto akışı");
+  if (!/isSubmitting|meşgul|mesgul/.test(hb)) eksikHB.push("çift tıklama kilidi");
+  if (!/toast/i.test(hb)) eksikHB.push("toast bildirimi");
+  if (!/Capacitor/.test(hb) || !/app-version/.test(hb)) eksikHB.push("platform/sürüm otomatik algılama");
+  if (eksikHB.length) hata("Hata Bildir sayfası eksikleri: " + eksikHB.join(", "));
+  else gecti("Hata Bildir modülü hazır: otomatik uygulama/sürüm/platform, mailto + kopyalama, boş mesaj ve çift tıklama koruması, toast.");
 }
 for (const f of fs.existsSync(tam("makalelerim")) ? fs.readdirSync(tam("makalelerim")).filter(function (x) { return x.endsWith(".html"); }) : []) {
   if (!/poppins\.css/.test(oku("makalelerim/" + f))) uyari("Makale sayfasında yerel poppins.css bağlantısı yok: makalelerim/" + f);
@@ -266,7 +308,7 @@ try {
   } else {
     gecti("capacitor.config.json: webDir=www, server.url yok (bağımsız/çevrimdışı paket).");
   }
-  const gerekliBetikler = ["mobil:kopyala", "mobil:kontrol", "mobil:sync", "denetim"];
+  const gerekliBetikler = ["mobil:kopyala", "mobil:kontrol", "mobil:sync", "denetim", "lint", "build", "dev", "surum:yukselt"];
   const eksikBetik = gerekliBetikler.filter(function (s) { return !pkg.scripts || !pkg.scripts[s]; });
   if (eksikBetik.length) hata("package.json içinde eksik npm betiği: " + eksikBetik.join(", "));
   else gecti("package.json: Capacitor bağımlılıkları ve npm betikleri tanımlı (sürüm " + pkg.version + ").");
@@ -275,11 +317,38 @@ try {
   } else {
     uyari("package.json içinde Capacitor çekirdek/platform bağımlılıkları eksik.");
   }
+  if (pkg.dependencies && pkg.dependencies["@capgo/capacitor-updater"]) {
+    gecti("package.json: OTA için @capgo/capacitor-updater bağımlılığı tanımlı.");
+  } else {
+    hata("package.json içinde @capgo/capacitor-updater (OTA) bağımlılığı yok.");
+  }
+  const capUpd = cap.plugins && cap.plugins.CapacitorUpdater;
+  if (capUpd && capUpd.autoUpdate === true && /^https:\/\/www\.serhatnehir\.com\.tr\/ota\//.test(capUpd.updateUrl || "")) {
+    gecti("capacitor.config.json: CapacitorUpdater autoUpdate + kendi alan adımızdan OTA manifest adresi tanımlı.");
+  } else {
+    hata("capacitor.config.json içinde CapacitorUpdater (autoUpdate/updateUrl) yapılandırması eksik.");
+  }
+  if (pkg.version === cap.appVersion) gecti("Sürüm senkronu: package.json = capacitor.config.json appVersion = " + pkg.version + ".");
+  else hata("Sürüm uyuşmazlığı: package.json " + pkg.version + " / capacitor.config.json " + cap.appVersion);
+  if (varMi("version.json") && varMi("public/version.json")) {
+    const v1 = JSON.parse(oku("version.json"));
+    const v2 = JSON.parse(oku("public/version.json"));
+    if (v1.version !== pkg.version || v2.version !== pkg.version) hata("Sürüm uyuşmazlığı: version.json/public version.json = " + v1.version + "/" + v2.version + " (package " + pkg.version + ")");
+    else if (JSON.stringify(v1) !== JSON.stringify(v2)) hata("public/version.json ile kök version.json farklı.");
+    else gecti("version.json ve public/version.json sürümü (" + v1.version + ", build " + v1.build + ") senkron.");
+    const metaSurum = (oku("index.html").match(/name="app-version" content="([^"]+)"/) || [])[1];
+    if (metaSurum !== pkg.version) hata("index.html meta app-version (" + metaSurum + ") package.json sürümüyle uyuşmuyor.");
+    else gecti("HTML meta app-version = " + metaSurum + ".");
+  }
+  if (varMi("ota/updates.json")) {
+    JSON.parse(oku("ota/updates.json"));
+    gecti("ota/updates.json geçerli JSON (OTA manifest şablonu).");
+  }
 } catch (e) {
   hata("capacitor.config.json / package.json okunamadı: " + e.message);
 }
-for (const d of ["MOBİL UYGULAMALAR", "MOBİL UYGULAMALAR/Google Play Store", "MOBİL UYGULAMALAR/Apple App Store", "mobil", "store-assets"]) {
-  if (varMi(d)) gecti("Mağaza/mobil klasörü mevcut: " + d + "/"); else uyari("Mağaza/mobil klasörü yok: " + d + "/");
+for (const d of ["Web Sürümü", "Android Sürümü", "Apple Store Sürümü", "Android Sürümü/gorseller", "Apple Store Sürümü/gorseller", "mobil"]) {
+  if (varMi(d)) gecti("Platform/mağaza klasörü mevcut: " + d + "/"); else hata("Platform/mağaza klasörü yok: " + d + "/");
 }
 
 /* ------------------------------------------------------------------ 8) Gizli bilgi / yasak dosya taraması */
@@ -310,9 +379,9 @@ for (const f of gizliAdaylar) {
 }
 if (gizliBulgu === 0) gecti("Kaynak dosyalarda API anahtarı / özel anahtar / token deseni bulunamadı (" + gizliAdaylar.length + " dosya tarandı).");
 
-const GIT_KONTROL = ["veri-tabani.txt", "Veri Tabanı.txt", ".env", "ATIK/"];
+const GIT_KONTROL = ["veri-tabani.txt", "Veri Tabanı.txt", ".env", "ATIK/", "UYGULAMA_GELISTIRICI.html", "Web Sürümü/dist/", "Android Sürümü/releases/", "Apple Store Sürümü/releases/"];
 for (const f of GIT_KONTROL) {
-  if (f === "ATIK/" || varMi(f)) {
+  if (f.endsWith("/") || varMi(f)) {
     try {
       const { execFileSync } = require("child_process");
       const cikti = execFileSync("git", ["ls-files", "--", f], { cwd: KOK, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
@@ -320,31 +389,67 @@ for (const f of GIT_KONTROL) {
     } catch (e) { /* git yoksa atla */ }
   }
 }
-if (RAPOR.hata.filter(function (m) { return m.startsWith("Git tarafından"); }).length === 0) gecti("Git izleme listesinde .env / veri-tabani.txt / ATIK bulunmuyor.");
+if (RAPOR.hata.filter(function (m) { return m.startsWith("Git tarafından"); }).length === 0) gecti("Git izleme listesinde .env / veri-tabani.txt / ATIK / UYGULAMA_GELISTIRICI.html / derleme çıktıları bulunmuyor.");
+if (varMi(".gitignore")) {
+  const gi = oku(".gitignore");
+  if (/^UYGULAMA_GELISTIRICI\.html\s*$/m.test(gi)) gecti(".gitignore: UYGULAMA_GELISTIRICI.html dışlanmış (asla push edilmez).");
+  else hata(".gitignore içinde UYGULAMA_GELISTIRICI.html yok.");
+  if (/^\.env\s*$/m.test(gi) && /^\.env\.local\s*$/m.test(gi) && /^KAYNAK_DOSYALARI\/\s*$/m.test(gi) && /^ATIK\/\s*$/m.test(gi)) gecti(".gitignore: .env, .env.local, KAYNAK_DOSYALARI/, ATIK/, imza ve paket dosyaları dışlanmış.");
+  else hata(".gitignore içinde zorunlu dışlamalardan biri eksik (.env/.env.local/KAYNAK_DOSYALARI/ATIK).");
+}
+if (!varMi("UYGULAMA_GELISTIRICI.html")) uyari("UYGULAMA_GELISTIRICI.html bu kopyada yok (Git'e gönderilmez; yalnızca yerel ana klasörde tutulur).");
+
+// Proje dosyalarında yalnızca tek e-posta adresine izin verilir (kitap içi kurgusal ders örnekleri hariç).
+const IZINLI_EPOSTA = "nehirdijital.dev@gmail.com";
+const EPOSTA_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+let yabanciEposta = 0;
+// Not: UYGULAMA_GELISTIRICI.html yalnızca yereldir (push edilmez) ve denetim raporundaki
+// "kaldırılan eski adresler" listesini içerdiği için e-posta taramasının dışındadır.
+for (const f of ["README.md", "index.html", "gizlilik-politikasi.html", "privacy-policy.html", "hata-bildir.html",
+  "veri-tabani.txt", ".env.example", "mobil/README.md",
+  "Android Sürümü/YUKLEME-REHBERI.md", "Android Sürümü/magaza-metinleri.md",
+  "Apple Store Sürümü/YUKLEME-REHBERI.md", "Apple Store Sürümü/magaza-metinleri.md",
+  "Web Sürümü/README.md", "ota/README.md", "kitaplik-araci/veri.json", "version.json"]) {
+  if (!varMi(f)) continue;
+  const icerik = oku(f);
+  const bulunan = new Set(icerik.match(EPOSTA_RE) || []);
+  for (const e of bulunan) {
+    if (e.toLowerCase() !== IZINLI_EPOSTA) { hata("İzin verilmeyen e-posta (" + e + "): " + f); yabanciEposta += 1; }
+  }
+}
+for (const f of fs.existsSync(tam("makalelerim")) ? fs.readdirSync(tam("makalelerim")).filter(function (x) { return x.endsWith(".html"); }) : []) {
+  const bulunan = new Set((oku("makalelerim/" + f).match(EPOSTA_RE) || []));
+  for (const e of bulunan) {
+    if (e.toLowerCase() !== IZINLI_EPOSTA) { hata("İzin verilmeyen e-posta (" + e + "): makalelerim/" + f); yabanciEposta += 1; }
+  }
+}
+if (yabanciEposta === 0) gecti("Proje/iletişim dosyalarında izin verilmeyen e-posta yok; tek adres " + IZINLI_EPOSTA + ".");
 
 /* ------------------------------------------------------------------ 9) _routes.json ve functions engelleri */
 try {
   const rotalar = JSON.parse(oku("_routes.json"));
-  const gerekli = ["/admin", "/kitaplik-araci", "/ATIK", "/functions", "/MOB%C4%B0L%20UYGULAMALAR", "/MOBİL UYGULAMALAR", "/mobil", "/package.json", "/capacitor.config.json", "/UYGULAMA_GELISTIRICI", "/UYGULAMA_GELISTIRICI.html"];
+  const gerekli = ["/admin", "/kitaplik-araci", "/ATIK", "/functions",
+    "/Web%20S%C3%BCr%C3%BCm%C3%BC", "/Android%20S%C3%BCr%C3%BCm%C3%BC", "/Apple%20Store%20S%C3%BCr%C3%BCm%C3%BC",
+    "/mobil", "/package.json", "/capacitor.config.json", "/UYGULAMA_GELISTIRICI", "/UYGULAMA_GELISTIRICI.html"];
   const eksikRota = gerekli.filter(function (r) { return !(rotalar.include || []).includes(r); });
   if (eksikRota.length) hata("_routes.json içinde engellenmesi gereken yol yok: " + eksikRota.join(", "));
-  else gecti("_routes.json: sistem klasör/dosyaları Functions üzerinden engelli (" + rotalar.include.length + " kural).");
+  else gecti("_routes.json: platform klasörleri ve sistem dosyaları Functions üzerinden engelli (" + rotalar.include.length + " kural).");
 } catch (e) {
   hata("_routes.json okunamadı: " + e.message);
 }
 const fnDosyalari = fs.existsSync(tam("functions")) ? fs.readdirSync(tam("functions")).filter(function (f) { return f.endsWith(".js"); }) : [];
 if (fnDosyalari.length) {
   const fn = oku("functions/" + fnDosyalari[0]);
-  const gerekliFn = ["MOB", "UYGULAMALAR", "Google Play Store", "Apple App Store", "package", "capacitor", "veri-tabani", "mobil", "store-assets", "www", "\\.github", "UYGULAMA_GELISTIRICI"];
+  const gerekliFn = ["Web Sürümü", "Android Sürümü", "Apple Store Sürümü", "Google Play Store", "Apple App Store", "package", "capacitor", "veri-tabani", "mobil", "store-assets", "www", "\\.github", "UYGULAMA_GELISTIRICI"];
   const eksikFn = gerekliFn.filter(function (p) { return !(new RegExp(p, "i")).test(fn); });
   if (eksikFn.length) hata("functions engel listesinde eksik desen: " + eksikFn.join(", "));
-  else gecti("functions: yeni sistem yolları ve dosyaları 404 ile engelli.");
+  else gecti("functions: platform klasörleri ve sistem dosyaları 404 ile engelli.");
 }
-if (varMi("gizlilik-politikasi.html") && /UYGULAMA_GELISTIRICI/i.test(oku("gizlilik-politikasi.html"))) {
-  hata("gizlilik-politikasi.html yayımlanmayan UYGULAMA_GELISTIRICI.html sayfasına bağlantı içeriyor.");
-} else {
-  gecti("Herkese açık sayfalar yayımlanmayan UYGULAMA_GELISTIRICI.html sayfasına bağlantı vermiyor.");
+let kirliBaglanti = 0;
+for (const f of ["gizlilik-politikasi.html", "privacy-policy.html", "hata-bildir.html", "index.html"]) {
+  if (varMi(f) && /UYGULAMA_GELISTIRICI/i.test(oku(f))) { hata(f + " yayımlanmayan UYGULAMA_GELISTIRICI.html sayfasına bağlantı içeriyor."); kirliBaglanti += 1; }
 }
+if (kirliBaglanti === 0) gecti("Herkese açık sayfalar yayımlanmayan UYGULAMA_GELISTIRICI.html sayfasına bağlantı vermiyor.");
 
 /* ------------------------------------------------------------------ Rapor */
 function yazdir(baslik, liste) {

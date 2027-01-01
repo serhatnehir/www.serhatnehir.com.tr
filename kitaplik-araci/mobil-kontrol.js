@@ -30,8 +30,9 @@ if (!fs.existsSync(WWW) || !fs.statSync(WWW).isDirectory()) {
 
 /* 1) Zorunlu kabuk dosyaları */
 const ZORUNLU = [
-  "index.html", "404.html", "manifest.json", "css/poppins.css", "css/bootstrap.css",
-  "css/fonts.css", "css/style.css", "js/core.min.js", "js/script.js",
+  "index.html", "404.html", "manifest.json", "privacy-policy.html", "gizlilik-politikasi.html",
+  "hata-bildir.html", "version.json", "css/poppins.css", "css/bootstrap.css",
+  "css/fonts.css", "css/style.css", "js/core.min.js", "js/script.js", "js/ota.js",
   "fonts/poppins/poppins-400-latin.woff2", "fonts/poppins/poppins-400-latin-ext.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
   "kitaplik/ortak/kitaplar.json", "kitaplik/ortak/tema.js", "makalelerim"
@@ -43,11 +44,14 @@ else gecti("Uygulama kabuğu www/ içinde tam: HTML, CSS, JS, yerel fontlar, iko
 /* 2) Yayında olmaması gereken sistem dosyaları pakete girmemeli */
 const YASAK = [
   "admin", "kitaplik-araci", "functions", "ATIK", "node_modules", ".git", ".github",
-  "MOBİL UYGULAMALAR", "MOBIL UYGULAMALAR", "magaza-google-play", "magaza-apple-app-store", "mobil", "store-assets",
+  "Web Sürümü", "Android Sürümü", "Apple Store Sürümü", "public", "ota",
+  "MOBİL UYGULAMALAR", "MOBIL UYGULAMALAR", "magaza-google-play", "magaza-apple-app-store",
+  "mobil", "store-assets",
   "www", "package.json", "package-lock.json", "capacitor.config.json", "_headers",
   "_redirects", "_routes.json", "sw.js", ".env", ".env.example", "veri-tabani.txt",
   "UYGULAMA_GELISTIRICI.html", "README.md", "baslat.bat", "durdur.bat",
-  "github-yukle.bat", "github-push-et.bat", "denetim.bat", "mobil-hazirla.bat"
+  "github-yukle.bat", "github-push-et.bat", "denetim.bat", "mobil-hazirla.bat",
+  "mobil-build.bat", "guncelleme-yayinla.bat"
 ];
 const sizan = YASAK.filter(function (f) { return fs.existsSync(tamWww(f)); });
 if (sizan.length) hatalar.push("www/ içine sızan sistem dosyası/klasörü: " + sizan.join(", "));
@@ -90,8 +94,15 @@ try {
   } else {
     gecti("capacitor.config.json bağımsız paket modunda (server.url yok, webDir=www).");
   }
-  const capMetni = JSON.stringify(cap);
-  if (/serhatnehir\.com\.tr/.test(capMetni)) uyari("capacitor.config.json içinde site alan adı geçiyor; yalnızca dokümantasyon/izin amaçlı olmalı.");
+  const otaUrl = (cap.plugins && cap.plugins.CapacitorUpdater && cap.plugins.CapacitorUpdater.updateUrl) || "";
+  const digerCap = Object.assign({}, cap, { plugins: Object.assign({}, cap.plugins, { CapacitorUpdater: undefined }) });
+  if (/serhatnehir\.com\.tr/.test(JSON.stringify(digerCap))) {
+    uyari("capacitor.config.json içinde site alan adı OTA dışında bir yerde geçiyor (server.url/allowNavigation olmamalı).");
+  } else if (!/^https:\/\/www\.serhatnehir\.com\.tr\/ota\//.test(otaUrl)) {
+    uyari("capacitor.config.json OTA updateUrl kendi alan adımıza ait değil: " + otaUrl);
+  } else {
+    gecti("Alan adı yalnızca OTA manifest adresinde kullanılıyor (" + otaUrl + "); server.url/allowNavigation yok.");
+  }
 } catch (e) {
   hata("capacitor.config.json okunamadı: " + e.message);
 }

@@ -11,7 +11,14 @@ const ENGELLI = [
   /^\/admin(\/|$)/i,
   /^\/ATIK(\/|$)/i,
   /^\/functions(\/|$)/i,
-  // Mobil uygulama klasörü ve mağaza alt klasörleri (MOBİL UYGULAMALAR/Google Play Store, Apple App Store)
+  // Platform / mağaza klasörleri (Türkçe adlar dahil)
+  /^\/Web Sürümü(\/|$)/i,
+  /^\/Android Sürümü(\/|$)/i,
+  /^\/Apple Store Sürümü(\/|$)/i,
+  /^\/Web Surumu(\/|$)/i,
+  /^\/Android Surumu(\/|$)/i,
+  /^\/Apple Store Surumu(\/|$)/i,
+  // Eski mobil klasör adları (geriye dönük güvenlik)
   /^\/MOB[İI]L UYGULAMALAR(\/|$)/i,
   /^\/MOBIL UYGULAMALAR(\/|$)/i,
   // Sistem / mobil paket klasörleri
@@ -24,7 +31,8 @@ const ENGELLI = [
   /^\/magaza-apple-app-store(\/|$)/i,
   /^\/Google Play Store(\/|$)/i,
   /^\/Apple App Store(\/|$)/i,
-  /^\/KAYNAK DOSYALARI(\/|$)/i
+  /^\/KAYNAK DOSYALARI(\/|$)/i,
+  /^\/KAYNAK_DOSYALARI(\/|$)/i
 ];
 
 // Yayında asla erişilmemesi gereken dosya adları.

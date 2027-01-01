@@ -1015,3 +1015,32 @@ window.__SN_KITAPLAR = {"yapay_zekaya_giris":{"slug":"yapay_zekaya_giris","ad":"
     }
   });
 })();
+/* ==========================================================================
+   Serhat Nehir — ortak site araçları: Hata Bildir bağlantısı + OTA sürüm kontrolü
+   ========================================================================== */
+(function () {
+  "use strict";
+  try {
+    if (!document.querySelector('script[data-sn-ota]')) {
+      var s = document.createElement("script");
+      s.src = "/js/ota.js";
+      s.defer = true;
+      s.setAttribute("data-sn-ota", "1");
+      document.head.appendChild(s);
+    }
+  } catch (e) {}
+  function ekle() {
+    var nav = document.querySelector("footer .site-footer__gezinme nav");
+    if (nav && !nav.querySelector('a[href="/hata-bildir.html"]')) {
+      var a = document.createElement("a");
+      a.href = "/hata-bildir.html";
+      a.textContent = document.documentElement.getAttribute("lang") === "en" ? "Report a Bug" : "Hata Bildir";
+      nav.appendChild(a);
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ekle);
+  } else {
+    ekle();
+  }
+})();

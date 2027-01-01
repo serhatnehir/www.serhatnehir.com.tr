@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hata Bildir | Serhat Nehir</title>
+  <meta name="app-version" content="1.0.0">
+  <meta name="description" content="Serhat Nehir web sitesi veya mobil uygulamasında karşılaştığınız hatayı bildirin. Uygulama adı, sürüm ve platform bilgisi otomatik eklenir.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="canonical" href="https://www.serhatnehir.com.tr/hata-bildir">
+  <link rel="icon" href="/images/favicon.ico" type="image/x-icon">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/css/poppins.css">
+  <style>
+    :root { --bg:#f8fafc; --kart:#fff; --metin:#0f172a; --soluk:#475569; --cizgi:#e2e8f0; --mavi:#1e3a8a; --acik:#2563eb; --hata:#b42318; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#0b1220; --kart:#111c33; --metin:#e2e8f0; --soluk:#94a3b8; --cizgi:#1e293b; --mavi:#93c5fd; --acik:#60a5fa; --hata:#f87171; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Poppins",-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--metin); line-height:1.65;
+      padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
+    header { background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 55%,#1e3a8a 100%); color:#fff; padding:42px 20px 34px; padding-top:calc(42px + env(safe-area-inset-top,0px)); }
+    .kap { max-width:760px; margin:0 auto; }
+    header h1 { margin:0 0 6px; font-size:clamp(24px,5vw,34px); line-height:1.2; }
+    header p { margin:0; color:#cbd5e1; font-size:14px; }
+    header .geri { display:inline-block; margin-bottom:16px; color:#bfdbfe; text-decoration:none; font-size:14px; font-weight:500; }
+    main { padding:24px 16px 56px; }
+    .kart { background:var(--kart); border:1px solid var(--cizgi); border-radius:14px; padding:24px 26px; }
+    @media (max-width:560px) { .kart { padding:18px 15px; } }
+    h2 { font-size:18px; color:var(--mavi); margin:0 0 12px; }
+    p { font-size:14.5px; margin:0 0 12px; }
+    .bilgi { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:0 0 18px; }
+    .bilgi div { border:1px solid var(--cizgi); border-radius:10px; padding:10px 12px; background:rgba(59,130,246,.05); font-size:13px; }
+    .bilgi span { display:block; color:var(--soluk); font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
+    .bilgi strong { display:block; font-size:13.8px; word-break:break-word; }
+    label { display:block; font-weight:600; font-size:14px; margin:14px 0 6px; }
+    textarea, input { width:100%; font:inherit; font-size:14px; padding:10px 12px; border:1px solid var(--cizgi); border-radius:10px; background:var(--bg); color:var(--metin); }
+    textarea { min-height:150px; resize:vertical; }
+    textarea:focus, input:focus { outline:2px solid rgba(59,130,246,.35); border-color:var(--acik); }
+    .hata-metin { color:var(--hata); font-size:13px; margin:6px 0 0; min-height:18px; }
+    .dugmeler { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+    button { font:inherit; font-weight:600; font-size:14px; border-radius:10px; padding:11px 18px; border:1px solid var(--cizgi); background:var(--kart); color:var(--metin); cursor:pointer; min-height:44px; }
+    button.birincil { background:var(--acik); border-color:var(--acik); color:#fff; }
+    button:disabled { opacity:.6; cursor:not-allowed; }
+    button:focus-visible { outline:3px solid #93c5fd; outline-offset:2px; }
+    .not { font-size:13px; color:var(--soluk); margin-top:14px; }
+    .toast { position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%) translateY(20px); opacity:0;
+      background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; font-size:13.5px; transition:.25s; pointer-events:none; z-index:1000; max-width:calc(100vw - 24px); text-align:center; }
+    .toast.acik { opacity:1; transform:translateX(-50%) translateY(0); }
+    footer { text-align:center; color:var(--soluk); font-size:13px; padding:18px 16px 36px; padding-bottom:calc(36px + env(safe-area-inset-bottom,0px)); }
+    footer a { color:var(--acik); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="kap">
+      <a class="geri" href="/index.html">&larr; Ana sayfaya dön</a>
+      <h1>Hata Bildir</h1>
+      <p>Karşılaştığınız bir hatayı bize iletin; uygulama bilgileri otomatik eklenir.</p>
+    </div>
+  </header>
+
+  <main class="kap">
+    <form class="kart" id="hata-form" novalidate>
+      <h2>Hata Raporu</h2>
+      <div class="bilgi" aria-label="Otomatik algılanan bilgiler">
+        <div><span>Uygulama</span><strong id="bilgi-uygulama">Serhat Nehir</strong></div>
+        <div><span>Sürüm</span><strong id="bilgi-surum">1.0.0</strong></div>
+        <div><span>Platform</span><strong id="bilgi-platform">Web</strong></div>
+        <div><span>Destek e-posta</span><strong>nehirdijital.dev@gmail.com</strong></div>
+      </div>
+
+      <label for="hata-konu">Konu (isteğe bağlı)</label>
+      <input id="hata-konu" type="text" maxlength="120" autocomplete="off" placeholder="Örn. Kitap sayfası açılmıyor">
+
+      <label for="hata-mesaj">Hata açıklaması <span aria-hidden="true">*</span></label>
+      <textarea id="hata-mesaj" maxlength="4000" required placeholder="Ne yaptığınızı, ne beklediğinizi ve ne olduğunu kısaca yazın..."></textarea>
+      <p class="hata-metin" id="hata-uyari" role="alert" aria-live="assertive"></p>
+
+      <div class="dugmeler">
+        <button type="submit" class="birincil" id="hata-gonder">E-posta ile Gönder</button>
+        <button type="button" id="hata-kopyala">Raporu Kopyala</button>
+      </div>
+      <p class="not">Bu form sunucuya veri göndermez. “E-posta ile Gönder” cihazınızdaki e-posta uygulamasını açar; rapor yalnızca siz gönderdiğinizde <a href="mailto:nehirdijital.dev@gmail.com">nehirdijital.dev@gmail.com</a> adresine iletilir. E-posta uygulaması yoksa raporu kopyalayıp aynı adrese gönderebilirsiniz.</p>
+    </form>
+  </main>
+
+  <footer>
+    <p><a href="/index.html">Ana sayfa</a> · <a href="/privacy-policy.html">Gizlilik Politikası</a> · <a href="mailto:nehirdijital.dev@gmail.com">nehirdijital.dev@gmail.com</a></p>
+    <p>&copy; 2027 Serhat Nehir — Ankara, Türkiye</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      var EPOSTA = "nehirdijital.dev@gmail.com";
+      var UYGULAMA = "Serhat Nehir";
+      var SURUM = (document.querySelector('meta[name="app-version"]') || {}).content || "1.0.0";
+      var meşgul = false;
+
+      function nativeMi() {
+        try { return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()); }
+        catch (e) { return false; }
+      }
+      function platformBul() {
+        if (nativeMi()) {
+          var p = "android";
+          try { if (window.Capacitor && typeof window.Capacitor.getPlatform === "function") p = window.Capacitor.getPlatform(); } catch (e) {}
+          return p === "ios" ? "Mobil - iOS" : "Mobil - Android";
+        }
+        return "Web";
+      }
+      function toast(mesaj) {
+        var t = document.getElementById("toast");
+        t.textContent = mesaj;
+        t.classList.add("acik");
+        clearTimeout(toast._zaman);
+        toast._zaman = setTimeout(function () { t.classList.remove("acik"); }, 2800);
+      }
+      function raporOlustur() {
+        var konu = (document.getElementById("hata-konu").value || "").trim();
+        var mesaj = (document.getElementById("hata-mesaj").value || "").trim();
+        var baslik = "[Hata Bildir] " + UYGULAMA + " v" + SURUM + " - " + platformBul() + (konu ? " - " + konu : "");
+        var govde = [
+          "Uygulama: " + UYGULAMA,
+          "Sürüm: " + SURUM,
+          "Platform: " + platformBul(),
+          "Sayfa: " + location.href,
+          "Tarih: " + new Date().toLocaleString("tr-TR"),
+          "",
+          "Konu: " + (konu || "(belirtilmedi)"),
+          "",
+          "Açıklama:",
+          mesaj
+        ].join("\n");
+        return { baslik: baslik, govde: govde };
+      }
+      function gonderilebilirMi() {
+        var mesaj = (document.getElementById("hata-mesaj").value || "").trim();
+        var uyari = document.getElementById("hata-uyari");
+        if (mesaj.length < 5) {
+          uyari.textContent = "Lütfen en az 5 karakterlik bir hata açıklaması yazın.";
+          document.getElementById("hata-mesaj").focus();
+          return false;
+        }
+        uyari.textContent = "";
+        return true;
+      }
+
+      document.getElementById("bilgi-platform").textContent = platformBul();
+      document.getElementById("bilgi-surum").textContent = SURUM;
+
+      fetch("/version.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r && r.ok ? r.json() : null; })
+        .then(function (v) {
+          if (v && v.version) {
+            SURUM = v.version;
+            document.getElementById("bilgi-surum").textContent = SURUM;
+          }
+        })
+        .catch(function () {});
+
+      document.getElementById("hata-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (meşgul) return;
+        if (!gonderilebilirMi()) return;
+        meşgul = true;
+        var dugme = document.getElementById("hata-gonder");
+        dugme.disabled = true;
+        var onceki = dugme.textContent;
+        dugme.textContent = "Hazırlanıyor...";
+        try {
+          var r = raporOlustur();
+          var adres = "mailto:" + EPOSTA + "?subject=" + encodeURIComponent(r.baslik) + "&body=" + encodeURIComponent(r.govde);
+          window.location.href = adres;
+          toast("E-posta uygulaması açılıyor...");
+        } finally {
+          setTimeout(function () {
+            meşgul = false;
+            dugme.disabled = false;
+            dugme.textContent = onceki;
+          }, 1200);
+        }
+      });
+
+      document.getElementById("hata-kopyala").addEventListener("click", function () {
+        if (meşgul) return;
+        if (!gonderilebilirMi()) return;
+        meşgul = true;
+        var dugme = this;
+        dugme.disabled = true;
+        var r = raporOlustur();
+        var metin = "Kime: " + EPOSTA + "\nKonu: " + r.baslik + "\n\n" + r.govde;
+        function bitir(basarili) {
+          toast(basarili ? "Rapor panoya kopyalandı." : "Kopyalanamadı; metni seçip elle kopyalayın.");
+          setTimeout(function () { meşgul = false; dugme.disabled = false; }, 800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(metin).then(function () { bitir(true); }).catch(function () { bitir(false); });
+        } else {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = metin;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand("copy");
+            ta.remove();
+            bitir(ok);
+          } catch (e) { bitir(false); }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

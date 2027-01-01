@@ -49,7 +49,9 @@ if not errorlevel 1 (
 )
 
 echo.
-echo [3/5] Degisiklikler ekleniyor...
+echo [3/5] UYGULAMA_GELISTIRICI.html takip kontrolu ve ekleme...
+git ls-files --error-unmatch "UYGULAMA_GELISTIRICI.html" >nul 2>&1
+if not errorlevel 1 git rm --cached "UYGULAMA_GELISTIRICI.html" >nul 2>&1
 git add -A
 if errorlevel 1 goto hata
 

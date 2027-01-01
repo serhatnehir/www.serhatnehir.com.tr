@@ -24,19 +24,26 @@ yerde.
 • Açık/koyu tema ve cihaz temasına uyum
 • Çevrimdışı kullanım: uygulamayı bir kez açtıktan sonra internet olmadan da
   kitapların önizlemelerini, makaleleri ve projeleri okuyabilirsiniz
-• Hızlı, hafif ve reklamsız; hesap açmanız gerekmez
+• Hızlı, hafif ve tamamen reklamsız; hesap açmanız gerekmez
+
+AİLE DOSTU VE TÜM YAŞ GRUPLARI
+Uygulama tüm yaş gruplarına uygundur (4+). Reklam, uygulama içi satın alma, sohbet,
+kullanıcı içeriği paylaşımı yoktur.
 
 GİZLİLİK
 Uygulama çerez kullanmaz, kişisel veri toplamaz, reklam göstermez ve sizden hesap
 bilgisi istemez. Tema ve dil tercihiniz yalnızca cihazınızda saklanır.
+Gizlilik Politikası: https://www.serhatnehir.com.tr/privacy-policy
 
 Geliştirici / Destek iletişimi: nehirdijital.dev@gmail.com
+Adres: Ankara, Türkiye
 Web: https://www.serhatnehir.com.tr/
 
 ## Sürüm notları (1.0.0)
-İlk sürüm: 73 kitap, 10 makale, çevrimdışı erişim, açık/koyu tema.
+İlk sürüm: 73 kitap, 10 makale, çevrimdışı erişim, açık/koyu tema. Reklamsız.
 
 ## İnceleme notu
 Uygulama tamamen çevrimdışı çalışır. Kitapların önizlemeleri, makaleler ve projeler
-cihaz içindeki paketten yüklenir; canlı siteye bağımlı değildir. Satın alma
-işlemleri harici mağazalara (Kobo, Google Play Kitaplar, Apple Books) yönlendirilir.
+cihaz içindeki paketten yüklenir; canlı siteye bağımlı değildir. Giriş gerekmez.
+Reklam yoktur. Satın alma işlemleri harici mağazalara (Kobo, Google Play Kitaplar,
+Apple Books) yönlendirilir.

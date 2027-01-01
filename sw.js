@@ -8,13 +8,15 @@
    ========================================================================== */
 "use strict";
 
-var SURUM = "sn-v20270101";
+var SURUM = "sn-v20270101-2";
 var ONBELLEK = SURUM;
 
 var STATIK_ON_EK = ["/css/", "/js/", "/fonts/", "/icons/", "/images/", "/kitaplik/"];
 var HARIC = [
   "/admin/", "/kitaplik-araci/", "/functions/", "/.env",
-  "/Veri%20Taban", "/veri-tabani", "/magaza-", "/mobil/", "/www/"
+  "/Veri%20Taban", "/veri-tabani", "/magaza-", "/mobil/", "/www/",
+  "/Web%20S", "/Android%20S", "/Apple%20Store", "/UYGULAMA_GELISTIRICI",
+  "/public/", "/package.json", "/capacitor.config.json"
 ];
 var AG_ZAMAN_ASIMI = 4500;
 
@@ -25,6 +27,10 @@ var CEKIRDEK = [
   "/404.html",
   "/gizlilik-politikasi",
   "/gizlilik-politikasi.html",
+  "/privacy-policy",
+  "/privacy-policy.html",
+  "/hata-bildir",
+  "/hata-bildir.html",
   "/manifest.json",
   "/favicon.ico",
   "/css/poppins.css",
@@ -33,6 +39,7 @@ var CEKIRDEK = [
   "/css/style.css",
   "/js/core.min.js",
   "/js/script.js",
+  "/js/ota.js",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",

@@ -1,4 +1,4 @@
-name: Site ve Mobil Paket Kontrolü
+name: Site, Güvenlik ve Mobil Paket Kontrolü
 
 on:
   push:
@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   denetim:
-    name: Denetim + Mobil Paket
+    name: Lint + Build + Mobil Paket
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Depoyu al
         uses: actions/checkout@v4
@@ -28,29 +28,58 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Bağımlılıkları kur (npm ci / npm install)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
       - name: JSON dosyalarını doğrula
         run: |
-          node -e "for (const f of ['manifest.json','package.json','capacitor.config.json','_routes.json','kitaplik-araci/veri.json','kitaplik/ortak/kitaplar.json','kitaplik/ortak/magaza.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('JSON dosyaları geçerli');"
+          node -e "for (const f of ['manifest.json','package.json','capacitor.config.json','version.json','public/version.json','ota/updates.json','_routes.json','kitaplik-araci/veri.json','kitaplik/ortak/kitaplar.json','kitaplik/ortak/magaza.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('JSON dosyaları geçerli');"
 
       - name: JS sözdizimi kontrolü
         run: |
           node --check sw.js
           node --check js/script.js
+          node --check js/ota.js
           node --check kitaplik-araci/denetim.js
           node --check kitaplik-araci/mobil-kopyala.js
           node --check kitaplik-araci/mobil-kontrol.js
+          node --check kitaplik-araci/surum-yukselt.js
+          node --check kitaplik-araci/dev-sunucu.js
 
-      - name: Site denetimi (harici kaynak, bağlantı, gizli bilgi, PWA, mobil yapılandırma)
-        run: node kitaplik-araci/denetim.js
+      - name: Lint (güvenlik + gizlilik + e-posta + erişim denetimi)
+        run: npm run lint
 
-      - name: Mobil paketi hazırla (www/) ve doğrula
+      - name: Build (statik web paketi www/)
+        run: npm run build
+
+      - name: Mobil paket doğrulama (çevrimdışı, server.url yok, sızıntı yok)
+        run: npm run mobil:kontrol
+
+      - name: Sürüm senkronu ve UYGULAMA_GELISTIRICI.html takip kontrolü
         run: |
-          node kitaplik-araci/mobil-kopyala.js
-          node kitaplik-araci/mobil-kontrol.js
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));const v=JSON.parse(fs.readFileSync('version.json'));const c=JSON.parse(fs.readFileSync('capacitor.config.json'));if(p.version!==v.version||p.version!==c.appVersion)process.exit(1);console.log('Sürüm senkron:',p.version);"
+          if git ls-files --error-unmatch "UYGULAMA_GELISTIRICI.html" >/dev/null 2>&1; then
+            echo "::error::UYGULAMA_GELISTIRICI.html Git tarafından izleniyor"; exit 1
+          fi
+
+      - name: Capacitor doğrulama (CLI 6.2.4 --dry-run desteklemez; cap ls + platform varsa cap sync)
+        run: |
+          npx cap ls
+          if [ -d android ] || [ -d ios ]; then
+            npx cap sync
+          else
+            echo "android/ ve ios/ klasörleri yok; cap sync atlandı (npx cap add android / ios)."
+          fi
 
       - name: HTTPS canlı adres kontrolü
         continue-on-error: true
         run: |
           curl -fsS -o /dev/null -w "Ana sayfa: %{http_code}\n" https://www.serhatnehir.com.tr/
           curl -fsS -o /dev/null -w "sw.js: %{http_code}\n" https://www.serhatnehir.com.tr/sw.js
-          curl -fsS -o /dev/null -w "poppins.css: %{http_code}\n" https://www.serhatnehir.com.tr/css/poppins.css
+          curl -fsS -o /dev/null -w "privacy-policy: %{http_code}\n" https://www.serhatnehir.com.tr/privacy-policy
+          curl -fsS -o /dev/null -w "version.json: %{http_code}\n" https://www.serhatnehir.com.tr/version.json

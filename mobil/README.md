@@ -42,5 +42,6 @@ ortak belgeleri ve yardımcı dosyaları tutar.
 `google-services.json` ve `GoogleService-Info.plist` dosyaları `.gitignore` ile
 dışlanmıştır; **asla** depoya eklenmez. Ayrıntılar:
 
-- `MOBİL UYGULAMALAR/Google Play Store/YUKLEME-REHBERI.md`
-- `MOBİL UYGULAMALAR/Apple App Store/YUKLEME-REHBERI.md`
+- `Android Sürümü/YUKLEME-REHBERI.md`
+- `Apple Store Sürümü/YUKLEME-REHBERI.md`
+- `ota/README.md` (canlı güncelleme / OTA)
