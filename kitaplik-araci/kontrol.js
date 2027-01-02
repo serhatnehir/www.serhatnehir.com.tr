@@ -6,7 +6,10 @@ const yol = path.join(kok, "index.html");
 const s = fs.readFileSync(yol, "utf8");
 console.log("CRLF:", s.includes("\r\n"));
 console.log("isotope-item:", (s.match(/isotope-item/g) || []).length);
-console.log("Kitabı Aç:", (s.match(/>Kitabı Aç</g) || []).length);
+console.log("Kitabı Aç:", (s.match(/>Kitabı Aç</g) || []).length, "(artık kapak üstü tanıtım katmanı: .thumbnail-classic-perde)");
+console.log("tanıtım katmanı (.thumbnail-classic-perde):", (s.match(/class="thumbnail-classic-perde"/g) || []).length);
+console.log("kapak altı Satın Al (.kitap-kart-satin):", (s.match(/class="kitap-kart-satin"/g) || []).length);
+console.log("tanıtıcı yazı (.thumbnail-classic-aciklama):", (s.match(/class="thumbnail-classic-aciklama"/g) || []).length);
 console.log("Satın Al:", (s.match(/>Satın Al<\/a>/g) || []).length);
 console.log("satin-al kalıntısı:", (s.match(/satin-al\.html/g) || []).length);
 console.log("marker:", (s.match(/KITAPLIK-BASLANGIC/g) || []).length);
@@ -15,9 +18,9 @@ const grid = s.slice(s.indexOf("KITAPLIK-BASLANGIC"), s.indexOf("KITAPLIK-BITIS"
 const sluglar = [...grid.matchAll(/kitaplik\/([a-z0-9_]+)\/index\.html"/g)].map((m) => m[1]);
 console.log("ızgara kitap linki:", sluglar.length, "tekil:", new Set(sluglar).size);
 console.log("ilk 5:", sluglar.slice(0, 5).join(", "));
-console.log("Kitabı Aç -> onizleme:", (grid.match(/onizleme\.html">Kitabı Aç</g) || []).length);
+console.log("Kitabı Aç -> onizleme:", (grid.match(/onizleme\.html">Kitabı Aç</g) || []).length, "(kaldırıldı; perde kitap sayfasına gider)");
 console.log("Satın Al -> index.html:", (grid.match(/index\.html">Satın Al</g) || []).length);
-console.log("Satın Al -> mağaza:", (grid.match(/<a href="https:\/\/play\.google\.com\/store\/books\/details\?id=[^"]+"[^>]*>Satın Al<\/a>/g) || []).length);
+console.log("Satın Al -> mağaza:", (grid.match(/<a class="kitap-kart-satin" href="https:\/\/play\.google\.com\/store\/books\/details\?id=[^"]+"[^>]*>Satın Al<\/a>/g) || []).length);
 
 // --- Önizleme yüzdeleri ---
 const onizlemeler = fs.readdirSync(path.join(kok, "kitaplik"), { withFileTypes: true })
@@ -49,8 +52,8 @@ console.log("EN önizleme sayfası:", enOnizlemeler.length,
   "| yüzde aralığı:", enYuzdeler.length ? Math.min(...enYuzdeler) + "-" + Math.max(...enYuzdeler) : "yok");
 const enGrid = s.slice(s.indexOf("KITAPLIK-EN-BASLANGIC"), s.indexOf("KITAPLIK-EN-BITIS"));
 console.log("EN ızgara kartı:", (enGrid.match(/thumbnail thumbnail-classic/g) || []).length,
-  "| Preview:", (enGrid.match(/>Preview</g) || []).length,
-  "| Buy -> mağaza:", (enGrid.match(/<a href="https:\/\/play\.google\.com\/store\/books\/details\?id=[^"]+"[^>]*>Buy<\/a>/g) || []).length);
+  "| perde:", (enGrid.match(/class="thumbnail-classic-perde"/g) || []).length,
+  "| Buy -> mağaza:", (enGrid.match(/<a class="kitap-kart-satin" href="https:\/\/play\.google\.com\/store\/books\/details\?id=[^"]+"[^>]*>Buy<\/a>/g) || []).length);
 
 // --- Alt sayfa kontrolleri ---
 const files = [];
@@ -58,7 +61,7 @@ const files = [];
   for (const g of fs.readdirSync(d, { withFileTypes: true })) {
     const p = path.join(d, g.name);
     if (g.isDirectory()) {
-      if (g.name === ".git") continue;
+      if (g.name === ".git" || g.name === "node_modules" || g.name === "www" || g.name === "Web Sürümü") continue;
       gez(p);
     } else if (/\.html$/i.test(g.name)) {
       files.push(p);

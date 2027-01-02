@@ -80,6 +80,11 @@ for (const ad of fs.readdirSync(KOK)) {
   if (yeni !== icerik) { yaz(ad, yeni); metaSayisi += 1; }
 }
 
+// 7) public/ kopyaları (privacy-policy.html) kök ile senkron tutulur
+if (fs.existsSync(path.join(KOK, "public", "privacy-policy.html")) && fs.existsSync(path.join(KOK, "privacy-policy.html"))) {
+  fs.copyFileSync(path.join(KOK, "privacy-policy.html"), path.join(KOK, "public", "privacy-policy.html"));
+}
+
 console.log("Sürüm güncellendi: v" + surum + " (build " + veri.build + ")");
 console.log("Güncellenen: package.json, version.json, public/version.json, capacitor.config.json" +
   (fs.existsSync(path.join(KOK, gradleYol)) ? ", " + gradleYol : "") +

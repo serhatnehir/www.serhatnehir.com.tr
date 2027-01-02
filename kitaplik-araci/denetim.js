@@ -317,6 +317,29 @@ if (varMi("kitaplik/yapay_zekaya_giris/bolumler/bolum_05.html") && /<article[\s>
 } else if (varMi("kitaplik/yapay_zekaya_giris/bolumler/bolum_05.html")) {
   gecti("Web sitesi kilitli bölümleri yer tutucu (%10 kuralı); tam bölümler yalnızca mobil www/ paketine eklenir.");
 }
+// Kitap kartları: kapak üstü tanıtım katmanı (Kitabı Aç/Satın Al metinleri yerine kitap adı + tanıtıcı yazı)
+// ve kapak altında tam genişlik Satın Al düğmesi.
+(function () {
+  const gecerli = /<a class="kitap-kart-satin" href="https:\/\/play\.google\.com\/store\/books\/details\?id=[^"]+" data-kitap-slug="[^"]+" target="_blank" rel="noopener noreferrer">/;
+  const gridTr = anaSayfa.slice(anaSayfa.indexOf("KITAPLIK-BASLANGIC"), anaSayfa.indexOf("KITAPLIK-BITIS"));
+  const gridEn = anaSayfa.slice(anaSayfa.indexOf("KITAPLIK-EN-BASLANGIC"), anaSayfa.indexOf("KITAPLIK-EN-BITIS"));
+  const sorun = [];
+  const perdeTr = (gridTr.match(/class="thumbnail-classic-perde"/g) || []).length;
+  const perdeEn = (gridEn.match(/class="thumbnail-classic-perde"/g) || []).length;
+  const acikTr = (gridTr.match(/class="thumbnail-classic-aciklama"/g) || []).length;
+  const acikEn = (gridEn.match(/class="thumbnail-classic-aciklama"/g) || []).length;
+  const satinTr = (gridTr.match(/class="kitap-kart-satin"/g) || []).length;
+  const satinEn = (gridEn.match(/class="kitap-kart-satin"/g) || []).length;
+  if (perdeTr !== 37 || acikTr !== 37) sorun.push("TR tanıtım katmanı/açıklama sayısı (" + perdeTr + "/" + acikTr + ")");
+  if (perdeEn !== 36 || acikEn !== 36) sorun.push("EN tanıtım katmanı/açıklama sayısı (" + perdeEn + "/" + acikEn + ")");
+  if (satinTr !== 37 || satinEn !== 36) sorun.push("kapak altı Satın Al sayısı (" + satinTr + "/" + satinEn + ")");
+  if (/onizleme\.html">(?:Kitabı Aç|Preview)</.test(anaSayfa)) sorun.push("eski 'Kitabı Aç/Preview' düğmesi hâlâ var");
+  if (gridTr.indexOf("thumbnail-classic-aciklama") < 0 || !/<span class="thumbnail-classic-ikon"/.test(gridTr)) sorun.push("tanıtım katmanı ikon/açıklama içermiyor");
+  const cssKart = oku("css/style.css");
+  if (!/\.kitap-kart-satin\s*\{/.test(cssKart) || !/\.thumbnail-classic-perde\s*\{/.test(cssKart)) sorun.push("css/style.css kart stilleri eksik");
+  if (sorun.length) hata("Kitap kartı yapısı eksikleri: " + sorun.join(", "));
+  else gecti("Kitap kartları kaynak portaldaki gibi: kapak üstü tanıtıcı yazı (73 perde) + kapak altında tam genişlik Satın Al/Buy düğmesi (37+36); eski Kitabı Aç/Satın Al metinleri yok.");
+})();
 if (varMi("hata-bildir.html")) {
   const hb = oku("hata-bildir.html");
   const eksikHB = [];

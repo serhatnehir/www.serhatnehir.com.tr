@@ -42,7 +42,7 @@ function enKitaplarOku() {
   const dosya = path.join(SRC, "en", "index.html");
   if (!fs.existsSync(dosya)) return harita;
   const h = fs.readFileSync(dosya, "utf8");
-  const re = /<a class="kitap-kart"([\s\S]*?)>/g;
+  const re = /<a class="kitap-kart"([\s\S]*?)<\/a>/g;
   let m;
   while ((m = re.exec(h))) {
     const blok = m[1];
@@ -52,12 +52,14 @@ function enKitaplarOku() {
     };
     const slug = oz("data-slug");
     if (!slug) continue;
+    const kisa = (blok.match(/<p class="kart-aciklama">([\s\S]*?)<\/p>/) || [])[1] || "";
     harita[slug] = {
       slug,
       ad: oz("data-kitap"),
       kategori: oz("data-kategori"),
       alt: oz("data-altbaslik"),
       aciklama: oz("data-aciklama"),
+      aciklamaKisa: etiketTemizle(kisa),
       bolum: Number(oz("data-bolum")) || 0
     };
   }
@@ -1401,32 +1403,45 @@ const FILTRE = {
   dogal_dil_isleme_ve_diyalog_sistemleri: "Type 6"
 };
 
-function kartHtml(v) {
-  const ad = htmlKacis(v.ad);
-  const slug = v.slug;
-  const tip = FILTRE[slug] || "Type 5";
-  const magazaUrl = ilkMagazaUrl(v.magaza);
+function kitapKartiHtml(opts) {
+  const { ad, slug, tip, aciklama, magazaUrl, onizlemeYolu, kitapYolu, etiket, l } = opts;
   const satin = magazaUrl
-    ? `<br/><br/>
-                      <a href="${htmlKacis(magazaUrl)}" data-kitap-slug="${slug}" target="_blank" rel="noopener noreferrer">Satın Al</a>`
+    ? `
+              <a class="kitap-kart-satin" href="${htmlKacis(magazaUrl)}" data-kitap-slug="${slug}" target="_blank" rel="noopener noreferrer">${etiket}</a>`
     : "";
   return `
             <div class="col-6 col-sm-4 col-md-3 col-lg-2 isotope-item" data-filter="${tip}">
               <article class="thumbnail thumbnail-classic thumbnail-xs">
                 <div class="thumbnail-classic-figure">
-                  <a href="kitaplik/${slug}/index.html" aria-label="${ad} kitabını aç">
-                    <img src="kitaplik/${slug}/gorseller/kapak.jpg" alt="${ad}" width="640" height="905" loading="lazy"/>
+                  <a href="${kitapYolu}" aria-label="${ad} ${l}">
+                    <img src="${opts.kapak}" alt="${ad}" width="640" height="905" loading="lazy"/>
                   </a>
                 </div>
                 <div class="thumbnail-classic-caption">
-                  <div class="thumbnail-classic-title-wrap">
-                    <h5 class="thumbnail-classic-title">
-                      <a href="kitaplik/${slug}/onizleme.html">Kitabı Aç</a>${satin}
-                    </h5>
-                  </div>
+                  <a class="thumbnail-classic-perde" href="${kitapYolu}" aria-label="${ad} ${l}">
+                    <span class="thumbnail-classic-ikon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 4v2h10V6H7zm0 4v2h10v-2H7zm0 4v2h7v-2H7z"/></svg></span>
+                    <span class="thumbnail-classic-kitap-ad">${ad}</span>
+                    <span class="thumbnail-classic-aciklama">${aciklama}</span>
+                  </a>
                 </div>
-              </article>
+              </article>${satin}
             </div>`;
+}
+
+function kartHtml(v) {
+  const ad = htmlKacis(v.ad);
+  const slug = v.slug;
+  const tip = FILTRE[slug] || "Type 5";
+  const aciklama = htmlKacis(v.aciklama || "");
+  return kitapKartiHtml({
+    ad, slug, tip, aciklama,
+    magazaUrl: ilkMagazaUrl(v.magaza),
+    kitapYolu: "kitaplik/" + slug + "/index.html",
+    kapak: "kitaplik/" + slug + "/gorseller/kapak.jpg",
+    onizlemeYolu: "kitaplik/" + slug + "/onizleme.html",
+    etiket: "Satın Al",
+    l: "kitabını aç"
+  });
 }
 
 function enKartHtml(v) {
@@ -1435,28 +1450,16 @@ function enKartHtml(v) {
   const ad = htmlKacis(en.ad);
   const slug = v.slug;
   const tip = FILTRE[v.slug] || "Type 5";
-  const magazaUrl = ilkMagazaUrl(v.magazaEn);
-  const satin = magazaUrl
-    ? `<br/><br/>
-                      <a href="${htmlKacis(magazaUrl)}" data-kitap-slug="${slug}" target="_blank" rel="noopener noreferrer">Buy</a>`
-    : "";
-  return `
-            <div class="col-6 col-sm-4 col-md-3 col-lg-2 isotope-item" data-filter="${tip}">
-              <article class="thumbnail thumbnail-classic thumbnail-xs">
-                <div class="thumbnail-classic-figure">
-                  <a href="kitaplik/en/${slug}/index.html" aria-label="${ad} kitabını aç">
-                    <img src="kitaplik/en/${slug}/gorseller/kapak.jpg" alt="${ad}" width="640" height="905" loading="lazy"/>
-                  </a>
-                </div>
-                <div class="thumbnail-classic-caption">
-                  <div class="thumbnail-classic-title-wrap">
-                    <h5 class="thumbnail-classic-title">
-                      <a href="kitaplik/en/${slug}/onizleme.html">Preview</a>${satin}
-                    </h5>
-                  </div>
-                </div>
-              </article>
-            </div>`;
+  const aciklama = htmlKacis(en.aciklamaKisa || en.aciklama || "");
+  return kitapKartiHtml({
+    ad, slug, tip, aciklama,
+    magazaUrl: ilkMagazaUrl(v.magazaEn),
+    kitapYolu: "kitaplik/en/" + slug + "/index.html",
+    kapak: "kitaplik/en/" + slug + "/gorseller/kapak.jpg",
+    onizlemeYolu: "kitaplik/en/" + slug + "/onizleme.html",
+    etiket: "Buy",
+    l: "kitabını aç"
+  });
 }
 
 function anaIndexGuncelle() {

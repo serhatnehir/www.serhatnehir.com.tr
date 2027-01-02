@@ -215,30 +215,46 @@
     }
   }
 
+  function gridDiliIngilizceMi(el) {
+    return !!(el && el.closest && el.closest("#kitap-izgara-en"));
+  }
+
+  function kartButonDurumu() {
+    document.querySelectorAll("button[data-sn-satin-al][data-sn-grid]").forEach(function (b) {
+      var slug = b.getAttribute("data-sn-satin-al");
+      var en = gridDiliIngilizceMi(b);
+      if (sahipMi(slug)) {
+        if (b.getAttribute("data-sn-sahip") !== "1") {
+          b.setAttribute("data-sn-sahip", "1");
+          b.classList.add("sahip");
+          b.textContent = en ? "Unlocked ✓" : "Tamamı Açık ✓";
+        }
+      } else if (b.getAttribute("data-sn-sahip") === "1") {
+        b.removeAttribute("data-sn-sahip");
+        b.classList.remove("sahip");
+        b.textContent = (en ? "Buy" : "Satın Al") + " · " + fiyatMetni(slug);
+      }
+    });
+  }
+
   function kartButonlariniCevir() {
     if (!NATIVE) return;
     // Ana sayfa / kitaplar bölümü: "Satın Al" / "Buy" dış mağaza linklerini uygulama içi satın alma düğmesine çevir.
     document.querySelectorAll("a[data-kitap-slug][href*='play.google.com/store/books']").forEach(function (a) {
       if (a.getAttribute("data-sn-cevrildi") === "1") return;
       var slug = a.getAttribute("data-kitap-slug");
-      var en = (a.textContent || "").trim().toLowerCase() === "buy";
-      var kart = a.closest("article.thumbnail, .thumbnail-classic, .isotope-item") || a.parentElement;
+      var en = gridDiliIngilizceMi(a) || (a.textContent || "").trim().toLowerCase() === "buy";
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "sn-link-buton";
+      b.className = (a.className || "sn-link-buton");
+      if (b.className.indexOf("sn-link-buton") === -1) b.className += " sn-link-buton";
       b.setAttribute("data-sn-satin-al", slug);
       b.setAttribute("data-sn-cevrildi", "1");
+      b.setAttribute("data-sn-grid", "1");
       b.textContent = (en ? "Buy" : "Satın Al") + " · " + fiyatMetni(slug);
-      var satir = document.createElement("div");
-      satir.className = "sn-kart-satin-satir";
-      satir.appendChild(b);
-      if (kart && kart.querySelector(".thumbnail-classic-figure")) {
-        kart.querySelector(".thumbnail-classic-figure").insertAdjacentElement("afterend", satir);
-        a.remove();
-      } else {
-        a.replaceWith(b);
-      }
+      a.replaceWith(b);
     });
+    kartButonDurumu();
     // Kitap sayfalarında dış mağaza düğmelerini uygulama içi satın alma ile değiştir.
     var sayfaSlug = kitapSlugBul();
     if (sayfaSlug) {
@@ -485,7 +501,14 @@
     var hedef = olay.target && olay.target.closest ? olay.target.closest("[data-sn-satin-al],[data-sn-tum-al],[data-sn-geri-yukle]") : null;
     if (!hedef) return;
     olay.preventDefault();
-    if (hedef.hasAttribute("data-sn-satin-al")) satinAl(hedef.getAttribute("data-sn-satin-al"));
+    if (hedef.hasAttribute("data-sn-satin-al")) {
+      if (hedef.getAttribute("data-sn-grid") === "1" && hedef.getAttribute("data-sn-sahip") === "1") {
+        var slug = hedef.getAttribute("data-sn-satin-al");
+        location.href = (gridDiliIngilizceMi(hedef) ? "kitaplik/en/" : "kitaplik/") + slug + "/index.html";
+        return;
+      }
+      satinAl(hedef.getAttribute("data-sn-satin-al"));
+    }
     else if (hedef.hasAttribute("data-sn-tum-al")) tumunuAl();
     else if (hedef.hasAttribute("data-sn-geri-yukle")) geriYukle();
   }
