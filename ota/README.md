@@ -46,8 +46,11 @@ kontrolü yapar. İnternet yoksa hata verilmez; mevcut gömülü paket çalışm
 - Native bağımlılık değiştiyse (Capacitor sürümü, izin, eklenti) imzalı yeni paket
   mağazalara yüklenmelidir.
 - Zip dosyaları büyük olabileceği için depoya eklenmez; `.gitignore` dışındadır.
-- `ota/updates.json` ilk sürümde `1.0.0` değerini taşır; uygulama sürümü aynıysa
-  indirme denenmez.
+- `ota/updates.json` şu an `1.0.0` değerini taşır; uygulama sürümü (1.1.0) daha yüksek olduğundan
+  indirme denenmez. Yeni bir OTA paketi yayımlarken zip'i ve `updates.json` sürümünü
+  uygulama sürümünden **yüksek** bir değere getirin.
+- 1.1.0 sürümü yeni native eklenti (`capacitor-plugin-cdv-purchase`) içerdiği için ilk kez
+  mağazadan (yeni AAB/IPA) yüklenmelidir; sonraki içerik güncellemeleri OTA ile dağıtılabilir.
 
 ## Sürüm senkronizasyonu
 

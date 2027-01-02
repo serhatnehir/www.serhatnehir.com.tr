@@ -25,10 +25,13 @@ yerde.
 • Çevrimdışı kullanım: uygulamayı bir kez açtıktan sonra internet olmadan da
   kitapların önizlemelerini, makaleleri ve projeleri okuyabilirsiniz
 • Hızlı, hafif ve tamamen reklamsız; hesap açmanız gerekmez
+• İsteğe bağlı: kitabın tamamını açma (tek seferlik) veya tüm kitaplara yıllık erişim
 
 AİLE DOSTU VE TÜM YAŞ GRUPLARI
-Uygulama tüm yaş gruplarına uygundur (4+). Reklam, uygulama içi satın alma, sohbet,
-kullanıcı içeriği paylaşımı yoktur.
+Uygulama tüm yaş gruplarına uygundur (4+). Reklam, sohbet veya kullanıcı içeriği paylaşımı yoktur.
+İsteğe bağlı uygulama içi satın alma: kitabın tamamını açma (tek seferlik, kitap başına) veya
+tüm kitaplara yıllık otomatik yenilenen abonelik (5.999,99 TL/yıl; App Store hesabınızdan
+yönetilir/iptal edilir). "Satın Alımları Geri Yükle" desteklenir.
 
 GİZLİLİK
 Uygulama çerez kullanmaz, kişisel veri toplamaz, reklam göstermez ve sizden hesap
@@ -45,5 +48,7 @@ Web: https://www.serhatnehir.com.tr/
 ## İnceleme notu
 Uygulama tamamen çevrimdışı çalışır. Kitapların önizlemeleri, makaleler ve projeler
 cihaz içindeki paketten yüklenir; canlı siteye bağımlı değildir. Giriş gerekmez.
-Reklam yoktur. Satın alma işlemleri harici mağazalara (Kobo, Google Play Kitaplar,
-Apple Books) yönlendirilir.
+Reklam yoktur. Kitap açma ve yıllık tüm kitaplar aboneliği Apple StoreKit (In-App Purchase)
+üzerinden uygulama içinde sunulur. Abonelik otomatik yenilenir; App Store hesabınızdan
+iptal edilebilir. Satın alma seçenekleri web sitesinde değil yalnızca mobil uygulamadadır.
+Gizlilik Politikası: https://www.serhatnehir.com.tr/privacy-policy

@@ -22,6 +22,8 @@ Cloudflare Pages kök dizini doğrudan yayınlar. İçerik: 37 Türkçe + 36 İn
 | `kitaplik/` | 37 TR + 36 EN kitap (`kitaplik/en/` İngilizce) |
 | `css/`, `js/`, `fonts/poppins/`, `icons/`, `images/` | Yerel varlıklar (harici CDN/font yok) |
 | `js/ota.js` | Web sürüm kontrolü + Capacitor OTA `notifyAppReady()` katmanı |
+| `js/satis.js`, `js/cdv-purchase.js` | Mobil uygulama içi satın alma (IAP): 37 kitap açma + yıllık tüm kitaplar aboneliği (5.999,99 TL); web'de etkisiz |
+| `IAP-URUNLERI.md`, `kitaplik/ortak/fiyatlar.json` | Mağaza ürün ID'leri, KDV dahil fiyat tablosu |
 | `manifest.json`, `sw.js` | PWA + çevrimdışı Service Worker |
 | `capacitor.config.json`, `package.json` | Bağımsız Capacitor 6 + OTA yapılandırması |
 | `Web Sürümü/` | Web yayın notları, Cloudflare ayar kopyaları, yerel `dist/` yedeği (git dışı) |

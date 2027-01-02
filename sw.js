@@ -8,7 +8,7 @@
    ========================================================================== */
 "use strict";
 
-var SURUM = "sn-v20270101-2";
+var SURUM = "sn-v20270102";
 var ONBELLEK = SURUM;
 
 var STATIK_ON_EK = ["/css/", "/js/", "/fonts/", "/icons/", "/images/", "/kitaplik/"];
@@ -16,7 +16,7 @@ var HARIC = [
   "/admin/", "/kitaplik-araci/", "/functions/", "/.env",
   "/Veri%20Taban", "/veri-tabani", "/magaza-", "/mobil/", "/www/",
   "/Web%20S", "/Android%20S", "/Apple%20Store", "/UYGULAMA_GELISTIRICI",
-  "/public/", "/package.json", "/capacitor.config.json"
+  "/public/", "/package.json", "/capacitor.config.json", "/js/cdv-purchase.js"
 ];
 var AG_ZAMAN_ASIMI = 4500;
 
@@ -40,6 +40,7 @@ var CEKIRDEK = [
   "/js/core.min.js",
   "/js/script.js",
   "/js/ota.js",
+  "/js/satis.js",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",

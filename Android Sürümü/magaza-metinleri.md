@@ -22,6 +22,7 @@ yerde.
 • Çevrimdışı kullanım: uygulamayı bir kez açtıktan sonra internet olmadan da
   kitapların önizlemelerini, makaleleri ve projeleri okuyabilirsiniz
 • Hızlı, hafif ve tamamen reklamsız; hesap açmanız gerekmez
+• İsteğe bağlı: kitapların tamamını açma (tek seferlik) veya tüm kitaplara yıllık erişim
 
 KİTAPLAR
 Yapay Zekâya Giriş, Üretken Yapay Zekâya Giriş, Derin Öğrenme, Yapay Zekâda
@@ -35,8 +36,11 @@ siber güvenlik hukuku, yazılım geliştirme hukuku, Git ve GitHub, süreç oto
 veri ambarı ve veri madenciliği.
 
 AİLE DOSTU VE TÜM YAŞ GRUPLARI
-Uygulama tüm yaş gruplarına uygundur. Reklam, uygulama içi satın alma, sohbet,
-kullanıcı içeriği paylaşımı veya dış bağlantı dışında etkileşim yoktur.
+Uygulama tüm yaş gruplarına uygundur. Reklam, sohbet veya kullanıcı içeriği paylaşımı yoktur.
+Kitabın tamamını açmak için isteğe bağlı uygulama içi satın alma (tek seferlik, kitap başına)
+veya tüm kitaplara yıllık abonelik (5.999,99 TL/yıl, otomatik yenilenir, Google Play hesabınızdan
+iptal edilebilir) sunulur. Ödeme Google Play üzerinden alınır; kart bilgisi uygulamada tutulmaz.
+Satın alınan kitaplar cihazda saklanır, "Satın Alımları Geri Yükle" ile geri yüklenir.
 
 GİZLİLİK
 Uygulama çerez kullanmaz, kişisel veri toplamaz, reklam göstermez ve sizden hesap

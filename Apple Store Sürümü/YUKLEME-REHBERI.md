@@ -8,7 +8,7 @@ siteyi göstermez; tüm içerik `www/` klasöründen cihaz içinden yüklenir (W
 | Uygulama adı | Serhat Nehir |
 | Bundle ID | `tr.com.serhatnehir.app` |
 | Sürüm | 1.0.0 (build 1) |
-| Min. iOS | 13.0 |
+| Min. iOS | 15.0 (StoreKit 2 — capacitor-plugin-cdv-purchase) |
 | Web kökü | `www/` (Capacitor `webDir`) |
 | Çevrimdışı | Evet — içerik pakette, Service Worker native'de kayıt edilmez |
 | Reklam | Yok |
@@ -113,7 +113,11 @@ yeni sürüm yüklemek gerekmez.
 - [ ] Gizlilik Politikası URL'si: `https://www.serhatnehir.com.tr/privacy-policy`
 - [ ] Destek URL'si: `https://www.serhatnehir.com.tr/`
 - [ ] Destek / geliştirici e-postası: `nehirdijital.dev@gmail.com`
-- [ ] App Privacy: **Veri Toplanmıyor** · Tracking: **Hayır**
+- [ ] App Privacy: **Veri Toplanmıyor** · Tracking: **Hayır** (satın alma işlemleri Apple tarafından işlenir; geliştiriciye ödeme/kişisel veri ulaşmaz)
+- [ ] In-App Purchases: 37 adet `kitap_<slug>` (Non-Consumable) + `tum_kitaplar_yillik` (Auto-Renewable Subscription, 1 yıl, **₺5.999,99**, abonelik grubu `Tum Kitaplar`) — tam liste: `IAP-URUNLERI.md`
+- [ ] Abonelik ekranında otomatik yenileme, süre (1 yıl), fiyat ve "Abonelikler" yönetim/iptal bilgisi görünür
+- [ ] "Satın Alımları Geri Yükle" düğmesi çalışıyor (App Store kılavuzu 3.1.1)
+- [ ] Xcode → Signing & Capabilities → In-App Purchase yeteneği açık
 - [ ] Yaş derecelendirmesi: **4+** (tüm kategoriler “Yok”)
 - [ ] İhracat uyumluluğu: `ITSAppUsesNonExemptEncryption = NO`
 - [ ] İnceleme notu: "Uygulama tamamen çevrimdışı çalışır; kitapların önizlemeleri,

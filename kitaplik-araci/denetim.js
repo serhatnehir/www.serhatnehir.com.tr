@@ -46,6 +46,8 @@ function dosyalariGez(dizin, uzantilar, liste) {
 const ZORUNLU = [
   "index.html", "404.html", "gizlilik-politikasi.html", "privacy-policy.html", "hata-bildir.html",
   "manifest.json", "sw.js", "robots.txt", "sitemap.xml", "version.json", "css/poppins.css", "js/ota.js",
+  "js/satis.js", "js/cdv-purchase.js", "IAP-URUNLERI.md", "kitaplik/ortak/fiyatlar.json",
+  "kitaplik-araci/fiyatlar.json", "kitaplik-araci/satici-derle.js",
   "public/privacy-policy.html", "public/version.json",
   "_headers", "_redirects", "_routes.json", "package.json", "capacitor.config.json",
   "ota/updates.json", "ota/README.md",
@@ -282,6 +284,38 @@ if (varMi("gizlilik-politikasi.html") && varMi("privacy-policy.html")) {
   if (!/hata-bildir\.html/.test(anaSayfa)) eksikGP.push("ana sayfa Hata Bildir bağlantısı");
   if (eksikGP.length) hata("Gizlilik politikası / mağaza sayfaları eksikleri: " + eksikGP.join(", "));
   else gecti("Gizlilik politikası (TR + EN) herkese açık ve tutarlı: reklam yok, tüm yaş grupları, Ankara, nehirdijital.dev@gmail.com, public kopyası, sitemap ve ana sayfa bağlantıları.");
+}
+if (varMi("js/satis.js") && varMi("js/cdv-purchase.js") && varMi("kitaplik-araci/fiyatlar.json")) {
+  const eksikIAP = [];
+  try {
+    const fp = JSON.parse(oku("kitaplik-araci/fiyatlar.json"));
+    const fk = Object.keys(fp.kitaplar || {});
+    if (fk.length !== 37) eksikIAP.push("fiyatlar.json kitap sayısı 37 değil (" + fk.length + ")");
+    if (!fp.tumKitaplar || fp.tumKitaplar.urunId !== "tum_kitaplar_yillik") eksikIAP.push("tum_kitaplar_yillik ürünü");
+    if (!fp.tumKitaplar || Number(fp.tumKitaplar.fiyat) !== 5999.99) eksikIAP.push("yıllık abonelik fiyatı 5999.99 değil");
+    const p2 = JSON.parse(oku("kitaplik/ortak/fiyatlar.json"));
+    if (JSON.stringify(p2) !== JSON.stringify(fp)) eksikIAP.push("kitaplik/ortak/fiyatlar.json ile kaynak fiyatlar farklı");
+  } catch (e) { eksikIAP.push("fiyatlar.json okunamadı: " + e.message); }
+  const sat = oku("js/satis.js");
+  if (!/isNativePlatform/.test(sat) || !/NATIVE/.test(sat)) eksikIAP.push("satis.js native algılama");
+  if (!/data-sn-geri-yukle/.test(sat)) eksikIAP.push("Satın Alımları Geri Yükle düğmesi");
+  if (!/tum_kitaplar_yillik/.test(sat)) eksikIAP.push("abonelik ürün kimliği");
+  if (!/\/js\/cdv-purchase\.js/.test(sat)) eksikIAP.push("cdv-purchase.js yüklemesi");
+  const idx = oku("index.html");
+  if (!/id="tum-kitaplar-satin"[^>]*hidden/.test(idx)) eksikIAP.push("index.html tüm kitaplar paneli (varsayılan gizli)");
+  if (!/js\/satis\.js/.test(idx)) eksikIAP.push("index.html satis.js bağlantısı");
+  const pkgIAP = JSON.parse(oku("package.json"));
+  if (!pkgIAP.dependencies || !pkgIAP.dependencies["capacitor-plugin-cdv-purchase"]) eksikIAP.push("package.json capacitor-plugin-cdv-purchase bağımlılığı");
+  if (varMi("IAP-URUNLERI.md") && !/tum_kitaplar_yillik/.test(oku("IAP-URUNLERI.md"))) eksikIAP.push("IAP-URUNLERI.md ürün tablosu");
+  if (varMi("privacy-policy.html") && !/IAP|Uygulama içi satın almalar/i.test(oku("privacy-policy.html"))) eksikIAP.push("privacy-policy.html IAP bölümü");
+  if (varMi("kitaplik/ortak/tema.js") && !/data-sn-satin-al/.test(oku("kitaplik/ortak/tema.js"))) eksikIAP.push("tema.js IAP düğmesi");
+  if (eksikIAP.length) hata("Uygulama içi satın alma (IAP) eksikleri: " + eksikIAP.join(", "));
+  else gecti("IAP hazır: 37 kitap + yıllık 5.999,99 TL abonelik, native-only satış, geri yükleme, fiyatlar ve gizlilik metni tutarlı.");
+}
+if (varMi("kitaplik/yapay_zekaya_giris/bolumler/bolum_05.html") && /<article[\s>]/i.test(oku("kitaplik/yapay_zekaya_giris/bolumler/bolum_05.html"))) {
+  hata("Web sitesinde kilitli bölüm (bolum_05) tam içerik taşıyor — web yalnızca %10 göstermeli.");
+} else if (varMi("kitaplik/yapay_zekaya_giris/bolumler/bolum_05.html")) {
+  gecti("Web sitesi kilitli bölümleri yer tutucu (%10 kuralı); tam bölümler yalnızca mobil www/ paketine eklenir.");
 }
 if (varMi("hata-bildir.html")) {
   const hb = oku("hata-bildir.html");

@@ -157,6 +157,10 @@ kurulumu, Türkçe/İngilizce paylaşım şablonları ve 14 günlük takip liste
 - [ ] Uygulama erişimi: tüm işlevler kısıtlamasız (giriş yok)
 - [ ] Hedef kitle: **Tüm yaş grupları** (çocuklara yönelik değil; aile dostu içerik)
 - [ ] İçerik derecelendirmesi: tüm bölümler “Yok” → Everyone / PEGI 3 / 3+
-- [ ] Data safety: **Veri toplanmıyor, veri paylaşılmıyor, izleme yok**
+- [ ] Data safety: **Veri toplanmıyor, veri paylaşılmıyor, izleme yok** (satın alma durumu yalnızca cihazda tutulur; kart bilgisi uygulamaya ulaşmaz)
+- [ ] Monetize → Products: 37 adet `kitap_<slug>` (Non-consumable, tek seferlik, TR fiyatları `IAP-URUNLERI.md`)
+- [ ] Monetize → Subscriptions: `tum_kitaplar_yillik` (base plan `yillik`, P1Y, otomatik yenilenen, **5.999,99 TL/yıl**, KDV dahil)
+- [ ] In-app purchases: **Var** (isteğe bağlı; Google Play Billing `capacitor-plugin-cdv-purchase`)
+- [ ] "Satın Alımları Geri Yükle" ve abonelik yönetimi mağaza hesabından çalışıyor
 - [ ] Ads: **Uygulama reklam içermiyor**
 - [ ] AAB imzalama ve Internal testing → Closed testing → Production akışı

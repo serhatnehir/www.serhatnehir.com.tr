@@ -31,7 +31,8 @@ if (!fs.existsSync(WWW) || !fs.statSync(WWW).isDirectory()) {
 /* 1) Zorunlu kabuk dosyaları */
 const ZORUNLU = [
   "index.html", "404.html", "manifest.json", "privacy-policy.html", "gizlilik-politikasi.html",
-  "hata-bildir.html", "version.json", "css/poppins.css", "css/bootstrap.css",
+  "hata-bildir.html", "version.json", "js/satis.js", "js/cdv-purchase.js",
+  "kitaplik/ortak/fiyatlar.json", "css/poppins.css", "css/bootstrap.css",
   "css/fonts.css", "css/style.css", "js/core.min.js", "js/script.js", "js/ota.js",
   "fonts/poppins/poppins-400-latin.woff2", "fonts/poppins/poppins-400-latin-ext.woff2",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
@@ -66,7 +67,12 @@ function htmlGez(dizin) {
     if (g.isDirectory()) htmlGez(rel);
     else if (g.name.toLowerCase().endsWith(".html")) {
       const ic = fs.readFileSync(tamWww(rel), "utf8");
-      if (DIS.test(ic)) harici.push(rel);
+      // Yalnızca gerçek alt kaynak etiketleri: src= harici olan öğeler ve rel=stylesheet/preload/icon/manifest linkleri.
+      // canonical / og:url gibi sayfa meta bağlantıları ve kod örneği olarak kaçışlanmış metinler hariç tutulur.
+      var srcEtiket = /<(?:script|img|iframe|source|video|audio|embed|track|input)\b[^>]*\bsrc\s*=\s*["'](?:https?:)?\/\//i;
+      var linkEtiket = /<link\b[^>]*\brel\s*=\s*["'](?:stylesheet|preload|preconnect|dns-prefetch|modulepreload|manifest|icon|shortcut icon|apple-touch-icon)["'][^>]*\bhref\s*=\s*["'](?:https?:)?\/\//i;
+      var linkEtiket2 = /<link\b[^>]*\bhref\s*=\s*["'](?:https?:)?\/\/[^>]*\brel\s*=\s*["'](?:stylesheet|preload|preconnect|manifest|icon|apple-touch-icon)["']/i;
+      if (srcEtiket.test(ic) || linkEtiket.test(ic) || linkEtiket2.test(ic)) harici.push(rel);
     }
   }
 }
@@ -76,6 +82,28 @@ for (const f of ["css/poppins.css", "css/style.css", "css/fonts.css", "js/script
 }
 if (harici.length) hatalar.push("Mobil pakette harici kaynak izi: " + Array.from(new Set(harici)).slice(0, 10).join(", "));
 else gecti("Mobil paketteki HTML/CSS/JS dosyalarında harici font/CDN bağlantısı yok.");
+
+/* 3b) Uygulama içi satın alma (IAP): tam bölümler yalnızca mobil pakette */
+try {
+  const fp = JSON.parse(oku("kitaplik/ortak/fiyatlar.json"));
+  const kitapSay = Object.keys(fp.kitaplar || {}).length;
+  const ornekTam = "kitaplik/yapay_zekaya_giris/bolumler/bolum_05.html";
+  const ornekEn = "kitaplik/en/yapay_zekaya_giris/bolumler/bolum_05.html";
+  const iapSorun = [];
+  if (kitapSay !== 37) iapSorun.push("fiyatlar.json kitap sayısı " + kitapSay);
+  if (!fp.tumKitaplar || Number(fp.tumKitaplar.fiyat) !== 5999.99) iapSorun.push("yıllık abonelik fiyatı");
+  if (!varMi(ornekTam)) iapSorun.push("TR tam bölüm yok");
+  else if (!/<article[\s>]/i.test(oku(ornekTam))) iapSorun.push("TR bolum_05 tam içerik değil");
+  if (!varMi(ornekEn) || !/<article[\s>]/i.test(oku(ornekEn))) iapSorun.push("EN bolum_05 tam içerik değil");
+  const tema = varMi("kitaplik/ortak/tema.js") ? oku("kitaplik/ortak/tema.js") : "";
+  if (!/data-sn-satin-al/.test(tema)) iapSorun.push("tema.js IAP düğmesi");
+  if (!varMi("kitaplik/ortak/fiyatlar.json")) iapSorun.push("www içinde fiyatlar.json yok");
+  if (!/id="tum-kitaplar-satin"[^>]*hidden/.test(oku("index.html"))) iapSorun.push("index tüm kitaplar paneli");
+  if (iapSorun.length) hatalar.push("IAP paket sorunu: " + iapSorun.join(", "));
+  else gecti("IAP paketi hazır: 37 kitap + yıllık 5.999,99 TL, tam bölümler (TR+EN) www/ içinde, web kilitli kalıyor.");
+} catch (e) {
+  hatalar.push("IAP IAP kontrol hatası: " + e.message);
+}
 
 /* 4) Yerel fontlar */
 const poppins = varMi("css/poppins.css") ? oku("css/poppins.css") : "";

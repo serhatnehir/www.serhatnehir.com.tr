@@ -16,6 +16,15 @@ const DEST = path.join(SITE, "kitaplik");
 
 const kitaplar = JSON.parse(fs.readFileSync(path.join(SRC, "ortak", "kitaplar.json"), "utf8")).kitaplar;
 const magazaDosya = JSON.parse(fs.readFileSync(path.join(SRC, "ortak", "magaza.json"), "utf8"));
+// Uygulama içi satın alma fiyatları (KDV dahil, TL) — kaynak: kitaplik-araci/fiyatlar.json
+const fiyatDosya = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(SITE, "kitaplik-araci", "fiyatlar.json"), "utf8"));
+  } catch (e) {
+    return { paraBirimi: "TRY", kdvDahil: true, kitaplar: {}, tumKitaplar: { fiyat: 5999.99 } };
+  }
+})();
+const FIYATLAR = fiyatDosya.kitaplar || {};
 // İngilizce baskıların mağaza bağlantıları (kaynak: ortak/magaza-en.json).
 const magazaEnDosya = (() => {
   try {
@@ -390,7 +399,9 @@ function kitapVerisi(k) {
     magaza,
     satisVar: satisVarMi(magaza),
     magazaEn,
-    satisVarEn: satisVarMi(magazaEn)
+    satisVarEn: satisVarMi(magazaEn),
+    fiyat: typeof FIYATLAR[k.slug] === "number" ? FIYATLAR[k.slug] : 500,
+    urunId: "kitap_" + k.slug
   };
 }
 
@@ -500,6 +511,8 @@ function erisimModulu(veri) {
   return `
 /* ==========================================================================
    SN KİTAPLIK — ücretsiz önizleme / satın alma denetimi (otomatik eklenmiştir)
+   Mobil uygulamada (Capacitor native) satın alma uygulama içi (IAP) yapılır;
+   web sitesinde yalnızca kitapların %10'u açıktır ve dış mağaza bağlantıları gösterilir.
    ========================================================================== */
 window.__SN_KITAPLAR = ${json};
 (function () {
@@ -528,8 +541,22 @@ window.__SN_KITAPLAR = ${json};
   var bolumKlasoru = P[P.length - 2] === "bolumler";
   var seviye = bolumKlasoru ? 2 : 1;
   var onizleme = (seviye === 2 ? "../" : "") + "onizleme.html";
+  var kilitliSayfaGosterildi = false;
 
-  var MAGAZA_ADI = { google: "Google Play Kitap", kobo: "Kobo", apple: "Apple Books" };
+  function nativeMi() {
+    return !!(window.SN_SATIS && window.SN_SATIS.native);
+  }
+  function sahipMi() {
+    try { return !!(window.SN_SATIS && window.SN_SATIS.sahipMi && window.SN_SATIS.sahipMi(slug)); }
+    catch (e) { return false; }
+  }
+  function fiyatYazi() {
+    try {
+      if (window.SN_SATIS && typeof window.SN_SATIS.fiyatMetni === "function") return window.SN_SATIS.fiyatMetni(slug);
+    } catch (e) { /* yoksay */ }
+    return "₺" + (Number(kitap.fiyat) || 500).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
   var MAGAZA_SIRASI = ["google", "kobo", "apple"];
   var satin = "";
   for (var mi = 0; mi < MAGAZA_SIRASI.length; mi += 1) {
@@ -541,7 +568,23 @@ window.__SN_KITAPLAR = ${json};
     return !!(magaza[anahtar] && String(magaza[anahtar]).trim());
   }
 
+  function iapDugme(ekSinif) {
+    return '<button type="button" class="buton buton--birincil sn-satin-buton' + (ekSinif || "") + '" data-sn-satin-al="' + slug + '">' +
+      T("Kitabı Satın Al", "Buy the Book") + ' · ' + fiyatYazi() + '</button>';
+  }
+
+  function geriYukleDugme(ekSinif) {
+    return '<button type="button" class="sn-buton ikincil' + (ekSinif || "") + '" data-sn-geri-yukle="1">' +
+      T("Satın Alımları Geri Yükle", "Restore Purchases") + '</button>';
+  }
+
+  function sahipRozet() {
+    return '<span class="sn-sahip-rozet">' + T("Kitabın tamamı sizde", "Full book unlocked") + '</span>';
+  }
+
   function satinDugme(ekSinif) {
+    if (sahipMi()) { return sahipRozet(); }
+    if (nativeMi()) { return iapDugme(ekSinif) + " " + geriYukleDugme(ekSinif); }
     if (satis && satin) {
       return '<a class="buton buton--birincil' + (ekSinif || "") + '" href="' + satin +
         '" target="_blank" rel="noopener noreferrer">' + T("Kitabı Satın Al", "Buy the Book") + '</a>';
@@ -557,6 +600,7 @@ window.__SN_KITAPLAR = ${json};
       ".onizleme-serit{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--renk-vurgu-acik,#eef4ff);border:1px solid color-mix(in srgb,var(--renk-vurgu,#2f6fed) 24%,transparent);border-radius:12px;padding:.85rem 1.05rem;margin:0 0 1.5rem;font-size:.9rem;line-height:1.5}",
       ".onizleme-serit strong{color:var(--renk-vurgu-koyu,#1d4ed8)}",
       ".onizleme-serit .buton{white-space:nowrap}",
+      ".onizleme-serit .sn-aksiyon{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}",
       ".onizleme-not{font-size:.9rem;color:var(--renk-metin-soluk,#5b6472);margin:.2rem 0 1.4rem}",
       ".kilitli-baglanti{opacity:.48;text-decoration:none!important;cursor:not-allowed}",
       ".kilitli-baglanti:hover{color:inherit!important;background:transparent!important}",
@@ -567,17 +611,21 @@ window.__SN_KITAPLAR = ${json};
       ".onizleme-kilit-kutu{max-width:640px;margin:2rem auto;padding:1.5rem;border:1px solid var(--renk-cizgi,#dfe3ea);border-radius:16px;background:var(--renk-yuzey,#fff)}",
       ".onizleme-kilit-kutu h1{font-size:1.35rem;margin:.2rem 0 .8rem}",
       ".onizleme-kilit-kutu p{color:var(--renk-metin-soluk,#5b6472)}",
+      ".onizleme-kilit-kutu .sn-aksiyon{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.4rem 0 1rem}",
       ".kilitli{opacity:.55}",
       ".kilitli-ad{display:block;padding:.6rem .2rem;font-weight:600}",
       ".kilitli .kilit-not{font-size:.78rem;color:var(--renk-metin-soluk,#5b6472);margin-left:.4rem}",
       ".satin-yok{display:inline-block;font-size:.86rem;color:var(--renk-metin-soluk,#5b6472);background:var(--renk-yuzey-2,#f3f5f9);border:1px dashed var(--renk-cizgi,#dfe3ea);border-radius:8px;padding:.55rem .85rem}",
-      ".kapak-sutun .magaza-grubu{display:flex;flex-direction:column;gap:.45rem;margin-top:.8rem}"
+      ".kapak-sutun .magaza-grubu{display:flex;flex-direction:column;gap:.45rem;margin-top:.8rem}",
+      ".sn-satin-buton{cursor:pointer}",
+      ".sn-sahip-rozet{display:inline-block;background:#dcfce7;color:#166534;border-radius:999px;padding:.28rem .7rem;font-size:.78rem;font-weight:700}"
     ].join("\\n");
     document.head.appendChild(s);
   }
 
   function seritEkle(main) {
     if (!main || document.querySelector(".onizleme-serit")) { return; }
+    if (sahipMi()) { return; }
     var d = document.createElement("div");
     d.className = "onizleme-serit";
     d.innerHTML = '<div><strong>' + T("Ücretsiz önizleme:", "Free preview:") + '</strong> ' +
@@ -586,12 +634,16 @@ window.__SN_KITAPLAR = ${json};
       T("%) açıktır. Kitabın geri kalan ", "%) are open. The remaining ") +
       (kitap.bolum - kitap.ucretsiz) +
       T(" bölümü satın alma sonrası açılır.", " chapters open after purchase.") + "</div>" +
-      satinDugme(" buton--kucuk");
+      '<div class="sn-aksiyon">' + satinDugme(" buton--kucuk") + "</div>";
     main.insertBefore(d, main.firstChild);
   }
 
   function kilitle(a) {
     if (!a || a.getAttribute("data-kilit-islenmis") === "1") { return; }
+    var asil = a.getAttribute("href") || "";
+    if (asil && asil !== "#" && !a.getAttribute("data-kilit-hedef")) {
+      a.setAttribute("data-kilit-hedef", asil);
+    }
     a.setAttribute("data-kilit-islenmis", "1");
     a.classList.add("kilitli-baglanti");
     a.setAttribute("href", "#");
@@ -604,13 +656,76 @@ window.__SN_KITAPLAR = ${json};
       r.textContent = "🔒";
       a.appendChild(r);
     }
-    a.addEventListener("click", function (e) {
-      e.preventDefault();
-      if (satin) { window.open(satin, "_blank", "noopener"); }
+    if (a.getAttribute("data-kilit-tik") !== "1") {
+      a.setAttribute("data-kilit-tik", "1");
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (!sahipMi()) {
+          if (nativeMi() && window.SN_SATIS) { window.SN_SATIS.satinAl(slug); }
+          else if (satin) { window.open(satin, "_blank", "noopener"); }
+        }
+      });
+    }
+  }
+
+  function kilidiAc(a) {
+    if (!a) { return; }
+    var hedef = a.getAttribute("data-kilit-hedef");
+    if (hedef) { a.setAttribute("href", hedef); }
+    a.classList.remove("kilitli-baglanti");
+    a.removeAttribute("aria-disabled");
+    a.removeAttribute("title");
+    a.removeAttribute("data-kilit-islenmis");
+    a.querySelectorAll(".kilit-rozet").forEach(function (r) { r.remove(); });
+  }
+
+  function kilitleriAc() {
+    document.querySelectorAll(".kilitli-baglanti").forEach(kilidiAc);
+    document.querySelectorAll("a[data-kilit='1']").forEach(kilidiAc);
+    // Önizleme sayfasındaki kilitli içindekiler satırlarını bağlantıya çevir
+    document.querySelectorAll(".icindekiler-liste li.kilitli, .onizleme-toc li.kilitli").forEach(function (li) {
+      if (li.querySelector("a")) { kilidiAc(li.querySelector("a")); return; }
+      var noEl = li.querySelector(".onizleme-no");
+      var adEl = li.querySelector(".onizleme-ad") || li.querySelector(".kilitli-ad");
+      if (!noEl || !adEl) { return; }
+      var no = (noEl.textContent || "").replace(/\\D/g, "");
+      if (!no) { return; }
+      var a = document.createElement("a");
+      a.href = "bolumler/bolum_" + no.padStart(2, "0") + ".html";
+      a.textContent = adEl.textContent.replace(/🔒/g, "").trim();
+      li.classList.remove("kilitli");
+      li.innerHTML = "";
+      li.appendChild(a);
+    });
+    // Bölüm gezinme: "Devamını oku / satın al" düğmelerini gerçek bağlantıya çevir
+    document.querySelectorAll(".bolum-gezinme a[data-kilit='1']").forEach(function (a) {
+      var hedef = a.getAttribute("data-kilit-hedef");
+      if (hedef) {
+        a.setAttribute("href", hedef);
+        a.classList.remove("kilitli-baglanti");
+        a.removeAttribute("aria-disabled");
+        a.removeAttribute("title");
+      }
+    });
+    // "Kitabın tamamı sizde" rozeti ve satın alma düğmelerini güncelle
+    document.querySelectorAll(".onizleme-serit").forEach(function (serit) {
+      serit.remove();
+    });
+    document.querySelectorAll(".onizleme-son, .onizleme-kapak__bilgi").forEach(function (kutu) {
+      kutu.querySelectorAll("[data-sn-satin-al], [data-sn-geri-yukle], a[href*='play.google.com/store/books/details'], a[data-sn-satin-grup]").forEach(function (b) {
+        if (b.parentElement && b.parentElement.querySelector(".sn-sahip-rozet")) return;
+        b.insertAdjacentHTML("afterend", " " + sahipRozet());
+        b.remove();
+      });
+    });
+    document.querySelectorAll(".onizleme-not").forEach(function (n) {
+      if (n.querySelector(".sn-sahip-rozet")) return;
+      n.innerHTML = "<strong>" + T("Kitabın tamamı sizde:", "Full book unlocked:") + "</strong> " + sahipRozet();
     });
   }
 
   function kilitleriUygula() {
+    if (sahipMi()) { kilitleriAc(); return; }
     document.querySelectorAll('a[data-kilit="1"]').forEach(kilitle);
     document.querySelectorAll("a[href]").forEach(function (a) {
       var h = a.getAttribute("href") || "";
@@ -622,9 +737,16 @@ window.__SN_KITAPLAR = ${json};
       gezinme.querySelectorAll('a[data-kilit="1"]').forEach(function (a) {
         if (a.getAttribute("data-kilit-islenmis") !== "1") { kilitle(a); }
         a.classList.remove("kilitli-baglanti");
-        a.setAttribute("href", satin || "#");
         a.removeAttribute("aria-disabled");
         a.removeAttribute("title");
+        if (nativeMi()) {
+          a.removeAttribute("href");
+          a.setAttribute("role", "button");
+          a.setAttribute("tabindex", "0");
+          a.setAttribute("data-sn-satin-al", slug);
+        } else {
+          a.setAttribute("href", satin || "#");
+        }
         a.innerHTML = T("<span>Devamını oku</span><strong>Kitabı satın al →</strong>",
           "<span>Continue reading</span><strong>Buy the book →</strong>");
       });
@@ -634,6 +756,7 @@ window.__SN_KITAPLAR = ${json};
   function kilitSayfasi() {
     var main = document.querySelector("main.icerik") || document.querySelector("main");
     if (!main) { return; }
+    kilitliSayfaGosterildi = true;
     var toc = EN ? (kitap.icindekilerEn || kitap.icindekiler || []) : (kitap.icindekiler || []);
     var liste = "";
     if (toc.length) {
@@ -652,14 +775,20 @@ window.__SN_KITAPLAR = ${json};
       "<h1>" + kitapAd + "</h1><p>" +
       T("Bu bölüm ücretsiz önizleme kapsamında değildir. Kitabın tamamını satın alarak okumaya devam edebilirsiniz.",
         "This chapter is outside the free preview. Purchase the full book to keep reading.") + "</p>" +
-      '<p>' + satinDugme("") +
-      ' <a class="buton" href="../index.html">' + T("Kitap ana sayfası", "Book home") + '</a></p>' + liste + "</div>";
+      '<div class="sn-aksiyon">' + satinDugme("") +
+      ' <a class="buton" href="../index.html">' + T("Kitap ana sayfası", "Book home") + '</a></div>' + liste + "</div>";
     seritEkle(main);
   }
 
   function magazaGrubuDoldur() {
     var grup = document.getElementById("magaza-grubu");
     if (!grup) { return; }
+    if (nativeMi()) {
+      // Mobil uygulamada kitap satın alma yalnızca uygulama içi (IAP) yapılır; dış mağaza bağlantıları gösterilmez.
+      grup.hidden = true;
+      grup.style.display = "none";
+      return;
+    }
     var gorunen = 0;
     Array.prototype.forEach.call(grup.querySelectorAll("[data-magaza]"), function (a) {
       var anahtar = a.getAttribute("data-magaza");
@@ -679,68 +808,113 @@ window.__SN_KITAPLAR = ${json};
     grup.style.display = gorunen === 0 ? "none" : "";
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
-    stilEkle();
-
-    if (dosya === "index.html" || dosya === "") {
-      var grup = document.querySelector(".buton-grubu");
-      if (grup) {
-        Array.prototype.forEach.call(grup.querySelectorAll("a"), function (a) {
-          if (/^(Okumaya|Start Reading)/i.test((a.textContent || "").trim())) {
-            a.setAttribute("href", onizleme);
-          }
-        });
-        var eski = grup.querySelector("[data-satin-al]");
-        if (!satis && eski) {
-          eski.remove();
-        }
-        if (satis && satin && !grup.querySelector("[data-satin-al]")) {
-          var b = document.createElement("a");
-          b.className = "buton";
-          b.setAttribute("data-satin-al", "1");
-          b.href = satin;
-          b.target = "_blank";
-          b.rel = "noopener noreferrer";
-          b.textContent = T("Kitabı Satın Al", "Buy the Book");
-          grup.appendChild(b);
-        }
-        if (!satis && !document.querySelector(".onizleme-not")) {
-          var y = document.createElement("p");
-          y.className = "onizleme-not";
-          y.innerHTML = "<strong>" + T("Ücretsiz önizleme:", "Free preview:") + "</strong> " +
-            T("İlk ", "The first ") + kitap.ucretsiz + T(" bölüm (", " chapters (") + kitap.yuzde +
-            T("%) açıktır. <strong>Satın alma bağlantısı henüz eklenmedi.</strong>",
-              "%) are open. <strong>Purchase link not added yet.</strong>");
-          grup.insertAdjacentElement("afterend", y);
-        }
-        if (satis && !document.querySelector(".onizleme-not")) {
-          var n = document.createElement("p");
-          n.className = "onizleme-not";
-          n.innerHTML = "<strong>" + T("Ücretsiz önizleme:", "Free preview:") + "</strong> " +
-            T("İlk ", "The first ") + kitap.ucretsiz + T(" bölüm (", " chapters (") + kitap.yuzde +
-            T("%) açıktır. Kitabın tamamı için satın alın.",
-              "%) are open. Purchase the book to read the rest.");
-          grup.insertAdjacentElement("afterend", n);
-        }
+  function satinAlButonunuGuncelle() {
+    var grup = document.querySelector(".buton-grubu");
+    if (!grup) { return; }
+    var mevcut = grup.querySelector("[data-satin-al]");
+    if (mevcut) { mevcut.remove(); }
+    if (sahipMi()) {
+      if (!grup.querySelector("[data-sn-oku]")) {
+        var oku = document.createElement("a");
+        oku.className = "buton buton--birincil";
+        oku.setAttribute("data-sn-oku", "1");
+        oku.href = "bolumler/bolum_01.html";
+        oku.textContent = T("Kitabın Tamamını Oku", "Read the Full Book");
+        grup.appendChild(oku);
       }
-      magazaGrubuDoldur();
       return;
     }
+    if (nativeMi() && window.SN_SATIS) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "buton buton--birincil sn-satin-buton";
+      b.setAttribute("data-satin-al", "1");
+      b.setAttribute("data-sn-satin-al", slug);
+      b.textContent = T("Kitabı Satın Al", "Buy the Book") + " · " + fiyatYazi();
+      grup.appendChild(b);
+    } else if (satis && satin) {
+      var a = document.createElement("a");
+      a.className = "buton";
+      a.setAttribute("data-satin-al", "1");
+      a.href = satin;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = T("Kitabı Satın Al", "Buy the Book");
+      grup.appendChild(a);
+    }
+  }
 
+  function notGuncelle() {
+    var grup = document.querySelector(".buton-grubu");
+    if (!grup) { return; }
+    var not = document.querySelector(".onizleme-not");
+    if (!not) {
+      not = document.createElement("p");
+      not.className = "onizleme-not";
+      grup.insertAdjacentElement("afterend", not);
+    }
+    if (sahipMi()) {
+      not.innerHTML = "<strong>" + T("Kitabın tamamı sizde:", "Full book unlocked:") + "</strong> " + sahipRozet() +
+        " " + T("Tüm bölümleri okuyabilirsiniz.", "You can read every chapter.");
+    } else if (nativeMi()) {
+      not.innerHTML = "<strong>" + T("Ücretsiz önizleme:", "Free preview:") + "</strong> " +
+        T("İlk ", "The first ") + kitap.ucretsiz + T(" bölüm (", " chapters (") + kitap.yuzde +
+        T("%) açıktır. Kitabın tamamı için uygulama içinden satın alın.", "%) are open. Purchase the full book in the app.");
+    } else if (satis) {
+      not.innerHTML = "<strong>" + T("Ücretsiz önizleme:", "Free preview:") + "</strong> " +
+        T("İlk ", "The first ") + kitap.ucretsiz + T(" bölüm (", " chapters (") + kitap.yuzde +
+        T("%) açıktır. Kitabın tamamı için satın alın.", "%) are open. Purchase the book to read the rest.");
+    } else {
+      not.innerHTML = "<strong>" + T("Ücretsiz önizleme:", "Free preview:") + "</strong> " +
+        T("İlk ", "The first ") + kitap.ucretsiz + T(" bölüm (", " chapters (") + kitap.yuzde +
+        T("%) açıktır. <strong>Satın alma bağlantısı henüz eklenmedi.</strong>", "%) are open. <strong>Purchase link not added yet.</strong>");
+    }
+  }
+
+  function sayfaKur() {
+    if (kilitliSayfaGosterildi && sahipMi()) { location.reload(); return; }
+    if (dosya === "index.html" || dosya === "") {
+      if (sahipMi()) {
+        var eski = document.querySelector(".buton-grubu [data-satin-al]");
+        if (eski) { eski.remove(); }
+      }
+      satinAlButonunuGuncelle();
+      notGuncelle();
+      magazaGrubuDoldur();
+      if (sahipMi()) { kilitleriAc(); }
+      return;
+    }
     if (dosya === "icindekiler.html") {
       var main = document.querySelector("main.icerik") || document.querySelector("main");
-      seritEkle(main);
+      if (!sahipMi()) { seritEkle(main); }
       kilitleriUygula();
       return;
     }
-
+    if (dosya === "onizleme.html") {
+      var m0 = document.querySelector("main.icerik") || document.querySelector("main");
+      if (nativeMi() && window.SN_SATIS) {
+        document.querySelectorAll("a[href*='play.google.com/store/books/details']").forEach(function (a) {
+          if (a.getAttribute("data-sn-cevrildi") === "1") return;
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = (a.className || "buton") + " sn-satin-buton";
+          b.setAttribute("data-sn-satin-al", slug);
+          b.setAttribute("data-sn-cevrildi", "1");
+          b.textContent = (EN ? "Buy the Book" : "Kitabı Satın Al") + " · " + fiyatYazi();
+          a.replaceWith(b);
+        });
+      }
+      if (sahipMi()) { kilitleriAc(); }
+      return;
+    }
     var bm = dosya.match(/^bolum_(\\d+)\\.html$/);
     if (bm) {
       var no = Number(bm[1]);
-      if (no > kitap.ucretsiz) { kilitSayfasi(); return; }
+      if (no > kitap.ucretsiz && !sahipMi()) { kilitSayfasi(); return; }
       var m2 = document.querySelector("main.icerik") || document.querySelector("main");
-      seritEkle(m2);
+      if (!sahipMi()) { seritEkle(m2); }
       kilitleriUygula();
+      if (sahipMi()) { return; }
       if (no === kitap.ucretsiz) {
         var makale = m2.querySelector("article") || m2;
         var son = document.createElement("div");
@@ -752,6 +926,17 @@ window.__SN_KITAPLAR = ${json};
         makale.appendChild(son);
       }
     }
+  }
+
+  document.addEventListener("sn-satis-degisim", function () {
+    stilEkle();
+    if (sahipMi()) { kilitleriAc(); }
+    sayfaKur();
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    stilEkle();
+    sayfaKur();
   });
 })();
 `;
@@ -789,6 +974,32 @@ function siteAracModulu() {
   }
 })();
 `;
+}
+
+// ---------------- Uygulama içi satın alma (IAP) betiği ----------------
+// Tüm kitap sayfalarına /js/satis.js defer olarak eklenir (web'de etkisizdir; native'de IAP).
+function satisScriptEkle() {
+  const satisJs = path.join(SITE, "js", "satis.js");
+  if (!fs.existsSync(satisJs)) return;
+  let sayi = 0;
+  (function gez(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) { gez(p); continue; }
+      if (!/\.html$/i.test(e.name)) continue;
+      let h = fs.readFileSync(p, "utf8");
+      if (h.includes("js/satis.js")) continue;
+      if (!/tema\.js/i.test(h)) continue;
+      const rel = path.relative(path.dirname(p), satisJs).replace(/\\/g, "/");
+      const etiket = '<script src="' + rel + '?v=20270102" defer></script>';
+      if (/<\/head>/i.test(h)) {
+        h = h.replace(/<\/head>/i, etiket + "\n</head>");
+        fs.writeFileSync(p, h, "utf8");
+        sayi += 1;
+      }
+    }
+  })(DEST);
+  console.log("satis.js eklenen sayfa:", sayi);
 }
 
 function erisimEkle(veri) {
@@ -863,7 +1074,8 @@ function kilitliLinkTemizle(slug, ucretsiz, dil) {
     let h = fs.readFileSync(f, "utf8");
     h = h.replace(/href="((?:bolumler\/|\.\.\/)?bolum_(\d+)\.html(?:#[^"]*)?)"/g, function (tam, hedef, no) {
       if (Number(no) > ucretsiz) {
-        return 'href="#" data-kilit="1"';
+        // Orijinal hedef saklanır: satın alma sonrası bağlantılar yeniden açılır.
+        return 'href="#" data-kilit="1" data-kilit-hedef="' + hedef.replace(/"/g, "&quot;") + '"';
       }
       return tam;
     });
@@ -1196,7 +1408,7 @@ function kartHtml(v) {
   const magazaUrl = ilkMagazaUrl(v.magaza);
   const satin = magazaUrl
     ? `<br/><br/>
-                      <a href="${htmlKacis(magazaUrl)}" target="_blank" rel="noopener noreferrer">Satın Al</a>`
+                      <a href="${htmlKacis(magazaUrl)}" data-kitap-slug="${slug}" target="_blank" rel="noopener noreferrer">Satın Al</a>`
     : "";
   return `
             <div class="col-6 col-sm-4 col-md-3 col-lg-2 isotope-item" data-filter="${tip}">
@@ -1226,7 +1438,7 @@ function enKartHtml(v) {
   const magazaUrl = ilkMagazaUrl(v.magazaEn);
   const satin = magazaUrl
     ? `<br/><br/>
-                      <a href="${htmlKacis(magazaUrl)}" target="_blank" rel="noopener noreferrer">Buy</a>`
+                      <a href="${htmlKacis(magazaUrl)}" data-kitap-slug="${slug}" target="_blank" rel="noopener noreferrer">Buy</a>`
     : "";
   return `
             <div class="col-6 col-sm-4 col-md-3 col-lg-2 isotope-item" data-filter="${tip}">
@@ -2025,6 +2237,7 @@ for (const k of kitaplar) {
 fontYoluDuzelt();
 yerelYonlendirTemizle();
 erisimEkle(veriMap);
+satisScriptEkle();
 anaIndexGuncelle();
 adminUret(veriListe);
 portalBaglantilariDuzelt();
