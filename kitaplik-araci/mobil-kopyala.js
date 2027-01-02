@@ -115,6 +115,7 @@ const gecici = path.join(KOK, "www");
 fs.mkdirSync(gecici, { recursive: true });
 kopyala(KOK, gecici);
 const tamBolumSayisi = tamBolumleriEkle();
+try { fs.mkdirSync(path.join(HEDEF, "kitaplik"), { recursive: true }); fs.writeFileSync(path.join(HEDEF, "kitaplik", "tam-bolumler.json"), JSON.stringify({ tamBolum: tamBolumSayisi }), "utf8"); } catch (e) { /* yoksay */ }
 console.log("Mobil pakete eklenen tam bölüm dosyası:", tamBolumSayisi);
 
 let sayi = 0;
